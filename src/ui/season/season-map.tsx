@@ -1,10 +1,11 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { regionName } from '@/lib/region-name';
 import type { SeasonMapVenue } from '@/lib/season-data';
 import { buildSeasonHref, type SeasonQueryParams } from '@/lib/season-params';
+import { formatRegion } from '@/ui/courses/region-names';
 import { ProperName } from '@/ui/proper-name';
+import { resolveSecondaryJaName } from './season-display';
 import { CountrySvgMap, type RenderableMapMarker } from './country-svg-map';
 import {
   JAPAN_ISLAND_RINGS,
@@ -94,60 +95,74 @@ export function SeasonMap({ venues, params }: SeasonMapProps) {
     : [];
 
   return (
-    <section aria-labelledby="season-map-heading" className="mt-4 border-t border-rule pt-4">
+    <section aria-labelledby="season-map-heading" className="rr-season-map-sticky mt-4 border-t border-rule bg-paper pt-4">
       <h2 id="season-map-heading" className="sr-only">
         {t('heading')}
       </h2>
       <SeasonResponsiveDetails summaryLabel={t('findByMap')}>
         <div className="mt-3 space-y-4 min-[1024px]:mt-0">
-          <p className="text-[0.92rem] text-muted">{t('sizeNote')}</p>
-
-          {showUs ? (
-            <figure>
-              <CountrySvgMap
-                country="US"
-                width={US_MAP_SIZE.width}
-                height={usHeight}
-                landPath={buildUsLandPath(activeInsets)}
-                markers={usMarkers}
-                selectedRegion={params.region}
-                ariaLabel={t('usAria')}
-                locale={locale}
-                activeInsets={activeInsets}
-                raceCountLabel={(name, count) => t('venueAria', { name, count })}
-                insetLabels={{
-                  alaska: t('alaska'),
-                  hawaii: t('hawaii'),
-                  puertoRico: t('puertoRico'),
-                }}
+          <div className="space-y-4 bg-paper">
+            <div className="space-y-2">
+              <p className="text-[0.92rem] text-muted">{t('sizeNote')}</p>
+              <p
+                data-map-month-label=""
+                hidden
+                aria-hidden="true"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-turf bg-mist px-2.5 py-0.5 text-[0.9rem] font-semibold text-ink"
               />
-              <figcaption className="mt-1.5 text-[0.9rem] text-muted">{t('usCaption')}</figcaption>
-            </figure>
-          ) : null}
+            </div>
 
-          {showJp ? (
-            <figure>
-              <CountrySvgMap
-                country="JP"
-                width={JAPAN_MAP_SIZE.width}
-                height={JAPAN_MAP_SIZE.height}
-                landPath={JP_LAND_PATH}
-                markers={jpMarkers}
-                selectedRegion={params.region}
-                ariaLabel={t('jpAria')}
-                locale={locale}
-                raceCountLabel={(name, count) => t('venueAria', { name, count })}
-              />
-              <figcaption className="mt-1.5 text-[0.9rem] text-muted">{t('jpCaption')}</figcaption>
-            </figure>
-          ) : null}
+            {showUs ? (
+              <figure style={{ contain: 'layout style paint' }}>
+                <CountrySvgMap
+                  country="US"
+                  width={US_MAP_SIZE.width}
+                  height={usHeight}
+                  landPath={buildUsLandPath(activeInsets)}
+                  markers={usMarkers}
+                  selectedRegion={params.region}
+                  ariaLabel={t('usAria')}
+                  locale={locale}
+                  activeInsets={activeInsets}
+                  raceCountLabel={(name, count) => t('venueAria', { name, count })}
+                  insetLabels={{
+                    alaska: t('alaska'),
+                    hawaii: t('hawaii'),
+                    puertoRico: t('puertoRico'),
+                  }}
+                />
+                <figcaption className="mt-1.5 text-[0.9rem] text-muted">{t('usCaption')}</figcaption>
+              </figure>
+            ) : null}
 
-          <div className="border-t border-rule pt-3">
-            <h3 className="text-base font-semibold text-ink">{t('listHeading')}</h3>
+            {showJp ? (
+              <figure style={{ contain: 'layout style paint' }}>
+                <CountrySvgMap
+                  country="JP"
+                  width={JAPAN_MAP_SIZE.width}
+                  height={JAPAN_MAP_SIZE.height}
+                  landPath={JP_LAND_PATH}
+                  markers={jpMarkers}
+                  selectedRegion={params.region}
+                  ariaLabel={t('jpAria')}
+                  locale={locale}
+                  raceCountLabel={(name, count) => t('venueAria', { name, count })}
+                />
+                <figcaption className="mt-1.5 text-[0.9rem] text-muted">{t('jpCaption')}</figcaption>
+              </figure>
+            ) : null}
+          <details className="rr-venue-list-details border-t border-rule pt-3">
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-[4px] px-1 text-base font-semibold text-ink hover:bg-mist">
+              <span>{t('listHeading')}</span>
+              <span aria-hidden="true" className="inline-flex items-center gap-1.5 text-[0.92rem] font-normal text-muted tabular-nums">
+                <span>{venues.length}</span>
+                <span className="rr-venue-toggle-glyph font-semibold text-ink">+</span>
+              </span>
+            </summary>
             {venues.length === 0 ? (
               <p className="mt-2 text-[0.92rem] text-muted">{t('empty')}</p>
             ) : (
-              <ul className="mt-2 max-h-[340px] list-none divide-y divide-rule overflow-y-auto p-1">
+              <ul className="mt-2 max-h-[300px] list-none divide-y divide-rule overflow-y-auto p-1">
                 {venues.map((venue) => {
                   const href = buildSeasonHref(params, {
                     country: venue.country,
@@ -157,7 +172,8 @@ export function SeasonMap({ venues, params }: SeasonMapProps) {
                   const isSelected =
                     params.region !== undefined &&
                     venue.region.toLowerCase() === params.region.toLowerCase();
-                  const displayRegion = regionName(venue.region, locale);
+                  const displayRegion = formatRegion(venue.region, locale);
+                  const secondaryVenueJa = resolveSecondaryJaName(venue.nameJa, venue.country, locale);
                   return (
                     <li key={venue.slug}>
                       <Link
@@ -170,7 +186,7 @@ export function SeasonMap({ venues, params }: SeasonMapProps) {
                         }`}
                       >
                         <span className="min-w-0 [&_[lang='ja']]:text-[0.9rem]">
-                          <ProperName nameEn={venue.nameEn} nameJa={venue.nameJa} layout="stacked" />
+                          <ProperName nameEn={venue.nameEn} nameJa={secondaryVenueJa} layout="stacked" />
                           <span
                             lang={locale !== 'en' && displayRegion === venue.region ? 'en' : undefined}
                             className="block text-[0.9rem] font-normal text-muted"
@@ -188,6 +204,7 @@ export function SeasonMap({ venues, params }: SeasonMapProps) {
                 })}
               </ul>
             )}
+          </details>
           </div>
         </div>
       </SeasonResponsiveDetails>
