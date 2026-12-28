@@ -58,6 +58,7 @@ const EXPECTED_HEADERS: Record<string, string[]> = {
     'sex',
     'starts',
     'wins',
+    'record_as_of',
     'active',
     'legend',
     'silk_pattern',
@@ -65,18 +66,23 @@ const EXPECTED_HEADERS: Record<string, string[]> = {
     'silk_color_b',
     'source_url',
   ],
-  'horse-titles.csv': ['horse_slug', 'title_en', 'year'],
-  'jockeys.csv': ['slug', 'name', 'name_ja', 'country', 'note_vi', 'note_en', 'source_url'],
+  'horse-titles.csv': ['horse_slug', 'title_en', 'title_ja', 'title_vi', 'year'],
+  'jockeys.csv': ['slug', 'name', 'name_ja', 'country', 'note_en', 'note_ja', 'note_vi', 'source_url'],
   'horse-jockeys.csv': ['horse_slug', 'jockey_slug'],
   'venue-events.csv': [
     'venue_slug',
     'year',
     'on_date',
     'kind',
-    'title_vi',
     'title_en',
-    'body_vi',
+    'title_ja',
+    'title_vi',
+    'summary_en',
+    'summary_ja',
+    'summary_vi',
     'body_en',
+    'body_ja',
+    'body_vi',
     'featured',
     'horse_slugs',
     'source_url',
@@ -95,6 +101,44 @@ const SEXES = new Set(['horse', 'mare', 'gelding']);
 const SILK_PATTERNS = new Set(['chevron', 'hoop', 'diamond', 'spot']);
 const EVENT_KINDS = new Set(['founding', 'record', 'victory', 'shock', 'building']);
 const ALLOWED_VENUE_SET = new Set<string>(ALLOWED_VENUES);
+
+// Dash prohibition: em-dash, en-dash, horizontal bar, double hyphen
+const FORBIDDEN_DASH_RE = /[\u2014\u2013\u2015]|--/;
+
+// Glossary forbidden terms (using Unicode boundaries for Vietnamese diacritics)
+const FORBIDDEN_EN: Array<{ label: string; re: RegExp }> = [
+  { label: 'US Horse of the Year', re: /(?<![\p{L}\p{N}])U\.?S\.?\s+Horse\s+of\s+the\s+Year(?![\p{L}\p{N}])/iu },
+  { label: 'enduring fixture', re: /(?<![\p{L}\p{N}])enduring\s+fixture(?![\p{L}\p{N}])/iu },
+  { label: 'anchor racing culture', re: /(?<![\p{L}\p{N}])anchor\s+racing\s+culture(?![\p{L}\p{N}])/iu },
+  { label: 'Ohi', re: /(?<![\p{L}\p{N}])Ohi(?![\p{L}\p{N}])/iu },
+  { label: 'Mombetsu', re: /(?<![\p{L}\p{N}])Mombetsu(?![\p{L}\p{N}])/iu },
+];
+
+const FORBIDDEN_VI: Array<{ label: string; re: RegExp }> = [
+  { label: 'kỵ sĩ', re: /(?<![\p{L}\p{N}])kỵ\s+sĩ(?![\p{L}\p{N}])/iu },
+  { label: 'tay nài', re: /(?<![\p{L}\p{N}])tay\s+nài(?![\p{L}\p{N}])/iu },
+  { label: 'nài thủ', re: /(?<![\p{L}\p{N}])nài\s+thủ(?![\p{L}\p{N}])/iu },
+  { label: 'siêu ngựa', re: /(?<![\p{L}\p{N}])siêu\s+ngựa(?![\p{L}\p{N}])/iu },
+  { label: 'lẫy lừng', re: /(?<![\p{L}\p{N}])lẫy\s+lừng(?![\p{L}\p{N}])/iu },
+  { label: 'định mệnh', re: /(?<![\p{L}\p{N}])định\s+mệnh(?![\p{L}\p{N}])/iu },
+  { label: 'Ohi', re: /(?<![\p{L}\p{N}])Ohi(?![\p{L}\p{N}])/iu },
+  { label: 'Mombetsu', re: /(?<![\p{L}\p{N}])Mombetsu(?![\p{L}\p{N}])/iu },
+  { label: 'Tam Vương ngựa cái', re: /(?<![\p{L}\p{N}])Tam\s+Vương\s+ngựa\s+cái(?![\p{L}\p{N}])/iu },
+  { label: 'US Horse of the Year', re: /(?<![\p{L}\p{N}])U\.?S\.?\s+Horse\s+of\s+the\s+Year(?![\p{L}\p{N}])/iu },
+];
+
+const FORBIDDEN_VI_HORSE_PRONOUNS: Array<{ label: string; re: RegExp }> = [
+  { label: 'cậu', re: /(?<![\p{L}\p{N}])cậu(?![\p{L}\p{N}])/iu },
+  { label: 'cô (standalone, not "cô ngựa")', re: /(?<![\p{L}\p{N}])cô(?!\s+ngựa)(?![\p{L}\p{N}])/iu },
+  { label: 'anh (lowercase)', re: /(?<![\p{L}\p{N}])anh(?![\p{L}\p{N}])/u },
+];
+
+const FORBIDDEN_JA: Array<{ label: string; re: RegExp }> = [
+  { label: 'Ohi', re: /(?<![\p{L}\p{N}])Ohi(?![\p{L}\p{N}])/iu },
+  { label: 'Mombetsu', re: /(?<![\p{L}\p{N}])Mombetsu(?![\p{L}\p{N}])/iu },
+];
+
+const JA_POLITE_END_RE = /(?:です|ます|ました|でした|ません|ませんでした|ましょう|でしょうか)$/;
 
 interface ParsedRow {
   line: number;
@@ -254,22 +298,114 @@ function isValidDate(value: string): { year: number; valid: boolean } {
   return { year, valid: ok };
 }
 
-function countSentencesStrict(text: string): number {
+function splitSentencesStrict(text: string): string[] {
   const trimmed = text.trim();
-  if (!trimmed) return 0;
-  const parts = trimmed.split(/[.!?]+(?:\s+|$)/).filter((p) => p.trim().length > 0);
-  return parts.length;
+  if (!trimmed) return [];
+  return trimmed.split(/[.!?]+(?:\s+|$)/).map((p) => p.trim()).filter((p) => p.length > 0);
 }
 
-function countSentencesSmart(text: string): number {
+function splitSentencesSmart(text: string): string[] {
   const trimmed = text.trim();
-  if (!trimmed) return 0;
+  if (!trimmed) return [];
   const protectedText = trimmed.replace(
     /\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|No|U\.S|Inc|Ltd|Corp)\./g,
     (m) => m.replaceAll('.', '\u2024'),
   );
-  const parts = protectedText.split(/[.!?]+(?:\s+|$)/).filter((p) => p.trim().length > 0);
-  return parts.length;
+  return protectedText
+    .split(/[.!?]+(?:\s+|$)/)
+    .map((p) => p.trim().replaceAll('\u2024', '.'))
+    .filter((p) => p.length > 0);
+}
+
+function splitJaSentences(text: string): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  return trimmed.split('。').map((s) => s.trim()).filter((s) => s.length > 0);
+}
+
+function countWords(sentence: string): number {
+  return sentence.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function checkTextRules(
+  file: string,
+  line: number,
+  col: string,
+  text: string,
+  lang: 'en' | 'ja' | 'vi',
+  checkHorsePronouns = false,
+): void {
+  if (FORBIDDEN_DASH_RE.test(text)) {
+    addError(file, line, `${col} contains forbidden dash (em-dash/en-dash/--).`);
+  }
+  const rules = lang === 'en' ? FORBIDDEN_EN : lang === 'vi' ? FORBIDDEN_VI : FORBIDDEN_JA;
+  for (const r of rules) {
+    if (r.re.test(text)) {
+      addError(file, line, `${col} contains forbidden term "${r.label}".`);
+    }
+  }
+  if (lang === 'vi' && checkHorsePronouns) {
+    for (const r of FORBIDDEN_VI_HORSE_PRONOUNS) {
+      if (r.re.test(text)) {
+        addError(file, line, `${col} contains forbidden horse pronoun "${r.label}".`);
+      }
+    }
+  }
+}
+
+function checkLatinProse(
+  file: string,
+  line: number,
+  col: string,
+  text: string,
+  minSentences: number,
+  maxSentences: number,
+  maxWordsPerSentence: number,
+): void {
+  const strict = splitSentencesStrict(text);
+  const smart = splitSentencesSmart(text);
+  if (smart.length < minSentences || smart.length > maxSentences) {
+    addError(file, line, `${col} has ${smart.length} sentence(s) (must be ${minSentences}-${maxSentences}).`);
+  } else if (strict.length !== smart.length) {
+    addError(file, line, `${col} has ambiguous period abbreviations (strict=${strict.length}, smart=${smart.length}).`);
+  }
+  for (let i = 0; i < smart.length; i++) {
+    const wc = countWords(smart[i]!);
+    if (wc >= maxWordsPerSentence) {
+      addError(
+        file,
+        line,
+        `${col} sentence ${i + 1} has ${wc} words (must be < ${maxWordsPerSentence}): "${smart[i]!.slice(0, 60)}..."`,
+      );
+    }
+  }
+}
+
+function checkJaProse(
+  file: string,
+  line: number,
+  col: string,
+  text: string,
+  minSentences: number,
+  maxSentences: number,
+  maxTotalChars?: number,
+): void {
+  const trimmed = text.trim();
+  if (!trimmed.endsWith('。')) {
+    addError(file, line, `${col} must end with "。".`);
+  }
+  const sents = splitJaSentences(trimmed);
+  if (sents.length < minSentences || sents.length > maxSentences) {
+    addError(file, line, `${col} has ${sents.length} sentence(s) (must be ${minSentences}-${maxSentences}).`);
+  }
+  for (let i = 0; i < sents.length; i++) {
+    if (!JA_POLITE_END_RE.test(sents[i]!)) {
+      addError(file, line, `${col} sentence ${i + 1} must end in polite です・ます form: "${sents[i]!}"`);
+    }
+  }
+  if (maxTotalChars !== undefined && trimmed.length > maxTotalChars) {
+    addError(file, line, `${col} length ${trimmed.length} chars exceeds max ${maxTotalChars}.`);
+  }
 }
 
 function main(): void {
@@ -281,6 +417,7 @@ function main(): void {
 
   const horseSlugs = new Set<string>();
   const horseCountByCountry: Record<string, number> = { US: 0, JP: 0 };
+  const activeCountByCountry: Record<string, number> = { US: 0, JP: 0 };
 
   if (horsesCsv) {
     for (const { line, fields } of horsesCsv.rows) {
@@ -300,6 +437,10 @@ function main(): void {
         addError('horses.csv', line, `Invalid country "${country}" (expected US|JP).`);
       } else {
         horseCountByCountry[country] = (horseCountByCountry[country] ?? 0) + 1;
+      }
+
+      if (country === 'JP' && !fields['name_ja']!.trim()) {
+        addError('horses.csv', line, 'name_ja is required for JP horses.');
       }
 
       const foaled = fields['foaled_year']!;
@@ -326,7 +467,24 @@ function main(): void {
         }
       }
 
-      if (!isBool(fields['active']!)) addError('horses.csv', line, `Invalid active boolean "${fields['active']}".`);
+      const active = fields['active']!;
+      const recordAsOf = fields['record_as_of']!;
+      if (!isBool(active)) {
+        addError('horses.csv', line, `Invalid active boolean "${active}".`);
+      } else if (active === 'true') {
+        if (COUNTRIES.has(country)) {
+          activeCountByCountry[country] = (activeCountByCountry[country] ?? 0) + 1;
+        }
+        const check = isValidDate(recordAsOf);
+        if (!check.valid) {
+          addError('horses.csv', line, `record_as_of "${recordAsOf}" must be valid YYYY-MM-DD when active=true.`);
+        } else if (recordAsOf < '2026-07-01' || recordAsOf > '2026-12-31') {
+          addError('horses.csv', line, `record_as_of "${recordAsOf}" must be in 2026-07-01..2026-12-31 for active horses.`);
+        }
+      } else if (recordAsOf !== '') {
+        addError('horses.csv', line, `record_as_of must be empty when active=false (got "${recordAsOf}").`);
+      }
+
       if (!isBool(fields['legend']!)) addError('horses.csv', line, `Invalid legend boolean "${fields['legend']}".`);
 
       if (!SILK_PATTERNS.has(fields['silk_pattern']!)) {
@@ -351,6 +509,12 @@ function main(): void {
     if ((horseCountByCountry['JP'] ?? 0) < 12) {
       addError('horses.csv', null, `Need at least 12 JP horses, found ${horseCountByCountry['JP']}.`);
     }
+    if ((activeCountByCountry['US'] ?? 0) < 8) {
+      addError('horses.csv', null, `Need at least 8 active US horses, found ${activeCountByCountry['US']}.`);
+    }
+    if ((activeCountByCountry['JP'] ?? 0) < 8) {
+      addError('horses.csv', null, `Need at least 8 active JP horses, found ${activeCountByCountry['JP']}.`);
+    }
   }
 
   const titleKeys = new Set<string>();
@@ -358,13 +522,18 @@ function main(): void {
     for (const { line, fields } of titlesCsv.rows) {
       const horseSlug = fields['horse_slug']!;
       const titleEn = fields['title_en']!;
+      const titleJa = fields['title_ja']!;
+      const titleVi = fields['title_vi']!;
       const year = fields['year']!;
       if (!horseSlugs.has(horseSlug)) {
         addError('horse-titles.csv', line, `Unknown horse_slug "${horseSlug}".`);
       }
-      if (!titleEn.trim()) {
-        addError('horse-titles.csv', line, 'title_en is required.');
-      }
+      if (!titleEn.trim()) addError('horse-titles.csv', line, 'title_en is required.');
+      if (!titleJa.trim()) addError('horse-titles.csv', line, 'title_ja is required.');
+      if (!titleVi.trim()) addError('horse-titles.csv', line, 'title_vi is required.');
+      checkTextRules('horse-titles.csv', line, 'title_en', titleEn, 'en');
+      checkTextRules('horse-titles.csv', line, 'title_ja', titleJa, 'ja');
+      checkTextRules('horse-titles.csv', line, 'title_vi', titleVi, 'vi');
       if (!YEAR_RE.test(year)) {
         addError('horse-titles.csv', line, `Invalid year "${year}".`);
       }
@@ -400,8 +569,26 @@ function main(): void {
         jockeyCountByCountry[country] = (jockeyCountByCountry[country] ?? 0) + 1;
       }
 
-      if (!fields['note_vi']!.trim()) addError('jockeys.csv', line, 'note_vi is required.');
-      if (!fields['note_en']!.trim()) addError('jockeys.csv', line, 'note_en is required.');
+      const noteEn = fields['note_en']!;
+      const noteJa = fields['note_ja']!;
+      const noteVi = fields['note_vi']!;
+      if (!noteEn.trim()) addError('jockeys.csv', line, 'note_en is required.');
+      if (!noteJa.trim()) addError('jockeys.csv', line, 'note_ja is required.');
+      if (!noteVi.trim()) addError('jockeys.csv', line, 'note_vi is required.');
+
+      if (noteEn.trim()) {
+        checkTextRules('jockeys.csv', line, 'note_en', noteEn, 'en');
+        checkLatinProse('jockeys.csv', line, 'note_en', noteEn, 2, 4, 25);
+      }
+      if (noteJa.trim()) {
+        checkTextRules('jockeys.csv', line, 'note_ja', noteJa, 'ja');
+        checkJaProse('jockeys.csv', line, 'note_ja', noteJa, 2, 4);
+      }
+      if (noteVi.trim()) {
+        checkTextRules('jockeys.csv', line, 'note_vi', noteVi, 'vi');
+        checkLatinProse('jockeys.csv', line, 'note_vi', noteVi, 2, 4, 25);
+      }
+
       if (!URL_RE.test(fields['source_url']!)) {
         addError('jockeys.csv', line, `Invalid source_url "${fields['source_url']}".`);
       }
@@ -416,6 +603,8 @@ function main(): void {
   }
 
   const hjKeys = new Set<string>();
+  const horsesWithJockey = new Set<string>();
+  const jockeysWithHorse = new Set<string>();
   if (horseJockeysCsv) {
     for (const { line, fields } of horseJockeysCsv.rows) {
       const h = fields['horse_slug']!;
@@ -427,8 +616,24 @@ function main(): void {
         addError('horse-jockeys.csv', line, `Duplicate pair (${h}, ${j}).`);
       } else {
         hjKeys.add(key);
+        horsesWithJockey.add(h);
+        jockeysWithHorse.add(j);
       }
     }
+  }
+
+  for (const h of horseSlugs) {
+    if (!horsesWithJockey.has(h)) {
+      addError('horse-jockeys.csv', null, `Horse "${h}" has no linked jockey.`);
+    }
+  }
+  for (const j of jockeySlugs) {
+    if (!jockeysWithHorse.has(j)) {
+      addError('horse-jockeys.csv', null, `Jockey "${j}" has no linked horse.`);
+    }
+  }
+  if (!jockeysWithHorse.has('irad-ortiz-jr')) {
+    addError('horse-jockeys.csv', null, 'Jockey "irad-ortiz-jr" must have at least one linked horse.');
   }
 
   const eventCountByVenue: Record<string, number> = {};
@@ -476,34 +681,48 @@ function main(): void {
         foundingCountByVenue[venue] = (foundingCountByVenue[venue] ?? 0) + 1;
       }
 
-      const titleVi = fields['title_vi']!;
       const titleEn = fields['title_en']!;
-      if (!titleVi.trim()) addError('venue-events.csv', line, 'title_vi is required.');
+      const titleJa = fields['title_ja']!;
+      const titleVi = fields['title_vi']!;
+      const summaryEn = fields['summary_en']!;
+      const summaryJa = fields['summary_ja']!;
+      const summaryVi = fields['summary_vi']!;
+      const bodyEn = fields['body_en']!;
+      const bodyJa = fields['body_ja']!;
+      const bodyVi = fields['body_vi']!;
+
       if (!titleEn.trim()) addError('venue-events.csv', line, 'title_en is required.');
+      if (!titleJa.trim()) addError('venue-events.csv', line, 'title_ja is required.');
+      if (!titleVi.trim()) addError('venue-events.csv', line, 'title_vi is required.');
+      if (!summaryEn.trim()) addError('venue-events.csv', line, 'summary_en is required.');
+      if (!summaryJa.trim()) addError('venue-events.csv', line, 'summary_ja is required.');
+      if (!summaryVi.trim()) addError('venue-events.csv', line, 'summary_vi is required.');
+      if (!bodyEn.trim()) addError('venue-events.csv', line, 'body_en is required.');
+      if (!bodyJa.trim()) addError('venue-events.csv', line, 'body_ja is required.');
+      if (!bodyVi.trim()) addError('venue-events.csv', line, 'body_vi is required.');
+
+      checkTextRules('venue-events.csv', line, 'title_en', titleEn, 'en');
+      checkTextRules('venue-events.csv', line, 'title_ja', titleJa, 'ja');
+      checkTextRules('venue-events.csv', line, 'title_vi', titleVi, 'vi', true);
+      checkTextRules('venue-events.csv', line, 'summary_en', summaryEn, 'en');
+      checkTextRules('venue-events.csv', line, 'summary_ja', summaryJa, 'ja');
+      checkTextRules('venue-events.csv', line, 'summary_vi', summaryVi, 'vi', true);
+      checkTextRules('venue-events.csv', line, 'body_en', bodyEn, 'en');
+      checkTextRules('venue-events.csv', line, 'body_ja', bodyJa, 'ja');
+      checkTextRules('venue-events.csv', line, 'body_vi', bodyVi, 'vi', true);
+
+      if (summaryEn.trim()) checkLatinProse('venue-events.csv', line, 'summary_en', summaryEn, 1, 1, 20);
+      if (summaryJa.trim()) checkJaProse('venue-events.csv', line, 'summary_ja', summaryJa, 1, 1, 75);
+      if (summaryVi.trim()) checkLatinProse('venue-events.csv', line, 'summary_vi', summaryVi, 1, 1, 20);
+      if (bodyEn.trim()) checkLatinProse('venue-events.csv', line, 'body_en', bodyEn, 2, 4, 25);
+      if (bodyJa.trim()) checkJaProse('venue-events.csv', line, 'body_ja', bodyJa, 2, 4);
+      if (bodyVi.trim()) checkLatinProse('venue-events.csv', line, 'body_vi', bodyVi, 2, 4, 25);
 
       const key = `${venue}\0${yearStr}\0${titleEn}`;
       if (eventKeys.has(key)) {
         addError('venue-events.csv', line, `Duplicate (venue_slug, year, title_en): (${venue}, ${yearStr}, ${titleEn}).`);
       } else {
         eventKeys.add(key);
-      }
-
-      const bodyVi = fields['body_vi']!;
-      const bodyEn = fields['body_en']!;
-      const viStrict = countSentencesStrict(bodyVi);
-      const viSmart = countSentencesSmart(bodyVi);
-      const enStrict = countSentencesStrict(bodyEn);
-      const enSmart = countSentencesSmart(bodyEn);
-
-      if (viSmart < 2 || viSmart > 4) {
-        addError('venue-events.csv', line, `body_vi has ${viSmart} sentences (must be 2-4).`);
-      } else if (viStrict !== viSmart) {
-        addError('venue-events.csv', line, `body_vi has ambiguous period abbreviations (strict=${viStrict}, smart=${viSmart}).`);
-      }
-      if (enSmart < 2 || enSmart > 4) {
-        addError('venue-events.csv', line, `body_en has ${enSmart} sentences (must be 2-4).`);
-      } else if (enStrict !== enSmart) {
-        addError('venue-events.csv', line, `body_en has ambiguous period abbreviations (strict=${enStrict}, smart=${enSmart}).`);
       }
 
       if (!isBool(fields['featured']!)) {
@@ -549,7 +768,9 @@ function main(): void {
   }
 
   console.log('=== Content Validation Summary ===');
-  console.log(`horses.csv:        ${horsesCsv?.rows.length ?? 0} rows (US=${horseCountByCountry['US']}, JP=${horseCountByCountry['JP']})`);
+  console.log(
+    `horses.csv:        ${horsesCsv?.rows.length ?? 0} rows (US=${horseCountByCountry['US']} [active=${activeCountByCountry['US']}], JP=${horseCountByCountry['JP']} [active=${activeCountByCountry['JP']}])`,
+  );
   console.log(`horse-titles.csv:  ${titlesCsv?.rows.length ?? 0} rows`);
   console.log(`jockeys.csv:       ${jockeysCsv?.rows.length ?? 0} rows (US=${jockeyCountByCountry['US']}, JP=${jockeyCountByCountry['JP']})`);
   console.log(`horse-jockeys.csv: ${horseJockeysCsv?.rows.length ?? 0} rows`);
