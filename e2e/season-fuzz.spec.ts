@@ -3,9 +3,11 @@ import { expect, test } from '@playwright/test';
 test('handles malformed, repeated, wildcard, quote, and 5000-char search parameters cleanly', async ({ page }) => {
   test.setTimeout(60_000);
   const badUrls = [
-    '/vi/season?month=13&page=-1&country=XX&grade=G9&surface=ice',
+    '/vi/season?month=13&page=-1&country=XX&grade=G9&discipline=flying&surface=ice',
     '/ja/season?page=99999&view=all',
-    '/vi/season?month=5&month=6&country=JP&country=US',
+    '/vi/season?month=5&month=6&country=JP&country=US&discipline=banei&discipline=gallop',
+    '/season?grade=ungraded&discipline=banei',
+    '/season?grade=ungraded&discipline=harness',
     `/ja/season?q=${encodeURIComponent('a'.repeat(5000))}`,
     `/vi/season?q=${encodeURIComponent('%')}`,
     `/ja/season?q=${encodeURIComponent('_')}`,

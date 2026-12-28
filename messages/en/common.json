@@ -79,7 +79,7 @@
       },
       "standsRegion": "Stands along the homestretch",
       "finishLine": "Finish line",
-      "straightTrackNote": "Straight draft-horse course with two hills"
+      "straightTrackNote": "200 m straight Ban'ei course with two hills"
     },
     "grade": {
       "G1": "G1",
@@ -90,6 +90,11 @@
       "pending": "Pending {grade}",
       "ariaLabel": "Grade {grade}",
       "jumpAriaLabel": "Jump grade {grade}"
+    },
+    "discipline": {
+      "harness": "Harness",
+      "banei": "Ban'ei",
+      "ariaLabel": "Racing type: {discipline}"
     },
     "tentative": {
       "date": "Provisional",

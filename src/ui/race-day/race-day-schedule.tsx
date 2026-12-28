@@ -4,6 +4,7 @@ import { formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import type { RaceDayDetail } from '@/modules/race-days';
+import { DisciplineTag } from '@/ui/discipline-tag';
 import { GradeTag } from '@/ui/grade-tag';
 import { ProperName } from '@/ui/proper-name';
 import { SourceLink } from '@/ui/source-link';
@@ -44,7 +45,13 @@ function HeadlineRaceBlock({
     <article className="mt-6 border-y-2 border-ink bg-surface py-6 px-5 min-[768px]:px-7">
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="text-[0.95rem] font-semibold text-ink">{t('mainRaceLabel')}</span>
-        <GradeTag grade={race.grade} obstacle={race.obstacle} pendingGrade={race.pendingGrade} />
+        <GradeTag
+          grade={race.grade}
+          localGrade={race.localGrade}
+          obstacle={race.obstacle}
+          pendingGrade={race.pendingGrade}
+        />
+        <DisciplineTag discipline={race.discipline} />
         {race.dateStatus === 'tentative' ? <TentativeTag kind="date" /> : null}
       </div>
 
@@ -161,13 +168,15 @@ export function RaceDaySchedule({ day }: RaceDayScheduleProps) {
                         <ProperName nameEn={race.nameEn} nameJa={race.nameJa} layout="stacked" />
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-2 text-[0.92rem]">
+                        <DisciplineTag discipline={race.discipline} />
                         {race.dateStatus === 'tentative' ? <TentativeTag kind="date" /> : null}
                         <SourceLink href={race.sourceUrl} />
                       </span>
                     </td>
-                    <td className="min-[768px]:py-4 min-[768px]:pr-4 min-[768px]:align-top">
+                    <td className="empty:hidden min-[768px]:py-4 min-[768px]:pr-4 min-[768px]:align-top min-[768px]:empty:table-cell">
                       <GradeTag
                         grade={race.grade}
+                        localGrade={race.localGrade}
                         obstacle={race.obstacle}
                         pendingGrade={race.pendingGrade}
                       />

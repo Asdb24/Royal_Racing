@@ -1,12 +1,19 @@
-import type { Country, Grade, SeasonFilters, Surface } from '@/modules/race-days';
-import { sanitizeTextInput } from './cache-keys';
+import type { Country, Discipline, GradeFilter, SeasonFilters, Surface } from '@/modules/race-days';
+import {
+  normalizeCountry,
+  normalizeDiscipline,
+  normalizeGradeFilter,
+  normalizeSurface,
+  sanitizeTextInput,
+} from './cache-keys';
 
 export interface SeasonQueryParams {
   season?: number;
   country?: Country;
   region?: string;
   month?: number;
-  grade?: Grade;
+  grade?: GradeFilter;
+  discipline?: Discipline;
   surface?: Surface;
   q?: string;
   view?: 'all';
@@ -14,14 +21,10 @@ export interface SeasonQueryParams {
 }
 
 export interface SeasonFilterChip {
-  key: 'country' | 'region' | 'month' | 'grade' | 'surface' | 'q';
+  key: 'country' | 'region' | 'month' | 'grade' | 'discipline' | 'surface' | 'q';
   label: string;
   removeHref: string;
 }
-
-const VALID_COUNTRIES = new Set<string>(['US', 'JP']);
-const VALID_GRADES = new Set<string>(['G1', 'G2', 'G3', 'L']);
-const VALID_SURFACES = new Set<string>(['dirt', 'turf', 'synthetic', 'jump']);
 
 function firstString(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -39,13 +42,11 @@ export function parseSeasonSearchParams(
   const seasonRaw = sanitizeTextInput(firstString(rawParams.season), 6);
   if (seasonRaw && /^\d{4}$/.test(seasonRaw)) {
     const year = Number(seasonRaw);
-    if (year >= 2000 && year <= 2100) {
-      params.season = year;
-    }
+    if (year >= 2000 && year <= 2100) params.season = year;
   }
 
-  const country = sanitizeTextInput(firstString(rawParams.country), 10)?.toUpperCase();
-  if (country && VALID_COUNTRIES.has(country)) params.country = country as Country;
+  const country = normalizeCountry(sanitizeTextInput(firstString(rawParams.country), 10));
+  if (country) params.country = country;
 
   const region = sanitizeTextInput(firstString(rawParams.region), 100);
   if (region) params.region = region;
@@ -56,11 +57,14 @@ export function parseSeasonSearchParams(
     if (month >= 1 && month <= 12) params.month = month;
   }
 
-  const grade = sanitizeTextInput(firstString(rawParams.grade), 4)?.toUpperCase();
-  if (grade && VALID_GRADES.has(grade)) params.grade = grade as Grade;
+  const grade = normalizeGradeFilter(sanitizeTextInput(firstString(rawParams.grade), 16));
+  if (grade) params.grade = grade;
 
-  const surface = sanitizeTextInput(firstString(rawParams.surface), 20)?.toLowerCase();
-  if (surface && VALID_SURFACES.has(surface)) params.surface = surface as Surface;
+  const discipline = normalizeDiscipline(sanitizeTextInput(firstString(rawParams.discipline), 16));
+  if (discipline) params.discipline = discipline;
+
+  const surface = normalizeSurface(sanitizeTextInput(firstString(rawParams.surface), 20));
+  if (surface) params.surface = surface;
 
   const q = normalizeSearchQuery(firstString(rawParams.q));
   if (q) params.q = q;
@@ -83,6 +87,7 @@ export function toSeasonFilters(params: SeasonQueryParams): SeasonFilters {
   if (params.region) filters.region = params.region;
   if (params.month !== undefined) filters.month = params.month;
   if (params.grade) filters.grade = params.grade;
+  if (params.discipline) filters.discipline = params.discipline;
   if (params.surface) filters.surface = params.surface;
   if (params.q) filters.q = params.q;
   return filters;
@@ -99,6 +104,7 @@ export function buildSeasonHref(
   if (merged.region) qs.set('region', merged.region);
   if (merged.month !== undefined) qs.set('month', String(merged.month));
   if (merged.grade) qs.set('grade', merged.grade);
+  if (merged.discipline) qs.set('discipline', merged.discipline);
   if (merged.surface) qs.set('surface', merged.surface);
   if (merged.q) qs.set('q', merged.q);
   if (merged.view === 'all') qs.set('view', 'all');
@@ -116,6 +122,7 @@ export function seasonParamsToRecord(
     region: params.region,
     month: params.month !== undefined ? String(params.month) : undefined,
     grade: params.grade,
+    discipline: params.discipline,
     surface: params.surface,
     q: params.q,
     view: params.view,
@@ -128,6 +135,7 @@ export function hasActiveSeasonFilters(params: SeasonQueryParams): boolean {
       params.region ||
       params.month !== undefined ||
       params.grade ||
+      params.discipline ||
       params.surface ||
       params.q,
   );
@@ -139,6 +147,7 @@ export function countActiveAdvancedFilters(params: SeasonQueryParams): number {
   if (params.region) count += 1;
   if (params.month !== undefined) count += 1;
   if (params.grade) count += 1;
+  if (params.discipline) count += 1;
   if (params.surface) count += 1;
   return count;
 }
@@ -147,7 +156,8 @@ export interface SeasonChipFormatters {
   country: (code: Country) => string;
   region: (region: string) => string;
   month: (month: number) => string;
-  grade: (grade: Grade) => string;
+  grade: (grade: GradeFilter) => string;
+  discipline: (discipline: Discipline) => string;
   surface: (surface: Surface) => string;
   search: (q: string) => string;
 }
@@ -157,7 +167,6 @@ export function buildSeasonFilterChips(
   formatters: SeasonChipFormatters,
 ): SeasonFilterChip[] {
   const chips: SeasonFilterChip[] = [];
-
   if (params.country) {
     chips.push({
       key: 'country',
@@ -186,6 +195,13 @@ export function buildSeasonFilterChips(
       removeHref: buildSeasonHref(params, { grade: undefined, page: 1 }),
     });
   }
+  if (params.discipline) {
+    chips.push({
+      key: 'discipline',
+      label: formatters.discipline(params.discipline),
+      removeHref: buildSeasonHref(params, { discipline: undefined, page: 1 }),
+    });
+  }
   if (params.surface) {
     chips.push({
       key: 'surface',
@@ -200,6 +216,5 @@ export function buildSeasonFilterChips(
       removeHref: buildSeasonHref(params, { q: undefined, page: 1 }),
     });
   }
-
   return chips;
 }

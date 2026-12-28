@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { formatShortDate } from '@/lib/dates';
+import { formatShortDateRange } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import type { BiggestRaceDayItem } from '@/lib/season-data';
 import { GradeTag } from '@/ui/grade-tag';
@@ -31,12 +31,13 @@ export function SeasonHighlights({ items }: SeasonHighlightsProps) {
 
       <ul className="relative mt-2 flex w-full max-w-full list-none flex-nowrap divide-x divide-rule overflow-x-auto border-y border-rule p-0 scroll-px-4">
         {items.map((item) => {
-          const dateText = formatShortDate(item.onDate, locale);
+          const dateText = formatShortDateRange(item.onDate, item.endDate, locale);
           const priceText = item.minPrice
             ? t('fromPrice', {
                 price: formatMoney(item.minPrice.priceMinor, item.minPrice.currency, locale),
               })
             : null;
+          const showJa = locale === 'ja';
 
           return (
             <li
@@ -58,6 +59,7 @@ export function SeasonHighlights({ items }: SeasonHighlightsProps) {
                     </time>
                     <GradeTag
                       grade={item.headlineRace.grade}
+                      localGrade={item.headlineRace.localGrade}
                       obstacle={item.headlineRace.obstacle}
                       className="shrink-0"
                     />
@@ -65,7 +67,7 @@ export function SeasonHighlights({ items }: SeasonHighlightsProps) {
                   <p className="mt-1 text-base leading-snug font-semibold text-ink [&_[lang='ja']]:text-[0.9rem]">
                     <ProperName
                       nameEn={item.headlineRace.nameEn}
-                      nameJa={item.headlineRace.nameJa}
+                      nameJa={showJa ? item.headlineRace.nameJa : null}
                       layout="stacked"
                     />
                   </p>
@@ -73,7 +75,11 @@ export function SeasonHighlights({ items }: SeasonHighlightsProps) {
 
                 <div className="space-y-1 text-[0.9rem] tabular-nums">
                   <p className="min-w-0 text-muted [&_[lang='ja']]:text-[0.9rem]">
-                    <ProperName nameEn={item.venueNameEn} nameJa={item.venueNameJa} layout="stacked" />
+                    <ProperName
+                      nameEn={item.venueNameEn}
+                      nameJa={showJa ? item.venueNameJa : null}
+                      layout="stacked"
+                    />
                     <span className="mt-0.5 block">{t(`countries.${item.country}`)}</span>
                   </p>
                   {priceText ? (

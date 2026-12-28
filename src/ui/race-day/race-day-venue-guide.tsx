@@ -61,7 +61,11 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
 
           {day.venue.circumferenceM ? (
             <div className="border-t border-rule pt-3">
-              <dt className="text-[0.92rem] text-muted">{t('venueCircumference')}</dt>
+              <dt className="text-[0.92rem] text-muted">
+                {day.venue.direction === 'straight'
+                  ? t('venueTrackLength')
+                  : t('venueCircumference')}
+              </dt>
               <dd className="mt-1 text-base font-semibold text-ink tabular-nums">
                 {formatDistance(day.venue.circumferenceM, locale, { country: day.venue.country })}
               </dd>

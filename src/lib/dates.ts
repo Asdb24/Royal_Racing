@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/routing';
+export { formatShortDateRange } from './date-range';
 
 const DAY_MS = 86_400_000;
 

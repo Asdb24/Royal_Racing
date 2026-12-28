@@ -24,6 +24,20 @@
       "US": "United States",
       "JP": "Japan"
     },
+    "grades": {
+      "ungraded": "Local races"
+    },
+    "disciplines": {
+      "gallop": "Gallop",
+      "harness": "Harness racing",
+      "banei": "Ban'ei draft racing"
+    },
+    "disciplineGuide": {
+      "heading": "About racing types",
+      "gallop": "Riders sit on thoroughbreds at a full gallop on flat or jump courses.",
+      "harness": "Horses trot or pace while pulling a driver in a light two-wheeled sulky.",
+      "banei": "Heavy draft horses pull weighted sleds up a 200 m straight sand track with two hills."
+    },
     "surfaces": {
       "turf": "Turf",
       "dirt": "Dirt",
@@ -38,6 +52,7 @@
       "region": "State or prefecture",
       "month": "Month",
       "grade": "Grade",
+      "discipline": "Racing type",
       "surface": "Surface",
       "search": "Search race name",
       "searchButton": "Search",
@@ -48,6 +63,7 @@
       "chipRegion": "Region: {value}",
       "chipMonth": "Month: {value}",
       "chipGrade": "Grade: {value}",
+      "chipDiscipline": "Racing type: {value}",
       "chipSurface": "Surface: {value}",
       "chipSearch": "Search: {value}"
     },

@@ -27,7 +27,7 @@ describe('season-data venue counts and normalized queries', () => {
   it('matches venue race counts with active country, month, and grade filters', async () => {
     const now = new Date('2027-01-01T00:00:00Z');
     const allCounts = await queryFilteredVenueCounts(db, { page: 1 }, { now });
-    expect(allCounts.reduce((acc, row) => acc + row.raceCount, 0)).toBe(865);
+    expect(allCounts.reduce((acc, row) => acc + row.raceCount, 0)).toBe(1197);
     const jpMayG1 = await queryFilteredVenueCounts(db, { country: 'JP', month: 5, grade: 'G1', page: 1 }, { now });
     expect(jpMayG1.find((row) => row.slug === 'tokyo')?.raceCount).toBeGreaterThanOrEqual(1);
     expect(jpMayG1.every((row) => row.raceCount > 0)).toBe(true);
@@ -52,7 +52,7 @@ describe('season-data venue counts and normalized queries', () => {
     const upcomingTotal = (await queryFilteredVenueCounts(db, { page: 1 }, { now: midYear })).reduce((a, r) => a + r.raceCount, 0);
     const fullTotal = (await queryFilteredVenueCounts(db, { view: 'all', page: 1 }, { now: midYear })).reduce((a, r) => a + r.raceCount, 0);
     expect(upcomingTotal).toBeLessThan(fullTotal);
-    expect(fullTotal).toBe(865);
+    expect(fullTotal).toBe(1197);
   });
 });
 
@@ -65,18 +65,21 @@ describe('season separation and biggest race days', () => {
 
     const upcoming = await querySeasonRaces(db, { page: 1 }, 2027, { now: midYear });
     const allDates = await querySeasonRaces(db, { view: 'all', page: 1 }, 2027, { now: midYear });
-    expect(allDates.total).toBe(865);
+    expect(allDates.total).toBe(1197);
     expect(upcoming.total).toBeLessThan(allDates.total);
     expect(upcoming.items.every((item) => item.season === 2027)).toBe(true);
     expect(allDates.items.every((item) => item.season === 2027)).toBe(true);
     expect((allDates.items[0]?.onDate ?? '') < '2027-06-01').toBe(true);
   });
 
-  it('ranks up to 5 biggest upcoming race days purely from data with min stand price', async () => {
+  it('ranks up to 5 biggest upcoming race days with country balance, date ranges, and min stand price', async () => {
     const biggest = await queryBiggestRaceDays(db, 2027, { now: new Date('2027-01-01T00:00:00Z'), limit: 5 });
     expect(biggest).toHaveLength(5);
     expect(biggest.every((d) => d.g1Count >= 1)).toBe(true);
-    expect(biggest[0]!.g1Count).toBeGreaterThanOrEqual(biggest[1]!.g1Count);
+    expect(biggest.filter((d) => d.country === 'US').length).toBeGreaterThanOrEqual(2);
+    expect(biggest.filter((d) => d.country === 'JP').length).toBeGreaterThanOrEqual(2);
+    const dates = biggest.map((d) => d.onDate);
+    expect(dates).toEqual([...dates].sort());
     expect(biggest[0]!.headlineRace.nameEn.length).toBeGreaterThan(0);
     expect(biggest[0]!.minPrice?.priceMinor).toBeGreaterThan(0);
     expect(Object.keys(await queryDayMinPrices(db, biggest.map((d) => d.raceDaySlug))).length).toBe(5);

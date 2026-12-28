@@ -79,7 +79,7 @@
       },
       "standsRegion": "ホームストレッチ沿いのスタンド",
       "finishLine": "ゴール板",
-      "straightTrackNote": "2つの障害を越えるばんえい直線コース"
+      "straightTrackNote": "2つの障害を越える直線200mのばんえいコース"
     },
     "grade": {
       "G1": "G1",
@@ -90,6 +90,11 @@
       "pending": "{grade}申請中",
       "ariaLabel": "格付け {grade}",
       "jumpAriaLabel": "障害重賞 {grade}"
+    },
+    "discipline": {
+      "harness": "ハーネス",
+      "banei": "ばんえい",
+      "ariaLabel": "レース形式：{discipline}"
     },
     "tentative": {
       "date": "予定",

@@ -10,8 +10,21 @@ import {
 describe('season-params parsing', () => {
   it('ignores invalid parameters and defaults page to 1', () => {
     expect(
-      parseSeasonSearchParams({ month: '13', page: '-1', country: 'XX', grade: 'G9', surface: 'ice', view: 'invalid' }),
+      parseSeasonSearchParams({ month: '13', page: '-1', country: 'XX', grade: 'G9', discipline: 'flying', surface: 'ice', view: 'invalid' }),
     ).toEqual({ page: 1 });
+  });
+
+  it('accepts ungraded grade and valid discipline values case-insensitively', () => {
+    expect(parseSeasonSearchParams({ grade: 'ungraded', discipline: 'BANEI' })).toEqual({
+      grade: 'ungraded',
+      discipline: 'banei',
+      page: 1,
+    });
+    expect(parseSeasonSearchParams({ grade: ' UNGRADED ', discipline: ['harness', 'gallop'] })).toEqual({
+      grade: 'ungraded',
+      discipline: 'harness',
+      page: 1,
+    });
   });
 
   it('takes the first value from repeated params', () => {
@@ -54,20 +67,21 @@ describe('season-params urls, seasons, and chips', () => {
     expect(countActiveAdvancedFilters({ page: 1 })).toBe(0);
     expect(countActiveAdvancedFilters({ q: 'Derby', page: 1 })).toBe(0);
     expect(countActiveAdvancedFilters({ country: 'US', grade: 'G1', q: 'Derby', page: 1 })).toBe(2);
-    expect(countActiveAdvancedFilters({ country: 'US', region: 'Kentucky', month: 5, grade: 'G1', surface: 'dirt', page: 1 })).toBe(5);
+    expect(countActiveAdvancedFilters({ country: 'US', region: 'Kentucky', month: 5, grade: 'G1', discipline: 'harness', surface: 'dirt', page: 1 })).toBe(6);
   });
 
-  it('builds removable filter chips where removing country also clears region', () => {
+  it('builds removable filter chips where removing country also clears region and discipline/ungraded work', () => {
     const chips = buildSeasonFilterChips(
-      { country: 'US', region: 'Kentucky', grade: 'G1', page: 2 },
+      { country: 'US', region: 'Kentucky', grade: 'ungraded', discipline: 'harness', page: 2 },
       {
         country: (c) => `Country: ${c}`, region: (r) => `Region: ${r}`, month: (m) => `Month: ${m}`,
-        grade: (g) => `Grade: ${g}`, surface: (s) => `Surface: ${s}`, search: (q) => `Search: ${q}`,
+        grade: (g) => `Grade: ${g}`, discipline: (d) => `Type: ${d}`, surface: (s) => `Surface: ${s}`, search: (q) => `Search: ${q}`,
       },
     );
-    expect(chips).toHaveLength(3);
-    expect(chips[0]?.removeHref).toBe('/season?grade=G1');
-    expect(chips[1]?.removeHref).toBe('/season?country=US&grade=G1');
-    expect(chips[2]?.removeHref).toBe('/season?country=US&region=Kentucky');
+    expect(chips).toHaveLength(4);
+    expect(chips[0]?.removeHref).toBe('/season?grade=ungraded&discipline=harness');
+    expect(chips[1]?.removeHref).toBe('/season?country=US&grade=ungraded&discipline=harness');
+    expect(chips[2]?.removeHref).toBe('/season?country=US&region=Kentucky&discipline=harness');
+    expect(chips[3]?.removeHref).toBe('/season?country=US&region=Kentucky&grade=ungraded');
   });
 });

@@ -4,6 +4,7 @@ import {
   formatMonthHeading,
   formatRaceDate,
   formatShortDate,
+  formatShortDateRange,
   formatStart,
   formatTimeZoneAbbr,
   sameIsoWeekday,
@@ -38,6 +39,22 @@ describe('formatShortDate', () => {
     expect(formatShortDate('2027-05-30', 'en')).toBe('May 30, 2027');
     expect(formatShortDate('2027-05-30', 'ja')).toBe('2027年5月30日');
     expect(formatShortDate('2027-05-30', 'vi')).toBe('30/05/2027');
+  });
+});
+
+describe('formatShortDateRange', () => {
+  it('formats single-day, same-month, cross-month, and cross-year ranges per locale', () => {
+    expect(formatShortDateRange('2027-05-30', null, 'en')).toBe('May 30, 2027');
+    expect(formatShortDateRange('2027-05-30', '2027-05-30', 'vi')).toBe('30/05/2027');
+    expect(formatShortDateRange('2027-10-29', '2027-10-30', 'en')).toBe('Oct 29–30, 2027');
+    expect(formatShortDateRange('2027-10-29', '2027-10-30', 'ja')).toBe('2027年10月29日〜30日');
+    expect(formatShortDateRange('2027-10-29', '2027-10-30', 'vi')).toBe('29–30/10/2027');
+    expect(formatShortDateRange('2027-04-30', '2027-05-01', 'en')).toBe('Apr 30 – May 1, 2027');
+    expect(formatShortDateRange('2027-04-30', '2027-05-01', 'ja')).toBe('2027年4月30日〜5月1日');
+    expect(formatShortDateRange('2027-04-30', '2027-05-01', 'vi')).toBe('30/04–01/05/2027');
+    expect(formatShortDateRange('2027-12-31', '2028-01-01', 'en')).toBe('Dec 31, 2027 – Jan 1, 2028');
+    expect(formatShortDateRange('2027-12-31', '2028-01-01', 'ja')).toBe('2027年12月31日〜2028年1月1日');
+    expect(formatShortDateRange('2027-12-31', '2028-01-01', 'vi')).toBe('31/12/2027–01/01/2028');
   });
 });
 

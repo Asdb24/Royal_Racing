@@ -1,10 +1,10 @@
-import { and, asc, eq, inArray, ne, notInArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { escapeLikePattern } from '@/db/like';
 import { normalizeSearchText } from '@/db/text';
 import { raceDays, raceDayStands, raceSeries, races, venues } from '@/db/schema';
-import type { Country, RaceListResult } from '@/modules/race-days';
-import { rankBiggestRaceDays, type BiggestRaceDayItem } from './season-highlights-rank';
+import type { RaceListResult } from '@/modules/race-days';
+import type { BiggestRaceDayItem } from './season-highlights-rank';
 import type { SeasonQueryParams } from './season-params';
 
 export { type BiggestRaceDayItem };
@@ -23,14 +23,14 @@ export interface DayMinPrice {
   currency: 'USD' | 'JPY';
 }
 
-const GRADE_RANK_SQL = sql`CASE ${races.grade} WHEN 'G1' THEN 1 WHEN 'G2' THEN 2 WHEN 'G3' THEN 3 ELSE 4 END`;
+const GRADE_RANK_SQL = sql`CASE ${races.grade} WHEN 'G1' THEN 1 WHEN 'G2' THEN 2 WHEN 'G3' THEN 3 WHEN 'L' THEN 4 ELSE 5 END`;
 
 function buildSeasonConditions(
   params: SeasonQueryParams,
   season: number | undefined,
   nowIso: string,
   includeDraftFilter: boolean,
-): SQL[] {
+): { conditions: SQL[]; needsSeriesJoin: boolean } {
   const conditions: SQL[] = [];
   if (includeDraftFilter) conditions.push(ne(raceDays.status, 'draft'));
   if (season !== undefined) conditions.push(eq(races.season, season));
@@ -40,13 +40,17 @@ function buildSeasonConditions(
   if (params.country) conditions.push(eq(venues.country, params.country));
   const region = params.region ? normalizeSearchText(params.region) : '';
   if (region.length > 0) conditions.push(sql`lower(${venues.region}) = lower(${region})`);
-  if (params.grade) conditions.push(eq(races.grade, params.grade));
+  if (params.grade === 'ungraded') conditions.push(isNull(races.grade));
+  else if (params.grade) conditions.push(eq(races.grade, params.grade));
+  if (params.discipline) conditions.push(eq(races.discipline, params.discipline));
   if (params.surface) conditions.push(eq(races.surface, params.surface));
   if (params.month !== undefined) {
     conditions.push(sql`EXTRACT(MONTH FROM ${raceDays.onDate})::int = ${params.month}`);
   }
   const q = params.q ? normalizeSearchText(params.q) : '';
+  let needsSeriesJoin = false;
   if (q.length > 0) {
+    needsSeriesJoin = true;
     const pattern = `%${escapeLikePattern(q)}%`;
     conditions.push(
       or(
@@ -55,7 +59,7 @@ function buildSeasonConditions(
       )!,
     );
   }
-  return conditions;
+  return { conditions, needsSeriesJoin };
 }
 
 export async function queryAvailableSeasons(
@@ -98,6 +102,26 @@ export function resolveDefaultSeason(
   return now.getUTCFullYear();
 }
 
+async function countSeasonRaces(
+  database: Db,
+  whereClause: SQL | undefined,
+  needsSeriesJoin: boolean,
+): Promise<number> {
+  const base = database
+    .select({ total: sql<number>`count(*)::int` })
+    .from(races);
+  const joined = needsSeriesJoin
+    ? base
+        .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
+        .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+        .innerJoin(venues, eq(raceDays.venueId, venues.id))
+    : base
+        .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+        .innerJoin(venues, eq(raceDays.venueId, venues.id));
+  const [countRow] = await joined.where(whereClause);
+  return countRow?.total ?? 0;
+}
+
 export async function querySeasonRaces(
   database: Db,
   params: SeasonQueryParams,
@@ -105,16 +129,9 @@ export async function querySeasonRaces(
   opts?: { now?: Date },
 ): Promise<RaceListResult> {
   const nowIso = (opts?.now ?? new Date()).toISOString();
-  const whereClause = and(...buildSeasonConditions(params, season, nowIso, true));
-  const [countRow] = await database
-    .select({ total: sql<number>`count(*)::int` })
-    .from(races)
-    .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
-    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
-    .innerJoin(venues, eq(raceDays.venueId, venues.id))
-    .where(whereClause);
-
-  const total = countRow?.total ?? 0;
+  const { conditions, needsSeriesJoin } = buildSeasonConditions(params, season, nowIso, true);
+  const whereClause = and(...conditions);
+  const total = await countSeasonRaces(database, whereClause, needsSeriesJoin);
   if (total === 0) return { items: [], total: 0, page: 1, pages: 1 };
 
   const pages = Math.max(1, Math.ceil(total / SEASON_PAGE_SIZE));
@@ -139,6 +156,8 @@ export async function querySeasonRaces(
       raceDayDateStatus: raceDays.dateStatus,
       status: raceDays.status,
       grade: races.grade,
+      localGrade: races.localGrade,
+      discipline: races.discipline,
       pendingGrade: races.pendingGrade,
       surface: races.surface,
       distanceM: races.distanceM,
@@ -190,57 +209,27 @@ export async function queryFilteredVenueCounts(
     params.month !== undefined && params.season === undefined && opts?.season === undefined
       ? { ...params, view: 'all' }
       : params;
-  const conditions = buildSeasonConditions(effectiveParams, opts?.season ?? params.season, nowIso, false);
-  return database
-    .select({ slug: venues.slug, raceCount: sql<number>`count(${races.id})::int` })
-    .from(races)
-    .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
-    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
-    .innerJoin(venues, eq(raceDays.venueId, venues.id))
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .groupBy(venues.slug);
-}
-
-export async function queryBiggestRaceDays(
-  database: Db,
-  season: number,
-  opts?: { country?: Country; now?: Date; limit?: number },
-): Promise<BiggestRaceDayItem[]> {
-  const nowIso = (opts?.now ?? new Date()).toISOString();
-  const conditions: SQL[] = [
-    eq(races.season, season),
-    notInArray(raceDays.status, ['draft', 'cancelled']),
-    sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
-  ];
-  if (opts?.country) conditions.push(eq(venues.country, opts.country));
-
-  const rows = await database
-    .select({
-      raceDaySlug: raceDays.slug,
-      onDate: raceDays.onDate,
-      venueSlug: venues.slug,
-      venueNameEn: venues.nameEn,
-      venueNameJa: venues.nameJa,
-      country: venues.country,
-      region: venues.region,
-      status: raceDays.status,
-      dayDateStatus: raceDays.dateStatus,
-      raceSlug: raceSeries.slug,
-      raceNameEn: raceSeries.nameEn,
-      raceNameJa: raceSeries.nameJa,
-      grade: races.grade,
-      obstacle: races.obstacle,
-      dateStatus: races.dateStatus,
-      startsAt: races.startsAt,
-      distanceM: races.distanceM,
-    })
-    .from(races)
-    .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
-    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
-    .innerJoin(venues, eq(raceDays.venueId, venues.id))
-    .where(and(...conditions));
-
-  const ranked = rankBiggestRaceDays(rows, opts?.limit ?? 5);
-  const prices = await queryDayMinPrices(database, ranked.map((item) => item.raceDaySlug));
-  return ranked.map((item) => ({ ...item, minPrice: prices[item.raceDaySlug] ?? null }));
+  const { conditions, needsSeriesJoin } = buildSeasonConditions(
+    effectiveParams,
+    opts?.season ?? params.season,
+    nowIso,
+    false,
+  );
+  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+  return needsSeriesJoin
+    ? database
+        .select({ slug: venues.slug, raceCount: sql<number>`count(${races.id})::int` })
+        .from(races)
+        .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
+        .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+        .innerJoin(venues, eq(raceDays.venueId, venues.id))
+        .where(whereClause)
+        .groupBy(venues.slug)
+    : database
+        .select({ slug: venues.slug, raceCount: sql<number>`count(${races.id})::int` })
+        .from(races)
+        .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+        .innerJoin(venues, eq(raceDays.venueId, venues.id))
+        .where(whereClause)
+        .groupBy(venues.slug);
 }

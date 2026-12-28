@@ -80,6 +80,7 @@
     "venueOrganiser": "Organiser",
     "venueDirection": "Turn direction",
     "venueCircumference": "Track circumference",
+    "venueTrackLength": "Track length",
     "venueTimezone": "Time zone",
     "openVenuePage": "Open racecourse guide and history"
   }

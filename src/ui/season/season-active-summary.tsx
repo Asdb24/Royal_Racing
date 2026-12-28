@@ -30,7 +30,17 @@ export function SeasonActiveSummary({
       t('filters.chipMonth', {
         value: formatMonthHeading(`${activeSeason}-${String(m).padStart(2, '0')}`, locale),
       }),
-    grade: (value) => t('filters.chipGrade', { value: value === 'L' ? listedLabel : value }),
+    grade: (value) =>
+      t('filters.chipGrade', {
+        value:
+          value === 'L'
+            ? listedLabel
+            : value === 'ungraded'
+              ? t('grades.ungraded')
+              : value,
+      }),
+    discipline: (value) =>
+      t('filters.chipDiscipline', { value: t(`disciplines.${value}`) }),
     surface: (surface) => t('filters.chipSurface', { value: t(`surfaces.${surface}`) }),
     search: (value) => t('filters.chipSearch', { value }),
   });

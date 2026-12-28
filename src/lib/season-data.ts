@@ -2,14 +2,22 @@ import { unstable_cache } from 'next/cache';
 import { connection } from 'next/server';
 import { db } from '@/db/client';
 import type { VenueListItem } from '@/modules/catalog';
-import type { Country, Grade, RaceListResult, Surface } from '@/modules/race-days';
-import { CacheSkipError, normalizeSeasonFiltersForCache, toFiniteRaceFilters } from './cache-keys';
+import type { Country, RaceListResult } from '@/modules/race-days';
+import {
+  CacheSkipError,
+  normalizeCountry,
+  normalizeDiscipline,
+  normalizeGradeFilter,
+  normalizeSeasonFiltersForCache,
+  normalizeSurface,
+  toFiniteRaceFilters,
+} from './cache-keys';
 import { reviveDates } from './cache-tags';
 import { getCachedVenues } from './page-data';
+import { queryBiggestRaceDays } from './season-highlights-query';
 import { toSeasonFilters, type SeasonQueryParams } from './season-params';
 import {
   queryAvailableSeasons,
-  queryBiggestRaceDays,
   queryDayMinPrices,
   queryFilteredVenueCounts,
   querySeasonRaces,
@@ -77,56 +85,59 @@ const cachedAvailableSeasons = unstable_cache(
 const cachedSeasonRacesTuple = unstable_cache(
   async (
     seasonKey: string, countryKey: string, regionKey: string,
-    monthKey: string, gradeKey: string, surfaceKey: string,
-    viewKey: string, pageKey: string,
+    monthKey: string, gradeKey: string, disciplineKey: string,
+    surfaceKey: string, viewKey: string, pageKey: string,
   ) => {
     const result = await querySeasonRaces(db(), {
-      country: countryKey ? (countryKey as Country) : undefined,
+      country: normalizeCountry(countryKey),
       region: regionKey || undefined,
       month: monthKey ? Number(monthKey) : undefined,
-      grade: gradeKey ? (gradeKey as Grade) : undefined,
-      surface: surfaceKey ? (surfaceKey as Surface) : undefined,
+      grade: normalizeGradeFilter(gradeKey),
+      discipline: normalizeDiscipline(disciplineKey),
+      surface: normalizeSurface(surfaceKey),
       view: viewKey === 'all' ? 'all' : undefined,
       page: Number(pageKey) || 1,
     }, Number(seasonKey));
     if (result.total === 0) throw new CacheSkipError();
     return result;
   },
-  ['season-races-by-year'],
+  ['season-races-by-year-v2'],
   { tags: ['races', 'venues'], revalidate: REVALIDATE_SECONDS },
 );
 
 const cachedBiggestDaysTuple = unstable_cache(
   async (seasonKey: string, countryKey: string) => {
     const rows = await queryBiggestRaceDays(db(), Number(seasonKey), {
-      country: countryKey ? (countryKey as Country) : undefined,
+      country: normalizeCountry(countryKey),
       limit: 5,
     });
     if (rows.length === 0) throw new CacheSkipError();
     return rows;
   },
-  ['season-biggest-days'],
+  ['season-biggest-days-v2'],
   { tags: ['races', 'venues'], revalidate: REVALIDATE_SECONDS },
 );
 
 const cachedVenueCountsTuple = unstable_cache(
   async (
     seasonKey: string, countryKey: string, regionKey: string,
-    monthKey: string, gradeKey: string, surfaceKey: string, viewKey: string,
+    monthKey: string, gradeKey: string, disciplineKey: string,
+    surfaceKey: string, viewKey: string,
   ) => {
     const rows = await queryFilteredVenueCounts(db(), {
-      country: countryKey ? (countryKey as Country) : undefined,
+      country: normalizeCountry(countryKey),
       region: regionKey || undefined,
       month: monthKey ? Number(monthKey) : undefined,
-      grade: gradeKey ? (gradeKey as Grade) : undefined,
-      surface: surfaceKey ? (surfaceKey as Surface) : undefined,
+      grade: normalizeGradeFilter(gradeKey),
+      discipline: normalizeDiscipline(disciplineKey),
+      surface: normalizeSurface(surfaceKey),
       view: viewKey === 'all' ? 'all' : undefined,
       page: 1,
     }, { season: Number(seasonKey) });
     if (rows.length === 0) throw new CacheSkipError();
     return rows;
   },
-  ['season-venue-counts-v2'],
+  ['season-venue-counts-v3'],
   { tags: ['races', 'venues'], revalidate: REVALIDATE_SECONDS },
 );
 
@@ -179,7 +190,7 @@ async function fetchRacesForSeason(
       cachedSeasonRacesTuple(
         String(season), params.country ?? '', canonicalRegion ?? '',
         params.month !== undefined ? String(params.month) : '',
-        params.grade ?? '', params.surface ?? '',
+        params.grade ?? '', params.discipline ?? '', params.surface ?? '',
         params.view === 'all' ? 'all' : '', String(page),
       ).then((v) => reviveDates(v)),
       EMPTY_RACE_RESULT,
@@ -227,7 +238,7 @@ export async function getCachedSeasonPageData(params: SeasonQueryParams): Promis
     : safeSkip(cachedVenueCountsTuple(
         String(activeSeason), normalized.country ?? '', canonicalRegion ?? '',
         normalized.month !== undefined ? String(normalized.month) : '',
-        normalized.grade ?? '', normalized.surface ?? '',
+        normalized.grade ?? '', normalized.discipline ?? '', normalized.surface ?? '',
         sanitized.view === 'all' ? 'all' : '',
       ), []);
 

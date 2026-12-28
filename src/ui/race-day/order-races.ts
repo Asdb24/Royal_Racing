@@ -1,11 +1,15 @@
-import type { RaceDayDetail } from '@/modules/race-days';
+import type { Grade, RaceDayDetail } from '@/modules/race-days';
 
 type RaceEntry = RaceDayDetail['races'][number];
 
-const GRADE_ORDER = { G1: 1, G2: 2, G3: 3, L: 4 } as const;
+const GRADE_ORDER: Record<Grade, number> = { G1: 1, G2: 2, G3: 3, L: 4 };
+
+function gradeRank(grade: Grade | null): number {
+  return grade === null ? 5 : GRADE_ORDER[grade];
+}
 
 function compareHeadlinePriority(a: RaceEntry, b: RaceEntry): number {
-  const gradeDiff = GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade];
+  const gradeDiff = gradeRank(a.grade) - gradeRank(b.grade);
   if (gradeDiff !== 0) return gradeDiff;
   const confRank = (race: RaceEntry) =>
     race.dateStatus === 'confirmed' && race.startsAt !== null
@@ -41,7 +45,7 @@ export function orderRaceDayProgram(races: RaceDayDetail['races']): {
       }
       if (aTime !== null && bTime === null) return -1;
       if (aTime === null && bTime !== null) return 1;
-      const gradeDiff = GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade];
+      const gradeDiff = gradeRank(a.grade) - gradeRank(b.grade);
       if (gradeDiff !== 0) return gradeDiff;
       return a.slug.localeCompare(b.slug);
     });
