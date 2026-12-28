@@ -16,9 +16,12 @@
     "e2e": "playwright test",
     "ci": "node scripts/ci.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts"
+    "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts",
+    "data:check": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts check",
+    "data:import": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts import"
   },
   "dependencies": {
+    "csv-parse": "7.0.3",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",
     "next-intl": "4.17.5",
