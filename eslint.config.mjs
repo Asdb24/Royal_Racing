@@ -6,7 +6,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ['src/modules/**/*.{ts,tsx}'],
+    files: ['src/modules/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}'],
     rules: {
       'no-restricted-imports': [
         'error',

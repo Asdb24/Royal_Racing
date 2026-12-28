@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "title": "Royal Racing",
+    "description": "アメリカと日本の主要重賞レースを観戦するためのポートフォリオ用デモサイトです。"
+  },
+  "nav": {
+    "skipToContent": "本文へ移動",
+    "brand": "Royal Racing",
+    "mainAria": "メインメニュー",
+    "languageAria": "表示言語",
+    "mobileMenu": "メニュー",
+    "season": "シーズン",
+    "horses": "競走馬",
+    "jockeys": "騎手",
+    "venues": "競馬場",
+    "switchToEn": "English",
+    "switchToJa": "日本語",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "ポートフォリオ用デモサイトです。実際の指定席・入場券の販売は行っておらず、各主催者とは一切関係ありません。"
+  },
+  "notFound": {
+    "heading": "ページが見つかりません",
+    "description": "お探しのページは存在しないか、この土台バージョンではまだ公開されていません。",
+    "backHome": "トップページへ戻る"
+  },
+  "home": {
+    "eyebrow": "日米の主要レース",
+    "title": "Royal Racing",
+    "subtitle": "アメリカと日本の重賞カレンダーや指定席・入場券の予約フローを構築するための土台サイトです。",
+    "primaryCta": "シーズンを見る",
+    "secondaryCta": "競馬場を見る",
+    "sectionsHeading": "主なコンテンツ",
+    "demoNote": "この段階では指定席・入場券の販売や、レース日程・料金の表示はまだ行っていません。",
+    "statusLabel": "準備中",
+    "sections": {
+      "seasonTitle": "シーズン",
+      "seasonDesc": "日米の開催日ごとの重賞一覧と、スタンド・座席選択。",
+      "horsesTitle": "競走馬",
+      "horsesDesc": "名馬のプロフィールと勝負服のイラスト。",
+      "jockeysTitle": "騎手",
+      "jockeysDesc": "主な騎手のプロフィールと代表的な勝ち鞍。",
+      "venuesTitle": "競馬場",
+      "venuesDesc": "各競馬場の沿革、芝・ダートのコース情報、場内レイアウト。"
+    }
+  }
+}

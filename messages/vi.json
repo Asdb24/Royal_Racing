@@ -7,12 +7,14 @@
     "skipToContent": "Bỏ qua menu",
     "brand": "Royal Racing",
     "mainAria": "Điều hướng chính",
+    "languageAria": "Ngôn ngữ",
     "mobileMenu": "Menu",
     "season": "Mùa giải",
     "horses": "Ngựa",
     "jockeys": "Nài ngựa",
     "venues": "Trường đua",
     "switchToEn": "English",
+    "switchToJa": "日本語",
     "switchToVi": "Tiếng Việt"
   },
   "footer": {
@@ -24,7 +26,7 @@
     "backHome": "Về trang chủ"
   },
   "home": {
-    "eyebrow": "Mỹ & Nhật Bản",
+    "eyebrow": "Đua ngựa Mỹ và Nhật Bản",
     "title": "Royal Racing",
     "subtitle": "Khung nền móng cho ứng dụng xem lịch và đặt vé các giải đua ngựa lớn tại Mỹ và Nhật Bản.",
     "primaryCta": "Xem mùa giải",

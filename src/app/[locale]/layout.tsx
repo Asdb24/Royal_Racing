@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Familjen_Grotesk } from 'next/font/google';
+import { Familjen_Grotesk, Zen_Kaku_Gothic_New } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
@@ -12,6 +12,13 @@ const familjenGrotesk = Familjen_Grotesk({
   subsets: ['latin', 'vietnamese'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-familjen-grotesk',
+});
+
+const zenKakuGothicNew = Zen_Kaku_Gothic_New({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  preload: false,
+  variable: '--font-zen-kaku-gothic-new',
 });
 
 export async function generateMetadata({
@@ -46,12 +53,15 @@ export default async function LocaleLayout({
   const tNav = await getTranslations({ locale, namespace: 'nav' });
 
   return (
-    <html lang={locale} className={familjenGrotesk.variable}>
+    <html
+      lang={locale}
+      className={`${familjenGrotesk.variable} ${zenKakuGothicNew.variable}`}
+    >
       <body className="flex min-h-screen flex-col bg-page text-ink antialiased">
         <NextIntlClientProvider>
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-pick focus:px-4 focus:py-2 focus:font-bold focus:text-ink"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-[10px] focus:bg-pick focus:px-4 focus:py-2 focus:font-bold focus:text-ink focus:outline-3 focus:outline-offset-2 focus:outline-ink"
           >
             {tNav('skipToContent')}
           </a>

@@ -7,12 +7,14 @@
     "skipToContent": "Skip to main content",
     "brand": "Royal Racing",
     "mainAria": "Main navigation",
+    "languageAria": "Language",
     "mobileMenu": "Menu",
     "season": "Season",
     "horses": "Horses",
     "jockeys": "Jockeys",
     "venues": "Venues",
     "switchToEn": "English",
+    "switchToJa": "日本語",
     "switchToVi": "Tiếng Việt"
   },
   "footer": {
@@ -24,9 +26,9 @@
     "backHome": "Back to home"
   },
   "home": {
-    "eyebrow": "US & Japan",
+    "eyebrow": "US and Japan racing",
     "title": "Royal Racing",
-    "subtitle": "Foundation build for browsing and booking tickets to major US and Japan horse races.",
+    "subtitle": "Foundation build for browsing race schedules and booking seats at major US and Japan horse races.",
     "primaryCta": "Explore season",
     "secondaryCta": "Explore venues",
     "sectionsHeading": "Core sections",

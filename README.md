@@ -48,7 +48,7 @@ Yêu cầu Node.js >= 24 (khuyên dùng Node 26) và Docker Desktop.
    npm run dev
    ```
 
-   Trang tiếng Việt mặc định ở `http://localhost:3000`, tiếng Anh ở `http://localhost:3000/en`.
+   Trang tiếng Anh mặc định ở `http://localhost:3000`, tiếng Nhật ở `http://localhost:3000/ja`, tiếng Việt ở `http://localhost:3000/vi`. Ứng dụng không tự đổi ngôn ngữ theo trình duyệt.
 
 ## Kiểm tra
 

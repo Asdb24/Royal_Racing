@@ -2,18 +2,20 @@
 
 @theme {
   --color-turf: #24704A;
-  --color-turf-stripe: #2A7A52;
   --color-ink: #0D3323;
   --color-page: #EDF4F8;
   --color-line: #B9CFD9;
   --color-pick: #FFC93C;
   --color-dirt: #B08257;
   --color-finish: #E5383B;
-  --color-focus: #F2A900;
-  --font-sans: var(--font-familjen-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-familjen-grotesk), var(--font-zen-kaku-gothic-new), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
+  html[lang='ja'] {
+    --font-sans: var(--font-zen-kaku-gothic-new), var(--font-familjen-grotesk), ui-sans-serif, system-ui, sans-serif;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-page);
@@ -21,7 +23,18 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 3px solid var(--color-ink);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
