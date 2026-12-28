@@ -189,3 +189,18 @@ export function resetNavigationMemoryForTests(): void {
   pendingHistoryNav = false;
   historyListenerInstalled = false;
 }
+
+let pageScrollPending = false;
+
+/** Moves the page on the site's behalf, so scroll listeners can tell it from the reader scrolling. */
+export function scrollPageTo(top: number): void {
+  if (Math.abs(window.scrollY - top) <= 1) return;
+  pageScrollPending = true;
+  window.scrollTo({ top, behavior: 'instant' });
+}
+
+export function consumePageScroll(): boolean {
+  const pending = pageScrollPending;
+  pageScrollPending = false;
+  return pending;
+}

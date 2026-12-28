@@ -17,10 +17,11 @@
     "e2e": "playwright test",
     "ci": "node scripts/ci.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts",
-    "data:check": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts check",
-    "data:import": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts import",
-    "data:project": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts project"
+    "db:migrate": "node --env-file-if-exists=.env.local --import ./scripts/ts-loader.mjs src/db/migrate.ts",
+    "data:check": "node --env-file-if-exists=.env.local --import ./scripts/ts-loader.mjs src/importer/cli.ts check",
+    "data:import": "node --env-file-if-exists=.env.local --import ./scripts/ts-loader.mjs src/importer/cli.ts import",
+    "data:project": "node --env-file-if-exists=.env.local --import ./scripts/ts-loader.mjs src/importer/cli.ts project",
+    "db:setup": "npm run db:migrate && npm run data:import && npm run data:project -- 2028"
   },
   "dependencies": {
     "csv-parse": "7.0.3",

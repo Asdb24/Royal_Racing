@@ -140,7 +140,8 @@ it('maintains smooth kinematics and zero overlap from start through 5s post-fini
   }
 });
 
-it('produces identical order and time across refresh rates and erratic frame deltas', () => {
+// Simulates 90 full races, which passes the default five seconds on a busy machine.
+it('produces identical order and time across refresh rates and erratic frame deltas', { timeout: 30_000 }, () => {
   const rates = [24, 30, 60, 75, 120, 144, 240];
   for (let seed = 500; seed < 510; seed += 1) {
     const baseline = runAtRate(seed, 60);

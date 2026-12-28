@@ -56,16 +56,13 @@ test('timeline rail draws down, rewinds up, marks featured/shock, and sticky yea
   const startScale = await readScaleY(page, '[data-testid="timeline-rail-fill"]');
 
   await page.evaluate((y) => window.scrollTo(0, y), Math.round(bounds.top + bounds.height * 0.65));
-  await page.waitForTimeout(160);
-  const midScale = await readScaleY(page, '[data-testid="timeline-rail-fill"]');
-  const reachedMid = await page.locator('.rr-timeline-item[data-reached="true"]').count();
-  expect(midScale).toBeGreaterThan(startScale + 0.15);
-  expect(reachedMid).toBeGreaterThanOrEqual(2);
+  const railScale = () => readScaleY(page, '[data-testid="timeline-rail-fill"]');
+  await expect.poll(railScale).toBeGreaterThan(startScale + 0.15);
+  await expect.poll(() => page.locator('.rr-timeline-item[data-reached="true"]').count()).toBeGreaterThanOrEqual(2);
+  const midScale = await railScale();
 
   await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, Math.round(bounds.top - 500)));
-  await page.waitForTimeout(160);
-  const rewoundScale = await readScaleY(page, '[data-testid="timeline-rail-fill"]');
-  expect(rewoundScale).toBeLessThan(midScale - 0.1);
+  await expect.poll(railScale).toBeLessThan(midScale - 0.1);
 
   await yearBar.getByRole('link', { name: /1998/ }).click();
   await page.waitForTimeout(200);

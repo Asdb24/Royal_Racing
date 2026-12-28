@@ -3,7 +3,8 @@ import { performance } from 'node:perf_hooks';
 
 const isWin = process.platform === 'win32';
 const npmCmd = isWin ? 'npm.cmd' : 'npm';
-const defaultDatabaseUrl = 'postgres://royal:royal@127.0.0.1:5433/royal';
+const composeDatabaseUrl = `postgres://royal:royal@127.0.0.1:${process.env.PG_PORT || 5433}`;
+const testDatabase = 'royal_ci_test';
 const defaultSiteUrl = 'http://127.0.0.1:3100';
 
 /**
@@ -74,44 +75,57 @@ function printFailures(results) {
   }
 }
 
-/** @param {StepResult[]} results */
-async function runPhase2And3(results) {
-  console.log('Phase 2: running build without DATABASE_URL or SITE_URL...');
+/**
+ * Runs steps in order. After the first failure the rest are listed as skipped.
+ * @param {StepResult[]} results
+ * @param {{ name: string; command: string; args: string[]; env: NodeJS.ProcessEnv }[]} steps
+ */
+async function runInOrder(results, steps) {
+  for (const step of steps) {
+    if (results.some((r) => r.status === 'FAIL')) {
+      results.push({ name: step.name, status: 'SKIP', durationMs: 0, output: '' });
+      continue;
+    }
+    console.log(`Running ${step.name}...`);
+    results.push(await runStep(step.name, step.command, step.args, step.env));
+  }
+}
+
+function sequentialSteps() {
   const buildEnv = { ...process.env };
   delete buildEnv.DATABASE_URL;
   delete buildEnv.SITE_URL;
-  const buildResult = await runStep('build', npmCmd, ['run', 'build'], buildEnv);
-  results.push(buildResult);
-
-  if (buildResult.status === 'FAIL') {
-    results.push(
-      { name: 'db:up', status: 'SKIP', durationMs: 0, output: '' },
-      { name: 'e2e', status: 'SKIP', durationMs: 0, output: '' },
-    );
-    return;
-  }
-
-  console.log('Phase 3: starting PostgreSQL in Docker and running e2e...');
-  const dbResult = await runStep('db:up', 'docker', ['compose', 'up', '-d', '--wait', 'db'], process.env);
-  results.push(dbResult);
-  if (dbResult.status === 'FAIL') {
-    results.push({ name: 'e2e', status: 'SKIP', durationMs: 0, output: '' });
-    return;
-  }
-
-  const e2eEnv = {
+  const appEnv = {
     ...process.env,
-    DATABASE_URL: process.env.DATABASE_URL || defaultDatabaseUrl,
+    DATABASE_URL: process.env.DATABASE_URL || `${composeDatabaseUrl}/royal`,
     SITE_URL: process.env.SITE_URL || defaultSiteUrl,
     PLAYWRIGHT_SKIP_BUILD: '1',
   };
-  results.push(await runStep('e2e', npmCmd, ['run', 'e2e'], e2eEnv));
+  const pgEnv = { ...process.env, TEST_DATABASE_URL: `${composeDatabaseUrl}/${testDatabase}` };
+  // The PostgreSQL tests empty their tables, so they get a database of their own.
+  const recreateTestDb = [
+    'compose', 'exec', '-T', 'db', 'psql', '-U', 'royal', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1',
+    '-c', `DROP DATABASE IF EXISTS ${testDatabase} WITH (FORCE)`,
+    '-c', `CREATE DATABASE ${testDatabase}`,
+  ];
+  /** @param {string} name @param {string[]} args @param {NodeJS.ProcessEnv} env */
+  const npmStep = (name, args, env) => ({ name, command: npmCmd, args: ['run', ...args], env });
+  return [
+    npmStep('build', ['build'], buildEnv),
+    { name: 'db:up', command: 'docker', args: ['compose', 'up', '-d', '--wait', 'db'], env: process.env },
+    { name: 'db:test', command: 'docker', args: recreateTestDb, env: process.env },
+    npmStep('test:pg', ['test:pg'], pgEnv),
+    npmStep('db:setup', ['db:setup'], appEnv),
+    npmStep('e2e', ['e2e', '--', '--grep-invert', '4x.CPU'], appEnv),
+    // Frame timing is only meaningful when nothing else runs beside it.
+    npmStep('e2e:smooth', ['e2e', '--', '--workers=1', '--grep', '4x.CPU'], appEnv),
+  ];
 }
 
 async function main() {
   /** @type {StepResult[]} */
   const results = [];
-  console.log('Phase 1: running typecheck, lint, and test in parallel...');
+  console.log('Running typecheck, lint and test in parallel...');
   const phase1 = await Promise.all([
     runStep('typecheck', npmCmd, ['run', 'typecheck'], process.env),
     runStep('lint', npmCmd, ['run', 'lint'], process.env),
@@ -119,15 +133,7 @@ async function main() {
   ]);
   results.push(...phase1);
 
-  if (phase1.some((r) => r.status === 'FAIL')) {
-    results.push(
-      { name: 'build', status: 'SKIP', durationMs: 0, output: '' },
-      { name: 'db:up', status: 'SKIP', durationMs: 0, output: '' },
-      { name: 'e2e', status: 'SKIP', durationMs: 0, output: '' },
-    );
-  } else {
-    await runPhase2And3(results);
-  }
+  await runInOrder(results, sequentialSteps());
 
   printFailures(results);
   printSummary(results);

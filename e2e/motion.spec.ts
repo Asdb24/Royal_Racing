@@ -64,6 +64,9 @@ test('locale switch invokes document.startViewTransition with crossfade and pres
 
   let previousCalls = 0;
   for (const step of switches) {
+    // A running view transition covers the page and takes the click.
+    await page.waitForFunction(() => !document.getAnimations().some((animation) => animation.playState === 'running' &&
+      (animation.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')));
     await page.evaluate(() => window.scrollBy(0, -24));
     await page.waitForFunction(() => {
       const h = document.querySelector('header.rr-site-header');

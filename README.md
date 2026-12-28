@@ -39,10 +39,11 @@ Requires Node.js >= 24 (Node 26 recommended) and PostgreSQL (provided via Docker
    cp .env.example .env.local
    ```
 
-3. Start PostgreSQL and run the development server:
+3. Start PostgreSQL, create the tables and load the race data (safe to run again), then start the development server:
 
    ```bash
    docker compose up -d --wait db
+   npm run db:setup
    npm run dev
    ```
 
@@ -70,7 +71,7 @@ Both variables are validated at runtime in `src/env.ts` on server startup. If ei
 - `npm test` — Unit tests with Vitest.
 - `npm run build` — Production standalone build (runs cleanly without `.env` or a database).
 - `npm run e2e` — Playwright end-to-end, motion, security-header, and WCAG 2.2 AAA checks (port 3100).
-- `npm run ci` — Runs the full local pipeline (`typecheck`, `lint`, and `test` in parallel; `build` without `DATABASE_URL` or `SITE_URL`; PostgreSQL in Docker; then `e2e`) and prints a summary table with timings.
+- `npm run ci` — Runs the full local pipeline (`typecheck`, `lint`, and `test` in parallel; `build` without `DATABASE_URL` or `SITE_URL`; PostgreSQL in Docker with the race data imported; `test:pg` in a separate database; then `e2e`, with the frame-timing tests alone at the end) and prints a summary table with timings.
 
 The GitHub Actions workflow `.github/workflows/ci.yml` is manual-only (`workflow_dispatch`) and delegates to `npm run ci`.
 
