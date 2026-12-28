@@ -27,6 +27,20 @@
     "grades": {
       "ungraded": "Local races"
     },
+    "localGrades": {
+      "explainAria": "{grade} — Local tier details",
+      "readGlossary": "Read in glossary",
+      "close": "Close",
+      "families": {
+        "bg": "Draft-horse sled graded stakes at Obihiro. BG1 is the top level, down to BG3.",
+        "h": "Hokkaido (Monbetsu) local graded stakes. H1 is the top level, down to H3.",
+        "m": "Iwate (Morioka and Mizusawa) local graded stakes. M1 is the top level, down to M3.",
+        "s": "South Kanto local graded stakes. SI is the top level, down to SIII.",
+        "sp": "Tokai Super Prestige local stakes. SPI is the top level, followed by SPII.",
+        "jusho": "Regional graded stakes run by a local Japanese racing organiser (NAR).",
+        "other": "Regional race grade assigned by the local racing organiser."
+      }
+    },
     "disciplines": {
       "gallop": "Gallop",
       "harness": "Harness racing",
@@ -92,7 +106,8 @@
       "venueAria": "{name}: {count, plural, one {# race} other {# races}}. Filter by this region",
       "listHeading": "Venues on map",
       "empty": "No venues match the current filters.",
-      "countShort": "{count, plural, one {# race} other {# races}}"
+      "countShort": "{count, plural, one {# race} other {# races}}",
+      "activeMonth": "Highlighting {month}"
     }
   }
 }

@@ -84,7 +84,7 @@ export function CountrySvgMap({
           locale === 'ja' && marker.venue.nameJa ? marker.venue.nameJa : marker.venue.nameEn;
         const label = raceCountLabel(venueLabel, marker.venue.raceCount);
         return (
-          <g key={marker.venue.slug}>
+          <g key={marker.venue.slug} data-map-venue={marker.venue.slug}>
             {shifted ? (
               <line
                 x1={marker.anchorX}
@@ -115,14 +115,12 @@ export function CountrySvgMap({
                 cx={marker.x}
                 cy={marker.y}
                 r={marker.radius}
+                data-selected={isSelected ? 'true' : 'false'}
+                className="rr-map-dot"
                 fill={isSelected ? 'var(--color-finish)' : 'var(--color-ink)'}
                 fillOpacity={isSelected ? 0.95 : 0.85}
                 stroke="var(--color-surface)"
                 strokeWidth="1.6"
-                style={{
-                  transition:
-                    'r var(--motion-base) var(--ease-rail), fill-opacity var(--motion-fast) var(--ease-rail)',
-                }}
               />
             </Link>
           </g>
