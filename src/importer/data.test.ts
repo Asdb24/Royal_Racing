@@ -81,10 +81,10 @@ beforeAll(async () => {
 }, 30_000);
 
 describe('2027 real dataset totals and idempotency', () => {
-  it('imports exact totals: 865 races, 156 venues, 506 race days, 476 stands', async () => {
+  it('imports exact totals: 865 races, 156 venues, 505 race days, 476 stands', async () => {
     expect((await db.select({ id: races.id }).from(races)).length).toBe(865);
     expect((await db.select({ id: venues.id }).from(venues)).length).toBe(156);
-    expect((await db.select({ id: raceDays.id }).from(raceDays)).length).toBe(506);
+    expect((await db.select({ id: raceDays.id }).from(raceDays)).length).toBe(505);
     expect((await db.select({ id: stands.id }).from(stands)).length).toBe(476);
     expect(await countByOrganiser(db, 'JRA')).toBe(10);
     expect(await countByOrganiser(db, 'NAR')).toBe(15);

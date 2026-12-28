@@ -47,7 +47,7 @@ describe('normalizeJapaneseRaceName', () => {
     'ラジオNIKKEI賞',
     '日本ダービー',
     '有馬記念',
-    '天皇賞（春）',
+    '天皇賞(春)',
     '中山グランドジャンプ',
     'スパーキングレディーカップ',
   ])('leaves %s intact', (input) => {

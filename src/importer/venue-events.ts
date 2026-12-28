@@ -5,6 +5,7 @@ import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
 import type { VenueEventRow } from './rows';
 import type { FileImportReport, LoadedVenueEventFile } from './types';
+import { findEventRenameErrors } from './venue-event-rename';
 import type { VenueRecord } from './venues';
 
 export type VenueEventRecord = typeof venueEvents.$inferSelect;
@@ -12,6 +13,7 @@ export type VenueEventRecord = typeof venueEvents.$inferSelect;
 export interface ExistingVenueEvents {
   byKey: Map<string, VenueEventRecord>;
   countryByKey: Map<string, 'US' | 'JP'>;
+  venueSlugByKey: Map<string, string>;
   horseSlugsByEventId: Map<number, Set<string>>;
 }
 
@@ -104,10 +106,12 @@ export async function readVenueEvents(db: Db): Promise<ExistingVenueEvents> {
 
   const byKey = new Map<string, VenueEventRecord>();
   const countryByKey = new Map<string, 'US' | 'JP'>();
+  const venueSlugByKey = new Map<string, string>();
   for (const row of existing) {
     const key = eventKey(row.venueSlug, row.event.year, row.event.titleEn);
     byKey.set(key, row.event);
     countryByKey.set(key, row.country);
+    venueSlugByKey.set(key, row.venueSlug);
   }
 
   const horseSlugsByEventId = new Map<number, Set<string>>();
@@ -116,7 +120,7 @@ export async function readVenueEvents(db: Db): Promise<ExistingVenueEvents> {
     set.add(link.horseSlug);
     horseSlugsByEventId.set(link.eventId, set);
   }
-  return { byKey, countryByKey, horseSlugsByEventId };
+  return { byKey, countryByKey, venueSlugByKey, horseSlugsByEventId };
 }
 
 export function validateVenueEventRefs(
@@ -150,6 +154,7 @@ export function planVenueEvents(
 ): VenueEventPlan {
   const filePlans: VenueEventFilePlan[] = [];
   const linkSyncs: VenueEventLinkSync[] = [];
+  const renameErrors: string[] = [];
 
   for (const ef of files) {
     const target = expectedCountry(ef.file);
@@ -157,6 +162,7 @@ export function planVenueEvents(
     const missing = [...existing.byKey.keys()]
       .filter((k) => existing.countryByKey.get(k) === target && !incomingKeys.has(k))
       .sort();
+    renameErrors.push(...findEventRenameErrors(ef, existing, missing));
 
     const eventsToUpsert: ParsedCsvRow<VenueEventRow>[] = [];
     let added = 0;
@@ -182,6 +188,9 @@ export function planVenueEvents(
       if (fieldsChanged || linksChanged) changed++;
     }
     filePlans.push({ report: { file: ef.file, added, changed, missing }, eventsToUpsert });
+  }
+  if (renameErrors.length > 0) {
+    throw new Error(renameErrors.join('\n'));
   }
   return { filePlans, linkSyncs };
 }

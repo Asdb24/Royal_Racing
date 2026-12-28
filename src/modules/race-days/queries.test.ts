@@ -54,7 +54,7 @@ describe('race-days search and pagination', () => {
     expect(res).toEqual({ items: [], total: 0, page: 1, pages: 1 });
   });
 
-  it('filters out past races by venue timezone unless month is specified', async () => {
+  it('filters out past races by venue timezone including when month is specified', async () => {
     const now = new Date('2027-05-01T20:00:00Z');
     const derby = await listRaces(db, { q: 'kentucky derby', page: 1 }, { now });
     expect(derby.items.map((r) => r.slug)).toContain('kentucky-derby');
@@ -62,8 +62,11 @@ describe('race-days search and pagination', () => {
     const keio = await listRaces(db, { q: 'keio hai spring cup', page: 1 }, { now });
     expect(keio.total).toBe(0);
 
-    const mayAll = await listRaces(db, { month: 5, q: 'keio hai spring cup', page: 1 }, { now });
-    expect(mayAll.items.map((r) => r.slug)).toContain('keio-hai-spring-cup');
+    const mayPast = await listRaces(db, { month: 5, q: 'keio hai spring cup', page: 1 }, { now });
+    expect(mayPast.total).toBe(0);
+
+    const mayFuture = await listRaces(db, { month: 5, q: 'tokyo yushun', page: 1 }, { now });
+    expect(mayFuture.items.map((r) => r.slug)).toContain('tokyo-yushun');
   });
 });
 

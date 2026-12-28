@@ -1,0 +1,111 @@
+import type { Db } from '@/db/client';
+import { imports } from '@/db/schema';
+import {
+  writeHorseJockeys,
+  type HorseJockeyPlan,
+} from './horse-jockeys';
+import {
+  writeHorses,
+  writeHorseTitles,
+  type ExistingHorses,
+  type HorsePlan,
+  type HorseTitlePlan,
+} from './horses';
+import { writeJockeys, type ExistingJockeys, type JockeyPlan } from './jockeys';
+import { writeSeasons, type ExistingSeasons, type SeasonPlan } from './seasons';
+import { recalculateVenueTimezones } from './timezone-recalc';
+import type { FileImportReport, LoadedImportData } from './types';
+import {
+  writeVenueEvents,
+  type ExistingVenueEvents,
+  type VenueEventPlan,
+} from './venue-events';
+import { writeVenues, type ExistingVenues, type VenuePlan } from './venues';
+
+export interface PlannedImport {
+  existingVenues: ExistingVenues | null;
+  existingHorses: ExistingHorses | null;
+  existingJockeys: ExistingJockeys | null;
+  timezoneBySlug: Map<string, string>;
+  venuePlan: VenuePlan | null;
+  existingSeasons: ExistingSeasons | null;
+  seasonPlan: SeasonPlan | null;
+  horsePlan: HorsePlan | null;
+  horseTitlePlan: HorseTitlePlan | null;
+  jockeyPlan: JockeyPlan | null;
+  horseJockeyPlan: HorseJockeyPlan | null;
+  existingVenueEvents: ExistingVenueEvents | null;
+  venueEventPlan: VenueEventPlan | null;
+  fileReports: FileImportReport[];
+  hasMissing: boolean;
+}
+
+async function writeCatalogEntities(
+  tx: Db,
+  planned: PlannedImport,
+  writtenVenues: Awaited<ReturnType<typeof writeVenues>> | null,
+): Promise<void> {
+  const horseIdBySlug = planned.existingHorses
+    ? await writeHorses(tx, planned.horsePlan, planned.existingHorses)
+    : new Map<string, number>();
+  if (planned.horseTitlePlan) await writeHorseTitles(tx, planned.horseTitlePlan, horseIdBySlug);
+  const jockeyIdBySlug = planned.existingJockeys
+    ? await writeJockeys(tx, planned.jockeyPlan, planned.existingJockeys)
+    : new Map<string, number>();
+  if (planned.horseJockeyPlan) {
+    await writeHorseJockeys(tx, planned.horseJockeyPlan, horseIdBySlug, jockeyIdBySlug);
+  }
+  if (planned.venueEventPlan && planned.existingVenueEvents && writtenVenues) {
+    await writeVenueEvents(
+      tx,
+      planned.venueEventPlan,
+      planned.existingVenueEvents,
+      writtenVenues.venueBySlug,
+      horseIdBySlug,
+    );
+  }
+}
+
+export async function writeAllEntities(
+  tx: Db,
+  data: LoadedImportData,
+  planned: PlannedImport,
+  nowIso: string = new Date().toISOString(),
+): Promise<void> {
+  const ensureStands = data.venues !== null || data.seasonFiles.length > 0;
+  const writtenVenues = planned.existingVenues
+    ? await writeVenues(tx, planned.venuePlan, planned.existingVenues, ensureStands)
+    : null;
+  if (writtenVenues && planned.venuePlan && planned.venuePlan.changedTimezones.size > 0) {
+    await recalculateVenueTimezones(
+      tx,
+      planned.venuePlan.changedTimezones,
+      writtenVenues.venueBySlug,
+      nowIso,
+    );
+  }
+  if (planned.seasonPlan && planned.existingSeasons && writtenVenues) {
+    await writeSeasons(
+      tx,
+      planned.seasonPlan,
+      data.seasonFiles,
+      planned.existingSeasons,
+      writtenVenues.venueBySlug,
+      writtenVenues.standsByVenueId,
+      writtenVenues.venuesWithNewStands,
+      planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
+    );
+  }
+  await writeCatalogEntities(tx, planned, writtenVenues);
+  if (planned.fileReports.length > 0) {
+    await tx.insert(imports).values(
+      planned.fileReports.map((rep) => ({
+        file: rep.file,
+        added: rep.added,
+        changed: rep.changed,
+        missing: rep.missing.length,
+        ok: true,
+      })),
+    );
+  }
+}
