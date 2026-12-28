@@ -191,6 +191,7 @@ export const races = pgTable(
       .references(() => raceDays.id, { onDelete: 'cascade' }),
     season: integer().notNull(),
     startsAt: timestamp({ withTimezone: true }),
+    dateStatus: dateStatusEnum().notNull().default('confirmed'),
     grade: gradeEnum().notNull(),
     obstacle: boolean().notNull().default(false),
     distanceM: integer().notNull(),

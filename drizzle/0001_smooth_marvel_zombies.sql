@@ -1,0 +1,1 @@
+ALTER TABLE "races" ADD COLUMN "date_status" date_status DEFAULT 'confirmed' NOT NULL;
