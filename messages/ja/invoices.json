@@ -1,0 +1,30 @@
+{
+  "invoices": {
+    "verify": {
+      "metaTitle": "請求書確認 — Royal Racing",
+      "metaDescription": "Royal Racingデモ請求書・調整票の公開確認ページです。",
+      "heading": "請求書の確認",
+      "intro": "書類番号、発行日、合計金額、現在の支払い状況を確認できます。購入者のお名前やメールアドレスは表示されません。",
+      "demoNotice": "デモ用・税務上の効力はありません。ポートフォリオ用のデモ記録です。",
+      "kind": {
+        "invoice": "請求書",
+        "adjustment": "調整票"
+      },
+      "fields": {
+        "number": "書類番号",
+        "type": "種別",
+        "originalNumber": "元の請求書",
+        "issuedAt": "発行日",
+        "total": "合計金額",
+        "status": "状況"
+      },
+      "status": {
+        "paid": "お支払い済み",
+        "partially_refunded": "一部返金済み",
+        "refunded": "返金済み"
+      },
+      "verifiedBadge": "署名確認済み",
+      "backHome": "トップ"
+    }
+  }
+}

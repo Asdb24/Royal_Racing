@@ -52,4 +52,35 @@ describe('proxy', () => {
       expectSecurityHeaders(response);
     }
   });
+
+  it('sets noindex and private no-store headers on private commerce routes in all locales', () => {
+    const paths = [
+      '/checkout/RR23456789',
+      '/ja/checkout/RR23456789',
+      '/vi/checkout/RR23456789',
+      '/orders/RR23456789',
+      '/ja/orders/RR23456789',
+      '/vi/orders/RR23456789',
+      '/pay/simulator/sim_1_RR23456789',
+      '/ja/pay/simulator/sim_1_RR23456789',
+      '/vi/pay/simulator/sim_1_RR23456789',
+      '/tickets',
+      '/ja/tickets',
+      '/vi/tickets',
+      '/invoices/verify/sample-token',
+      '/ja/invoices/verify/sample-token',
+      '/vi/invoices/verify/sample-token',
+    ] as const;
+
+    for (const path of paths) {
+      const response = proxy(new NextRequest(`http://localhost:3150${path}`));
+      expect(response.headers.get('x-robots-tag'), `robots for ${path}`).toBe(
+        'noindex, nofollow',
+      );
+      expect(response.headers.get('cache-control'), `cache-control for ${path}`).toBe(
+        'private, no-store, must-revalidate',
+      );
+      expectSecurityHeaders(response);
+    }
+  });
 });
