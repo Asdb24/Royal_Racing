@@ -19,12 +19,12 @@ export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
   const mounts = sortMountsForDisplay(jockey.horses);
 
   return (
-    <section aria-labelledby="jockey-mounts-heading" className="border-t border-rule py-10">
+    <section aria-labelledby="jockey-mounts-heading" className="border-t border-rule pt-8 pb-4 min-[900px]:py-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="jockey-mounts-heading" className="text-[1.6rem] font-semibold text-ink">
           {t('horsesHeading')}
         </h2>
-        <span className="text-sm text-muted tabular-nums">
+        <span className="text-[0.9rem] text-muted tabular-nums">
           {t('mountsCount', { count: mounts.length })}
         </span>
       </div>
@@ -62,24 +62,24 @@ export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
                       />
                     </span>
                     {horse.legend ? (
-                      <span className="rr-badge-solid inline-flex min-h-[24px] items-center rounded-[4px] border border-ink bg-ink px-2 py-0.5 text-xs font-medium text-paper whitespace-nowrap">
+                      <span className="rr-badge-solid inline-flex min-h-[28px] items-center rounded-[4px] border border-ink bg-ink px-2.5 py-0.5 text-[0.9rem] font-medium text-paper whitespace-nowrap">
                         {tHorses('legendBadge')}
                       </span>
                     ) : null}
                   </div>
-                  <p className="mt-0.5 text-sm text-muted tabular-nums">
+                  <p className="mt-0.5 text-[0.9rem] text-muted tabular-nums">
                     <span>{tHorses(`countries.${horse.country}`)}</span>
                     <span aria-hidden="true"> · </span>
                     <span>{tHorses('foaledLabel')} {horse.foaledYear}</span>
                   </p>
                 </div>
 
-                <div className="col-start-2 text-left text-sm min-[768px]:col-start-3 min-[768px]:text-right">
+                <div className="col-start-2 text-left text-[0.9rem] min-[768px]:col-start-3 min-[768px]:text-right">
                   <span className="font-medium text-ink tabular-nums">
                     {tHorses('recordSummary', { wins: horse.wins, starts: horse.starts })}
                   </span>
                   {horse.recordAsOf ? (
-                    <span className="mt-0.5 block text-xs text-muted tabular-nums">
+                    <span className="mt-0.5 block text-[0.9rem] text-muted tabular-nums">
                       {tHorses('recordAsOf', { date: formatShortDate(horse.recordAsOf, locale) })}
                     </span>
                   ) : null}

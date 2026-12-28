@@ -50,8 +50,8 @@ export function TimelineItem({
       data-featured={event.featured ? 'true' : undefined}
       className={
         event.featured
-          ? 'rr-timeline-item border-t-[2px] border-ink pt-4'
-          : 'rr-timeline-item border-t border-rule pt-4'
+          ? 'rr-timeline-item border-t border-ink pt-8 pb-14'
+          : 'rr-timeline-item border-t border-rule pt-5 pb-10'
       }
     >
       {decadeAnchorId ? (
@@ -60,91 +60,104 @@ export function TimelineItem({
         </span>
       ) : null}
 
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span
-          data-testid="event-year"
-          className={
-            event.featured
-              ? 'text-[1.9rem] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums'
-              : 'text-[1.45rem] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums'
-          }
-        >
-          {event.year}
-        </span>
-        {event.onDate ? (
-          <time dateTime={event.onDate} className="text-sm text-muted tabular-nums">
-            {formatShortDate(event.onDate, locale)}
-          </time>
-        ) : null}
-        <span className="inline-flex min-h-[26px] items-center rounded-[4px] border border-field bg-surface px-2 py-0.5 text-xs font-medium text-ink">
-          {t(`eventKinds.${event.kind}`)}
-        </span>
-        {event.featured ? (
-          <span className="inline-flex min-h-[26px] items-center rounded-[4px] border border-ink bg-ink px-2 py-0.5 text-xs font-medium text-paper">
-            {t('featuredLabel')}
-          </span>
-        ) : null}
-      </div>
+      <div className="grid grid-cols-1 gap-5 min-[1024px]:grid-cols-[minmax(0,1.35fr)_minmax(240px,0.75fr)] min-[1024px]:gap-x-10">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span
+              data-testid="event-year"
+              className={
+                event.featured
+                  ? 'text-[2.25rem] leading-none font-semibold tracking-[-0.025em] text-ink tabular-nums'
+                  : 'text-[1.5rem] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums'
+              }
+            >
+              {event.year}
+            </span>
+            {event.onDate ? (
+              <time dateTime={event.onDate} className="text-[0.9rem] text-muted tabular-nums">
+                {formatShortDate(event.onDate, locale)}
+              </time>
+            ) : null}
+          </div>
 
-      <h3
-        className={
-          event.featured
-            ? 'rr-prose mt-3 text-[1.45rem] leading-[1.2] font-semibold text-ink'
-            : 'rr-prose mt-2.5 text-[1.2rem] leading-[1.25] font-semibold text-ink'
-        }
-      >
-        {title}
-      </h3>
+          <h3
+            className={
+              event.featured
+                ? 'rr-prose mt-3.5 text-[1.55rem] leading-[1.18] font-semibold text-ink'
+                : 'rr-prose mt-2.5 text-[1.25rem] leading-[1.25] font-semibold text-ink'
+            }
+          >
+            {title}
+          </h3>
 
-      <p className="rr-prose mt-2 text-ink">{summary}</p>
+          <p
+            className={
+              event.featured
+                ? 'rr-prose mt-2.5 text-[1.06rem] leading-[1.6] text-ink'
+                : 'rr-prose mt-2 text-base text-ink'
+            }
+          >
+            {summary}
+          </p>
 
-      <details className="rr-timeline-details mt-2">
-        <summary className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] pr-3 text-sm font-medium text-ink underline hover:bg-mist">
-          {t('readFullStory')}
-        </summary>
-        <p className="rr-prose mt-2 border-l-[2px] border-rule pl-4 text-ink">
-          {body}
-        </p>
-      </details>
-
-      {event.horses.length > 0 ? (
-        <div className="mt-3">
-          <p className="text-sm text-muted">{t('relatedHorses')}</p>
-          <ul className="mt-1.5 flex list-none flex-wrap gap-2 p-0">
-            {event.horses.map((horse) => {
-              const silk = silksByHorse.get(horse.slug);
-              return (
-                <li key={horse.slug}>
-                  <Link
-                    href={`/horses/${horse.slug}`}
-                    transitionTypes={['nav-forward']}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border border-field bg-surface px-3 py-1 text-sm font-medium text-ink no-underline hover:bg-mist"
-                  >
-                    {silk ? (
-                      <Silk
-                        pattern={silk.pattern}
-                        colorA={silk.colorA}
-                        colorB={silk.colorB}
-                        size="sm"
-                        decorative
-                      />
-                    ) : null}
-                    <ProperName
-                      nameEn={horse.name}
-                      nameJa={horse.nameJa}
-                      layout="inline"
-                      locale={locale}
-                    />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <details className="rr-timeline-details mt-2.5">
+            <summary className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] pr-3 text-[0.9rem] font-medium text-ink underline hover:bg-mist">
+              {t('readFullStory')}
+            </summary>
+            <p className="rr-prose mt-2 border-l-[2px] border-rule pl-4 text-base text-ink">
+              {body}
+            </p>
+          </details>
         </div>
-      ) : null}
 
-      <div className="mt-2">
-        <SourceLink href={event.sourceUrl} />
+        <div className="flex min-w-0 flex-col gap-3 min-[1024px]:items-start min-[1024px]:pt-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.9rem]">
+            <span className="font-medium text-muted">{t(`eventKinds.${event.kind}`)}</span>
+            {event.featured ? (
+              <span className="font-semibold text-ink">{t('featuredLabel')}</span>
+            ) : null}
+          </div>
+
+          {event.horses.length > 0 ? (
+            <div>
+              <p className="text-[0.9rem] text-muted">{t('relatedHorses')}</p>
+              <ul className="mt-2 flex list-none flex-col gap-2 p-0">
+                {event.horses.map((horse) => {
+                  const silk = silksByHorse.get(horse.slug);
+                  return (
+                    <li key={horse.slug}>
+                      <Link
+                        href={`/horses/${horse.slug}`}
+                        transitionTypes={['nav-forward']}
+                        className="inline-flex min-h-[48px] items-center gap-3 rounded-[6px] py-1 pr-2 font-medium text-ink no-underline hover:underline"
+                      >
+                        {silk ? (
+                          <Silk
+                            pattern={silk.pattern}
+                            colorA={silk.colorA}
+                            colorB={silk.colorB}
+                            size="md"
+                            decorative
+                          />
+                        ) : null}
+                        <ProperName
+                          nameEn={horse.name}
+                          nameJa={horse.nameJa}
+                          layout="stacked"
+                          locale={locale}
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
+
+          <div className="mt-auto">
+            <SourceLink href={event.sourceUrl} />
+          </div>
+        </div>
       </div>
     </li>
   );

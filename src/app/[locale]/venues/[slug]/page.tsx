@@ -9,6 +9,7 @@ import { VenueHeader, VenueSpecs, VenueUpcoming } from '@/ui/courses';
 import { PageTransition } from '@/ui/page-transition';
 import { resolveProperName } from '@/ui/proper-name';
 import { parseEventKind, Timeline, type TimelineHorseSilk } from '@/ui/timeline';
+import '@/ui/courses/catalog-badges.css';
 
 export async function generateMetadata({
   params,
@@ -88,7 +89,7 @@ export default async function VenueDetailPage({
 
   return (
     <PageTransition>
-      <div className="mx-auto w-[min(1240px,100%-36px)] pb-16 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pb-20">
+      <div className="rr-catalog-page mx-auto w-[min(1240px,100%-36px)] pb-4 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pb-12">
         <VenueHeader venue={venue} locale={locale} />
         <VenueSpecs venue={venue} locale={locale} />
         <VenueUpcoming venue={venue} locale={locale} />

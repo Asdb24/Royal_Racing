@@ -15,7 +15,7 @@ export function HorseTitles({ horse, locale }: { horse: HorseDetail; locale: Loc
   const t = useTranslations('horses');
 
   return (
-    <section aria-labelledby="horse-titles-heading" className="border-t border-rule py-10">
+    <section aria-labelledby="horse-titles-heading" className="border-t border-rule py-8 min-[900px]:py-10">
       <h2 id="horse-titles-heading" className="text-[1.6rem] font-semibold text-ink">
         {t('titlesHeading')}
       </h2>
@@ -45,7 +45,7 @@ export function HorseJockeys({ horse, locale }: { horse: HorseDetail; locale: Lo
   const t = useTranslations('horses');
 
   return (
-    <section aria-labelledby="horse-jockeys-heading" className="border-t border-rule py-10">
+    <section aria-labelledby="horse-jockeys-heading" className="border-t border-rule py-8 min-[900px]:py-10">
       <h2 id="horse-jockeys-heading" className="text-[1.6rem] font-semibold text-ink">
         {t('jockeysHeading')}
       </h2>
@@ -80,7 +80,7 @@ export function HorseEvents({ horse, locale }: { horse: HorseDetail; locale: Loc
   const t = useTranslations('horses');
 
   return (
-    <section aria-labelledby="horse-events-heading" className="border-t border-rule py-10">
+    <section aria-labelledby="horse-events-heading" className="border-t border-rule pt-8 pb-4 min-[900px]:py-10">
       <h2 id="horse-events-heading" className="text-[1.6rem] font-semibold text-ink">
         {t('historyHeading')}
       </h2>

@@ -11,12 +11,19 @@
     "resultsCountEmpty": "Không có trường đua nào khớp bộ lọc",
     "filters": {
       "heading": "Lọc trường đua",
+      "toggle": "Bộ lọc",
+      "toggleCount": "Bộ lọc ({count})",
       "country": "Quốc gia",
       "region": "Bang hoặc tỉnh",
       "status": "Tình trạng",
       "surface": "Mặt sân",
       "search": "Tìm theo tên",
-      "searchPlaceholder": "Ví dụ: Tokyo, Churchill, Obihiro"
+      "searchPlaceholder": "Tokyo, Churchill, Obihiro"
+    },
+    "sortLabel": "Sắp xếp theo",
+    "sort": {
+      "upcoming": "Sắp có ngày đua",
+      "name": "Tên"
     },
     "countries": {
       "US": "Mỹ",
@@ -57,7 +64,13 @@
     "closedNoticeTitle": "Trường đua này đã đóng cửa",
     "closedNoticeBody": "Không còn kỳ đua mới diễn ra tại đây, nhưng thông số và dòng thời gian lịch sử vẫn được giữ nguyên để tham khảo.",
     "closedListNote": "Vẫn xem được lịch sử",
-    "raceCount": "{count} giải phân hạng",
+    "nextRaceDate": "Ngày đua gần nhất: {date}",
+    "upcomingRaceCount": "{count} giải phân hạng sắp tới",
+    "noUpcomingShort": "Chưa có lịch đua",
+    "andOtherRaces": "và {count} giải khác",
+    "priceFrom": "Từ {price}",
+    "upcomingSeeAll": "Xem cả {count} ngày đua",
+    "raceDayCancelled": "Đã huỷ",
     "specsHeading": "Thông số đường đua",
     "directionLabel": "Chiều chạy",
     "surfaceLabel": "Mặt sân",

@@ -11,12 +11,19 @@
     "resultsCountEmpty": "条件に合う競馬場は0件です",
     "filters": {
       "heading": "競馬場を絞り込む",
+      "toggle": "絞り込み",
+      "toggleCount": "絞り込み（{count}）",
       "country": "国",
       "region": "州・都道府県",
       "status": "開催状況",
       "surface": "馬場",
       "search": "名前で検索",
       "searchPlaceholder": "例：東京、チャーチル、帯広"
+    },
+    "sortLabel": "並べ替え",
+    "sort": {
+      "upcoming": "開催予定が近い順",
+      "name": "名前順"
     },
     "countries": {
       "US": "アメリカ",
@@ -57,7 +64,13 @@
     "closedNoticeTitle": "この競馬場は廃止されています",
     "closedNoticeBody": "現在レースは開催されていませんが、コース情報と歴史年表をご覧いただけます。",
     "closedListNote": "歴史を閲覧できます",
-    "raceCount": "重賞 {count}レース",
+    "nextRaceDate": "次回開催: {date}",
+    "upcomingRaceCount": "今後の重賞 {count}レース",
+    "noUpcomingShort": "開催予定なし",
+    "andOtherRaces": "ほか{count}レース",
+    "priceFrom": "{price}から",
+    "upcomingSeeAll": "全{count}開催日を見る",
+    "raceDayCancelled": "開催中止",
     "specsHeading": "コース概要",
     "directionLabel": "回り",
     "surfaceLabel": "馬場",

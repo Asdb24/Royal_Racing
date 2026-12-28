@@ -11,6 +11,8 @@
     "resultsCountEmpty": "0 horses match your filters",
     "filters": {
       "heading": "Filter horses",
+      "toggle": "Filters",
+      "toggleCount": "Filters ({count})",
       "country": "Country",
       "status": "Status",
       "search": "Search by name",
@@ -37,9 +39,11 @@
     "sexLabel": "Sex",
     "statusLabel": "Status",
     "sex": {
-      "horse": "Horse",
-      "mare": "Mare",
-      "gelding": "Gelding"
+      "stallion": "Stallion (adult male)",
+      "mare": "Mare (adult female)",
+      "gelding": "Gelding (neutered male)",
+      "colt": "Colt (young male)",
+      "filly": "Filly (young female)"
     },
     "activeStatus": "Active",
     "retiredStatus": "Retired",

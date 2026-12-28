@@ -18,12 +18,12 @@ export function HorseList({ horses, locale }: HorseListProps) {
   const t = useTranslations('horses');
 
   return (
-    <div className="mt-6">
-      <p className="rr-prose text-sm text-muted">{t('silkListNote')}</p>
+    <div className="mt-4 min-[768px]:mt-6">
+      <p className="rr-prose text-[0.9rem] text-muted">{t('silkListNote')}</p>
 
       <div
         aria-hidden="true"
-        className="mt-5 hidden grid-cols-[56px_minmax(0,1fr)_120px_130px_180px] gap-4 border-b border-ink pb-2 text-sm font-semibold text-ink min-[900px]:grid"
+        className="mt-5 hidden grid-cols-[56px_minmax(0,1fr)_130px_145px_200px] gap-4 border-b border-ink pb-2 text-[0.9rem] font-semibold text-ink min-[900px]:grid"
       >
         <span />
         <span>{t('heading')}</span>
@@ -32,13 +32,13 @@ export function HorseList({ horses, locale }: HorseListProps) {
         <span className="text-right">{t('recordLabel')}</span>
       </div>
 
-      <ul className="list-none border-b border-rule p-0">
+      <ul className="mt-3 list-none border-b border-rule p-0 min-[900px]:mt-0">
         {horses.map((horse) => (
           <li key={horse.slug} className="border-t border-rule">
             <Link
               href={`/horses/${horse.slug}`}
               transitionTypes={['nav-forward']}
-              className="group grid min-h-[84px] grid-cols-[48px_minmax(0,1fr)] items-center gap-4 py-4 text-ink no-underline min-[900px]:grid-cols-[56px_minmax(0,1fr)_120px_130px_180px]"
+              className="group grid min-h-[84px] grid-cols-[48px_minmax(0,1fr)] items-center gap-4 py-4 text-ink no-underline min-[900px]:grid-cols-[56px_minmax(0,1fr)_130px_145px_200px]"
             >
               <div className="flex shrink-0 items-center justify-center">
                 <Silk
@@ -62,12 +62,12 @@ export function HorseList({ horses, locale }: HorseListProps) {
                     />
                   </h2>
                   {horse.legend ? (
-                    <span className="rr-badge-solid inline-flex min-h-[26px] items-center rounded-[4px] border border-ink bg-ink px-2 py-0.5 text-xs font-medium text-paper whitespace-nowrap">
+                    <span className="rr-badge-solid inline-flex min-h-[28px] items-center rounded-[4px] border border-ink bg-ink px-2.5 py-0.5 text-[0.9rem] font-medium text-paper whitespace-nowrap">
                       {t('legendBadge')}
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-sm text-muted tabular-nums min-[900px]:hidden">
+                <p className="mt-1 text-[0.9rem] text-muted tabular-nums min-[900px]:hidden">
                   <span>{t(`countries.${horse.country}`)}</span>
                   <span aria-hidden="true"> · </span>
                   <span>{horse.active ? t('activeStatus') : t('retiredStatus')}</span>
@@ -82,16 +82,16 @@ export function HorseList({ horses, locale }: HorseListProps) {
                 </p>
               </div>
 
-              <span className="hidden text-sm text-ink min-[900px]:block">
+              <span className="hidden text-[0.9rem] text-ink min-[900px]:block">
                 {t(`countries.${horse.country}`)}
               </span>
 
-              <span className="hidden text-sm min-[900px]:block">
+              <span className="hidden text-[0.9rem] min-[900px]:block">
                 <span
                   className={
                     horse.active
-                      ? 'inline-flex min-h-[26px] items-center rounded-[4px] border border-ink bg-surface px-2 py-0.5 text-xs font-medium text-ink whitespace-nowrap'
-                      : 'inline-flex min-h-[26px] items-center rounded-[4px] border border-field bg-mist px-2 py-0.5 text-xs font-medium text-ink whitespace-nowrap'
+                      ? 'inline-flex min-h-[28px] items-center rounded-[4px] border border-ink bg-surface px-2.5 py-0.5 text-[0.9rem] font-medium text-ink whitespace-nowrap'
+                      : 'inline-flex min-h-[28px] items-center rounded-[4px] border border-field bg-mist px-2.5 py-0.5 text-[0.9rem] font-medium text-ink whitespace-nowrap'
                   }
                 >
                   {horse.active ? t('activeStatus') : t('retiredStatus')}
@@ -103,11 +103,11 @@ export function HorseList({ horses, locale }: HorseListProps) {
                   {t('recordSummary', { wins: horse.wins, starts: horse.starts })}
                 </span>
                 {horse.recordAsOf ? (
-                  <span className="mt-0.5 block text-xs text-muted tabular-nums">
+                  <span className="mt-0.5 block text-[0.9rem] text-muted tabular-nums">
                     {t('recordAsOf', { date: formatShortDate(horse.recordAsOf, locale) })}
                   </span>
                 ) : (
-                  <span className="mt-0.5 block text-xs text-muted tabular-nums">
+                  <span className="mt-0.5 block text-[0.9rem] text-muted tabular-nums">
                     {t('foaledLabel')} {horse.foaledYear}
                   </span>
                 )}

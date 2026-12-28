@@ -10,6 +10,8 @@ export interface VenueSpecsProps {
   locale: Locale;
 }
 
+const DT_CLASS = 'flex min-h-[44px] flex-wrap items-center gap-x-1.5 text-[0.9rem] text-muted';
+
 export function VenueSpecs({ venue, locale }: VenueSpecsProps) {
   const t = useTranslations('courses');
   const isStraight = venue.direction === 'straight';
@@ -17,15 +19,15 @@ export function VenueSpecs({ venue, locale }: VenueSpecsProps) {
     locale === 'en' && venue.country === 'US' && venue.circumferenceM !== null && venue.circumferenceM < 1609;
 
   return (
-    <section aria-labelledby="venue-specs-heading" className="border-t border-rule py-10">
+    <section aria-labelledby="venue-specs-heading" className="border-t border-rule py-8 min-[900px]:py-10">
       <h2 id="venue-specs-heading" className="text-[1.6rem] font-semibold text-ink">
         {t('specsHeading')}
       </h2>
 
-      <dl className="mt-6 grid grid-cols-1 gap-6 border-b border-rule pb-8 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
+      <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-5 border-b border-rule pb-8 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
         <div>
-          <dt className="text-sm text-muted">{t('surfaceLabel')}</dt>
-          <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-ink">
+          <dt className={DT_CLASS}>{t('surfaceLabel')}</dt>
+          <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-ink">
             {venue.surface.map((surface) =>
               surface === 'turf' || surface === 'dirt' ? (
                 <Term key={surface} term={surface} />
@@ -37,57 +39,50 @@ export function VenueSpecs({ venue, locale }: VenueSpecsProps) {
         </div>
 
         <div>
-          <dt className="text-sm text-muted">{t('directionLabel')}</dt>
-          <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-ink">
-            <span>{t(`directions.${venue.direction}`)}</span>
+          <dt className={DT_CLASS}>
             <Term term="direction" />
-          </dd>
-        </div>
-
-        <div>
-          <dt className="text-sm text-muted">
-            {isStraight ? t('courseLengthLabel') : t('circumferenceLabel')}
           </dt>
-          <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-medium text-ink tabular-nums">
-            {venue.circumferenceM ? (
-              <>
-                <span>{formatDistance(venue.circumferenceM, locale, { country: venue.country })}</span>
-                {showFurlongTerm ? <Term term="furlong" /> : null}
-              </>
-            ) : (
-              '—'
-            )}
+          <dd className="flex min-h-[44px] items-center font-medium text-ink">
+            {t(`directions.${venue.direction}`)}
           </dd>
         </div>
 
         <div>
-          <dt className="text-sm text-muted">{t('disciplineLabel')}</dt>
-          <dd className="mt-1 font-medium text-ink">
+          <dt className={DT_CLASS}>
+            <span>{isStraight ? t('courseLengthLabel') : t('circumferenceLabel')}</span>
+            {showFurlongTerm ? <Term term="furlong" /> : null}
+          </dt>
+          <dd className="flex min-h-[44px] items-center font-medium text-ink tabular-nums">
+            {venue.circumferenceM
+              ? formatDistance(venue.circumferenceM, locale, { country: venue.country })
+              : '—'}
+          </dd>
+        </div>
+
+        <div>
+          <dt className={DT_CLASS}>{t('disciplineLabel')}</dt>
+          <dd className="font-medium text-ink">
             <span>{t(`disciplines.${venue.discipline}`)}</span>
-            <span className="mt-1 block text-sm font-normal text-muted">
-              {t(`disciplineNotes.${venue.discipline}`)}
-            </span>
           </dd>
         </div>
 
         <div>
-          <dt className="text-sm text-muted">{t('statusLabel')}</dt>
-          <dd className="mt-1 font-medium text-ink">
+          <dt className={DT_CLASS}>{t('statusLabel')}</dt>
+          <dd className="font-medium text-ink">
             <span>{t(`status.${venue.status}`)}</span>
-            <span className="mt-1 block text-sm font-normal text-muted">
+            <span className="mt-1 block text-[0.9rem] font-normal text-muted">
               {t(`statusDescriptions.${venue.status}`)}
             </span>
           </dd>
         </div>
 
         <div>
-          <dt className="text-sm text-muted">{t('organiserLabel')}</dt>
-          <dd className="mt-1 font-medium text-ink">{t(`organisers.${venue.organiser}`)}</dd>
+          <dt className={DT_CLASS}>{t('organiserLabel')}</dt>
+          <dd className="font-medium text-ink">{t(`organisers.${venue.organiser}`)}</dd>
         </div>
       </dl>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-muted">{t('sourceLabel')}</p>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-4">
         <SourceLink href={venue.sourceUrl} />
       </div>
     </section>

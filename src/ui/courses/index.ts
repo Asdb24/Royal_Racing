@@ -1,4 +1,6 @@
 export { CatalogError } from './catalog-error';
+export { CatalogFilterForm } from './catalog-filter-form';
+export { formatRegion, formatVenueLocation, JA_REGION_NAMES } from './region-names';
 export {
   extractRegionOptions,
   filterVenues,

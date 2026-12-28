@@ -6,3 +6,27 @@
     border-color: Highlight;
   }
 }
+
+/* Ensure every visible text node in catalog pages (including shared components) is >= 16px (0.9rem at 18px base). */
+.rr-catalog-page .text-xs,
+.rr-catalog-page .text-sm,
+.rr-catalog-page [class*='text-[0.875rem]'],
+.rr-catalog-page [class*='text-[0.75rem]'] {
+  font-size: 0.9rem;
+}
+
+.rr-catalog-page button[popovertarget] > span[aria-hidden='true'] {
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+  width: auto;
+  height: auto;
+  padding-inline: 0.25rem;
+}
+
+.rr-catalog-page dt button[popovertarget] {
+  margin-left: -0.25rem;
+}
+
+.rr-catalog-page dt button[popovertarget] > span:first-child::first-letter {
+  text-transform: uppercase;
+}

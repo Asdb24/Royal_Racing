@@ -1,4 +1,5 @@
-import type { VenueListItem } from '@/modules/catalog';
+import type { VenueListItem, VenueListSort } from '@/modules/catalog';
+import { formatRegion } from './region-names';
 
 export const VENUE_PAGE_SIZE = 24;
 
@@ -11,6 +12,7 @@ export interface VenueFilters {
   region?: string;
   status?: VenueStatus;
   surface?: VenueSurface;
+  sort: VenueListSort;
   q?: string;
   page: number;
 }
@@ -18,6 +20,7 @@ export interface VenueFilters {
 const VALID_COUNTRIES = new Set<VenueCountry>(['US', 'JP']);
 const VALID_STATUSES = new Set<VenueStatus>(['active', 'seasonal', 'suspended', 'closed']);
 const VALID_SURFACES = new Set<VenueSurface>(['dirt', 'turf', 'synthetic']);
+const VALID_SORTS = new Set<VenueListSort>(['upcoming', 'name']);
 
 function firstString(value: string | string[] | undefined): string | undefined {
   if (Array.isArray(value)) return value[0];
@@ -33,7 +36,9 @@ function parsePositivePage(raw: string | undefined): number {
 export function parseVenueFilters(
   params: Record<string, string | string[] | undefined>,
 ): VenueFilters {
+  const sortRaw = firstString(params.sort)?.trim().toLowerCase() as VenueListSort | undefined;
   const result: VenueFilters = {
+    sort: sortRaw && VALID_SORTS.has(sortRaw) ? sortRaw : 'upcoming',
     page: parsePositivePage(firstString(params.page)),
   };
 
@@ -76,7 +81,12 @@ export function filterVenues(
     if (filters.status && venue.status !== filters.status) return false;
     if (filters.surface && !venue.surface.includes(filters.surface)) return false;
     if (needle) {
-      const haystacks = [venue.nameEn, venue.nameJa ?? '', venue.region];
+      const haystacks = [
+        venue.nameEn,
+        venue.nameJa ?? '',
+        venue.region,
+        formatRegion(venue.region, 'ja'),
+      ];
       if (!haystacks.some((h) => h.toLowerCase().includes(needle))) return false;
     }
     return true;
