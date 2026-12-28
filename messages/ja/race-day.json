@@ -9,8 +9,8 @@
     },
     "organisers": {
       "JRA": "日本中央競馬会（JRA）",
-      "NAR": "地方競馬全国協会（NAR）",
-      "US": "アメリカ各競馬主催者"
+      "NAR": "地方競馬（NAR加盟主催者）",
+      "US": "アメリカの競馬主催者"
     },
     "surfaces": {
       "turf": "芝",
@@ -34,9 +34,9 @@
     "fromPrice": "{price}から（デモ）",
     "notOnSaleShort": "販売なし",
     "allProvisionalNote": "この日のレース日程はすべて予定です。公式発表後に確定します。",
-    "raceCountSummary": "この日は{count}つの主要レースが同じチケットに含まれます。",
+    "raceCountSummary": "このチケットで主要{count}レースを観戦できます。",
     "scheduleHeading": "レース番組",
-    "scheduleIntro": "メインレースを先頭に、その他のレースを発走時刻順（未定は格付け順）に並べています。解説ボタン付きの用語を押すと意味がわかります。",
+    "scheduleIntro": "メインレースを先頭に、その他のレースを発走時刻順（未定は格付け順）に並べています。「？」マーク付きの用語を押すと意味を確認できます。",
     "mainRaceLabel": "メインレース",
     "supportingRacesHeading": "その他のレース",
     "colRace": "レース名",
@@ -51,15 +51,35 @@
     "viewerTime": "日本時間",
     "postTimeTba": "発走時刻は未定",
     "notOnSaleReasons": {
-      "coming_soon": "この開催日のオンライン販売はまだ始まっていません。下記の料金はデモ用の参考価格です。",
       "on_sale": "デモ用の参考価格です。決済はテストモードのみです。",
+      "sales_cutoff": "第1レースの販売締切を過ぎたため、販売を終了しました。",
+      "sold_out": "この開催日の座席はすべて完売または確保中です。",
       "venue_closed": "この競馬場は閉場しているため、チケットは販売していません。",
       "venue_suspended": "現在この競馬場は開催を休止しているため、チケットは販売していません。",
-      "no_stands": "この開催日の席情報はまだ整っていません。",
+      "no_stands": "この開催日の座席情報はまだ公開されていません。",
       "day_cancelled": "この開催日は中止となったため、チケットは販売していません。",
       "day_closed": "この開催日の販売は終了しました。",
       "day_finished": "この開催日はすでに終了しています。",
       "day_draft": "この開催日はまだ販売開始前です。"
+    },
+    "chooseSeatsCta": "座席を選ぶ",
+    "baneiStands": {
+      "bend": "第1障害スタンド",
+      "main": "第2障害メインスタンド",
+      "finish": "200mゴールスタンド",
+      "standing": "直線ラチ沿い立ち見"
+    },
+    "baneiViews": {
+      "bend": "スタート地点と第1障害を間近に見渡せます",
+      "main": "直線200mの勝負どころ、第2障害の正面から観戦できます",
+      "finish": "200m直線のゴール板正面から観戦できます",
+      "rail": "200m直線コースのラチ沿いで迫力を体感できます"
+    },
+    "harnessViews": {
+      "bend": "最終コーナーを回るサルキーの列が見渡せます",
+      "main": "コース全体と直線の攻防を見渡せる正面席です",
+      "finish": "ゴール板の正面で接戦を見届けられます",
+      "rail": "直線のラチ沿いで間近に観戦できます"
     },
     "standReserved": "指定席",
     "standGeneral": "立ち見エリア",
@@ -78,7 +98,7 @@
     "surfaceLabel": "馬場",
     "venueGuideHeading": "競馬場のご案内",
     "venueOrganiser": "主催",
-    "venueDirection": "回り方向",
+    "venueDirection": "コース形態",
     "venueCircumference": "1周距離",
     "venueTrackLength": "コース全長",
     "venueTimezone": "タイムゾーン",

@@ -8,6 +8,7 @@ import type enHorses from '../../messages/en/horses.json';
 import type enJockeys from '../../messages/en/jockeys.json';
 import type enRaceDay from '../../messages/en/race-day.json';
 import type enSeason from '../../messages/en/season.json';
+import type enSeats from '../../messages/en/seats.json';
 import type { Locale } from './routing';
 
 export const MESSAGE_GROUPS = [
@@ -17,6 +18,7 @@ export const MESSAGE_GROUPS = [
   'home',
   'season',
   'race-day',
+  'seats',
   'courses',
   'horses',
   'jockeys',
@@ -31,6 +33,7 @@ export type AppMessages = typeof enCommon &
   typeof enHome &
   typeof enSeason &
   typeof enRaceDay &
+  typeof enSeats &
   typeof enCourses &
   typeof enHorses &
   typeof enJockeys &

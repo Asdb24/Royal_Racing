@@ -10,7 +10,7 @@
     "organisers": {
       "JRA": "Hiệp hội Đua ngựa Nhật Bản (JRA)",
       "NAR": "Hiệp hội Đua ngựa Địa phương Nhật Bản (NAR)",
-      "US": "Ban tổ chức đua ngựa Mỹ"
+      "US": "Đơn vị tổ chức tại Mỹ"
     },
     "surfaces": {
       "turf": "Sân cỏ",
@@ -31,28 +31,29 @@
     "countdownTomorrow": "Ngày mai",
     "countdownDays": "Còn {count} ngày",
     "countdownPast": "Đã qua {count} ngày",
-    "fromPrice": "Từ {price} (demo)",
+    "fromPrice": "{price} (demo)",
     "notOnSaleShort": "Không mở bán",
-    "allProvisionalNote": "Tất cả giải trong ngày này đều đang ở lịch dự kiến, chờ ban tổ chức xác nhận.",
-    "raceCountSummary": "Có {count} giải chính cùng dùng chung vé của ngày đua này.",
-    "scheduleHeading": "Chương trình từng giải",
-    "scheduleIntro": "Giải chính nằm trên đầu; các giải khác xếp theo giờ chạy (chưa có giờ thì theo hạng). Bấm vào nút giải thích bên cạnh thuật ngữ để xem nghĩa ngắn gọn.",
+    "allProvisionalNote": "Tất cả giải trong ngày đều là lịch dự kiến, chờ ban tổ chức xác nhận.",
+    "raceCountSummary": "Có {count} giải đua dùng chung vé trong ngày này.",
+    "scheduleHeading": "Lịch các giải đua",
+    "scheduleIntro": "Giải chính xếp đầu; các giải khác theo giờ chạy (hoặc hạng nếu chưa có giờ). Bấm dấu ? cạnh thuật ngữ để xem giải thích.",
     "mainRaceLabel": "Giải chính",
     "supportingRacesHeading": "Các giải khác trong ngày",
     "colRace": "Giải đua",
     "colPostTime": "Giờ chạy",
     "standsHeading": "Khán đài và giá",
-    "standPickerHint": "Chọn khán đài hoặc khối trên sơ đồ để xem vị trí và góc nhìn.",
+    "standPickerHint": "Chọn khán đài hoặc khu trên sơ đồ để xem vị trí và góc nhìn.",
     "standsListAria": "Chọn khán đài",
     "standSelected": "Đang chọn",
-    "firstRace": "Cuộc đầu tiên",
+    "firstRace": "Giải đầu tiên",
     "estimatedTime": "Giờ dự kiến",
     "localTime": "Giờ trường đua",
     "viewerTime": "Giờ Việt Nam",
     "postTimeTba": "Chưa có giờ",
     "notOnSaleReasons": {
-      "coming_soon": "Vé trực tuyến cho ngày đua này chưa mở bán. Mức giá bên dưới là giá tham khảo demo.",
       "on_sale": "Giá bên dưới là giá tham khảo demo. Thanh toán chỉ chạy ở chế độ thử.",
+      "sales_cutoff": "Đã đóng bán vé trước giờ chạy đầu tiên.",
+      "sold_out": "Tất cả chỗ của ngày đua này đã hết hoặc đang được giữ.",
       "venue_closed": "Trường đua này đã đóng cửa nên không mở bán vé.",
       "venue_suspended": "Trường đua đang tạm ngừng hoạt động nên không mở bán vé.",
       "no_stands": "Chưa có thông tin chỗ ngồi cho ngày đua này.",
@@ -60,6 +61,25 @@
       "day_closed": "Đã ngừng bán vé cho ngày đua này.",
       "day_finished": "Ngày đua này đã kết thúc.",
       "day_draft": "Ngày đua này chưa đến lịch mở bán."
+    },
+    "chooseSeatsCta": "Chọn chỗ",
+    "baneiStands": {
+      "bend": "Khán đài dốc 1",
+      "main": "Khán đài chính dốc 2",
+      "finish": "Khán đài vạch đích",
+      "standing": "Khu đứng dọc đường thẳng"
+    },
+    "baneiViews": {
+      "bend": "Gần vạch xuất phát và dốc cát đầu tiên",
+      "main": "Ngay cạnh dốc lớn thứ hai trên đường thẳng 200 m",
+      "finish": "Ngay trước vạch đích của đường thẳng 200 m",
+      "rail": "Đứng dọc rào chắn đoạn đường thẳng 200 m"
+    },
+    "harnessViews": {
+      "bend": "Nhìn rõ đoàn xe ngựa rời khúc cua cuối",
+      "main": "Quan sát bao quát đường đua và đoạn nước rút của xe ngựa",
+      "finish": "Ngay trước vạch đích xe ngựa",
+      "rail": "Đứng sát đường rào đoạn thẳng về đích"
     },
     "standReserved": "Ghế đánh số",
     "standGeneral": "Khu vé đứng",
@@ -70,7 +90,7 @@
     "viewDescriptions": {
       "bend": "Nhìn rõ đoàn ngựa rời khỏi khúc cua cuối",
       "main": "Quan sát bao quát toàn bộ đường đua",
-      "finish": "Ngay trước vạch đích của cuộc đua",
+      "finish": "Ngay trước vạch đích",
       "rail": "Đứng dọc đường rào gần đoạn về đích"
     },
     "gradeLabel": "Hạng",

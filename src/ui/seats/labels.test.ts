@@ -13,10 +13,11 @@ function collectKeys(obj: unknown, prefix = ''): string[] {
 function collectPlaceholders(obj: unknown, prefix = ''): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   if (typeof obj === 'string') {
-    const tokens = [...obj.matchAll(/\{([a-zA-Z0-9_]+)\}/g)]
-      .map((m) => m[1] ?? '')
-      .sort();
-    out[prefix] = tokens;
+    const found = new Set<string>();
+    for (const m of obj.matchAll(/\{([a-zA-Z0-9_]+)(?:,|\})/g)) {
+      if (m[1]) found.add(m[1]);
+    }
+    out[prefix] = [...found].sort();
     return out;
   }
   if (typeof obj === 'object' && obj !== null) {
@@ -71,6 +72,17 @@ describe('seat labels', () => {
     );
     expect(formatLabel('Keep {unknown} intact', {})).toBe('Keep {unknown} intact');
     expect(formatLabel('{n} / {n}', { n: 6 })).toBe('6 / 6');
+  });
+
+  it('expands ICU plural rules for singular and plural counts', () => {
+    expect(formatLabel(en.holdBar.extensionsRemaining, { count: 1 })).toBe('1 extension left');
+    expect(formatLabel(en.holdBar.extensionsRemaining, { count: 2 })).toBe('2 extensions left');
+    expect(formatLabel(en.holdBar.summarySeats, { count: 1, seats: 'E9' })).toBe('Holding 1 seat: E9');
+    expect(formatLabel(en.holdBar.summarySeats, { count: 2, seats: 'E9, E10' })).toBe('Holding 2 seats: E9, E10');
+    expect(formatLabel(en.holdBar.summaryStanding, { count: 1 })).toBe('Holding 1 standing place');
+    expect(formatLabel(en.holdBar.summaryStanding, { count: 3 })).toBe('Holding 3 standing places');
+    expect(formatLabel(en.finder.matchCount, { count: 1 })).toBe('1 stand matches');
+    expect(formatLabel(en.finder.matchCount, { count: 4 })).toBe('4 stands match');
   });
 });
 

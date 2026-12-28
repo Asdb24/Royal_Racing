@@ -59,6 +59,7 @@ export interface SeatMapProps {
   onLimitReached?: (maxSeats: number) => void;
   errorMessage?: string | null;
   showZoomControls?: boolean;
+  trackShape?: 'oval' | 'straight';
 }
 
 export function SeatMap(props: SeatMapProps) {
@@ -66,7 +67,7 @@ export function SeatMap(props: SeatMapProps) {
     seats, selectedIds, standName, priceMinor, currency = 'USD',
     locale, surface, labels, maxSeats = 6, activeSeat = null,
     onToggleSeat, onActiveSeatChange, onLimitReached,
-    errorMessage = null, showZoomControls = true,
+    errorMessage = null, showZoomControls = true, trackShape = 'oval',
   } = props;
 
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -203,7 +204,7 @@ export function SeatMap(props: SeatMapProps) {
       ) : (
         <SeatMapCanvas
           svgRef={svgRef} zoomBlock={zoomBlock} isMobileOverview={isMobileOverview}
-          surface={surface} validSeats={validSeats} seatByKey={seatByKey}
+          surface={surface} straight={trackShape === 'straight'} validSeats={validSeats} seatByKey={seatByKey}
           selectedIds={selectedIds} activeKey={activeKey} pressingKey={pressingKey}
           standName={standName} priceMinor={priceMinor} currency={currency} locale={locale} labels={labels}
           onFramePointerDown={swipe.onPointerDown} onFramePointerUp={swipe.onPointerUp}

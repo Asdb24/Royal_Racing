@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from 'react';
+import { memo } from 'react';
 import {
   SEAT_HIT_HEIGHT,
   SEAT_HIT_WIDTH,
@@ -8,6 +8,7 @@ import {
 import { SeatGlyph } from './seat-glyphs';
 import styles from './seat-map.module.css';
 import { formatSeatAriaLabel } from './seat-navigation';
+import { STRAIGHT_SEAT_POSITIONS } from './straight-geometry';
 import type { SeatLabels } from './labels';
 import type { CurrencyCode, SeatBlock, SeatItem, SeatLocale, SeatState, SeatType } from './types';
 
@@ -41,25 +42,24 @@ export const SeatNode = memo(function SeatNode({
   const nodeClass = isSelected
     ? `${styles.seatNode} ${styles.seatNodeSelected}`
     : styles.seatNode;
-
-  const seatStyle = {
-    '--seat-x': `${x.toFixed(1)}px`,
-    '--seat-y': `${y.toFixed(1)}px`,
-    '--seat-rot': `${angleDeg.toFixed(1)}deg`,
-  } as CSSProperties;
+  const transform =
+    angleDeg === 0
+      ? `translate(${x.toFixed(1)} ${y.toFixed(1)})`
+      : `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`;
 
   return (
     <g
       className={nodeClass}
-      style={seatStyle}
       data-seat-key={posKey}
+      data-seat-state={state}
+      data-seat-type={type}
       data-pressing={isPressing && !isUnavailable ? 'true' : undefined}
       role="button"
       tabIndex={isActive ? 0 : -1}
       aria-label={ariaLabel}
       aria-pressed={isUnavailable ? undefined : isSelected}
       aria-disabled={isUnavailable ? 'true' : undefined}
-      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`}
+      transform={transform}
     >
       {zoomed && (
         <rect
@@ -97,6 +97,7 @@ export interface SeatNodesLayerProps {
   currency: CurrencyCode;
   locale: SeatLocale;
   labels: SeatLabels;
+  straight?: boolean;
 }
 
 export function SeatNodesLayer({
@@ -111,29 +112,25 @@ export function SeatNodesLayer({
   currency,
   locale,
   labels,
+  straight = false,
 }: SeatNodesLayerProps) {
   const isZoomed = visibleBlock !== 'all';
+  const positions = straight ? STRAIGHT_SEAT_POSITIONS : SEAT_LAYOUT.seats;
+
   return (
     <>
-      {SEAT_LAYOUT.seats.map((pos) => {
+      {positions.map((pos) => {
         if (isZoomed && pos.block !== visibleBlock) return null;
         const seat = seatByKey.get(pos.key);
         if (!seat) return null;
         const effectiveState: SeatState = selectedIds.has(seat.id) ? 'mine' : seat.state;
         if (!interactive) {
-          const overviewStyle = {
-            '--seat-x': `${pos.x.toFixed(1)}px`,
-            '--seat-y': `${pos.y.toFixed(1)}px`,
-            '--seat-rot': `${pos.angleDeg.toFixed(1)}deg`,
-          } as CSSProperties;
+          const transform =
+            pos.angleDeg === 0
+              ? `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)})`
+              : `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${pos.angleDeg.toFixed(1)})`;
           return (
-            <g
-              key={pos.key}
-              className={styles.overviewSeat}
-              style={overviewStyle}
-              transform={`translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${pos.angleDeg.toFixed(1)})`}
-              aria-hidden="true"
-            >
+            <g key={pos.key} transform={transform} aria-hidden="true">
               <SeatGlyph state={effectiveState} type={seat.type} />
             </g>
           );
