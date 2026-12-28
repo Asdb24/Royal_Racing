@@ -16,6 +16,37 @@ async function waitForMotionReady(page: Page): Promise<void> {
   await page.waitForFunction(() => document.documentElement.dataset.motionReady === '1');
 }
 
+async function installSilkViewTransitionSpy(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const win = window as unknown as {
+      __rrVtCalls: number;
+      __rrSilkVtNames: string[];
+    };
+    win.__rrVtCalls = 0;
+    win.__rrSilkVtNames = [];
+    const orig = document.startViewTransition?.bind(document);
+    if (!orig) return;
+    document.startViewTransition = (...args: Parameters<typeof document.startViewTransition>) => {
+      win.__rrVtCalls += 1;
+      for (const el of document.querySelectorAll('[data-flip-list="horses"] svg, main svg')) {
+        const name = getComputedStyle(el).viewTransitionName;
+        if (name && name !== 'none') win.__rrSilkVtNames.push(name);
+      }
+      const vt = orig(...args);
+      vt.ready
+        .then(() => {
+          for (const anim of document.getAnimations()) {
+            const pseudo = (anim.effect as KeyframeEffect | null)?.pseudoElement ?? '';
+            const match = pseudo.match(/^::view-transition-(?:group|old|new)\(([^)]+)\)$/);
+            if (match?.[1]) win.__rrSilkVtNames.push(match[1]);
+          }
+        })
+        .catch(() => undefined);
+      return vt;
+    };
+  });
+}
+
 async function readScaleY(page: Page, selector: string): Promise<number> {
   return page.locator(selector).evaluate((el) => {
     const tf = getComputedStyle(el).transform;
@@ -180,11 +211,28 @@ test('lists stagger max 6, glide on client filter without full reload, and keep 
   expect(await page.evaluate(() => (window as unknown as { __rrNavSentinel?: string }).__rrNavSentinel)).toBe('alive');
 
   await page.goto('/horses');
-  await expect(page.locator('[data-flip-list="horses"] > li').first()).toBeVisible();
-  const horseListVtn = await page.locator('[data-flip-list="horses"] svg').first().evaluate((el) => {
-    return el.getAttribute('style') ?? getComputedStyle(el).viewTransitionName;
+  await waitForMotionReady(page);
+  const firstHorseLink = page.locator('[data-flip-list="horses"] a').first();
+  await expect(firstHorseLink).toBeVisible();
+  await page.waitForFunction(() => {
+    const link = document.querySelector('[data-flip-list="horses"] a');
+    return link !== null && Object.keys(link).some((key) => key.startsWith('__reactProps'));
   });
-  expect(horseListVtn).toBeDefined();
+  await installSilkViewTransitionSpy(page);
+  await firstHorseLink.click();
+  await expect(page).toHaveURL(/\/horses\/[^/]+$/);
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __rrVtCalls: number }).__rrVtCalls),
+    )
+    .toBeGreaterThan(0);
+  const silkNames = await page.evaluate(() =>
+    ((window as unknown as { __rrSilkVtNames: string[] }).__rrSilkVtNames ?? []).filter((name) =>
+      /^silk-/.test(name),
+    ),
+  );
+  expect(silkNames.length, 'expected active silk-* viewTransitionName during navigation').toBeGreaterThan(0);
+  expect(silkNames[0]).toMatch(/^silk-/);
 
   await page.goto('/horses/deep-impact');
   await expect(page.locator('main')).toContainText('Deep Impact');

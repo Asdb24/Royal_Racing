@@ -125,8 +125,9 @@ test('race day pages have CLS < 0.02, zero infinite animations, and preserve rig
   const mirrors = await page.locator('svg g[transform*="scale(-1"]').evaluateAll((els) =>
     els.map((el) => getComputedStyle(el).transform),
   );
-  if (mirrors.length > 0) {
-    for (const tf of mirrors) expect(tf).toContain('matrix(-1');
+  expect(mirrors.length).toBeGreaterThan(0);
+  for (const tf of mirrors) {
+    expect(tf).toContain('matrix(-1');
   }
 });
 

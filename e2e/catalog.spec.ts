@@ -96,10 +96,9 @@ test('filters, timeline details, and pagination work without JavaScript', async 
 
   await page.goto('/en/horses');
   const nextLink = page.getByRole('link', { name: 'Next' });
-  if ((await nextLink.count()) > 0) {
-    await nextLink.click();
-    await expect(page).toHaveURL(/\/horses\?page=2/);
-  }
+  await expect(nextLink).toBeVisible();
+  await nextLink.click();
+  await expect(page).toHaveURL(/\/horses\?page=2/);
   await context.close();
 });
 
