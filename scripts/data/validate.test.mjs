@@ -251,6 +251,10 @@ test('anchor races and JP 2027 JRA official calendar match', () => {
   assert.equal(allRaces.get('arima-kinen').on_date, '2027-12-26');
   assert.equal(allRaces.get('capital-stakes').on_date, '2027-11-29');
   assert.equal(allRaces.get('capital-stakes').pending_grade, 'G3');
+  for (const s of ['negishi-stakes', 'ocean-stakes', 'keeneland-cup', 'miyako-stakes', 'musashino-stakes']) {
+    assert.equal(allRaces.get(s).grade, 'G3', `Expected ${s} grade G3`);
+    assert.equal(allRaces.get(s).pending_grade, 'G2', `Expected ${s} pending_grade G2 (nittei.pdf ※１)`);
+  }
   assert.equal(allRaces.get('gamely-stakes').on_date, '2027-03-06');
   assert.equal(allRaces.get('monrovia-stakes').on_date, '2027-04-17');
 });
