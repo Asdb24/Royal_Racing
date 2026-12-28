@@ -1,5 +1,7 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
+import { escapeLikePattern } from '@/db/like';
+import { normalizeSearchText } from '@/db/text';
 import {
   horses,
   raceDays,
@@ -92,9 +94,23 @@ const standOrderSql = sql`CASE ${stands.code} WHEN 'bend' THEN 1 WHEN 'main' THE
 
 export async function listVenues(
   db: Db,
-  opts?: { country?: 'US' | 'JP' },
+  opts?: { country?: 'US' | 'JP'; q?: string; now?: Date },
 ): Promise<VenueListItem[]> {
-  const whereClause = opts?.country ? eq(venues.country, opts.country) : undefined;
+  const nowIso = (opts?.now ?? new Date()).toISOString();
+  const conditions: SQL[] = [];
+  if (opts?.country) {
+    conditions.push(eq(venues.country, opts.country));
+  }
+  const q = opts?.q === undefined ? '' : normalizeSearchText(opts.q);
+  if (q.length > 0) {
+    const pattern = `%${escapeLikePattern(q)}%`;
+    conditions.push(
+      or(
+        sql`${venues.nameEn} ILIKE ${pattern} ESCAPE '\\'`,
+        sql`coalesce(${venues.nameJa}, '') ILIKE ${pattern} ESCAPE '\\'`,
+      )!,
+    );
+  }
   return db
     .select({
       id: venues.id,
@@ -115,11 +131,18 @@ export async function listVenues(
       raceCount: sql<number>`count(${races.id})::int`,
     })
     .from(venues)
-    .leftJoin(raceDays, eq(raceDays.venueId, venues.id))
+    .leftJoin(
+      raceDays,
+      and(
+        eq(raceDays.venueId, venues.id),
+        notInArray(raceDays.status, ['draft', 'cancelled']),
+        sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
+      ),
+    )
     .leftJoin(races, eq(races.raceDayId, raceDays.id))
-    .where(whereClause)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
     .groupBy(venues.id)
-    .orderBy(asc(venues.country), asc(venues.nameEn));
+    .orderBy(asc(venues.country), asc(venues.nameEn), asc(venues.slug));
 }
 
 async function loadVenueEvents(db: Db, venueId: number): Promise<VenueEventItem[]> {
@@ -150,7 +173,7 @@ async function loadVenueEvents(db: Db, venueId: number): Promise<VenueEventItem[
           rawEvents.map((e) => e.id),
         ),
       )
-      .orderBy(asc(horses.name));
+      .orderBy(asc(horses.name), asc(horses.slug));
 
     for (const link of links) {
       const list = horsesByEvent.get(link.eventId) ?? [];
@@ -200,7 +223,7 @@ export async function getVenue(
     })
     .from(stands)
     .where(eq(stands.venueId, venue.id))
-    .orderBy(standOrderSql);
+    .orderBy(standOrderSql, asc(stands.id));
 
   const events = await loadVenueEvents(db, venue.id);
 
@@ -216,10 +239,11 @@ export async function getVenue(
     .where(
       and(
         eq(raceDays.venueId, venue.id),
+        ne(raceDays.status, 'draft'),
         sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venue.timezone})::date`,
       ),
     )
-    .orderBy(asc(raceDays.onDate))
+    .orderBy(asc(raceDays.onDate), asc(raceDays.slug))
     .limit(20);
 
   return {

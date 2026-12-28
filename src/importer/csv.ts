@@ -1,100 +1,10 @@
 import { parse } from 'csv-parse/sync';
 import type { z } from 'zod';
+import { scanRecordLines, stripUnquotedBlankLines } from './csv-scan';
 
 export interface ParsedCsvRow<T> {
   line: number;
   data: T;
-}
-
-interface RecordScanResult {
-  starts: number[];
-  unclosedQuoteLine: number | null;
-}
-
-interface ScanState {
-  starts: number[];
-  line: number;
-  atRecordStart: boolean;
-  atFieldStart: boolean;
-  inQuotes: boolean;
-  quoteOpenLine: number | null;
-}
-
-function advanceNewline(text: string, index: number, ch: string, state: ScanState): number {
-  if (ch === '\r' && text[index + 1] === '\n') {
-    state.line++;
-    return index + 1;
-  }
-  state.line++;
-  return index;
-}
-
-function stepScan(text: string, index: number, state: ScanState): number {
-  const ch = text[index]!;
-
-  if (state.atRecordStart) {
-    if (ch === '\r' || ch === '\n') {
-      return advanceNewline(text, index, ch, state);
-    }
-    state.starts.push(state.line);
-    state.atRecordStart = false;
-    state.atFieldStart = true;
-  }
-
-  if (state.inQuotes) {
-    if (ch === '"') {
-      if (text[index + 1] === '"') {
-        return index + 1;
-      }
-      state.inQuotes = false;
-      state.quoteOpenLine = null;
-    } else if (ch === '\r' || ch === '\n') {
-      return advanceNewline(text, index, ch, state);
-    }
-    return index;
-  }
-
-  if (ch === '"' && state.atFieldStart) {
-    state.inQuotes = true;
-    state.quoteOpenLine = state.line;
-    state.atFieldStart = false;
-  } else if (ch === ',') {
-    state.atFieldStart = true;
-  } else if (ch === '\r' || ch === '\n') {
-    const nextIdx = advanceNewline(text, index, ch, state);
-    state.atRecordStart = true;
-    state.atFieldStart = true;
-    return nextIdx;
-  } else {
-    state.atFieldStart = false;
-  }
-  return index;
-}
-
-/**
- * Scans raw CSV text (without mutating line endings) to determine the 1-based
- * physical starting line number of every non-empty RFC 4180 record, plus the
- * starting line of an unclosed quote if any.
- */
-function scanRecordLines(text: string): RecordScanResult {
-  const start = text.charCodeAt(0) === 0xfeff ? 1 : 0;
-  const state: ScanState = {
-    starts: [],
-    line: 1,
-    atRecordStart: true,
-    atFieldStart: true,
-    inQuotes: false,
-    quoteOpenLine: null,
-  };
-
-  for (let i = start; i < text.length; i++) {
-    i = stepScan(text, i, state);
-  }
-
-  return {
-    starts: state.starts,
-    unclosedQuoteLine: state.inQuotes ? state.quoteOpenLine : null,
-  };
 }
 
 function formatIssue(issue: z.core.$ZodIssue): string {
@@ -103,8 +13,9 @@ function formatIssue(issue: z.core.$ZodIssue): string {
 }
 
 function parseRawRecords(text: string, file: string): string[][] {
+  const cleaned = stripUnquotedBlankLines(text);
   try {
-    return parse(text, {
+    return parse(cleaned, {
       bom: true,
       columns: false,
       record_delimiter: ['\r\n', '\n', '\r'],
@@ -120,7 +31,14 @@ function parseRawRecords(text: string, file: string): string[][] {
       );
     }
     const sanitized = message.replace(/\s+at line \d+/i, '');
-    throw new Error(`${file}: lỗi cú pháp CSV (${sanitized})`);
+    const lineMatch = /at line (\d+)/i.exec(message);
+    const csvErrLines =
+      typeof err === 'object' && err !== null && 'lines' in err && typeof err.lines === 'number'
+        ? err.lines
+        : null;
+    const lineNo = scan.invalidQuoteLine ?? (lineMatch ? Number(lineMatch[1]) : csvErrLines);
+    const location = lineNo !== null ? `${file} dòng ${lineNo}` : file;
+    throw new Error(`${location}: lỗi cú pháp CSV (${sanitized})`);
   }
 }
 

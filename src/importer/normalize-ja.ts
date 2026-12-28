@@ -1,3 +1,5 @@
+import { normalizeSearchText } from '@/db/text';
+
 /**
  * Converts full-width ASCII letters and digits (U+FF10..U+FF19, U+FF21..U+FF3A,
  * U+FF41..U+FF5A) to half-width equivalents while preserving Japanese punctuation
@@ -20,12 +22,12 @@ const TRAILING_ABBREVIATIONS: ReadonlyArray<readonly [RegExp, string]> = [
 
 /**
  * Normalizes a Japanese race name for display on the web:
- * 1. Converts full-width ASCII letters and digits to half-width.
+ * 1. Applies NFKC and collapses whitespace so imported data matches search queries.
  * 2. Strips the sponsor prefix from Paradise Stakes.
  * 3. Expands trailing JRA race-type abbreviations without touching embedded acronyms.
  */
 export function normalizeJapaneseRaceName(value: string): string {
-  let out = normalizeFullWidthAlnum(value.trim());
+  let out = normalizeSearchText(value);
   out = out.replace(/^ウッドバイン競馬場賞(?=パラダイスステークス$)/, '');
   for (const [pattern, replacement] of TRAILING_ABBREVIATIONS) {
     if (pattern.test(out)) {
