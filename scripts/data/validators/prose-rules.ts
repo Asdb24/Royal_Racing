@@ -1,8 +1,8 @@
 import type { ValidationContext } from './csv-reader.ts';
 import { addError } from './csv-reader.ts';
+export { URL_RE } from './source-url.ts';
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const URL_RE = /^https?:\/\/[^\s]+$/;
 export const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 export const YEAR_RE = /^\d{4}$/;
 export const INT_RE = /^\d+$/;
@@ -119,6 +119,7 @@ export function checkTextRules(
   text: string,
   lang: 'en' | 'ja' | 'vi',
   checkHorsePronouns = false,
+  checkReadability = true,
 ): void {
   if (FORBIDDEN_DASH_RE.test(text)) {
     addError(ctx, file, line, `${col} contains forbidden dash (em-dash/en-dash/--).`);
@@ -127,9 +128,11 @@ export function checkTextRules(
   for (const r of glossary) {
     if (r.re.test(text)) addError(ctx, file, line, `${col} contains forbidden term "${r.label}".`);
   }
-  const readability = lang === 'en' ? READABILITY_EN : lang === 'vi' ? READABILITY_VI : READABILITY_JA;
-  for (const r of readability) {
-    if (r.re.test(text)) addError(ctx, file, line, `${col} contains unreadable number/jargon "${r.label}".`);
+  if (checkReadability) {
+    const readability = lang === 'en' ? READABILITY_EN : lang === 'vi' ? READABILITY_VI : READABILITY_JA;
+    for (const r of readability) {
+      if (r.re.test(text)) addError(ctx, file, line, `${col} contains unreadable number/jargon "${r.label}".`);
+    }
   }
   if (lang === 'vi' && checkHorsePronouns) {
     for (const r of FORBIDDEN_VI_HORSE_PRONOUNS) {

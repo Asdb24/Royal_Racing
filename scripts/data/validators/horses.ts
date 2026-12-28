@@ -5,11 +5,11 @@ import {
   HEX_COLOR_RE,
   INT_RE,
   SLUG_RE,
-  URL_RE,
   YEAR_RE,
   isBool,
   isValidDate,
 } from './prose-rules.ts';
+import { validateSourceUrl } from './source-url.ts';
 
 export const HORSES_HEADERS = [
   'slug',
@@ -139,9 +139,7 @@ function validateHorseAppearance(
   if (colorA.toLowerCase() === colorB.toLowerCase()) {
     addError(ctx, file, line, `silk_color_a and silk_color_b must differ ("${colorA}").`);
   }
-  if (!URL_RE.test(fields['source_url']!)) {
-    addError(ctx, file, line, `Invalid source_url "${fields['source_url']}".`);
-  }
+  validateSourceUrl(ctx, file, line, fields['source_url']!);
 }
 
 function validateHorseTotals(ctx: ValidationContext, result: HorsesResult): void {
