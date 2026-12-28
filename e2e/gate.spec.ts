@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { startSmtpCatcher, type SmtpCatcher } from './account-smtp';
 import {
   grantAdminCli,
   randomAccount,
@@ -8,17 +7,7 @@ import {
   withOpsDb,
 } from './ops-fixtures';
 
-let smtp: SmtpCatcher;
-
 test.describe.configure({ timeout: 120_000 });
-
-test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
-});
 
 test('gate permissions, camera Permissions-Policy scoping, and 404 isolation', async ({
   browser,
@@ -43,7 +32,7 @@ test('gate permissions, camera Permissions-Policy scoping, and 404 isolation', a
   const custCtx = await browser.newContext();
   const custPage = await custCtx.newPage();
   const cust = randomAccount('gcust');
-  await signUpVerifyAndSignIn(custPage, smtp.apiUrl, cust);
+  await signUpVerifyAndSignIn(custPage, cust);
   expect((await custPage.goto('/gate'))?.status()).toBe(404);
   await custCtx.close();
 
@@ -51,7 +40,7 @@ test('gate permissions, camera Permissions-Policy scoping, and 404 isolation', a
   const gateCtx = await browser.newContext();
   const gatePage = await gateCtx.newPage();
   const gateUser = randomAccount('gstaff');
-  await signUpVerifyAndSignIn(gatePage, smtp.apiUrl, gateUser);
+  await signUpVerifyAndSignIn(gatePage, gateUser);
   await withOpsDb((c) =>
     c.query(`UPDATE users SET role = 'gate' WHERE email = $1`, [gateUser.email]),
   );
@@ -146,13 +135,13 @@ test('gate check-in handles valid QR, repeat, wrong day, tampered/stale/cancelle
   page.on('console', (msg) => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
   page.on('pageerror', (err) => consoleErrors.push(err.message));
 
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, buyer);
+  await signUpVerifyAndSignIn(page, buyer);
   const fx = await seedOpsFixtureForEmail(buyer.email, 'gate1');
   await ctx.clearCookies();
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, admin);
+  await signUpVerifyAndSignIn(page, admin);
   grantAdminCli(admin.email);
   await ctx.clearCookies();
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, gateUser);
+  await signUpVerifyAndSignIn(page, gateUser);
   await withOpsDb((c) => c.query(`UPDATE users SET role = 'gate' WHERE email = $1`, [gateUser.email]));
 
   await page.setViewportSize({ width: 390, height: 844 });

@@ -9,8 +9,8 @@
     },
     "organisers": {
       "JRA": "日本中央競馬会（JRA）",
-      "NAR": "地方競馬全国協会（NAR）",
-      "US": "アメリカ各競馬主催者"
+      "NAR": "地方競馬（NAR加盟主催者）",
+      "US": "アメリカの競馬主催者"
     },
     "surfaces": {
       "turf": "芝",
@@ -34,9 +34,9 @@
     "fromPrice": "{price}から（デモ）",
     "notOnSaleShort": "販売なし",
     "allProvisionalNote": "この日のレース日程はすべて予定です。公式発表後に確定します。",
-    "raceCountSummary": "この日は{count}つの主要レースが同じチケットに含まれます。",
+    "raceCountSummary": "このチケットで主要{count}レースを観戦できます。",
     "scheduleHeading": "レース番組",
-    "scheduleIntro": "メインレースを先頭に、その他のレースを発走時刻順（未定は格付け順）に並べています。解説ボタン付きの用語を押すと意味がわかります。",
+    "scheduleIntro": "メインレースを先頭に、その他のレースを発走時刻順（未定は格付け順）に並べています。「？」マーク付きの用語を押すと意味を確認できます。",
     "mainRaceLabel": "メインレース",
     "supportingRacesHeading": "その他のレース",
     "colRace": "レース名",
@@ -51,16 +51,18 @@
     "viewerTime": "日本時間",
     "postTimeTba": "発走時刻は未定",
     "notOnSaleReasons": {
-      "coming_soon": "この開催日のオンライン販売はまだ始まっていません。下記の料金はデモ用の参考価格です。",
       "on_sale": "デモ用の参考価格です。決済はテストモードのみです。",
+      "sales_cutoff": "第1レースの販売締切を過ぎたため、販売を終了しました。",
+      "sold_out": "この開催日の座席はすべて完売または確保中です。",
       "venue_closed": "この競馬場は閉場しているため、チケットは販売していません。",
       "venue_suspended": "現在この競馬場は開催を休止しているため、チケットは販売していません。",
-      "no_stands": "この開催日の席情報はまだ整っていません。",
+      "no_stands": "この開催日の座席情報はまだ公開されていません。",
       "day_cancelled": "この開催日は中止となったため、チケットは販売していません。",
       "day_closed": "この開催日の販売は終了しました。",
       "day_finished": "この開催日はすでに終了しています。",
       "day_draft": "この開催日はまだ販売開始前です。"
     },
+    "chooseSeatsCta": "座席を選ぶ",
     "standReserved": "指定席",
     "standGeneral": "立ち見エリア",
     "standCapacityReserved": "{count}席",
@@ -73,12 +75,44 @@
       "finish": "ゴール板のすぐ正面から観戦できます",
       "rail": "直線コースのラチ沿いで間近に観戦できます"
     },
+    "straightViewDescriptions": {
+      "bend": "スタートゲートと第1障害の近くから迫力ある発走が見えます",
+      "main": "最大の難所である急坂の第2障害を正面から観戦できます",
+      "finish": "そりが横切る200mのゴール板をすぐ間近で見届けられます",
+      "rail": "直線コースに沿ってばん馬と歩きながら応援できるエリアです"
+    },
+    "harnessViewDescriptions": {
+      "bend": "最終コーナーを抜けて加速する速歩馬の列が見やすい位置です",
+      "main": "コース全体と移動式スターティングゲートを見渡せます",
+      "finish": "ゴール線上の接戦と2輪車の駆け引きを正面から楽しめます",
+      "rail": "ホームストレッチのラチ沿いで迫力ある脚さばきを感じられます"
+    },
+    "localGrades": {
+      "explainAria": "{grade}（地方重賞の解説）",
+      "readGlossary": "用語解説で詳しく見る",
+      "close": "閉じる",
+      "families": {
+        "bg": "帯広のばんえい競馬の重賞格付けです。BG1が最上位で、BG2・BG3と続きます。",
+        "h": "ホッカイドウ競馬（門別）の重賞格付けです。H1が最上位で、H2・H3と続きます。",
+        "m": "岩手競馬（盛岡・水沢）の重賞格付けです。M1が最上位で、M2・M3と続きます。",
+        "s": "南関東競馬の重賞格付けです。SIが最上位で、SII・SIIIと続きます。",
+        "sp": "東海地区（名古屋・笠松）の重賞格付けです。SPIが最上位で、SPIIと続きます。",
+        "jusho": "地方競馬（NAR）の各主催者が設ける重賞競走の格付けです。",
+        "other": "各地域の主催者が定める地方独自の格付けです。"
+      }
+    },
+    "disciplineNotes": {
+      "harness": "馬が2輪車をひき、速歩で競うレースです。",
+      "banei": "ばん馬が重いそりをひき、2つの障害がある直線200mを進みます。"
+    },
     "gradeLabel": "格付け",
     "distanceLabel": "距離",
     "surfaceLabel": "馬場",
     "venueGuideHeading": "競馬場のご案内",
     "venueOrganiser": "主催",
     "venueDirection": "回り方向",
+    "venueCourseLayout": "コース形状",
+    "venueRacingType": "レース形式",
     "venueCircumference": "1周距離",
     "venueTrackLength": "コース全長",
     "venueTimezone": "タイムゾーン",

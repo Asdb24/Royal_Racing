@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { startSmtpCatcher, type SmtpCatcher } from './account-smtp';
 import {
   grantAdminCli,
   randomAccount,
@@ -8,17 +7,7 @@ import {
   withOpsDb,
 } from './ops-fixtures';
 
-let smtp: SmtpCatcher;
-
 test.describe.configure({ timeout: 120_000 });
-
-test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
-});
 
 async function assertAmountChangedFlow(
   page: import('@playwright/test').Page,
@@ -55,10 +44,10 @@ test('admin searches orders, views full timeline, downloads invoice PDF, and ref
   page.on('console', (msg) => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
   page.on('pageerror', (err) => consoleErrors.push(err.message));
 
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, buyer);
+  await signUpVerifyAndSignIn(page, buyer);
   const fx = await seedOpsFixtureForEmail(buyer.email, 'ord1');
   await page.context().clearCookies();
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, admin);
+  await signUpVerifyAndSignIn(page, admin);
   grantAdminCli(admin.email);
 
   await page.goto(`/admin/orders?q=${fx.orderCode}`);
@@ -110,11 +99,11 @@ test('admin cancels race day with preview & venue confirmation, retries recovery
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
 
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, buyer);
+  await signUpVerifyAndSignIn(page, buyer);
   const fx = await seedOpsFixtureForEmail(buyer.email, 'cxl1');
 
   await ctx.clearCookies();
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, admin);
+  await signUpVerifyAndSignIn(page, admin);
   grantAdminCli(admin.email);
 
   // Verify closed -> finished is blocked before firstRaceAt.

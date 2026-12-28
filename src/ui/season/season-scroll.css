@@ -1,0 +1,206 @@
+/* Scroll choreography & wave-2 popover styles for /season. */
+.rr-season-root[data-header-hidden='true'] .rr-season-month-heading { top: 0; }
+@media (min-width: 1024px) {
+  .rr-season-map-sticky { position: sticky; top: calc(var(--rr-header-offset, 88px) + 4px); }
+  .rr-season-root[data-header-hidden='true'] .rr-season-map-sticky { top: 16px; }
+}
+
+@supports (anchor-name: --a) and (position-area: block-end) {
+  .rr-local-grade-wrap:has(.rr-local-grade-popover:popover-open) .rr-local-grade-btn {
+    anchor-name: --rr-active-lg;
+  }
+
+  .rr-local-grade-popover[data-anchored='true']:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    margin-block: 6px;
+    inline-size: min(34ch, calc(100vw - 16px));
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: calc(100dvh - 16px);
+    overflow-y: auto;
+    position-anchor: --rr-active-lg;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --rr-lg-below-fit, --rr-lg-above-fit;
+  }
+
+  @position-try --rr-lg-below-fit {
+    position-area: none;
+    left: 8px;
+    right: 8px;
+    top: calc(anchor(bottom) + 6px);
+    bottom: auto;
+    margin-block: 0;
+    inline-size: auto;
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+
+  @position-try --rr-lg-above-fit {
+    position-area: none;
+    left: 8px;
+    right: 8px;
+    bottom: calc(anchor(top) + 6px);
+    top: auto;
+    margin-block: 0;
+    inline-size: auto;
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+.rr-season-month-heading {
+  position: sticky;
+  top: calc(var(--rr-header-offset, 88px) - 12px);
+  z-index: 20;
+  contain: layout style;
+  background-color: var(--color-paper);
+  padding-top: 0.65rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-ink);
+  transition: border-bottom-color 220ms var(--ease-rail);
+}
+
+.rr-season-month-heading[data-month-active='true'] {
+  border-bottom-color: var(--color-turf);
+}
+
+@media (forced-colors: active) {
+  .rr-season-month-heading {
+    background-color: Canvas;
+    border-bottom-color: CanvasText;
+  }
+  .rr-map-dot {
+    fill: LinkText !important;
+    fill-opacity: 1 !important;
+    stroke: Canvas !important;
+  }
+  [data-map-venue][data-month-hit='true'] .rr-map-dot {
+    stroke: Highlight !important;
+    stroke-width: 2.5 !important;
+  }
+}
+
+@keyframes rr-highlights-rail-sweep {
+  from { transform: scaleX(0.18); }
+  to { transform: scaleX(1); }
+}
+
+.rr-highlights-strip { position: relative; }
+.rr-highlights-rail {
+  height: 2px;
+  background-color: var(--color-turf);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+.rr-highlights-list { scroll-snap-type: x proximity; }
+.rr-highlight-card {
+  position: relative;
+  scroll-snap-align: start;
+  transition: background-color 180ms var(--ease-rail), transform 120ms ease-out;
+}
+.rr-highlight-card::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background-color: var(--color-turf);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-rail);
+}
+.rr-highlight-card:hover::before,
+.rr-highlight-card:focus-visible::before { transform: scaleX(1); }
+.rr-highlight-card:active { transform: scale(0.985); }
+
+.rr-season-row { contain: layout style; }
+
+@keyframes rr-row-enter {
+  from { opacity: 0.78; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='off']) .rr-season-month-heading,
+  html:not([data-motion='off']) .rr-season-map-sticky {
+    transform: translateZ(0);
+  }
+  html[data-motion-ready='1']:not([data-motion='off']) .rr-highlights-rail {
+    animation: rr-highlights-rail-sweep 520ms var(--ease-rail) both;
+  }
+  html:not([data-motion='off']) .rr-season-root[data-season-motion='1'] .rr-season-row[data-season-visible='1'] {
+    animation: rr-row-enter 220ms var(--ease-rail) calc(var(--rr-row-slot, 0) * 25ms) backwards;
+  }
+}
+
+.rr-season-row:focus-within,
+.rr-season-row:target,
+.rr-season-row:has(:target) {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Map dots stay >= 3:1 contrast (WCAG 1.4.11) even when dimmed for non-active months */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='off']) .rr-season-root[data-active-month] [data-map-venue][data-month-hit='false'] .rr-map-dot:not([data-selected='true']) {
+    fill-opacity: 0.58;
+  }
+  html:not([data-motion='off']) .rr-season-root[data-active-month] [data-map-venue][data-month-hit='true'] .rr-map-dot:not([data-selected='true']) {
+    fill: var(--color-turf);
+    fill-opacity: 1;
+    stroke: var(--color-ink);
+    stroke-width: 2.2;
+  }
+  html[data-contrast='high']:not([data-motion='off']) .rr-season-root[data-active-month] [data-map-venue][data-month-hit='false'] .rr-map-dot:not([data-selected='true']) {
+    fill-opacity: 0.72;
+    stroke: var(--color-ink);
+    stroke-width: 1.4;
+  }
+}
+
+.rr-venue-list-details > summary::-webkit-details-marker { display: none; }
+.rr-venue-list-details[open] .rr-venue-toggle-glyph { visibility: hidden; position: relative; }
+.rr-venue-list-details[open] .rr-venue-toggle-glyph::after { content: '−'; visibility: visible; position: absolute; inset: 0; }
+
+::view-transition-group(.rr-vt-row-move) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-rail);
+}
+::view-transition-old(.rr-vt-row-exit) { animation: 150ms var(--ease-rail) both rr-fade-out; }
+::view-transition-new(.rr-vt-row-enter) { animation: 220ms var(--ease-rail) both rr-fade-in; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-highlights-rail, .rr-highlight-card, .rr-season-row, .rr-map-dot {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .rr-season-month-heading, .rr-season-map-sticky, .rr-season-row { transform: none !important; }
+  .rr-highlights-rail { transform: scaleX(1) !important; }
+  .rr-season-row { opacity: 1 !important; }
+  .rr-highlight-card:active { transform: none !important; }
+}
+
+html[data-motion='off'] .rr-highlights-rail,
+html[data-motion='off'] .rr-highlight-card,
+html[data-motion='off'] .rr-season-row,
+html[data-motion='off'] .rr-map-dot {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+}
+html[data-motion='off'] .rr-season-month-heading,
+html[data-motion='off'] .rr-season-map-sticky,
+html[data-motion='off'] .rr-season-row { transform: none !important; }
+html[data-motion='off'] .rr-highlights-rail { transform: scaleX(1) !important; }
+html[data-motion='off'] .rr-season-row { opacity: 1 !important; }
+
+@media print {
+  .rr-season-month-heading, .rr-season-map-sticky { position: static !important; transform: none !important; }
+  .rr-highlights-rail { animation: none !important; transform: scaleX(1) !important; }
+  .rr-season-row { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

@@ -23,7 +23,7 @@ beforeAll(async () => {
   db = await createTestDb();
   const report = await importAll(db, DATA_DIR, { write: true });
   expect(report.ok).toBe(true);
-}, 30_000);
+});
 
 describe('season-data venue counts and normalized queries', () => {
   it('matches venue race counts with active country, month, and grade filters', async () => {

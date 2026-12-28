@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
+import { Link } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
 import { getSharedAuth } from '@/modules/identity';
@@ -13,6 +14,7 @@ import { ProfileForm } from '@/ui/account/profile-form';
 import { SessionsList, type SessionViewItem } from '@/ui/account/sessions-list';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { summarizeUserAgent } from '@/ui/account/user-agent';
+import { buttonClasses } from '@/ui/button';
 import { buildSignInRedirect } from '../_actions/next-target';
 import { signOutAction } from '../_actions/profile-actions';
 import {
@@ -135,6 +137,25 @@ export default async function AccountPage({
           />
         </form>
       </div>
+
+      <section
+        aria-labelledby="my-tickets-heading"
+        className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8"
+      >
+        <div className="min-w-0">
+          <h2 id="my-tickets-heading" className="text-[1.4rem] font-semibold text-ink">
+            {t('ticketsLink')}
+          </h2>
+          <p className="mt-1 text-base text-muted">{t('ticketsIntro')}</p>
+        </div>
+        <Link
+          href="/tickets"
+          transitionTypes={['nav-forward']}
+          className={buttonClasses('primary')}
+        >
+          {t('ticketsLink')}
+        </Link>
+      </section>
 
       <section
         id="profile"

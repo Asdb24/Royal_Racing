@@ -41,24 +41,25 @@ export const StageInfield = memo(function StageInfield({
   onWinnerFocusChange: (focused: boolean) => void;
 }) {
   return (
-    <div className="flex flex-col items-start text-left min-[900px]:absolute min-[900px]:inset-x-[17%] min-[900px]:top-[16%] min-[900px]:bottom-[19%] min-[900px]:z-10 min-[900px]:items-center min-[900px]:justify-center min-[900px]:text-center">
+    <div
+      data-testid="stage-infield"
+      className="rr-race-hero-infield flex flex-col items-start text-left"
+    >
       <h2 id="hero-race-heading" className="text-[clamp(1.55rem,2.6vw,2.35rem)] leading-[1.1] font-semibold text-ink">
         <ProperName
           nameEn={activeDay.raceNameEn}
           nameJa={activeDay.raceNameJa}
           layout="stacked"
-          className="[&>span:nth-child(2)]:!text-[max(16px,0.9rem)]"
         />
       </h2>
-      <p className="mt-1 mb-2.5 max-w-[46ch] text-[1rem] leading-[1.35] text-ink">
+      <p className="mt-1 mb-2.5 flex max-w-[46ch] flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[1rem] leading-[1.35] text-ink min-[900px]:justify-center">
         <span>{activeDay.dateText}</span>
-        <span className="inline-block">
-          <span> · </span>
-          <span lang={activeDay.venuePrimaryLang}>{activeDay.displayVenueName}</span>
+        <span lang={activeDay.venuePrimaryLang} className="text-muted">
+          {activeDay.displayVenueName}
         </span>
         {activeDay.isTentative ? (
-          <span className="ml-2 inline-block align-middle">
-            <TentativeTag kind="date" className="!text-[max(16px,0.9rem)]" />
+          <span className="inline-block align-middle">
+            <TentativeTag kind="date" />
           </span>
         ) : null}
       </p>

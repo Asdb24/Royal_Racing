@@ -1,0 +1,137 @@
+.holdBar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 45;
+  border-top: 2px solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  padding: 12px 18px;
+}
+
+.holdBarInner {
+  width: min(1240px, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+.holdBarInfo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.holdBarSummary {
+  margin: 0;
+  font-size: max(16px, 1rem);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.holdBarMeta {
+  margin: 0;
+  font-size: max(16px, 0.92rem);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.holdBarError {
+  margin: 0;
+  font-size: max(16px, 0.92rem);
+  font-weight: 600;
+  color: var(--color-finish);
+}
+
+.holdBarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.holdBarCheckout {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 0 18px;
+  font-size: max(16px, 1rem);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.holdBarCheckout:hover {
+  background: var(--color-turf);
+}
+
+.holdBarSecondary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--color-ink);
+  background: transparent;
+  color: var(--color-ink);
+  padding: 0 14px;
+  font-size: max(16px, 0.95rem);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.holdBarSecondary:hover:not(:disabled) {
+  background: var(--color-mist);
+}
+
+.holdBarSecondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 639px) {
+  .holdBar {
+    padding: 8px 12px;
+  }
+
+  .holdBarInner {
+    gap: 6px 10px;
+  }
+
+  .holdBarActions {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .holdBarCheckout {
+    flex: 1 1 auto;
+    padding: 0 12px;
+  }
+
+  .holdBarSecondary {
+    padding: 0 10px;
+  }
+}
+
+@media (max-height: 540px) {
+  .holdBar {
+    position: relative;
+  }
+}
+
+:global(html[data-size='largest']) .holdBar {
+  position: relative;
+}
+
+:global(html[data-contrast='high']) .holdBar {
+  border-top-width: 3px;
+}

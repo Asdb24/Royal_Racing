@@ -1,26 +1,19 @@
 import crypto from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import pg from 'pg';
 import { signTicket } from '../src/modules/tickets/qr';
-import { extractActionUrl, waitForMail } from './account-smtp';
+import { disposableDatabaseUrl, serverSecret, SHOTS_DIR, SITE_URL } from './support/environment';
+import { extractActionUrl, waitForMail } from './support/mailbox';
 
-export const OPS_DB_URL =
-  process.env.DATABASE_URL || 'postgres://royal:royal@127.0.0.1:5434/rr_ops';
-export const OPS_BASE_URL = process.env.SITE_URL || 'http://127.0.0.1:3190';
-export const OPS_SCREENSHOT_DIR =
-  process.env.OPS_SCREENSHOT_DIR ||
-  path.resolve(process.cwd(), '../reports/p5-ops');
+export const OPS_DB_URL = disposableDatabaseUrl();
+export const OPS_BASE_URL = SITE_URL;
+export const OPS_SCREENSHOT_DIR = path.join(SHOTS_DIR, 'ops');
 
 export function readOpsTicketSecret(): string {
-  if (process.env.TICKET_SECRET) return process.env.TICKET_SECRET;
-  const raw = readFileSync(path.resolve(process.cwd(), '.env'), 'utf8');
-  const match = raw.match(/^TICKET_SECRET=(.+)$/m);
-  if (!match) throw new Error('TICKET_SECRET missing in .env');
-  return match[1]!.trim();
+  return serverSecret('TICKET_SECRET');
 }
 
 export function randomAccount(prefix = 'ops') {
@@ -34,7 +27,6 @@ export function randomAccount(prefix = 'ops') {
 
 export async function signUpVerifyAndSignIn(
   page: Page,
-  smtpApiUrl: string,
   account: { name: string; email: string; password: string },
   prefix = '',
 ): Promise<void> {
@@ -44,7 +36,7 @@ export async function signUpVerifyAndSignIn(
   await page.locator('#signup-password').fill(account.password);
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/verify\?sent=1/);
-  const mail = await waitForMail(smtpApiUrl, account.email, 'verify-email');
+  const mail = await waitForMail(account.email, 'verify-email');
   const url = extractActionUrl(mail, 'verify-email');
   await page.goto(url);
   await expect(page.getByRole('banner')).toBeVisible();

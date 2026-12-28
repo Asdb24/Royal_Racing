@@ -87,7 +87,6 @@ export default async function JockeysPage({
     country: filters.country,
     q: filters.q,
   };
-  const filterKey = JSON.stringify(paginationParams);
 
   return (
     <PageTransition>
@@ -105,8 +104,8 @@ export default async function JockeysPage({
         </div>
 
         <CatalogFilterForm
-          key={filterKey}
           action="/jockeys"
+          flipListId="jockeys"
           heading={t('filters.heading')}
           fields={fields}
           activeSecondaryCount={activeSecondaryCount}

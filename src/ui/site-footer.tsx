@@ -16,8 +16,8 @@ export async function SiteFooter({
       <Reveal variant="draw" className="border-t border-rule">
         <span className="block" />
       </Reveal>
-      <div className="mx-auto grid w-[min(1240px,100%-36px)] grid-cols-1 gap-x-[72px] gap-y-10 pt-11 pb-16 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:grid-cols-[1fr_auto]">
-        <div>
+      <div className="mx-auto grid w-[min(1240px,100%-36px)] grid-cols-1 gap-x-[72px] gap-y-10 pt-11 pb-16 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
           <p className="rr-prose text-muted">{t('disclaimer')}</p>
           <nav aria-label={t('linksAria')} className="mt-4 flex flex-wrap gap-x-7 gap-y-1">
             <Link

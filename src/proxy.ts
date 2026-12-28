@@ -30,22 +30,34 @@ function resolveLocaleFromPath(pathname: string): Locale {
   return routing.defaultLocale;
 }
 
+const PRIVATE_SECTIONS = [
+  '/admin',
+  '/gate',
+  '/checkout',
+  '/orders',
+  '/pay',
+  '/tickets',
+  '/invoices/verify',
+] as const;
+
+function isInSection(normalizedPath: string | undefined, section: string): boolean {
+  return normalizedPath === section || normalizedPath?.startsWith(`${section}/`) === true;
+}
+
 function applySecurityHeaders(
   response: NextResponse,
   nonce?: string,
   normalizedPath?: string,
 ): NextResponse {
-  const isAdmin = normalizedPath === '/admin' || normalizedPath?.startsWith('/admin/') === true;
-  const isGate = normalizedPath === '/gate' || normalizedPath?.startsWith('/gate/') === true;
   const headers = buildSecurityHeaders({
     nonce,
     isDev: process.env.NODE_ENV === 'development',
-    allowCamera: isGate,
+    allowCamera: isInSection(normalizedPath, '/gate'),
   });
   for (const { key, value } of headers) {
     response.headers.set(key, value);
   }
-  if (isAdmin || isGate) {
+  if (PRIVATE_SECTIONS.some((section) => isInSection(normalizedPath, section))) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
   }

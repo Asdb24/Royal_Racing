@@ -18,11 +18,12 @@
     "ci": "node scripts/ci.mjs",
     "setup:env": "node scripts/setup-env.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts",
-    "admin:grant": "node --import ./scripts/ts-loader.mjs scripts/admin-grant.mjs",
-    "data:check": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts check",
-    "data:import": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts import",
-    "data:project": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts project"
+    "db:migrate": "node --env-file-if-exists=.env --import ./scripts/ts-loader.mjs src/db/migrate.ts",
+    "db:setup": "npm run db:migrate && npm run data:import && npm run data:project -- 2028",
+    "admin:grant": "node --env-file-if-exists=.env --import ./scripts/ts-loader.mjs scripts/admin-grant.mjs",
+    "data:check": "node --env-file-if-exists=.env --import ./scripts/ts-loader.mjs src/importer/cli.ts check",
+    "data:import": "node --env-file-if-exists=.env --import ./scripts/ts-loader.mjs src/importer/cli.ts import",
+    "data:project": "node --env-file-if-exists=.env --import ./scripts/ts-loader.mjs src/importer/cli.ts project"
   },
   "dependencies": {
     "@expo-google-fonts/noto-sans-jp": "0.4.4",

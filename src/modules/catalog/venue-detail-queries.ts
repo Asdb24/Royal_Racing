@@ -30,7 +30,8 @@ export interface VenueEventItem {
 export interface VenueUpcomingHeadlineRace {
   nameEn: string;
   nameJa: string | null;
-  grade: 'G1' | 'G2' | 'G3' | 'L';
+  grade: 'G1' | 'G2' | 'G3' | 'L' | null;
+  localGrade: string | null;
   obstacle: boolean;
   pendingGrade: 'G1' | 'G2' | 'G3' | null;
 }
@@ -55,6 +56,7 @@ interface RawUpcomingRow {
   headline_name_en: string | null;
   headline_name_ja: string | null;
   headline_grade: 'G1' | 'G2' | 'G3' | 'L' | null;
+  headline_local_grade: string | null;
   headline_obstacle: boolean | null;
   headline_pending_grade: 'G1' | 'G2' | 'G3' | null;
   min_price_minor: number | string | null;
@@ -63,11 +65,12 @@ interface RawUpcomingRow {
 
 function mapUpcomingRow(row: RawUpcomingRow): VenueUpcomingRaceDay {
   const headlineRace: VenueUpcomingHeadlineRace | null =
-    row.headline_name_en && row.headline_grade
+    row.headline_name_en
       ? {
           nameEn: row.headline_name_en,
           nameJa: row.headline_name_ja ?? null,
           grade: row.headline_grade,
+          localGrade: row.headline_local_grade ?? null,
           obstacle: Boolean(row.headline_obstacle),
           pendingGrade: row.headline_pending_grade ?? null,
         }
@@ -115,6 +118,7 @@ function buildUpcomingRaceDaysQuery(venueId: number, timezone: string, nowIso: s
       top_r.name_en AS headline_name_en,
       top_r.name_ja AS headline_name_ja,
       top_r.grade AS headline_grade,
+      top_r.local_grade AS headline_local_grade,
       top_r.obstacle AS headline_obstacle,
       top_r.pending_grade AS headline_pending_grade,
       sp.min_price_minor,
@@ -130,13 +134,14 @@ function buildUpcomingRaceDaysQuery(venueId: number, timezone: string, nowIso: s
         rs.name_en,
         rs.name_ja,
         r.grade,
+        r.local_grade,
         r.obstacle,
         r.pending_grade
       FROM races r
       INNER JOIN race_series rs ON rs.id = r.series_id
       WHERE r.race_day_id = u.id
       ORDER BY
-        CASE r.grade WHEN 'G1' THEN 1 WHEN 'G2' THEN 2 WHEN 'G3' THEN 3 ELSE 4 END ASC,
+        CASE r.grade WHEN 'G1' THEN 1 WHEN 'G2' THEN 2 WHEN 'G3' THEN 3 WHEN 'L' THEN 4 ELSE 5 END ASC,
         r.obstacle ASC,
         rs.slug ASC,
         r.id ASC

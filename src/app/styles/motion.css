@@ -8,7 +8,7 @@
     opacity: 0.25;
     transform: translateY(24px);
   }
-  65% {
+  30% {
     opacity: 1;
   }
   100% {
@@ -23,6 +23,15 @@
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+@keyframes rr-rail-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 
@@ -76,6 +85,37 @@
   }
 }
 
+@keyframes rr-step-highlight {
+  0%, 30% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rr-step-ticket-slide {
+  0% {
+    opacity: 0.6;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rr-dot-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .rr-split-line-mask {
   display: inline-block;
   overflow: hidden;
@@ -107,14 +147,15 @@
   position: static;
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
-  html[data-motion-ready='1']:not([data-motion='off']) .rr-scroll-scene {
-    height: var(--rr-scene-height, 220vh);
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 540px) {
+  html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-scroll-scene {
+    min-height: var(--rr-scene-height, 220vh);
+    height: auto;
     view-timeline-name: --rr-course-scene;
     view-timeline-axis: block;
   }
 
-  html[data-motion-ready='1']:not([data-motion='off']) .rr-scroll-scene-sticky {
+  html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-scroll-scene-sticky {
     position: sticky;
     top: var(--rr-header-offset, 84px);
     min-height: calc(100svh - var(--rr-header-offset, 84px) - 24px);
@@ -123,14 +164,14 @@
     contain: layout style;
   }
 
-  html[data-motion-ready='1']:not([data-motion='off']) .rr-course-scene-stage {
+  html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-course-scene-stage {
     transform-origin: center center;
     contain: layout style;
     will-change: transform;
   }
 
   @supports (animation-timeline: view()) {
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-course-scene-stage {
+    html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-course-scene-stage {
       animation: rr-course-zoom cubic-bezier(.22, 1, .36, 1) both;
       animation-timeline: --rr-course-scene;
       animation-range: contain 0% contain 22%;
@@ -139,6 +180,17 @@
 }
 
 /* CourseScrollScene pure-CSS step + stand highlight (zero React re-renders on scroll) */
+.rr-scroll-scene-sticky {
+  container: course-scene / inline-size;
+}
+
+@container course-scene (min-width: 46rem) {
+  .rr-course-scene-body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
 .rr-course-scene-step {
   transition: background-color 180ms var(--ease-rail), border-left-color 180ms var(--ease-rail);
 }
@@ -249,6 +301,41 @@ html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='standing'
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-history-rail-path {
+      transform-origin: top center;
+      transform-box: view-box;
+      animation: rr-rail-draw-y linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 65%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-history-dot {
+      transform-origin: center;
+      animation: rr-dot-pop cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-step-draw {
+      animation: rr-reveal-draw-path cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 34%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-step-focus {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rr-step-highlight cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 36%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-step-ticket {
+      animation: rr-step-ticket-slide cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 34%;
+    }
   }
 
   /* Fallback path: only active when JS sets data-motion-io="1" (browsers without view()) */
@@ -296,7 +383,8 @@ html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='standing'
 [data-rr-reveal]:focus-within > *,
 [data-rr-reveal]:target > *,
 [data-rr-split]:focus-within .rr-split-line,
-[data-rr-split]:target .rr-split-line {
+[data-rr-split]:target .rr-split-line,
+:target [data-rr-split] .rr-split-line {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;
@@ -307,7 +395,12 @@ html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='standing'
   [data-rr-reveal] > *,
   [data-rr-split] .rr-split-line,
   [data-rr-parallax],
-  .rr-draw-path {
+  .rr-draw-path,
+  .rr-history-rail-path,
+  .rr-history-dot,
+  .rr-step-draw,
+  .rr-step-focus,
+  .rr-step-ticket {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -316,6 +409,7 @@ html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='standing'
   }
 
   .rr-scroll-scene {
+    min-height: 0 !important;
     height: auto !important;
   }
 

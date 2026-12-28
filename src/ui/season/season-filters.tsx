@@ -4,7 +4,6 @@ import { Link } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import { formatMonthHeading } from '@/lib/dates';
-import { regionName } from '@/lib/region-name';
 import type { SeasonRegionOption } from '@/lib/season-data';
 import {
   countActiveAdvancedFilters,
@@ -12,6 +11,7 @@ import {
   type SeasonQueryParams,
 } from '@/lib/season-params';
 import { Button, buttonClasses } from '@/ui/button';
+import { formatRegion } from '@/ui/courses/region-names';
 import { SeasonDisciplineGuide } from './season-discipline-guide';
 import { SeasonFormEnhancer } from './season-form-enhancer';
 import { SeasonResponsiveDetails } from './season-responsive-details';
@@ -87,7 +87,7 @@ export function SeasonFilters({ params, activeSeason, regions }: SeasonFiltersPr
   const regionOptions = (
     params.country ? regions.filter((r) => r.country === params.country) : regions
   ).map((r) => {
-    const label = regionName(r.region, locale);
+    const label = formatRegion(r.region, locale);
     return {
       value: r.region,
       label: params.country ? label : `${label} (${t(`countries.${r.country}`)})`,

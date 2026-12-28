@@ -27,6 +27,20 @@
     "grades": {
       "ungraded": "Giải địa phương"
     },
+    "localGrades": {
+      "explainAria": "{grade} — Giải thích hạng địa phương",
+      "readGlossary": "Xem trong trang thuật ngữ",
+      "close": "Đóng",
+      "families": {
+        "bg": "Hạng giải đua ngựa kéo xe tại Obihiro. BG1 cao nhất, giảm dần tới BG3.",
+        "h": "Hạng giải địa phương Hokkaido (Monbetsu). H1 cao nhất, giảm dần tới H3.",
+        "m": "Hạng giải địa phương Iwate (Morioka và Mizusawa). M1 cao nhất, giảm dần tới M3.",
+        "s": "Hạng giải địa phương vùng Nam Kanto. SI cao nhất, giảm dần tới SIII.",
+        "sp": "Hạng giải Super Prestige vùng Tokai. SPI cao nhất, tiếp theo là SPII.",
+        "jusho": "Giải phân hạng khu vực do ban tổ chức đua ngựa địa phương Nhật (NAR) quy định.",
+        "other": "Hạng giải địa phương do ban tổ chức trường đua khu vực quy định."
+      }
+    },
     "disciplines": {
       "gallop": "Đua phi",
       "harness": "Đua xe ngựa",
@@ -92,7 +106,8 @@
       "venueAria": "{name}: {count} giải. Lọc theo khu vực này",
       "listHeading": "Danh sách trường trên bản đồ",
       "empty": "Không có trường đua nào khớp bộ lọc.",
-      "countShort": "{count} giải"
+      "countShort": "{count} giải",
+      "activeMonth": "Đang làm sáng tháng {month}"
     }
   }
 }

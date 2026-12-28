@@ -17,7 +17,7 @@ beforeAll(async () => {
   client = setup.client;
   const report = await importAll(db, DATA_DIR, { write: true });
   expect(report.ok).toBe(true);
-}, 30_000);
+});
 
 describe('race-days search and pagination', () => {
   it('finds races by English or Japanese name case-insensitively', async () => {
