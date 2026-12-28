@@ -76,20 +76,27 @@ async function fetchDayStands(
   });
 }
 
-async function fetchActiveOrderCount(db: Db, raceDayId: number): Promise<number> {
-  const [row] = await queryRows<{ c: number }>(
+async function fetchOrderCountsForDay(
+  db: Db,
+  raceDayId: number,
+): Promise<{ activeOrderCount: number; totalOrderCount: number }> {
+  const [row] = await queryRows<{ active_c: number; total_c: number }>(
     db,
     sql`
-      SELECT count(*)::int AS c
+      SELECT
+        count(*) FILTER (
+          WHERE status IN ('paid', 'partially_refunded')
+            OR (status = 'pending' AND expires_at > clock_timestamp())
+        )::int AS active_c,
+        count(*)::int AS total_c
       FROM orders
       WHERE race_day_id = ${raceDayId}
-        AND (
-          status IN ('paid', 'partially_refunded')
-          OR (status = 'pending' AND expires_at > clock_timestamp())
-        )
     `,
   );
-  return Number(row?.c ?? 0);
+  return {
+    activeOrderCount: Number(row?.active_c ?? 0),
+    totalOrderCount: Number(row?.total_c ?? 0),
+  };
 }
 
 async function fetchDayHeader(db: Db, slug: string) {
@@ -153,10 +160,10 @@ export async function getAdminRaceDay(
   const day = await fetchDayHeader(db, slug);
   if (!day) return { ok: true, value: null };
 
-  const [standRows, raceRows, activeOrderCount, settingsSnap, clockRows] = await Promise.all([
+  const [standRows, raceRows, orderCounts, settingsSnap, clockRows] = await Promise.all([
     fetchDayStands(db, day.id, day.venueId, day.currency as Currency),
     fetchDayRaces(db, day.id),
-    fetchActiveOrderCount(db, day.id),
+    fetchOrderCountsForDay(db, day.id),
     readSettingsSnapshot(db),
     queryRows<{ now: Date | string }>(db, sql`SELECT clock_timestamp() AS now`),
   ]);
@@ -191,7 +198,8 @@ export async function getAdminRaceDay(
       region: day.region,
       timezone: day.timezone,
       currency: day.currency as Currency,
-      activeOrderCount,
+      activeOrderCount: orderCounts.activeOrderCount,
+      totalOrderCount: orderCounts.totalOrderCount,
       stands: standRows,
       races: raceRows,
       allowedTransitions: allowedTransitionsFor(day.status as RaceDayStatus),

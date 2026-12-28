@@ -10,16 +10,18 @@ export function useAdminFormFocus(
   const lastHandledAttempt = useRef(0);
 
   useEffect(() => {
-    if (state.status !== 'error') return;
+    if (state.status !== 'error' && state.status !== 'warning') return;
     if (state.attemptId === lastHandledAttempt.current) return;
     lastHandledAttempt.current = state.attemptId;
 
-    const firstFieldId = state.errors.find((item) => item.fieldId)?.fieldId;
-    if (firstFieldId) {
-      const target = document.getElementById(firstFieldId);
-      if (target instanceof HTMLElement) {
-        target.focus();
-        return;
+    if (state.status === 'error') {
+      const firstFieldId = state.errors.find((item) => item.fieldId)?.fieldId;
+      if (firstFieldId) {
+        const target = document.getElementById(firstFieldId);
+        if (target instanceof HTMLElement) {
+          target.focus();
+          return;
+        }
       }
     }
     summaryRef.current?.focus();

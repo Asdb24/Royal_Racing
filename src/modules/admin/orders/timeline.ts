@@ -103,7 +103,7 @@ function appendTicketAndCheckInEvents(
     events.push({
       kind: 'ticket_checked_in',
       at: ci.checkedInAt,
-      detail: `${ci.ticketCode ?? '—'} · ${ci.gate} (${ci.result})`,
+      detail: `${ci.ticketCode ?? '-'} · ${ci.gate} (${ci.result})`,
       status: ci.result,
     });
   }

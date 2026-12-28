@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Db } from '@/db/client';
+import { queryRows, type Db } from '@/db/client';
 import {
   addOns,
   auditLogs,
@@ -37,8 +37,15 @@ beforeAll(async () => {
   db = pgDb.db;
 });
 
+let beforeAuditId = 0;
+
 beforeEach(async () => {
   await resetPhase4State(db);
+  const maxAuditRows = await queryRows<{ max_id: number }>(
+    db,
+    sql`SELECT COALESCE(max(id), 0)::int AS max_id FROM audit_logs`,
+  );
+  beforeAuditId = Number(maxAuditRows[0]?.max_id ?? 0);
   fx = await seedBookingFixture(db, 5);
   const now = await dbNow(db);
   await db
@@ -131,17 +138,97 @@ describe('adminCancelRaceDay', () => {
     expect(await adminCancelRaceDay(db, admin, { raceDayId: fx.raceDayId, confirmVenueName: 'Wrong Venue', note: 'Typhoon' })).toEqual({ ok: false, error: 'CONFIRMATION_MISMATCH' });
 
     const cancelled = await adminCancelRaceDay(db, admin, { raceDayId: fx.raceDayId, confirmVenueName: previewRes.value.venue.nameEn, note: 'Typhoon' });
-    expect(cancelled.ok && cancelled.value.expiredOrders === 1 && cancelled.value.refundedOrders === 2).toBe(true);
+    expect(cancelled.ok && cancelled.value.expiredOrders === 1 && cancelled.value.refundedOrders === 2 && cancelled.value.remainingPendingOrders === 0 && cancelled.value.remainingPaidOrders === 0).toBe(true);
     const [dayRow] = await db.select().from(raceDays).where(eq(raceDays.id, fx.raceDayId));
     expect(dayRow?.status).toBe('cancelled');
     expect(dayRow?.gateOpen).toBe(false);
 
     const resumed = await adminCancelRaceDay(db, admin, { raceDayId: fx.raceDayId, confirmVenueName: previewRes.value.venue.nameEn, note: 'Verify' });
-    expect(resumed).toEqual({ ok: true, value: { raceDayId: fx.raceDayId, expiredOrders: 0, refundedOrders: 0, refundedMinor: 0 } });
+    expect(resumed).toEqual({
+      ok: true,
+      value: {
+        raceDayId: fx.raceDayId,
+        expiredOrders: 0,
+        refundedOrders: 0,
+        refundedMinor: 0,
+        remainingPendingOrders: 0,
+        remainingPaidOrders: 0,
+      },
+    });
     const cancelLogs = await db.select().from(auditLogs).where(sql`${auditLogs.entity} = 'race_day' AND ${auditLogs.entityId} = ${String(fx.raceDayId)}`);
     expect(cancelLogs.filter((l) => l.action === 'race_day.cancel_start')).toHaveLength(2);
     expect(cancelLogs.filter((l) => l.action === 'race_day.cancel_complete')).toHaveLength(2);
     expect((await db.select().from(tickets)).every((t) => t.status === 'cancelled')).toBe(true);
+  });
+});
+
+async function assertIncompleteCancelAudit(raceDayId: number, minAuditId: number) {
+  const firstLogs = await db
+    .select()
+    .from(auditLogs)
+    .where(sql`${auditLogs.id} > ${minAuditId} AND ${auditLogs.entity} = 'race_day' AND ${auditLogs.entityId} = ${String(raceDayId)}`);
+  expect(firstLogs.filter((l) => l.action === 'race_day.cancel_complete')).toHaveLength(0);
+  const incompleteLog = firstLogs.find((l) => l.action === 'race_day.cancel_incomplete');
+  expect(incompleteLog).toBeDefined();
+  expect(incompleteLog?.after).toMatchObject({
+    expiredOrders: 1,
+    refundedOrders: 1,
+    remainingPendingOrders: 0,
+    remainingPaidOrders: 1,
+    actorRevokedDuringRun: true,
+  });
+}
+
+describe('adminCancelRaceDay incomplete and mid-run revocation', () => {
+  it('reports cancel_incomplete when one order fails, records revoked actor mid-run, and resumes without double refund', async () => {
+    await db
+      .insert(users)
+      .values({ id: 'u-admin-backup', name: 'Backup Admin', email: 'backup-admin@example.com', emailVerified: true, role: 'admin', locale: 'en' })
+      .onConflictDoNothing();
+    await createPaidOrder(0, 'inc_adm_1');
+    await createPaidOrder(1, 'inc_adm_2');
+    await holdAndCreatePayment(db, fx, { userIndex: 2, seatIds: [fx.finishSeats[2]!], gatewayRef: 'inc_adm_pend' });
+
+    const previewRes = await previewCancelRaceDay(db, admin, fx.raceDayId);
+    if (!previewRes.ok || !previewRes.value) throw new Error('expected preview');
+
+    const first = await adminCancelRaceDay(
+      db,
+      admin,
+      { raceDayId: fx.raceDayId, confirmVenueName: previewRes.value.venue.nameEn, note: 'Heavy rain' },
+      {
+        onBeforeOrder: async (_orderId, phase, idx) => {
+          if (phase === 'paid' && idx === 1) {
+            await db.update(users).set({ role: 'customer' }).where(eq(users.id, admin.id));
+          }
+        },
+        onOrderTx: async (_orderId, phase, idx) => {
+          if (phase === 'paid' && idx === 1) {
+            throw new Error('simulated single order failure');
+          }
+        },
+      },
+    );
+    expect(first).toMatchObject({
+      ok: true,
+      value: { raceDayId: fx.raceDayId, expiredOrders: 1, refundedOrders: 1, remainingPendingOrders: 0, remainingPaidOrders: 1 },
+    });
+    expect(await db.select().from(refunds)).toHaveLength(1);
+    await assertIncompleteCancelAudit(fx.raceDayId, beforeAuditId);
+
+    await db.update(users).set({ role: 'admin' }).where(eq(users.id, admin.id));
+    const second = await adminCancelRaceDay(db, admin, { raceDayId: fx.raceDayId, confirmVenueName: previewRes.value.venue.nameEn, note: 'Resume heavy rain' });
+    expect(second).toMatchObject({
+      ok: true,
+      value: { raceDayId: fx.raceDayId, expiredOrders: 0, refundedOrders: 1, remainingPendingOrders: 0, remainingPaidOrders: 0 },
+    });
+    expect(await db.select().from(refunds)).toHaveLength(2);
+    expect((await db.select().from(tickets)).every((t) => t.status === 'cancelled')).toBe(true);
+    const allLogs = await db
+      .select()
+      .from(auditLogs)
+      .where(sql`${auditLogs.id} > ${beforeAuditId} AND ${auditLogs.entity} = 'race_day' AND ${auditLogs.entityId} = ${String(fx.raceDayId)}`);
+    expect(allLogs.filter((l) => l.action === 'race_day.cancel_complete')).toHaveLength(1);
   });
 });
 

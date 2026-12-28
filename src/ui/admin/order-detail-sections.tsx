@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { AdminOrderDetail } from '@/modules/admin';
@@ -17,7 +18,7 @@ export function OrderTicketsSection({ order }: { order: AdminOrderDetail }) {
       {order.tickets.length === 0 ? (
         <p className="text-base text-muted">{t('noTickets')}</p>
       ) : (
-        <ul className="list-none divide-y divide-rule border-y border-rule p-0">
+        <ul className="list-none divide-y divide-rule p-0">
           {order.tickets.map((ticket) => (
             <li key={ticket.id} className="flex flex-wrap items-baseline justify-between gap-3 py-3 text-base">
               <div className="min-w-0">
@@ -56,7 +57,7 @@ export function OrderAddOnsSection({ order }: { order: AdminOrderDetail }) {
       <h2 id="order-addons-heading" className="text-[1.4rem] font-semibold text-ink">
         {t('addOnsHeading')}
       </h2>
-      <ul className="list-none divide-y divide-rule border-y border-rule p-0">
+      <ul className="list-none divide-y divide-rule p-0">
         {order.addOns.map((ao) => (
           <li key={ao.id} className="flex flex-wrap items-baseline justify-between gap-3 py-3 text-base">
             <span className="text-ink">
@@ -86,7 +87,7 @@ export function OrderInvoicesSection({ order }: { order: AdminOrderDetail }) {
       {order.invoices.length === 0 ? (
         <p className="text-base text-muted">{t('noInvoices')}</p>
       ) : (
-        <ul className="list-none divide-y divide-rule border-y border-rule p-0">
+        <ul className="list-none divide-y divide-rule p-0">
           {order.invoices.map((inv) => (
             <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-base">
               <span className="tabular-nums text-ink">
@@ -121,14 +122,25 @@ export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
       {order.refunds.length === 0 ? (
         <p className="text-base text-muted">{t('noRefunds')}</p>
       ) : (
-        <ul className="list-none divide-y divide-rule border-y border-rule p-0">
+        <ul className="list-none divide-y divide-rule p-0">
           {order.refunds.map((ref) => (
             <li key={ref.id} className="flex flex-col gap-1 py-3 text-base">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums">
                 <span className="font-semibold text-ink">
                   {formatMoney(ref.amountMinor, ref.currency, locale)} · {t(`refundStatus.${ref.status}` as 'refundStatus.queued')}
                 </span>
-                <span className="text-[0.9rem] text-muted">{tRecovery(`refundReasons.${ref.reason}` as 'refundReasons.admin')}</span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-[0.9rem] text-muted">{tRecovery(`refundReasons.${ref.reason}` as 'refundReasons.admin')}</span>
+                  {ref.status === 'failed' ? (
+                    <Link
+                      href={`/admin/recovery#refund-${ref.id}`}
+                      aria-label={`${t('openInRecovery')} #${ref.id}`}
+                      className="inline-flex min-h-[44px] items-center rounded-[6px] border border-finish bg-surface px-3 text-[0.9rem] font-medium text-finish underline hover:bg-mist"
+                    >
+                      {t('openInRecovery')}
+                    </Link>
+                  ) : null}
+                </div>
               </div>
               {ref.note ? (
                 <p className="break-words text-[0.9rem] text-muted" dir="auto">

@@ -75,7 +75,7 @@ export function GateShiftPicker({
                 });
                 return (
                   <option key={day.id} value={day.slug}>
-                    {`${formatShortDate(day.onDate, locale)} — ${name.primary} (${day.admittedCount}/${day.totalTicketsCount})`}
+                    {`${formatShortDate(day.onDate, locale)} · ${name.primary} (${day.admittedCount}/${day.totalTicketsCount})`}
                   </option>
                 );
               })}

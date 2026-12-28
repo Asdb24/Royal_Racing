@@ -20,7 +20,7 @@
       "unauthorized": "You do not have permission to perform this action.",
       "unauthenticated": "Your session has expired. Please sign in again.",
       "genericError": "Something went wrong. No changes were saved.",
-      "emptyDash": "—",
+      "emptyDash": "-",
       "impactHeading": "What this change affects",
       "impactWhatLabel": "What changes",
       "impactWhoLabel": "Who is affected",
@@ -57,7 +57,7 @@
       "openAir": "Open air"
     },
     "overview": {
-      "metaTitle": "Admin overview — Royal Racing",
+      "metaTitle": "Admin overview · Royal Racing",
       "metaDescription": "Manage race days, prices, booking rules, roles, and audit logs.",
       "heading": "Operations overview",
       "intro": "Manage ticket sales, prices, booking rules, and staff access. Every saved change is recorded in the audit log.",
@@ -79,7 +79,7 @@
       "noAudit": "No admin changes have been recorded yet."
     },
     "settings": {
-      "metaTitle": "Booking rules — Admin — Royal Racing",
+      "metaTitle": "Booking rules · Admin · Royal Racing",
       "metaDescription": "Update hold limits, sales close timing, and default refund policy.",
       "heading": "Booking rules and default refund policy",
       "intro": "Adjust seat hold timing, ticket limits, and the default refund rules used when new race days go on sale.",
@@ -113,7 +113,7 @@
       }
     },
     "users": {
-      "metaTitle": "Users and roles — Admin — Royal Racing",
+      "metaTitle": "Users and roles · Admin · Royal Racing",
       "metaDescription": "Assign customer, gate staff, or admin roles to verified accounts.",
       "heading": "Users and roles",
       "intro": "Assign access roles to accounts. Every role change takes effect on the user's next request, even if they already have a page open.",
@@ -148,7 +148,7 @@
       }
     },
     "audit": {
-      "metaTitle": "Audit log — Admin — Royal Racing",
+      "metaTitle": "Audit log · Admin · Royal Racing",
       "metaDescription": "Review append-only records of every administrative change.",
       "heading": "Audit log",
       "intro": "Read-only history of administrative changes. Entries cannot be edited or deleted, and passwords, tokens, and email addresses are never stored here.",
@@ -173,6 +173,7 @@
         "race_day_prices": "Updated stand prices",
         "race_day_gate_open": "Changed check-in gate status",
         "race_day_cancel_start": "Started race day cancellation",
+        "race_day_cancel_incomplete": "Race day cancellation incomplete",
         "race_day_cancel_complete": "Completed race day cancellation",
         "order_refund": "Issued admin refund",
         "refund_retry": "Retried failed refund",
@@ -192,7 +193,7 @@
       "afterLabel": "After"
     },
     "raceDays": {
-      "metaTitle": "Race days — Admin — Royal Racing",
+      "metaTitle": "Race days · Admin · Royal Racing",
       "metaDescription": "Browse race days, seat inventory, sale status, and ticket pricing.",
       "heading": "Race days and pricing",
       "intro": "Check seat inventory, open or close sales, and update stand prices for each race day.",
@@ -225,9 +226,10 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "Manage race day — Admin — Royal Racing",
+      "metaTitle": "Manage race day · Admin · Royal Racing",
       "metaDescription": "Update sales status and stand ticket prices for one race day.",
       "backLink": "Back to race days",
+      "viewOrdersLink": "View orders for this day ({count})",
       "heading": "Manage race day",
       "intro": "Control whether tickets are on sale and set the price for each stand. Existing held or paid orders keep their captured prices.",
       "impactWhat": "Sales status ({status}) and stand prices in {currency}.",
@@ -296,7 +298,7 @@
       }
     },
     "orders": {
-      "metaTitle": "Orders — Admin — Royal Racing",
+      "metaTitle": "Orders · Admin · Royal Racing",
       "metaDescription": "Search orders by code, buyer, status, or race day.",
       "heading": "Orders",
       "intro": "Search orders, inspect ticket check-in and invoice history, or issue an admin refund.",
@@ -306,8 +308,9 @@
       "searchLabel": "Order code, buyer name, or email",
       "searchPlaceholder": "RR23456789 or email",
       "statusLabel": "Order status",
-      "raceDayLabel": "Race day code or ID",
-      "raceDayPlaceholder": "tokyo-2027-05-30",
+      "raceDayLabel": "Race day",
+      "raceDayPlaceholder": "Tokyo or 2027-05-30",
+      "raceDayHint": "Search by venue name, date (for example 2027-05-30), or both.",
       "filterButton": "Filter orders",
       "totalCount": "{count, plural, one {# order found} other {# orders found}}",
       "noResults": "No orders match the current filter.",
@@ -324,7 +327,7 @@
       }
     },
     "orderDetail": {
-      "metaTitle": "Order detail — Admin — Royal Racing",
+      "metaTitle": "Order detail · Admin · Royal Racing",
       "metaDescription": "Review tickets, invoices, refunds, timeline, and issue admin refunds.",
       "backLink": "Back to orders",
       "buyerLine": "Buyer: {name} ({email})",
@@ -358,6 +361,7 @@
       },
       "downloadPdf": "Download PDF",
       "refundsHeading": "Refund history",
+      "openInRecovery": "Open in recovery",
       "noRefunds": "No refunds recorded for this order.",
       "refundStatus": {
         "queued": "Queued",
@@ -397,7 +401,7 @@
       }
     },
     "cancelRaceDay": {
-      "metaTitle": "Cancel race day — Admin — Royal Racing",
+      "metaTitle": "Cancel race day · Admin · Royal Racing",
       "metaDescription": "Preview refunds and confirm race day cancellation.",
       "backLink": "Back to race day",
       "heading": "Cancel race day",
@@ -423,6 +427,8 @@
       "submitButton": "Cancel race day and refund orders",
       "resumeButton": "Resume cancellation and refund remaining",
       "cancelSuccess": "Cancellation completed: {expired, plural, one {# pending order} other {# pending orders}} released, {refunded, plural, one {# paid order} other {# paid orders}} refunded.",
+      "cancelIncompleteHeading": "Cancellation is not finished",
+      "cancelIncomplete": "Processed {expired, plural, one {# pending order} other {# pending orders}} and {refunded, plural, one {# paid order} other {# paid orders}}. Remaining: {remainingPending, plural, one {# pending order} other {# pending orders}} and {remainingPaid, plural, one {# paid order} other {# paid orders}}. Click Resume cancellation below to finish.",
       "errors": {
         "NOT_FOUND": "This race day no longer exists.",
         "NOTE_REQUIRED": "Enter an internal reason before canceling the race day.",
@@ -432,7 +438,7 @@
       }
     },
     "recovery": {
-      "metaTitle": "Recovery queue — Admin — Royal Racing",
+      "metaTitle": "Recovery queue · Admin · Royal Racing",
       "metaDescription": "Inspect and retry failed refunds and dead background jobs.",
       "heading": "Recovery queue",
       "intro": "Safely retry refunds that failed at the payment gateway or background tasks that stopped after repeated errors.",

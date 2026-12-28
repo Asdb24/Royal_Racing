@@ -193,7 +193,7 @@ async function seedPaidOrderWithInvoice(
   const totalMinor = dayA.priceMinor * 2;
   const ordRes = await client.query<{ id: number }>(
     `INSERT INTO orders (code, user_id, race_day_id, status, currency, total_minor, locale, expires_at)
-     VALUES ($1, $2, $3, 'paid', $4, $5, 'en', now() + interval '10 minutes') RETURNING id`,
+     VALUES ($1, $2, $3, 'partially_refunded', $4, $5, 'en', now() + interval '10 minutes') RETURNING id`,
     [orderCode, userId, dayA.raceDayId, dayA.currency, totalMinor],
   );
   const orderId = ordRes.rows[0]!.id;

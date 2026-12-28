@@ -17,6 +17,7 @@ import {
 import {
   makeAdminError,
   makeAdminSuccess,
+  makeAdminWarning,
   readAdminFormString,
   readAdminLocale,
   type AdminActionState,
@@ -163,6 +164,20 @@ export async function cancelRaceDayAction(
   revalidatePath(localizedPath(locale, '/admin/audit'));
   revalidatePath(localizedPath(locale, '/admin/recovery'));
   revalidatePath(localizedPath(locale, '/admin'));
+  const isIncomplete =
+    result.value.remainingPendingOrders > 0 || result.value.remainingPaidOrders > 0;
+  if (isIncomplete) {
+    return makeAdminWarning(
+      prev,
+      t('cancelIncomplete', {
+        expired: result.value.expiredOrders,
+        refunded: result.value.refundedOrders,
+        remainingPending: result.value.remainingPendingOrders,
+        remainingPaid: result.value.remainingPaidOrders,
+      }),
+      { values: { confirmVenueName, note } },
+    );
+  }
   return makeAdminSuccess(
     prev,
     t('cancelSuccess', { expired: result.value.expiredOrders, refunded: result.value.refundedOrders }),

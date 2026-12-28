@@ -117,5 +117,7 @@ describe('listAdminOrders performance at 50,000 orders', () => {
     await timeQuery('buyer name', () => listAdminOrders(db, admin, { q: sampleName }));
     await timeQuery('status paid', () => listAdminOrders(db, admin, { status: 'paid', page: 1 }));
     await timeQuery('race day slug', () => listAdminOrders(db, admin, { raceDay: sampleRaceDaySlug, page: 1 }));
+    await timeQuery('race day venue name', () => listAdminOrders(db, admin, { raceDay: 'Tokyo', page: 1 }));
+    await timeQuery('race day venue and date', () => listAdminOrders(db, admin, { raceDay: 'Tokyo 2027-06-06', page: 1 }));
   });
 });

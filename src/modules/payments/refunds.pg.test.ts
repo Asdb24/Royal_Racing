@@ -62,15 +62,35 @@ describe('cancelRaceDay and refundOrder recovery', () => {
 
     expect(await db.select().from(refunds)).toHaveLength(73);
     const resumed = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin-1', note: 'Typhoon' });
-    expect(resumed).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 127, refundedMinor: expect.any(Number) } });
+    expect(resumed).toEqual({
+      ok: true,
+      value: {
+        expiredOrders: 0,
+        refundedOrders: 127,
+        refundedMinor: expect.any(Number),
+        remainingPendingOrders: 0,
+        remainingPaidOrders: 0,
+      },
+    });
     expect(await db.select().from(refunds)).toHaveLength(200);
     expect((await db.select().from(tickets)).every((t) => t.status === 'cancelled')).toBe(true);
 
     const again = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin-1', note: 'Typhoon' });
-    expect(again).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 0, refundedMinor: 0 } });
+    expect(again).toEqual({
+      ok: true,
+      value: {
+        expiredOrders: 0,
+        refundedOrders: 0,
+        refundedMinor: 0,
+        remainingPendingOrders: 0,
+        remainingPaidOrders: 0,
+      },
+    });
     expect(await db.select().from(refunds)).toHaveLength(200);
   }, 60_000);
+});
 
+describe('cancelRaceDay mixed with customer cancellation', () => {
   it('khách đã tự huỷ 1 vé nhận 50%, sau đó ban tổ chức huỷ ngày đua: vé còn hiệu lực và dịch vụ kèm hoàn 100%, vé đã tự huỷ không hoàn thêm', async () => {
     const now = await dbNow(db);
     await db.update(raceDays).set({ firstRaceAt: new Date(now.getTime() + 72 * 3_600_000) }).where(eq(raceDays.id, fx.raceDayId));
@@ -92,7 +112,16 @@ describe('cancelRaceDay and refundOrder recovery', () => {
     expect(await cancelTicket(db, { userId: fx.userIds[0]!, ticketCode: trows[0]!.code, expectedAmountMinor: 15000 })).toEqual({ ok: true, value: { refundMinor: 15000 } });
     // Cancel race day -> ticket 1 (30000) + meal (2500) = 32500
     const crd = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin-1', note: 'Weather' });
-    expect(crd).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 1, refundedMinor: 32500 } });
+    expect(crd).toEqual({
+      ok: true,
+      value: {
+        expiredOrders: 0,
+        refundedOrders: 1,
+        refundedMinor: 32500,
+        remainingPendingOrders: 0,
+        remainingPaidOrders: 0,
+      },
+    });
     expect((await db.select().from(orderAddOns))[0]?.cancelledAt).not.toBeNull();
     const allRefs = await db.select().from(refunds);
     expect(allRefs.reduce((s, r) => s + r.amountMinor, 0)).toBe(47500);

@@ -4,6 +4,7 @@ import { escapeLikePattern } from '@/modules/race-days';
 import type { Result, Viewer } from '@/modules/identity';
 import { requireActor } from '../actor';
 import type { Currency } from '../types';
+import { buildRaceDayFilterSql } from './race-day-filter';
 import type {
   AdminOrderFilter,
   AdminOrderListResult,
@@ -12,7 +13,6 @@ import type {
 } from './types';
 
 const ORDERS_PAGE_SIZE = 25;
-const MAX_PG_INT4 = 2_147_483_647;
 const ORDER_CODE_RE = /^RR[2-9A-HJ-NP-Z]{8}$/i;
 const VALID_STATUSES = new Set<string>([
   'pending',
@@ -22,11 +22,6 @@ const VALID_STATUSES = new Set<string>([
   'partially_refunded',
   'refunded',
 ]);
-
-interface FilterSqlParts {
-  needsRaceDaysJoin: boolean;
-  whereSql: SQL;
-}
 
 export function isExactOrderCode(q: string): boolean {
   return ORDER_CODE_RE.test(q);
@@ -43,9 +38,8 @@ function buildSearchCondition(q: string): SQL {
   return sql`(o.code ILIKE ${pattern} ESCAPE '\\' OR o.user_id IN (SELECT u2.id FROM users u2 WHERE u2.email ILIKE ${pattern} ESCAPE '\\' OR u2.name ILIKE ${pattern} ESCAPE '\\'))`;
 }
 
-function buildFilterParts(filter: AdminOrderFilter): FilterSqlParts {
+function buildWhereSql(filter: AdminOrderFilter): SQL {
   const conditions: SQL[] = [];
-  let needsRaceDaysJoin = false;
 
   if (filter.status && VALID_STATUSES.has(filter.status)) {
     conditions.push(sql`o.status = ${filter.status}::order_status`);
@@ -53,17 +47,7 @@ function buildFilterParts(filter: AdminOrderFilter): FilterSqlParts {
 
   const raceDayRaw = filter.raceDay?.trim() ?? '';
   if (raceDayRaw.length > 0) {
-    if (/^\d+$/.test(raceDayRaw)) {
-      const id = Number(raceDayRaw);
-      conditions.push(
-        Number.isSafeInteger(id) && id >= 1 && id <= MAX_PG_INT4
-          ? sql`o.race_day_id = ${id}`
-          : sql`false`,
-      );
-    } else {
-      needsRaceDaysJoin = true;
-      conditions.push(sql`rd.slug = ${raceDayRaw}`);
-    }
+    conditions.push(buildRaceDayFilterSql(raceDayRaw));
   }
 
   const q = filter.q?.trim() ?? '';
@@ -71,10 +55,7 @@ function buildFilterParts(filter: AdminOrderFilter): FilterSqlParts {
     conditions.push(buildSearchCondition(q));
   }
 
-  return {
-    needsRaceDaysJoin,
-    whereSql: conditions.length > 0 ? sql.join(conditions, sql` AND `) : sql`true`,
-  };
+  return conditions.length > 0 ? sql.join(conditions, sql` AND `) : sql`true`;
 }
 
 interface RawOrderPageRow {
@@ -117,21 +98,16 @@ function mapOrderRow(row: RawOrderPageRow): AdminOrderSummary {
 
 async function fetchOrderPage(
   db: Db,
-  parts: FilterSqlParts,
+  whereSql: SQL,
   offset: number,
 ): Promise<AdminOrderSummary[]> {
-  const dayJoin = parts.needsRaceDaysJoin
-    ? sql`JOIN race_days rd ON rd.id = o.race_day_id`
-    : sql``;
-
   const rows = await queryRows<RawOrderPageRow>(
     db,
     sql`
       WITH page_orders AS (
         SELECT o.id, o.code, o.user_id, o.race_day_id, o.status, o.currency, o.total_minor, o.created_at
         FROM orders o
-        ${dayJoin}
-        WHERE ${parts.whereSql}
+        WHERE ${whereSql}
         ORDER BY o.created_at DESC, o.id DESC
         LIMIT ${ORDERS_PAGE_SIZE} OFFSET ${offset}
       ),
@@ -174,18 +150,13 @@ export async function listAdminOrders(
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
 
-  const parts = buildFilterParts(filter);
-  const dayJoin = parts.needsRaceDaysJoin
-    ? sql`JOIN race_days rd ON rd.id = o.race_day_id`
-    : sql``;
-
+  const whereSql = buildWhereSql(filter);
   const [countRow] = await queryRows<{ total: number }>(
     db,
     sql`
       SELECT count(*)::int AS total
       FROM orders o
-      ${dayJoin}
-      WHERE ${parts.whereSql}
+      WHERE ${whereSql}
     `,
   );
   const total = Number(countRow?.total ?? 0);
@@ -196,7 +167,7 @@ export async function listAdminOrders(
   const pages = Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE));
   const rawPage = filter.page ?? 1;
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
-  const items = await fetchOrderPage(db, parts, (page - 1) * ORDERS_PAGE_SIZE);
+  const items = await fetchOrderPage(db, whereSql, (page - 1) * ORDERS_PAGE_SIZE);
 
   return { ok: true, value: { items, total, page, pages } };
 }

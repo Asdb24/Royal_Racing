@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
-import { cancelRaceDay } from '@/modules/payments';
+import { cancelRaceDay, type CancelRaceDayHooks } from '@/modules/payments';
 import { lockAndVerifyActor, requireActor } from '../actor';
 import { recordAudit } from '../audit';
 import type { RaceDayStatus } from '../types';
@@ -76,23 +76,38 @@ async function beginCancelRaceDayTx(
   return { actorId: auth.value.id, prevStatus: row.status };
 }
 
-async function recordCancelCompleteAudit(
+async function recordCancelOutcomeAudit(
   db: Db,
   actor: Viewer | null,
   info: { raceDayId: number; actorId: string; prevStatus: RaceDayStatus; note: string },
-  summary: { expiredOrders: number; refundedOrders: number; refundedMinor: number },
+  summary: {
+    expiredOrders: number;
+    refundedOrders: number;
+    refundedMinor: number;
+    remainingPendingOrders: number;
+    remainingPaidOrders: number;
+  },
 ): Promise<void> {
+  const isIncomplete = summary.remainingPendingOrders > 0 || summary.remainingPaidOrders > 0;
   await db.transaction(async (tx) => {
     const tdb = tx as unknown as Db;
+    // Canonical lock order: race_days -> users.
     await tdb.execute(sql`SELECT id FROM race_days WHERE id = ${info.raceDayId} FOR SHARE`);
-    await lockAndVerifyActor(tdb, actor, 'admin');
+    // Per-order cancellations already committed, so the audit entry must be written even if
+    // the actor's admin role was revoked mid-run; record that fact explicitly instead of aborting.
+    const actorAtFinish = await lockAndVerifyActor(tdb, actor, 'admin');
     await recordAudit(tdb, {
       actorId: info.actorId,
-      action: 'race_day.cancel_complete',
+      action: isIncomplete ? 'race_day.cancel_incomplete' : 'race_day.cancel_complete',
       entity: 'race_day',
       entityId: String(info.raceDayId),
       before: { status: info.prevStatus },
-      after: { status: 'cancelled', ...summary, note: info.note },
+      after: {
+        status: 'cancelled',
+        ...summary,
+        note: info.note,
+        ...(actorAtFinish.ok ? {} : { actorRevokedDuringRun: true }),
+      },
     });
   });
 }
@@ -101,6 +116,7 @@ export async function adminCancelRaceDay(
   db: Db,
   actor: Viewer | null,
   input: { raceDayId: number; confirmVenueName: string; note: string },
+  hooks?: CancelRaceDayHooks,
 ): Promise<Result<AdminCancelRaceDayResult, AdminCancelRaceDayError>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
@@ -122,14 +138,18 @@ export async function adminCancelRaceDay(
     throw err;
   }
 
-  const cancelRes = await cancelRaceDay(db, {
-    raceDayId: input.raceDayId,
-    actorId: startInfo.actorId,
-    note: trimmedNote,
-  });
+  const cancelRes = await cancelRaceDay(
+    db,
+    {
+      raceDayId: input.raceDayId,
+      actorId: startInfo.actorId,
+      note: trimmedNote,
+    },
+    hooks,
+  );
   if (!cancelRes.ok) return { ok: false, error: 'NOT_FOUND' };
 
-  await recordCancelCompleteAudit(
+  await recordCancelOutcomeAudit(
     db,
     actor,
     { raceDayId: input.raceDayId, ...startInfo, note: trimmedNote },

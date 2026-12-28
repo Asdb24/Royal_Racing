@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { AuditLogItem } from '@/modules/admin';
 
 function formatAuditEntryValue(key: string, val: unknown): string {
-  if (val === null || val === undefined) return '—';
+  if (val === null || val === undefined) return '-';
   if (key === 'refundPartialBps' && typeof val === 'number') {
     return `${key}: ${Math.round(val / 100)}%`;
   }
@@ -10,7 +10,7 @@ function formatAuditEntryValue(key: string, val: unknown): string {
 }
 
 function formatAuditValue(value: Record<string, unknown> | null): string {
-  if (!value || Object.keys(value).length === 0) return '—';
+  if (!value || Object.keys(value).length === 0) return '-';
   return Object.entries(value)
     .map(([key, val]) => formatAuditEntryValue(key, val))
     .join(', ');
@@ -30,6 +30,7 @@ const ACTION_KEYS = {
   'race_day.prices': 'race_day_prices',
   'race_day.gate_open': 'race_day_gate_open',
   'race_day.cancel_start': 'race_day_cancel_start',
+  'race_day.cancel_incomplete': 'race_day_cancel_incomplete',
   'race_day.cancel_complete': 'race_day_cancel_complete',
   'order.refund': 'order_refund',
   'refund.retry': 'refund_retry',

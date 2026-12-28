@@ -19,12 +19,20 @@ async function assertAmountChangedFlow(
       `UPDATE tickets SET status = 'valid', cancelled_at = NULL WHERE code = $1`,
       [fxAmt.cancelledTicketCode],
     );
+    await client.query(
+      `UPDATE orders SET status = 'paid' WHERE id = $1`,
+      [fxAmt.orderId],
+    );
   });
   await page.goto(`/admin/orders/${fxAmt.orderCode}`);
   await withOpsDb(async (client) => {
     await client.query(
       `UPDATE tickets SET status = 'cancelled', cancelled_at = now() WHERE code = $1`,
       [fxAmt.cancelledTicketCode],
+    );
+    await client.query(
+      `UPDATE orders SET status = 'partially_refunded' WHERE id = $1`,
+      [fxAmt.orderId],
     );
   });
   await page.locator('#order-refund-note').fill('Amount changed test');
@@ -56,7 +64,7 @@ test('admin searches orders, views full timeline, downloads invoice PDF, and ref
   await expect(page.locator('main')).toContainText(fx.orderCode);
   await page.goto(`/admin/orders?q=${encodeURIComponent(buyer.name)}`);
   await expect(page.locator('main')).toContainText(fx.orderCode);
-  await page.goto(`/admin/orders?status=paid&raceDay=${fx.raceDaySlug}`);
+  await page.goto(`/admin/orders?status=partially_refunded&raceDay=${fx.raceDaySlug}`);
   await expect(page.locator('main')).toContainText(fx.orderCode);
 
   await page.goto(`/admin/orders/${fx.orderCode}`);

@@ -20,7 +20,7 @@
       "unauthorized": "この操作を行う権限がありません。",
       "unauthenticated": "ログインの有効期限が切れました。もう一度ログインしてください。",
       "genericError": "保存できませんでした。変更は反映されていません。",
-      "emptyDash": "—",
+      "emptyDash": "-",
       "impactHeading": "この変更の影響範囲",
       "impactWhatLabel": "変更内容",
       "impactWhoLabel": "対象",
@@ -57,7 +57,7 @@
       "openAir": "屋根なし"
     },
     "overview": {
-      "metaTitle": "管理概要 — Royal Racing",
+      "metaTitle": "管理概要 · Royal Racing",
       "metaDescription": "開催日、価格、予約ルール、権限、操作履歴を管理します。",
       "heading": "運営管理の概要",
       "intro": "発売状態、スタンド料金、予約ルール、権限を管理します。保存した変更はすべて操作履歴に記録されます。",
@@ -79,7 +79,7 @@
       "noAudit": "まだ記録された操作はありません。"
     },
     "settings": {
-      "metaTitle": "販売設定 — 管理 — Royal Racing",
+      "metaTitle": "販売設定 · 管理 · Royal Racing",
       "metaDescription": "仮押さえ時間、購入上限、返金ルールの初期値を変更します。",
       "heading": "販売設定と返金ルール",
       "intro": "座席の仮押さえ時間や購入枚数の上限、新しく発売する開催日に適用される返金ルールを設定します。",
@@ -113,7 +113,7 @@
       }
     },
     "users": {
-      "metaTitle": "ユーザーと権限 — 管理 — Royal Racing",
+      "metaTitle": "ユーザーと権限 · 管理 · Royal Racing",
       "metaDescription": "認証済みアカウントの権限を変更します。",
       "heading": "ユーザーと権限",
       "intro": "各アカウントの権限を変更します。変更は次の操作からすぐに反映され、開いたままの画面でも古い権限では保存できません。",
@@ -148,7 +148,7 @@
       }
     },
     "audit": {
-      "metaTitle": "操作履歴 — 管理 — Royal Racing",
+      "metaTitle": "操作履歴 · 管理 · Royal Racing",
       "metaDescription": "管理操作の追記専用ログを確認します。",
       "heading": "操作履歴",
       "intro": "すべての管理操作の履歴です。編集や削除はできず、パスワード・トークン・メールアドレスは保存されません。",
@@ -173,6 +173,7 @@
         "race_day_prices": "スタンド料金を更新",
         "race_day_gate_open": "入場受付の状態を変更",
         "race_day_cancel_start": "開催中止の処理を開始",
+        "race_day_cancel_incomplete": "開催中止が未完了",
         "race_day_cancel_complete": "開催中止の処理を完了",
         "order_refund": "管理者返金を実行",
         "refund_retry": "失敗した返金を再実行",
@@ -192,7 +193,7 @@
       "afterLabel": "後"
     },
     "raceDays": {
-      "metaTitle": "開催日管理 — 管理 — Royal Racing",
+      "metaTitle": "開催日管理 · 管理 · Royal Racing",
       "metaDescription": "開催日ごとの空席状況、販売状態、料金を管理します。",
       "heading": "開催日と料金",
       "intro": "各開催日の発売・停止、スタンド料金、販売済み・仮押さえ・空席の件数を確認・編集します。",
@@ -225,9 +226,10 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "開催日の詳細 — 管理 — Royal Racing",
+      "metaTitle": "開催日の詳細 · 管理 · Royal Racing",
       "metaDescription": "開催日の販売状態とスタンド料金を編集します。",
       "backLink": "開催日一覧へ戻る",
+      "viewOrdersLink": "この開催日の注文を見る（{count} 件）",
       "heading": "開催日の管理",
       "intro": "販売状態の切り替えと各スタンドの料金を編集します。既存の注文は購入時の価格のまま維持されます。",
       "impactWhat": "販売状態（{status}）と {currency} 建てのスタンド料金。",
@@ -296,7 +298,7 @@
       }
     },
     "orders": {
-      "metaTitle": "注文管理 — 管理 — Royal Racing",
+      "metaTitle": "注文管理 · 管理 · Royal Racing",
       "metaDescription": "注文番号、購入者、状態、開催日で注文を検索します。",
       "heading": "注文管理",
       "intro": "注文の検索、入場状況や請求書の確認、管理者による返金を実行できます。",
@@ -306,8 +308,9 @@
       "searchLabel": "注文番号・氏名・メールアドレス",
       "searchPlaceholder": "RR23456789 またはメール",
       "statusLabel": "注文状態",
-      "raceDayLabel": "開催日コード・ID",
-      "raceDayPlaceholder": "tokyo-2027-05-30",
+      "raceDayLabel": "開催日",
+      "raceDayPlaceholder": "東京 または 2027-05-30",
+      "raceDayHint": "競馬場名、日付（例: 2027-05-30）、またはその両方で絞り込めます。",
       "filterButton": "注文を絞り込む",
       "totalCount": "該当 {count} 件",
       "noResults": "条件に一致する注文はありません。",
@@ -324,7 +327,7 @@
       }
     },
     "orderDetail": {
-      "metaTitle": "注文詳細 — 管理 — Royal Racing",
+      "metaTitle": "注文詳細 · 管理 · Royal Racing",
       "metaDescription": "チケット、請求書、返金履歴、タイムラインの確認と返金実行。",
       "backLink": "注文一覧へ戻る",
       "buyerLine": "購入者: {name}（{email}）",
@@ -358,6 +361,7 @@
       },
       "downloadPdf": "PDFをダウンロード",
       "refundsHeading": "返金履歴",
+      "openInRecovery": "復旧キューで開く",
       "noRefunds": "返金履歴はありません。",
       "refundStatus": {
         "queued": "処理待ち",
@@ -397,7 +401,7 @@
       }
     },
     "cancelRaceDay": {
-      "metaTitle": "開催中止 — 管理 — Royal Racing",
+      "metaTitle": "開催中止 · 管理 · Royal Racing",
       "metaDescription": "返金見積もりの確認と開催中止の実行。",
       "backLink": "開催日の詳細へ戻る",
       "heading": "開催を中止する",
@@ -423,6 +427,8 @@
       "submitButton": "開催を中止して全額返金する",
       "resumeButton": "残りの注文の返金を再開する",
       "cancelSuccess": "中止処理が完了しました（未払い解放 {expired} 件、返金 {refunded} 件）。",
+      "cancelIncompleteHeading": "開催中止はまだ完了していません",
+      "cancelIncomplete": "未払い {expired} 件を解放し、支払済み {refunded} 件を返金しました。残り: 未払い {remainingPending} 件、支払済み {remainingPaid} 件。下の「残りの注文の返金を再開する」を押して完了させてください。",
       "errors": {
         "NOT_FOUND": "対象の開催日が見つかりません。",
         "NOTE_REQUIRED": "中止理由を入力してください。",
@@ -432,7 +438,7 @@
       }
     },
     "recovery": {
-      "metaTitle": "復旧キュー — 管理 — Royal Racing",
+      "metaTitle": "復旧キュー · 管理 · Royal Racing",
       "metaDescription": "失敗した返金と停止したバックグラウンド処理を確認し再実行します。",
       "heading": "復旧キュー",
       "intro": "決済会社で失敗した返金や、再試行上限に達して停止した処理を安全に再実行できます。",

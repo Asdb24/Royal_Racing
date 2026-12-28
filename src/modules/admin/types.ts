@@ -184,6 +184,7 @@ export interface AdminRaceDayDetail {
   timezone: string;
   currency: Currency;
   activeOrderCount: number;
+  totalOrderCount: number;
   stands: AdminStandPriceRow[];
   races: AdminRaceDayRaceRow[];
   allowedTransitions: RaceDayStatus[];
