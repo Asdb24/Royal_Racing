@@ -1,15 +1,20 @@
 'use client';
 
-import NextLink from 'next/link';
-import { Suspense, useSyncExternalStore } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
-import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
-import { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG } from '@/ui/storage-keys';
-
-export { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG };
+import { GlobeIcon } from '@/ui/globe-icon';
+import { LocalePopover } from '@/ui/locale-popover';
+import { LOCALE_LABEL_KEY, computePopoverPosition } from '@/ui/locale-switch-helpers';
 
 function subscribeHash(callback: () => void): () => void {
   window.addEventListener('hashchange', callback);
@@ -24,70 +29,39 @@ function getHashServerSnapshot(): string {
   return '';
 }
 
-function buildLocaleHref(
-  targetLocale: Locale,
-  pathname: string,
-  query: string,
-  hash: string,
-): string {
-  const path = localizedPath(targetLocale, pathname);
-  return `${path}${query ? `?${query}` : ''}${hash}`;
+function usesNativeAnchor(): boolean {
+  return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('anchor-name', '--rr-lang-anchor');
 }
 
-function markLocaleSwitch(event: React.MouseEvent<HTMLAnchorElement>): void {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return;
-  }
-  try {
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-    window.sessionStorage.setItem(LOCALE_SWITCH_FLAG, '1');
-    window.sessionStorage.setItem(
-      LOCALE_SCROLL_KEY,
-      JSON.stringify({ scrollY: window.scrollY, ratio }),
-    );
-  } catch {
-    // sessionStorage may be unavailable in restricted contexts
-  }
+function positionPopover(
+  trigger: HTMLButtonElement | null,
+  popover: HTMLDivElement | null,
+): void {
+  if (!trigger || !popover || usesNativeAnchor()) return;
+  const triggerRect = trigger.getBoundingClientRect();
+  const popoverWidth = Math.max(184, popover.offsetWidth || 196);
+  const { top, left } = computePopoverPosition(
+    triggerRect,
+    popoverWidth,
+    window.innerWidth,
+    window.innerHeight,
+    8,
+    10,
+  );
+  popover.style.top = `${top}px`;
+  popover.style.left = `${left}px`;
+  popover.style.right = 'auto';
 }
 
-const LOCALE_LABEL_KEY: Record<Locale, 'switchToEn' | 'switchToJa' | 'switchToVi'> = {
-  en: 'switchToEn',
-  ja: 'switchToJa',
-  vi: 'switchToVi',
-};
-
-function getItemClasses(active: boolean, variant: 'header' | 'drawer'): string {
-  const layout =
-    variant === 'drawer'
-      ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center border-t-2 border-b-2 border-t-transparent px-2.5 text-base whitespace-nowrap'
-      : 'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border-t-2 border-b-2 border-t-transparent px-2 text-base whitespace-nowrap';
-
-  const motion =
-    'transition-[border-color,color] duration-[var(--motion-fast)] ease-[var(--ease-rail)]';
-
-  if (active) {
-    return `${layout} ${motion} border-b-ink font-semibold text-ink`;
-  }
-
-  return `${layout} ${motion} border-b-transparent font-normal text-ink hover:border-b-field`;
-}
-
-function LocaleSwitchList({
+function LocaleSwitchInner({
   pathname,
   query,
   hash,
   currentLocale,
   labels,
   ariaLabel,
-  variant,
+  codeLabel,
+  buttonAriaLabel,
 }: {
   pathname: string;
   query: string;
@@ -95,36 +69,91 @@ function LocaleSwitchList({
   currentLocale: string;
   labels: Record<Locale, string>;
   ariaLabel: string;
-  variant: 'header' | 'drawer';
+  codeLabel: string;
+  buttonAriaLabel: string;
 }) {
-  return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className={
-        variant === 'drawer'
-          ? 'flex flex-wrap items-center gap-1 pt-2'
-          : 'flex shrink-0 items-center gap-1'
+  const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const popoverId = `rr-lang-${rawId}`;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const navigatingRef = useRef(false);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const popover = popoverRef.current;
+    if (!popover) return;
+    const reposition = () => positionPopover(buttonRef.current, popover);
+    const onToggle = (event: Event) => {
+      const open = (event as ToggleEvent).newState === 'open';
+      setIsOpen(open);
+      if (open) {
+        navigatingRef.current = false;
+        reposition();
+        window.addEventListener('resize', reposition, { passive: true });
+        window.addEventListener('scroll', reposition, { passive: true });
+      } else {
+        window.removeEventListener('resize', reposition);
+        window.removeEventListener('scroll', reposition);
+        if (navigatingRef.current) {
+          navigatingRef.current = false;
+          return;
+        }
+        const active = document.activeElement;
+        if (!active || active === document.body || popover.contains(active)) {
+          buttonRef.current?.focus({ preventScroll: true });
+        }
       }
-    >
-      {routing.locales.map((targetLocale) => {
-        const isCurrent = targetLocale === currentLocale;
-        return (
-          <NextLink
-            key={targetLocale}
-            href={buildLocaleHref(targetLocale, pathname, query, hash)}
-            hrefLang={targetLocale}
-            lang={targetLocale}
-            scroll={false}
-            aria-current={isCurrent ? 'page' : undefined}
-            transitionTypes={isCurrent ? undefined : ['locale-switch']}
-            onClick={isCurrent ? undefined : markLocaleSwitch}
-            className={getItemClasses(isCurrent, variant)}
-          >
-            {labels[targetLocale]}
-          </NextLink>
-        );
-      })}
+    };
+    popover.addEventListener('toggle', onToggle);
+    return () => {
+      popover.removeEventListener('toggle', onToggle);
+      window.removeEventListener('resize', reposition);
+      window.removeEventListener('scroll', reposition);
+    };
+  }, []);
+
+  function closeAndFocusTrigger(): void {
+    popoverRef.current?.hidePopover?.();
+    buttonRef.current?.focus({ preventScroll: true });
+  }
+
+  return (
+    <div className="rr-lang-wrap">
+      <button
+        ref={buttonRef}
+        type="button"
+        popoverTarget={popoverId}
+        aria-label={buttonAriaLabel}
+        aria-haspopup="true"
+        aria-expanded={isOpen}
+        aria-controls={popoverId}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            popoverRef.current?.showPopover?.();
+            popoverRef.current?.querySelector<HTMLAnchorElement>('a[href]')?.focus();
+          }
+        }}
+        className="rr-lang-trigger inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[6px] border border-rule bg-transparent px-1.5 text-[0.86rem] font-medium whitespace-nowrap text-ink hover:border-field hover:bg-mist min-[480px]:gap-1.5 min-[480px]:px-2.5 min-[480px]:text-[0.95rem]"
+      >
+        <GlobeIcon />
+        <span>{codeLabel}</span>
+      </button>
+
+      <LocalePopover
+        popoverId={popoverId}
+        popoverRef={popoverRef}
+        pathname={pathname}
+        query={query}
+        hash={hash}
+        currentLocale={currentLocale}
+        labels={labels}
+        ariaLabel={ariaLabel}
+        onSelectCurrent={closeAndFocusTrigger}
+        onNavigate={() => {
+          navigatingRef.current = true;
+        }}
+      />
     </div>
   );
 }
@@ -134,13 +163,15 @@ function LocaleSwitchClient({
   currentLocale,
   labels,
   ariaLabel,
-  variant,
+  codeLabel,
+  buttonAriaLabel,
 }: {
   pathname: string;
   currentLocale: string;
   labels: Record<Locale, string>;
   ariaLabel: string;
-  variant: 'header' | 'drawer';
+  codeLabel: string;
+  buttonAriaLabel: string;
 }) {
   const searchParams = useSearchParams();
   const hash = useSyncExternalStore(
@@ -150,24 +181,23 @@ function LocaleSwitchClient({
   );
 
   return (
-    <LocaleSwitchList
+    <LocaleSwitchInner
       pathname={pathname}
       query={searchParams.toString()}
       hash={hash}
       currentLocale={currentLocale}
       labels={labels}
       ariaLabel={ariaLabel}
-      variant={variant}
+      codeLabel={codeLabel}
+      buttonAriaLabel={buttonAriaLabel}
     />
   );
 }
 
 export function LocaleSwitch({
-  variant = 'header',
   initialPathname = '/',
   initialSearch = '',
 }: {
-  variant?: 'header' | 'drawer';
   initialPathname?: string;
   initialSearch?: string;
 }) {
@@ -179,18 +209,21 @@ export function LocaleSwitch({
     routing.locales.map((code) => [code, t(LOCALE_LABEL_KEY[code])]),
   ) as Record<Locale, string>;
   const ariaLabel = t('languageAria');
+  const codeLabel = t('languageCode');
+  const buttonAriaLabel = t('languageButton');
 
   return (
     <Suspense
       fallback={
-        <LocaleSwitchList
+        <LocaleSwitchInner
           pathname={pathname}
           query={initialSearch}
           hash=""
           currentLocale={locale}
           labels={labels}
           ariaLabel={ariaLabel}
-          variant={variant}
+          codeLabel={codeLabel}
+          buttonAriaLabel={buttonAriaLabel}
         />
       }
     >
@@ -199,7 +232,8 @@ export function LocaleSwitch({
         currentLocale={locale}
         labels={labels}
         ariaLabel={ariaLabel}
-        variant={variant}
+        codeLabel={codeLabel}
+        buttonAriaLabel={buttonAriaLabel}
       />
     </Suspense>
   );

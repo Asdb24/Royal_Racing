@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { DisplayPrefs } from '@/ui/display-prefs';
 import type { DisplayPrefs as DisplayPrefsValue } from '@/ui/display-prefs-cookie';
+import { Reveal } from '@/ui/motion';
 
 export async function SiteFooter({
   initialPrefs,
@@ -11,7 +12,10 @@ export async function SiteFooter({
   const t = await getTranslations('footer');
 
   return (
-    <footer className="mt-12 border-t border-rule bg-paper text-ink min-[900px]:mt-28">
+    <footer className="mt-12 bg-paper text-ink min-[900px]:mt-28">
+      <Reveal variant="draw" className="border-t border-rule">
+        <span className="block" />
+      </Reveal>
       <div className="mx-auto grid w-[min(1240px,100%-36px)] grid-cols-1 gap-x-[72px] gap-y-10 pt-11 pb-16 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:grid-cols-[1fr_auto]">
         <div>
           <p className="rr-prose text-muted">{t('disclaimer')}</p>
