@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Thay code cũ bằng một ứng dụng Next.js trống nhưng hoàn chỉnh: hai ngôn ngữ, khung giao diện, kết nối PostgreSQL, Docker và CI.
+**Goal:** Thay code cũ bằng một ứng dụng Next.js trống nhưng hoàn chỉnh: ba ngôn ngữ, khung giao diện, kết nối PostgreSQL, Docker và CI.
 
 **Architecture:** Một ứng dụng Next.js App Router. Mọi trang nằm dưới `src/app/[locale]`. Cấu hình môi trường được kiểm tra lúc khởi động. Token màu và chữ khai báo một nơi trong `globals.css`.
 
@@ -13,10 +13,10 @@
 ## Global Constraints
 
 - Phiên bản đúng như bảng trong lộ trình. TypeScript **dưới 6.1**. Cài bằng `npm i --save-exact`.
-- Ngôn ngữ: `vi` mặc định (không tiền tố), `en` ở `/en`. Đổi ngôn ngữ giữ nguyên trang đang xem.
-- Màu: turf `#24704A`, ink `#0D3323`, page `#EDF4F8`, line `#B9CFD9`, pick `#FFC93C`, dirt `#B08257`, finish `#E5383B`. Chữ: Familjen Grotesk, có dấu tiếng Việt.
-- Chân mọi trang (vi): "Bản demo portfolio. Không bán vé thật, không liên kết với ban tổ chức." (en): "Portfolio demo. No real tickets are sold. Not affiliated with any race organiser."
-- Không viết chuỗi hiển thị trong component; mọi chuỗi nằm ở `messages/vi.json` và `messages/en.json`.
+- Ngôn ngữ: `en` mặc định (không tiền tố), `ja` ở `/ja`, `vi` ở `/vi`, không tự đổi theo máy. Đổi ngôn ngữ giữ nguyên trang đang xem. **Đổi ngày 2026-12-28, sau khi Task 2 đến 5 đã bắt đầu:** các ví dụ bên dưới còn viết theo `vi` mặc định và `/en`; khi khác nhau thì dòng này đúng.
+- Màu: theo bảng "Màu" trong lộ trình (đổi ngày 2026-12-28; class `bg-page`, `border-line`, `bg-pick` trong ví dụ bên dưới không còn dùng). Chữ: Familjen Grotesk, có dấu tiếng Việt.
+- Chân mọi trang (vi): "Bản demo portfolio. Không bán vé thật, không liên kết với ban tổ chức." (en): "Portfolio demo. No real tickets are sold. Not affiliated with any race organiser." (ja): "ポートフォリオ用のデモです。実際のチケットは販売していません。主催者とは関係ありません。"
+- Không viết chuỗi hiển thị trong component; mọi chuỗi nằm ở `messages/{en,ja,vi}.json`.
 - `next build` phải chạy được **khi không có database và không có biến môi trường**.
 - Vừa màn hình từ 360px, không kéo ngang cả trang.
 - Không ghi lại email hay mật khẩu trong README cũ vào bất kỳ đâu, kể cả commit message.
