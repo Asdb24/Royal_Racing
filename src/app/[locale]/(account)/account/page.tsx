@@ -1,0 +1,195 @@
+import { headers } from 'next/headers';
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+import { hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { db } from '@/db/client';
+import { localizedPath } from '@/i18n/paths';
+import { routing, type Locale } from '@/i18n/routing';
+import { getSharedAuth } from '@/modules/identity';
+import { ChangePasswordForm } from '@/ui/account/change-password-form';
+import { DeleteAccountForm } from '@/ui/account/delete-account-form';
+import { ProfileForm } from '@/ui/account/profile-form';
+import { SessionsList, type SessionViewItem } from '@/ui/account/sessions-list';
+import { SubmitButton } from '@/ui/account/submit-button';
+import { summarizeUserAgent } from '@/ui/account/user-agent';
+import { buildSignInRedirect } from '../_actions/next-target';
+import { signOutAction } from '../_actions/profile-actions';
+import {
+  buildAccountMetadata,
+  firstParam,
+  getCurrentViewer,
+} from '../account-page-data';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const resolved = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+  return buildAccountMetadata(resolved, '/account', 'account.profile');
+}
+
+function formatSessionDate(value: Date | string, locale: Locale): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date);
+}
+
+async function loadSessions(
+  headerList: Headers,
+  locale: Locale,
+  unknownFallback: string,
+): Promise<SessionViewItem[] | null> {
+  const auth = getSharedAuth(db());
+  try {
+    const [current, list] = await Promise.all([
+      auth.api.getSession({ headers: headerList }),
+      auth.api.listSessions({ headers: headerList }),
+    ]);
+    if (!current?.session) return null;
+    const currentId = current.session.id;
+    const sorted = [...list].sort((a, b) => {
+      if (a.id === currentId) return -1;
+      if (b.id === currentId) return 1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    return sorted.map((item) => ({
+      id: item.id,
+      deviceLabel: summarizeUserAgent(item.userAgent, unknownFallback),
+      createdAtLabel: formatSessionDate(item.createdAt, locale),
+      expiresAtLabel: formatSessionDate(item.expiresAt, locale),
+      isCurrent: item.id === currentId,
+    }));
+  } catch {
+    return null;
+  }
+}
+
+export default async function AccountPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ locale: rawLocale }, query] = await Promise.all([params, searchParams]);
+  const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
+  const { viewer, hadCookie } = await getCurrentViewer();
+  if (!viewer) {
+    redirect(
+      buildSignInRedirect(
+        locale,
+        localizedPath(locale, '/account'),
+        hadCookie ? 'session-expired' : undefined,
+      ),
+    );
+  }
+
+  const [t, tShared, headerList] = await Promise.all([
+    getTranslations({ locale, namespace: 'account.profile' }),
+    getTranslations({ locale, namespace: 'account.shared' }),
+    headers(),
+  ]);
+  const sessions = await loadSessions(headerList, locale, t('unknownDevice'));
+  if (!sessions) {
+    redirect(
+      buildSignInRedirect(
+        locale,
+        localizedPath(locale, '/account'),
+        'session-expired',
+      ),
+    );
+  }
+  const passwordChangedMessage =
+    firstParam(query.passwordChanged) === '1' ? t('passwordChanged') : undefined;
+
+  return (
+    <div className="space-y-12">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1
+            tabIndex={-1}
+            className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink"
+          >
+            {t('heading')}
+          </h1>
+          <p className="mt-2 break-words text-base text-muted">
+            <span dir="auto" className="font-medium text-ink">
+              {viewer.name}
+            </span>
+          </p>
+          <p className="mt-1 text-base text-muted">{t('intro')}</p>
+        </div>
+
+        <form action={signOutAction}>
+          <input type="hidden" name="locale" value={locale} />
+          <SubmitButton
+            label={t('signOut')}
+            pendingLabel={tShared('working')}
+            variant="quiet"
+          />
+        </form>
+      </div>
+
+      <section
+        id="profile"
+        tabIndex={-1}
+        aria-labelledby="profile-heading"
+        className="border-t border-rule pt-8"
+      >
+        <h2 id="profile-heading" className="text-[1.4rem] font-semibold text-ink">
+          {t('profileSectionHeading')}
+        </h2>
+        <ProfileForm
+          initialName={viewer.name}
+          email={viewer.email}
+          emailVerified={viewer.emailVerified}
+          initialMailLocale={viewer.locale}
+        />
+      </section>
+
+      <section
+        id="password"
+        tabIndex={-1}
+        aria-labelledby="password-heading"
+        className="border-t border-rule pt-8"
+      >
+        <h2 id="password-heading" className="text-[1.4rem] font-semibold text-ink">
+          {t('passwordSectionHeading')}
+        </h2>
+        <ChangePasswordForm initialSuccessMessage={passwordChangedMessage} />
+      </section>
+
+      <section
+        id="devices"
+        tabIndex={-1}
+        aria-labelledby="devices-heading"
+        className="border-t border-rule pt-8"
+      >
+        <h2 id="devices-heading" className="text-[1.4rem] font-semibold text-ink">
+          {t('sessionsSectionHeading')}
+        </h2>
+        <p className="mt-2 text-sm text-muted">{t('sessionsIntro')}</p>
+        <SessionsList sessions={sessions} />
+      </section>
+
+      <section
+        id="delete-account"
+        tabIndex={-1}
+        aria-labelledby="delete-heading"
+        className="border-t border-rule pt-8"
+      >
+        <h2 id="delete-heading" className="text-[1.4rem] font-semibold text-finish">
+          {t('deleteSectionHeading')}
+        </h2>
+        <p className="mt-2 text-base text-muted">{t('deleteIntro')}</p>
+        <DeleteAccountForm />
+      </section>
+    </div>
+  );
+}

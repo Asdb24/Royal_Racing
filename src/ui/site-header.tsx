@@ -1,15 +1,35 @@
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { AccountHeaderLink } from '@/ui/account/account-header-link';
 import { HeaderNav, MobileMenu, type NavItem } from '@/ui/header-nav';
 import { LocaleSwitch } from '@/ui/locale-switch';
 import { Logo } from '@/ui/logo';
+
+async function resolveSignedIn(headerList: Headers): Promise<boolean> {
+  const cookieStore = await cookies();
+  const hasSessionCookie = Boolean(
+    cookieStore.get('better-auth.session_token')?.value ||
+      cookieStore.get('__Secure-better-auth.session_token')?.value,
+  );
+  if (!hasSessionCookie) return false;
+  try {
+    const [{ db }, { getViewer }] = await Promise.all([
+      import('@/db/client'),
+      import('@/modules/identity'),
+    ]);
+    return (await getViewer(db(), headerList)) !== null;
+  } catch {
+    return false;
+  }
+}
 
 export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
   const [t, headerList] = await Promise.all([
     getTranslations('nav'),
     headers(),
   ]);
+  const signedIn = await resolveSignedIn(headerList);
 
   const initialPathname = headerList.get('x-rr-pathname') || '/';
   const initialSearch = headerList.get('x-rr-search') || '';
@@ -42,7 +62,15 @@ export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
 
           <HeaderNav items={items} mainAria={t('mainAria')} />
 
-          <div className="rr-desktop-lang">
+          <div className="rr-desktop-lang gap-3">
+            <AccountHeaderLink
+              signedIn={signedIn}
+              signInLabel={t('signIn')}
+              accountLabel={t('account')}
+              initialPathname={initialPathname}
+              initialSearch={initialSearch}
+              variant="header"
+            />
             <LocaleSwitch
               variant="header"
               initialPathname={initialPathname}
@@ -55,11 +83,21 @@ export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
             menuLabel={t('mobileMenu')}
             mainAria={t('mainAria')}
             localeSwitch={
-              <LocaleSwitch
-                variant="drawer"
-                initialPathname={initialPathname}
-                initialSearch={initialSearch}
-              />
+              <div className="flex flex-col gap-2 pt-3">
+                <AccountHeaderLink
+                  signedIn={signedIn}
+                  signInLabel={t('signIn')}
+                  accountLabel={t('account')}
+                  initialPathname={initialPathname}
+                  initialSearch={initialSearch}
+                  variant="drawer"
+                />
+                <LocaleSwitch
+                  variant="drawer"
+                  initialPathname={initialPathname}
+                  initialSearch={initialSearch}
+                />
+              </div>
             }
           />
         </div>
