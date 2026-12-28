@@ -64,6 +64,20 @@
       "when": 1798456556196,
       "tag": "0008_race_rules_and_disciplines",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798457360217,
+      "tag": "0009_admin_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798457362592,
+      "tag": "0010_admin_triggers",
+      "breakpoints": true
     }
   ]
 }

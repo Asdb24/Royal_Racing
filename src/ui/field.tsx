@@ -48,7 +48,7 @@ export function Field({
       </label>
 
       {hint ? (
-        <p id={`${id}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-[0.9rem] text-muted">
           {hint}
         </p>
       ) : null}
@@ -58,7 +58,7 @@ export function Field({
       {error ? (
         <p
           id={`${id}-error`}
-          className="mt-0.5 flex items-start gap-1.5 text-sm font-medium text-finish"
+          className="mt-0.5 flex items-start gap-1.5 text-[0.9rem] font-medium text-finish"
         >
           <svg
             aria-hidden="true"
