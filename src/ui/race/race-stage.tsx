@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import type { StageDayView, StageRunnerView } from '@/ui/home/home-types';
@@ -10,10 +10,10 @@ import { FeaturedRaceSwitcher, StageStandsGrid } from './stage-parts';
 import { EmptyRaceStage, StageControlsBar, StageInfield } from './stage-infield';
 import type { RaceHudSnapshot } from './race-canvas';
 
-const RaceCanvasLazy = dynamic(
+const RaceCanvasLazy = memo(dynamic(
   () => import('./race-canvas').then((mod) => mod.RaceCanvas),
   { ssr: false },
-);
+));
 
 const DEFAULT_SEED_BY_COUNTRY = { US: 20270501, JP: 20270530 } as const;
 
@@ -27,6 +27,21 @@ const INITIAL_HUD: RaceHudSnapshot = {
   finishMargin: null,
   photoFreezing: false,
 };
+
+function formatSceneDescription(
+  activeDay: StageDayView | undefined,
+  runners: readonly StageRunnerView[],
+  t: ReturnType<typeof useTranslations<'home'>>,
+): string {
+  if (!activeDay) return '';
+  return t('sceneDescription', {
+    surface: activeDay.surface === 'turf' ? t('surfaceTurf') : t('surfaceDirt'),
+    venue: activeDay.displayVenueName,
+    direction: activeDay.direction === 'right' ? t('directionRight') : t('directionLeft'),
+    count: runners.length,
+    horses: runners.map((r) => `#${r.number} ${r.displayName}`).join(', '),
+  });
+}
 
 export interface RaceStageProps {
   days: readonly StageDayView[];
@@ -62,6 +77,11 @@ export function RaceStage({
     [activeCountry, runnersByCountry],
   );
   const raceKey = activeDay ? `${activeDay.raceSlug}-${activeIndex}` : 'empty';
+  const runnerCount = runners.length;
+  const sceneDescription = useMemo(
+    () => formatSceneDescription(activeDay, runners, t),
+    [activeDay, runners, t],
+  );
 
   const handleHudUpdate = useCallback(
     (snapshot: RaceHudSnapshot) => {
@@ -99,16 +119,8 @@ export function RaceStage({
 
   if (!activeDay) return <EmptyRaceStage />;
 
-  const runnerCount = runners.length;
   const winnerRunner = hud.winnerIndex !== null ? runners[hud.winnerIndex] ?? null : null;
   const leadRunner = hud.phase !== 'gate' && hud.order.length > 0 ? runners[hud.order[0] ?? 0] ?? null : null;
-  const sceneDescription = t('sceneDescription', {
-    surface: activeDay.surface === 'turf' ? t('surfaceTurf') : t('surfaceDirt'),
-    venue: activeDay.displayVenueName,
-    direction: activeDay.direction === 'right' ? t('directionRight') : t('directionLeft'),
-    count: runnerCount,
-    horses: runners.map((r) => `#${r.number} ${r.displayName}`).join(', '),
-  });
   const baseSeed = DEFAULT_SEED_BY_COUNTRY[activeDay.country] + activeIndex * 97;
   const noteText = `${t('simulationNote')}${saleCopy.showSalesNotOpen ? ` ${t('salesNotOpenNote')}` : ''}`;
 
@@ -132,7 +144,8 @@ export function RaceStage({
       </h1>
       <FeaturedRaceSwitcher days={days} activeIndex={activeIndex} label={t('selectFeaturedRace')} onSelect={handleSelectDay} />
       <div className="min-[900px]:mx-auto min-[900px]:max-w-[880px]">
-        <div className="relative flex flex-col gap-3 min-[900px]:block">
+        <div className="rr-race-hero">
+          <div className="rr-race-hero-inner relative flex flex-col gap-3">
           <StageInfield
             activeDay={activeDay}
             ctaLabel={t(saleCopy.ctaKey)}
@@ -168,6 +181,7 @@ export function RaceStage({
               ) : null}
             </div>
           </div>
+        </div>
         </div>
         <StageStandsGrid stands={activeDay.stands} direction={activeDay.direction} label={t('standsHeading')} />
         <StageControlsBar

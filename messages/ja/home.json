@@ -52,6 +52,12 @@
       "finish": "ゴール板の正面です",
       "standing": "コース沿い（ラチ沿い）のお好きな場所で観戦できます"
     },
+    "courseScene": {
+      "sceneLabel": "コースとスタンドの見比べ",
+      "heading": "4つの観戦エリア",
+      "overviewNote": "スクロールしてラチ沿いに進み、各スタンドの眺めと料金を比べられます。",
+      "courseLabel": "{venue}の4つの観戦エリアを示すコース図"
+    },
     "historyTitle": "{year}年からの<venueSpan>{venue}</venueSpan>",
     "historyLead": "どの競馬場にも、最初の開催から今日までの歴史があります。",
     "historyReadAll": "歴史をすべて読む"

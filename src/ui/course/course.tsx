@@ -24,6 +24,7 @@ export interface CourseStandLink {
 
 export interface CourseProps {
   surfaces: readonly CourseSurface[];
+  surfaceOrder?: readonly CourseSurface[];
   direction: CourseDirection;
   size?: 'mini' | 'card' | 'full';
   stands?: readonly CourseStandLink[];
@@ -137,6 +138,7 @@ function OvalCourseSvg({
 
 export function Course({
   surfaces,
+  surfaceOrder,
   direction,
   size = 'full',
   stands,
@@ -152,7 +154,7 @@ export function Course({
   className,
 }: CourseProps) {
   const t = useTranslations('common.course');
-  const resolvedSurfaces = resolveCourseSurfaces(surfaces);
+  const resolvedSurfaces = resolveCourseSurfaces(surfaces, surfaceOrder);
   const surfaceText = resolvedSurfaces.map((s) => t(`surfaces.${s}`)).join(' / ');
   const directionText = t(`directions.${direction}`);
   const accessibleLabel = label ?? t('label', { surface: surfaceText, direction: directionText });

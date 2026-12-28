@@ -2,8 +2,9 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueListItem } from '@/modules/catalog';
-import { Course } from '@/ui/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import { ProperName } from '@/ui/proper-name';
 import { CatalogFlipList } from './catalog-flip-list';
 import { formatVenueLocation } from './region-names';
@@ -48,6 +49,7 @@ export function VenueList({ venues, locale }: VenueListProps) {
             >
               <div className="rr-cat-mark w-[88px] shrink-0 min-[768px]:w-[120px]">
                 <Course
+                  surfaceOrder={sourcedSurfaceOrder(venue.slug)}
                   surfaces={venue.surface}
                   direction={venue.direction}
                   size="mini"
@@ -60,7 +62,7 @@ export function VenueList({ venues, locale }: VenueListProps) {
                 <h2 className="text-[1.25rem] leading-[1.25] font-semibold tracking-[-0.015em] break-words text-ink group-hover:underline min-[768px]:text-[1.45rem]">
                   <ProperName
                     nameEn={venue.nameEn}
-                    nameJa={venue.nameJa}
+                    nameJa={japaneseNameFor(venue.nameJa, venue.country, locale)}
                     layout="stacked"
                     locale={locale}
                   />

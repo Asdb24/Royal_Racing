@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import { Reveal } from '@/ui/motion';
-import { resolveHorseNameJa } from '@/ui/horses';
 import { ProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
 import { sortMountsChronologically } from './featured-mount';
@@ -69,7 +69,7 @@ export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
                     <span className="text-[1.15rem] leading-[1.25] font-semibold break-words text-ink group-hover:underline">
                       <ProperName
                         nameEn={horse.name}
-                        nameJa={resolveHorseNameJa(horse, locale)}
+                        nameJa={japaneseNameFor(horse.nameJa, horse.country, locale)}
                         layout="stacked"
                         locale={locale}
                       />

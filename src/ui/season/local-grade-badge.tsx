@@ -107,7 +107,7 @@ export function LocalGradeBadge({
           <span>{trimmedLocal}</span>
           <span
             aria-hidden="true"
-            className="inline-flex h-[1.15em] w-[1.15em] shrink-0 items-center justify-center rounded-full border border-field text-[0.78em] leading-none font-semibold text-ink"
+            className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-field text-[max(16px,0.78em)] leading-none font-semibold text-ink"
           >
             ?
           </span>

@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueEventItem } from '@/modules/catalog';
-import { resolveHorseNameJa } from '@/ui/horses';
 import { ProperName } from '@/ui/proper-name';
 import { Silk, type SilkPattern } from '@/ui/silk';
 import { SourceLink } from '@/ui/source-link';
@@ -94,7 +94,7 @@ function TimelineItemAside({
                     ) : null}
                     <ProperName
                       nameEn={horse.name}
-                      nameJa={resolveHorseNameJa({ country: silk?.country ?? '', nameJa: horse.nameJa }, locale)}
+                      nameJa={japaneseNameFor(horse.nameJa, silk?.country ?? '', locale)}
                       layout="stacked"
                       locale={locale}
                     />

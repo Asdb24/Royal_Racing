@@ -1,23 +1,4 @@
-import type { Locale } from '@/i18n/routing';
-
 export type LocalGradeFamily = 'bg' | 'h' | 'm' | 's' | 'sp' | 'jusho' | 'other';
-
-/**
- * Shows Japanese secondary names only for Japanese entries when reading in EN/VI.
- * Always passes through when reading in Japanese.
- */
-export function resolveSecondaryJaName(
-  nameJa: string | null | undefined,
-  country: 'US' | 'JP',
-  locale: Locale,
-): string | null {
-  const trimmed = nameJa?.trim() ?? '';
-  if (!trimmed) return null;
-  if (locale === 'ja' || country === 'JP') {
-    return trimmed;
-  }
-  return null;
-}
 
 export function classifyLocalGrade(localGrade: string): LocalGradeFamily {
   const normalized = localGrade.trim();

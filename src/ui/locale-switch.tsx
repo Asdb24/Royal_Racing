@@ -126,7 +126,7 @@ function LocaleSwitchInner({
             popoverRef.current?.querySelector<HTMLAnchorElement>('a[href]')?.focus();
           }
         }}
-        className="rr-lang-trigger inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[6px] border border-rule bg-transparent px-1.5 text-[0.86rem] font-medium whitespace-nowrap text-ink hover:border-field hover:bg-mist min-[480px]:gap-1.5 min-[480px]:px-2.5 min-[480px]:text-[0.95rem]"
+        className="rr-lang-trigger inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[6px] border border-rule bg-transparent px-1.5 text-[max(16px,0.89rem)] font-medium whitespace-nowrap text-ink hover:border-field hover:bg-mist min-[480px]:gap-1.5 min-[480px]:px-2.5 min-[480px]:text-[max(16px,0.95rem)]"
       >
         <GlobeIcon />
         <span>{codeLabel}</span>

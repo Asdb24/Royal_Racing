@@ -58,8 +58,8 @@ export function ProperName({
   const needsPrimaryLangAttr = resolved.primaryLang !== (locale ?? currentLocale);
   const secondaryClasses =
     layout === 'stacked'
-      ? 'mt-0.5 block text-[0.875rem] font-normal text-muted'
-      : 'ml-2 text-[0.875rem] font-normal text-muted';
+      ? 'mt-0.5 block text-[max(16px,0.9rem)] font-normal text-muted'
+      : 'ml-2 text-[max(16px,0.9rem)] font-normal text-muted';
 
   return (
     <span className={className}>

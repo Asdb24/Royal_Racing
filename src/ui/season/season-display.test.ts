@@ -10,7 +10,8 @@ import { importAll } from '@/importer/plan';
 import { listVenues } from '@/modules/catalog';
 import { listRaces } from '@/modules/race-days';
 import { queryBiggestRaceDays } from '@/lib/season-data';
-import { classifyLocalGrade, resolveSecondaryJaName } from './season-display';
+import { japaneseNameFor } from '@/lib/japanese-name';
+import { classifyLocalGrade } from './season-display';
 import { LocalGradeBadge } from './local-grade-badge';
 import { SeasonActiveSummary, SeasonFilters, SeasonHighlights, SeasonMap, SeasonRaceList } from './index';
 
@@ -60,14 +61,14 @@ beforeAll(async () => {
 
 describe('season-display helpers', () => {
   it('shows Japanese secondary names only for JP entries on EN/VI and always for JA', () => {
-    expect(resolveSecondaryJaName('東京競馬場', 'JP', 'en')).toBe('東京競馬場');
-    expect(resolveSecondaryJaName('東京競馬場', 'JP', 'vi')).toBe('東京競馬場');
-    expect(resolveSecondaryJaName('東京競馬場', 'JP', 'ja')).toBe('東京競馬場');
-    expect(resolveSecondaryJaName('サンタアニタパーク競馬場', 'US', 'en')).toBeNull();
-    expect(resolveSecondaryJaName('サンタアニタパーク競馬場', 'US', 'vi')).toBeNull();
-    expect(resolveSecondaryJaName('サンタアニタパーク競馬場', 'US', 'ja')).toBe('サンタアニタパーク競馬場');
-    expect(resolveSecondaryJaName('', 'JP', 'en')).toBeNull();
-    expect(resolveSecondaryJaName(null, 'JP', 'en')).toBeNull();
+    expect(japaneseNameFor('東京競馬場', 'JP', 'en')).toBe('東京競馬場');
+    expect(japaneseNameFor('東京競馬場', 'JP', 'vi')).toBe('東京競馬場');
+    expect(japaneseNameFor('東京競馬場', 'JP', 'ja')).toBe('東京競馬場');
+    expect(japaneseNameFor('サンタアニタパーク競馬場', 'US', 'en')).toBeNull();
+    expect(japaneseNameFor('サンタアニタパーク競馬場', 'US', 'vi')).toBeNull();
+    expect(japaneseNameFor('サンタアニタパーク競馬場', 'US', 'ja')).toBe('サンタアニタパーク競馬場');
+    expect(japaneseNameFor('', 'JP', 'en')).toBeNull();
+    expect(japaneseNameFor(null, 'JP', 'en')).toBeNull();
   });
 
   it('classifies all 17 wave-2 local grades plus unknown fallback', () => {

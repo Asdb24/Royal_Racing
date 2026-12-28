@@ -4,11 +4,11 @@ import type { Locale } from '@/i18n/routing';
 import { formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { DisciplineTag } from '@/ui/discipline-tag';
 import { ProperName } from '@/ui/proper-name';
 import { LocalGradeBadge } from '@/ui/season/local-grade-badge';
-import { resolveSecondaryJaName } from '@/ui/season/season-display';
 import { SourceLink } from '@/ui/source-link';
 import { TentativeTag } from '@/ui/tentative-tag';
 import { Term, type TermKey } from '@/ui/term';
@@ -43,7 +43,7 @@ function HeadlineRaceBlock({
     ? formatReadableTimeZoneAbbr(race.startsAt, day.venue.timezone, locale)
     : null;
   const showFurlongTerm = locale === 'en' && day.venue.country === 'US' && race.distanceM < 1609;
-  const secondaryRaceJa = resolveSecondaryJaName(race.nameJa, day.venue.country, locale);
+  const secondaryRaceJa = japaneseNameFor(race.nameJa, day.venue.country, locale);
 
   return (
     <article className="rr-timeline-dot-row rr-timeline-dot-main border-y-2 border-ink bg-surface py-6 px-5 min-[768px]:px-7">
@@ -170,7 +170,7 @@ export function RaceDaySchedule({ day }: RaceDayScheduleProps) {
                   const tzAbbr = race.startsAt
                     ? formatReadableTimeZoneAbbr(race.startsAt, day.venue.timezone, locale)
                     : null;
-                  const secondaryRaceJa = resolveSecondaryJaName(race.nameJa, day.venue.country, locale);
+                  const secondaryRaceJa = japaneseNameFor(race.nameJa, day.venue.country, locale);
                   const rowStyle = { '--rr-row-slot': idx % 6 } as CSSProperties;
                   return (
                     <tr

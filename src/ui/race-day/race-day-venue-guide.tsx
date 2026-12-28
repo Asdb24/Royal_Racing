@@ -3,11 +3,11 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatDistance } from '@/lib/distance';
 import { formatTimeZoneDisplay } from '@/lib/timezone-display';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { buttonClasses } from '@/ui/button';
 import { Reveal } from '@/ui/motion';
 import { ProperName } from '@/ui/proper-name';
-import { resolveSecondaryJaName } from '@/ui/season/season-display';
 import { Term } from '@/ui/term';
 
 export interface RaceDayVenueGuideProps {
@@ -22,7 +22,7 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
     .map((s) => t(`surfaces.${s}`))
     .join(locale === 'ja' ? '・' : ', ');
   const timeZoneText = formatTimeZoneDisplay(day.firstRaceAt, day.venue.timezone, locale);
-  const secondaryVenueJa = resolveSecondaryJaName(day.venue.nameJa, day.venue.country, locale);
+  const secondaryVenueJa = japaneseNameFor(day.venue.nameJa, day.venue.country, locale);
   const isStraight = day.venue.direction === 'straight';
   const specialDiscipline = day.races.some((r) => r.discipline === 'banei')
     ? 'banei'

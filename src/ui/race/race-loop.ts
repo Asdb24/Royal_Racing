@@ -11,6 +11,7 @@ import {
   type RaceHudSnapshot,
 } from './race-camera';
 import { createFinishTimers, stepRaceWithFinish, type FinishTimers } from './race-finish';
+import { createHudPusher } from './race-hud';
 
 export type { RaceHudSnapshot };
 
@@ -46,6 +47,7 @@ interface LoopRuntime {
   inView: boolean;
   tabVisible: boolean;
   highContrast: boolean;
+  reducedMotion: boolean;
   lastTs: number;
   lastHudTs: number;
   introElapsed: number;
@@ -84,9 +86,13 @@ function attachLoopObservers(
     if (rt.tabVisible) wake();
   };
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const onMotion = () => { if (prefersReducedNow()) { config.onReducedPause(); renderOnce(); } };
+  const onMotion = () => {
+    rt.reducedMotion = prefersReducedNow();
+    if (rt.reducedMotion) { config.onReducedPause(); renderOnce(); }
+  };
   const mo = new MutationObserver(() => {
     rt.highContrast = document.documentElement.dataset.contrast === 'high';
+    rt.reducedMotion = prefersReducedNow();
     if (document.documentElement.dataset.motion === 'off') config.onReducedPause();
     renderOnce();
     if (config.isPlaying()) wake();
@@ -145,77 +151,18 @@ function renderState(
   updateMobileCamera(config.camEl, state, p.mirrored, dims);
 }
 
-function ordersEqual(a: readonly number[], b: readonly number[]): boolean {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
-}
-
 function createLoopRuntime(useIntro: boolean): LoopRuntime {
   return {
     inView: true,
     tabVisible: !document.hidden,
     highContrast: document.documentElement.dataset.contrast === 'high',
+    reducedMotion: prefersReducedNow(),
     lastTs: 0,
     lastHudTs: 0,
     introElapsed: useIntro ? 0 : 2,
     rafId: 0,
     disposed: false,
   };
-}
-
-function syncStageAttrs(stageEl: HTMLElement | null, snap: RaceHudSnapshot): void {
-  if (!stageEl) return;
-  const lead = String(snap.leadDistance);
-  if (stageEl.dataset.leadDistance !== lead) stageEl.dataset.leadDistance = lead;
-  const photo = String(snap.isPhotoFinish);
-  if (stageEl.dataset.photoFinish !== photo) stageEl.dataset.photoFinish = photo;
-  const freezing = String(snap.photoFreezing);
-  if (stageEl.dataset.photoFreezing !== freezing) stageEl.dataset.photoFreezing = freezing;
-  const margin = snap.finishMargin !== null ? snap.finishMargin.toFixed(1) : '';
-  if (stageEl.dataset.finishMargin !== margin) stageEl.dataset.finishMargin = margin;
-}
-
-function createHudPusher(
-  config: RaceLoopConfig,
-  timers: FinishTimers,
-) {
-  let lastOrder: number[] = [];
-  let lastPhoto = false;
-  let lastFreezing = false;
-
-  const isUrgent = (state: ReturnType<typeof createInitialRaceState>): boolean => {
-    const winner = state.order[0] ?? null;
-    const freezing = timers.photoFreezeLeft > 0;
-    return (
-      state.phase !== timers.phase ||
-      winner !== timers.winner ||
-      timers.isPhotoFinish !== lastPhoto ||
-      freezing !== lastFreezing
-    );
-  };
-
-  const push = (snap: RaceHudSnapshot, force: boolean) => {
-    syncStageAttrs(config.stageEl, snap);
-    const changed =
-      force ||
-      snap.phase !== timers.phase ||
-      snap.winnerIndex !== timers.winner ||
-      snap.isPhotoFinish !== lastPhoto ||
-      snap.photoFreezing !== lastFreezing ||
-      !ordersEqual(snap.order, lastOrder);
-    if (!changed) return;
-    timers.phase = snap.phase;
-    timers.winner = snap.winnerIndex;
-    lastPhoto = snap.isPhotoFinish;
-    lastFreezing = snap.photoFreezing;
-    lastOrder = snap.order;
-    config.onHudUpdate(snap);
-  };
-
-  return { isUrgent, push };
 }
 
 export function startRaceLoop(config: RaceLoopConfig): RaceLoopHandle {
@@ -232,7 +179,7 @@ export function startRaceLoop(config: RaceLoopConfig): RaceLoopHandle {
 
   const dims: CanvasDims = { lensW: 0, lensH: 0, camW: 0, camH: 0, viewW: window.innerWidth };
   const rt = createLoopRuntime(useIntro);
-  const hud = createHudPusher(config, timers);
+  const hud = createHudPusher(config.stageEl, config.onHudUpdate, timers);
   const renderOnce = () => renderState(config, state, rt, dims, timers);
   const shouldRun = () => !rt.disposed && config.isPlaying() && rt.inView && rt.tabVisible;
 
@@ -243,7 +190,7 @@ export function startRaceLoop(config: RaceLoopConfig): RaceLoopHandle {
     rt.lastTs = now;
     if (dims.camW > 0) {
       if (rt.introElapsed < 1.6) rt.introElapsed += elapsed;
-      state = stepRaceWithFinish(state, elapsed, count, timers, prefersReducedNow(), config.isRestartHeld());
+      state = stepRaceWithFinish(state, elapsed, count, timers, rt.reducedMotion, config.isRestartHeld());
       renderOnce();
       if (now - rt.lastHudTs >= HUD_INTERVAL_MS || hud.isUrgent(state)) {
         rt.lastHudTs = now;

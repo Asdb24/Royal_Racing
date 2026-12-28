@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { median, motionCostPerRound } from './support/scroll-frames';
 
 const AXE_TAGS = [
   'wcag2a',
@@ -13,30 +14,6 @@ const AXE_TAGS = [
 
 async function waitForMotionReady(page: Page): Promise<void> {
   await page.waitForFunction(() => document.documentElement.dataset.motionReady === '1');
-}
-
-async function measureScrollFrames(
-  page: Page,
-  startY: number,
-  travel: number,
-  totalFrames = 60,
-): Promise<{ totalFrames: number; slow: number; ratio: number; maxDelta: number }> {
-  return page.evaluate(
-    async ({ y0, span, frames }) => {
-      const deltas: number[] = [];
-      let last = performance.now();
-      for (let i = 1; i <= frames; i += 1) {
-        window.scrollTo(0, Math.round(y0 + (span * i) / frames));
-        await new Promise((r) => requestAnimationFrame(r));
-        const now = performance.now();
-        deltas.push(now - last);
-        last = now;
-      }
-      const slow = deltas.filter((d) => d > 33).length;
-      return { totalFrames: frames, slow, ratio: slow / deltas.length, maxDelta: Math.round(Math.max(...deltas)) };
-    },
-    { y0: startY, span: travel, frames: totalFrames },
-  );
 }
 
 test('season stays visible with JS off, print media, and reduced motion', async ({ browser, page }) => {
@@ -123,27 +100,9 @@ test('sticky month heading switches and map markers light up by active month on 
 });
 
 test('scroll effects cost almost nothing on /season under 4x CPU throttle', async ({ browser }) => {
-  // A busy machine drops frames by itself, so each run with motion is paired with one without.
   test.setTimeout(90_000);
-  const slowRatio = async (reducedMotion: 'reduce' | 'no-preference') => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
-    const page = await context.newPage();
-    await page.goto('/season?view=all', { waitUntil: 'networkidle' });
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    await page.waitForTimeout(250);
-    const maxY = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-    const { ratio } = await measureScrollFrames(page, 0, maxY);
-    await context.close();
-    return ratio;
-  };
-  const extra: number[] = [];
-  for (let round = 0; round < 5; round += 1) {
-    const still = await slowRatio('reduce');
-    extra.push((await slowRatio('no-preference')) - still);
-  }
-  const median = [...extra].sort((a, b) => a - b)[2]!;
-  expect(median, `extra slow frames per round: ${extra.map((x) => x.toFixed(2)).join(', ')}`).toBeLessThan(0.1);
+  const extra = await motionCostPerRound(browser, '/season?view=all');
+  expect(median(extra), `extra slow frames per round: ${extra.map((x) => x.toFixed(2)).join(', ')}`).toBeLessThan(0.1);
 });
 
 test('rows animate in at reading speed and appear at once after a jump', async ({ page }) => {
