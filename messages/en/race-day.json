@@ -51,8 +51,9 @@
     "viewerTime": "New York time",
     "postTimeTba": "Time TBA",
     "notOnSaleReasons": {
-      "coming_soon": "Online ticket sales for this demo race day are not open yet. Prices shown below are demo estimates.",
       "on_sale": "Demo prices shown below. Tickets are issued in test mode only.",
+      "sales_cutoff": "Ticket sales closed before the first race of this race day.",
+      "sold_out": "All tickets for this race day are currently sold out or held.",
       "venue_closed": "Tickets are not sold because this racecourse is closed.",
       "venue_suspended": "Tickets are not sold because racing at this course is suspended.",
       "no_stands": "Seating details for this race day are not ready yet.",
@@ -60,6 +61,25 @@
       "day_closed": "Ticket sales for this race day are closed.",
       "day_finished": "Tickets are not sold because this race day has already finished.",
       "day_draft": "Ticket sales for this race day have not opened yet."
+    },
+    "chooseSeatsCta": "Choose seats",
+    "baneiStands": {
+      "bend": "First-hill stand",
+      "main": "Second-hill main stand",
+      "finish": "200 m finish stand",
+      "standing": "Straight rail standing"
+    },
+    "baneiViews": {
+      "bend": "Close to the start and the first dirt hill",
+      "main": "Beside the steep second hill along the 200 m straight",
+      "finish": "Directly opposite the 200 m finish line",
+      "rail": "Right along the rail of the 200 m straight course"
+    },
+    "harnessViews": {
+      "bend": "Clear view of the sulkies exiting the final turn",
+      "main": "Wide view of the harness oval and homestretch",
+      "finish": "Directly across from the finish wire",
+      "rail": "Trackside along the homestretch rail"
     },
     "standReserved": "Reserved seat",
     "standGeneral": "Standing area",

@@ -7,7 +7,6 @@
   position: relative;
   width: 100%;
   border-top: 1px solid var(--color-rule);
-  border-bottom: 1px solid var(--color-rule);
   padding: 12px 0;
   background: var(--color-paper);
   overflow: hidden;
@@ -32,7 +31,7 @@
 .trackLabel {
   font-size: 16px;
   font-weight: 600;
-  fill: var(--color-muted);
+  fill: var(--color-ink);
 }
 
 .rowLabel {
@@ -123,16 +122,25 @@
 }
 
 .seatNodeSelected .seatInner {
-  animation: seatDip var(--motion-base) var(--ease-rail);
+  animation: seatBounce 320ms var(--ease-rail);
 }
 
 .seatNode:hover:not([aria-disabled='true']):not(.seatNodeSelected) .seatBg {
   fill: var(--color-mist);
 }
 
-@keyframes seatDip {
-  40% {
-    transform: translateY(2px);
+@keyframes seatBounce {
+  0% {
+    transform: scale(0.92);
+  }
+  42% {
+    transform: scale(1.14) translateY(-1.5px);
+  }
+  72% {
+    transform: scale(0.97) translateY(0.5px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
   }
 }
 
@@ -143,10 +151,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seatNode,
-  .overviewSeat {
-    transform: translate(var(--seat-x), var(--seat-y)) rotate(var(--seat-rot)) !important;
-  }
   .seatInner {
     transition: none;
     transform: none;
@@ -158,11 +162,6 @@
   .seatNode[data-pressing='true'] .seatInner {
     transform: none;
   }
-}
-
-:global(html[data-motion='off']) .seatNode,
-:global(html[data-motion='off']) .overviewSeat {
-  transform: translate(var(--seat-x), var(--seat-y)) rotate(var(--seat-rot)) !important;
 }
 
 :global(html[data-motion='off']) .seatInner {

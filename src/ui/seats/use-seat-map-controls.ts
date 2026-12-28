@@ -13,18 +13,18 @@ const MOBILE_QUERY = '(max-width: 699px)';
 const SWIPE_THRESHOLD_PX = 48;
 
 export function useIsMobileViewport(): boolean {
-  const [isMobile, setIsMobile] = useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-    return window.matchMedia(MOBILE_QUERY).matches;
-  });
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mq = window.matchMedia(MOBILE_QUERY);
     const update = () => setIsMobile(mq.matches);
-    update();
+    const timer = window.setTimeout(update, 0);
     mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    return () => {
+      window.clearTimeout(timer);
+      mq.removeEventListener('change', update);
+    };
   }, []);
 
   return isMobile;

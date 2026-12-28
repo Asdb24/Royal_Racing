@@ -16,6 +16,7 @@ import {
 } from './index';
 
 vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   Link: ({
     href,
     children,
@@ -121,6 +122,8 @@ describe('Race Day English SSR integration', () => {
 
     const meadowlandsHtml = await renderDayEn('meadowlands-2027-07-03');
     expect(meadowlandsHtml).toContain('Harness');
+    expect(meadowlandsHtml).toContain('data-discipline="harness"');
+    expect(meadowlandsHtml).toContain('sulkies');
     expect(meadowlandsHtml).not.toContain('Grade ');
 
     const kasamatsuHtml = await renderDayEn('kasamatsu-2027-05-27');

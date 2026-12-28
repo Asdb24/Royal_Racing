@@ -10,7 +10,9 @@ export type StandKind = 'reserved' | 'general';
 
 export type TrackSurface = 'dirt' | 'turf';
 
-export type TrackDirection = 'left' | 'right';
+export type TrackDirection = 'left' | 'right' | 'straight';
+
+export type TrackDiscipline = 'gallop' | 'harness' | 'banei';
 
 export type CurrencyCode = 'USD' | 'JPY';
 

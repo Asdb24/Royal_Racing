@@ -20,9 +20,12 @@ export const SEAT_HIT_HEIGHT = 30;
 export const SEAT_HALF_SPAN = (SEATS_PER_ROW * SEAT_STEP_X + (BLOCK_COUNT - 1) * BLOCK_GAP_X) / 2;
 
 export const SEAT_MAP_WIDTH = SEATS_PER_ROW * SEAT_STEP_X + (BLOCK_COUNT - 1) * BLOCK_GAP_X + 90;
-export const SEAT_MAP_HEIGHT = 392;
+export const SEAT_MAP_HEIGHT = 398;
 export const TRACK_BASE_RADIUS = 1300;
-export const TRACK_TOP = 76;
+export const TRACK_BAND_RADIUS = TRACK_BASE_RADIUS - 12;
+export const TRACK_BAND_WIDTH = 28;
+export const TRACK_RAIL_RADIUS = TRACK_BASE_RADIUS + 2;
+export const TRACK_TOP = 82;
 export const TRACK_ORIGIN_Y = TRACK_TOP - 26 - TRACK_BASE_RADIUS;
 
 export interface SeatPosition {
@@ -70,6 +73,15 @@ export function rowRadius(rIdx: number): number {
   return TRACK_BASE_RADIUS + 30 + rIdx * 31 + Math.floor(rIdx / 3) * 7;
 }
 
+export function seatArcOffset(colIndex: number): number {
+  return (
+    -SEAT_HALF_SPAN +
+    SEAT_STEP_X / 2 +
+    colIndex * SEAT_STEP_X +
+    Math.floor(colIndex / BLOCK_SIZE) * BLOCK_GAP_X
+  );
+}
+
 function pointOnArc(radius: number, arcOffset: number): { x: number; y: number; angleDeg: number } {
   const theta = arcOffset / radius;
   return {
@@ -95,9 +107,7 @@ export function computeSeatPositions(): readonly SeatPosition[] {
     if (!row) continue;
     const radius = rowRadius(r);
     for (let c = 0; c < SEATS_PER_ROW; c += 1) {
-      const arcOffset =
-        -SEAT_HALF_SPAN + SEAT_STEP_X / 2 + c * SEAT_STEP_X + Math.floor(c / BLOCK_SIZE) * BLOCK_GAP_X;
-      const point = pointOnArc(radius, arcOffset);
+      const point = pointOnArc(radius, seatArcOffset(c));
       const number = c + 1;
       positions.push({
         key: seatKey(row, number),
@@ -151,11 +161,14 @@ export function getBlockRowLabels(block: SeatBlock | 'all'): readonly RowLabelPo
   });
 }
 
-export function getBlockTrackLabelPos(block: SeatBlock | 'all'): { x: number; y: number } {
-  if (block === 'all') return { x: SEAT_MAP_WIDTH / 2, y: 42 };
-  const midNum = (block - 1) * BLOCK_SIZE + 3;
-  const seat = PRECOMPUTED_BY_KEY.get(seatKey('A', midNum));
-  return { x: seat ? seat.x : SEAT_MAP_WIDTH / 2, y: seat ? seat.y - 32 : 42 };
+export function getBlockTrackLabelPos(block: SeatBlock | 'all'): { x: number; y: number; angleDeg: number } {
+  if (block === 'all') {
+    const point = pointOnArc(TRACK_BAND_RADIUS, 0);
+    return { x: point.x, y: point.y, angleDeg: 0 };
+  }
+  const midColIndex = (block - 1) * BLOCK_SIZE + 2;
+  const point = pointOnArc(TRACK_BAND_RADIUS, seatArcOffset(midColIndex));
+  return { x: point.x, y: point.y, angleDeg: point.angleDeg };
 }
 
 function measureBlockBounds(block: SeatBlock, halfW: number, halfH: number) {
@@ -197,10 +210,11 @@ export function getBlockViewBox(block: SeatBlock | 'all'): ViewBoxRect {
     };
   }
   const { minX, maxX, minY, maxY } = measureBlockBounds(block, SEAT_HIT_WIDTH / 2, SEAT_HIT_HEIGHT / 2);
+  const trackLabel = getBlockTrackLabelPos(block);
   const x = Math.max(0, Math.floor(minX - 24));
-  const y = Math.max(0, Math.floor(minY - 50));
+  const y = Math.max(0, Math.floor(Math.min(minY - 58, trackLabel.y - 24)));
   const width = Math.min(SEAT_MAP_WIDTH - x, Math.ceil(maxX - minX + 30));
-  const height = Math.min(SEAT_MAP_HEIGHT - y, Math.ceil(maxY - minY + 64));
+  const height = Math.min(SEAT_MAP_HEIGHT - y, Math.ceil(maxY - y + 18));
   return { x, y, width, height, viewBox: `${x} ${y} ${width} ${height}` };
 }
 
