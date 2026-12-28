@@ -1,0 +1,23 @@
+{
+  "season": {
+    "metaTitle": "Season calendar — Royal Racing",
+    "metaDescription": "Browse graded and listed horse races across the United States and Japan.",
+    "heading": "Season calendar",
+    "intro": "Filter official graded and listed races by country, region, month, grade, or surface.",
+    "filters": {
+      "country": "Country",
+      "region": "Region",
+      "month": "Month",
+      "grade": "Grade",
+      "surface": "Surface",
+      "search": "Search race name",
+      "searchPlaceholder": "e.g. Tokyo Yushun"
+    },
+    "emptyTitle": "No matching races",
+    "emptyBody": "No races match your current filters. Clear the filters to browse the full calendar.",
+    "clearFilters": "Clear filters",
+    "count": "{count, plural, =0 {No races} one {# race} other {# races}}",
+    "mapHeading": "Racecourse map",
+    "listHeading": "Race list"
+  }
+}

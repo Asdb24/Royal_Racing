@@ -1,0 +1,179 @@
+{
+  "metadata": {
+    "title": "Royal Racing",
+    "description": "アメリカと日本の主要レースの観戦チケット予約サイトです（ポートフォリオ用デモ）。"
+  },
+  "nav": {
+    "skipToContent": "本文へ移動",
+    "brand": "Royal Racing",
+    "mainAria": "メインメニュー",
+    "languageAria": "表示言語",
+    "mobileMenu": "メニュー",
+    "home": "トップ",
+    "glossary": "用語解説",
+    "accessibility": "アクセシビリティ",
+    "help": "ヘルプ",
+    "switchToEn": "English",
+    "switchToJa": "日本語",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "Royal Racingはポートフォリオ用のデモサイトです。決済はテストモードのみで、実際のチケットは販売していません。各競馬主催者とは一切関係ありません。",
+    "linksAria": "ご案内",
+    "howToBuy": "購入方法",
+    "glossary": "用語解説",
+    "accessibility": "アクセシビリティ",
+    "help": "ヘルプ"
+  },
+  "prefs": {
+    "heading": "表示設定",
+    "textSize": "文字の大きさ",
+    "normal": "標準",
+    "large": "大",
+    "largest": "特大",
+    "otherOptions": "コントラストと動き",
+    "contrast": "高コントラスト",
+    "nomotion": "動きを止める"
+  },
+  "announcer": {
+    "navigatedTo": "{page}を表示しました"
+  },
+  "notFound": {
+    "metaTitle": "ページが見つかりません — Royal Racing",
+    "metaDescription": "Royal Racingでお探しのページが見つかりませんでした。",
+    "heading": "ページが見つかりません",
+    "description": "指定されたページが見つかりませんでした。トップページへお戻りいただくか、ヘルプをご覧ください。",
+    "backHome": "トップ",
+    "helpLink": "ヘルプ"
+  },
+  "common": {
+    "silk": {
+      "illustrative": "勝負服イメージ",
+      "altWithHorse": "{name}の勝負服イメージ",
+      "patterns": {
+        "chevron": "山形模様",
+        "hoop": "輪模様",
+        "diamond": "菱模様",
+        "spot": "水玉模様"
+      }
+    },
+    "course": {
+      "label": "コース図：{surface}、{direction}",
+      "surfaces": {
+        "dirt": "ダート",
+        "turf": "芝",
+        "synthetic": "オールウェザー",
+        "jump": "障害"
+      },
+      "directions": {
+        "left": "左回り（反時計回り）",
+        "right": "右回り（時計回り）",
+        "straight": "直線コース"
+      },
+      "stands": {
+        "bend": "コーナースタンド",
+        "main": "メインスタンド",
+        "finish": "ゴールスタンド",
+        "standing": "立ち見エリア"
+      },
+      "standsRegion": "ホームストレッチ沿いのスタンド",
+      "finishLine": "ゴール板",
+      "straightTrackNote": "2つの障害を越えるばんえい直線コース"
+    },
+    "grade": {
+      "G1": "G1",
+      "G2": "G2",
+      "G3": "G3",
+      "L": "L",
+      "jumpPrefix": "J・{grade}",
+      "pending": "{grade}申請中",
+      "ariaLabel": "格付け {grade}",
+      "jumpAriaLabel": "障害重賞 {grade}"
+    },
+    "tentative": {
+      "date": "予定",
+      "time": "発走予定"
+    },
+    "term": {
+      "explain": "{term}の意味を表示",
+      "close": "閉じる",
+      "readGlossary": "用語解説で詳しく見る",
+      "terms": {
+        "g1": {
+          "label": "G1",
+          "short": "最も格式の高い重賞競走です。"
+        },
+        "g2": {
+          "label": "G2",
+          "short": "G1に次ぐ格付けの重賞競走です。"
+        },
+        "g3": {
+          "label": "G3",
+          "short": "重賞競走の入り口にあたる格付けです。"
+        },
+        "listed": {
+          "label": "リステッド",
+          "short": "G3のすぐ下に位置する重要な競走です。"
+        },
+        "furlong": {
+          "label": "ハロン",
+          "short": "1/8マイル、約201mの距離単位です。"
+        },
+        "turf": {
+          "label": "芝",
+          "short": "天然芝を使ったコースです。"
+        },
+        "dirt": {
+          "label": "ダート",
+          "short": "砂質の土を使ったコースです。"
+        },
+        "jump": {
+          "label": "障害",
+          "short": "生垣や障害物を越えて走る競走です。"
+        },
+        "handicap": {
+          "label": "ハンデ戦",
+          "short": "実績に応じて負担重量を調整する競走です。"
+        },
+        "direction": {
+          "label": "回り方向",
+          "short": "左回りは反時計回り、右回りは時計回りです。"
+        },
+        "seating": {
+          "label": "指定席",
+          "short": "終日確保される番号付きの観戦席です。"
+        },
+        "draw": {
+          "label": "枠順",
+          "short": "発走時のゲート番号です。小さいほど内側です。"
+        },
+        "photoFinish": {
+          "label": "写真判定",
+          "short": "決勝線上のカメラ画像で着順を確定します。"
+        }
+      }
+    },
+    "pagination": {
+      "nav": "ページ切り替え",
+      "previous": "前へ",
+      "next": "次へ",
+      "page": "{page}ページ",
+      "status": "{page} / {pages}ページ"
+    },
+    "filter": {
+      "heading": "絞り込み",
+      "apply": "絞り込む",
+      "reset": "条件をリセット",
+      "all": "すべて"
+    },
+    "source": {
+      "label": "出典",
+      "opensNewTab": "（新しいタブで開きます）"
+    },
+    "states": {
+      "retry": "もう一度試す",
+      "loadErrorTitle": "データを読み込めませんでした",
+      "loadErrorBody": "現在データベースに接続できません。少し時間をおいてお試しください。"
+    }
+  }
+}

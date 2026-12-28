@@ -1,0 +1,29 @@
+{
+  "courses": {
+    "metaTitle": "競馬場 — Royal Racing",
+    "metaDescription": "日本とアメリカの主要競馬場と、出典付きの歩みを紹介します。",
+    "heading": "競馬場",
+    "intro": "日本とアメリカの競馬場について、コース概要と出典付きの年表をご覧いただけます。",
+    "timelineHeading": "年表",
+    "historyIncomplete": "確認済みの出典をもとに、歴史を順次追記しています。",
+    "filterAll": "すべての出来事",
+    "eventKinds": {
+      "founding": "開設",
+      "record": "記録",
+      "victory": "名勝負",
+      "shock": "転機",
+      "building": "施設"
+    },
+    "upcomingHeading": "今後の開催",
+    "status": {
+      "active": "開催中",
+      "seasonal": "季節開催",
+      "suspended": "休止中",
+      "closed": "廃止"
+    },
+    "directionLabel": "回り",
+    "surfaceLabel": "馬場",
+    "circumferenceLabel": "1周距離",
+    "organiserLabel": "主催"
+  }
+}

@@ -1,65 +1,4 @@
 {
-  "metadata": {
-    "title": "Royal Racing",
-    "description": "Đặt vé đơn giản, minh bạch cho các ngày đua ngựa lớn tại Mỹ và Nhật Bản (bản demo portfolio)."
-  },
-  "nav": {
-    "skipToContent": "Đến nội dung chính",
-    "brand": "Royal Racing",
-    "mainAria": "Điều hướng chính",
-    "languageAria": "Ngôn ngữ",
-    "mobileMenu": "Menu",
-    "home": "Trang chủ",
-    "glossary": "Thuật ngữ",
-    "accessibility": "Hỗ trợ tiếp cận",
-    "help": "Trợ giúp",
-    "switchToEn": "English",
-    "switchToJa": "日本語",
-    "switchToVi": "Tiếng Việt"
-  },
-  "footer": {
-    "disclaimer": "Royal Racing là dự án portfolio, không bán vé thật và không liên kết với bất kỳ ban tổ chức nào. Thanh toán chỉ chạy ở chế độ thử nghiệm.",
-    "linksAria": "Liên kết hữu ích",
-    "howToBuy": "Cách mua vé",
-    "glossary": "Thuật ngữ",
-    "accessibility": "Hỗ trợ tiếp cận",
-    "help": "Trợ giúp"
-  },
-  "prefs": {
-    "heading": "Tuỳ chọn hiển thị",
-    "textSize": "Cỡ chữ",
-    "normal": "Vừa",
-    "large": "Lớn",
-    "largest": "Rất lớn",
-    "otherOptions": "Tương phản và chuyển động",
-    "contrast": "Tương phản mạnh",
-    "nomotion": "Tắt chuyển động"
-  },
-  "announcer": {
-    "navigatedTo": "Đã mở trang {page}"
-  },
-  "notFound": {
-    "metaTitle": "Không tìm thấy trang — Royal Racing",
-    "metaDescription": "Không tìm thấy trang bạn đang tìm trên Royal Racing.",
-    "heading": "Không tìm thấy trang",
-    "description": "Trang này không tồn tại. Bạn có thể quay về trang chủ hoặc mở trang trợ giúp.",
-    "backHome": "Trang chủ",
-    "helpLink": "Trợ giúp"
-  },
-  "home": {
-    "heroTitle": "Royal Racing",
-    "heroSubtitle": "Đặt chỗ đơn giản, minh bạch cho các ngày đua ngựa lớn tại Mỹ và Nhật Bản.",
-    "heroCta": "Cách mua vé",
-    "demoNote": "Bản demo portfolio. Chưa mở bán vé thật.",
-    "howTitle": "Cách mua vé",
-    "s1": "Chọn ngày đua",
-    "s1b": "Mỗi ngày đua đều ghi rõ thời gian, trường đua và giá vé.",
-    "s2": "Chọn ghế",
-    "s2b": "Xem trước góc nhìn từ từng ghế rồi mới chọn. Ghế được giữ 10 phút và có thể gia hạn.",
-    "s3": "Xem lại và trả tiền",
-    "s3b": "Bạn thấy toàn bộ đơn hàng trước khi thanh toán. Vé và hoá đơn được gửi qua email.",
-    "glossaryLink": "Thuật ngữ"
-  },
   "glossary": {
     "metaTitle": "Giải thích từ đua ngựa — Royal Racing",
     "metaDescription": "Giải nghĩa ngắn gọn các từ đua ngựa và chọn vé thường gặp.",
@@ -81,6 +20,11 @@
         "term": "Giải Listed",
         "note": "L",
         "definition": "Giải thưởng lớn đứng ngay dưới hạng G3, thường là bước đệm để ngựa lên thi đấu ở các giải hạng G1–G3."
+      },
+      "jump": {
+        "term": "Giải nhảy rào",
+        "note": "J·G1 – J·G3",
+        "definition": "Cuộc đua vượt hàng rào hoặc chướng ngại vật. Tại Nhật Bản, các giải nhảy rào phân hạng có tiền tố J như J·G1."
       },
       "handicap": {
         "term": "Handicap (đua chấp tạ)",

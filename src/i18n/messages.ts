@@ -1,0 +1,54 @@
+import type enCommon from '../../messages/en/common.json';
+import type enCourses from '../../messages/en/courses.json';
+import type enHelp from '../../messages/en/help.json';
+import type enHome from '../../messages/en/home.json';
+import type enHorses from '../../messages/en/horses.json';
+import type enJockeys from '../../messages/en/jockeys.json';
+import type enRaceDay from '../../messages/en/race-day.json';
+import type enSeason from '../../messages/en/season.json';
+import type { Locale } from './routing';
+
+export const MESSAGE_GROUPS = [
+  'common',
+  'home',
+  'season',
+  'race-day',
+  'courses',
+  'horses',
+  'jockeys',
+  'help',
+] as const;
+
+export type MessageGroup = (typeof MESSAGE_GROUPS)[number];
+
+export type AppMessages = typeof enCommon &
+  typeof enHome &
+  typeof enSeason &
+  typeof enRaceDay &
+  typeof enCourses &
+  typeof enHorses &
+  typeof enJockeys &
+  typeof enHelp;
+
+export type MessageGroupMap = Record<MessageGroup, Record<string, unknown>>;
+
+export async function loadLocaleGroupMessages(locale: Locale): Promise<MessageGroupMap> {
+  const entries = await Promise.all(
+    MESSAGE_GROUPS.map(async (group) => {
+      const mod = (await import(`../../messages/${locale}/${group}.json`)) as {
+        default: Record<string, unknown>;
+      };
+      return [group, mod.default] as const;
+    }),
+  );
+  return Object.fromEntries(entries) as MessageGroupMap;
+}
+
+export async function loadMessages(locale: Locale): Promise<AppMessages> {
+  const groups = await loadLocaleGroupMessages(locale);
+  const merged: Record<string, unknown> = {};
+  for (const group of MESSAGE_GROUPS) {
+    Object.assign(merged, groups[group]);
+  }
+  return merged as AppMessages;
+}
