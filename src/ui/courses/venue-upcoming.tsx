@@ -51,6 +51,7 @@ function UpcomingRaceDayRow({
             <div className="flex flex-wrap items-center gap-2">
               <GradeTag
                 grade={day.headlineRace.grade}
+                localGrade={day.headlineRace.localGrade}
                 obstacle={day.headlineRace.obstacle}
                 pendingGrade={day.headlineRace.pendingGrade}
               />

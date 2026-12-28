@@ -189,6 +189,7 @@ describe('enriched upcoming race days in getVenue (item 2)', () => {
       nameEn: 'Epsilon Crown',
       nameJa: 'イプシロン冠',
       grade: 'G1',
+      localGrade: null,
       obstacle: false,
       pendingGrade: null,
     });
