@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import {
   raceDays,
@@ -50,10 +50,11 @@ async function fetchFeaturedCandidates(db: Db, nowIso: string) {
     .where(
       and(
         inArray(raceSeries.slug, [...FEATURED_RACE_SLUGS]),
+        notInArray(raceDays.status, ['draft', 'cancelled']),
         sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
       ),
     )
-    .orderBy(asc(raceDays.onDate), asc(raceSeries.slug));
+    .orderBy(asc(raceDays.onDate), asc(raceSeries.slug), asc(races.id));
 }
 
 async function loadStandsByDay(
@@ -75,7 +76,7 @@ async function loadStandsByDay(
     .from(raceDayStands)
     .innerJoin(stands, eq(raceDayStands.standId, stands.id))
     .where(inArray(raceDayStands.raceDayId, dayIds))
-    .orderBy(standOrderSql);
+    .orderBy(standOrderSql, asc(stands.id));
 
   const standsByDay = new Map<number, RaceDayStandPrice[]>();
   for (const s of standRows) {
