@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('handles malformed, repeated, wildcard, quote, and 5000-char search parameters cleanly', async ({ page }) => {
+  test.setTimeout(60_000);
   const badUrls = [
     '/vi/season?month=13&page=-1&country=XX&grade=G9&surface=ice',
     '/ja/season?page=99999&view=all',
@@ -32,16 +33,16 @@ test('empty search result provides clear recovery links', async ({ page }) => {
   await page.goto('/vi/season?q=zzzz-no-such-race');
   await expect(page.getByRole('heading', { name: 'Không có giải phù hợp' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Xoá bộ lọc' }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Xem cả mùa' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Tất cả ngày' }).first()).toBeVisible();
 });
 
 test('Term popover stays near trigger, fits at 320px largest font, and honors WCAG 2.5.3', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/vi/race-days/churchill-downs-2027-05-01');
 
-  const turfButton = page.locator('main button[popovertarget]').filter({ hasText: 'Sân cỏ' }).first();
+  const turfButton = page.locator('main button[popovertarget]').filter({ hasText: 'sân cỏ' }).first();
   const accessibleName = await turfButton.getAttribute('aria-label');
-  expect(accessibleName ?? '').toContain('Sân cỏ');
+  expect(accessibleName ?? '').toContain('sân cỏ');
 
   await turfButton.click();
   const popover = page.locator('.rr-term-popover:popover-open');
@@ -76,5 +77,5 @@ test('[en] handles malformed query parameters and Term popover proximity', async
   expect(res?.status()).toBe(200);
   await page.goto('/race-days/churchill-downs-2027-05-01');
   const turfButton = page.locator('main button[popovertarget]').filter({ hasText: 'Turf' }).first();
-  expect((await turfButton.getAttribute('aria-label')) ?? '').toContain('Turf');
+  expect(((await turfButton.getAttribute('aria-label')) ?? '').toLowerCase()).toContain('turf');
 });

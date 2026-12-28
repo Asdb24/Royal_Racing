@@ -1,18 +1,39 @@
-import { and, eq, or, sql, type SQL } from 'drizzle-orm';
 import { unstable_cache } from 'next/cache';
 import { connection } from 'next/server';
-import { db, type Db } from '@/db/client';
-import { escapeLikePattern } from '@/db/like';
-import { raceDays, raceSeries, races, venues } from '@/db/schema';
+import { db } from '@/db/client';
 import type { VenueListItem } from '@/modules/catalog';
-import { listRaces, type Country, type Grade, type RaceListResult, type Surface } from '@/modules/race-days';
+import type { Country, Grade, RaceListResult, Surface } from '@/modules/race-days';
 import { CacheSkipError, normalizeSeasonFiltersForCache, toFiniteRaceFilters } from './cache-keys';
 import { reviveDates } from './cache-tags';
-import { getCachedRaces, getCachedVenues } from './page-data';
+import { getCachedVenues } from './page-data';
 import { toSeasonFilters, type SeasonQueryParams } from './season-params';
+import {
+  queryAvailableSeasons,
+  queryBiggestRaceDays,
+  queryDayMinPrices,
+  queryFilteredVenueCounts,
+  querySeasonRaces,
+  resolveDefaultSeason,
+  SEASON_PAGE_SIZE,
+  type AvailableSeason,
+  type BiggestRaceDayItem,
+  type DayMinPrice,
+} from './season-queries';
 
-const FULL_SEASON_START = new Date('2027-01-01T00:00:00Z');
-const DEFAULT_REVALIDATE_SECONDS = 300;
+export {
+  queryAvailableSeasons,
+  queryBiggestRaceDays,
+  queryDayMinPrices,
+  queryFilteredVenueCounts,
+  querySeasonRaces,
+  resolveDefaultSeason,
+  SEASON_PAGE_SIZE,
+  type AvailableSeason,
+  type BiggestRaceDayItem,
+  type DayMinPrice,
+};
+
+const REVALIDATE_SECONDS = 300;
 const EMPTY_RACE_RESULT: RaceListResult = { items: [], total: 0, page: 1, pages: 1 };
 
 export interface SeasonMapVenue {
@@ -33,73 +54,66 @@ export interface SeasonRegionOption {
 
 export interface SeasonPageData {
   races: RaceListResult;
+  seasons: AvailableSeason[];
+  activeSeason: number;
+  activeSeasonInfo: AvailableSeason | null;
+  biggestRaceDays: BiggestRaceDayItem[];
+  dayPricesBySlug: Record<string, DayMinPrice>;
   mapVenues: SeasonMapVenue[];
   venuesBySlug: Record<string, VenueListItem>;
   regions: SeasonRegionOption[];
 }
 
-function buildVenueCountConditions(params: SeasonQueryParams, nowIso: string): SQL[] {
-  const conditions: SQL[] = [];
-  if (params.country) conditions.push(eq(venues.country, params.country));
-  if (params.region) conditions.push(sql`lower(${venues.region}) = lower(${params.region})`);
-  if (params.grade) conditions.push(eq(races.grade, params.grade));
-  if (params.surface) conditions.push(eq(races.surface, params.surface));
-  if (params.month !== undefined) {
-    conditions.push(sql`EXTRACT(MONTH FROM ${raceDays.onDate})::int = ${params.month}`);
-  } else {
-    conditions.push(sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`);
-  }
-  if (params.q) {
-    const pattern = `%${escapeLikePattern(params.q)}%`;
-    conditions.push(
-      or(
-        sql`${raceSeries.nameEn} ILIKE ${pattern} ESCAPE '\\'`,
-        sql`coalesce(${raceSeries.nameJa}, '') ILIKE ${pattern} ESCAPE '\\'`,
-      )!,
-    );
-  }
-  return conditions;
-}
+const cachedAvailableSeasons = unstable_cache(
+  async () => {
+    const rows = await queryAvailableSeasons(db());
+    if (rows.length === 0) throw new CacheSkipError();
+    return rows;
+  },
+  ['season-available-years'],
+  { tags: ['races', 'venues'], revalidate: REVALIDATE_SECONDS },
+);
 
-export async function queryFilteredVenueCounts(
-  database: Db,
-  params: SeasonQueryParams,
-  opts?: { now?: Date },
-): Promise<Array<{ slug: string; raceCount: number }>> {
-  const referenceNow = params.view === 'all' && params.month === undefined ? FULL_SEASON_START : (opts?.now ?? new Date());
-  const conditions = buildVenueCountConditions(params, referenceNow.toISOString());
-  return database
-    .select({ slug: venues.slug, raceCount: sql<number>`count(${races.id})::int` })
-    .from(races)
-    .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
-    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
-    .innerJoin(venues, eq(raceDays.venueId, venues.id))
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .groupBy(venues.slug);
-}
-
-const cachedAllSeasonRacesTuple = unstable_cache(
-  async (countryKey: string, regionKey: string, gradeKey: string, surfaceKey: string, pageKey: string) => {
-    const result = await listRaces(
-      db(),
-      {
-        ...(countryKey ? { country: countryKey as Country } : {}),
-        ...(regionKey ? { region: regionKey } : {}),
-        ...(gradeKey ? { grade: gradeKey as Grade } : {}),
-        ...(surfaceKey ? { surface: surfaceKey as Surface } : {}),
-        page: Number(pageKey) || 1,
-      },
-      { now: FULL_SEASON_START },
-    );
+const cachedSeasonRacesTuple = unstable_cache(
+  async (
+    seasonKey: string, countryKey: string, regionKey: string,
+    monthKey: string, gradeKey: string, surfaceKey: string,
+    viewKey: string, pageKey: string,
+  ) => {
+    const result = await querySeasonRaces(db(), {
+      country: countryKey ? (countryKey as Country) : undefined,
+      region: regionKey || undefined,
+      month: monthKey ? Number(monthKey) : undefined,
+      grade: gradeKey ? (gradeKey as Grade) : undefined,
+      surface: surfaceKey ? (surfaceKey as Surface) : undefined,
+      view: viewKey === 'all' ? 'all' : undefined,
+      page: Number(pageKey) || 1,
+    }, Number(seasonKey));
     if (result.total === 0) throw new CacheSkipError();
     return result;
   },
-  ['season-all-races'],
-  { tags: ['races', 'venues'], revalidate: DEFAULT_REVALIDATE_SECONDS },
+  ['season-races-by-year'],
+  { tags: ['races', 'venues'], revalidate: REVALIDATE_SECONDS },
+);
+
+const cachedBiggestDaysTuple = unstable_cache(
+  async (seasonKey: string, countryKey: string) => {
+    const rows = await queryBiggestRaceDays(db(), Number(seasonKey), {
+      country: countryKey ? (countryKey as Country) : undefined,
+      limit: 5,
+    });
+    if (rows.length === 0) throw new CacheSkipError();
+    return rows;
+  },
+  ['season-biggest-days'],
+  { tags: ['races', 'venues'], revalidate: REVALIDATE_SECONDS },
 );
 
 const cachedVenueCountsTuple = unstable_cache(
-  async (countryKey: string, regionKey: string, monthKey: string, gradeKey: string, surfaceKey: string, viewKey: string) => {
+  async (
+    seasonKey: string, countryKey: string, regionKey: string,
+    monthKey: string, gradeKey: string, surfaceKey: string, viewKey: string,
+  ) => {
     const rows = await queryFilteredVenueCounts(db(), {
       country: countryKey ? (countryKey as Country) : undefined,
       region: regionKey || undefined,
@@ -108,12 +122,12 @@ const cachedVenueCountsTuple = unstable_cache(
       surface: surfaceKey ? (surfaceKey as Surface) : undefined,
       view: viewKey === 'all' ? 'all' : undefined,
       page: 1,
-    });
+    }, { season: Number(seasonKey) });
     if (rows.length === 0) throw new CacheSkipError();
     return rows;
   },
-  ['season-venue-counts'],
-  { tags: ['races', 'venues'], revalidate: DEFAULT_REVALIDATE_SECONDS },
+  ['season-venue-counts-v2'],
+  { tags: ['races', 'venues'], revalidate: REVALIDATE_SECONDS },
 );
 
 function buildRegionOptions(allVenues: readonly VenueListItem[]): SeasonRegionOption[] {
@@ -138,97 +152,94 @@ function buildMapVenues(
   return allVenues
     .filter((v) => (!countryFilter || v.country === countryFilter) && (countBySlug.get(v.slug) ?? 0) > 0)
     .map((v) => ({
-      slug: v.slug,
-      nameEn: v.nameEn,
-      nameJa: v.nameJa,
-      country: v.country,
-      region: v.region,
-      lat: v.lat,
-      lng: v.lng,
-      raceCount: countBySlug.get(v.slug) ?? 0,
+      slug: v.slug, nameEn: v.nameEn, nameJa: v.nameJa, country: v.country,
+      region: v.region, lat: v.lat, lng: v.lng, raceCount: countBySlug.get(v.slug) ?? 0,
     }))
     .sort((a, b) => b.raceCount - a.raceCount || a.nameEn.localeCompare(b.nameEn));
 }
 
-async function fetchFullSeasonRaces(
-  params: SeasonQueryParams,
-  canonicalRegion: string | null | undefined,
-): Promise<RaceListResult> {
-  if (canonicalRegion === null) return EMPTY_RACE_RESULT;
-  const normalized = normalizeSeasonFiltersForCache(toSeasonFilters(params));
-  if (normalized.hasSearch) {
-    return listRaces(
-      db(),
-      { ...toFiniteRaceFilters(normalized, canonicalRegion, normalized.requestedPage), q: normalized.q },
-      { now: FULL_SEASON_START },
-    );
+async function safeSkip<T>(promise: Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await promise;
+  } catch (error) {
+    if (error instanceof CacheSkipError) return fallback;
+    throw error;
   }
-  const fetchPage = async (page: number): Promise<RaceListResult> => {
-    try {
-      return reviveDates(
-        await cachedAllSeasonRacesTuple(
-          normalized.country ?? '',
-          canonicalRegion ?? '',
-          normalized.grade ?? '',
-          normalized.surface ?? '',
-          String(page),
-        ),
-      );
-    } catch (error) {
-      if (error instanceof CacheSkipError) return EMPTY_RACE_RESULT;
-      throw error;
-    }
-  };
-  if (normalized.requestedPage <= 1) return fetchPage(1);
+}
+
+async function fetchRacesForSeason(
+  params: SeasonQueryParams,
+  season: number,
+  canonicalRegion: string | undefined,
+  hasSearch: boolean,
+): Promise<RaceListResult> {
+  if (hasSearch) return querySeasonRaces(db(), { ...params, region: canonicalRegion }, season);
+  const fetchPage = async (page: number): Promise<RaceListResult> =>
+    safeSkip(
+      cachedSeasonRacesTuple(
+        String(season), params.country ?? '', canonicalRegion ?? '',
+        params.month !== undefined ? String(params.month) : '',
+        params.grade ?? '', params.surface ?? '',
+        params.view === 'all' ? 'all' : '', String(page),
+      ).then((v) => reviveDates(v)),
+      EMPTY_RACE_RESULT,
+    );
+  if (params.page <= 1) return fetchPage(1);
   const first = await fetchPage(1);
   if (first.total === 0) return EMPTY_RACE_RESULT;
-  const clamped = Math.min(normalized.requestedPage, first.pages);
+  const clamped = Math.min(params.page, first.pages);
   return clamped === 1 ? first : fetchPage(clamped);
 }
 
 export async function getCachedSeasonPageData(params: SeasonQueryParams): Promise<SeasonPageData> {
   await connection();
   const normalized = normalizeSeasonFiltersForCache(toSeasonFilters(params));
-  const allVenues = await getCachedVenues();
-  const venuesBySlug: Record<string, VenueListItem> = {};
-  for (const venue of allVenues) venuesBySlug[venue.slug] = venue;
+  const [allVenues, seasons] = await Promise.all([
+    getCachedVenues(),
+    safeSkip(cachedAvailableSeasons(), []),
+  ]);
+  const venuesBySlug = Object.fromEntries(allVenues.map((v) => [v.slug, v]));
+  const activeSeason = seasons.some((s) => s.season === params.season)
+    ? params.season!
+    : resolveDefaultSeason(seasons);
+  const activeSeasonInfo = seasons.find((s) => s.season === activeSeason) ?? null;
+  const regions = buildRegionOptions(allVenues);
+  const biggestPromise = safeSkip(cachedBiggestDaysTuple(String(activeSeason), normalized.country ?? ''), []);
 
   const lowerRegion = normalized.regionRaw?.toLowerCase();
   const canonicalRegion = lowerRegion
     ? allVenues.find((v) => v.region.toLowerCase() === lowerRegion)?.region ?? null
     : undefined;
   if (canonicalRegion === null) {
-    return { races: EMPTY_RACE_RESULT, mapVenues: [], venuesBySlug, regions: buildRegionOptions(allVenues) };
+    return {
+      races: EMPTY_RACE_RESULT, seasons, activeSeason, activeSeasonInfo,
+      biggestRaceDays: await biggestPromise, dayPricesBySlug: {},
+      mapVenues: [], venuesBySlug, regions,
+    };
   }
 
-  const sanitizedParams: SeasonQueryParams = {
+  const sanitized: SeasonQueryParams = {
     ...toFiniteRaceFilters(normalized, canonicalRegion, normalized.requestedPage),
-    q: normalized.q,
-    view: params.view === 'all' ? 'all' : undefined,
+    season: activeSeason, q: normalized.q, view: params.view === 'all' ? 'all' : undefined,
   };
-  const useFullSeason = sanitizedParams.view === 'all' && sanitizedParams.month === undefined;
-  const racesPromise = useFullSeason
-    ? fetchFullSeasonRaces(sanitizedParams, canonicalRegion)
-    : getCachedRaces(toSeasonFilters(sanitizedParams));
   const countsPromise = normalized.hasSearch
-    ? queryFilteredVenueCounts(db(), sanitizedParams)
-    : cachedVenueCountsTuple(
-        normalized.country ?? '',
-        canonicalRegion ?? '',
+    ? queryFilteredVenueCounts(db(), sanitized, { season: activeSeason })
+    : safeSkip(cachedVenueCountsTuple(
+        String(activeSeason), normalized.country ?? '', canonicalRegion ?? '',
         normalized.month !== undefined ? String(normalized.month) : '',
-        normalized.grade ?? '',
-        normalized.surface ?? '',
-        useFullSeason ? 'all' : '',
-      ).catch((error: unknown) => {
-        if (error instanceof CacheSkipError) return [];
-        throw error;
-      });
+        normalized.grade ?? '', normalized.surface ?? '',
+        sanitized.view === 'all' ? 'all' : '',
+      ), []);
 
-  const [raceResult, countRows] = await Promise.all([racesPromise, countsPromise]);
+  const [races, countRows, biggestRaceDays] = await Promise.all([
+    fetchRacesForSeason(sanitized, activeSeason, canonicalRegion, normalized.hasSearch),
+    countsPromise,
+    biggestPromise,
+  ]);
+  const dayPricesBySlug = await queryDayMinPrices(db(), races.items.map((item) => item.raceDaySlug));
   return {
-    races: raceResult,
-    mapVenues: buildMapVenues(allVenues, countRows, normalized.country),
-    venuesBySlug,
-    regions: buildRegionOptions(allVenues),
+    races, seasons, activeSeason, activeSeasonInfo, biggestRaceDays,
+    dayPricesBySlug, mapVenues: buildMapVenues(allVenues, countRows, normalized.country),
+    venuesBySlug, regions,
   };
 }

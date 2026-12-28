@@ -1,6 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import type { SeasonMapVenue } from '@/lib/season-data';
-import { US_INSET_BOXES } from './map-projection';
+import { US_INSET_BOXES, type ActiveUsInsets } from './map-projection';
 
 export interface RenderableMapMarker {
   venue: SeasonMapVenue;
@@ -22,6 +22,7 @@ export function CountrySvgMap({
   ariaLabel,
   raceCountLabel,
   locale,
+  activeInsets,
   insetLabels,
 }: {
   country: 'US' | 'JP';
@@ -33,6 +34,7 @@ export function CountrySvgMap({
   ariaLabel: string;
   raceCountLabel: (venueName: string, count: number) => string;
   locale: 'en' | 'ja' | 'vi';
+  activeInsets?: ActiveUsInsets;
   insetLabels?: { alaska: string; hawaii: string; puertoRico: string };
 }) {
   return (
@@ -42,14 +44,26 @@ export function CountrySvgMap({
       aria-label={ariaLabel}
       className="block h-auto w-full overflow-visible rounded-[6px] border border-rule bg-surface"
     >
-      {country === 'US' && insetLabels ? (
+      {country === 'US' && insetLabels && activeInsets ? (
         <g aria-hidden="true">
-          <rect x={US_INSET_BOXES.alaska.x} y={US_INSET_BOXES.alaska.y} width={US_INSET_BOXES.alaska.width} height={US_INSET_BOXES.alaska.height} rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" />
-          <text x={US_INSET_BOXES.alaska.x + 8} y={US_INSET_BOXES.alaska.y + US_INSET_BOXES.alaska.height - 8} fontSize="11" fill="var(--color-muted)">{insetLabels.alaska}</text>
-          <rect x={US_INSET_BOXES.hawaii.x} y={US_INSET_BOXES.hawaii.y} width={US_INSET_BOXES.hawaii.width} height={US_INSET_BOXES.hawaii.height} rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" />
-          <text x={US_INSET_BOXES.hawaii.x + 8} y={US_INSET_BOXES.hawaii.y + US_INSET_BOXES.hawaii.height - 8} fontSize="11" fill="var(--color-muted)">{insetLabels.hawaii}</text>
-          <rect x={US_INSET_BOXES.puertoRico.x} y={US_INSET_BOXES.puertoRico.y} width={US_INSET_BOXES.puertoRico.width} height={US_INSET_BOXES.puertoRico.height} rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" />
-          <text x={US_INSET_BOXES.puertoRico.x + 8} y={US_INSET_BOXES.puertoRico.y + US_INSET_BOXES.puertoRico.height - 8} fontSize="11" fill="var(--color-muted)">{insetLabels.puertoRico}</text>
+          {activeInsets.alaska ? (
+            <>
+              <rect x={US_INSET_BOXES.alaska.x} y={US_INSET_BOXES.alaska.y} width={US_INSET_BOXES.alaska.width} height={US_INSET_BOXES.alaska.height} rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" />
+              <text x={US_INSET_BOXES.alaska.x + 8} y={US_INSET_BOXES.alaska.y + US_INSET_BOXES.alaska.height - 8} fontSize="16" fill="var(--color-muted)">{insetLabels.alaska}</text>
+            </>
+          ) : null}
+          {activeInsets.hawaii ? (
+            <>
+              <rect x={US_INSET_BOXES.hawaii.x} y={US_INSET_BOXES.hawaii.y} width={US_INSET_BOXES.hawaii.width} height={US_INSET_BOXES.hawaii.height} rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" />
+              <text x={US_INSET_BOXES.hawaii.x + 8} y={US_INSET_BOXES.hawaii.y + US_INSET_BOXES.hawaii.height - 8} fontSize="16" fill="var(--color-muted)">{insetLabels.hawaii}</text>
+            </>
+          ) : null}
+          {activeInsets.puertoRico ? (
+            <>
+              <rect x={US_INSET_BOXES.puertoRico.x} y={US_INSET_BOXES.puertoRico.y} width={US_INSET_BOXES.puertoRico.width} height={US_INSET_BOXES.puertoRico.height} rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" />
+              <text x={US_INSET_BOXES.puertoRico.x + 8} y={US_INSET_BOXES.puertoRico.y + US_INSET_BOXES.puertoRico.height - 8} fontSize="16" fill="var(--color-muted)">{insetLabels.puertoRico}</text>
+            </>
+          ) : null}
         </g>
       ) : null}
 

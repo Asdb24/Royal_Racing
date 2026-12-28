@@ -1,41 +1,21 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import {
-  daysUntilRaceDay,
-  formatRaceDate,
-  formatStart,
-  formatTimeZoneAbbr,
-} from '@/lib/dates';
+import { daysUntilRaceDay, formatRaceDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { regionName } from '@/lib/region-name';
+import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import type { RaceDayDetail } from '@/modules/race-days';
-import { Course } from '@/ui/course';
 import { ProperName } from '@/ui/proper-name';
 import { TentativeTag } from '@/ui/tentative-tag';
+import { pickHeadlineRace } from './order-races';
 import { lowestStandPrice, resolveRaceDaySaleState } from './sale-state';
+
+export { pickHeadlineRace };
 
 export interface RaceDayHeroProps {
   day: RaceDayDetail;
   now: Date;
-}
-
-const GRADE_ORDER = { G1: 1, G2: 2, G3: 3, L: 4 } as const;
-
-export function pickHeadlineRace(races: RaceDayDetail['races']) {
-  if (races.length === 0) return undefined;
-  return [...races].sort((a, b) => {
-    const gradeDiff = GRADE_ORDER[a.grade] - GRADE_ORDER[b.grade];
-    if (gradeDiff !== 0) return gradeDiff;
-    const rank = (race: RaceDayDetail['races'][number]) =>
-      race.dateStatus === 'confirmed' && race.startsAt !== null
-        ? 0
-        : race.dateStatus === 'confirmed'
-          ? 1
-          : 2;
-    const rankDiff = rank(a) - rank(b);
-    if (rankDiff !== 0) return rankDiff;
-    return a.slug.localeCompare(b.slug);
-  })[0];
 }
 
 export function RaceDayHero({ day, now }: RaceDayHeroProps) {
@@ -44,12 +24,13 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
 
   const daysAway = daysUntilRaceDay(day.onDate, day.venue.timezone, now);
   const start = formatStart(day.firstRaceAt, day.venue.timezone, locale);
-  const tzAbbr = formatTimeZoneAbbr(day.firstRaceAt, day.venue.timezone, locale);
+  const tzAbbr = formatReadableTimeZoneAbbr(day.firstRaceAt, day.venue.timezone, locale);
   const lowest = lowestStandPrice(day.stands);
   const saleState = resolveRaceDaySaleState(day);
   const headlineRace = pickHeadlineRace(day.races);
   const allTentative =
     day.races.length > 0 && day.races.every((r) => r.dateStatus === 'tentative');
+  const formattedRegion = regionName(day.venue.region, locale);
 
   let countdownText: string;
   if (daysAway === 0) {
@@ -67,63 +48,55 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
       <Link
         href="/season"
         transitionTypes={['nav-back']}
-        className="inline-flex min-h-[44px] items-center text-base text-ink underline underline-offset-4 hover:bg-mist"
+        className="inline-flex min-h-[44px] items-center gap-1.5 text-base text-ink underline underline-offset-4 hover:bg-mist"
       >
-        ← {t('backToSeason')}
+        <span aria-hidden="true">←</span>
+        <span>{t('backToSeason')}</span>
       </Link>
 
-      <div className="mt-3 grid grid-cols-1 gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_320px] min-[900px]:items-center">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            {day.dateStatus === 'tentative' ? <TentativeTag kind="date" /> : null}
-            {allTentative ? (
-              <span className="text-sm font-medium text-muted">{t('allProvisionalNote')}</span>
-            ) : null}
-          </div>
-
-          <h1
-            tabIndex={-1}
-            className="mt-2 text-[clamp(2rem,4.5vw,3.4rem)] font-semibold text-ink"
-          >
-            {headlineRace ? (
-              <ProperName
-                nameEn={headlineRace.nameEn}
-                nameJa={headlineRace.nameJa}
-                layout="stacked"
-              />
-            ) : (
-              <ProperName
-                nameEn={day.venue.nameEn}
-                nameJa={day.venue.nameJa}
-                layout="stacked"
-              />
-            )}
-          </h1>
-
-          {day.races.length > 1 ? (
-            <p className="mt-2 text-base text-muted">
-              {t('raceCountSummary', { count: day.races.length })}
-            </p>
+      <div className="mt-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          {day.dateStatus === 'tentative' ? <TentativeTag kind="date" /> : null}
+          {allTentative ? (
+            <span className="text-[0.92rem] font-medium text-muted">
+              {t('allProvisionalNote')}
+            </span>
           ) : null}
         </div>
 
-        <div className="hidden min-[900px]:block">
-          <Course
-            surfaces={day.venue.surface}
-            direction={day.venue.direction}
-            size="card"
-            transitionSlug={day.venue.slug}
-          />
-        </div>
+        <h1
+          tabIndex={-1}
+          className="mt-2 text-[clamp(2rem,4.5vw,3.4rem)] font-semibold text-ink [&_[lang='ja']]:text-[0.95rem]"
+        >
+          {headlineRace ? (
+            <ProperName
+              nameEn={headlineRace.nameEn}
+              nameJa={headlineRace.nameJa}
+              layout="stacked"
+            />
+          ) : (
+            <ProperName
+              nameEn={day.venue.nameEn}
+              nameJa={day.venue.nameJa}
+              layout="stacked"
+            />
+          )}
+        </h1>
+
+        {day.races.length > 1 ? (
+          <p className="mt-2 text-base text-muted">
+            {t('raceCountSummary', { count: day.races.length })}
+          </p>
+        ) : null}
       </div>
 
-      <dl className="mt-8 grid grid-cols-1 gap-4 border-y border-rule py-5 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-4">
+      <dl className="mt-7 grid grid-cols-1 gap-5 border-y border-rule py-5 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-4">
         <div>
-          <dt className="text-sm text-muted">{t('summaryWhere')}</dt>
-          <dd className="mt-1 font-semibold text-ink">
+          <dt className="text-[0.92rem] text-muted">{t('summaryWhere')}</dt>
+          <dd className="mt-1 text-base font-semibold text-ink">
             <Link
               href={`/venues/${day.venue.slug}`}
-              className="inline-flex min-h-[44px] items-center text-ink underline underline-offset-4 hover:bg-mist"
+              className="inline-flex min-h-[44px] items-center text-ink underline underline-offset-4 hover:bg-mist [&_[lang='ja']]:text-[0.92rem]"
             >
               <ProperName
                 nameEn={day.venue.nameEn}
@@ -131,26 +104,30 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
                 layout="stacked"
               />
             </Link>
-            <span className="block text-sm font-normal text-muted">
-              <span lang={locale !== 'en' ? 'en' : undefined}>{day.venue.region}</span>, {t(`countries.${day.venue.country}`)}
+            <span className="block text-[0.92rem] font-normal text-muted">
+              <span lang={locale !== 'en' && formattedRegion === day.venue.region ? 'en' : undefined}>
+                {formattedRegion}
+              </span>
+              {locale === 'ja' ? '・' : ', '}
+              {t(`countries.${day.venue.country}`)}
             </span>
           </dd>
         </div>
 
         <div>
-          <dt className="text-sm text-muted">{t('summaryWhen')}</dt>
-          <dd className="mt-1 font-semibold text-ink tabular-nums">
-            <time dateTime={day.onDate} className="block">
+          <dt className="text-[0.92rem] text-muted">{t('summaryWhen')}</dt>
+          <dd className="mt-1 text-base font-semibold text-ink tabular-nums">
+            <time dateTime={day.onDate} className="block whitespace-nowrap">
               {formatRaceDate(day.onDate, locale)}
             </time>
-            <span className="mt-1 flex flex-wrap items-center gap-2 text-sm font-normal text-ink">
+            <span className="mt-1 flex flex-wrap items-center gap-2 text-[0.92rem] font-normal text-ink">
               <span>
                 {t('firstRace')}: {start.local} {tzAbbr}
               </span>
               {day.timeEstimated ? <TentativeTag kind="time" /> : null}
             </span>
             {start.viewer ? (
-              <span className="mt-0.5 block text-sm font-normal text-muted">
+              <span className="mt-0.5 block text-[0.92rem] font-normal text-muted">
                 {t('viewerTime')}: {start.viewer}
               </span>
             ) : null}
@@ -158,16 +135,16 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
         </div>
 
         <div>
-          <dt className="text-sm text-muted">{t('summaryCountdown')}</dt>
+          <dt className="text-[0.92rem] text-muted">{t('summaryCountdown')}</dt>
           <dd className="mt-1 text-[1.25rem] font-semibold text-ink tabular-nums">
             {countdownText}
           </dd>
         </div>
 
         <div>
-          <dt className="text-sm text-muted">{t('summaryFrom')}</dt>
+          <dt className="text-[0.92rem] text-muted">{t('summaryFrom')}</dt>
           <dd className="mt-1 font-semibold text-ink tabular-nums">
-            {saleState.canSell && lowest ? (
+            {saleState.showReferencePrices && lowest ? (
               <span className="text-[1.25rem]">
                 {t('fromPrice', {
                   price: formatMoney(lowest.priceMinor, lowest.currency, locale),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildSvgPathFromRings,
+  detectActiveUsInsets,
   JAPAN_MAP_SIZE,
   markerRadiusForCount,
   projectJapanMercator,
@@ -63,6 +64,26 @@ describe('map-projection', () => {
     expect(buildSvgPathFromRings(US_ALASKA_RINGS, projectUsAlbers)).toContain('M');
     expect(buildSvgPathFromRings(US_HAWAII_RINGS, projectUsAlbers)).toContain('M');
     expect(buildSvgPathFromRings(US_PUERTO_RICO_RINGS, projectUsAlbers)).toContain('M');
+  });
+});
+
+describe('US inset detection', () => {
+  it('detects active US insets only when venues actually exist in those territories', () => {
+    expect(detectActiveUsInsets([{ lat: 38.2, lng: -85.77 }, { lat: 34.14, lng: -118.04 }])).toEqual({
+      alaska: false,
+      hawaii: false,
+      puertoRico: false,
+    });
+    expect(detectActiveUsInsets([{ lat: 61.2, lng: -149.9 }])).toEqual({
+      alaska: true,
+      hawaii: false,
+      puertoRico: false,
+    });
+    expect(detectActiveUsInsets([{ lat: 21.3, lng: -157.8 }, { lat: 18.4, lng: -66.1 }])).toEqual({
+      alaska: false,
+      hawaii: true,
+      puertoRico: true,
+    });
   });
 });
 

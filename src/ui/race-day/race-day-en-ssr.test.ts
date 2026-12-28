@@ -74,7 +74,7 @@ async function renderDayEn(slug: string): Promise<string> {
 }
 
 describe('Race Day English SSR integration', () => {
-  it('renders Churchill Downs Derby Day with headline, imperial distance, anchors, and no fake buy buttons', async () => {
+  it('renders Churchill Downs Derby Day with headline first, program table, imperial distance, anchors, and no fake buy buttons', async () => {
     const html = await renderDayEn('churchill-downs-2027-05-01');
     expect(html).toContain('Kentucky Derby');
     expect(html).toContain('2,012 m (1 1/4 miles)');
@@ -82,7 +82,17 @@ describe('Race Day English SSR integration', () => {
     expect(html).toContain('id="stand-main"');
     expect(html).toContain('id="stand-finish"');
     expect(html).toContain('id="stand-standing"');
-    expect(html).toContain('Tickets open once accounts are available');
+    expect(html).not.toContain('Tickets open once accounts are available');
+    expect(html).toContain('Eastern Time (EDT)');
+    expect(html).not.toContain('America/Kentucky/Louisville');
+    expect(html).toContain('<table');
+    expect(html).toContain('<thead');
+    const derbyIdx = html.indexOf('Kentucky Derby', html.indexOf('id="schedule-heading"'));
+    const americanTurfIdx = html.indexOf('American Turf Stakes', html.indexOf('id="schedule-heading"'));
+    expect(derbyIdx).toBeGreaterThan(-1);
+    expect(americanTurfIdx).toBeGreaterThan(derbyIdx);
+    const gradeLabelMatches = html.match(/>Grade:</g) ?? [];
+    expect(gradeLabelMatches.length).toBe(0);
     expect(html).not.toMatch(/<button[^>]*>[^<]*(?:Buy|Checkout|Purchase)/i);
     expect(html).not.toMatch(/\b(?:common|raceDay)\.[a-zA-Z0-9_]+\b/);
   });

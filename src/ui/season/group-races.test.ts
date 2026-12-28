@@ -56,5 +56,15 @@ describe('groupRacesByMonthAndDay', () => {
 
     expect(grouped[1]?.yearMonth).toBe('2027-06');
     expect(grouped[1]?.days[0]?.allTentative).toBe(true);
+    expect(grouped[0]?.days[0]?.status).toBe('on_sale');
+  });
+
+  it('preserves cancelled and closed statuses on grouped race days', () => {
+    const grouped = groupRacesByMonthAndDay([
+      sampleRace({ id: 10, raceDaySlug: 'cancelled-day', status: 'cancelled' }),
+      sampleRace({ id: 11, raceDaySlug: 'closed-day', status: 'closed' }),
+    ]);
+    expect(grouped[0]?.days[0]?.status).toBe('cancelled');
+    expect(grouped[0]?.days[1]?.status).toBe('closed');
   });
 });

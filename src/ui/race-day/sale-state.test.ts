@@ -8,7 +8,7 @@ const sampleStand = (priceMinor: number, currency: 'USD' | 'JPY' = 'USD'): RaceD
   kind: 'reserved',
   capacity: 180,
   covered: true,
-  trackView: 'Straight',
+  trackView: 'main',
   priceMinor,
   currency,
 });
@@ -39,33 +39,51 @@ function baseDay(overrides?: Partial<RaceDayDetail>): Pick<RaceDayDetail, 'statu
 }
 
 describe('sale-state', () => {
-  it('allows upcoming phase-3 sales for active on-sale race days with stands', () => {
+  it('shows customer-facing coming_soon state with reference prices while online ticketing is off', () => {
     expect(resolveRaceDaySaleState(baseDay())).toEqual({
-      canSell: true,
-      reason: 'phase3_accounts',
+      canBuyNow: false,
+      showReferencePrices: true,
+      reason: 'coming_soon',
+      listStatusBadge: null,
     });
   });
 
-  it('explains why a race day is not on sale when venue or day is closed, suspended, cancelled, or missing stands', () => {
+  it('explains why a race day is unavailable when venue or day is closed, suspended, cancelled, finished, or missing stands', () => {
     expect(resolveRaceDaySaleState(baseDay({ venue: { ...baseDay().venue, status: 'closed' } }))).toEqual({
-      canSell: false,
+      canBuyNow: false,
+      showReferencePrices: false,
       reason: 'venue_closed',
+      listStatusBadge: 'unavailable',
     });
     expect(resolveRaceDaySaleState(baseDay({ venue: { ...baseDay().venue, status: 'suspended' } }))).toEqual({
-      canSell: false,
+      canBuyNow: false,
+      showReferencePrices: false,
       reason: 'venue_suspended',
+      listStatusBadge: 'unavailable',
     });
     expect(resolveRaceDaySaleState(baseDay({ status: 'cancelled' }))).toEqual({
-      canSell: false,
+      canBuyNow: false,
+      showReferencePrices: false,
       reason: 'day_cancelled',
+      listStatusBadge: 'cancelled',
+    });
+    expect(resolveRaceDaySaleState(baseDay({ status: 'closed' }))).toEqual({
+      canBuyNow: false,
+      showReferencePrices: false,
+      reason: 'day_closed',
+      listStatusBadge: 'closed',
     });
     expect(resolveRaceDaySaleState(baseDay({ status: 'finished' }))).toEqual({
-      canSell: false,
+      canBuyNow: false,
+      showReferencePrices: false,
       reason: 'day_finished',
+      listStatusBadge: 'finished',
     });
     expect(resolveRaceDaySaleState(baseDay({ stands: [] }))).toEqual({
-      canSell: false,
+      canBuyNow: false,
+      showReferencePrices: false,
       reason: 'no_stands',
+      listStatusBadge: 'unavailable',
     });
   });
 
