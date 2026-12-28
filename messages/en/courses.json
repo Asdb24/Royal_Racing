@@ -1,13 +1,13 @@
 {
   "courses": {
-    "metaTitle": "Racecourses — Royal Racing",
+    "metaTitle": "Racecourses | Royal Racing",
     "metaDescription": "Explore major horse racing venues in the United States and Japan with sourced histories.",
-    "detailMetaTitle": "{name} — Racecourses — Royal Racing",
+    "detailMetaTitle": "{name} | Racecourses | Royal Racing",
     "detailMetaDescription": "Track specifications, upcoming race days, and sourced history timeline for {name}.",
     "heading": "Racecourses",
     "intro": "Browse racecourses in Japan and the United States with track diagrams, clear specifications, and sourced timelines.",
     "backToList": "All racecourses",
-    "resultsCount": "Showing {from}–{to} of {total} racecourses",
+    "resultsCount": "Showing {from} to {to} of {total} racecourses",
     "resultsCountEmpty": "0 racecourses match your filters",
     "filters": {
       "heading": "Filter racecourses",
@@ -120,6 +120,7 @@
     "capacityTotal": "{count}",
     "yearBarLabel": "Jump to a year in the timeline",
     "yearBarCurrent": "Viewing",
-    "yearBarShock": "turning point"
+    "yearBarShock": "turning point",
+    "unknown": "Not listed"
   }
 }

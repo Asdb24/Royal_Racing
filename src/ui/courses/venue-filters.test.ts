@@ -37,6 +37,8 @@ const SAMPLE_VENUES: VenueListItem[] = [
   makeVenue({ id: 2, slug: 'obihiro', nameEn: 'Obihiro Racecourse', nameJa: '帯広競馬場', country: 'JP', region: 'Hokkaido', surface: ['dirt'], direction: 'straight', discipline: 'banei', disciplines: ['banei'], organiser: 'NAR', raceCount: 0 }),
   makeVenue({ id: 3, slug: 'hialeah-park', nameEn: 'Hialeah Park', nameJa: null, country: 'US', region: 'Florida', surface: ['turf', 'dirt'], status: 'closed', organiser: 'US', raceCount: 0 }),
   makeVenue({ id: 4, slug: 'presque-isle', nameEn: 'Presque Isle Downs', nameJa: null, country: 'US', region: 'Pennsylvania', surface: ['synthetic'], status: 'seasonal', organiser: 'US', raceCount: 2 }),
+  makeVenue({ id: 5, slug: 'churchill-downs', nameEn: 'Churchill Downs', nameJa: 'チャーチルダウンズ競馬場', country: 'US', region: 'Kentucky', surface: ['dirt', 'turf'], status: 'active', organiser: 'US' }),
+  makeVenue({ id: 6, slug: 'ohi', nameEn: 'Ohi Racecourse', nameJa: '大井競馬場', country: 'JP', region: 'Tokyo', surface: ['dirt'], status: 'active', organiser: 'NAR' }),
 ];
 
 describe('parseVenueFilters', () => {
@@ -86,11 +88,17 @@ describe('parseVenueFilters', () => {
       page: 1,
     });
   });
+
+  it('M4: truncates search queries on Unicode code-point boundaries without orphan surrogates', () => {
+    const parsed = parseVenueFilters({ q: `${'a'.repeat(79)}🏇` });
+    expect(parsed.q?.isWellFormed()).toBe(true);
+    expect(parsed.q).toBe(`${'a'.repeat(79)}🏇`);
+  });
 });
 
 describe('filterVenues', () => {
   it('filters by country, status, surface, and region', () => {
-    expect(filterVenues(SAMPLE_VENUES, { country: 'JP', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['tokyo', 'obihiro']);
+    expect(filterVenues(SAMPLE_VENUES, { country: 'JP', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['tokyo', 'obihiro', 'ohi']);
     expect(filterVenues(SAMPLE_VENUES, { status: 'closed', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
     expect(filterVenues(SAMPLE_VENUES, { surface: 'synthetic', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['presque-isle']);
     expect(filterVenues(SAMPLE_VENUES, { region: 'Florida', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
@@ -102,13 +110,20 @@ describe('filterVenues', () => {
     expect(filterVenues(SAMPLE_VENUES, { q: 'pennsylvania', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['presque-isle']);
     expect(filterVenues(SAMPLE_VENUES, { q: '100%', sort: 'upcoming', page: 1 })).toEqual([]);
   });
+
+  it('M1: matches full-width ASCII and half-width katakana with NFKC normalization', () => {
+    expect(filterVenues(SAMPLE_VENUES, { q: 'Ｔｏｋｙｏ', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['tokyo', 'ohi']);
+    expect(filterVenues(SAMPLE_VENUES, { q: 'Ｃｈｕｒｃｈｉｌｌ', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['churchill-downs']);
+    expect(filterVenues(SAMPLE_VENUES, { q: 'Ｏｈｉ', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['ohi']);
+    expect(filterVenues(SAMPLE_VENUES, { q: 'ﾁｬｰﾁﾙﾀﾞｳﾝｽﾞ', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['churchill-downs']);
+  });
 });
 
 describe('extractRegionOptions', () => {
   it('returns sorted unique regions scoped by selected country', () => {
     expect(extractRegionOptions(SAMPLE_VENUES, 'JP')).toEqual(['Hokkaido', 'Tokyo']);
-    expect(extractRegionOptions(SAMPLE_VENUES, 'US')).toEqual(['Florida', 'Pennsylvania']);
-    expect(extractRegionOptions(SAMPLE_VENUES)).toEqual(['Florida', 'Hokkaido', 'Pennsylvania', 'Tokyo']);
+    expect(extractRegionOptions(SAMPLE_VENUES, 'US')).toEqual(['Florida', 'Kentucky', 'Pennsylvania']);
+    expect(extractRegionOptions(SAMPLE_VENUES)).toEqual(['Florida', 'Hokkaido', 'Kentucky', 'Pennsylvania', 'Tokyo']);
   });
 });
 

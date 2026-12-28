@@ -85,6 +85,12 @@ describe('sale-state', () => {
       reason: 'no_stands',
       listStatusBadge: 'unavailable',
     });
+    expect(resolveRaceDaySaleState(baseDay({ status: 'postponed' as RaceDayDetail['status'] }))).toEqual({
+      canBuyNow: false,
+      showReferencePrices: false,
+      reason: 'day_closed',
+      listStatusBadge: 'unavailable',
+    });
   });
 });
 

@@ -39,6 +39,12 @@ describe('parseHorseFilters', () => {
       page: 2,
     });
   });
+
+  it('M4: truncates search queries on Unicode code-point boundaries without orphan surrogates', () => {
+    const parsed = parseHorseFilters({ q: `${'a'.repeat(79)}🏇` });
+    expect(parsed.q?.isWellFormed()).toBe(true);
+    expect(parsed.q).toBe(`${'a'.repeat(79)}🏇`);
+  });
 });
 
 describe('filterHorsesByStatus and isWinlessHorse', () => {

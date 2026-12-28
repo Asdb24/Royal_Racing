@@ -1,0 +1,77 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import * as syncMod from './timeline-year-bar-sync';
+
+describe('timeline-year-bar-sync chrome (M14)', () => {
+  it('does not export scrollPillIntoBarView', () => {
+    expect('scrollPillIntoBarView' in syncMod).toBe(false);
+  });
+
+  it('shifts year bar only when both stuck and headerVisible', () => {
+    const bar = {
+      el: {
+        dataset: {} as Record<string, string>,
+        style: { setProperty: () => {} },
+      } as unknown as HTMLElement,
+      readout: null,
+      list: null,
+      pills: [],
+      pillCenters: [],
+      listWidth: 0,
+      maxScroll: 0,
+      top: 500,
+      stuck: null,
+      headerShown: null,
+      shift: -1,
+      activeIdx: 0,
+    };
+    const header = { dataset: { hidden: 'false' } } as unknown as HTMLElement;
+
+    syncMod.syncYearBarChrome(bar, header, 84, 450);
+    expect(bar.stuck).toBe(false);
+    expect(bar.shift).toBe(0);
+    expect(bar.headerShown).toBe(false);
+
+    syncMod.syncYearBarChrome(bar, header, 84, 520);
+    expect(bar.stuck).toBe(true);
+    expect(bar.shift).toBe(84);
+    expect(bar.headerShown).toBe(true);
+
+    header.dataset.hidden = 'true';
+    syncMod.syncYearBarChrome(bar, header, 84, 600);
+    expect(bar.shift).toBe(0);
+    expect(bar.headerShown).toBe(false);
+  });
+});
+
+describe('timeline-year-bar-sync hash and CSS (M14)', () => {
+  it('resolves year from hash when matching a pill and returns null otherwise', () => {
+    const makePill = (year: string) => ({ dataset: { year } } as unknown as HTMLAnchorElement);
+    const bar = {
+      el: {} as HTMLElement,
+      readout: null,
+      list: null,
+      pills: [makePill('1933'), makePill('1990'), makePill('2023')],
+      pillCenters: [0, 0, 0],
+      listWidth: 0,
+      maxScroll: 0,
+      top: 0,
+      stuck: null,
+      headerShown: null,
+      shift: 0,
+      activeIdx: 0,
+    };
+
+    expect(syncMod.resolveYearFromHash('#year-1990', bar)).toBe('1990');
+    expect(syncMod.resolveYearFromHash('#year-1888', bar)).toBeNull();
+    expect(syncMod.resolveYearFromHash('#decade-1990', bar)).toBeNull();
+    expect(syncMod.resolveYearFromHash('', bar)).toBeNull();
+  });
+
+  it('keeps timeline-yearbar-list positioned relative for accurate offsetLeft measurements', () => {
+    const css = readFileSync(path.resolve(process.cwd(), 'src/ui/timeline/timeline.css'), 'utf8');
+    const match = css.match(/\.rr-timeline-yearbar-list\s*\{[^}]*\}/);
+    expect(match?.[0]).toMatch(/position:\s*relative\s*;/);
+  });
+});

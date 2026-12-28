@@ -4,7 +4,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { routing, type Locale } from '@/i18n/routing';
-import { getCachedHorses, getCachedVenue } from '@/lib/page-data';
+import { getCachedVenue } from '@/lib/page-data';
 import { VenueHeader, VenueSpecs, VenueStandShowcase, VenueUpcoming } from '@/ui/courses';
 import { PageTransition } from '@/ui/page-transition';
 import { resolveProperName } from '@/ui/proper-name';
@@ -67,23 +67,22 @@ export default async function VenueDetailPage({
     notFound();
   }
 
-  const [venue, allHorses] = await Promise.all([
-    getCachedVenue(slug),
-    getCachedHorses(),
-  ]);
+  const venue = await getCachedVenue(slug);
 
   if (!venue) {
     notFound();
   }
 
   const silksByHorse = new Map<string, TimelineHorseSilk>();
-  for (const horse of allHorses) {
-    silksByHorse.set(horse.slug, {
-      country: horse.country,
-      pattern: horse.silkPattern,
-      colorA: horse.silkColorA,
-      colorB: horse.silkColorB,
-    });
+  for (const event of venue.events) {
+    for (const horse of event.horses) {
+      silksByHorse.set(horse.slug, {
+        country: horse.country,
+        pattern: horse.silkPattern,
+        colorA: horse.silkColorA,
+        colorB: horse.silkColorB,
+      });
+    }
   }
 
   const activeKind = parseEventKind(rawSearchParams.kind);

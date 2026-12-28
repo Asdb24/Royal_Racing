@@ -45,10 +45,11 @@
     "navigatedTo": "Đã mở trang {page}"
   },
   "notFound": {
-    "metaTitle": "Không tìm thấy trang — Royal Racing",
+    "metaTitle": "Không tìm thấy trang | Royal Racing",
     "metaDescription": "Không tìm thấy trang bạn đang tìm trên Royal Racing.",
     "heading": "Không tìm thấy trang",
     "description": "Trang này không tồn tại. Bạn có thể quay về trang chủ hoặc mở trang trợ giúp.",
+    "backSeason": "Xem lịch đua mùa giải",
     "backHome": "Trang chủ",
     "helpLink": "Trợ giúp"
   },

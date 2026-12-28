@@ -45,10 +45,11 @@
     "navigatedTo": "{page}を表示しました"
   },
   "notFound": {
-    "metaTitle": "ページが見つかりません — Royal Racing",
+    "metaTitle": "ページが見つかりません | Royal Racing",
     "metaDescription": "Royal Racingでお探しのページが見つかりませんでした。",
     "heading": "ページが見つかりません",
     "description": "指定されたページが見つかりませんでした。トップページへお戻りいただくか、ヘルプをご覧ください。",
+    "backSeason": "シーズン日程を見る",
     "backHome": "トップ",
     "helpLink": "ヘルプ"
   },

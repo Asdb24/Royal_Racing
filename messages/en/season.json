@@ -1,6 +1,6 @@
 {
   "season": {
-    "metaTitle": "Season calendar — Royal Racing",
+    "metaTitle": "Season calendar | Royal Racing",
     "metaDescription": "Browse graded and listed horse races across the United States and Japan by season, country, region, month, grade, and surface.",
     "heading": "Season calendar",
     "intro": "Official graded and listed races in the United States and Japan.",
@@ -28,7 +28,7 @@
       "ungraded": "Local races"
     },
     "localGrades": {
-      "explainAria": "{grade} — Local tier details",
+      "explainAria": "{grade}: Local tier details",
       "readGlossary": "Read in glossary",
       "close": "Close",
       "families": {
@@ -85,7 +85,7 @@
     "emptyBody": "No races match your current filters. Clear the filters or switch to all dates.",
     "clearFilters": "Clear filters",
     "count": "{count, plural, =0 {No races found} one {# race} other {# races}}",
-    "showingRange": "Showing {start}–{end} of {total} races",
+    "showingRange": "Showing {start} to {end} of {total} races",
     "mapHeading": "Racecourse map",
     "listHeading": "Race list",
     "openRaceDay": "View race day",

@@ -1,6 +1,6 @@
 {
   "glossary": {
-    "metaTitle": "Racing words explained — Royal Racing",
+    "metaTitle": "Racing words explained | Royal Racing",
     "metaDescription": "Plain-language guide to common horse racing and ticketing terms.",
     "heading": "Racing words explained",
     "intro": "Short, plain explanations of the terms you will see across race days and stands.",
@@ -59,13 +59,13 @@
     }
   },
   "accessibility": {
-    "metaTitle": "Accessibility — Royal Racing",
+    "metaTitle": "Accessibility | Royal Racing",
     "metaDescription": "Our WCAG 2.2 AAA accessibility goals, verified features, known exceptions, and honest limits.",
     "heading": "Accessibility",
     "intro": "Royal Racing aims for WCAG 2.2 Level AAA so anyone can read race information, use a keyboard or screen reader, and book a seat comfortably.",
     "verifiedHeading": "What is built in",
     "verified1": "Text contrast is tested at 7:1 or higher on default paper surfaces and in high-contrast mode. Input borders and focus rings meet 3:1 or higher.",
-    "verified2": "The base text size is 18 px, lines stay within 80 Latin characters (40 Japanese characters), and every interactive button or link is at least 44 by 44 px.",
+    "verified2": "The base text size is 18 px, lines stay within 80 Latin characters (40 Japanese characters), and standard buttons and links are at least 44 by 44 px. Geographic map markers on /season and stand overlays on track diagrams are smaller to fit map scale and are paired on the same page with equivalent 44 px or larger lists.",
     "verified3": "Every control works with a keyboard alone, with a solid 3 px focus outline and a skip link straight to the main content.",
     "verified4": "Changing pages moves focus to the new heading and announces the page title to assistive technology.",
     "verified5": "Display options in the footer let you enlarge text, switch to high contrast, or stop motion. Preferences are saved in a cookie so pages load without flashing.",
@@ -75,7 +75,7 @@
     "backHome": "Home"
   },
   "help": {
-    "metaTitle": "Help — Royal Racing",
+    "metaTitle": "Help | Royal Racing",
     "metaDescription": "Quick guidance for first-time visitors, keyboard users, and display settings.",
     "heading": "Help",
     "intro": "This link stays in the same place on every page so you can always find your way back.",

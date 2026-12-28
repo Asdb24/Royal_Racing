@@ -1,13 +1,13 @@
 {
   "horses": {
-    "metaTitle": "Ngựa đua — Royal Racing",
+    "metaTitle": "Ngựa đua | Royal Racing",
     "metaDescription": "Các nhà vô địch và ngựa đua nổi bật tại Mỹ và Nhật Bản.",
-    "detailMetaTitle": "{name} — Ngựa đua — Royal Racing",
+    "detailMetaTitle": "{name} | Ngựa đua | Royal Racing",
     "detailMetaDescription": "Thành tích, danh hiệu theo năm, nài ngựa và các dấu mốc lịch sử liên quan đến {name}.",
     "heading": "Ngựa đua",
     "intro": "Lọc ngựa theo quốc gia, tình trạng thi đấu hoặc nhóm huyền thoại; sắp xếp theo tên, số thắng hoặc năm sinh.",
     "backToList": "Tất cả ngựa đua",
-    "resultsCount": "Hiển thị {from}–{to} trên {total} con ngựa",
+    "resultsCount": "Hiển thị {from} đến {to} trên {total} con ngựa",
     "resultsCountEmpty": "Không có ngựa nào khớp bộ lọc",
     "filters": {
       "heading": "Lọc ngựa đua",

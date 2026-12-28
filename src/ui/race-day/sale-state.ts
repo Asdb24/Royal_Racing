@@ -64,6 +64,9 @@ export function resolveRaceDaySaleState(
   if (day.status === 'draft') {
     return { canBuyNow: false, showReferencePrices: false, reason: 'day_draft', listStatusBadge: 'unavailable' };
   }
+  if (day.status !== 'on_sale') {
+    return { canBuyNow: false, showReferencePrices: false, reason: 'day_closed', listStatusBadge: 'unavailable' };
+  }
   if (standCount === 0) {
     return { canBuyNow: false, showReferencePrices: false, reason: 'no_stands', listStatusBadge: 'unavailable' };
   }
