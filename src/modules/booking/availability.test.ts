@@ -1,7 +1,9 @@
+import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
+import { raceDays } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
-import { getAvailability, getStandSeats } from './availability';
+import { getAvailability, getRaceDayAvailability, getStandSeats } from './availability';
 import { seedClaimOrder, seedTokyoStandDay } from './availability-test-fixtures';
 
 let testDb: Db;
@@ -100,5 +102,35 @@ describe('getStandSeats and getAvailability', () => {
         currency: 'JPY',
       },
     ]);
+  });
+
+  it('hides draft race days and reports salesStatus for open, past-cutoff, closed, cancelled, and finished days', async () => {
+    const day = await seedTokyoStandDay(testDb, [
+      { code: 'finish', kind: 'reserved', capacity: 180, price: 30000 },
+    ]);
+
+    await testDb.update(raceDays).set({ status: 'draft' }).where(eq(raceDays.id, day.raceDayId));
+    expect(
+      await getRaceDayAvailability(testDb, { slug: day.slug, standCode: 'finish' }),
+    ).toBeNull();
+
+    await testDb.update(raceDays).set({ status: 'on_sale' }).where(eq(raceDays.id, day.raceDayId));
+    const open = await getRaceDayAvailability(testDb, { slug: day.slug });
+    expect(open?.salesStatus).toBe('on_sale');
+
+    const realNowRes = await testDb.execute('SELECT clock_timestamp() AS now');
+    const realNow = new Date((realNowRes as unknown as { rows: Array<{ now: string }> }).rows[0]!.now);
+    await testDb
+      .update(raceDays)
+      .set({ firstRaceAt: new Date(realNow.getTime() + 30 * 60_000) })
+      .where(eq(raceDays.id, day.raceDayId));
+    const pastCutoff = await getRaceDayAvailability(testDb, { slug: day.slug });
+    expect(pastCutoff?.salesStatus).toBe('closed');
+
+    for (const status of ['closed', 'cancelled', 'finished'] as const) {
+      await testDb.update(raceDays).set({ status }).where(eq(raceDays.id, day.raceDayId));
+      const res = await getRaceDayAvailability(testDb, { slug: day.slug });
+      expect(res?.salesStatus).toBe(status);
+    }
   });
 });

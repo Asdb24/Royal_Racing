@@ -2,11 +2,12 @@ import type { Db } from '@/db/client';
 import {
   assertRaceDayOpen,
   checkOrderRateLimit,
-  checkRaceDayOpen,
   countUserDayTickets,
+  evaluateRaceDayOpen,
   isPositiveInt4,
   loadStandPrices,
   lockPendingOrder,
+  lockRaceDayForShare,
   lockSeatsInOrder,
   lockUserForHold,
   persistHoldOrder,
@@ -15,7 +16,7 @@ import {
   RollbackError,
 } from './hold-tx';
 import { getLimits } from './limits';
-import type { HeldOrder, HoldError, Locale, Result } from './types';
+import type { HeldOrder, HoldError, Locale, Result, SeatType } from './types';
 
 export { holdGeneral, type HoldGeneralInput } from './hold-general';
 
@@ -36,7 +37,64 @@ function validateBasicSeatIds(input: HoldSeatsInput): boolean {
   return true;
 }
 
+function hasUnpairedCompanion(
+  selected: ReadonlyArray<{ standId: number; row: string; number: number; type: SeatType }>,
+): boolean {
+  return selected.some(
+    (seat) =>
+      seat.type === 'companion' &&
+      !selected.some(
+        (other) =>
+          other.type === 'wheelchair' &&
+          other.standId === seat.standId &&
+          other.row === seat.row &&
+          Math.abs(other.number - seat.number) === 1,
+      ),
+  );
+}
+
+type LockedSeat = Awaited<ReturnType<typeof lockSeatsInOrder>>[number];
+
+async function resolveReservedSeatPrices(
+  tdb: Db,
+  raceDayId: number,
+  seatIds: readonly number[],
+  lockedSeats: readonly LockedSeat[],
+) {
+  const seatById = new Map(lockedSeats.map((s) => [s.id, s]));
+  const requestedSeats = seatIds.map((id) => seatById.get(id));
+  if (requestedSeats.some((s) => s === undefined)) {
+    throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
+  }
+  const standIds = requestedSeats.map((s) => s!.standId);
+  const prices = await loadStandPrices(tdb, raceDayId, standIds);
+  if (standIds.some((id) => prices.get(id)?.kind !== 'reserved')) {
+    throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
+  }
+  const currencies = new Set(standIds.map((id) => prices.get(id)!.currency));
+  if (currencies.size !== 1) {
+    throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
+  }
+  if (hasUnpairedCompanion(requestedSeats.map((s) => s!))) {
+    throw new RollbackError<HoldError>({ code: 'COMPANION_NEEDS_WHEELCHAIR' });
+  }
+  return {
+    currency: prices.get(standIds[0]!)!.currency,
+    items: requestedSeats
+      .map((s) => ({
+        seatId: s!.id,
+        standId: s!.standId,
+        standCode: s!.standCode,
+        row: s!.row,
+        number: s!.number,
+        priceMinor: prices.get(s!.standId)!.priceMinor,
+      }))
+      .sort((a, b) => a.seatId - b.seatId),
+  };
+}
+
 async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder> {
+  const lockedDay = await lockRaceDayForShare(tdb, input.raceDayId);
   if (!(await lockUserForHold(tdb, input.userId))) {
     throw new RollbackError<HoldError>({ code: 'EMAIL_NOT_VERIFIED' });
   }
@@ -47,23 +105,14 @@ async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder
   if (input.seatIds.length > limits.ticketsPerDay) {
     throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
   }
-  assertRaceDayOpen(await checkRaceDayOpen(tdb, input.raceDayId, now, limits));
+  assertRaceDayOpen(evaluateRaceDayOpen(lockedDay, now, limits));
 
-  const seatById = new Map(lockedSeats.map((s) => [s.id, s]));
-  const requestedSeats = input.seatIds.map((id) => seatById.get(id));
-  if (requestedSeats.some((s) => s === undefined)) {
-    throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
-  }
-  const standIds = requestedSeats.map((s) => s!.standId);
-  const prices = await loadStandPrices(tdb, input.raceDayId, standIds);
-  if (standIds.some((id) => prices.get(id)?.kind !== 'reserved')) {
-    throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
-  }
-  const currencies = new Set(standIds.map((id) => prices.get(id)!.currency));
-  if (currencies.size !== 1) {
-    throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
-  }
-
+  const { currency, items } = await resolveReservedSeatPrices(
+    tdb,
+    input.raceDayId,
+    input.seatIds,
+    lockedSeats,
+  );
   await releaseLockedPendingOrder(tdb, pending, now);
   if (!(await checkOrderRateLimit(tdb, input.userId, now))) {
     throw new RollbackError<HoldError>({ code: 'TOO_MANY_REQUESTS' });
@@ -77,25 +126,12 @@ async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder
     });
   }
 
-  const currency = prices.get(standIds[0]!)!.currency;
-  const expiresAt = new Date(now.getTime() + limits.holdMinutes * 60_000);
-  const items = requestedSeats
-    .map((s) => ({
-      seatId: s!.id,
-      standId: s!.standId,
-      standCode: s!.standCode,
-      row: s!.row,
-      number: s!.number,
-      priceMinor: prices.get(s!.standId)!.priceMinor,
-    }))
-    .sort((a, b) => a.seatId - b.seatId);
-
   return persistHoldOrder(tdb, {
     userId: input.userId,
     raceDayId: input.raceDayId,
     locale: input.locale,
     now,
-    expiresAt,
+    expiresAt: new Date(now.getTime() + limits.holdMinutes * 60_000),
     currency,
     items,
   });

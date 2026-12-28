@@ -40,6 +40,7 @@ async function insertStandWithSeats(
   await db.insert(raceDayStands).values({
     raceDayId,
     standId: stand!.id,
+    venueId,
     priceMinor: def.price,
     currency: 'JPY',
   });

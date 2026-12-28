@@ -13,6 +13,7 @@ export interface BookingPgFixture {
   finishStandId: number;
   standingStandId: number;
   finishSeats: number[];
+  finishByLabel: Map<string, number>;
   standingSeats: number[];
   otherVenueSeatId: number;
   userIds: string[];
@@ -84,7 +85,7 @@ async function insertStandsAndSeats(db: Db, venueId: number, otherVenueId: numbe
   const finishRows = await db
     .insert(seats)
     .values(buildStandSeats({ kind: 'reserved', capacity: 180 }).map((s) => ({ standId: finishStand!.id, ...s })))
-    .returning({ id: seats.id });
+    .returning({ id: seats.id, row: seats.row, number: seats.number, type: seats.type });
   const standingRows = await db
     .insert(seats)
     .values(buildStandSeats({ kind: 'general', capacity: 20 }).map((s) => ({ standId: standingStand!.id, ...s })))
@@ -97,7 +98,8 @@ async function insertStandsAndSeats(db: Db, venueId: number, otherVenueId: numbe
   return {
     finishStandId: finishStand!.id,
     standingStandId: standingStand!.id,
-    finishSeats: finishRows.map((r) => r.id),
+    finishSeats: finishRows.filter((r) => r.type === 'standard').map((r) => r.id),
+    finishByLabel: new Map(finishRows.map((r) => [`${r.row}${r.number}`, r.id])),
     standingSeats: standingRows.map((r) => r.id),
     otherVenueSeatId: otherSeat!.id,
   };
@@ -120,8 +122,8 @@ export async function seedBookingFixture(db: Db, userCount = 55): Promise<Bookin
     .returning();
 
   await db.insert(raceDayStands).values([
-    { raceDayId: day!.id, standId: standInfo.finishStandId, priceMinor: 30000, currency: 'JPY' },
-    { raceDayId: day!.id, standId: standInfo.standingStandId, priceMinor: 2000, currency: 'JPY' },
+    { raceDayId: day!.id, standId: standInfo.finishStandId, venueId: venue.id, priceMinor: 30000, currency: 'JPY' },
+    { raceDayId: day!.id, standId: standInfo.standingStandId, venueId: venue.id, priceMinor: 2000, currency: 'JPY' },
   ]);
 
   const userIds = Array.from({ length: userCount }, (_, i) => `user-${i}`);

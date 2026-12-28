@@ -1,7 +1,16 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
-import type { Currency, SeatState, SeatType, StandAvailability, StandCode, StandSeat } from './types';
+import { getLimits } from './limits';
+import type {
+  Currency,
+  SalesStatus,
+  SeatState,
+  SeatType,
+  StandAvailability,
+  StandCode,
+  StandSeat,
+} from './types';
 
 export interface GetStandSeatsInput {
   raceDayId: number;
@@ -12,6 +21,7 @@ export interface GetStandSeatsInput {
 
 export interface RaceDayAvailabilityResponse {
   serverTime: string;
+  salesStatus: SalesStatus;
   stands: StandAvailability[];
   seats: StandSeat[];
 }
@@ -118,15 +128,30 @@ export async function getAvailability(
   }));
 }
 
+function computeSalesStatus(
+  status: 'on_sale' | 'closed' | 'cancelled' | 'finished',
+  firstRaceAt: Date,
+  asOf: Date,
+  salesCloseMinutes: number,
+): SalesStatus {
+  if (status !== 'on_sale') return status;
+  const cutoffMs = firstRaceAt.getTime() - salesCloseMinutes * 60_000;
+  return cutoffMs > asOf.getTime() ? 'on_sale' : 'closed';
+}
+
 export async function getRaceDayAvailability(
   db: Db,
   input: { slug: string; standCode?: StandCode; viewerId?: string },
 ): Promise<RaceDayAvailabilityResponse | null> {
   const [day] = await db
-    .select({ id: raceDays.id })
+    .select({
+      id: raceDays.id,
+      status: raceDays.status,
+      firstRaceAt: raceDays.firstRaceAt,
+    })
     .from(raceDays)
     .where(eq(raceDays.slug, input.slug));
-  if (!day) {
+  if (!day || day.status === 'draft') {
     return null;
   }
 
@@ -135,6 +160,8 @@ export async function getRaceDayAvailability(
     sql`SELECT clock_timestamp() AS now`,
   );
   const asOf = new Date(clockRows[0]!.now);
+  const limits = await getLimits(db);
+  const salesStatus = computeSalesStatus(day.status, day.firstRaceAt, asOf, limits.salesCloseMinutes);
   const serverTime = asOf.toISOString();
   const standsSummary = await getAvailability(db, day.id, { asOf });
   const standSeats = input.standCode
@@ -148,6 +175,7 @@ export async function getRaceDayAvailability(
 
   return {
     serverTime,
+    salesStatus,
     stands: standsSummary,
     seats: standSeats,
   };

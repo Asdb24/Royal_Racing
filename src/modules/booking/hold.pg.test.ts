@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { Db } from '@/db/client';
 import { orderItems, orders, raceDays, raceDayStands, seatClaims, users } from '@/db/schema';
 import { createPgTestDb, type PgTestDb } from '@/db/testing-pg';
+import { getRaceDayAvailability } from './availability';
 import { holdGeneral, holdSeats } from './hold';
 import {
   claimOwner,
@@ -11,7 +12,7 @@ import {
   seedBookingFixture,
   type BookingPgFixture,
 } from './hold-test-fixtures';
-import { extendHold, getActiveOrder, releaseOrder, releaseUserHolds } from './order-lifecycle';
+import { extendHold, getActiveOrder, releaseOrder } from './order-lifecycle';
 
 let pgDb: PgTestDb;
 let db: Db;
@@ -193,6 +194,10 @@ describe('holdSeats pricing, clock, and ownership', () => {
     expect(held.ok).toBe(true);
     if (!held.ok) return;
     expect(held.value.expiresAt.getTime()).toBeGreaterThan(realNow.getTime() + 9 * 60_000);
+
+    await db.update(raceDays).set({ firstRaceAt: new Date(realNow.getTime() + 30 * 60_000) }).where(eq(raceDays.id, fx.raceDayId));
+    const avail = await getRaceDayAvailability(db, { slug: 'tokyo-2027-05-30' });
+    expect(avail?.salesStatus).toBe('closed');
   });
 
   it('nhả đơn của chính mình thì trống ghế, getActiveOrder ẩn đơn hết hạn và thay đơn hết hạn ghi expired', async () => {
@@ -254,10 +259,6 @@ describe('holdSeats extensions, account deletion, and rate limit', () => {
     const held = await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [seat], locale: 'en' });
     if (!held.ok) throw new Error('expected ok');
 
-    await releaseUserHolds(db, uid, { markDeleting: true });
-    // After marking deleting, a concurrent hold must be rejected so DELETE cannot hit a CHECK failure.
-    const lateHold = await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [seat], locale: 'en' });
-    expect(lateHold).toEqual({ ok: false, error: { code: 'EMAIL_NOT_VERIFIED' } });
     await db.delete(users).where(eq(users.id, uid));
     expect(await claimOwner(db, fx.raceDayId, seat)).toBeNull();
     const [ord] = await db.select().from(orders).where(eq(orders.id, held.value.orderId));
@@ -273,5 +274,31 @@ describe('holdSeats extensions, account deletion, and rate limit', () => {
     }
     const over = await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [fx.finishSeats[6]!], locale: 'en' });
     expect(over).toEqual({ ok: false, error: { code: 'TOO_MANY_REQUESTS' } });
+  });
+});
+
+describe('holdSeats companion and wheelchair rules', () => {
+  it('ghế đi cùng chỉ giữ được khi có ghế xe lăn ngay cạnh trong cùng đơn; ghế xe lăn không đòi giấy tờ', async () => {
+    const uid = fx.userIds[0]!;
+    const byLabel = (label: string) => fx.finishByLabel.get(label)!;
+
+    // Seed an existing hold to verify a rejected companion hold leaves it untouched.
+    const existing = await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [byLabel('A1')], locale: 'en' });
+    expect(existing.ok).toBe(true);
+
+    expect(await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [byLabel('A2')], locale: 'en' })).toEqual({
+      ok: false, error: { code: 'COMPANION_NEEDS_WHEELCHAIR' },
+    });
+    expect((await getActiveOrder(db, uid))?.items.map((i) => i.seatId)).toEqual([byLabel('A1')]);
+
+    expect(await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [byLabel('A2'), byLabel('A3')], locale: 'en' })).toEqual({
+      ok: false, error: { code: 'COMPANION_NEEDS_WHEELCHAIR' },
+    });
+    expect(await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [byLabel('A1'), byLabel('A19')], locale: 'en' })).toEqual({
+      ok: false, error: { code: 'COMPANION_NEEDS_WHEELCHAIR' },
+    });
+    expect((await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [byLabel('A1'), byLabel('A2')], locale: 'en' })).ok).toBe(true);
+    expect((await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [byLabel('A19'), byLabel('A20')], locale: 'en' })).ok).toBe(true);
+    expect((await holdSeats(db, { userId: uid, raceDayId: fx.raceDayId, seatIds: [byLabel('A1'), byLabel('A2'), byLabel('A3')], locale: 'en' })).ok).toBe(true);
   });
 });

@@ -36,7 +36,7 @@ export const seats = pgTable(
   (table) => [
     uniqueIndex('seats_stand_row_number_unique').on(table.standId, table.row, table.number),
     index('seats_stand_idx').on(table.standId),
-    check('seats_block_valid', sql`${table.block} IN (1, 2)`),
+    check('seats_block_valid', sql`${table.block} IN (1, 2, 3, 4)`),
     check('seats_number_positive', sql`${table.number} > 0`),
   ],
 );

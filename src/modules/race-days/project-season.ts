@@ -7,7 +7,7 @@ const SEASON_WRITE_LOCK_KEY = 728391045;
 const BATCH_SIZE = 250;
 
 type SourceRace = Awaited<ReturnType<typeof loadSourceRaces>>[number];
-type StandPriceRow = { raceDayId: number; standId: number; priceMinor: number; currency: 'USD' | 'JPY' };
+type StandPriceRow = { raceDayId: number; standId: number; venueId: number; priceMinor: number; currency: 'USD' | 'JPY' };
 type DayMeta = {
   venueId: number;
   venueSlug: string;
@@ -76,6 +76,7 @@ async function loadPricesBySrcDay(db: Db, srcDayIds: readonly number[]): Promise
       .select({
         raceDayId: raceDayStands.raceDayId,
         standId: raceDayStands.standId,
+        venueId: raceDayStands.venueId,
         priceMinor: raceDayStands.priceMinor,
         currency: raceDayStands.currency,
       })
@@ -178,19 +179,20 @@ async function copyStandPrices(
   targetDayIdByKey: ReadonlyMap<string, number>,
   pricesBySrcDay: ReadonlyMap<number, readonly StandPriceRow[]>,
 ): Promise<void> {
-  const standValues: StandPriceRow[] = [];
-  for (const [key, meta] of dayEntries) {
+  const standValues = dayEntries.flatMap(([key, meta]) => {
     const resolvedDayId = targetDayIdByKey.get(key)!;
-    const seenStandIds = new Set<number>();
+    const seen = new Set<number>();
+    const rows: StandPriceRow[] = [];
     for (const srcDayId of meta.srcDayIds) {
       for (const p of pricesBySrcDay.get(srcDayId) ?? []) {
-        if (!seenStandIds.has(p.standId)) {
-          seenStandIds.add(p.standId);
-          standValues.push({ raceDayId: resolvedDayId, standId: p.standId, priceMinor: p.priceMinor, currency: p.currency });
+        if (!seen.has(p.standId)) {
+          seen.add(p.standId);
+          rows.push({ raceDayId: resolvedDayId, standId: p.standId, venueId: meta.venueId, priceMinor: p.priceMinor, currency: p.currency });
         }
       }
     }
-  }
+    return rows;
+  });
   for (const batch of chunks(standValues)) {
     await db.insert(raceDayStands).values(batch).onConflictDoNothing();
   }

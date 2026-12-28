@@ -184,21 +184,10 @@ export async function extendHold(
   }
 }
 
-export async function releaseUserHolds(
-  db: Db,
-  userId: string,
-  opts: { markDeleting?: boolean } = {},
-): Promise<{ alreadyDeleting: boolean }> {
-  return db.transaction(async (tx) => {
+export async function releaseUserHolds(db: Db, userId: string): Promise<void> {
+  await db.transaction(async (tx) => {
     const tdb = tx as unknown as Db;
-    const userRows = await queryRows<{ deleting: boolean }>(
-      tdb,
-      sql`SELECT deleting FROM users WHERE id = ${userId} FOR UPDATE`,
-    );
-    const alreadyDeleting = userRows[0]?.deleting === true;
-    if (opts.markDeleting && !alreadyDeleting) {
-      await tdb.execute(sql`UPDATE users SET deleting = true WHERE id = ${userId}`);
-    }
+    await tdb.execute(sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`);
     const rows = await queryRows<{ id: number; expires_at: Date | string }>(
       tdb,
       sql`
@@ -210,7 +199,7 @@ export async function releaseUserHolds(
       `,
     );
     const pendingRows = rows.map((r) => ({ id: Number(r.id), expiresAt: new Date(r.expires_at) }));
-    if (pendingRows.length === 0) return { alreadyDeleting };
+    if (pendingRows.length === 0) return;
 
     const idList = sql.join(pendingRows.map((p) => sql`${p.id}::int`), sql`, `);
     const itemRows = await queryRows<{ seat_id: number }>(
@@ -223,6 +212,5 @@ export async function releaseUserHolds(
     for (const pending of pendingRows) {
       await releaseLockedPendingOrder(tdb, pending, now);
     }
-    return { alreadyDeleting };
   });
 }

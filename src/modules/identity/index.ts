@@ -1,2 +1,8 @@
-export { createAuth, getViewer, type AuthDeps, type GetViewerOptions } from './auth';
+export { createAuth, type AuthDeps, type AuthInstance } from './auth';
 export { requireRole, type Locale, type Result, type Role, type Viewer } from './guards';
+export {
+  getSharedAuth,
+  getViewer,
+  registerAuthBackground,
+  type GetViewerOptions,
+} from './runtime';

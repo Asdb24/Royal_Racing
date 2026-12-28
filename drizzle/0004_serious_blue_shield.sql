@@ -49,7 +49,7 @@ CREATE TABLE "seats" (
 	"row" text NOT NULL,
 	"number" integer NOT NULL,
 	"type" "seat_type" DEFAULT 'standard' NOT NULL,
-	CONSTRAINT "seats_block_valid" CHECK ("seats"."block" IN (1, 2)),
+	CONSTRAINT "seats_block_valid" CHECK ("seats"."block" IN (1, 2, 3, 4)),
 	CONSTRAINT "seats_number_positive" CHECK ("seats"."number" > 0)
 );
 --> statement-breakpoint

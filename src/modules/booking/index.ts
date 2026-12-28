@@ -16,7 +16,12 @@ export {
   type HoldGeneralInput,
   type HoldSeatsInput,
 } from './hold';
-export { buildStandSeats, RESERVED_BLOCK_SPLIT, RESERVED_SEATS_PER_ROW } from './layout';
+export {
+  buildStandSeats,
+  RESERVED_BLOCK_SIZE,
+  RESERVED_BLOCKS_PER_ROW,
+  RESERVED_SEATS_PER_ROW,
+} from './layout';
 export { getLimits } from './limits';
 export {
   extendHold,
@@ -33,6 +38,7 @@ export type {
   HoldError,
   Locale,
   Result,
+  SalesStatus,
   SeatSpec,
   SeatState,
   SeatType,

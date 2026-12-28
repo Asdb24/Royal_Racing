@@ -10,7 +10,7 @@ export type Result<T, E> =
   | { ok: false; error: E };
 
 export interface SeatSpec {
-  block: 1 | 2;
+  block: 1 | 2 | 3 | 4;
   row: string;
   number: number;
   type: SeatType;
@@ -40,6 +40,8 @@ export interface HeldOrder {
   items: HeldOrderItem[];
 }
 
+export type SalesStatus = 'on_sale' | 'closed' | 'cancelled' | 'finished';
+
 export type HoldError =
   | { code: 'SEATS_TAKEN'; seatIds: number[] }
   | { code: 'LIMIT_EXCEEDED'; limit: number; have: number }
@@ -48,6 +50,7 @@ export type HoldError =
         | 'SALES_CLOSED'
         | 'EMAIL_NOT_VERIFIED'
         | 'INVALID_SELECTION'
+        | 'COMPANION_NEEDS_WHEELCHAIR'
         | 'SOLD_OUT'
         | 'TOO_MANY_REQUESTS';
     };

@@ -1,6 +1,8 @@
 import { eq, sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { queryRows, type Db } from '@/db/client';
+import * as schema from '@/db/schema';
 import { orderItems, orders, seatClaims } from '@/db/schema';
 import { createPgTestDb, type PgTestDb } from '@/db/testing-pg';
 import { holdGeneral, holdSeats } from './hold';
@@ -198,4 +200,66 @@ describe('extendHold concurrency', () => {
     expect(results.filter((r) => r.ok)).toHaveLength(2);
     expect(results.filter((r) => !r.ok && r.error === 'NO_EXTENSIONS_LEFT')).toHaveLength(18);
   });
+});
+
+async function waitForBlockedPid(targetPid: number, timeoutMs = 3000): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const res = await pgDb.pool.query<{ blocked: boolean }>(
+      'SELECT EXISTS (SELECT 1 FROM pg_locks WHERE pid = $1 AND NOT granted) AS blocked',
+      [targetPid],
+    );
+    if (res.rows[0]?.blocked) return true;
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  return false;
+}
+
+describe('race day cancellation concurrency', () => {
+  it.each(['seats', 'general'] as const)(
+    'huỷ ngày đua mở trước, giữ %s mở sau, huỷ commit thì giữ phải thất bại',
+    async (mode) => {
+      const cancelClient = await pgDb.pool.connect();
+      const holdClient = await pgDb.pool.connect();
+      try {
+        const pidRes = await holdClient.query<{ pid: number }>('SELECT pg_backend_pid() AS pid');
+        const holdPid = Number(pidRes.rows[0]!.pid);
+        const holdDb = drizzle(holdClient, { schema, casing: 'snake_case' }) as unknown as Db;
+
+        await cancelClient.query('BEGIN');
+        await cancelClient.query("UPDATE race_days SET status = 'cancelled' WHERE id = $1", [
+          fx.raceDayId,
+        ]);
+
+        const holdPromise =
+          mode === 'seats'
+            ? holdSeats(holdDb, {
+                userId: fx.userIds[0]!,
+                raceDayId: fx.raceDayId,
+                seatIds: [fx.finishSeats[0]!],
+                locale: 'en',
+              })
+            : holdGeneral(holdDb, {
+                userId: fx.userIds[0]!,
+                raceDayId: fx.raceDayId,
+                standId: fx.standingStandId,
+                count: 1,
+                locale: 'en',
+              });
+
+        const blocked = await waitForBlockedPid(holdPid);
+        await cancelClient.query('COMMIT');
+        const result = await holdPromise;
+
+        expect(blocked).toBe(true);
+        expect(result).toEqual({ ok: false, error: { code: 'SALES_CLOSED' } });
+        expect(await db.select().from(orders)).toHaveLength(0);
+        expect(await db.select().from(seatClaims)).toHaveLength(0);
+      } finally {
+        await cancelClient.query('ROLLBACK').catch(() => {});
+        cancelClient.release();
+        holdClient.release();
+      }
+    },
+  );
 });

@@ -212,6 +212,7 @@ export async function seedRaceDayStands(
   const values: Array<{
     raceDayId: number;
     standId: number;
+    venueId: number;
     priceMinor: number;
     currency: 'USD' | 'JPY';
   }> = [];
@@ -227,6 +228,7 @@ export async function seedRaceDayStands(
       values.push({
         raceDayId: dayId,
         standId: stand.id,
+        venueId: venue.id,
         priceMinor: pricing.prices[stand.code],
         currency: pricing.currency,
       });

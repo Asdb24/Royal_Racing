@@ -4,11 +4,12 @@ import { queryRows, type Db } from '@/db/client';
 import {
   assertRaceDayOpen,
   checkOrderRateLimit,
-  checkRaceDayOpen,
   countUserDayTickets,
+  evaluateRaceDayOpen,
   isPositiveInt4,
   loadStandPrices,
   lockPendingOrder,
+  lockRaceDayForShare,
   lockSeatsInOrder,
   lockUserForHold,
   persistHoldOrder,
@@ -96,6 +97,7 @@ async function countFreeGeneralSeats(
 }
 
 async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldOrder> {
+  const lockedDay = await lockRaceDayForShare(tdb, input.raceDayId);
   if (!(await lockUserForHold(tdb, input.userId))) {
     throw new RollbackError<HoldError>({ code: 'EMAIL_NOT_VERIFIED' });
   }
@@ -106,7 +108,7 @@ async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldO
   if (input.count > limits.ticketsPerDay) {
     throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
   }
-  assertRaceDayOpen(await checkRaceDayOpen(tdb, input.raceDayId, now, limits));
+  assertRaceDayOpen(evaluateRaceDayOpen(lockedDay, now, limits));
 
   const prices = await loadStandPrices(tdb, input.raceDayId, [input.standId]);
   const priceInfo = prices.get(input.standId);
@@ -114,6 +116,7 @@ async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldO
     throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
   }
 
+  // Release the user's own pending hold before SKIP LOCKED selection so their released seats are visible to NOT EXISTS.
   await releaseLockedPendingOrder(tdb, pending, now);
   if (!(await checkOrderRateLimit(tdb, input.userId, now))) {
     throw new RollbackError<HoldError>({ code: 'TOO_MANY_REQUESTS' });

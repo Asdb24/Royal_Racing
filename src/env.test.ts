@@ -98,4 +98,31 @@ it('splits the optional trusted proxy list', () => {
     '127.0.0.1',
     '10.0.0.1',
   ]);
+  expect(
+    parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: '127.0.0.1, 10.0.0.0/8, ::1, 2001:db8::/32, ::ffff:10.0.0.0/104' })
+      .TRUSTED_PROXIES,
+  ).toEqual(['127.0.0.1', '10.0.0.0/8', '::1', '2001:db8::/32', '::ffff:10.0.0.0/104']);
+});
+
+it('rejects old placeholder and whitespace-only AUTH_SECRET values', () => {
+  expect(() =>
+    parseEnv({ ...VALID_ENV, AUTH_SECRET: 'dev-only-change-me-at-least-32-chars!!' }),
+  ).toThrow(/AUTH_SECRET/);
+  expect(() =>
+    parseEnv({ ...VALID_ENV, AUTH_SECRET: 'replace-with-random-secret-at-least-32-chars' }),
+  ).toThrow(/AUTH_SECRET/);
+  expect(() =>
+    parseEnv({ ...VALID_ENV, AUTH_SECRET: 'DEV-ONLY-CHANGE-ME-0123456789abcdef' }),
+  ).toThrow(/AUTH_SECRET/);
+  expect(() =>
+    parseEnv({ ...VALID_ENV, AUTH_SECRET: ' '.repeat(32) }),
+  ).toThrow(/AUTH_SECRET/);
+});
+
+it('rejects malformed TRUSTED_PROXIES entries and names TRUSTED_PROXIES', () => {
+  for (const bad of ['not-an-ip', '10.0.0.999', '10.0.0.0/33', '2001:db8::/129', '::ffff:10.0.0.0/24', '10.0.0.1/abc', '10.0.0.1/1/2']) {
+    expect(() => parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: `127.0.0.1, ${bad}` })).toThrow(
+      /TRUSTED_PROXIES/,
+    );
+  }
 });

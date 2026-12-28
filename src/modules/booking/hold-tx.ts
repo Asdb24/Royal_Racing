@@ -1,8 +1,8 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { orders, raceDays, raceDayStands, seatClaims, stands } from '@/db/schema';
+import { orders, raceDayStands, seatClaims, stands } from '@/db/schema';
 import { RollbackError, persistHoldOrder, type PersistHoldInput } from './hold-persist';
-import type { BookingLimits, Currency, HoldError, StandCode } from './types';
+import type { BookingLimits, Currency, HoldError, SeatType, StandCode } from './types';
 
 export { RollbackError, persistHoldOrder, type PersistHoldInput };
 
@@ -19,12 +19,33 @@ export async function readClockTimestamp(tx: Db): Promise<Date> {
   return new Date(rows[0]!.now);
 }
 
-export async function lockUserForHold(tx: Db, userId: string): Promise<boolean> {
-  const rows = await queryRows<{ email_verified: boolean; deleting: boolean }>(
+export interface LockedRaceDay {
+  status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
+  firstRaceAt: Date;
+}
+
+export async function lockRaceDayForShare(tx: Db, raceDayId: number): Promise<LockedRaceDay | null> {
+  const rows = await queryRows<{
+    status: LockedRaceDay['status'];
+    first_race_at: Date | string;
+  }>(
     tx,
-    sql`SELECT email_verified, deleting FROM users WHERE id = ${userId} FOR UPDATE`,
+    sql`SELECT status, first_race_at FROM race_days WHERE id = ${raceDayId} FOR SHARE`,
   );
-  return rows[0]?.email_verified === true && rows[0]?.deleting === false;
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    status: row.status,
+    firstRaceAt: new Date(row.first_race_at),
+  };
+}
+
+export async function lockUserForHold(tx: Db, userId: string): Promise<boolean> {
+  const rows = await queryRows<{ email_verified: boolean }>(
+    tx,
+    sql`SELECT email_verified FROM users WHERE id = ${userId} FOR UPDATE`,
+  );
+  return rows[0]?.email_verified === true;
 }
 
 export async function lockPendingOrder(
@@ -52,7 +73,9 @@ export async function lockPendingOrder(
 export async function lockSeatsInOrder(
   tx: Db,
   seatIds: readonly number[],
-): Promise<Array<{ id: number; standId: number; standCode: StandCode; row: string; number: number }>> {
+): Promise<
+  Array<{ id: number; standId: number; standCode: StandCode; row: string; number: number; type: SeatType }>
+> {
   const sortedUnique = [...new Set(seatIds)].sort((a, b) => a - b);
   if (sortedUnique.length === 0) return [];
   const idList = sql.join(sortedUnique.map((id) => sql`${id}::int`), sql`, `);
@@ -62,10 +85,11 @@ export async function lockSeatsInOrder(
     stand_code: StandCode;
     row: string;
     number: number;
+    type: SeatType;
   }>(
     tx,
     sql`
-      SELECT s.id, s.stand_id, st.code AS stand_code, s.row, s.number
+      SELECT s.id, s.stand_id, st.code AS stand_code, s.row, s.number, s.type
       FROM seats s
       JOIN stands st ON st.id = s.stand_id
       WHERE s.id IN (${idList})
@@ -79,7 +103,19 @@ export async function lockSeatsInOrder(
     standCode: r.stand_code,
     row: r.row,
     number: Number(r.number),
+    type: r.type,
   }));
+}
+
+export function evaluateRaceDayOpen(
+  day: LockedRaceDay | null,
+  now: Date,
+  limits: BookingLimits,
+): 'OPEN' | 'NOT_FOUND' | 'CLOSED' {
+  if (!day) return 'NOT_FOUND';
+  if (day.status !== 'on_sale') return 'CLOSED';
+  const cutoffMs = day.firstRaceAt.getTime() - limits.salesCloseMinutes * 60_000;
+  return cutoffMs > now.getTime() ? 'OPEN' : 'CLOSED';
 }
 
 export async function checkRaceDayOpen(
@@ -88,14 +124,7 @@ export async function checkRaceDayOpen(
   now: Date,
   limits: BookingLimits,
 ): Promise<'OPEN' | 'NOT_FOUND' | 'CLOSED'> {
-  const [day] = await tx
-    .select({ status: raceDays.status, firstRaceAt: raceDays.firstRaceAt })
-    .from(raceDays)
-    .where(eq(raceDays.id, raceDayId));
-  if (!day) return 'NOT_FOUND';
-  if (day.status !== 'on_sale') return 'CLOSED';
-  const cutoffMs = day.firstRaceAt.getTime() - limits.salesCloseMinutes * 60_000;
-  return cutoffMs > now.getTime() ? 'OPEN' : 'CLOSED';
+  return evaluateRaceDayOpen(await lockRaceDayForShare(tx, raceDayId), now, limits);
 }
 
 export function assertRaceDayOpen(status: 'OPEN' | 'NOT_FOUND' | 'CLOSED'): void {
