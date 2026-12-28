@@ -1,0 +1,180 @@
+import type { Metadata } from 'next';
+import { hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { buildPageMetadata } from '@/i18n/metadata';
+import { routing, type Locale } from '@/i18n/routing';
+import { getCachedHorses, getPageDb } from '@/lib/page-data';
+import { listHorses } from '@/modules/catalog';
+import { EmptyState } from '@/ui/empty-state';
+import { FilterForm, type FilterField } from '@/ui/filter-form';
+import {
+  filterHorsesByStatus,
+  HorseList,
+  paginateHorses,
+  parseHorseFilters,
+} from '@/ui/horses';
+import { PageTransition } from '@/ui/page-transition';
+import { Pagination } from '@/ui/pagination';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const resolvedLocale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale: resolvedLocale, namespace: 'horses' });
+
+  return buildPageMetadata({
+    locale: resolvedLocale,
+    pathname: '/horses',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
+}
+
+export default async function HorsesPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ locale: rawLocale }, rawParams] = await Promise.all([params, searchParams]);
+  const locale: Locale = hasLocale(routing.locales, rawLocale)
+    ? rawLocale
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: 'horses' });
+  const filters = parseHorseFilters(rawParams);
+
+  const queryOpts = {
+    country: filters.country,
+    legend: filters.legend,
+    sort: filters.sort,
+  };
+
+  const rows = filters.q
+    ? await listHorses(await getPageDb(), { ...queryOpts, q: filters.q })
+    : await getCachedHorses(queryOpts);
+
+  const filtered = filterHorsesByStatus(rows, filters.status);
+  const paginated = paginateHorses(filtered, filters.page);
+
+  const hasActiveFilters = Boolean(
+    filters.country || filters.status || filters.legend || filters.q || filters.sort !== 'name',
+  );
+
+  const fields: FilterField[] = [
+    {
+      kind: 'select',
+      name: 'country',
+      label: t('filters.country'),
+      value: filters.country,
+      options: [
+        { value: 'JP', label: t('countries.JP') },
+        { value: 'US', label: t('countries.US') },
+      ],
+    },
+    {
+      kind: 'select',
+      name: 'status',
+      label: t('filters.status'),
+      value: filters.status,
+      options: [
+        { value: 'active', label: t('activeStatus') },
+        { value: 'retired', label: t('retiredStatus') },
+      ],
+    },
+    {
+      kind: 'select',
+      name: 'sort',
+      label: t('sortLabel'),
+      value: filters.sort,
+      allLabel: '',
+      options: [
+        { value: 'name', label: t('sort.name') },
+        { value: 'wins', label: t('sort.wins') },
+        { value: 'year', label: t('sort.year') },
+      ],
+    },
+    {
+      kind: 'search',
+      name: 'q',
+      label: t('filters.search'),
+      value: filters.q,
+      placeholder: t('filters.searchPlaceholder'),
+    },
+    {
+      kind: 'checkbox',
+      name: 'legend',
+      label: t('legendsOnly'),
+      value: '1',
+      checked: Boolean(filters.legend),
+    },
+  ];
+
+  const paginationParams: Record<string, string | undefined> = {
+    country: filters.country,
+    status: filters.status,
+    legend: filters.legend ? '1' : undefined,
+    sort: filters.sort !== 'name' ? filters.sort : undefined,
+    q: filters.q,
+  };
+  const filterKey = JSON.stringify(paginationParams);
+
+  return (
+    <PageTransition>
+      <div className="mx-auto w-[min(1240px,100%-36px)] py-12 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:py-16">
+        <div className="rr-prose">
+          <h1
+            tabIndex={-1}
+            className="text-[clamp(2.1rem,4vw,3.4rem)] font-semibold text-ink"
+          >
+            {t('heading')}
+          </h1>
+          <p className="mt-4 text-[1.08rem] text-muted">{t('intro')}</p>
+        </div>
+
+        <FilterForm
+          key={filterKey}
+          action="/horses"
+          heading={t('filters.heading')}
+          fields={fields}
+          hasActiveFilters={hasActiveFilters}
+          className="mt-8"
+        />
+
+        <p role="status" aria-live="polite" className="mt-6 text-sm text-muted tabular-nums">
+          {paginated.total === 0
+            ? t('resultsCountEmpty')
+            : t('resultsCount', {
+                from: paginated.from,
+                to: paginated.to,
+                total: paginated.total,
+              })}
+        </p>
+
+        {paginated.items.length === 0 ? (
+          <EmptyState
+            className="mt-6"
+            title={t('emptyTitle')}
+            body={t('emptyBody')}
+            action={{ href: '/horses', label: t('backToList'), variant: 'quiet' }}
+          />
+        ) : (
+          <HorseList horses={paginated.items} locale={locale} />
+        )}
+
+        <Pagination
+          pathname="/horses"
+          page={paginated.page}
+          pages={paginated.pages}
+          searchParams={paginationParams}
+          className="mt-8"
+        />
+      </div>
+    </PageTransition>
+  );
+}

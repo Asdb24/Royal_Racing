@@ -2,9 +2,26 @@
   "horses": {
     "metaTitle": "Horses — Royal Racing",
     "metaDescription": "Champions and notable racehorses from the United States and Japan.",
+    "detailMetaTitle": "{name} — Horses — Royal Racing",
+    "detailMetaDescription": "Career record, major titles, jockeys, and timeline moments for {name}.",
     "heading": "Horses",
-    "intro": "Filter notable horses by country or legend status, and sort by name, wins, or year foaled.",
+    "intro": "Filter notable horses by country, status, or legend designation, and sort by name, wins, or year foaled.",
+    "backToList": "All horses",
+    "resultsCount": "Showing {from}–{to} of {total} horses",
+    "resultsCountEmpty": "0 horses match your filters",
+    "filters": {
+      "heading": "Filter horses",
+      "country": "Country",
+      "status": "Status",
+      "search": "Search by name",
+      "searchPlaceholder": "e.g. Deep Impact, Secretariat, Haru Urara"
+    },
+    "countries": {
+      "US": "United States",
+      "JP": "Japan"
+    },
     "legendsOnly": "Legends only",
+    "legendBadge": "Legend",
     "sortLabel": "Sort by",
     "sort": {
       "name": "Name",
@@ -12,7 +29,13 @@
       "year": "Year foaled"
     },
     "recordLabel": "Record",
+    "recordSummary": "{wins, plural, one {# win} other {# wins}} in {starts, plural, one {# start} other {# starts}}",
+    "winlessNoteTitle": "A beloved runner without a win",
+    "winlessNoteBody": "Though this horse finished without a victory across {starts} career starts, steady effort and a healthy racing life earned lasting affection from fans.",
+    "countryLabel": "Country",
     "foaledLabel": "Foaled",
+    "sexLabel": "Sex",
+    "statusLabel": "Status",
     "sex": {
       "horse": "Horse",
       "mare": "Mare",
@@ -21,9 +44,17 @@
     "activeStatus": "Active",
     "retiredStatus": "Retired",
     "titlesHeading": "Major titles",
+    "noTitlesNote": "No major graded titles recorded in this catalog.",
     "jockeysHeading": "Associated jockeys",
+    "noJockeysNote": "No associated jockeys recorded yet.",
     "historyHeading": "Timeline moments",
+    "noEventsNote": "No racecourse timeline events linked to this horse yet.",
     "recordAsOf": "As of {date}",
-    "silkCaption": "Illustrative racing silks"
+    "silkCaption": "Illustrative racing silks",
+    "silkListNote": "Racing silks shown beside each horse are illustrative diagrams, not official registered colors.",
+    "sourceLabel": "Horse source",
+    "emptyTitle": "No matching horses",
+    "emptyBody": "No horses match your current filters. Clear filters to view the full list.",
+    "notFoundTitle": "Horse not found"
   }
 }

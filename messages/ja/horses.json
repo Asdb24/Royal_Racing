@@ -2,9 +2,26 @@
   "horses": {
     "metaTitle": "競走馬 — Royal Racing",
     "metaDescription": "日本とアメリカの名馬・注目馬の戦績と主な勝ち鞍を紹介します。",
+    "detailMetaTitle": "{name} — 競走馬 — Royal Racing",
+    "detailMetaDescription": "{name}の通算成績、主な勝ち鞍、騎乗騎手、関連する年表の出来事をご覧いただけます。",
     "heading": "競走馬",
-    "intro": "国や名馬指定で絞り込み、馬名・勝利数・生年で並べ替えられます。",
+    "intro": "国・現役状況・名馬指定で絞り込み、馬名・勝利数・生年で並べ替えられます。",
+    "backToList": "競走馬一覧に戻る",
+    "resultsCount": "{total}頭中 {from}〜{to}頭を表示",
+    "resultsCountEmpty": "条件に合う競走馬は0頭です",
+    "filters": {
+      "heading": "競走馬を絞り込む",
+      "country": "国",
+      "status": "現役状況",
+      "search": "馬名で検索",
+      "searchPlaceholder": "例：ディープインパクト、セクレタリアト"
+    },
+    "countries": {
+      "US": "アメリカ",
+      "JP": "日本"
+    },
     "legendsOnly": "名馬のみ",
+    "legendBadge": "名馬",
     "sortLabel": "並べ替え",
     "sort": {
       "name": "馬名順",
@@ -12,7 +29,13 @@
       "year": "生年順"
     },
     "recordLabel": "通算成績",
+    "recordSummary": "{starts}戦{wins}勝",
+    "winlessNoteTitle": "未勝利のまま愛された一頭",
+    "winlessNoteBody": "通算{starts}戦で勝利には届きませんでしたが、無事に走り続ける姿と粘り強さが多くのファンに長く親しまれました。",
+    "countryLabel": "生産・所属国",
     "foaledLabel": "生年",
+    "sexLabel": "性別",
+    "statusLabel": "状況",
     "sex": {
       "horse": "牡",
       "mare": "牝",
@@ -21,9 +44,17 @@
     "activeStatus": "現役",
     "retiredStatus": "引退",
     "titlesHeading": "主な勝ち鞍",
+    "noTitlesNote": "この一覧に登録されている主な重賞タイトルはありません。",
     "jockeysHeading": "主な騎乗騎手",
+    "noJockeysNote": "関連する騎手はまだ登録されていません。",
     "historyHeading": "年表の出来事",
+    "noEventsNote": "関連する競馬場の年表イベントはまだ登録されていません。",
     "recordAsOf": "{date}時点",
-    "silkCaption": "勝負服イメージ"
+    "silkCaption": "勝負服イメージ",
+    "silkListNote": "表示されている勝負服はイメージ図です。実際の登録勝負服とは異なります。",
+    "sourceLabel": "情報源",
+    "emptyTitle": "該当する競走馬がいません",
+    "emptyBody": "条件に合う競走馬が見つかりませんでした。条件をリセットして一覧をご覧ください。",
+    "notFoundTitle": "競走馬が見つかりません"
   }
 }
