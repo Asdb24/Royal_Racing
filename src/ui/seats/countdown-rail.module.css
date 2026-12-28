@@ -1,0 +1,84 @@
+.countdownRoot {
+  display: grid;
+  gap: 10px;
+}
+
+.countdownRow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.countdownSvg {
+  width: 96px;
+  height: 54px;
+  display: block;
+}
+
+.railBg {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.railFg {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--motion-base) var(--ease-rail);
+}
+
+.countdownUrgent .railFg,
+.countdownExpired .railFg {
+  stroke: var(--color-finish);
+}
+
+.countdownTime {
+  display: block;
+  font-size: max(20px, 1.35rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownUrgent .countdownTime,
+.countdownExpired .countdownTime {
+  color: var(--color-finish);
+}
+
+.countdownSub {
+  display: block;
+  font-size: max(16px, 0.94rem);
+  color: var(--color-muted);
+}
+
+.countdownWarning {
+  margin: 0;
+  font-size: max(16px, 0.94rem);
+  font-weight: 600;
+  color: var(--color-finish);
+}
+
+.countdownActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railFg {
+    transition: none;
+  }
+}
+
+:global(html[data-motion='off']) .railFg {
+  transition: none;
+}
+
+:global(html[data-contrast='high']) .railBg {
+  stroke: #767676;
+}

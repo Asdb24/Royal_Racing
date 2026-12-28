@@ -1,0 +1,142 @@
+.listRoot {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.listHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.listHeading {
+  font-size: max(16px, 1.05rem);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.rowControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.rowSelect {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-field);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: max(16px, 1rem);
+  cursor: pointer;
+}
+
+.chipsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 48px;
+  min-width: 56px;
+  padding: 0 8px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: max(16px, 0.94rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 80ms var(--ease-rail);
+}
+
+.chip:not([aria-disabled='true']):active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.chip:hover:not([aria-disabled='true']):not([aria-pressed='true']) {
+  background: var(--color-mist);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+  font-weight: 600;
+}
+
+.chipHeld {
+  background: var(--color-mist);
+  border-color: var(--color-muted);
+  border-style: dashed;
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.chipSold {
+  background: var(--color-mist);
+  border-color: var(--color-field);
+  color: var(--color-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.chipWheelchair {
+  border-width: 2px;
+  border-color: var(--color-turf);
+}
+
+.chipCompanion {
+  border-width: 2px;
+  border-color: var(--color-turf);
+  border-radius: 12px;
+}
+
+.chipWheelchair[aria-pressed='true'],
+.chipCompanion[aria-pressed='true'] {
+  background: var(--color-turf);
+  border-color: var(--color-turf);
+  color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+  .chip:not([aria-disabled='true']):active {
+    transform: none;
+  }
+}
+
+:global(html[data-motion='off']) .chip {
+  transition: none;
+}
+
+:global(html[data-motion='off']) .chip:not([aria-disabled='true']):active {
+  transform: none;
+}
+
+:global(html[data-contrast='high']) .chipSold {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+:global(html[data-contrast='high']) .chipHeld {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
