@@ -38,7 +38,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -59,7 +59,7 @@
     "agsc_id": 25,
     "name_en": "Malibu Stakes",
     "venue_slug": "santa-anita",
-    "on_date": "2027-12-26",
+    "on_date": "",
     "date_2026": "2026-12-26",
     "date_status": "tentative",
     "surface": "dirt",
@@ -101,7 +101,7 @@
     "agsc_id": 41,
     "name_en": "American Oaks",
     "venue_slug": "santa-anita",
-    "on_date": "2027-12-26",
+    "on_date": "",
     "date_2026": "2026-12-26",
     "date_status": "tentative",
     "surface": "turf",
@@ -115,7 +115,7 @@
     "agsc_id": 43,
     "name_en": "La Brea Stakes",
     "venue_slug": "santa-anita",
-    "on_date": "2027-12-26",
+    "on_date": "",
     "date_2026": "2026-12-26",
     "date_status": "tentative",
     "surface": "dirt",
@@ -150,7 +150,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -178,7 +178,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -220,7 +220,7 @@
     "distance_raw": "1 1/4 miles",
     "distance_m": 2012,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -234,7 +234,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -276,14 +276,14 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
     "agsc_id": 111,
     "name_en": "Mathis Mile Stakes",
     "venue_slug": "santa-anita",
-    "on_date": "2027-12-26",
+    "on_date": "",
     "date_2026": "2026-12-26",
     "date_status": "tentative",
     "surface": "turf",
@@ -346,7 +346,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -388,7 +388,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -444,7 +444,7 @@
     "distance_raw": "7 furlongs",
     "distance_m": 1408,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -465,7 +465,7 @@
     "agsc_id": 183,
     "name_en": "Laffit Pincay Jr. Stakes",
     "venue_slug": "santa-anita",
-    "on_date": "2027-12-26",
+    "on_date": "",
     "date_2026": "2026-12-26",
     "date_status": "tentative",
     "surface": "dirt",
@@ -486,7 +486,7 @@
     "distance_raw": "1 1/4 miles",
     "distance_m": 2012,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -500,7 +500,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -598,7 +598,7 @@
     "distance_raw": "1 1/4 miles",
     "distance_m": 2012,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -724,7 +724,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -808,7 +808,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -822,7 +822,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -864,7 +864,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -906,7 +906,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -920,7 +920,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -934,7 +934,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -976,7 +976,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -990,7 +990,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1004,7 +1004,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.horseracingnation.com/p/stakes-schedule",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1018,7 +1018,7 @@
     "distance_raw": "1 1/4 miles",
     "distance_m": 2012,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1060,21 +1060,21 @@
     "distance_raw": "6 furlongs",
     "distance_m": 1207,
     "start_local": "",
-    "source_url": "https://www.horseracingnation.com/p/stakes-schedule",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
     "agsc_id": 338,
     "name_en": "Monrovia Stakes",
     "venue_slug": "santa-anita",
-    "on_date": "2027-04-03",
+    "on_date": "2027-04-17",
     "date_2026": "2026-04-04",
     "date_status": "confirmed",
     "surface": "turf",
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1088,7 +1088,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1102,7 +1102,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1144,7 +1144,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1158,7 +1158,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1186,7 +1186,7 @@
     "distance_raw": "1 1/2 miles",
     "distance_m": 2414,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1200,7 +1200,7 @@
     "distance_raw": "1 1/4 miles",
     "distance_m": 2012,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1214,7 +1214,7 @@
     "distance_raw": "abt. 1 3/4 miles",
     "distance_m": 2816,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1228,7 +1228,7 @@
     "distance_raw": "7 furlongs",
     "distance_m": 1408,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1242,14 +1242,14 @@
     "distance_raw": "7 furlongs",
     "distance_m": 1408,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
     "agsc_id": 403,
     "name_en": "Joe Hernandez Stakes",
     "venue_slug": "santa-anita",
-    "on_date": "2027-12-26",
+    "on_date": "",
     "date_2026": "2026-12-26",
     "date_status": "tentative",
     "surface": "turf",
@@ -1270,7 +1270,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1284,7 +1284,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1354,7 +1354,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1383,7 +1383,8 @@
     "distance_m": 1710,
     "start_local": "",
     "source_url": "https://en.wikipedia.org/wiki/La_Jolla_Handicap",
-    "unresolved": false
+    "unresolved": false,
+    "base_date_reason": "Eliminated from Del Mar stakes schedule starting 2026 (last run 2025-08-03, winner The Padre (IRE))."
   },
   {
     "agsc_id": 434,
@@ -1410,7 +1411,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1424,7 +1425,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1480,7 +1481,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1494,7 +1495,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1508,7 +1509,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1522,7 +1523,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1536,7 +1537,7 @@
     "distance_raw": "7 furlongs",
     "distance_m": 1408,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1550,7 +1551,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1578,7 +1579,7 @@
     "distance_raw": "1 mile",
     "distance_m": 1609,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1634,7 +1635,7 @@
     "distance_raw": "1 1/4 miles",
     "distance_m": 2012,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1648,7 +1649,7 @@
     "distance_raw": "1 1/2 miles",
     "distance_m": 2414,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1662,7 +1663,7 @@
     "distance_raw": "1 1/2 miles",
     "distance_m": 2414,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1676,7 +1677,7 @@
     "distance_raw": "6 furlongs",
     "distance_m": 1207,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1690,7 +1691,7 @@
     "distance_raw": "abt. 6 1/2 furlongs",
     "distance_m": 1308,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1732,7 +1733,7 @@
     "distance_raw": "6 furlongs",
     "distance_m": 1207,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1774,7 +1775,7 @@
     "distance_raw": "6 furlongs",
     "distance_m": 1207,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
@@ -1788,7 +1789,7 @@
     "distance_raw": "6 furlongs",
     "distance_m": 1207,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf",
     "unresolved": false
   },
   {
@@ -1802,7 +1803,7 @@
     "distance_raw": "6 furlongs",
     "distance_m": 1207,
     "start_local": "",
-    "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
+    "source_url": "https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf",
     "unresolved": false
   },
   {
