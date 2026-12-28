@@ -1,56 +1,101 @@
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { parseDatabaseEnv, parseEnv } from './env';
 
-const VALID_ENV = {
-  DATABASE_URL: 'postgres://royal:royal@localhost:5433/royal',
+const VALID_DB = 'postgres://royal:royal@localhost:5433/royal';
+const VALID_SITE = 'https://royal.example';
+const MAIL_AND_AUTH = {
   AUTH_SECRET: 'a'.repeat(32),
-  APP_URL: 'http://localhost:3000',
   SMTP_URL: 'smtp://127.0.0.1:1025',
   MAIL_FROM: 'Royal Racing <noreply@royal-racing.example>',
 };
+const VALID_ENV = { DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, ...MAIL_AND_AUTH };
 
-describe('parseDatabaseEnv', () => {
-  it('nêu tên biến bị thiếu', () => {
-    expect(() => parseDatabaseEnv({})).toThrow(/DATABASE_URL/);
-  });
+it('names DATABASE_URL when missing', () => {
+  expect(() => parseEnv({ ...MAIL_AND_AUTH, SITE_URL: VALID_SITE })).toThrow(/DATABASE_URL/);
+});
 
-  it('từ chối địa chỉ sai dạng hoặc sai giao thức', () => {
-    expect(() => parseDatabaseEnv({ DATABASE_URL: 'abc' })).toThrow(/DATABASE_URL/);
-    expect(() => parseDatabaseEnv({ DATABASE_URL: 'http://localhost:5433/royal' })).toThrow(
-      /DATABASE_URL/,
-    );
-  });
+it('lets database commands run without the web settings', () => {
+  expect(parseDatabaseEnv({ DATABASE_URL: VALID_DB })).toEqual({ DATABASE_URL: VALID_DB });
+  expect(() => parseDatabaseEnv({ SITE_URL: VALID_SITE })).toThrow(/DATABASE_URL/);
+});
 
-  it('chấp nhận địa chỉ postgres hợp lệ', () => {
-    const url = 'postgres://royal:royal@localhost:5433/royal';
-    expect(parseDatabaseEnv({ DATABASE_URL: url })).toEqual({ DATABASE_URL: url });
+it('rejects malformed DATABASE_URL', () => {
+  expect(() => parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: 'abc', SITE_URL: VALID_SITE })).toThrow(/DATABASE_URL/);
+});
+
+it('rejects non-postgres DATABASE_URL protocol', () => {
+  expect(() =>
+    parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: 'http://localhost:5433/royal', SITE_URL: VALID_SITE }),
+  ).toThrow(/DATABASE_URL/);
+});
+
+it('names SITE_URL when missing', () => {
+  expect(() => parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB })).toThrow(/SITE_URL/);
+});
+
+it('rejects empty or malformed SITE_URL', () => {
+  expect(() => parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: '   ' })).toThrow(/SITE_URL/);
+  expect(() => parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: 'not-a-url' })).toThrow(/SITE_URL/);
+});
+
+it('rejects non-http SITE_URL protocols', () => {
+  expect(() => parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: 'ftp://royal.example' })).toThrow(
+    /SITE_URL/,
+  );
+  expect(() => parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: 'javascript:alert(1)' })).toThrow(
+    /SITE_URL/,
+  );
+});
+
+it('rejects SITE_URL with embedded credentials, query string, or hash fragment', () => {
+  expect(() =>
+    parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: 'https://user:pass@royal.example' }),
+  ).toThrow(/SITE_URL/);
+  expect(() =>
+    parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: 'https://royal.example?x=1' }),
+  ).toThrow(/SITE_URL/);
+  expect(() =>
+    parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: 'https://royal.example#top' }),
+  ).toThrow(/SITE_URL/);
+});
+
+it('trims whitespace and strips trailing slashes on SITE_URL', () => {
+  expect(
+    parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: `  ${VALID_DB}  `, SITE_URL: `  ${VALID_SITE}///  ` }),
+  ).toEqual({
+    ...MAIL_AND_AUTH,
+    TRUSTED_PROXIES: [],
+    DATABASE_URL: VALID_DB,
+    SITE_URL: VALID_SITE,
   });
 });
 
-describe('parseEnv', () => {
-  it('nêu tên từng biến bắt buộc bị thiếu', () => {
-    expect(() => parseEnv({})).toThrow(/DATABASE_URL/);
-    expect(() => parseEnv({})).toThrow(/AUTH_SECRET/);
-    expect(() => parseEnv({})).toThrow(/APP_URL/);
-    expect(() => parseEnv({})).toThrow(/SMTP_URL/);
-    expect(() => parseEnv({})).toThrow(/MAIL_FROM/);
+it('accepts http localhost SITE_URL for local runs', () => {
+  expect(parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: VALID_DB, SITE_URL: 'http://localhost:3000/' })).toEqual({
+    ...MAIL_AND_AUTH,
+    TRUSTED_PROXIES: [],
+    DATABASE_URL: VALID_DB,
+    SITE_URL: 'http://localhost:3000',
   });
+});
 
-  it('từ chối AUTH_SECRET ngắn hơn 32 ký tự', () => {
-    expect(() => parseEnv({ ...VALID_ENV, AUTH_SECRET: 'short' })).toThrow(/AUTH_SECRET/);
-  });
+it('names every missing sign-in and mail setting', () => {
+  const parseBare = () => parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE });
+  expect(parseBare).toThrow(/AUTH_SECRET/);
+  expect(parseBare).toThrow(/SMTP_URL/);
+  expect(parseBare).toThrow(/MAIL_FROM/);
+});
 
-  it('từ chối APP_URL, SMTP_URL và MAIL_FROM không hợp lệ', () => {
-    expect(() => parseEnv({ ...VALID_ENV, APP_URL: 'ftp://localhost:3000' })).toThrow(/APP_URL/);
-    expect(() => parseEnv({ ...VALID_ENV, SMTP_URL: 'http://127.0.0.1:1025' })).toThrow(/SMTP_URL/);
-    expect(() => parseEnv({ ...VALID_ENV, MAIL_FROM: 'not-an-email' })).toThrow(/MAIL_FROM/);
-  });
+it('rejects a short secret, a non-SMTP mail server and a sender without an address', () => {
+  expect(() => parseEnv({ ...VALID_ENV, AUTH_SECRET: 'short' })).toThrow(/AUTH_SECRET/);
+  expect(() => parseEnv({ ...VALID_ENV, SMTP_URL: 'http://127.0.0.1:1025' })).toThrow(/SMTP_URL/);
+  expect(() => parseEnv({ ...VALID_ENV, MAIL_FROM: 'not-an-email' })).toThrow(/MAIL_FROM/);
+});
 
-  it('chấp nhận cấu hình đầy đủ và phân tích TRUSTED_PROXIES tuỳ chọn', () => {
-    expect(parseEnv(VALID_ENV)).toEqual({ ...VALID_ENV, TRUSTED_PROXIES: [] });
-    expect(parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: ' 127.0.0.1, 10.0.0.1 , ' })).toEqual({
-      ...VALID_ENV,
-      TRUSTED_PROXIES: ['127.0.0.1', '10.0.0.1'],
-    });
-  });
+it('splits the optional trusted proxy list', () => {
+  expect(parseEnv(VALID_ENV).TRUSTED_PROXIES).toEqual([]);
+  expect(parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: ' 127.0.0.1, 10.0.0.1 , ' }).TRUSTED_PROXIES).toEqual([
+    '127.0.0.1',
+    '10.0.0.1',
+  ]);
 });

@@ -19,7 +19,7 @@ function getHandler(): ReturnType<typeof toNextJsHandler> {
         after(() => work);
       },
       secret: config.AUTH_SECRET,
-      appUrl: config.APP_URL,
+      siteUrl: config.SITE_URL,
       trustedProxies: config.TRUSTED_PROXIES,
     });
     cachedHandler = toNextJsHandler(auth);

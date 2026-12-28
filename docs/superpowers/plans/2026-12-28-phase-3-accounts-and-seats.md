@@ -91,7 +91,7 @@ it('drop xoá đúng database của mình', async () => { const name = await dbN
   - `getViewer(db, headers): Promise<Viewer | null>`, `Viewer = { id: string; name: string; email: string; emailVerified: boolean; role: Role; locale: Locale }`
   - `requireRole(viewer, ...roles): Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>`
   - `type Mailer = { send(mail: { to: string; subject: string; text: string; html: string }): Promise<void> }`; `verifyMail(locale, { name, url })`, `resetMail(locale, { name, url })`
-- Biến môi trường mới, đều bắt buộc: `AUTH_SECRET` (từ 32 ký tự), `APP_URL`, `SMTP_URL`, `MAIL_FROM`. Tuỳ chọn: `TRUSTED_PROXIES`.
+- Biến môi trường mới, đều bắt buộc: `AUTH_SECRET` (từ 32 ký tự), `SITE_URL`, `SMTP_URL`, `MAIL_FROM`. Tuỳ chọn: `TRUSTED_PROXIES`.
 
 - [ ] **Step 1: Test thất bại**
 
@@ -146,7 +146,7 @@ E2e: đăng ký → mở thư trong Mailpit qua API → bấm liên kết → đ
 
 **Interfaces:**
 - Produces:
-  - `buildStandSeats(stand: { kind; capacity }): SeatSpec[]`, `SeatSpec = { block: 1|2; row: string; number: number; type: 'standard'|'wheelchair'|'companion' }`
+  - `buildStandSeats(stand: { kind; capacity }): SeatSpec[]`, `SeatSpec = { block: 1|2|3|4; row: string; number: number; type: 'standard'|'wheelchair'|'companion' }`
   - `getLimits(db): Promise<{ holdMinutes: number; ticketsPerDay: number; salesCloseMinutes: number; holdExtensions: number }>`
 - Bảng:
 
@@ -160,13 +160,13 @@ E2e: đăng ký → mở thư trong Mailpit qua API → bấm liên kết → đ
 
   Ràng buộc: chỉ mục duy nhất `orders(userId) where status = 'pending'`; `pending` thì phải có `userId`; `state = 'held'` khi và chỉ khi có `expiresAt`; `totalMinor >= 0`. `settings` có sẵn 10, 6, 60, 2 từ migration.
 
-- Khán đài 180 chỗ: hàng A đến J, mỗi hàng 18 ghế, khối 1 là ghế 1 đến 9, khối 2 là 10 đến 18. Hàng A có 2 chỗ xe lăn (ghế 1 và 18), mỗi chỗ kèm một ghế người đi cùng (2 và 17). Vé đứng: hàng `S`, số 1 đến 200.
+- Khán đài 180 chỗ, theo bản mẫu đã duyệt: 9 hàng A đến I, mỗi hàng 20 ghế, bốn khối 5 ghế (1 đến 5, 6 đến 10, 11 đến 15, 16 đến 20). Hàng A có 2 chỗ xe lăn (ghế 1 và 20), mỗi chỗ kèm một ghế người đi cùng (2 và 19). Vé đứng: hàng `S`, số 1 đến 200.
 
 - [ ] **Step 1: Test thất bại**
 
 ```ts
 expect(buildStandSeats({ kind: 'reserved', capacity: 180 })).toHaveLength(180);
-expect(seats.filter((s) => s.type === 'wheelchair').map((s) => s.row + s.number)).toEqual(['A1', 'A18']);
+expect(seats.filter((s) => s.type === 'wheelchair').map((s) => s.row + s.number)).toEqual(['A1', 'A20']);
 expect(new Set(seats.map((s) => s.row + '-' + s.number)).size).toBe(180);
 expect(await countSeats(db)).toBe(await sumCapacity(db));                       // sau khi nhập dữ liệu thật
 await importAll(db); await importAll(db); expect(await countSeats(db)).toBe(before); // nhập lại không đẻ thêm ghế
@@ -249,16 +249,17 @@ it('tạo quá 20 đơn trong một phút bị TOO_MANY_REQUESTS', ...);
   - `findBestSeats(db, { raceDayId, count, maxPriceMinor?, standCode?, wheelchair? }): Promise<number[] | null>`
   - `GET /api/race-days/<slug>/availability?stand=<code>`: `{ serverTime, stands, seats }`, `Cache-Control: no-store`, không chứa mã người dùng hay mã đơn
 
-- Ghế đẹp nhất: khán đài đắt nhất trong ngân sách trước (`finish`, `main`, `bend`); trong khán đài lấy cụm liền nhau cùng hàng, cùng khối, gần lối giữa và hàng E, F nhất; không để lẻ đúng một ghế trống cạnh cụm nếu còn cách khác. Không tự xếp vào chỗ xe lăn hay ghế đi cùng trừ khi `wheelchair`. Không đủ ghế liền nhau thì trả `null`, không tự tách nhóm.
+- Ghế đẹp nhất: khán đài đắt nhất trong ngân sách trước (`finish`, `main`, `bend`); trong khán đài lấy cụm số ghế liên tiếp cùng hàng, gần giữa hàng và hàng E nhất; cùng khối thì hơn, chỉ bắc qua một lối đi khi nhóm trên 5 người hoặc không khối nào đủ chỗ; không để lẻ đúng một ghế trống cạnh cụm nếu còn cách khác. Không tự xếp vào chỗ xe lăn hay ghế đi cùng trừ khi `wheelchair`. Không đủ ghế liền nhau thì trả `null`, không tự tách nhóm.
 
 - [ ] **Step 1: Test thất bại**
 
 ```ts
-expect(label(await best({ count: 2 }))).toEqual(['finish E8', 'finish E9']);
+expect(label(await best({ count: 2 }))).toEqual(['finish E9', 'finish E10']);
 expect(label(await best({ count: 2, maxPriceMinor: 12000 }))[0]).toMatch(/^main/);
 expect(await best({ count: 2, maxPriceMinor: 100 })).toBeNull();
 expect(await bestWhenOnlyFree(['E1', 'E3'], 2)).toBeNull();                         // không liền nhau
-expect(await bestWhenOnlyFree(['E9', 'E10'], 2)).toBeNull();                        // cách nhau lối đi
+expect(await bestWhenOnlyFree(['E10', 'E11'], 2)).toEqual(['E10', 'E11']);          // bắc qua lối đi khi không còn cách khác
+expect(label(await best({ count: 6 }))).toHaveLength(6);                             // nhóm 6 người vẫn ngồi liền nhau
 expect(label(await best({ count: 2, wheelchair: true }))).toEqual(['finish A1', 'finish A2']);
 expect((await seats({ viewerId: other })).find(bySeat('A3'))!.state).toBe('held');   // ghế quá hạn thì 'free'
 expect(JSON.stringify(await getJson(url))).not.toMatch(/userId|orderId|email/);

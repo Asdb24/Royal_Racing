@@ -1,0 +1,43 @@
+@theme static {
+  --color-paper: #FAFAF7;
+  --color-surface: #FFFFFF;
+  --color-mist: #EFF2EC;
+  --color-turf: #14553A;
+  --color-ink: #0D3323;
+  --color-muted: #3F5249;
+  --color-field: #6F8077;
+  --color-rule: #D8DED8;
+  --color-finish: #9E1B1E;
+  --font-sans: var(--font-familjen-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --motion-fast: 160ms;
+  --motion-base: 320ms;
+  --motion-page: 480ms;
+  --ease-rail: cubic-bezier(.22, 1, .36, 1);
+  --rr-track-dirt: #E3D3BD;
+  font-size: 112.5%;
+  view-transition-name: none;
+}
+
+html[data-size='large'] {
+  font-size: 131.25%;
+}
+
+html[data-size='largest'] {
+  font-size: 150%;
+}
+
+html[data-contrast='high'] {
+  --color-paper: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-mist: #FFFFFF;
+  --color-ink: #000000;
+  --color-turf: #063A24;
+  --color-muted: #000000;
+  --color-field: #000000;
+  --color-rule: #000000;
+  --color-finish: #8B0000;
+  --rr-track-dirt: #FFFFFF;
+}
