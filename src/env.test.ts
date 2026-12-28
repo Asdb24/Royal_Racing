@@ -1,11 +1,16 @@
 import { expect, it } from 'vitest';
-import { parseEnv } from './env';
+import { parseDatabaseEnv, parseEnv } from './env';
 
 const VALID_DB = 'postgres://royal:royal@localhost:5433/royal';
 const VALID_SITE = 'https://royal.example';
 
 it('names DATABASE_URL when missing', () => {
   expect(() => parseEnv({ SITE_URL: VALID_SITE })).toThrow(/DATABASE_URL/);
+});
+
+it('lets database commands run without the web settings', () => {
+  expect(parseDatabaseEnv({ DATABASE_URL: VALID_DB })).toEqual({ DATABASE_URL: VALID_DB });
+  expect(() => parseDatabaseEnv({ SITE_URL: VALID_SITE })).toThrow(/DATABASE_URL/);
 });
 
 it('rejects malformed DATABASE_URL', () => {

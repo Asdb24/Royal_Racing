@@ -28,12 +28,15 @@ function isSiteUrl(value: string): boolean {
   }
 }
 
-const envSchema = z.object({
+const databaseEnvSchema = z.object({
   DATABASE_URL: z
     .string({ error: 'DATABASE_URL is required' })
     .trim()
     .min(1, 'DATABASE_URL is required')
     .refine(isPostgresUrl, 'DATABASE_URL must be a valid postgres:// or postgresql:// URL'),
+});
+
+const envSchema = databaseEnvSchema.extend({
   SITE_URL: z
     .string({ error: 'SITE_URL is required' })
     .trim()
@@ -42,10 +45,13 @@ const envSchema = z.object({
     .transform((value) => value.replace(/\/+$/, '')),
 });
 
+export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 export type Env = z.infer<typeof envSchema>;
 
-export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+type EnvSource = Record<string, string | undefined>;
+
+function parseWith<T>(schema: z.ZodType<T>, source: EnvSource): T {
+  const result = schema.safeParse(source);
   if (!result.success) {
     const details = result.error.issues
       .map((issue) => {
@@ -56,6 +62,19 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
     throw new Error(`Invalid environment configuration: ${details}`);
   }
   return result.data;
+}
+
+export function parseEnv(source: EnvSource): Env {
+  return parseWith(envSchema, source);
+}
+
+export function parseDatabaseEnv(source: EnvSource): DatabaseEnv {
+  return parseWith(databaseEnvSchema, source);
+}
+
+/** Migration and import commands need the database only, not the web settings. */
+export function databaseEnv(): DatabaseEnv {
+  return parseDatabaseEnv(process.env);
 }
 
 let cachedKey: string | undefined;
