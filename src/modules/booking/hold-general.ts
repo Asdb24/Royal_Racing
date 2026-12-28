@@ -139,7 +139,9 @@ async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldO
     throw new RollbackError<'RETRY'>('RETRY');
   }
 
-  const expiresAt = new Date(now.getTime() + limits.holdMinutes * 60_000);
+  const expiresAt = new Date(
+    Math.min(now.getTime() + limits.holdMinutes * 60_000, lockedDay!.firstRaceAt.getTime()),
+  );
   return persistHoldOrder(tdb, {
     userId: input.userId,
     raceDayId: input.raceDayId,

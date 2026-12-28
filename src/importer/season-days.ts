@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { queryRows, type Db } from '@/db/client';
-import { raceDays, raceDayStands } from '@/db/schema';
+import type { Db } from '@/db/client';
+import { raceDays, raceDayStands, settings } from '@/db/schema';
+import { DEFAULT_REFUND_POLICY, type RefundPolicy } from '@/modules/tickets';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import type { LoadedSeasonFile } from './types';
 import type { DEFAULT_STANDS, StandRecord, VenueRecord } from './venues';
@@ -101,7 +102,30 @@ export function aggregateRaceDays(
   return dayAgg;
 }
 
-function buildRaceDayValues(agg: RaceDayAggregate) {
+function parsePolicySetting(raw: unknown): RefundPolicy {
+  const c = typeof raw === 'object' && raw !== null ? (raw as Partial<RefundPolicy>) : null;
+  if (
+    c &&
+    typeof c.fullBeforeHours === 'number' &&
+    typeof c.partialBeforeHours === 'number' &&
+    typeof c.partialBps === 'number' &&
+    c.fullBeforeHours >= c.partialBeforeHours &&
+    c.partialBeforeHours >= 0 &&
+    Number.isInteger(c.partialBps) &&
+    c.partialBps >= 0 &&
+    c.partialBps <= 10_000
+  ) {
+    return { fullBeforeHours: c.fullBeforeHours, partialBeforeHours: c.partialBeforeHours, partialBps: c.partialBps };
+  }
+  return DEFAULT_REFUND_POLICY;
+}
+
+async function loadRefundPolicySetting(tx: Db): Promise<RefundPolicy> {
+  const [row] = await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, 'refund_policy'));
+  return parsePolicySetting(row?.value);
+}
+
+function buildRaceDayValues(agg: RaceDayAggregate, refundPolicy: RefundPolicy) {
   const defaultTime = defaultOpeningTime(agg.country);
   const candidates = [sqlLocalTimestamp(agg.onDate, defaultTime, agg.timezone)];
   if (agg.earliestIncomingStartLocal !== null) {
@@ -120,6 +144,7 @@ function buildRaceDayValues(agg: RaceDayAggregate) {
     timeEstimated: true,
     status: 'on_sale' as const,
     dateStatus: agg.tentative ? ('tentative' as const) : ('confirmed' as const),
+    refundPolicy,
   };
 }
 
@@ -166,6 +191,7 @@ export async function upsertRaceDays(
     return raceDayIdByKey;
   }
 
+  const refundPolicy = await loadRefundPolicySetting(tx);
   const venueSlugById = new Map<number, string>();
   const dayEntries = [...dayAgg.entries()];
   for (const [, agg] of dayEntries) {
@@ -175,7 +201,7 @@ export async function upsertRaceDays(
   for (const batch of chunks(dayEntries)) {
       const returned = await tx
       .insert(raceDays)
-      .values(batch.map(([, agg]) => buildRaceDayValues(agg)))
+      .values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy)))
       .onConflictDoUpdate({
         target: [raceDays.venueId, raceDays.onDate],
         set: {

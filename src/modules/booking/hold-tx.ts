@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { orders, raceDayStands, seatClaims, stands } from '@/db/schema';
+import { orders, outbox, payments, raceDayStands, seatClaims, stands } from '@/db/schema';
 import { RollbackError, persistHoldOrder, type PersistHoldInput } from './hold-persist';
 import type { BookingLimits, Currency, HoldError, SeatType, StandCode } from './types';
 
@@ -118,6 +118,15 @@ export function evaluateRaceDayOpen(
   return cutoffMs > now.getTime() ? 'OPEN' : 'CLOSED';
 }
 
+export function evaluateHeldOrderRaceDay(
+  day: LockedRaceDay | null,
+  now: Date,
+): 'OPEN' | 'NOT_FOUND' | 'CLOSED' {
+  if (!day) return 'NOT_FOUND';
+  if (day.status !== 'on_sale') return 'CLOSED';
+  return day.firstRaceAt.getTime() > now.getTime() ? 'OPEN' : 'CLOSED';
+}
+
 export async function checkRaceDayOpen(
   tx: Db,
   raceDayId: number,
@@ -142,6 +151,36 @@ export async function releaseLockedPendingOrder(
   now: Date,
 ): Promise<void> {
   if (!pending) return;
+  const openPayments = await queryRows<{
+    id: number;
+    gateway: 'stripe' | 'simulator';
+    gateway_ref: string;
+  }>(
+    tx,
+    sql`
+      SELECT id, gateway, gateway_ref
+      FROM payments
+      WHERE order_id = ${pending.id} AND status = 'open'
+      ORDER BY id
+      FOR UPDATE
+    `,
+  );
+  for (const payment of openPayments) {
+    const paymentId = Number(payment.id);
+    await tx.update(payments).set({ status: 'expired' }).where(eq(payments.id, paymentId));
+    await tx
+      .insert(outbox)
+      .values({
+        kind: 'expire_payment',
+        payload: {
+          paymentId,
+          gateway: payment.gateway,
+          gatewayRef: payment.gateway_ref,
+        },
+        dedupeKey: `expire_payment:${paymentId}`,
+      })
+      .onConflictDoNothing({ target: outbox.dedupeKey });
+  }
   await tx
     .delete(seatClaims)
     .where(and(eq(seatClaims.orderId, pending.id), eq(seatClaims.state, 'held')));

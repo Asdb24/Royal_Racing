@@ -6,12 +6,14 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
   unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import type { RefundPolicy } from '@/modules/tickets';
 import {
   currencyEnum,
   dateStatusEnum,
@@ -52,6 +54,10 @@ export const raceDays = pgTable(
     timeEstimated: boolean().notNull().default(true),
     status: raceDayStatusEnum().notNull().default('draft'),
     dateStatus: dateStatusEnum().notNull(),
+    refundPolicy: jsonb()
+      .$type<RefundPolicy>()
+      .notNull()
+      .default(sql`'{"fullBeforeHours":168,"partialBeforeHours":48,"partialBps":5000}'::jsonb`),
   },
   (table) => [
     unique('race_days_id_venue_unique').on(table.id, table.venueId),
@@ -59,6 +65,10 @@ export const raceDays = pgTable(
     index('race_days_on_date_idx').on(table.onDate),
     index('race_days_venue_idx').on(table.venueId),
     check('race_days_slug_non_empty', sql`btrim(${table.slug}) <> ''`),
+    check(
+      'race_days_refund_policy_valid',
+      sql`jsonb_typeof(${table.refundPolicy}) = 'object' AND jsonb_typeof(${table.refundPolicy}->'fullBeforeHours') = 'number' AND jsonb_typeof(${table.refundPolicy}->'partialBeforeHours') = 'number' AND jsonb_typeof(${table.refundPolicy}->'partialBps') = 'number' AND (${table.refundPolicy}->>'fullBeforeHours')::numeric >= (${table.refundPolicy}->>'partialBeforeHours')::numeric AND (${table.refundPolicy}->>'partialBeforeHours')::numeric >= 0 AND (${table.refundPolicy}->>'partialBps')::numeric BETWEEN 0 AND 10000`,
+    ),
   ],
 );
 

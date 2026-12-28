@@ -2,7 +2,9 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { orderItems, orders, seatClaims, seats, stands } from '@/db/schema';
 import {
+  evaluateHeldOrderRaceDay,
   isPositiveInt4,
+  lockRaceDayForShare,
   lockSeatsInOrder,
   lockUserForHold,
   readClockTimestamp,
@@ -109,24 +111,29 @@ async function runExtendHoldTx(
   tdb: Db,
   input: { userId: string; orderId: number },
 ): Promise<HeldOrder> {
+  const ref = (
+    await queryRows<{ race_day_id: number }>(
+      tdb,
+      sql`SELECT race_day_id FROM orders WHERE id = ${input.orderId} AND user_id = ${input.userId}`,
+    )
+  )[0];
+  if (!ref) throw new RollbackError<ExtendHoldError>('NOT_FOUND');
+
+  // Canonical lock order: race_days -> users -> orders -> seats
+  const lockedDay = await lockRaceDayForShare(tdb, Number(ref.race_day_id));
   await lockUserForHold(tdb, input.userId);
-  const rows = await queryRows<{
-    id: number;
-    code: string;
-    expires_at: Date | string;
-    total_minor: number;
-    currency: Currency;
-    extensions: number;
-  }>(
-    tdb,
-    sql`
-      SELECT id, code, expires_at, total_minor, currency, extensions
-      FROM orders
-      WHERE id = ${input.orderId} AND user_id = ${input.userId} AND status = 'pending'
-      FOR UPDATE
-    `,
-  );
-  const row = rows[0];
+  const row = (
+    await queryRows<{
+      id: number; code: string; expires_at: Date | string;
+      total_minor: number; currency: Currency; extensions: number;
+    }>(
+      tdb,
+      sql`
+        SELECT id, code, expires_at, total_minor, currency, extensions
+        FROM orders WHERE id = ${input.orderId} AND user_id = ${input.userId} AND status = 'pending' FOR UPDATE
+      `,
+    )
+  )[0];
   if (!row) throw new RollbackError<ExtendHoldError>('NOT_FOUND');
 
   const itemRows = await queryRows<{ seat_id: number }>(
@@ -136,16 +143,18 @@ async function runExtendHoldTx(
   await lockSeatsInOrder(tdb, itemRows.map((r) => Number(r.seat_id)));
   const now = await readClockTimestamp(tdb);
   const limits = await getLimits(tdb);
-
   const oldExpiresAt = new Date(row.expires_at);
-  if (oldExpiresAt.getTime() <= now.getTime()) {
-    throw new RollbackError<ExtendHoldError>('EXPIRED');
-  }
+  if (oldExpiresAt.getTime() <= now.getTime()) throw new RollbackError<ExtendHoldError>('EXPIRED');
+  if (evaluateHeldOrderRaceDay(lockedDay, now) !== 'OPEN') throw new RollbackError<ExtendHoldError>('EXPIRED');
   if (Number(row.extensions) >= limits.holdExtensions) {
     throw new RollbackError<ExtendHoldError>('NO_EXTENSIONS_LEFT');
   }
-
-  const newExpiresAt = new Date(oldExpiresAt.getTime() + limits.holdMinutes * 60_000);
+  const newExpiresAt = new Date(
+    Math.min(oldExpiresAt.getTime() + limits.holdMinutes * 60_000, lockedDay!.firstRaceAt.getTime()),
+  );
+  if (newExpiresAt.getTime() <= oldExpiresAt.getTime()) {
+    throw new RollbackError<ExtendHoldError>('NO_EXTENSIONS_LEFT');
+  }
   await tdb
     .update(orders)
     .set({ expiresAt: newExpiresAt, extensions: Number(row.extensions) + 1 })
@@ -154,15 +163,10 @@ async function runExtendHoldTx(
     .update(seatClaims)
     .set({ expiresAt: newExpiresAt })
     .where(and(eq(seatClaims.orderId, input.orderId), eq(seatClaims.state, 'held')));
-
   const items = await loadOrderItems(tdb, input.orderId);
   return {
-    orderId: Number(row.id),
-    code: row.code,
-    expiresAt: newExpiresAt,
-    totalMinor: Number(row.total_minor),
-    currency: row.currency,
-    items,
+    orderId: Number(row.id), code: row.code, expiresAt: newExpiresAt,
+    totalMinor: Number(row.total_minor), currency: row.currency, items,
   };
 }
 

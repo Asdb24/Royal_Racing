@@ -3,15 +3,42 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const SECRET_KEYS = [
+  'AUTH_SECRET',
+  'TICKET_SECRET',
+  'PAYMENT_SIMULATOR_SECRET',
+  'JOBS_SECRET',
+];
+
+function generateDistinctSecrets(count) {
+  const secrets = [];
+  const seen = new Set();
+  while (secrets.length < count) {
+    const candidate = crypto.randomBytes(32).toString('base64url');
+    if (!seen.has(candidate)) {
+      seen.add(candidate);
+      secrets.push(candidate);
+    }
+  }
+  return secrets;
+}
+
 export function setupEnv(rootDir = process.cwd()) {
   const examplePath = path.join(rootDir, '.env.example');
   const envPath = path.join(rootDir, '.env');
   const template = fs.readFileSync(examplePath, 'utf8');
-  const secret = crypto.randomBytes(32).toString('base64url');
-  if (!/^AUTH_SECRET=[^\r\n]*/m.test(template)) {
-    throw new Error('.env.example must contain an AUTH_SECRET= line');
+  const values = generateDistinctSecrets(SECRET_KEYS.length);
+  let content = template;
+
+  for (let i = 0; i < SECRET_KEYS.length; i++) {
+    const key = SECRET_KEYS[i];
+    const pattern = new RegExp(`^${key}=[^\\r\\n]*`, 'm');
+    if (!pattern.test(content)) {
+      throw new Error(`.env.example must contain a ${key}= line`);
+    }
+    content = content.replace(pattern, `${key}=${values[i]}`);
   }
-  const content = template.replace(/^AUTH_SECRET=[^\r\n]*/m, `AUTH_SECRET=${secret}`);
+
   try {
     fs.writeFileSync(envPath, content, { flag: 'wx', mode: 0o600 });
     return 'created';
@@ -30,7 +57,7 @@ const isMain =
 if (isMain) {
   const outcome = setupEnv();
   if (outcome === 'created') {
-    console.log('Created .env with a random AUTH_SECRET.');
+    console.log('Created .env with random secrets.');
   } else {
     console.log('.env already exists; leaving it unchanged.');
   }

@@ -22,6 +22,9 @@ it('uses runtime SITE_URL for metadataBase without falling back to localhost', (
   vi.stubEnv('DATABASE_URL', 'postgres://royal:royal@localhost:5433/royal');
   vi.stubEnv('SITE_URL', 'https://runtime.royalracing.example/');
   vi.stubEnv('AUTH_SECRET', 'metadata-test-secret-0123456789abcdef');
+  vi.stubEnv('TICKET_SECRET', 'metadata-ticket-secret-0123456789abcd');
+  vi.stubEnv('PAYMENT_SIMULATOR_SECRET', 'metadata-sim-secret-0123456789abcdefg');
+  vi.stubEnv('JOBS_SECRET', 'metadata-jobs-secret-0123456789abcdef');
   vi.stubEnv('SMTP_URL', 'smtp://127.0.0.1:1025');
   vi.stubEnv('MAIL_FROM', 'Royal Racing <noreply@royal-racing.example>');
 
@@ -47,6 +50,9 @@ it('uses runtime SITE_URL for metadataBase without falling back to localhost', (
 it('throws when SITE_URL is missing at runtime', () => {
   vi.stubEnv('DATABASE_URL', 'postgres://royal:royal@localhost:5433/royal');
   vi.stubEnv('AUTH_SECRET', 'metadata-test-secret-0123456789abcdef');
+  vi.stubEnv('TICKET_SECRET', 'metadata-ticket-secret-0123456789abcd');
+  vi.stubEnv('PAYMENT_SIMULATOR_SECRET', 'metadata-sim-secret-0123456789abcdefg');
+  vi.stubEnv('JOBS_SECRET', 'metadata-jobs-secret-0123456789abcdef');
   vi.stubEnv('SMTP_URL', 'smtp://127.0.0.1:1025');
   vi.stubEnv('MAIL_FROM', 'Royal Racing <noreply@royal-racing.example>');
   delete process.env.SITE_URL;
