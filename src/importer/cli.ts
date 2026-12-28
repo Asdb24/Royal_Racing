@@ -42,6 +42,9 @@ async function runProjectCommand(database: Db, args: readonly string[]): Promise
       ? Number(args[fromIdx + 1])
       : toYear - 1;
   const result = await projectSeason(database, fromYear, toYear);
+  for (const warning of result.warnings) {
+    console.warn(warning);
+  }
   console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
 }
 

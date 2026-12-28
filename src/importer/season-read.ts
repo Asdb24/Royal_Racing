@@ -79,16 +79,30 @@ export async function readSeasons(db: Db): Promise<ExistingSeasons> {
   return { races: existingRaces, raceByKey, seriesBySlug, dayIdByKey };
 }
 
+export interface VenueRefMeta {
+  status: 'active' | 'seasonal' | 'suspended' | 'closed';
+  discipline: 'gallop' | 'harness' | 'banei';
+}
+
 export function validateSeasonRefs(
   seasonFiles: readonly LoadedSeasonFile[],
-  availableVenueSlugs: ReadonlySet<string>,
+  venueMetaBySlug: ReadonlyMap<string, VenueRefMeta>,
 ): string[] {
   const errors: string[] = [];
   for (const sf of seasonFiles) {
     for (const row of sf.rows) {
-      if (!availableVenueSlugs.has(row.data.venue_slug)) {
+      const meta = venueMetaBySlug.get(row.data.venue_slug);
+      if (!meta) {
         errors.push(
           `${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`,
+        );
+      } else if (meta.status === 'closed' || meta.status === 'suspended') {
+        errors.push(
+          `${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" đang ${meta.status}`,
+        );
+      } else if (meta.discipline !== 'gallop') {
+        errors.push(
+          `${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không phải đua phi (${meta.discipline})`,
         );
       }
     }
@@ -101,6 +115,8 @@ export async function checkStartsAtChanges(
   seasonFiles: readonly LoadedSeasonFile[],
   existing: ExistingSeasons,
   venueTimezoneBySlug: ReadonlyMap<string, string>,
+  changedTimezones?: ReadonlyMap<string, { oldTimezone: string; newTimezone: string }>,
+  nowIso?: string,
 ): Promise<Map<string, boolean>> {
   const checks: Array<{
     key: string;
@@ -108,6 +124,8 @@ export async function checkStartsAtChanges(
     startLocal: string;
     timezone: string;
     curIso: string;
+    keepPastTz: boolean;
+    nowIso: string;
   }> = [];
 
   for (const sf of seasonFiles) {
@@ -115,12 +133,18 @@ export async function checkStartsAtChanges(
       const key = `${r.slug}|${sf.season}`;
       const cur = existing.raceByKey.get(key);
       if (!cur || r.start_local === null || cur.startsAt === null) continue;
+      const tzChange =
+        cur.venueSlug === r.venue_slug && cur.onDate === r.on_date
+          ? changedTimezones?.get(r.venue_slug)
+          : undefined;
       checks.push({
         key,
         onDate: r.on_date,
         startLocal: r.start_local,
         timezone: venueTimezoneBySlug.get(r.venue_slug)!,
         curIso: cur.startsAt.toISOString(),
+        keepPastTz: tzChange !== undefined && nowIso !== undefined,
+        nowIso: nowIso ?? '1970-01-01T00:00:00.000Z',
       });
     }
   }
@@ -129,12 +153,16 @@ export async function checkStartsAtChanges(
   for (const batch of chunks(checks)) {
     const valueTuples = batch.map(
       (c) =>
-        sql`(${c.key}::text, ${c.onDate}::text, ${c.startLocal}::text, ${c.timezone}::text, ${c.curIso}::text)`,
+        sql`(${c.key}::text, ${c.onDate}::text, ${c.startLocal}::text, ${c.timezone}::text, ${c.curIso}::text, ${c.keepPastTz}::boolean, ${c.nowIso}::text)`,
     );
     const res = await db.execute(sql`
       SELECT v.k,
-             ((v.on_date::date + v.start_local::time) AT TIME ZONE v.tz IS DISTINCT FROM v.cur_ts::timestamptz) AS changed
-      FROM (VALUES ${sql.join(valueTuples, sql`, `)}) AS v(k, on_date, start_local, tz, cur_ts)
+             CASE
+               WHEN v.keep_past AND v.on_date::date < (v.now_iso::timestamptz AT TIME ZONE v.tz)::date
+                 THEN false
+               ELSE ((v.on_date::date + v.start_local::time) AT TIME ZONE v.tz IS DISTINCT FROM v.cur_ts::timestamptz)
+             END AS changed
+      FROM (VALUES ${sql.join(valueTuples, sql`, `)}) AS v(k, on_date, start_local, tz, cur_ts, keep_past, now_iso)
     `);
     const rows = (res as unknown as { rows: Array<{ k: string; changed: boolean }> }).rows;
     for (const row of rows) {
@@ -169,18 +197,20 @@ export function computeMissingByGroup(
   seasonFiles: readonly LoadedSeasonFile[],
   existing: ExistingSeasons,
 ): Map<string, string[]> {
-  const incomingByGroup = new Map<string, Set<string>>();
+  const incomingBySeason = new Map<number, Set<string>>();
+  const groupKeys = new Set<string>();
   for (const sf of seasonFiles) {
-    const groupKey = `${sf.season}:${sf.sourceGroup}`;
-    const set = incomingByGroup.get(groupKey) ?? new Set<string>();
+    groupKeys.add(`${sf.season}:${sf.sourceGroup}`);
+    const set = incomingBySeason.get(sf.season) ?? new Set<string>();
     for (const r of sf.rows) set.add(r.data.slug);
-    incomingByGroup.set(groupKey, set);
+    incomingBySeason.set(sf.season, set);
   }
 
   const missingByGroup = new Map<string, string[]>();
-  for (const [groupKey, incoming] of incomingByGroup) {
+  for (const groupKey of groupKeys) {
     const [seasonStr, sourceGroup] = groupKey.split(':');
     const season = Number(seasonStr);
+    const incoming = incomingBySeason.get(season) ?? new Set<string>();
     const missing = existing.races
       .filter((r) => r.season === season && r.sourceGroup === sourceGroup && !incoming.has(r.seriesSlug))
       .map((r) => r.seriesSlug)

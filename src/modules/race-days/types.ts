@@ -19,6 +19,7 @@ export interface RaceListItem {
   startsAt: Date | null;
   dateStatus: 'confirmed' | 'tentative';
   raceDayDateStatus: 'confirmed' | 'tentative';
+  status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
   grade: Grade;
   pendingGrade: 'G1' | 'G2' | 'G3' | null;
   surface: Surface;

@@ -1,12 +1,19 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { raceSeries, races } from '@/db/schema';
+import { races } from '@/db/schema';
+import {
+  buildCanonicalSeriesMap,
+  selectSeriesToUpsert,
+  upsertRaceSeries,
+  type CanonicalSeries,
+  type SeasonSeriesInput,
+} from './season-series';
 import { chunks, sqlLocalTimestamp } from './batch';
 import type { ParsedCsvRow } from './csv';
+import { reconcileDepartedRaceDays } from './race-day-reconcile';
 import type { RaceRow } from './rows';
 import {
   aggregateRaceDays,
-  cleanupEmptyTentativeDays,
   seedRaceDayStands,
   upsertRaceDays,
 } from './season-days';
@@ -16,19 +23,14 @@ import {
   isRaceFieldChanged,
   readSeasons,
   validateSeasonRefs,
+  type ExistingRace,
   type ExistingSeasons,
-  type ExistingSeries,
+  type VenueRefMeta,
 } from './season-read';
 import type { FileImportReport, LoadedSeasonFile } from './types';
 import type { StandRecord, VenueRecord } from './venues';
 
-export { readSeasons, validateSeasonRefs, type ExistingSeasons };
-
-export interface SeasonSeriesInput {
-  slug: string;
-  nameEn: string;
-  nameJa: string | null;
-}
+export { readSeasons, validateSeasonRefs, type ExistingSeasons, type VenueRefMeta, type SeasonSeriesInput };
 
 export interface SeasonFilePlan {
   file: string;
@@ -64,7 +66,7 @@ function planSingleSeasonFile(
   existing: ExistingSeasons,
   startsChangedByKey: ReadonlyMap<string, boolean>,
   missing: string[],
-  uniqueSeries: Map<string, SeasonSeriesInput>,
+  canonicalSeries: ReadonlyMap<string, CanonicalSeries>,
   oldRaceDayIdsToCheck: Set<number>,
   affectedDayKeys: Set<string>,
   touchedDayKeys: Set<string>,
@@ -75,12 +77,6 @@ function planSingleSeasonFile(
 
   for (const entry of sf.rows) {
     const r = entry.data;
-    const prevSeries = existing.seriesBySlug.get(r.slug);
-    const seriesDiffersFromDb =
-      !prevSeries || prevSeries.nameEn !== r.name_en || prevSeries.nameJa !== r.name_ja;
-    if (seriesDiffersFromDb || !uniqueSeries.has(r.slug)) {
-      uniqueSeries.set(r.slug, { slug: r.slug, nameEn: r.name_en, nameJa: r.name_ja });
-    }
     const dayKey = `${r.venue_slug}|${r.on_date}`;
     touchedDayKeys.add(dayKey);
     if (!existing.dayIdByKey.has(dayKey)) {
@@ -100,7 +96,9 @@ function planSingleSeasonFile(
         ? cur.startsAt !== null
         : cur.startsAt === null || startsChangedByKey.get(`${r.slug}|${sf.season}`) === true;
     const raceChanged = isRaceFieldChanged(cur, r, sf.sourceGroup, startsChanged);
-    const seriesChangedForFile = cur.nameEn !== r.name_en || cur.nameJa !== r.name_ja;
+    const canon = canonicalSeries.get(r.slug)!;
+    const seriesChangedForFile =
+      sf.season === canon.season && (cur.nameEn !== canon.nameEn || cur.nameJa !== canon.nameJa);
 
     if (raceChanged) {
       racesToUpsert.push(entry);
@@ -128,16 +126,20 @@ export async function planSeasons(
   existing: ExistingSeasons,
   seasonFiles: readonly LoadedSeasonFile[],
   venueTimezoneBySlug: ReadonlyMap<string, string>,
+  changedTimezones?: ReadonlyMap<string, { oldTimezone: string; newTimezone: string }>,
+  nowIso?: string,
 ): Promise<SeasonPlan> {
   const startsChangedByKey = await checkStartsAtChanges(
     db,
     seasonFiles,
     existing,
     venueTimezoneBySlug,
+    changedTimezones,
+    nowIso,
   );
   const missingByGroup = computeMissingByGroup(seasonFiles, existing);
   const reportedGroups = new Set<string>();
-  const uniqueSeries = new Map<string, SeasonSeriesInput>();
+  const canonicalSeries = buildCanonicalSeriesMap(seasonFiles);
   const oldRaceDayIdsToCheck = new Set<number>();
   const affectedDayKeys = new Set<string>();
   const touchedDayKeys = new Set<string>();
@@ -151,46 +153,16 @@ export async function planSeasons(
       existing,
       startsChangedByKey,
       missing,
-      uniqueSeries,
+      canonicalSeries,
       oldRaceDayIdsToCheck,
       affectedDayKeys,
       touchedDayKeys,
     );
   });
 
-  const seriesToUpsert = [...uniqueSeries.values()].filter((s) => {
-    const cur = existing.seriesBySlug.get(s.slug);
-    return !cur || cur.nameEn !== s.nameEn || cur.nameJa !== s.nameJa;
-  });
+  const seriesToUpsert = selectSeriesToUpsert(canonicalSeries, existing.seriesBySlug);
 
   return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, affectedDayKeys, touchedDayKeys };
-}
-
-async function upsertRaceSeries(
-  tx: Db,
-  seriesToUpsert: readonly SeasonSeriesInput[],
-  existingSeries: ReadonlyMap<string, ExistingSeries>,
-): Promise<Map<string, number>> {
-  const seriesIdBySlug = new Map<string, number>();
-  for (const [slug, series] of existingSeries) {
-    seriesIdBySlug.set(slug, series.id);
-  }
-
-  for (const batch of chunks(seriesToUpsert)) {
-    const returned = await tx
-      .insert(raceSeries)
-      .values(batch)
-      .onConflictDoUpdate({
-        target: raceSeries.slug,
-        set: { nameEn: sql`excluded.name_en`, nameJa: sql`excluded.name_ja` },
-      })
-      .returning({ id: raceSeries.id, slug: raceSeries.slug });
-    for (const row of returned) {
-      seriesIdBySlug.set(row.slug, row.id);
-    }
-  }
-
-  return seriesIdBySlug;
 }
 
 function toRaceValues(
@@ -242,7 +214,12 @@ export async function writeSeasons(
     }
   }
 
-  const dayAgg = aggregateRaceDays(seasonFiles, existing.races, venueBySlug, dayKeysToUpsert);
+  let existingRacesForAgg: readonly ExistingRace[] = existing.races;
+  if (changedTimezoneVenueSlugs.size > 0) {
+    existingRacesForAgg = (await readSeasons(tx)).races;
+  }
+
+  const dayAgg = aggregateRaceDays(seasonFiles, existingRacesForAgg, venueBySlug, dayKeysToUpsert);
   const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey);
   await seedRaceDayStands(tx, dayKeysForStands, venueBySlug, raceDayIdByKey, standsByVenueId);
   const seriesIdBySlug = await upsertRaceSeries(tx, plan.seriesToUpsert, existing.seriesBySlug);
@@ -259,5 +236,5 @@ export async function writeSeasons(
     }
   }
 
-  await cleanupEmptyTentativeDays(tx, plan.oldRaceDayIdsToCheck);
+  await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck);
 }

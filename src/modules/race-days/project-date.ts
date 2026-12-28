@@ -28,20 +28,26 @@ function formatYmdUtc(ms: number): string {
   return `${y}-${m}-${day}`;
 }
 
-function addDays(onDate: string, days: number): string {
+export function addDays(onDate: string, days: number): string {
   return formatYmdUtc(parseYmdUtc(onDate) + days * DAY_MS);
 }
 
-function firstSaturdayOfMay(year: number): string {
+export function diffDays(fromDate: string, toDate: string): number {
+  return Math.round((parseYmdUtc(toDate) - parseYmdUtc(fromDate)) / DAY_MS);
+}
+
+export function firstSaturdayOfMay(year: number): string {
   const may1Ms = Date.UTC(year, 4, 1);
   const may1Dow = new Date(may1Ms).getUTCDay();
   const offsetDays = (6 - may1Dow + 7) % 7;
   return formatYmdUtc(may1Ms + offsetDays * DAY_MS);
 }
 
-function dayBeforeFirstSaturdayOfMay(year: number): string {
+export function dayBeforeFirstSaturdayOfMay(year: number): string {
   return addDays(firstSaturdayOfMay(year), -1);
 }
+
+const FIXED_RACE_DATE_PRIORITY = ['kentucky-derby', 'kentucky-oaks'] as const;
 
 export const FIXED_RACE_DATE_RULES: ReadonlyMap<string, (toYear: number) => string> = new Map([
   ['kentucky-derby', firstSaturdayOfMay],
@@ -51,8 +57,8 @@ export const FIXED_RACE_DATE_RULES: ReadonlyMap<string, (toYear: number) => stri
 /**
  * Projects a YYYY-MM-DD race date into `toYear` using strict UTC arithmetic.
  * Fixed-calendar races (Kentucky Derby, Kentucky Oaks) use their official
- * calendar rules; other races preserve weekday via 364-day steps clamped
- * inside `toYear`, and US races avoid landing on December 25.
+ * calendar rules in deterministic priority order; other races preserve weekday
+ * via 364-day steps clamped inside `toYear`, and US races avoid December 25.
  */
 export function projectRaceDate(
   onDate: string,
@@ -60,10 +66,10 @@ export function projectRaceDate(
   opts?: { country?: 'US' | 'JP'; dayRaceSlugs?: readonly string[] },
 ): string {
   const ms = parseYmdUtc(onDate);
-  for (const slug of opts?.dayRaceSlugs ?? []) {
-    const rule = FIXED_RACE_DATE_RULES.get(slug);
-    if (rule) {
-      return rule(toYear);
+  const slugSet = new Set(opts?.dayRaceSlugs ?? []);
+  for (const slug of FIXED_RACE_DATE_PRIORITY) {
+    if (slugSet.has(slug)) {
+      return FIXED_RACE_DATE_RULES.get(slug)!(toYear);
     }
   }
 
