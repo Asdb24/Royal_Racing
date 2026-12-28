@@ -1,0 +1,277 @@
+{
+  "seed": 20261228,
+  "top12_count": 109,
+  "pool_count": 208,
+  "sample": [
+    {
+      "line": 33,
+      "venue_slug": "golden-gate-fields",
+      "year": "2024",
+      "on_date": "2024-06-09",
+      "kind": "shock",
+      "title_en": "Final racing day ends 83-year run",
+      "source_url": "https://en.wikipedia.org/wiki/Golden_Gate_Fields"
+    },
+    {
+      "line": 56,
+      "venue_slug": "calder",
+      "year": "1971",
+      "on_date": "1971-05-06",
+      "kind": "founding",
+      "title_en": "Calder Race Course opens",
+      "source_url": "https://en.wikipedia.org/wiki/Calder_Casino"
+    },
+    {
+      "line": 58,
+      "venue_slug": "calder",
+      "year": "2014",
+      "on_date": "",
+      "kind": "building",
+      "title_en": "Racing rebrands as Gulfstream Park West",
+      "source_url": "https://en.wikipedia.org/wiki/Calder_Casino"
+    },
+    {
+      "line": 80,
+      "venue_slug": "tampa-bay-downs",
+      "year": "2007",
+      "on_date": "",
+      "kind": "record",
+      "title_en": "Street Sense Launches Historic Derby Run",
+      "source_url": "https://en.wikipedia.org/wiki/Tampa_Bay_Downs"
+    },
+    {
+      "line": 105,
+      "venue_slug": "horseshoe-indianapolis",
+      "year": "2009",
+      "on_date": "2009-03-13",
+      "kind": "building",
+      "title_en": "Indiana Live! Casino Opens Beside Track",
+      "source_url": "https://en.wikipedia.org/wiki/Horseshoe_Indianapolis"
+    },
+    {
+      "line": 106,
+      "venue_slug": "horseshoe-indianapolis",
+      "year": "2013",
+      "on_date": "",
+      "kind": "victory",
+      "title_en": "Indiana Derby Relocates to Shelbyville Track",
+      "source_url": "https://en.wikipedia.org/wiki/Indiana_Derby"
+    },
+    {
+      "line": 111,
+      "venue_slug": "prairie-meadows",
+      "year": "2010",
+      "on_date": "",
+      "kind": "victory",
+      "title_en": "Concord Point Blazes in Graded Iowa Derby",
+      "source_url": "https://en.wikipedia.org/wiki/Iowa_Derby"
+    },
+    {
+      "line": 133,
+      "venue_slug": "turfway-park",
+      "year": "1959",
+      "on_date": "",
+      "kind": "founding",
+      "title_en": "New Latonia Race Course Opens in Florence",
+      "source_url": "https://en.wikipedia.org/wiki/Turfway_Park"
+    },
+    {
+      "line": 152,
+      "venue_slug": "scarborough-downs",
+      "year": "1950",
+      "on_date": "1950-07-01",
+      "kind": "founding",
+      "title_en": "Scarborough Downs opens in Maine",
+      "source_url": "https://en.wikipedia.org/wiki/Scarborough_Downs"
+    },
+    {
+      "line": 191,
+      "venue_slug": "harrahs-columbus",
+      "year": "2024",
+      "on_date": "2024-08-16",
+      "kind": "founding",
+      "title_en": "Harrah's Columbus opens new one-mile track",
+      "source_url": "https://www.caesars.com/"
+    },
+    {
+      "line": 197,
+      "venue_slug": "freehold-raceway",
+      "year": "1854",
+      "on_date": "",
+      "kind": "founding",
+      "title_en": "Official harness racing begins at Freehold",
+      "source_url": "https://en.wikipedia.org/wiki/Freehold_Raceway"
+    },
+    {
+      "line": 198,
+      "venue_slug": "freehold-raceway",
+      "year": "1953",
+      "on_date": "1953-10-03",
+      "kind": "record",
+      "title_en": "First photo-finish triple dead heat",
+      "source_url": "https://en.wikipedia.org/wiki/Freehold_Raceway"
+    },
+    {
+      "line": 214,
+      "venue_slug": "sunland-park",
+      "year": "1959",
+      "on_date": "",
+      "kind": "founding",
+      "title_en": "Sunland Park opens near El Paso border",
+      "source_url": "https://en.wikipedia.org/wiki/Sunland_Park_Racetrack_%26_Casino"
+    },
+    {
+      "line": 228,
+      "venue_slug": "buffalo-raceway",
+      "year": "1942",
+      "on_date": "",
+      "kind": "founding",
+      "title_en": "Buffalo Raceway Opens at Erie County Fairgrounds",
+      "source_url": "https://harnessmuseum.com/content/james-j-dunnigan-sr"
+    },
+    {
+      "line": 256,
+      "venue_slug": "northfield-park",
+      "year": "1957",
+      "on_date": "1957-08-23",
+      "kind": "founding",
+      "title_en": "Northfield Park Opens Harness Racing in Ohio",
+      "source_url": "https://en.wikipedia.org/wiki/Northfield_Park_Racino"
+    },
+    {
+      "line": 258,
+      "venue_slug": "thistledown",
+      "year": "1925",
+      "on_date": "1925-07-20",
+      "kind": "founding",
+      "title_en": "Thistledown Opens Outside Cleveland",
+      "source_url": "https://case.edu/ech/articles/t/thistledown-race-track"
+    },
+    {
+      "line": 262,
+      "venue_slug": "remington-park",
+      "year": "1988",
+      "on_date": "1988-09-01",
+      "kind": "founding",
+      "title_en": "Remington Park Opens With Equitrack Experiment",
+      "source_url": "https://en.wikipedia.org/wiki/Remington_Park"
+    },
+    {
+      "line": 263,
+      "venue_slug": "remington-park",
+      "year": "1989",
+      "on_date": "1989-03-18",
+      "kind": "victory",
+      "title_en": "Clever Trevor Wins Inaugural Remington Derby",
+      "source_url": "https://en.wikipedia.org/wiki/Oklahoma_Derby"
+    },
+    {
+      "line": 268,
+      "venue_slug": "eastern-oregon-livestock-show",
+      "year": "1908",
+      "on_date": "",
+      "kind": "founding",
+      "title_en": "Eastern Oregon Livestock Show begins in Union",
+      "source_url": "https://www.easternoregonlivestockshow.com/"
+    },
+    {
+      "line": 270,
+      "venue_slug": "portland-meadows",
+      "year": "1946",
+      "on_date": "1946-09-14",
+      "kind": "founding",
+      "title_en": "Opens with pioneering night Thoroughbred racing",
+      "source_url": "https://en.wikipedia.org/wiki/Portland_Meadows"
+    },
+    {
+      "line": 272,
+      "venue_slug": "tillamook-county-fair",
+      "year": "1891",
+      "on_date": "1891-09-01",
+      "kind": "founding",
+      "title_en": "Inaugural Tillamook County Fair opens",
+      "source_url": "https://www.tillamookfair.com/"
+    },
+    {
+      "line": 278,
+      "venue_slug": "parx",
+      "year": "2009",
+      "on_date": "2009-12-18",
+      "kind": "building",
+      "title_en": "Parx Casino Building Opens in Bensalem",
+      "source_url": "https://en.wikipedia.org/wiki/Parx_Casino_and_Racing"
+    },
+    {
+      "line": 284,
+      "venue_slug": "presque-isle-downs",
+      "year": "2007",
+      "on_date": "2007-02-28",
+      "kind": "founding",
+      "title_en": "Presque Isle Downs & Casino Opens Near Erie",
+      "source_url": "https://en.wikipedia.org/wiki/Presque_Isle_Downs_%26_Casino"
+    },
+    {
+      "line": 292,
+      "venue_slug": "lone-star-park",
+      "year": "2004",
+      "on_date": "2004-10-30",
+      "kind": "record",
+      "title_en": "Ghostzapper Sets Breeders' Cup Record in Texas",
+      "source_url": "https://en.wikipedia.org/wiki/Breeders%27_Cup_Classic"
+    },
+    {
+      "line": 295,
+      "venue_slug": "sam-houston-race-park",
+      "year": "1994",
+      "on_date": "1994-04-24",
+      "kind": "founding",
+      "title_en": "Sam Houston Race Park Opens in Houston",
+      "source_url": "https://en.wikipedia.org/wiki/Sam_Houston_Race_Park"
+    },
+    {
+      "line": 308,
+      "venue_slug": "charles-town",
+      "year": "1933",
+      "on_date": "",
+      "kind": "founding",
+      "title_en": "Charles Town Opens as West Virginia's First Track",
+      "source_url": "https://en.wikipedia.org/wiki/Hollywood_Casino_at_Charles_Town_Races"
+    },
+    {
+      "line": 312,
+      "venue_slug": "charles-town",
+      "year": "2018",
+      "on_date": "2018-08-30",
+      "kind": "record",
+      "title_en": "First West Virginia Sportsbook Opens at Track",
+      "source_url": "https://en.wikipedia.org/wiki/Hollywood_Casino_at_Charles_Town_Races"
+    },
+    {
+      "line": 313,
+      "venue_slug": "mountaineer",
+      "year": "1951",
+      "on_date": "1951-05-19",
+      "kind": "founding",
+      "title_en": "Waterford Park Opens Along the Ohio River",
+      "source_url": "https://en.wikipedia.org/wiki/Mountaineer_Casino_Resort"
+    },
+    {
+      "line": 315,
+      "venue_slug": "mountaineer",
+      "year": "1994",
+      "on_date": "",
+      "kind": "record",
+      "title_en": "Mountaineer Pioneers the American Racino",
+      "source_url": "https://en.wikipedia.org/wiki/Mountaineer_Casino_Resort"
+    },
+    {
+      "line": 317,
+      "venue_slug": "energy-downs",
+      "year": "1985",
+      "on_date": "1985-08-14",
+      "kind": "founding",
+      "title_en": "CAM-PLEX opens in Gillette, home of Energy Downs",
+      "source_url": "https://www.county17.com/"
+    }
+  ]
+}
