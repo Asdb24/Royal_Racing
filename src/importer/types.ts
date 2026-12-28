@@ -38,9 +38,18 @@ export interface FileImportReport {
   added: number;
   changed: number;
   missing: string[];
+  retired?: string[];
+}
+
+export interface RetireBlock {
+  file: string;
+  key: string;
+  table: string;
+  referencedBy: string[];
 }
 
 export interface ImportReport {
   files: FileImportReport[];
   ok: boolean;
+  blocked?: RetireBlock[];
 }

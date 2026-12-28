@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { raceDays, raceDayStands } from '@/db/schema';
+import { raceDays, raceDayStands, races } from '@/db/schema';
+import { resolveRaceDayDateStatus, type DateStatus } from './date-status';
 
 export const PROJECT_BATCH_SIZE = 250;
 
@@ -95,10 +96,30 @@ async function loadExistingTargetDays(
   return byKey;
 }
 
+async function loadExistingRaceStatusesByDay(
+  db: Db,
+  dayIds: readonly number[],
+): Promise<Map<number, DateStatus[]>> {
+  const byDay = new Map<number, DateStatus[]>();
+  for (const batch of chunks(dayIds)) {
+    const rows = await db
+      .select({ raceDayId: races.raceDayId, dateStatus: races.dateStatus })
+      .from(races)
+      .where(inArray(races.raceDayId, batch));
+    for (const row of rows) {
+      const list = byDay.get(row.raceDayId) ?? [];
+      list.push(row.dateStatus);
+      byDay.set(row.raceDayId, list);
+    }
+  }
+  return byDay;
+}
+
 async function reconcileExistingTargetDay(
   db: Db,
   existing: ExistingTargetDay,
   meta: DayMeta,
+  existingStatuses: readonly DateStatus[],
   warnings: string[],
 ): Promise<void> {
   let earliestProjected: { slug: string; ts: Date } | null = null;
@@ -114,9 +135,11 @@ async function reconcileExistingTargetDay(
     if (row) earliestProjected = { slug: row.slug, ts: new Date(row.ts) };
   }
 
+  const nextDateStatus = resolveRaceDayDateStatus([...existingStatuses, 'tentative']);
+
   if (!existing.timeEstimated) {
-    if (existing.dateStatus !== 'tentative') {
-      await db.update(raceDays).set({ dateStatus: 'tentative' }).where(eq(raceDays.id, existing.id));
+    if (existing.dateStatus !== nextDateStatus) {
+      await db.update(raceDays).set({ dateStatus: nextDateStatus }).where(eq(raceDays.id, existing.id));
     }
     if (earliestProjected && earliestProjected.ts.getTime() < existing.firstRaceAt.getTime()) {
       const msg =
@@ -130,14 +153,37 @@ async function reconcileExistingTargetDay(
 
   const shouldMoveEarlier =
     earliestProjected !== null && earliestProjected.ts.getTime() < existing.firstRaceAt.getTime();
-  if (shouldMoveEarlier || existing.dateStatus !== 'tentative') {
+  if (shouldMoveEarlier || existing.dateStatus !== nextDateStatus) {
     await db
       .update(raceDays)
       .set({
-        dateStatus: 'tentative',
+        dateStatus: nextDateStatus,
         ...(shouldMoveEarlier ? { firstRaceAt: earliestProjected!.ts } : {}),
       })
       .where(eq(raceDays.id, existing.id));
+  }
+}
+
+async function reconcileExistingTargetDays(
+  db: Db,
+  existingByKey: ReadonlyMap<string, ExistingTargetDay>,
+  dayEntries: readonly DayEntry[],
+  warnings: string[],
+): Promise<void> {
+  if (existingByKey.size === 0) return;
+  const existingStatusesByDay = await loadExistingRaceStatusesByDay(
+    db,
+    [...existingByKey.values()].map((row) => row.id),
+  );
+  const metaByKey = new Map(dayEntries);
+  for (const [key, existing] of existingByKey) {
+    await reconcileExistingTargetDay(
+      db,
+      existing,
+      metaByKey.get(key)!,
+      existingStatusesByDay.get(existing.id) ?? [],
+      warnings,
+    );
   }
 }
 
@@ -171,16 +217,14 @@ export async function upsertTargetRaceDays(
             firstRaceAt,
             timeEstimated: true,
             status: 'on_sale' as const,
-            dateStatus: 'tentative' as const,
+            dateStatus: resolveRaceDayDateStatus(['tentative']),
           };
         }),
       )
       .onConflictDoNothing();
   }
 
-  for (const [key, existing] of existingByKey) {
-    await reconcileExistingTargetDay(db, existing, dayEntries.find(([k]) => k === key)![1], warnings);
-  }
+  await reconcileExistingTargetDays(db, existingByKey, dayEntries, warnings);
 
   const unresolved = dayEntries.filter(([key]) => !targetDayIdByKey.has(key));
   if (unresolved.length > 0) {

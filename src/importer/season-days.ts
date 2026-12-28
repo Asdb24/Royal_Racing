@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceDayStands } from '@/db/schema';
+import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import type { LoadedSeasonFile } from './types';
 import type { DEFAULT_STANDS, StandRecord, VenueRecord } from './venues';
@@ -34,7 +35,7 @@ export interface RaceDayAggregate {
   country: 'US' | 'JP';
   timezone: string;
   onDate: string;
-  tentative: boolean;
+  dateStatuses: DateStatus[];
   earliestIncomingStartLocal: string | null;
   earliestExistingStartsAt: Date | null;
 }
@@ -64,13 +65,11 @@ export function aggregateRaceDays(
         country: v.country,
         timezone: v.timezone,
         onDate: r.on_date,
-        tentative: false,
+        dateStatuses: [],
         earliestIncomingStartLocal: null,
         earliestExistingStartsAt: null,
       };
-      if (r.date_status === 'tentative') {
-        agg.tentative = true;
-      }
+      agg.dateStatuses.push(r.date_status);
       if (
         r.start_local !== null &&
         (agg.earliestIncomingStartLocal === null || r.start_local < agg.earliestIncomingStartLocal)
@@ -86,9 +85,7 @@ export function aggregateRaceDays(
     const key = `${er.venueSlug}|${er.onDate}`;
     const agg = dayAgg.get(key);
     if (!agg) continue;
-    if (er.dateStatus === 'tentative') {
-      agg.tentative = true;
-    }
+    agg.dateStatuses.push(er.dateStatus);
     if (
       er.startsAt !== null &&
       (agg.earliestExistingStartsAt === null ||
@@ -119,7 +116,7 @@ function buildRaceDayValues(agg: RaceDayAggregate) {
     firstRaceAt: firstRaceAtExpr,
     timeEstimated: true,
     status: 'on_sale' as const,
-    dateStatus: agg.tentative ? ('tentative' as const) : ('confirmed' as const),
+    dateStatus: resolveRaceDayDateStatus(agg.dateStatuses),
   };
 }
 

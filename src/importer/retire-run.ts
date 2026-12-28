@@ -1,0 +1,70 @@
+import { sql } from 'drizzle-orm';
+import type { Db } from '@/db/client';
+import { imports } from '@/db/schema';
+import { writeAllEntities, type PlannedImport } from './orchestrate-write';
+import { executeRetirements } from './retire-exec';
+import { buildRetireTargets } from './retire-targets';
+import type { FileImportReport, ImportReport, LoadedImportData } from './types';
+
+export class DryRunRollback extends Error {
+  readonly report: ImportReport;
+
+  constructor(report: ImportReport) {
+    super('DRY_RUN_ROLLBACK');
+    this.report = report;
+  }
+}
+
+export async function logImports(
+  tdb: Db,
+  files: readonly FileImportReport[],
+  ok: boolean,
+): Promise<void> {
+  if (files.length === 0) return;
+  await tdb.insert(imports).values(
+    files.map((rep) => ({
+      file: rep.file,
+      added: rep.added,
+      changed: rep.changed,
+      missing: rep.missing.length,
+      ok,
+    })),
+  );
+}
+
+export async function runRetireTx(
+  tdb: Db,
+  data: LoadedImportData,
+  planned: PlannedImport,
+  nowIso: string,
+  write: boolean,
+): Promise<ImportReport> {
+  const targets = buildRetireTargets(planned);
+  if (write) await tdb.execute(sql`SAVEPOINT rr_retire_import`);
+  await writeAllEntities(tdb, data, planned, nowIso, { skipImportsLog: true });
+  const blocked = await executeRetirements(tdb, targets);
+
+  if (blocked.length > 0) {
+    if (write) {
+      await tdb.execute(sql`ROLLBACK TO SAVEPOINT rr_retire_import`);
+      await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
+    }
+    const abortedFiles = planned.fileReports.map((rep) => ({
+      file: rep.file,
+      added: 0,
+      changed: 0,
+      missing: rep.missing,
+      retired: [],
+    }));
+    if (write) await logImports(tdb, abortedFiles, false);
+    return { files: abortedFiles, ok: false, blocked };
+  }
+
+  if (write) await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
+  const reportsWithRetired = planned.fileReports.map((rep) => ({
+    ...rep,
+    retired: [...rep.missing],
+  }));
+  if (write) await logImports(tdb, reportsWithRetired, true);
+  return { files: reportsWithRetired, ok: true };
+}

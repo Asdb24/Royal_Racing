@@ -198,6 +198,7 @@ export const NAR_NAME_EN = {
   名古屋グランプリ: 'Nagoya Grand Prix',
   かしわ記念: 'Kashiwa Kinen',
   エンプレス杯: 'Empress Hai',
+  オグリキャップ記念: 'Oguri Cap Kinen',
   さきたま杯: 'Sakitama Hai',
   帝王賞: 'Teio Sho',
   スパーキングレディーカップ: 'Sparking Lady Cup',

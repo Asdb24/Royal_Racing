@@ -1,6 +1,7 @@
 import { eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, races, venues } from '@/db/schema';
+import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import { findReferencedRaceDayIds } from './race-day-refs';
 
@@ -17,7 +18,7 @@ interface DepartedDayRow {
 
 interface RemainingAgg {
   count: number;
-  tentative: boolean;
+  dateStatuses: DateStatus[];
   earliestStartsAt: Date | null;
 }
 
@@ -58,9 +59,9 @@ async function loadRemainingAggByDay(
       .from(races)
       .where(inArray(races.raceDayId, batch));
     for (const r of rows) {
-      const agg = byDay.get(r.raceDayId) ?? { count: 0, tentative: false, earliestStartsAt: null };
+      const agg = byDay.get(r.raceDayId) ?? { count: 0, dateStatuses: [], earliestStartsAt: null };
       agg.count++;
-      if (r.dateStatus === 'tentative') agg.tentative = true;
+      agg.dateStatuses.push(r.dateStatus);
       if (
         r.startsAt !== null &&
         (agg.earliestStartsAt === null || r.startsAt.getTime() < agg.earliestStartsAt.getTime())
@@ -74,7 +75,7 @@ async function loadRemainingAggByDay(
 }
 
 async function updateOccupiedDay(tx: Db, day: DepartedDayRow, agg: RemainingAgg): Promise<void> {
-  const nextDateStatus = agg.tentative ? 'tentative' : 'confirmed';
+  const nextDateStatus = resolveRaceDayDateStatus(agg.dateStatuses);
   if (!day.timeEstimated) {
     if (day.dateStatus !== nextDateStatus) {
       await tx.update(raceDays).set({ dateStatus: nextDateStatus }).where(eq(raceDays.id, day.id));
