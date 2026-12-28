@@ -1,0 +1,411 @@
+[
+  {
+    "discipline": "gallop",
+    "state": "Illinois",
+    "wiki_title": "Fairmount Park Racetrack",
+    "name": "Fairmount Park Racetrack",
+    "raw_line": "[[Fairmount Park Racetrack]], [[Collinsville, Illinois|Collinsville]]",
+    "note": "Fairmount Park Racetrack, Collinsville",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Fairmount Park Racetrack",
+      "url": "https://en.wikipedia.org/wiki/Fairmount_Park_Racetrack",
+      "lat": 38.6631,
+      "lng": -90.0356,
+      "wikibase_item": "Q5430655",
+      "extract": "Fairmount Park Casino and Racing is a horse racing venue in Collinsville, Illinois, United States, a part of the St. Louis metropolitan area. The track hosts Thoroughbred flat racing. It is one of two horse racing venues currently active in Illinois, and the only one outside the Chicago, Illinois metro area. The track also featured Standardbred harness racing, but discontinued it in 1999. The track opened in 1925. The racing surface is a one-mile (1.6 km) dirt oval, with straight chutes for six furlong and 1¼ mile races. Ogden Corporation bought the track in 1969. In 2000, Ogden sold the track to Bill Stiritz, then the chairman of Ralston Purina. Fairmount Park offers simulcast wagering from...",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Illinois",
+    "wiki_title": "Hawthorne Race Course",
+    "name": "Hawthorne Race Course",
+    "raw_line": "[[Hawthorne Race Course]], [[Cicero, Illinois|Cicero]]",
+    "note": "Hawthorne Race Course, Cicero",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Hawthorne Race Course",
+      "url": "https://en.wikipedia.org/wiki/Hawthorne_Race_Course",
+      "lat": 41.827,
+      "lng": -87.744,
+      "wikibase_item": "Q5685645",
+      "extract": "Hawthorne Race Course was an American Thoroughbred horse racetrack located in Stickney, Illinois, nearly located close by Cicero, Illinois, near Chicago. Hawthorne ran its final live race on July 19, 2026, after entering bankruptcy earlier in the year. The property was sold in a stalking horse bid, and the property was vacated by the end of August 2026.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Indiana",
+    "wiki_title": "Horseshoe Indianapolis",
+    "name": "Horseshoe Indianapolis",
+    "raw_line": "[[Horseshoe Indianapolis]], [[Shelbyville, Indiana|Shelbyville]]",
+    "note": "Horseshoe Indianapolis, Shelbyville",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Horseshoe Indianapolis",
+      "url": "https://en.wikipedia.org/wiki/Horseshoe_Indianapolis",
+      "lat": 39.588624,
+      "lng": -85.825628,
+      "wikibase_item": "Q16848259",
+      "extract": "Horseshoe Indianapolis (formerly Indiana Grand Racing & Casino and Indiana Live!) is a casino with a horse racing track in Shelbyville, Indiana owned and operated by Caesars Entertainment. It is the closest casino to Indianapolis. It offers gaming, restaurants, a gift shop and entertainment. The 233,000-square-foot (21,600 m2) facility has over 1,704 slot machines and live table games. It was built at a cost of more than $250 million. For Indiana fiscal year 2025, the casino generated gross gaming revenue of $332.2 million. Horseshoe Indianapolis' casino has hosted musicians such as The Buckinghams, Grand Funk Railroad, Duke Tumatoe of REO Speedwagon, Peter Noone of Herman's Hermits, The Lovin...",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Iowa",
+    "wiki_title": "Prairie Meadows",
+    "name": "Prairie Meadows",
+    "raw_line": "[[Prairie Meadows]], [[Altoona, Iowa|Altoona]]",
+    "note": "Prairie Meadows, Altoona",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Prairie Meadows",
+      "url": "https://en.wikipedia.org/wiki/Prairie_Meadows",
+      "lat": 41.6548,
+      "lng": -93.4884,
+      "wikibase_item": "Q7237931",
+      "extract": "",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Minnesota",
+    "wiki_title": "Canterbury Park",
+    "name": "Canterbury Park",
+    "raw_line": "[[Canterbury Park]], [[Shakopee, Minnesota|Shakopee]]",
+    "note": "Canterbury Park, Shakopee",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Canterbury Park",
+      "url": "https://en.wikipedia.org/wiki/Canterbury_Park",
+      "lat": 44.78963056,
+      "lng": -93.4801,
+      "wikibase_item": "Q5033676",
+      "extract": "Canterbury Park (formerly Canterbury Downs) is a horse racing track in Shakopee, Minnesota, United States. Canterbury Park Holding Corporation (\"Canterbury Park\") hosts parimutuel wagering on live thoroughbred and quarter horse racing at its facilities in Shakopee and parimutuel wagering on races held at out-of-state racetracks that are simulcast to the racetrack. In addition, the Canterbury Park Card Casino operates 24 hours a day, seven days a week, and is also regulated by the Minnesota Racing Commission. Casino games include blackjack, baccarat, Ultimate Texas Hold 'Em, and poker. Canterbury Park also derives revenue from related services and activities, such as concessions, parking, admissions..."
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Nebraska",
+    "wiki_title": "Columbus Races",
+    "name": "Columbus Races",
+    "raw_line": "[[Columbus Races]], [[Columbus, Nebraska|Columbus]]",
+    "note": "Columbus Races, Columbus",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "Nebraska",
+    "wiki_title": "Fonner Park",
+    "name": "Fonner Park",
+    "raw_line": "[[Fonner Park]], [[Grand Island, Nebraska|Grand Island]]",
+    "note": "Fonner Park, Grand Island",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Fonner Park",
+      "url": "https://en.wikipedia.org/wiki/Fonner_Park",
+      "lat": 40.906111111111,
+      "lng": -98.328055555556,
+      "wikibase_item": "Q49490135",
+      "extract": "Fonner Park is a thoroughbred horse racing facility located in Grand Island, Nebraska. Co-located with the Hall County Fair and Nebraska State Fair, it is named after its original landowner August L. Fonner and first held races in 1954.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Nebraska",
+    "wiki_title": "Horsemen's Park",
+    "name": "Horsemen's Park",
+    "raw_line": "[[Horsemen's Park]], [[Omaha, Nebraska|Omaha]]",
+    "note": "Horsemen's Park, Omaha",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Horsemen's Park",
+      "url": "https://en.wikipedia.org/wiki/Horsemen%27s_Park",
+      "lat": 41.207636,
+      "lng": -96.01199,
+      "wikibase_item": "Q142575879",
+      "extract": "Horsemen's Park is a horse racing facility in Omaha, Nebraska, United States, featuring quarter horse and thoroughbred racing. The track first opened in 1998 and features a 5/8 mile dirt oval. Featured races include The Omaha Stakes.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Nebraska",
+    "wiki_title": "Legacy Downs",
+    "name": "Legacy Downs",
+    "raw_line": "[[Legacy Downs]], [[Lincoln, Nebraska|Lincoln]]",
+    "note": "Legacy Downs, Lincoln",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "Nebraska",
+    "wiki_title": "",
+    "name": "Lake Mac Casino Resort & Racetrack, Ogallala",
+    "raw_line": "Lake Mac Casino Resort & Racetrack, Ogallala",
+    "note": "Lake Mac Casino Resort & Racetrack, Ogallala",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "Nebraska",
+    "wiki_title": "Atokad Downs",
+    "name": "Atokad Downs",
+    "raw_line": "[[Atokad Downs]], South Sioux City",
+    "note": "Atokad Downs, South Sioux City",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Atokad Downs",
+      "url": "https://en.wikipedia.org/wiki/Atokad_Downs",
+      "lat": 42.442087,
+      "lng": -96.42995,
+      "wikibase_item": "Q16835111",
+      "extract": "Atokad Downs is a horse racing facility in South Sioux City, Nebraska. The original 5/8 mile track was built in 1956 at a cost of $250,000 and featured grandstands for 2,600 spectators and barns for 500 horses. Atokad (Dakota spelled backwards) ran live racing continuously until 2012, when only one live race was held to keep their simulcast rights for the remainder of the year. That year, the Ho-Chunk tribe purchased the property and closed the track with future plans to open a casino on the site. Ho-Chunk resumed live racing in 2016 with one meeting on a shortened one furlong track, and continued to hold one meeting each year on this track until 2025 when racing was moved to a new 5/8 mile...",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "North Dakota",
+    "wiki_title": "North Dakota Horse Park",
+    "name": "North Dakota Horse Park",
+    "raw_line": "[[North Dakota Horse Park]], [[Fargo, North Dakota|Fargo]]",
+    "note": "North Dakota Horse Park, Fargo",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "North Dakota Horse Park",
+      "url": "https://en.wikipedia.org/wiki/North_Dakota_Horse_Park",
+      "lat": 46.9013,
+      "lng": -96.8774,
+      "wikibase_item": "Q16895929",
+      "extract": "The North Dakota Horse Park is a horse racing venue in Fargo, North Dakota, located on 19th Ave N west of Interstate 29. The park is licensed for up to 9 days of racing in 2013, though each year it is typically open for one weekend of racing in late July. In 2021 North Dakota Attorney General has published an opinion that Horse Race North Dakota violated open meeting laws by not posting clear notice of a meeting and its agenda.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "North Dakota",
+    "wiki_title": "Belcourt, North Dakota",
+    "name": "Belcourt",
+    "raw_line": "Chippewa Downs, [[Belcourt, North Dakota|Belcourt]]",
+    "note": "Chippewa Downs, Belcourt",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Belcourt, North Dakota",
+      "url": "https://en.wikipedia.org/wiki/Belcourt,_North_Dakota",
+      "lat": 48.8425,
+      "lng": -99.7442,
+      "wikibase_item": "Q2126540",
+      "extract": "Belcourt is a census-designated place (CDP) in Rolette County, North Dakota, United States. It is within the Turtle Mountain Indian Reservation. The population was 1,510 as of the 2020 census, and was estimated to be 1,687 in 2025. The community is the seat of the Turtle Mountain Band of Chippewa Indians. Belcourt was originally known as Siipiising, which is Anishinaabe (Chippewa) for \"creek that sings with life-giving water.\" The name refers to what European Americans called \"Ox Creek\", which flows through the center of town. The town is served by different forms of media, such as KEYA, a tribal radio station that can be found at 88.5 FM; and the Turtle Mountain Times, the tribally owned newspaper..."
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Ohio",
+    "wiki_title": "Belterra Park",
+    "name": "Belterra Park",
+    "raw_line": "[[Belterra Park]], [[Cincinnati]]",
+    "note": "Belterra Park, Cincinnati",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Belterra Park Gaming & Entertainment Center",
+      "url": "https://en.wikipedia.org/wiki/Belterra_Park_Gaming_%26_Entertainment_Center",
+      "lat": 39.0508,
+      "lng": -84.4084,
+      "wikibase_item": "Q7337362",
+      "extract": "",
+      "redirected_from": "Belterra Park",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Ohio",
+    "wiki_title": "Hollywood Gaming at Mahoning Valley Race Course",
+    "name": "Hollywood Gaming at Mahoning Valley Race Course",
+    "raw_line": "[[Hollywood Gaming at Mahoning Valley Race Course]], [[Youngstown]]",
+    "note": "Hollywood Gaming at Mahoning Valley Race Course, Youngstown",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Hollywood Gaming at Mahoning Valley Race Course",
+      "url": "https://en.wikipedia.org/wiki/Hollywood_Gaming_at_Mahoning_Valley_Race_Course",
+      "lat": 41.1169444,
+      "lng": -80.7616667,
+      "wikibase_item": "Q16984626",
+      "extract": "",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Ohio",
+    "wiki_title": "Thistledown Racino",
+    "name": "Thistledown Racino",
+    "raw_line": "[[Thistledown Racino]], [[North Randall, Ohio|North Randall]]",
+    "note": "Thistledown Racino, North Randall",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Jack Thistledown Racino",
+      "url": "https://en.wikipedia.org/wiki/Jack_Thistledown_Racino",
+      "lat": 41.4371,
+      "lng": -81.5303,
+      "wikibase_item": "Q7786493",
+      "extract": "",
+      "redirected_from": "Thistledown Racino",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Illinois",
+    "wiki_title": "Hawthorne Race Course",
+    "name": "Hawthorne Race Course",
+    "raw_line": "[[Hawthorne Race Course]], [[Stickney, Illinois|Stickney]]/[[Cicero, Illinois|Cicero]] (also conducts thoroughbred racing)",
+    "note": "Hawthorne Race Course, Stickney/Cicero (also conducts thoroughbred racing)",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Hawthorne Race Course",
+      "url": "https://en.wikipedia.org/wiki/Hawthorne_Race_Course",
+      "lat": 41.827,
+      "lng": -87.744,
+      "wikibase_item": "Q5685645",
+      "extract": "Hawthorne Race Course was an American Thoroughbred horse racetrack located in Stickney, Illinois, nearly located close by Cicero, Illinois, near Chicago. Hawthorne ran its final live race on July 19, 2026, after entering bankruptcy earlier in the year. The property was sold in a stalking horse bid, and the property was vacated by the end of August 2026.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Indiana",
+    "wiki_title": "Hoosier Park",
+    "name": "Hoosier Park",
+    "raw_line": "[[Hoosier Park]], [[Anderson, Indiana|Anderson]]",
+    "note": "Hoosier Park, Anderson",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Hoosier Park",
+      "url": "https://en.wikipedia.org/wiki/Hoosier_Park",
+      "lat": 40.07222222,
+      "lng": -85.63888889,
+      "wikibase_item": "Q5898600",
+      "extract": ""
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Minnesota",
+    "wiki_title": "Running Aces Harness Park",
+    "name": "Running Aces Harness Park",
+    "raw_line": "[[Running Aces Harness Park]], [[Columbus, Minnesota|Columbus]]",
+    "note": "Running Aces Harness Park, Columbus",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Running Aces Casino & Racetrack",
+      "url": "https://en.wikipedia.org/wiki/Running_Aces_Casino_%26_Racetrack",
+      "lat": 45.24452,
+      "lng": -93.03379,
+      "wikibase_item": "Q7379946",
+      "extract": "",
+      "redirected_from": "Running Aces Harness Park",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Ohio",
+    "wiki_title": "MGM Northfield Park",
+    "name": "MGM Northfield Park",
+    "raw_line": "[[MGM Northfield Park]], [[Northfield, Ohio|Northfield]]",
+    "note": "MGM Northfield Park, Northfield",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Northfield Park Racino",
+      "url": "https://en.wikipedia.org/wiki/Northfield_Park_Racino",
+      "lat": 41.3492,
+      "lng": -81.5214,
+      "wikibase_item": "Q7059389",
+      "extract": "",
+      "redirected_from": "MGM Northfield Park",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Ohio",
+    "wiki_title": "Hollywood Gaming at Dayton Raceway",
+    "name": "Hollywood Gaming at Dayton Raceway",
+    "raw_line": "[[Hollywood Gaming at Dayton Raceway]], [[Dayton]]",
+    "note": "Hollywood Gaming at Dayton Raceway, Dayton",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Hollywood Gaming at Dayton Raceway",
+      "url": "https://en.wikipedia.org/wiki/Hollywood_Gaming_at_Dayton_Raceway",
+      "lat": 41.6581,
+      "lng": -83.5594,
+      "wikibase_item": "Q7279045",
+      "extract": "Hollywood Gaming at Dayton Raceway is a racino in Dayton, Ohio, United States. It was originally established in 1959 as Raceway Park in Toledo, Ohio, hosting car racing and thoroughbred racing. It is owned by Gaming and Leisure Properties and operated by Penn Entertainment.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Ohio",
+    "wiki_title": "Miami Valley Gaming",
+    "name": "Miami Valley Gaming",
+    "raw_line": "[[Miami Valley Gaming]], [[Lebanon, Ohio|Lebanon]]",
+    "note": "Miami Valley Gaming, Lebanon",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Miami Valley Gaming",
+      "url": "https://en.wikipedia.org/wiki/Miami_Valley_Gaming",
+      "lat": 39.4461,
+      "lng": -84.2083,
+      "wikibase_item": "Q6511119",
+      "extract": "Miami Valley Gaming is a harness racing track and racino in Turtlecreek Township, Ohio. It opened in 2013 as a replacement for Lebanon Raceway, located in nearby Lebanon. The track conducts seasonal live racing Sunday-Thursday afternoons. The track offers simulcasting from North American harness tracks seven days a week. After Governor John Kasich approved video lottery terminals at Ohio racetracks in 2011, a joint venture of Churchill Downs Inc. and Delaware North Companies agreed in March 2012 to buy Lebanon Raceway from the Nixon and Carlo families for $60 million, and planned to transfer its license to a new $215-million racino to be built several miles away. The purchase was completed in...",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Ohio",
+    "wiki_title": "Scioto Downs Racino",
+    "name": "Scioto Downs Racino",
+    "raw_line": "[[Scioto Downs Racino]], [[Columbus, Ohio|Columbus]]",
+    "note": "Scioto Downs Racino, Columbus",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Eldorado Gaming Scioto Downs",
+      "url": "https://en.wikipedia.org/wiki/Eldorado_Gaming_Scioto_Downs",
+      "lat": 39.8406,
+      "lng": -82.9958,
+      "wikibase_item": "Q7433995",
+      "extract": "Eldorado Gaming Scioto Downs, formerly known as Scioto Downs Racino, is a horse racing track and casino in Columbus, Ohio, owned and operated by Caesars Entertainment. The venue opened in 1959, as the Scioto Downs track, and became Ohio's first racino with the addition of video lottery terminals (VLTs) on June 1, 2012. The track was annexed by Columbus from Hamilton Township in 2012. The casino is 117,000 square feet (10,900 m2), with over 2,200 VLTs.",
+      "redirected_from": "Scioto Downs Racino",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "harness",
+    "state": "Ohio",
+    "wiki_title": "Delaware, Ohio",
+    "name": "Delaware",
+    "raw_line": "Delaware County Fairgrounds, [[Delaware, Ohio|Delaware]]",
+    "note": "Delaware County Fairgrounds, Delaware",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Delaware, Ohio",
+      "url": "https://en.wikipedia.org/wiki/Delaware,_Ohio",
+      "lat": 40.285,
+      "lng": -83.07416667,
+      "wikibase_item": "Q986183",
+      "extract": "Delaware is a city in Delaware County, Ohio, United States, and its county seat. It is located near the center of Ohio, about 30 miles (48 km) north of Columbus as part of the Columbus metropolitan area. The population was 41,302 at the 2020 census. Delaware was founded in 1808 and was incorporated in 1816."
+    }
+  }
+]
