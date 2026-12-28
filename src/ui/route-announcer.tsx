@@ -38,7 +38,7 @@ function resolvePageLabel(target: HTMLElement | null, heading: HTMLElement | nul
     const sectionText = labelledBy ? document.getElementById(labelledBy)?.textContent?.trim() : '';
     if (sectionText) return sectionText;
   }
-  return heading?.textContent?.trim() || document.title.split('—')[0]?.trim() || document.title.trim();
+  return heading?.textContent?.trim() || document.title.split('|')[0]?.trim() || document.title.trim();
 }
 
 function currentScrollKey(): string {

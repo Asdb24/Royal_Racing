@@ -241,7 +241,8 @@ html[data-motion='off'] .rr-timeline-progress {
 
 @media print {
   .rr-stand-diagram-sticky {
-    position: static !important;
+    position: relative !important;
+    top: auto !important;
   }
 
   .rr-timeline-progress {

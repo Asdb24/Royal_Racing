@@ -17,7 +17,7 @@ export type TermKey =
   | 'draw'
   | 'photoFinish';
 
-export const TERM_GLOSSARY_ANCHOR: Record<TermKey, string> = {
+const TERM_GLOSSARY_ANCHOR: Record<TermKey, string> = {
   g1: 'graded',
   g2: 'graded',
   g3: 'graded',
@@ -74,7 +74,7 @@ const TERM_ANCHOR_STYLES = `
 }
 `;
 
-export function extractVisibleLabel(node: ReactNode): string | null {
+function extractVisibleLabel(node: ReactNode): string | null {
   if (node === null || node === undefined || typeof node === 'boolean') {
     return '';
   }

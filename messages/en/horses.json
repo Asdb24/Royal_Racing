@@ -1,13 +1,13 @@
 {
   "horses": {
-    "metaTitle": "Horses — Royal Racing",
+    "metaTitle": "Horses | Royal Racing",
     "metaDescription": "Champions and notable racehorses from the United States and Japan.",
-    "detailMetaTitle": "{name} — Horses — Royal Racing",
+    "detailMetaTitle": "{name} | Horses | Royal Racing",
     "detailMetaDescription": "Career record, major titles, jockeys, and timeline moments for {name}.",
     "heading": "Horses",
     "intro": "Filter notable horses by country, status, or legend designation, and sort by name, wins, or year foaled.",
     "backToList": "All horses",
-    "resultsCount": "Showing {from}–{to} of {total} horses",
+    "resultsCount": "Showing {from} to {to} of {total} horses",
     "resultsCountEmpty": "0 horses match your filters",
     "filters": {
       "heading": "Filter horses",

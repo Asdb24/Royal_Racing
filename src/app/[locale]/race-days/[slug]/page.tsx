@@ -42,7 +42,7 @@ export async function generateMetadata({
       ? headline.nameJa
       : headline.nameEn
     : venueName;
-  const title = `${raceTitle} — ${venueName} | Royal Racing`;
+  const title = `${raceTitle} | ${venueName} | Royal Racing`;
   const description = `${formatRaceDate(day.onDate, resolvedLocale)} · ${venueName}. ${t('metaDescription')}`;
 
   return {

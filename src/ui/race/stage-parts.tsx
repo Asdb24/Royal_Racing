@@ -30,7 +30,7 @@ export const FeaturedRaceSwitcher = memo(function FeaturedRaceSwitcher({
     <div
       role="group"
       aria-label={label}
-      className="-mx-[18px] mb-2 flex flex-nowrap gap-1.5 overflow-x-auto px-[18px] py-2 [mask-image:linear-gradient(to_right,black_0,black_92%,transparent_100%)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:mx-0 min-[900px]:mb-3 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-0 min-[900px]:[mask-image:none]"
+      className="-mx-[18px] mb-2 flex flex-nowrap gap-1.5 overflow-x-auto px-[18px] py-2 [mask-image:linear-gradient(to_right,black_0,black_92%,transparent_100%)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:mx-0 min-[900px]:mb-3 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-0 min-[900px]:[mask-image:none] print:mx-0 print:flex-wrap print:overflow-visible print:px-0 print:[mask-image:none]"
     >
       {days.map((day, idx) => {
         const selected = idx === activeIndex;
@@ -101,7 +101,7 @@ export const StageStandsGrid = memo(function StageStandsGrid({
       </svg>
       <ul className="grid list-none grid-cols-1 gap-3 p-0 min-[900px]:grid-cols-4 min-[900px]:gap-4">
         {ordered.map((stand) => (
-          <li key={stand.code}>
+          <li key={stand.code} className="print:break-inside-avoid">
             <Link
               href={stand.href}
               className="flex h-full min-h-[64px] flex-col justify-between border-t border-ink pt-2.5 pb-1.5 text-ink no-underline hover:underline"

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   LOCALE_LABEL_KEY,
@@ -64,5 +66,13 @@ describe('locale-switch-helpers', () => {
     );
     expect(posDesktop.left).toBe(1180);
     expect(posDesktop.top).toBe(70);
+  });
+
+  it('renders LocaleSwitch once without Suspense or useSearchParams (M13)', () => {
+    const source = readFileSync(path.resolve(process.cwd(), 'src/ui/locale-switch.tsx'), 'utf8');
+    expect(source).not.toContain('useSearchParams');
+    expect(source).not.toContain('Suspense');
+    expect(source).toContain('useSyncExternalStore');
+    expect(source).toContain('initialSearch');
   });
 });

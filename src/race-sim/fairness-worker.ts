@@ -139,7 +139,7 @@ function simulateRace(
   writeRunnerRecords(out.records, raceIdx, state.runners, state.order);
 }
 
-export function runFairnessTestSlice(input: FairnessTestInput): FairnessTestResult {
+function runFairnessTestSlice(input: FairnessTestInput): FairnessTestResult {
   const out: FairnessTestResult = {
     races: 0,
     leadChanges3sSum: 0,

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Course, type CourseDirection, type CourseSurface, type StandCode, sourcedSurfaceOrder } from '@/ui/course';
 import { useMotionReduced } from '@/ui/motion/motion-pref';
 import { CourseTrackOverlay } from './course-track-overlay';
+import { useStandScrollSync } from './stand-picker-scroll';
 
 export interface StandPickerItem {
   code: StandCode;
@@ -27,73 +28,6 @@ export interface StandPickerProps {
   listAriaLabel: string;
   seatMapSlotLabel?: string;
   children?: ReactNode;
-}
-
-function useStandScrollSync(
-  stageRef: React.RefObject<HTMLDivElement | null>,
-  hovered: StandCode | null,
-  selectedStand: StandCode | null,
-  reduced: boolean,
-  standCount: number,
-  scrollStandRef: React.MutableRefObject<StandCode | null>,
-) {
-  const hoveredRef = useRef<StandCode | null>(hovered);
-  const selectedRef = useRef<StandCode | null>(selectedStand);
-
-  useEffect(() => {
-    hoveredRef.current = hovered;
-    selectedRef.current = selectedStand;
-    const stage = stageRef.current;
-    if (!stage) return;
-    if (hovered) stage.dataset.highlightStand = hovered;
-    else if (selectedStand) stage.dataset.highlightStand = selectedStand;
-    else if (scrollStandRef.current && !reduced) stage.dataset.highlightStand = scrollStandRef.current;
-    else delete stage.dataset.highlightStand;
-  }, [stageRef, hovered, selectedStand, reduced, scrollStandRef]);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || reduced) {
-      scrollStandRef.current = null;
-      if (stage) delete stage.dataset.scrollStand;
-      return;
-    }
-    const items = [...stage.querySelectorAll<HTMLLIElement>('li[data-stand-item]')];
-    if (items.length === 0) return;
-
-    const ratios = new Map<StandCode, number>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const code = (entry.target as HTMLElement).dataset.standItem as StandCode | undefined;
-          if (!code) continue;
-          if (entry.isIntersecting) ratios.set(code, entry.intersectionRatio);
-          else ratios.delete(code);
-        }
-        let bestCode: StandCode | null = null;
-        let bestRatio = 0;
-        for (const [code, ratio] of ratios) {
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestCode = code;
-          }
-        }
-        scrollStandRef.current = bestCode;
-        if (hoveredRef.current) return;
-        if (bestCode) {
-          stage.dataset.scrollStand = bestCode;
-          stage.dataset.highlightStand = bestCode;
-        } else {
-          delete stage.dataset.scrollStand;
-          if (selectedRef.current) stage.dataset.highlightStand = selectedRef.current;
-          else delete stage.dataset.highlightStand;
-        }
-      },
-      { rootMargin: '-28% 0px -32% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] },
-    );
-    for (const li of items) io.observe(li);
-    return () => io.disconnect();
-  }, [stageRef, reduced, standCount, scrollStandRef]);
 }
 
 function StandRow({

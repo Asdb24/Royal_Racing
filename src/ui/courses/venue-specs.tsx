@@ -104,7 +104,7 @@ export function VenueSpecs({ venue, locale }: VenueSpecsProps) {
           <dd className="flex min-h-[44px] items-center font-medium text-ink tabular-nums">
             {venue.circumferenceM
               ? formatDistance(venue.circumferenceM, locale, { country: venue.country })
-              : '—'}
+              : t('unknown')}
           </dd>
         </div>
 

@@ -1,0 +1,171 @@
+/* Scroll-driven scene and course-step choreography, split from motion.css. */
+
+@keyframes rr-course-zoom {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes rr-step-highlight {
+  0%, 30% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rr-step-ticket-slide {
+  0% {
+    opacity: 0.6;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ScrollScene defaults to normal static flow when JS is off, reduced-motion, or short viewport */
+.rr-scroll-scene {
+  position: relative;
+  height: auto;
+}
+
+.rr-scroll-scene-sticky {
+  position: static;
+  container: course-scene / inline-size;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 540px) {
+  html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-scroll-scene {
+    min-height: var(--rr-scene-height, 220vh);
+    height: auto;
+    view-timeline-name: --rr-course-scene;
+    view-timeline-axis: block;
+  }
+
+  html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-scroll-scene-sticky {
+    position: sticky;
+    top: var(--rr-header-offset, 84px);
+    min-height: calc(100svh - var(--rr-header-offset, 84px) - 24px);
+    display: flex;
+    align-items: center;
+    contain: layout style;
+  }
+
+  html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-course-scene-stage {
+    transform-origin: center center;
+    contain: layout style;
+    will-change: transform;
+  }
+
+  @supports (animation-timeline: view()) {
+    html[data-motion-ready='1']:not([data-motion='off']):not([data-size='largest']) .rr-course-scene-stage {
+      animation: rr-course-zoom cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: --rr-course-scene;
+      animation-range: contain 0% contain 22%;
+    }
+  }
+}
+
+/* CourseScrollScene pure-CSS step + stand highlight (zero React re-renders on scroll) */
+@container course-scene (min-width: 46rem) {
+  .rr-course-scene-body {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+}
+
+.rr-course-scene-step {
+  transition: background-color 180ms var(--ease-rail), border-left-color 180ms var(--ease-rail);
+}
+
+html:not([data-motion='off']) .rr-course-scene-step[data-active='true'] {
+  border-left-color: var(--color-turf);
+  background-color: var(--color-mist);
+  color: var(--color-ink);
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand] .rr-stand-footprint rect {
+  transition:
+    fill-opacity 180ms var(--ease-rail),
+    fill 180ms var(--ease-rail),
+    stroke 180ms var(--ease-rail),
+    stroke-width 180ms var(--ease-rail);
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand=''] .rr-stand-footprint rect {
+  fill-opacity: 0.45;
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand]:not([data-active-stand='']) .rr-stand-footprint rect {
+  fill-opacity: 0.25;
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='bend'] .rr-stand-footprint[data-footprint='bend'] rect,
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='main'] .rr-stand-footprint[data-footprint='main'] rect,
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='finish'] .rr-stand-footprint[data-footprint='finish'] rect,
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='standing'] .rr-stand-footprint[data-footprint='standing'] rect {
+  fill: var(--color-turf);
+  fill-opacity: 1;
+  stroke: var(--color-ink);
+  stroke-width: 2.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-step-draw {
+      animation: rr-reveal-draw-path cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 34%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-step-focus {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rr-step-highlight cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 36%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-step-ticket {
+      animation: rr-step-ticket-slide cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 34%;
+    }
+  }
+}
+
+@media print {
+  .rr-course-scene-stage {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .rr-step-draw,
+  .rr-step-focus,
+  .rr-step-ticket {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .rr-scroll-scene {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .rr-scroll-scene-sticky {
+    position: static !important;
+    min-height: 0 !important;
+  }
+}

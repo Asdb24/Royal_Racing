@@ -46,6 +46,8 @@ export function LocalGradeBadge({
   }
 
   const popoverId = `rr-lg-${rawId}`;
+  const hasJapanese = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/.test(trimmedLocal);
+  const localLang = hasJapanese ? 'ja' : undefined;
   const family = classifyLocalGrade(trimmedLocal);
   const explanation = t(`localGrades.families.${family}`);
   const explainAria = t('localGrades.explainAria', { grade: trimmedLocal });
@@ -99,12 +101,13 @@ export function LocalGradeBadge({
         ref={buttonRef}
         type="button"
         popoverTarget={popoverId}
+        aria-controls={popoverId}
         aria-label={explainAria}
         onFocus={handleFocus}
         className="rr-local-grade-btn group inline-flex min-h-[44px] min-w-[44px] -my-2 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent px-0.5 text-ink"
       >
         <span className="inline-flex min-h-[28px] items-center gap-1 rounded-[4px] border border-dashed border-field bg-surface px-2.5 py-0.5 text-[0.92rem] leading-tight font-medium text-ink tabular-nums group-hover:bg-mist">
-          <span>{trimmedLocal}</span>
+          <span lang={localLang}>{trimmedLocal}</span>
           <span
             aria-hidden="true"
             className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border border-field text-[max(16px,0.78em)] leading-none font-semibold text-ink"
@@ -123,7 +126,7 @@ export function LocalGradeBadge({
         data-anchored="true"
         className="rr-term-popover rr-local-grade-popover"
       >
-        <span className="block font-semibold text-ink">{trimmedLocal}</span>
+        <span lang={localLang} className="block font-semibold text-ink">{trimmedLocal}</span>
         <span className="mt-1.5 block text-ink">{explanation}</span>
         <span className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2">
           <Link

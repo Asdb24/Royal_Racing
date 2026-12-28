@@ -1,6 +1,6 @@
 {
   "season": {
-    "metaTitle": "Mùa giải — Royal Racing",
+    "metaTitle": "Mùa giải | Royal Racing",
     "metaDescription": "Xem lịch các giải đua ngựa Mỹ và Nhật Bản theo mùa giải, quốc gia, bang hoặc tỉnh, tháng, hạng giải và mặt sân.",
     "heading": "Mùa giải",
     "intro": "Lịch các giải đua chính thức tại Mỹ và Nhật Bản.",
@@ -28,7 +28,7 @@
       "ungraded": "Giải địa phương"
     },
     "localGrades": {
-      "explainAria": "{grade} — Giải thích hạng địa phương",
+      "explainAria": "{grade}: Giải thích hạng địa phương",
       "readGlossary": "Xem trong trang thuật ngữ",
       "close": "Đóng",
       "families": {
@@ -85,7 +85,7 @@
     "emptyBody": "Không tìm thấy giải nào theo điều kiện hiện tại. Hãy xoá bộ lọc hoặc xem tất cả ngày trong mùa.",
     "clearFilters": "Xoá bộ lọc",
     "count": "{count, plural, =0 {Không có giải nào} other {# giải}}",
-    "showingRange": "Hiển thị {start}–{end} trên {total} giải",
+    "showingRange": "Hiển thị {start} đến {end} trên {total} giải",
     "mapHeading": "Bản đồ trường đua",
     "listHeading": "Danh sách giải",
     "openRaceDay": "Xem ngày đua",
