@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import {
   raceDays,
@@ -38,7 +38,7 @@ async function fetchRaceDayHeader(db: Db, slug: string) {
     })
     .from(raceDays)
     .innerJoin(venues, eq(raceDays.venueId, venues.id))
-    .where(eq(raceDays.slug, slug));
+    .where(and(eq(raceDays.slug, slug), ne(raceDays.status, 'draft')));
   return dayRow ?? null;
 }
 
@@ -62,7 +62,7 @@ async function fetchRaceDayRaces(db: Db, raceDayId: number) {
     .from(races)
     .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
     .where(eq(races.raceDayId, raceDayId))
-    .orderBy(gradeRankSql, asc(raceSeries.slug));
+    .orderBy(gradeRankSql, asc(raceSeries.slug), asc(races.id));
 }
 
 async function fetchRaceDayStands(db: Db, raceDayId: number) {
@@ -80,7 +80,7 @@ async function fetchRaceDayStands(db: Db, raceDayId: number) {
     .from(raceDayStands)
     .innerJoin(stands, eq(raceDayStands.standId, stands.id))
     .where(eq(raceDayStands.raceDayId, raceDayId))
-    .orderBy(standOrderSql);
+    .orderBy(standOrderSql, asc(stands.id));
 }
 
 export async function getRaceDay(db: Db, slug: string): Promise<RaceDayDetail | null> {

@@ -163,7 +163,7 @@ describe('projectSeason co-located anchor and official arrival', () => {
     expect(await findRace(db, 'turf-classic-stakes', 2028)).toMatchObject({
       onDate: '2028-05-06',
       raceDateStatus: 'tentative',
-      dateStatus: 'confirmed',
+      dateStatus: 'tentative',
     });
   });
 

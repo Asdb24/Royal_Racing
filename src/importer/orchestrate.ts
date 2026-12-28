@@ -5,8 +5,6 @@ import {
   planHorseJockeys,
   readHorseJockeys,
   validateHorseJockeyRefs,
-  writeHorseJockeys,
-  type HorseJockeyPlan,
 } from './horse-jockeys';
 import {
   planHorses,
@@ -14,39 +12,32 @@ import {
   readHorses,
   readHorseTitles,
   validateHorseTitleRefs,
-  writeHorses,
-  writeHorseTitles,
   type ExistingHorses,
-  type HorsePlan,
-  type HorseTitlePlan,
 } from './horses';
-import { planJockeys, readJockeys, writeJockeys, type ExistingJockeys, type JockeyPlan } from './jockeys';
-import { planSeasons, readSeasons, validateSeasonRefs, writeSeasons, type ExistingSeasons, type SeasonPlan } from './seasons';
+import { planJockeys, readJockeys, type ExistingJockeys } from './jockeys';
+import { writeAllEntities, type PlannedImport } from './orchestrate-write';
+import {
+  planSeasons,
+  readSeasons,
+  validateSeasonRefs,
+  type VenueRefMeta,
+} from './seasons';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
-import { planVenueEvents, readVenueEvents, validateVenueEventRefs, writeVenueEvents, type ExistingVenueEvents, type VenueEventPlan } from './venue-events';
-import { planVenues, readVenues, writeVenues, type ExistingVenues, type VenuePlan } from './venues';
+import {
+  planVenueEvents,
+  readVenueEvents,
+  validateVenueEventRefs,
+} from './venue-events';
+import { planVenues, readVenues, type ExistingVenues } from './venues';
 
 export const IMPORTER_LOCK_KEY = 728391045;
+export { writeAllEntities, type PlannedImport };
 
 interface BaseContext {
   existingVenues: ExistingVenues | null;
   existingHorses: ExistingHorses | null;
   existingJockeys: ExistingJockeys | null;
   timezoneBySlug: Map<string, string>;
-}
-
-interface PlannedImport extends BaseContext {
-  venuePlan: VenuePlan | null;
-  existingSeasons: ExistingSeasons | null;
-  seasonPlan: SeasonPlan | null;
-  horsePlan: HorsePlan | null;
-  horseTitlePlan: HorseTitlePlan | null;
-  jockeyPlan: JockeyPlan | null;
-  horseJockeyPlan: HorseJockeyPlan | null;
-  existingVenueEvents: ExistingVenueEvents | null;
-  venueEventPlan: VenueEventPlan | null;
-  fileReports: FileImportReport[];
-  hasMissing: boolean;
 }
 
 function buildAvailableSlugSet(
@@ -70,6 +61,26 @@ function pushSimpleReport(
   }
 }
 
+function buildVenueRefMaps(
+  existingVenues: ExistingVenues | null,
+  incomingVenues: LoadedImportData['venues'],
+) {
+  const countryBySlug = new Map(existingVenues?.countryBySlug ?? []);
+  const timezoneBySlug = new Map(existingVenues?.timezoneBySlug ?? []);
+  const venueMetaBySlug = new Map<string, VenueRefMeta>();
+  if (existingVenues) {
+    for (const [slug, v] of existingVenues.bySlug) {
+      venueMetaBySlug.set(slug, { status: v.status, discipline: v.discipline });
+    }
+  }
+  for (const row of incomingVenues ?? []) {
+    countryBySlug.set(row.data.slug, row.data.country);
+    timezoneBySlug.set(row.data.slug, row.data.timezone);
+    venueMetaBySlug.set(row.data.slug, { status: row.data.status, discipline: row.data.discipline });
+  }
+  return { countryBySlug, timezoneBySlug, venueMetaBySlug };
+}
+
 async function loadAndValidateContext(db: Db, data: LoadedImportData): Promise<BaseContext> {
   const needVenues =
     data.venues !== null || data.seasonFiles.length > 0 || data.venueEventFiles.length > 0;
@@ -83,16 +94,10 @@ async function loadAndValidateContext(db: Db, data: LoadedImportData): Promise<B
   const existingVenues = needVenues ? await readVenues(db) : null;
   const existingHorses = needHorses ? await readHorses(db) : null;
   const existingJockeys = needJockeys ? await readJockeys(db) : null;
-
-  const countryBySlug = new Map(existingVenues?.countryBySlug ?? []);
-  const timezoneBySlug = new Map(existingVenues?.timezoneBySlug ?? []);
-  if (data.venues) {
-    for (const row of data.venues) {
-      countryBySlug.set(row.data.slug, row.data.country);
-      timezoneBySlug.set(row.data.slug, row.data.timezone);
-    }
-  }
-
+  const { countryBySlug, timezoneBySlug, venueMetaBySlug } = buildVenueRefMaps(
+    existingVenues,
+    data.venues,
+  );
   const horseSlugs = buildAvailableSlugSet(
     existingHorses?.bySlug.keys() ?? [],
     data.horses ? data.horses.map((r) => r.data.slug) : null,
@@ -102,19 +107,20 @@ async function loadAndValidateContext(db: Db, data: LoadedImportData): Promise<B
     data.jockeys ? data.jockeys.map((r) => r.data.slug) : null,
   );
   const errors = [
-    ...validateSeasonRefs(data.seasonFiles, new Set(countryBySlug.keys())),
+    ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug),
     ...(data.horseTitles ? validateHorseTitleRefs(data.horseTitles, horseSlugs) : []),
     ...(data.horseJockeys ? validateHorseJockeyRefs(data.horseJockeys, horseSlugs, jockeySlugs) : []),
     ...validateVenueEventRefs(data.venueEventFiles, countryBySlug, horseSlugs),
   ];
-  if (errors.length > 0) {
-    throw new Error(errors.join('\n'));
-  }
-
+  if (errors.length > 0) throw new Error(errors.join('\n'));
   return { existingVenues, existingHorses, existingJockeys, timezoneBySlug };
 }
 
-export async function planAllEntities(db: Db, data: LoadedImportData): Promise<PlannedImport> {
+export async function planAllEntities(
+  db: Db,
+  data: LoadedImportData,
+  nowIso?: string,
+): Promise<PlannedImport> {
   const ctx = await loadAndValidateContext(db, data);
   const fileReports: FileImportReport[] = [];
 
@@ -124,7 +130,14 @@ export async function planAllEntities(db: Db, data: LoadedImportData): Promise<P
 
   const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
   const seasonPlan = existingSeasons
-    ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug)
+    ? await planSeasons(
+        db,
+        existingSeasons,
+        data.seasonFiles,
+        ctx.timezoneBySlug,
+        venuePlan?.changedTimezones,
+        nowIso,
+      )
     : null;
   if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
 
@@ -168,75 +181,14 @@ export async function planAllEntities(db: Db, data: LoadedImportData): Promise<P
   };
 }
 
-export async function writeAllEntities(
-  tx: Db,
-  data: LoadedImportData,
-  planned: PlannedImport,
-): Promise<void> {
-  const ensureStands = data.venues !== null || data.seasonFiles.length > 0;
-  const writtenVenues = planned.existingVenues
-    ? await writeVenues(tx, planned.venuePlan, planned.existingVenues, ensureStands)
-    : null;
-
-  if (planned.seasonPlan && planned.existingSeasons && writtenVenues) {
-    await writeSeasons(
-      tx,
-      planned.seasonPlan,
-      data.seasonFiles,
-      planned.existingSeasons,
-      writtenVenues.venueBySlug,
-      writtenVenues.standsByVenueId,
-      writtenVenues.venuesWithNewStands,
-      planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
-    );
-  }
-
-  const horseIdBySlug = planned.existingHorses
-    ? await writeHorses(tx, planned.horsePlan, planned.existingHorses)
-    : new Map<string, number>();
-
-  if (planned.horseTitlePlan) {
-    await writeHorseTitles(tx, planned.horseTitlePlan, horseIdBySlug);
-  }
-
-  const jockeyIdBySlug = planned.existingJockeys
-    ? await writeJockeys(tx, planned.jockeyPlan, planned.existingJockeys)
-    : new Map<string, number>();
-
-  if (planned.horseJockeyPlan) {
-    await writeHorseJockeys(tx, planned.horseJockeyPlan, horseIdBySlug, jockeyIdBySlug);
-  }
-
-  if (planned.venueEventPlan && planned.existingVenueEvents && writtenVenues) {
-    await writeVenueEvents(
-      tx,
-      planned.venueEventPlan,
-      planned.existingVenueEvents,
-      writtenVenues.venueBySlug,
-      horseIdBySlug,
-    );
-  }
-
-  if (planned.fileReports.length > 0) {
-    await tx.insert(imports).values(
-      planned.fileReports.map((rep) => ({
-        file: rep.file,
-        added: rep.added,
-        changed: rep.changed,
-        missing: rep.missing.length,
-        ok: true,
-      })),
-    );
-  }
-}
-
 export async function runImport(
   db: Db,
   data: LoadedImportData,
-  opts: { write: boolean; allowMissing: boolean },
+  opts: { write: boolean; allowMissing: boolean; now?: Date },
 ): Promise<ImportReport> {
+  const nowIso = (opts.now ?? new Date()).toISOString();
   if (!opts.write) {
-    const planned = await planAllEntities(db, data);
+    const planned = await planAllEntities(db, data, nowIso);
     return { files: planned.fileReports, ok: !planned.hasMissing || opts.allowMissing };
   }
 
@@ -244,23 +196,29 @@ export async function runImport(
     const tdb = tx as unknown as Db;
     await tdb.execute(sql`SELECT pg_advisory_xact_lock(${IMPORTER_LOCK_KEY})`);
 
-    const planned = await planAllEntities(tdb, data);
+    const planned = await planAllEntities(tdb, data, nowIso);
     if (planned.hasMissing && !opts.allowMissing) {
-      if (planned.fileReports.length > 0) {
+      const abortedFiles = planned.fileReports.map((rep) => ({
+        file: rep.file,
+        added: 0,
+        changed: 0,
+        missing: rep.missing,
+      }));
+      if (abortedFiles.length > 0) {
         await tdb.insert(imports).values(
-          planned.fileReports.map((rep) => ({
+          abortedFiles.map((rep) => ({
             file: rep.file,
             added: 0,
             changed: 0,
             missing: rep.missing.length,
-            ok: rep.missing.length === 0,
+            ok: false,
           })),
         );
       }
-      return { files: planned.fileReports, ok: false };
+      return { files: abortedFiles, ok: false };
     }
 
-    await writeAllEntities(tdb, data, planned);
+    await writeAllEntities(tdb, data, planned, nowIso);
     return { files: planned.fileReports, ok: true };
   });
 }

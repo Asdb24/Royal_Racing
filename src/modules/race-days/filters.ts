@@ -1,4 +1,5 @@
 import { escapeLikePattern } from '@/db/like';
+import { normalizeSearchText } from '@/db/text';
 
 export { escapeLikePattern };
 
@@ -37,7 +38,8 @@ export function parseSeasonFilters(
     filters.country = country as Country;
   }
 
-  const region = firstString(params.region)?.trim();
+  const regionRaw = firstString(params.region);
+  const region = regionRaw === undefined ? undefined : normalizeSearchText(regionRaw);
   if (region && region.length > 0 && region.length <= 100) {
     filters.region = region;
   }
@@ -60,9 +62,11 @@ export function parseSeasonFilters(
     filters.surface = surface as Surface;
   }
 
-  const q = firstString(params.q)?.trim();
+  const qRaw = firstString(params.q);
+  const q =
+    qRaw === undefined ? undefined : Array.from(normalizeSearchText(qRaw)).slice(0, 100).join('').trim();
   if (q && q.length > 0) {
-    filters.q = q.slice(0, 100);
+    filters.q = q;
   }
 
   const pageRaw = firstString(params.page)?.trim();

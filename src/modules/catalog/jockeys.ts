@@ -1,6 +1,7 @@
 import { and, asc, eq, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { escapeLikePattern } from '@/db/like';
+import { normalizeSearchText } from '@/db/text';
 import { horseJockeys, horses, jockeys } from '@/db/schema';
 
 export async function listJockeys(
@@ -11,8 +12,8 @@ export async function listJockeys(
   if (opts.country) {
     conditions.push(eq(jockeys.country, opts.country));
   }
-  const q = opts.q?.trim();
-  if (q) {
+  const q = opts.q === undefined ? '' : normalizeSearchText(opts.q);
+  if (q.length > 0) {
     const pattern = `%${escapeLikePattern(q)}%`;
     conditions.push(
       or(
@@ -26,7 +27,7 @@ export async function listJockeys(
     .select()
     .from(jockeys)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(asc(jockeys.name));
+    .orderBy(asc(jockeys.name), asc(jockeys.slug));
 }
 
 export async function getJockey(db: Db, slug: string) {
@@ -53,7 +54,7 @@ export async function getJockey(db: Db, slug: string) {
     .from(horseJockeys)
     .innerJoin(horses, eq(horseJockeys.horseId, horses.id))
     .where(eq(horseJockeys.jockeyId, jockey.id))
-    .orderBy(asc(horses.name));
+    .orderBy(asc(horses.name), asc(horses.slug));
 
   return {
     ...jockey,
