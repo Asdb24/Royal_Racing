@@ -1,13 +1,17 @@
 import type enAccount from '../../messages/en/account.json';
 import type enAdmin from '../../messages/en/admin.json';
+import type enCheckout from '../../messages/en/checkout.json';
 import type enCommon from '../../messages/en/common.json';
 import type enCourses from '../../messages/en/courses.json';
 import type enHelp from '../../messages/en/help.json';
 import type enHome from '../../messages/en/home.json';
 import type enHorses from '../../messages/en/horses.json';
+import type enInvoices from '../../messages/en/invoices.json';
 import type enJockeys from '../../messages/en/jockeys.json';
+import type enOrders from '../../messages/en/orders.json';
 import type enRaceDay from '../../messages/en/race-day.json';
 import type enSeason from '../../messages/en/season.json';
+import type enTickets from '../../messages/en/tickets.json';
 import type { Locale } from './routing';
 
 export const MESSAGE_GROUPS = [
@@ -21,6 +25,10 @@ export const MESSAGE_GROUPS = [
   'horses',
   'jockeys',
   'help',
+  'checkout',
+  'orders',
+  'tickets',
+  'invoices',
 ] as const;
 
 export type MessageGroup = (typeof MESSAGE_GROUPS)[number];
@@ -34,7 +42,11 @@ export type AppMessages = typeof enCommon &
   typeof enCourses &
   typeof enHorses &
   typeof enJockeys &
-  typeof enHelp;
+  typeof enHelp &
+  typeof enCheckout &
+  typeof enOrders &
+  typeof enTickets &
+  typeof enInvoices;
 
 export type MessageGroupMap = Record<MessageGroup, Record<string, unknown>>;
 

@@ -105,6 +105,8 @@
       "heading": "マイアカウント",
       "intro": "登録情報の変更、ログイン中の端末の管理、アカウント削除ができます。",
       "signOut": "ログアウト",
+      "ticketsLink": "マイチケット",
+      "ticketsIntro": "QRコード付きチケット、請求書PDFの確認や、キャンセル手続き・カレンダー登録ができます。",
       "profileSectionHeading": "基本情報",
       "nameLabel": "お名前",
       "emailLabel": "メールアドレス",

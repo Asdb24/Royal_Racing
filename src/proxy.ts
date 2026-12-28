@@ -30,6 +30,24 @@ function resolveLocaleFromPath(pathname: string): Locale {
   return routing.defaultLocale;
 }
 
+function isPrivateNoIndexPath(normalizedPath?: string): boolean {
+  if (!normalizedPath) return false;
+  return (
+    normalizedPath === '/admin' ||
+    normalizedPath.startsWith('/admin/') ||
+    normalizedPath === '/checkout' ||
+    normalizedPath.startsWith('/checkout/') ||
+    normalizedPath === '/orders' ||
+    normalizedPath.startsWith('/orders/') ||
+    normalizedPath === '/pay' ||
+    normalizedPath.startsWith('/pay/') ||
+    normalizedPath === '/tickets' ||
+    normalizedPath.startsWith('/tickets/') ||
+    normalizedPath === '/invoices/verify' ||
+    normalizedPath.startsWith('/invoices/verify/')
+  );
+}
+
 function applySecurityHeaders(
   response: NextResponse,
   nonce?: string,
@@ -42,7 +60,7 @@ function applySecurityHeaders(
   for (const { key, value } of headers) {
     response.headers.set(key, value);
   }
-  if (normalizedPath === '/admin' || normalizedPath?.startsWith('/admin/')) {
+  if (isPrivateNoIndexPath(normalizedPath)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
   }

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
+  allowedDevOrigins: ['127.0.0.1'],
+  serverExternalPackages: ['pdfkit', 'fontkit', 'unicode-properties'],
   async headers() {
     return [
       {
