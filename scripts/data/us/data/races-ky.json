@@ -38,7 +38,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://en.wikipedia.org/wiki/Keeneland",
+    "source_url": "https://www.kentuckyderby.com/prep-races/",
     "unresolved": false
   },
   {
@@ -94,7 +94,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.kentuckyderby.com/tickets/2027/",
+    "source_url": "https://www.kentuckyderby.com/prep-races/",
     "unresolved": false
   },
   {
@@ -360,7 +360,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.turfway.com/racing/stakes-schedule/",
+    "source_url": "https://www.turfway.com/wp-content/uploads/2026/12/c8c953f5ebad5674d040b54d2a394ba43b9dbcb03b344577c819f8617369.pdf",
     "unresolved": false
   },
   {
@@ -920,7 +920,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.kentuckyderby.com/tickets/2027/",
+    "source_url": "https://www.kentuckyderby.com/prep-races/",
     "unresolved": false
   },
   {
@@ -1298,7 +1298,7 @@
     "distance_raw": "1 1/8 miles",
     "distance_m": 1811,
     "start_local": "",
-    "source_url": "https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/",
+    "source_url": "https://www.turfway.com/wp-content/uploads/2026/12/2026-2027-Turfway-Park-Live-Racing-Information-revised-12.3.2026.pdf",
     "unresolved": false
   },
   {
@@ -1452,7 +1452,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.turfway.com/racing/stakes-schedule/",
+    "source_url": "https://www.turfway.com/wp-content/uploads/2026/12/c8c953f5ebad5674d040b54d2a394ba43b9dbcb03b344577c819f8617369.pdf",
     "unresolved": false
   },
   {
@@ -1648,7 +1648,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/",
+    "source_url": "https://www.turfway.com/wp-content/uploads/2026/12/2026-2027-Turfway-Park-Live-Racing-Information-revised-12.3.2026.pdf",
     "unresolved": false
   },
   {
@@ -1704,7 +1704,7 @@
     "distance_raw": "1 1/16 miles",
     "distance_m": 1710,
     "start_local": "",
-    "source_url": "https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/",
+    "source_url": "https://www.turfway.com/wp-content/uploads/2026/12/2026-2027-Turfway-Park-Live-Racing-Information-revised-12.3.2026.pdf",
     "unresolved": false
   },
   {
@@ -1944,7 +1944,8 @@
     "start_local": "",
     "source_url": "https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/",
     "unresolved": false,
-    "note": "Not run under this name in 2026 (replaced by Ellis Park Summer Showcase Aug 1-2, 2026); date_2026 holds last run 2025-08-03."
+    "note": "Not run under this name in 2026 (replaced by Ellis Park Summer Showcase Aug 1-2, 2026); date_2026 holds last run 2025-08-03.",
+    "base_date_reason": "No 2026 edition confirmed in public results (last run 2025-08-03 at Ellis Park, winner Highway Robber)."
   },
   {
     "agsc_id": 587,
@@ -2055,7 +2056,7 @@
     "distance_raw": "6 furlongs",
     "distance_m": 1207,
     "start_local": "",
-    "source_url": "https://www.turfway.com/racing/stakes-schedule/",
+    "source_url": "https://www.turfway.com/wp-content/uploads/2026/12/c8c953f5ebad5674d040b54d2a394ba43b9dbcb03b344577c819f8617369.pdf",
     "unresolved": false
   },
   {

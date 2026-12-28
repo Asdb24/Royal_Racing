@@ -105,6 +105,14 @@ test('snaps US tentative date outside official 2027 meet window to nearest same-
     projectTentativeDate('2026-07-05', { country: 'US', meetWindows }),
     '2027-06-27',
   );
+
+  // Fallback: when a full-year meet has NO matching weekday (e.g., Pimlico 2027 is Sat-Sun only),
+  // snap to the nearest valid racing date inside the meet window.
+  const pimlico2027 = [{ start: '2027-05-22', end: '2027-05-23', weekdays: [0, 6] }];
+  assert.equal(
+    projectTentativeDate('2026-05-15', { country: 'US', meetWindows: pimlico2027 }),
+    '2027-05-22',
+  );
 });
 
 test('snaps JP tentative date to nearest official 2027 JRA venue meeting date', () => {

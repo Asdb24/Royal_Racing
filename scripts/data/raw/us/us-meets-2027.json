@@ -41,8 +41,31 @@
             7
           ],
           "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf"
+        },
+        {
+          "name": "Derby Week",
+          "start": "2027-04-27",
+          "end": "2027-05-01",
+          "weekdays": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf"
+        },
+        {
+          "name": "Memorial Day",
+          "start": "2027-05-31",
+          "end": "2027-05-31",
+          "weekdays": [
+            1
+          ],
+          "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf"
         }
-      ]
+      ],
+      "full_year": true
     },
     "keeneland": {
       "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf",
@@ -73,7 +96,8 @@
           ],
           "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf"
         }
-      ]
+      ],
+      "full_year": true
     },
     "turfway-park": {
       "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf",
@@ -102,7 +126,8 @@
           ],
           "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf"
         }
-      ]
+      ],
+      "full_year": true
     },
     "ellis-park": {
       "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf",
@@ -118,7 +143,8 @@
           ],
           "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf"
         }
-      ]
+      ],
+      "full_year": true
     },
     "kentucky-downs": {
       "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf",
@@ -135,7 +161,8 @@
           ],
           "source_url": "https://khrc.ky.gov/Documents/2027%20Race%20Dates%20Calendar%20-%20Approved.pdf"
         }
-      ]
+      ],
+      "full_year": true
     },
     "tampa-bay-downs": {
       "source_url": "https://www.tampabaydowns.com/prdownloads/race-cal-archives/2026-2027-season/TBD-Racing-Calendar-2026-27.pdf",
@@ -152,7 +179,8 @@
           ],
           "source_url": "https://www.tampabaydowns.com/prdownloads/race-cal-archives/2026-2027-season/TBD-Racing-Calendar-2026-27.pdf"
         }
-      ]
+      ],
+      "full_year": false
     },
     "fair-grounds": {
       "source_url": "https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf",
@@ -169,7 +197,8 @@
           ],
           "source_url": "https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf"
         }
-      ]
+      ],
+      "full_year": false
     },
     "colonial-downs": {
       "source_url": "https://www.thoroughbreddailynews.com/virginia-derby-again-headlines-27-colonial-downs-meet/",
@@ -196,8 +225,18 @@
             7
           ],
           "source_url": "https://www.thoroughbreddailynews.com/virginia-derby-again-headlines-27-colonial-downs-meet/"
+        },
+        {
+          "name": "Labor Day",
+          "start": "2027-09-06",
+          "end": "2027-09-06",
+          "weekdays": [
+            1
+          ],
+          "source_url": "https://www.thoroughbreddailynews.com/virginia-derby-again-headlines-27-colonial-downs-meet/"
         }
-      ]
+      ],
+      "full_year": true
     },
     "santa-anita": {
       "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/",
@@ -213,7 +252,8 @@
           ],
           "source_url": "https://www.santaanita.com/racing-information/stakes-schedule/"
         }
-      ]
+      ],
+      "full_year": false
     },
     "pimlico": {
       "source_url": "https://www.preakness.com/",
@@ -228,7 +268,8 @@
           ],
           "source_url": "https://www.preakness.com/"
         }
-      ]
+      ],
+      "full_year": true
     },
     "laurel-park": {
       "source_url": "https://laurelpark.com/racecalendar/",
@@ -244,7 +285,8 @@
           ],
           "source_url": "https://laurelpark.com/racecalendar/"
         }
-      ]
+      ],
+      "full_year": false
     },
     "gulfstream-park": {
       "source_url": "https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf",
@@ -261,7 +303,8 @@
           ],
           "source_url": "https://www.gulfstreampark.com/racing/live-racing/"
         }
-      ]
+      ],
+      "full_year": false
     },
     "penn-national": {
       "source_url": "https://pennhorseracing.com/wp-content/uploads/2026/12/2027-Calendar-95-Days-Final-Penn.pdf",
@@ -277,7 +320,8 @@
           ],
           "source_url": "https://pennhorseracing.com/wp-content/uploads/2026/12/2027-Calendar-95-Days-Final-Penn.pdf"
         }
-      ]
+      ],
+      "full_year": true
     },
     "sunland-park": {
       "source_url": "https://sunland-park.com/wp-content/uploads/2026/12/SunlandPark_2027_StakesSchedule.pdf",
@@ -293,7 +337,8 @@
           ],
           "source_url": "https://sunland-park.com/wp-content/uploads/2026/12/SunlandPark_2027_StakesSchedule.pdf"
         }
-      ]
+      ],
+      "full_year": false
     },
     "oaklawn-park": {
       "source_url": "https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf",
@@ -309,7 +354,8 @@
           ],
           "source_url": "https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf"
         }
-      ]
+      ],
+      "full_year": false
     }
   }
 }

@@ -85,6 +85,8 @@ function snapToMeetWindowsSameWeekday(dateStr, meetWindows) {
   const targetDow = weekdayUtc(dateStr);
   let best = null;
   let bestDist = Infinity;
+  let bestAny = null;
+  let bestAnyDist = Infinity;
 
   for (const w of meetWindows) {
     const startMs = parseYmdUtc(w.start).ms;
@@ -93,10 +95,14 @@ function snapToMeetWindowsSameWeekday(dateStr, meetWindows) {
 
     for (let ms = startMs; ms <= endMs; ms += DAY_MS) {
       const dow = new Date(ms).getUTCDay();
-      if (dow !== targetDow) continue;
       if (allowed && !allowed.includes(dow)) continue;
       const candidate = formatYmdUtc(ms);
       const dist = Math.abs(diffDays(dateStr, candidate));
+      if (dist < bestAnyDist || (dist === bestAnyDist && candidate < bestAny)) {
+        bestAny = candidate;
+        bestAnyDist = dist;
+      }
+      if (dow !== targetDow) continue;
       if (dist < bestDist || (dist === bestDist && candidate < best)) {
         best = candidate;
         bestDist = dist;
@@ -104,7 +110,7 @@ function snapToMeetWindowsSameWeekday(dateStr, meetWindows) {
     }
   }
 
-  return best ?? dateStr;
+  return best ?? bestAny ?? dateStr;
 }
 
 function snapToNearestVenueDate(dateStr, venueDates) {
