@@ -1,0 +1,181 @@
+import { eq, sql } from 'drizzle-orm';
+import { queryRows, type Db } from '@/db/client';
+import { raceDays, raceDayStands, stands } from '@/db/schema';
+import type { Result, Viewer } from '@/modules/identity';
+import { lockAndVerifyActor, requireActor } from '../actor';
+import { recordAudit } from '../audit';
+import type { Currency, RaceDayStatus, StandPriceInput, UpdatePricesError } from '../types';
+import { MAX_PRICE_MINOR } from './money';
+
+class PricesRollbackError extends Error {
+  readonly payload: UpdatePricesError;
+  constructor(payload: UpdatePricesError) {
+    super('Prices rollback');
+    this.payload = payload;
+  }
+}
+
+export interface UpdateStandPricesResult {
+  version: number;
+  changedCount: number;
+}
+
+function validatePriceList(
+  prices: readonly StandPriceInput[],
+  validStandIds: ReadonlySet<number>,
+  currency: Currency,
+): number[] {
+  const invalid: number[] = [];
+  const seen = new Set<number>();
+  const maxMinor = MAX_PRICE_MINOR[currency];
+
+  for (const item of prices) {
+    if (
+      !Number.isInteger(item.standId) ||
+      item.standId <= 0 ||
+      seen.has(item.standId) ||
+      !validStandIds.has(item.standId) ||
+      !Number.isInteger(item.priceMinor) ||
+      item.priceMinor <= 0 ||
+      item.priceMinor > maxMinor
+    ) {
+      invalid.push(item.standId);
+    }
+    seen.add(item.standId);
+  }
+  return [...new Set(invalid)];
+}
+
+async function upsertStandPriceRows(
+  tdb: Db,
+  day: { id: number; venue_id: number; currency: Currency },
+  prices: readonly StandPriceInput[],
+  codeByStandId: ReadonlyMap<number, string>,
+): Promise<{ diffBefore: Record<string, number | null>; diffAfter: Record<string, number> }> {
+  const existingRows = await tdb
+    .select({ standId: raceDayStands.standId, priceMinor: raceDayStands.priceMinor })
+    .from(raceDayStands)
+    .where(eq(raceDayStands.raceDayId, day.id));
+  const prevByStand = new Map(existingRows.map((r) => [r.standId, r.priceMinor]));
+
+  const diffBefore: Record<string, number | null> = {};
+  const diffAfter: Record<string, number> = {};
+  for (const item of prices) {
+    const prev = prevByStand.get(item.standId) ?? null;
+    if (prev !== item.priceMinor) {
+      const code = codeByStandId.get(item.standId) ?? String(item.standId);
+      diffBefore[code] = prev;
+      diffAfter[code] = item.priceMinor;
+    }
+    await tdb
+      .insert(raceDayStands)
+      .values({
+        raceDayId: day.id,
+        standId: item.standId,
+        venueId: day.venue_id,
+        priceMinor: item.priceMinor,
+        currency: day.currency,
+      })
+      .onConflictDoUpdate({
+        target: [raceDayStands.raceDayId, raceDayStands.standId],
+        set: { priceMinor: item.priceMinor },
+      });
+  }
+  return { diffBefore, diffAfter };
+}
+
+async function lockRaceDayForPricing(tdb: Db, raceDayId: number) {
+  const rows = await queryRows<{
+    id: number;
+    venue_id: number;
+    status: RaceDayStatus;
+    version: number;
+    currency: Currency;
+  }>(
+    tdb,
+    sql`
+      SELECT rd.id, rd.venue_id, rd.status, rd.version, v.currency
+      FROM race_days rd JOIN venues v ON v.id = rd.venue_id
+      WHERE rd.id = ${raceDayId} FOR UPDATE OF rd
+    `,
+  );
+  return rows[0];
+}
+
+async function runUpdatePricesTx(
+  tdb: Db,
+  actor: Viewer | null,
+  input: { raceDayId: number; expectedVersion: number; prices: readonly StandPriceInput[] },
+): Promise<UpdateStandPricesResult> {
+  // Lock order: race_days FOR UPDATE FIRST (serializes with holdSeats FOR SHARE), then users.
+  const day = await lockRaceDayForPricing(tdb, input.raceDayId);
+
+  // Verify admin BEFORE checking race day existence or status.
+  const auth = await lockAndVerifyActor(tdb, actor, 'admin');
+  if (!auth.ok) throw new PricesRollbackError(auth.error);
+  if (!day) throw new PricesRollbackError('NOT_FOUND');
+  if (day.status === 'finished' || day.status === 'cancelled') {
+    throw new PricesRollbackError('LOCKED_STATUS');
+  }
+  if (input.prices.length === 0) {
+    throw new PricesRollbackError({ code: 'INVALID_PRICE', standIds: [] });
+  }
+
+  const venueStands = await tdb
+    .select({ id: stands.id, code: stands.code })
+    .from(stands)
+    .where(eq(stands.venueId, Number(day.venue_id)));
+  const invalidStandIds = validatePriceList(
+    input.prices,
+    new Set(venueStands.map((s) => s.id)),
+    day.currency,
+  );
+  if (invalidStandIds.length > 0) {
+    throw new PricesRollbackError({ code: 'INVALID_PRICE', standIds: invalidStandIds });
+  }
+  if (Number(day.version) !== input.expectedVersion) {
+    throw new PricesRollbackError({ code: 'STALE' });
+  }
+
+  const { diffBefore, diffAfter } = await upsertStandPriceRows(
+    tdb,
+    { id: Number(day.id), venue_id: Number(day.venue_id), currency: day.currency },
+    input.prices,
+    new Map(venueStands.map((s) => [s.id, s.code])),
+  );
+  const changedCount = Object.keys(diffAfter).length;
+  const nextVersion = Number(day.version) + 1;
+  await tdb.update(raceDays).set({ version: nextVersion }).where(eq(raceDays.id, Number(day.id)));
+  if (changedCount > 0) {
+    await recordAudit(tdb, {
+      actorId: auth.value.id,
+      action: 'race_day.prices',
+      entity: 'race_day',
+      entityId: String(day.id),
+      before: diffBefore,
+      after: diffAfter,
+    });
+  }
+  return { version: nextVersion, changedCount };
+}
+
+export async function updateStandPrices(
+  db: Db,
+  actor: Viewer | null,
+  input: { raceDayId: number; expectedVersion: number; prices: readonly StandPriceInput[] },
+): Promise<Result<UpdateStandPricesResult, UpdatePricesError>> {
+  const preAuth = await requireActor(db, actor, 'admin');
+  if (!preAuth.ok) return preAuth;
+
+  try {
+    const value = await db.transaction((tx) =>
+      runUpdatePricesTx(tx as unknown as Db, actor, input),
+    );
+    return { ok: true, value };
+  } catch (err) {
+    if (err instanceof PricesRollbackError) {
+      return { ok: false, error: err.payload };
+    }
+    throw err;
+  }
+}

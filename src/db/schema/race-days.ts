@@ -85,17 +85,20 @@ export const raceDays = pgTable(
       .$type<RefundPolicy>()
       .notNull()
       .default(sql`'{"fullBeforeHours":168,"partialBeforeHours":48,"partialBps":5000}'::jsonb`),
+    version: integer().notNull().default(1),
   },
   (table) => [
     unique('race_days_id_venue_unique').on(table.id, table.venueId),
     uniqueIndex('race_days_venue_date_unique').on(table.venueId, table.onDate),
     index('race_days_on_date_idx').on(table.onDate),
     index('race_days_venue_idx').on(table.venueId),
+    index('race_days_status_on_date_idx').on(table.status, table.onDate),
     check('race_days_slug_non_empty', sql`btrim(${table.slug}) <> ''`),
     check(
       'race_days_refund_policy_valid',
       sql`jsonb_typeof(${table.refundPolicy}) = 'object' AND jsonb_typeof(${table.refundPolicy}->'fullBeforeHours') = 'number' AND jsonb_typeof(${table.refundPolicy}->'partialBeforeHours') = 'number' AND jsonb_typeof(${table.refundPolicy}->'partialBps') = 'number' AND (${table.refundPolicy}->>'fullBeforeHours')::numeric >= (${table.refundPolicy}->>'partialBeforeHours')::numeric AND (${table.refundPolicy}->>'partialBeforeHours')::numeric >= 0 AND (${table.refundPolicy}->>'partialBps')::numeric BETWEEN 0 AND 10000`,
     ),
+    check('race_days_version_positive', sql`${table.version} >= 1`),
   ],
 );
 

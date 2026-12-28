@@ -1,0 +1,66 @@
+import { headers } from 'next/headers';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { db } from '@/db/client';
+import { buildPageMetadata } from '@/i18n/metadata';
+import type { Locale } from '@/i18n/routing';
+import { requireActor } from '@/modules/admin';
+import { getViewer, type Viewer } from '@/modules/identity';
+
+export function firstParam(value: string | string[] | undefined): string {
+  return typeof value === 'string' ? value : '';
+}
+
+export function parsePageParam(raw: string): number {
+  const num = Number.parseInt(raw, 10);
+  return Number.isInteger(num) && num >= 1 ? num : 1;
+}
+
+export async function requireAdminPage(): Promise<Viewer> {
+  const headerList = await headers();
+  const viewer = await getViewer(db(), headerList);
+  const auth = await requireActor(db(), viewer, 'admin');
+  if (!auth.ok) {
+    notFound();
+  }
+  return auth.value;
+}
+
+export async function buildAdminMetadata(
+  locale: Locale,
+  pathname: string,
+  namespace:
+    | 'admin.overview'
+    | 'admin.settings'
+    | 'admin.users'
+    | 'admin.audit'
+    | 'admin.raceDays'
+    | 'admin.raceDayDetail',
+  opts?: { title?: string; description?: string },
+): Promise<Metadata> {
+  const headerList = await headers();
+  const viewer = await getViewer(db(), headerList);
+  const auth = await requireActor(db(), viewer, 'admin');
+  if (!auth.ok) {
+    return {
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+  const t = await getTranslations({ locale, namespace });
+  return {
+    ...buildPageMetadata({
+      locale,
+      pathname,
+      title: opts?.title ?? t('metaTitle'),
+      description: opts?.description ?? t('metaDescription'),
+    }),
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}

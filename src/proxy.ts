@@ -30,13 +30,21 @@ function resolveLocaleFromPath(pathname: string): Locale {
   return routing.defaultLocale;
 }
 
-function applySecurityHeaders(response: NextResponse, nonce?: string): NextResponse {
+function applySecurityHeaders(
+  response: NextResponse,
+  nonce?: string,
+  normalizedPath?: string,
+): NextResponse {
   const headers = buildSecurityHeaders({
     nonce,
     isDev: process.env.NODE_ENV === 'development',
   });
   for (const { key, value } of headers) {
     response.headers.set(key, value);
+  }
+  if (normalizedPath === '/admin' || normalizedPath?.startsWith('/admin/')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
   }
   response.headers.delete('x-rr-pathname');
   response.headers.delete('x-rr-search');
@@ -94,8 +102,9 @@ export default function proxy(request: NextRequest) {
   }
 
   const isDev = process.env.NODE_ENV === 'development';
+  const strippedPathname = stripLocalePrefix(pathname);
   request.headers.set('Content-Security-Policy', buildCspHeader({ nonce, isDev }));
-  request.headers.set('x-rr-pathname', stripLocalePrefix(pathname));
+  request.headers.set('x-rr-pathname', strippedPathname);
   request.headers.set('x-rr-search', search.startsWith('?') ? search.slice(1) : search);
   request.headers.set('x-rr-locale', resolveLocaleFromPath(pathname));
   request.headers.set('x-nonce', nonce);
@@ -103,9 +112,13 @@ export default function proxy(request: NextRequest) {
   const response = intlMiddleware(request);
   const isRedirect = response.status >= 300 && response.status < 400;
   if (!isRedirect && !response.headers.get('x-middleware-override-headers')) {
-    return applySecurityHeaders(NextResponse.next({ request: { headers: request.headers } }), nonce);
+    return applySecurityHeaders(
+      NextResponse.next({ request: { headers: request.headers } }),
+      nonce,
+      strippedPathname,
+    );
   }
-  return applySecurityHeaders(response, nonce);
+  return applySecurityHeaders(response, nonce, strippedPathname);
 }
 
 export const config = {
