@@ -1,10 +1,13 @@
-import { useId } from 'react';
+'use client';
+
+import { useId, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import { Button, buttonClasses } from '@/ui/button';
 import type { FilterField } from '@/ui/filter-form';
+import { captureFlipPositions } from './catalog-flip-store';
 import './catalog-filter-form.css';
 
 export interface CatalogFilterFormProps {
@@ -13,6 +16,7 @@ export interface CatalogFilterFormProps {
   activeSecondaryCount: number;
   hasActiveFilters?: boolean;
   resetHref?: string;
+  flipListId?: string;
   toggleLabel: string;
   toggleCountLabel: string;
   submitLabel?: string;
@@ -21,7 +25,45 @@ export interface CatalogFilterFormProps {
   className?: string;
 }
 
-function SecondaryControl({ field, idPrefix }: { field: FilterField; idPrefix: string }) {
+function readFieldMap(fields: readonly FilterField[]): Record<string, string | boolean> {
+  const map: Record<string, string | boolean> = {};
+  for (const field of fields) {
+    if (field.kind === 'checkbox') map[field.name] = Boolean(field.checked);
+    else map[field.name] = field.value ?? '';
+  }
+  return map;
+}
+
+function buildFilterUrl(action: string, fields: readonly FilterField[], values: Record<string, string | boolean>): string {
+  const params = new URLSearchParams();
+  for (const field of fields) {
+    const val = values[field.name];
+    if (field.kind === 'checkbox') {
+      if (val === true) params.set(field.name, field.value ?? '1');
+    } else if (typeof val === 'string') {
+      const trimmed = val.trim();
+      const isDefaultSelect =
+        field.kind === 'select' && field.allLabel === '' && trimmed === field.options[0]?.value;
+      if (trimmed.length > 0 && !isDefaultSelect) {
+        params.set(field.name, trimmed);
+      }
+    }
+  }
+  const qs = params.toString();
+  return qs ? `${action}?${qs}` : action;
+}
+
+function SecondaryControl({
+  field,
+  idPrefix,
+  value,
+  onChange,
+}: {
+  field: FilterField;
+  idPrefix: string;
+  value: string | boolean;
+  onChange: (name: string, next: string | boolean) => void;
+}) {
   const allFallback = useTranslations('common.filter')('all');
   const id = `${idPrefix}-${field.name}`;
 
@@ -36,7 +78,8 @@ function SecondaryControl({ field, idPrefix }: { field: FilterField; idPrefix: s
           type="checkbox"
           name={field.name}
           value={field.value ?? '1'}
-          defaultChecked={field.checked ?? false}
+          checked={Boolean(value)}
+          onChange={(e) => onChange(field.name, e.target.checked)}
           className="h-5 w-5 accent-ink"
         />
         <span>{field.label}</span>
@@ -53,7 +96,8 @@ function SecondaryControl({ field, idPrefix }: { field: FilterField; idPrefix: s
         <select
           id={id}
           name={field.name}
-          defaultValue={field.value ?? ''}
+          value={typeof value === 'string' ? value : ''}
+          onChange={(e) => onChange(field.name, e.target.value)}
           className="min-h-[48px] w-full rounded-[6px] border border-field bg-surface px-3.5 text-base text-ink"
         >
           {field.allLabel !== '' ? (
@@ -78,6 +122,7 @@ export function CatalogFilterForm({
   activeSecondaryCount,
   hasActiveFilters = false,
   resetHref,
+  flipListId,
   toggleLabel,
   toggleCountLabel,
   submitLabel,
@@ -87,16 +132,36 @@ export function CatalogFilterForm({
 }: CatalogFilterFormProps) {
   const t = useTranslations('common.filter');
   const locale = useLocale() as Locale;
+  const router = useRouter();
   const idPrefix = `rr-cat-filter-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const localizedAction = localizedPath(locale, action);
   const resolvedResetHref = resetHref ?? action;
   const searchField = fields.find((f) => f.kind === 'search');
   const secondaryFields = fields.filter((f) => f.kind !== 'search');
+  const fieldsSignature = JSON.stringify(readFieldMap(fields));
+  const [prevSignature, setPrevSignature] = useState(fieldsSignature);
+  const [values, setValues] = useState<Record<string, string | boolean>>(() => readFieldMap(fields));
+
+  if (prevSignature !== fieldsSignature) {
+    setPrevSignature(fieldsSignature);
+    setValues(readFieldMap(fields));
+  }
+
+  const handleFieldChange = (name: string, next: string | boolean) => {
+    setValues((prev) => ({ ...prev, [name]: next }));
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (flipListId) captureFlipPositions(flipListId);
+    router.push(buildFilterUrl(action, fields, values), { scroll: false });
+  };
 
   return (
     <form
       method="get"
       action={localizedAction}
+      onSubmit={handleSubmit}
       role="search"
       aria-label={heading ?? t('heading')}
       className={
@@ -115,7 +180,8 @@ export function CatalogFilterForm({
               id={`${idPrefix}-${searchField.name}`}
               type="search"
               name={searchField.name}
-              defaultValue={searchField.value ?? ''}
+              value={typeof values[searchField.name] === 'string' ? (values[searchField.name] as string) : ''}
+              onChange={(e) => handleFieldChange(searchField.name, e.target.value)}
               placeholder={searchField.placeholder}
               className="min-h-[48px] min-w-0 flex-1 rounded-[6px] border border-field bg-surface px-3.5 text-base text-ink placeholder:text-muted"
             />
@@ -143,7 +209,13 @@ export function CatalogFilterForm({
             }
           >
             {secondaryFields.map((field) => (
-              <SecondaryControl key={field.name} field={field} idPrefix={idPrefix} />
+              <SecondaryControl
+                key={field.name}
+                field={field}
+                idPrefix={idPrefix}
+                value={values[field.name] ?? (field.kind === 'checkbox' ? false : '')}
+                onChange={handleFieldChange}
+              />
             ))}
           </div>
         </details>
@@ -151,7 +223,11 @@ export function CatalogFilterForm({
 
       {hasActiveFilters ? (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Link href={resolvedResetHref} className={buttonClasses('quiet')}>
+          <Link
+            href={resolvedResetHref}
+            onClick={() => { if (flipListId) captureFlipPositions(flipListId); }}
+            className={buttonClasses('quiet')}
+          >
             {resetLabel ?? t('reset')}
           </Link>
         </div>

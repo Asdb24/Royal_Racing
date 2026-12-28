@@ -4,15 +4,16 @@ import {
   paginateJockeys,
   parseJockeyFilters,
   pickFeaturedMount,
+  sortMountsChronologically,
   sortMountsForDisplay,
 } from './featured-mount';
 
 const MOUNTS = [
-  { slug: 'haru-urara', name: 'Haru Urara', legend: false, wins: 0, starts: 113 },
-  { slug: 'oguri-cap', name: 'Oguri Cap', legend: true, wins: 22, starts: 32 },
-  { slug: 'deep-impact', name: 'Deep Impact', legend: true, wins: 12, starts: 14 },
-  { slug: 'kitasan-black', name: 'Kitasan Black', legend: true, wins: 12, starts: 20 },
-  { slug: 'copano-kicking', name: 'Copano Kicking', legend: false, wins: 10, starts: 25 },
+  { slug: 'haru-urara', name: 'Haru Urara', foaledYear: 1996, legend: false, wins: 0, starts: 113 },
+  { slug: 'oguri-cap', name: 'Oguri Cap', foaledYear: 1985, legend: true, wins: 22, starts: 32 },
+  { slug: 'deep-impact', name: 'Deep Impact', foaledYear: 2002, legend: true, wins: 12, starts: 14 },
+  { slug: 'kitasan-black', name: 'Kitasan Black', foaledYear: 2012, legend: true, wins: 12, starts: 20 },
+  { slug: 'copano-kicking', name: 'Copano Kicking', foaledYear: 2015, legend: false, wins: 10, starts: 25 },
 ];
 
 describe('parseJockeyFilters', () => {
@@ -46,6 +47,18 @@ describe('pickFeaturedMount and sortMountsForDisplay', () => {
       'deep-impact',
       'copano-kicking',
       'haru-urara',
+    ]);
+    expect(MOUNTS[0]?.slug).toBe('haru-urara');
+  });
+
+  it('sorts mounts chronologically by foaledYear ascending without mutating input', () => {
+    const sorted = sortMountsChronologically(MOUNTS);
+    expect(sorted.map((m) => m.slug)).toEqual([
+      'oguri-cap',
+      'haru-urara',
+      'deep-impact',
+      'kitasan-black',
+      'copano-kicking',
     ]);
     expect(MOUNTS[0]?.slug).toBe('haru-urara');
   });

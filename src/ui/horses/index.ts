@@ -11,4 +11,5 @@ export {
 } from './horse-filters';
 export { HorseHeader, type HorseDetail } from './horse-header';
 export { HorseList, type HorseListItem } from './horse-list';
+export { resolveHorseNameJa, type HorseNameInput } from './horse-name';
 export { HorseEvents, HorseJockeys, HorseTitles } from './horse-sections';

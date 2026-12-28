@@ -156,7 +156,6 @@ export default async function VenuesPage({
     sort: effectiveFilters.sort !== 'upcoming' ? effectiveFilters.sort : undefined,
     q: effectiveFilters.q,
   };
-  const filterKey = JSON.stringify(paginationParams);
 
   return (
     <PageTransition>
@@ -174,8 +173,8 @@ export default async function VenuesPage({
         </div>
 
         <CatalogFilterForm
-          key={filterKey}
           action="/venues"
+          flipListId="venues"
           heading={t('filters.heading')}
           fields={fields}
           activeSecondaryCount={activeSecondaryCount}
