@@ -37,6 +37,12 @@ const databaseEnvSchema = z.object({
     .refine(isPostgresUrl, 'DATABASE_URL must be a valid postgres:// or postgresql:// URL'),
 });
 
+function normalizeOptionalSecret(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 const envSchema = databaseEnvSchema.extend({
   SITE_URL: z
     .string({ error: 'SITE_URL is required' })
@@ -44,12 +50,20 @@ const envSchema = databaseEnvSchema.extend({
     .min(1, 'SITE_URL is required')
     .refine(isSiteUrl, 'SITE_URL must be a valid http:// or https:// origin without path, credentials, query, or hash')
     .transform((value) => value.replace(/\/+$/, '')),
+  REVALIDATE_SECRET: z.preprocess(normalizeOptionalSecret, z.string().min(1).optional()),
 });
 
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 export type Env = z.infer<typeof envSchema>;
 
 type EnvSource = Record<string, string | undefined>;
+
+export function readRevalidateSecret(source: EnvSource = process.env): string | undefined {
+  const raw = source.REVALIDATE_SECRET;
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
 
 function parseWith<T>(schema: z.ZodType<T>, source: EnvSource): T {
   const result = schema.safeParse(source);
@@ -82,7 +96,7 @@ let cachedKey: string | undefined;
 let cachedEnv: Env | undefined;
 
 export function env(): Env {
-  const key = `${process.env.DATABASE_URL ?? ''}\0${process.env.SITE_URL ?? ''}`;
+  const key = `${process.env.DATABASE_URL ?? ''}\0${process.env.SITE_URL ?? ''}\0${process.env.REVALIDATE_SECRET ?? ''}`;
   if (!cachedEnv || cachedKey !== key) {
     cachedEnv = parseEnv(process.env);
     cachedKey = key;

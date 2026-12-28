@@ -1,4 +1,4 @@
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, ne, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
@@ -48,7 +48,13 @@ async function loadSourceRaces(db: Db, from: number) {
     .leftJoin(anchorSeries, eq(raceSeries.anchorSeriesId, anchorSeries.id))
     .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
     .innerJoin(venues, eq(raceDays.venueId, venues.id))
-    .where(eq(races.season, from));
+    .where(
+      and(
+        eq(races.season, from),
+        ne(raceDays.status, 'draft'),
+        inArray(venues.status, ['active', 'seasonal']),
+      ),
+    );
 }
 
 function planProjectedDays(
@@ -147,8 +153,10 @@ export async function projectSeason(
     const { planned, dayEntries } = planProjectedDays(toCreate, targetDatesBySrcDay);
     const warnings: string[] = [];
     const targetDayIdByKey = await upsertTargetRaceDays(tdb, dayEntries, warnings);
-    await copyStandPrices(tdb, dayEntries, targetDayIdByKey, pricesBySrcDay);
-    const created = await insertProjectedRaces(tdb, planned, targetDayIdByKey, to);
+    const activeEntries = dayEntries.filter(([key]) => targetDayIdByKey.has(key));
+    const activePlanned = planned.filter((r) => targetDayIdByKey.has(r.dayKey));
+    await copyStandPrices(tdb, activeEntries, targetDayIdByKey, pricesBySrcDay);
+    const created = await insertProjectedRaces(tdb, activePlanned, targetDayIdByKey, to);
     return { created, warnings };
   });
 }

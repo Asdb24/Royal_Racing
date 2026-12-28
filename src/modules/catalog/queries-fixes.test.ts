@@ -5,10 +5,10 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import type { Db } from '@/db/client';
-import { horses, jockeys, raceDays, venues } from '@/db/schema';
+import { horseJockeys, horses, jockeys, raceDays, raceDayStands, stands, venueEventHorses, venueEvents, venues } from '@/db/schema';
 import { createTestDbWithClient } from '@/db/testing';
 import { importAll } from '@/importer/plan';
-import { getVenue, listHorses, listJockeys, listVenues } from './index';
+import { getVenue, listHorses, listJockeys, listJockeysWithHorses, listVenues } from './index';
 
 function writeFile(root: string, rel: string, content: string): void {
   const full = path.join(root, rel);
@@ -196,5 +196,93 @@ describe('item 18: deterministic slug tie-breakers for venues', () => {
       'tie-venue-a',
       'tie-venue-b',
     ]);
+  });
+});
+
+describe('H1, H2, M3, L3 catalog query fixes', () => {
+  it('H1: batch-loads jockey horses in <= 2 SQL queries for 5+ jockeys with deterministic ordering', async () => {
+    await db.insert(jockeys).values([
+      { slug: 'j-1', name: 'J1', nameJa: null, country: 'JP', noteEn: 'n', noteJa: 'n', noteVi: 'n', sourceUrl: 'https://example.com/1' },
+      { slug: 'j-2', name: 'J2', nameJa: null, country: 'JP', noteEn: 'n', noteJa: 'n', noteVi: 'n', sourceUrl: 'https://example.com/2' },
+      { slug: 'j-3', name: 'J3', nameJa: null, country: 'US', noteEn: 'n', noteJa: 'n', noteVi: 'n', sourceUrl: 'https://example.com/3' },
+    ]);
+    const allJockeys = await db.select().from(jockeys);
+    const allHorses = await db.select().from(horses);
+    const deep = allHorses.find((h) => h.slug === 'deep-impact')!;
+    const tieB = allHorses.find((h) => h.slug === 'tie-horse-b')!;
+    const tieA = allHorses.find((h) => h.slug === 'tie-horse-a')!;
+    const yutaka = allJockeys.find((j) => j.slug === 'yutaka-take')!;
+    await db.insert(horseJockeys).values([
+      { horseId: tieB.id, jockeyId: yutaka.id },
+      { horseId: tieA.id, jockeyId: yutaka.id },
+      { horseId: deep.id, jockeyId: yutaka.id },
+    ]);
+
+    const spy = vi.spyOn(client, 'query');
+    const rows = await listJockeysWithHorses(db);
+    expect(rows.length).toBeGreaterThanOrEqual(5);
+    expect(spy.mock.calls.length).toBeLessThanOrEqual(2);
+    spy.mockRestore();
+
+    const takeRow = rows.find((r) => r.slug === 'yutaka-take');
+    expect(takeRow?.horses.map((h) => h.slug)).toEqual(['deep-impact', 'tie-horse-a', 'tie-horse-b']);
+  });
+
+  it('H2: hides future nextRaceDate and raceCount for closed/suspended venues in listVenues', async () => {
+    await db.update(venues).set({ status: 'closed' }).where(eq(venues.slug, 'nakayama'));
+    const list = await listVenues(db, { country: 'JP', now: new Date('2027-03-01T00:00:00Z') });
+    expect(list[0]?.nextRaceDate).toBeNull();
+    expect(list[0]?.raceCount).toBe(0);
+  });
+});
+
+describe('M3 and L3 venue detail query fixes', () => {
+  it('M3: returns currency matching lowest price_minor in getVenue LATERAL stand query', async () => {
+    const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, 'nakayama-2027-06-10'));
+    const [venue] = await db.select().from(venues).where(eq(venues.slug, 'nakayama'));
+    const venueStands = await db.select().from(stands).where(eq(stands.venueId, venue!.id));
+    await db.delete(raceDayStands).where(eq(raceDayStands.raceDayId, day!.id));
+    await db.insert(raceDayStands).values([
+      { raceDayId: day!.id, standId: venueStands[0]!.id, priceMinor: 5000, currency: 'JPY' },
+      { raceDayId: day!.id, standId: venueStands[1]!.id, priceMinor: 1000, currency: 'USD' },
+    ]);
+    const detail = await getVenue(db, 'nakayama', { now: new Date('2027-03-01T00:00:00Z') });
+    const target = detail?.upcomingRaceDays.find((d) => d.slug === 'nakayama-2027-06-10');
+    expect(target?.minPriceMinor).toBe(1000);
+    expect(target?.currency).toBe('USD');
+  });
+
+  it('L3: includes silk fields on event horses in getVenue', async () => {
+    const [venue] = await db.select().from(venues).where(eq(venues.slug, 'nakayama'));
+    const [deep] = await db.select().from(horses).where(eq(horses.slug, 'deep-impact'));
+    const [ev] = await db
+      .insert(venueEvents)
+      .values({
+        venueId: venue!.id,
+        year: 2006,
+        onDate: '2006-12-24',
+        kind: 'victory',
+        titleEn: 'Arima Kinen',
+        titleJa: '有馬記念',
+        titleVi: 'Arima Kinen',
+        summaryEn: 's',
+        summaryJa: 's',
+        summaryVi: 's',
+        bodyEn: 'b',
+        bodyJa: 'b',
+        bodyVi: 'b',
+        featured: true,
+        sourceUrl: 'https://example.com/ev',
+      })
+      .returning();
+    await db.insert(venueEventHorses).values({ eventId: ev!.id, horseId: deep!.id });
+    const detail = await getVenue(db, 'nakayama', { now: new Date('2027-03-01T00:00:00Z') });
+    expect(detail?.events[0]?.horses[0]).toMatchObject({
+      slug: 'deep-impact',
+      country: 'JP',
+      silkPattern: 'diamond',
+      silkColorA: '#1d4ed8',
+      silkColorB: '#facc15',
+    });
   });
 });

@@ -5,6 +5,7 @@ export interface BiggestRaceDayItem {
   raceDaySlug: string;
   onDate: string;
   endDate: string | null;
+  headlineDate: string;
   daySlugs: string[];
   venueSlug: string;
   venueNameEn: string;
@@ -130,7 +131,7 @@ function bucketDayRows(rows: readonly HighlightCandidateRow[]): DayBucket[] {
       byDay.set(row.raceDaySlug, {
         bestGrade: gRank, timedG1: timed, confirmedG1: conf, headlineScore: score, peakRank: [gRank, -g1, -timed, -conf, -1],
         meta: {
-          raceDaySlug: row.raceDaySlug, onDate: row.onDate, endDate: null, daySlugs: [row.raceDaySlug],
+          raceDaySlug: row.raceDaySlug, onDate: row.onDate, endDate: null, headlineDate: row.onDate, daySlugs: [row.raceDaySlug],
           venueSlug: row.venueSlug, venueNameEn: row.venueNameEn, venueNameJa: row.venueNameJa, country: row.country,
           region: row.region, status: row.status, dateStatus: row.dayDateStatus, headlineRace: toHeadline(row),
           raceCount: 1, g1Count: g1, minPrice: null,
@@ -177,13 +178,14 @@ function mergeConsecutiveVenueDays(buckets: readonly DayBucket[]): DayBucket[] {
       prev.confirmedG1 += next.confirmedG1;
       if (isBetterTuple(next.peakRank, prev.peakRank)) {
         prev.peakRank = next.peakRank;
-        prev.meta.raceDaySlug = next.meta.raceDaySlug;
-        prev.meta.status = next.meta.status;
-        prev.meta.dateStatus = next.meta.dateStatus;
       }
       if (isBetterScore(next.headlineScore, prev.headlineScore)) {
         prev.headlineScore = next.headlineScore;
         prev.meta.headlineRace = next.meta.headlineRace;
+        prev.meta.headlineDate = next.meta.headlineDate;
+        prev.meta.raceDaySlug = next.meta.raceDaySlug;
+        prev.meta.status = next.meta.status;
+        prev.meta.dateStatus = next.meta.dateStatus;
       }
     }
   }

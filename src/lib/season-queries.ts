@@ -29,10 +29,8 @@ function buildSeasonConditions(
   params: SeasonQueryParams,
   season: number | undefined,
   nowIso: string,
-  includeDraftFilter: boolean,
 ): { conditions: SQL[]; needsSeriesJoin: boolean } {
-  const conditions: SQL[] = [];
-  if (includeDraftFilter) conditions.push(ne(raceDays.status, 'draft'));
+  const conditions: SQL[] = [ne(raceDays.status, 'draft')];
   if (season !== undefined) conditions.push(eq(races.season, season));
   if (params.view !== 'all') {
     conditions.push(sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`);
@@ -129,13 +127,14 @@ export async function querySeasonRaces(
   opts?: { now?: Date },
 ): Promise<RaceListResult> {
   const nowIso = (opts?.now ?? new Date()).toISOString();
-  const { conditions, needsSeriesJoin } = buildSeasonConditions(params, season, nowIso, true);
+  const { conditions, needsSeriesJoin } = buildSeasonConditions(params, season, nowIso);
   const whereClause = and(...conditions);
   const total = await countSeasonRaces(database, whereClause, needsSeriesJoin);
   if (total === 0) return { items: [], total: 0, page: 1, pages: 1 };
 
   const pages = Math.max(1, Math.ceil(total / SEASON_PAGE_SIZE));
-  const page = Math.min(Math.max(1, params.page), pages);
+  const safePage = Number.isSafeInteger(params.page) && params.page >= 1 ? params.page : 1;
+  const page = Math.min(safePage, pages);
   const items = await database
     .select({
       id: races.id,
@@ -182,15 +181,15 @@ export async function queryDayMinPrices(
   const unique = [...new Set(raceDaySlugs)];
   if (unique.length === 0) return {};
   const rows = await database
-    .select({
+    .selectDistinctOn([raceDays.slug], {
       slug: raceDays.slug,
-      priceMinor: sql<number>`min(${raceDayStands.priceMinor})::int`,
-      currency: sql<'USD' | 'JPY'>`min(${raceDayStands.currency}::text)`,
+      priceMinor: raceDayStands.priceMinor,
+      currency: raceDayStands.currency,
     })
     .from(raceDayStands)
     .innerJoin(raceDays, eq(raceDayStands.raceDayId, raceDays.id))
-    .where(inArray(raceDays.slug, unique))
-    .groupBy(raceDays.slug);
+    .where(and(inArray(raceDays.slug, unique), ne(raceDays.status, 'draft')))
+    .orderBy(asc(raceDays.slug), asc(raceDayStands.priceMinor), asc(raceDayStands.standId));
 
   const out: Record<string, DayMinPrice> = {};
   for (const row of rows) {
@@ -213,7 +212,6 @@ export async function queryFilteredVenueCounts(
     effectiveParams,
     opts?.season ?? params.season,
     nowIso,
-    false,
   );
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
   return needsSeriesJoin
