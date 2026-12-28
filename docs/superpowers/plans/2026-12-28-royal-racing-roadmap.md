@@ -12,7 +12,7 @@ Bản thiết kế gồm nhiều phần độc lập, nên mỗi giai đoạn c�
 | 1 | Nội dung và dữ liệu Nhật | [phase-1-content](2026-12-28-phase-1-content.md) | 0 | 25 trường đua, 249 giải Nhật, cuộc đua chạy trên trang chủ |
 | 2 | Dữ liệu Mỹ | viết sau giai đoạn 1 | 1 | 616 giải Mỹ, danh sách trường đua đã lọc, test đếm xanh |
 | 3 | Tài khoản và giữ ghế | [phase-3-accounts-and-seats](2026-12-28-phase-3-accounts-and-seats.md) | 1 | 50 yêu cầu cùng một ghế, đúng một thành công |
-| 4 | Thanh toán, vé, hoá đơn | viết sau giai đoạn 3 | 3 | Mua, nhận QR, hoá đơn PDF, huỷ và hoàn tiền |
+| 4 | Thanh toán, vé, hoá đơn | [phase-4-payments-tickets-invoices](2026-12-28-phase-4-payments-tickets-invoices.md) | 3 | Mua, nhận QR, hoá đơn PDF, huỷ và hoàn tiền |
 | 5 | Quản trị và soát vé | viết sau giai đoạn 4 | 4 | Đổi giá không sửa code; quét vé lần hai báo đã dùng |
 | 6 | Ra mắt | viết sau giai đoạn 5 | 5 | Link chạy thật, chế độ demo, README mới |
 | 7 | Bán vé nâng cao | viết sau giai đoạn 6 | 6 | Chuyển vé, chợ vé, danh sách chờ, rút thăm, gói nhiều ngày |
@@ -46,6 +46,7 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 ## Quy ước cho mọi giai đoạn
 
 - **Chiều phụ thuộc:** `app` và `ui` gọi `modules`; `modules` gọi `db`. `modules` không import React, Next, `@/app`, `@/ui`. ESLint chặn.
+- **File nhỏ:** mỗi file một việc. File nguồn tối đa 250 dòng, file test 400, component React 150, hàm 60; ESLint `max-lines` và `max-lines-per-function` chặn. Chia theo trách nhiệm, không có file `utils` hay `helpers`. Miễn trừ: file do công cụ sinh ra và file dữ liệu.
 - **Cửa ra của module:** chỉ `src/modules/<tên>/index.ts` được import từ ngoài.
 - **Database là tham số đầu tiên:** mọi hàm nghiệp vụ nhận `db: Db`. Nhờ vậy test truyền database riêng.
 - **Lỗi nghiệp vụ là giá trị trả về:** `{ ok: true, value } | { ok: false, error: <mã> }`. Chỉ ném ngoại lệ khi hệ thống hỏng.
@@ -57,7 +58,7 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 - **Tiếp cận:** WCAG 2.2 AAA theo mục 6 bản thiết kế. Mọi chỗ trong plan ghi ô bấm 24px thì hiểu là 44px, trừ ô trên sơ đồ ghế có danh sách thay thế. axe chạy với thẻ `wcag2a, wcag2aa, wcag2aaa, wcag21a, wcag21aa, wcag22aa, best-practice`.
 - **Chuyển động:** theo mục 6 bản thiết kế. Token `--motion-fast: 160ms`, `--motion-base: 320ms`, `--motion-page: 480ms`, `--ease-rail: cubic-bezier(.22, 1, .36, 1)` trong `globals.css`. Trang chi tiết và thẻ dùng chung tên `<ViewTransition>`: `course-<slug>`, `silk-<slug>`.
 - **Tài khoản:** không viết sẵn tài khoản hay mật khẩu nào trong code, dữ liệu mẫu, README hay image. Khách tự đăng ký. Quản trị đầu tiên là một tài khoản đăng ký bình thường, được nâng quyền bằng lệnh chạy trên máy chủ (`npm run admin:grant -- <email>`, giai đoạn 5). Tài khoản dùng thử ở giai đoạn 6 không có mật khẩu. Test tự tạo tài khoản ngẫu nhiên.
-- **Thứ tự khoá trong giao dịch:** `users` → `orders` → `seats` theo `id` → `seat_claims`. Không đảo.
+- **Thứ tự khoá trong giao dịch:** `users` → `orders` → `seats` theo `id` → `seat_claims` → `tickets` theo `id` → `invoice_counters`. Không đảo.
 - **Nhánh:** mỗi giai đoạn một nhánh và một pull request vào `rebuild`. Chủ repo đã đồng ý push và mở pull request; gộp thì để chủ repo quyết.
 
 ## Giao diện hàm giữa các giai đoạn
