@@ -213,3 +213,62 @@ describe('item 5: projecting into an existing target race day with confirmed tim
     }
   });
 });
+
+describe('H2 + M6: projectSeason skips draft sources and terminal target days', () => {
+  it('creates 0 rows for a source race on a draft race day', async () => {
+    writeFixtureFile(dir, 'venues.csv', [
+      VENUES_HEADER,
+      'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'seasons/2027/us-graded.csv', [
+      RACES_HEADER,
+      'draft-stake,Draft Stake,,churchill-downs,2027-05-01,confirmed,G1,,dirt,2012,false,18:57,https://example.com/d',
+    ].join('\n') + '\n');
+    await importAll(db, dir, { write: true });
+    await db
+      .update(raceDays)
+      .set({ status: 'draft' })
+      .where(eq(raceDays.slug, 'churchill-downs-2027-05-01'));
+
+    const res = await projectSeason(db, 2027, 2028);
+    expect(res.created).toBe(0);
+    expect(await db.select().from(races).where(eq(races.season, 2028))).toHaveLength(0);
+  });
+
+  it('skips terminal cancelled target days with a warning and leaves them unchanged', async () => {
+    writeFixtureFile(dir, 'venues.csv', [
+      VENUES_HEADER,
+      'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'seasons/2027/us-graded.csv', [
+      RACES_HEADER,
+      'kentucky-derby,Kentucky Derby,,churchill-downs,2027-05-01,confirmed,G1,,dirt,2012,false,18:57,https://example.com/d',
+      'early-stake,Early Stake,,churchill-downs,2027-05-01,tentative,G2,,turf,1800,false,09:30,https://example.com/e',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'seasons/2028/us-graded.csv', [
+      RACES_HEADER,
+      'kentucky-derby,Kentucky Derby,,churchill-downs,2028-05-06,confirmed,G1,,dirt,2012,false,18:57,https://example.com/d28',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'race-series.csv', [
+      'slug,featured_rank,date_rule,anchor_slug,source_url',
+      'kentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com',
+    ].join('\n') + '\n');
+    await importAll(db, dir, { write: true });
+    await db
+      .update(raceDays)
+      .set({ status: 'cancelled', dateStatus: 'confirmed' })
+      .where(eq(raceDays.slug, 'churchill-downs-2028-05-06'));
+
+    const res = await projectSeason(db, 2027, 2028);
+    expect(res.created).toBe(0);
+    expect(res.warnings.length).toBeGreaterThan(0);
+    expect(res.warnings[0]).toContain('churchill-downs-2028-05-06');
+    const [day28] = await db
+      .select()
+      .from(raceDays)
+      .where(eq(raceDays.slug, 'churchill-downs-2028-05-06'));
+    expect(day28?.status).toBe('cancelled');
+    expect(day28?.dateStatus).toBe('confirmed');
+    expect(await db.select().from(races).where(eq(races.season, 2028))).toHaveLength(1);
+  });
+});

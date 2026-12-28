@@ -30,7 +30,7 @@ const PASS_INNER_RAIL_MARGIN = 0.5;
 // Extra rail comfort margin before favoring an inside pass over an outside pass.
 const PASS_INNER_PREF_MARGIN = 1.5;
 
-export function isLaneClear(
+function isLaneClear(
   runners: readonly TacticalRunner[],
   self: TacticalRunner,
   candOff: number,

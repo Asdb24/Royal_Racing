@@ -18,6 +18,9 @@ const SHARED_FILES = [
   'src/ui/motion/reveal.tsx',
   'src/ui/motion/scroll-scene.tsx',
   'src/ui/motion/split-heading.tsx',
+  'src/app/[locale]/glossary/page.tsx',
+  'src/ui/silk.tsx',
+  'src/ui/filter-form.tsx',
 ] as const;
 
 const HOME_OVERRIDE_FILES = [
@@ -33,7 +36,8 @@ function readRel(rel: string): string {
 
 describe('shared component 16px font floor', () => {
   it.each(SHARED_FILES)('%s uses no sub-16px Tailwind text classes', (rel) => {
-    const source = readRel(rel);
+    // Strip ruby furigana (<rt>) annotations, which are intentionally smaller than base kanji.
+    const source = readRel(rel).replace(/<rt\b[^>]*>/g, '<rt>');
     expect(source).not.toMatch(/\btext-(?:xs|sm)\b/);
     expect(source).not.toMatch(/text-\[0\.(?:[0-7]\d*|8[0-8]\d*)(?:rem|em)\]/);
   });

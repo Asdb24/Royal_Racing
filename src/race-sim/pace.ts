@@ -158,7 +158,7 @@ function interpolateStops(pr: number, stops: readonly (readonly [number, number]
   return stops[stops.length - 1]?.[1] ?? 0;
 }
 
-export function styleSpeedDelta(style: RunningStyle, pr: number): number {
+function styleSpeedDelta(style: RunningStyle, pr: number): number {
   if (style === 'front') return interpolateStops(pr, FRONT_STOPS);
   if (style === 'stalker') return interpolateStops(pr, STALKER_STOPS);
   return interpolateStops(pr, CLOSER_STOPS);

@@ -1,3 +1,5 @@
+import { normalizeSearchText } from '@/db/text';
+import { sanitizeTextInput } from '@/lib/cache-keys';
 import type { VenueListItem, VenueListSort } from '@/modules/catalog';
 import { formatRegion } from './region-names';
 
@@ -62,7 +64,7 @@ export function parseVenueFilters(
     result.surface = surface;
   }
 
-  const q = firstString(params.q)?.replaceAll('\u0000', '').trim().slice(0, 80);
+  const q = sanitizeTextInput(firstString(params.q), 80);
   if (q) {
     result.q = q;
   }
@@ -74,7 +76,7 @@ export function filterVenues(
   venues: readonly VenueListItem[],
   filters: VenueFilters,
 ): VenueListItem[] {
-  const needle = filters.q?.toLowerCase();
+  const needle = filters.q ? normalizeSearchText(filters.q).toLowerCase() : undefined;
   return venues.filter((venue) => {
     if (filters.country && venue.country !== filters.country) return false;
     if (filters.region && venue.region.toLowerCase() !== filters.region.toLowerCase()) return false;
@@ -87,7 +89,7 @@ export function filterVenues(
         venue.region,
         formatRegion(venue.region, 'ja'),
       ];
-      if (!haystacks.some((h) => h.toLowerCase().includes(needle))) return false;
+      if (!haystacks.some((h) => normalizeSearchText(h).toLowerCase().includes(needle))) return false;
     }
     return true;
   });

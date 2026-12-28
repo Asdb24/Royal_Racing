@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import type { StageDayView, StageRunnerView } from '@/ui/home/home-types';
@@ -50,6 +50,26 @@ export interface RaceStageProps {
   canSell?: boolean;
 }
 
+function subscribeReducedMotion(onChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
+
+function getReducedMotionSnapshot(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    () => false,
+  );
+}
+
 export function RaceStage({
   days,
   runnersByCountry,
@@ -64,8 +84,10 @@ export function RaceStage({
   const introPlayedRef = useRef(false);
   const winnerFocusedRef = useRef(false);
 
+  const systemReduced = usePrefersReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [userPlaying, setUserPlaying] = useState(!initialMotionOff);
+  const [manualPlaying, setManualPlaying] = useState<boolean | null>(null);
+  const userPlaying = manualPlaying ?? (!initialMotionOff && !systemReduced);
   const [announcedKey, setAnnouncedKey] = useState<string | null>(null);
   const [announcedText, setAnnouncedText] = useState('');
   const [hud, setHud] = useState<RaceHudSnapshot>(INITIAL_HUD);
@@ -102,11 +124,11 @@ export function RaceStage({
     [runners, announcedKey, raceKey, t],
   );
   const handleReducedPause = useCallback(() => {
-    setUserPlaying(false);
-  }, [setUserPlaying]);
+    setManualPlaying(false);
+  }, []);
   const handleTogglePlay = useCallback(() => {
-    setUserPlaying((prev) => !prev);
-  }, [setUserPlaying]);
+    setManualPlaying((prev) => !(prev ?? (!initialMotionOff && !systemReduced)));
+  }, [initialMotionOff, systemReduced]);
   const handleWinnerFocusChange = useCallback((focused: boolean) => {
     winnerFocusedRef.current = focused;
   }, []);
@@ -157,9 +179,9 @@ export function RaceStage({
           <div
             ref={lensRef}
             data-testid="race-track-lens"
-            className="-mx-[18px] h-[220px] overflow-hidden min-[900px]:mx-0 min-[900px]:h-auto"
+            className="-mx-[18px] h-[220px] overflow-hidden min-[900px]:mx-0 min-[900px]:h-auto print:mx-0 print:h-auto print:overflow-visible"
           >
-            <div ref={camRef} className="relative aspect-[1016/488] w-[880px] max-w-none origin-top-left min-[900px]:w-full">
+            <div ref={camRef} className="relative aspect-[1016/488] w-[880px] max-w-none origin-top-left min-[900px]:w-full print:w-full print:max-w-full print:transform-none">
               <CourseTrackSvg surface={activeDay.surface} direction={activeDay.direction} />
               {runnerCount >= 2 ? (
                 <RaceCanvasLazy

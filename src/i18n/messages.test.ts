@@ -180,3 +180,20 @@ it('enforces typed message keys via next-intl AppConfig', async () => {
   // @ts-expect-error invalid message key must fail type checking
   expect(() => t('doesNotExist')).not.toBeUndefined();
 });
+
+it('contains no em-dash or en-dash characters in any message value (L1)', () => {
+  for (const locale of ['en', 'ja', 'vi'] as const) {
+    for (const group of MESSAGE_GROUPS) {
+      const flat = flatten(groupsByLocale[locale][group]);
+      for (const [key, value] of Object.entries(flat)) {
+        expect(value, `${locale}/${group}.${key}`).not.toMatch(/[\u2013\u2014]/);
+      }
+    }
+  }
+});
+
+it('defines notFound.backSeason across all three locales (M10)', () => {
+  expect((groupsByLocale.en.common.notFound as Record<string, string>).backSeason).toBe('Browse season schedule');
+  expect((groupsByLocale.ja.common.notFound as Record<string, string>).backSeason).toBe('シーズン日程を見る');
+  expect((groupsByLocale.vi.common.notFound as Record<string, string>).backSeason).toBe('Xem lịch đua mùa giải');
+});

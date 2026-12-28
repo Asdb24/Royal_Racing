@@ -66,7 +66,7 @@ export function JockeyList({ jockeys, locale }: JockeyListProps) {
                     aria-hidden="true"
                     className="inline-flex h-12 w-12 items-center justify-center rounded-[6px] border border-dashed border-field bg-mist text-[0.9rem] text-muted"
                   >
-                    —
+                    ?
                   </span>
                 )}
               </div>

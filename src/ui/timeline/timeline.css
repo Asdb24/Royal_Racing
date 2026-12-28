@@ -1,6 +1,6 @@
 /* Living racecourse timeline: double white-and-green rail, distinct milestone
- * choreography (standard / featured / shock), and sticky year bar.
- * Default state is ALWAYS fully visible for no-JS, print, Ctrl+F, and #hash.
+ * layout (standard / featured / shock), and sticky year bar.
+ * Scroll animations and safety resets live in timeline-motion.css.
  */
 
 .rr-timeline-rail-wrap {
@@ -109,6 +109,7 @@
 }
 
 .rr-timeline-yearbar-list {
+  position: relative;
   scrollbar-width: none;
   touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
@@ -260,121 +261,6 @@
   transform-origin: top center;
 }
 
-/* Scroll-linked rail & milestone choreography (3 distinct personalities).
- * Text-bearing bodies stay at opacity: 1 throughout so WCAG AAA contrast never drops mid-scroll.
- */
-@keyframes rr-tl-rail-draw {
-  from { transform: scaleY(0.04); }
-  to { transform: scaleY(1); }
-}
-
-@keyframes rr-tl-bar-draw {
-  from { transform: scaleX(0.04); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes rr-tl-standard {
-  0% { transform: translateY(16px); }
-  100% { transform: translateY(0); }
-}
-
-@keyframes rr-tl-featured {
-  0% { transform: translateX(-18px) scale(0.985); }
-  100% { transform: translateX(0) scale(1); }
-}
-
-@keyframes rr-tl-shock {
-  0% { transform: scale(1.035); }
-  100% { transform: scale(1); }
-}
-
-@keyframes rr-tl-rule-x {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes rr-tl-rule-y {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
-}
-
-@keyframes rr-history-year-clarify {
-  from { opacity: 0.84; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) and (timeline-scope: --rr-tl-rail) {
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-track {
-      timeline-scope: --rr-tl-rail;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-rail-wrap {
-      view-timeline-name: --rr-tl-rail;
-      view-timeline-axis: block;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-rail-fill {
-      animation: rr-tl-rail-draw linear both;
-      animation-timeline: --rr-tl-rail;
-      animation-range: entry 0% exit 100%;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-yearbar-progress {
-      animation: rr-tl-bar-draw linear both;
-      animation-timeline: --rr-tl-rail;
-      animation-range: entry 0% exit 100%;
-    }
-  }
-
-  @supports (animation-timeline: view()) {
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-item[data-motion-style='standard'] .rr-timeline-item-body {
-      animation: rr-tl-standard cubic-bezier(.22, 1, .36, 1) none;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-item[data-motion-style='featured'] .rr-timeline-item-body {
-      animation: rr-tl-featured cubic-bezier(.22, 1, .36, 1) none;
-      animation-timeline: view();
-      animation-range: entry 0% cover 24%;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-item[data-motion-style='featured'] .rr-timeline-featured-rule {
-      animation: rr-tl-rule-x cubic-bezier(.22, 1, .36, 1) none;
-      animation-timeline: view();
-      animation-range: entry 0% cover 28%;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-item[data-motion-style='shock'] .rr-timeline-item-body {
-      animation: rr-tl-shock cubic-bezier(.22, 1, .36, 1) none;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-item[data-motion-style='shock'] .rr-timeline-shock-bar {
-      animation: rr-tl-rule-y cubic-bezier(.22, 1, .36, 1) none;
-      animation-timeline: view();
-      animation-range: entry 0% cover 26%;
-    }
-
-    html[data-motion-ready='1']:not([data-motion='off']) .rr-timeline-item .rr-history-year {
-      animation: rr-history-year-clarify cubic-bezier(.22, 1, .36, 1) none;
-      animation-timeline: view();
-      animation-range: entry 0% cover 20%;
-    }
-  }
-
-  /* Fallback for browsers without animation-timeline: targeted directly on body to avoid ancestor invalidation */
-  html[data-motion-io='1']:not([data-motion='off']) .rr-timeline-item-body[data-io-reached='false'] {
-    transform: translateY(10px);
-  }
-
-  html[data-motion-io='1']:not([data-motion='off']) .rr-timeline-item-body {
-    transition: transform 320ms var(--ease-rail);
-  }
-}
-
 .rr-timeline-details > summary { list-style: none; cursor: pointer; }
 .rr-timeline-details > summary::-webkit-details-marker { display: none; }
 .rr-timeline-details > summary::before {
@@ -385,85 +271,3 @@
   font-weight: 700;
 }
 .rr-timeline-details[open] > summary::before { content: '−'; }
-
-/* Safety guarantees: focus, #hash, reduced motion, data-motion="off", print */
-.rr-timeline-item:focus-within .rr-timeline-item-body,
-.rr-timeline-item:target .rr-timeline-item-body,
-.rr-timeline-item:has(:target) .rr-timeline-item-body,
-.rr-timeline-item:focus-within .rr-history-year,
-.rr-timeline-item:target .rr-history-year {
-  animation: none !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rr-timeline-rail-fill,
-  .rr-timeline-yearbar-progress {
-    transform: none !important;
-    will-change: auto !important;
-  }
-  .rr-timeline-yearbar {
-    position: static !important;
-    transform: none !important;
-    transition: none !important;
-  }
-  .rr-timeline-item-body,
-  .rr-timeline-featured-rule,
-  .rr-timeline-shock-bar,
-  .rr-history-year {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-html[data-motion='off'] .rr-timeline-rail-fill,
-html[data-motion='off'] .rr-timeline-yearbar-progress {
-  transform: none !important;
-  will-change: auto !important;
-}
-html[data-motion='off'] .rr-timeline-yearbar {
-  position: static !important;
-  transform: none !important;
-  transition: none !important;
-}
-html[data-motion='off'] .rr-timeline-item-body,
-html[data-motion='off'] .rr-timeline-featured-rule,
-html[data-motion='off'] .rr-timeline-shock-bar,
-html[data-motion='off'] .rr-history-year {
-  animation: none !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-@media print {
-  .rr-timeline-yearbar { display: none !important; }
-  .rr-timeline-rail-fill { transform: scaleY(1) !important; }
-  .rr-timeline-item-body,
-  .rr-timeline-featured-rule,
-  .rr-timeline-shock-bar,
-  .rr-history-year {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-@media (forced-colors: active) {
-  .rr-timeline-rail-fill,
-  .rr-timeline-yearbar-progress,
-  .rr-timeline-featured-rule,
-  .rr-timeline-shock-bar,
-  .rr-timeline-shock-pip { background: CanvasText; }
-  .rr-timeline-year-pill[data-active='true'],
-  .rr-timeline-chip[aria-current='true'],
-  .rr-badge-solid {
-    forced-color-adjust: none;
-    background-color: Highlight;
-    color: HighlightText;
-    border-color: Highlight;
-  }
-  .rr-timeline-dot { background-color: Canvas; border-color: CanvasText; }
-  .rr-timeline-dot[data-reached='true'] { background-color: CanvasText; }
-}

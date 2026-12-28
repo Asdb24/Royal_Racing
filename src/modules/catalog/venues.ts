@@ -1,4 +1,4 @@
-import { and, asc, eq, notInArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { escapeLikePattern } from '@/db/like';
 import { normalizeSearchText } from '@/db/text';
@@ -146,6 +146,7 @@ export async function listVenues(
       raceDays,
       and(
         eq(raceDays.venueId, venues.id),
+        inArray(venues.status, ['active', 'seasonal']),
         notInArray(raceDays.status, ['draft', 'cancelled']),
         sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
       ),

@@ -1,13 +1,13 @@
 {
   "courses": {
-    "metaTitle": "Trường đua — Royal Racing",
+    "metaTitle": "Trường đua | Royal Racing",
     "metaDescription": "Khám phá các trường đua tại Nhật Bản và Mỹ kèm dòng thời gian có nguồn.",
-    "detailMetaTitle": "{name} — Trường đua — Royal Racing",
+    "detailMetaTitle": "{name} | Trường đua | Royal Racing",
     "detailMetaDescription": "Thông số đường đua, lịch đua sắp tới và dòng thời gian lịch sử có nguồn dẫn của {name}.",
     "heading": "Trường đua",
     "intro": "Xem sơ đồ đường đua, thông số dễ hiểu và dòng thời gian lịch sử có nguồn dẫn của từng trường đua tại Mỹ và Nhật Bản.",
     "backToList": "Tất cả trường đua",
-    "resultsCount": "Hiển thị {from}–{to} trên {total} trường đua",
+    "resultsCount": "Hiển thị {from} đến {to} trên {total} trường đua",
     "resultsCountEmpty": "Không có trường đua nào khớp bộ lọc",
     "filters": {
       "heading": "Lọc trường đua",
@@ -120,6 +120,7 @@
     "capacityTotal": "{count}",
     "yearBarLabel": "Chuyển nhanh tới một năm trong lịch sử",
     "yearBarCurrent": "Đang xem",
-    "yearBarShock": "chấn động"
+    "yearBarShock": "chấn động",
+    "unknown": "Chưa rõ"
   }
 }

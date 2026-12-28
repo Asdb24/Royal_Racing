@@ -6,6 +6,10 @@ export interface VenueEventHorseLink {
   slug: string;
   name: string;
   nameJa: string | null;
+  country: 'US' | 'JP';
+  silkPattern: (typeof horses.$inferSelect)['silkPattern'];
+  silkColorA: string;
+  silkColorB: string;
 }
 
 export interface VenueEventItem {
@@ -130,13 +134,7 @@ function buildUpcomingRaceDaysQuery(venueId: number, timezone: string, nowIso: s
       WHERE r.race_day_id = u.id
     ) rc ON true
     LEFT JOIN LATERAL (
-      SELECT
-        rs.name_en,
-        rs.name_ja,
-        r.grade,
-        r.local_grade,
-        r.obstacle,
-        r.pending_grade
+      SELECT rs.name_en, rs.name_ja, r.grade, r.local_grade, r.obstacle, r.pending_grade
       FROM races r
       INNER JOIN race_series rs ON rs.id = r.series_id
       WHERE r.race_day_id = u.id
@@ -148,11 +146,11 @@ function buildUpcomingRaceDaysQuery(venueId: number, timezone: string, nowIso: s
       LIMIT 1
     ) top_r ON true
     LEFT JOIN LATERAL (
-      SELECT
-        min(rds.price_minor)::int AS min_price_minor,
-        min(rds.currency::text) AS currency
+      SELECT rds.price_minor::int AS min_price_minor, rds.currency::text AS currency
       FROM race_day_stands rds
       WHERE rds.race_day_id = u.id
+      ORDER BY rds.price_minor ASC, rds.stand_id ASC
+      LIMIT 1
     ) sp ON true
     ORDER BY u.on_date ASC, u.slug ASC
   `;
@@ -168,6 +166,43 @@ export async function loadVenueUpcomingRaceDays(
   return extractRows(result).map(mapUpcomingRow);
 }
 
+async function loadEventHorsesMap(
+  db: Db,
+  eventIds: readonly number[],
+): Promise<Map<number, VenueEventHorseLink[]>> {
+  const horsesByEvent = new Map<number, VenueEventHorseLink[]>();
+  if (eventIds.length === 0) return horsesByEvent;
+  const links = await db
+    .select({
+      eventId: venueEventHorses.eventId,
+      slug: horses.slug,
+      name: horses.name,
+      nameJa: horses.nameJa,
+      country: horses.country,
+      silkPattern: horses.silkPattern,
+      silkColorA: horses.silkColorA,
+      silkColorB: horses.silkColorB,
+    })
+    .from(venueEventHorses)
+    .innerJoin(horses, eq(venueEventHorses.horseId, horses.id))
+    .where(inArray(venueEventHorses.eventId, [...eventIds]))
+    .orderBy(asc(horses.name), asc(horses.slug));
+  for (const link of links) {
+    const list = horsesByEvent.get(link.eventId) ?? [];
+    list.push({
+      slug: link.slug,
+      name: link.name,
+      nameJa: link.nameJa,
+      country: link.country,
+      silkPattern: link.silkPattern,
+      silkColorA: link.silkColorA,
+      silkColorB: link.silkColorB,
+    });
+    horsesByEvent.set(link.eventId, list);
+  }
+  return horsesByEvent;
+}
+
 export async function loadVenueEvents(db: Db, venueId: number): Promise<VenueEventItem[]> {
   const rawEvents = await db
     .select()
@@ -178,49 +213,13 @@ export async function loadVenueEvents(db: Db, venueId: number): Promise<VenueEve
       sql`${venueEvents.onDate} ASC NULLS LAST`,
       asc(venueEvents.id),
     );
-
-  const horsesByEvent = new Map<number, VenueEventHorseLink[]>();
-  if (rawEvents.length > 0) {
-    const links = await db
-      .select({
-        eventId: venueEventHorses.eventId,
-        slug: horses.slug,
-        name: horses.name,
-        nameJa: horses.nameJa,
-      })
-      .from(venueEventHorses)
-      .innerJoin(horses, eq(venueEventHorses.horseId, horses.id))
-      .where(
-        inArray(
-          venueEventHorses.eventId,
-          rawEvents.map((e) => e.id),
-        ),
-      )
-      .orderBy(asc(horses.name), asc(horses.slug));
-
-    for (const link of links) {
-      const list = horsesByEvent.get(link.eventId) ?? [];
-      list.push({ slug: link.slug, name: link.name, nameJa: link.nameJa });
-      horsesByEvent.set(link.eventId, list);
-    }
-  }
-
+  const horsesByEvent = await loadEventHorsesMap(db, rawEvents.map((e) => e.id));
   return rawEvents.map((e) => ({
-    id: e.id,
-    year: e.year,
-    onDate: e.onDate,
-    kind: e.kind,
-    titleEn: e.titleEn,
-    titleJa: e.titleJa,
-    titleVi: e.titleVi,
-    summaryEn: e.summaryEn,
-    summaryJa: e.summaryJa,
-    summaryVi: e.summaryVi,
-    bodyEn: e.bodyEn,
-    bodyJa: e.bodyJa,
-    bodyVi: e.bodyVi,
-    featured: e.featured,
-    sourceUrl: e.sourceUrl,
+    id: e.id, year: e.year, onDate: e.onDate, kind: e.kind,
+    titleEn: e.titleEn, titleJa: e.titleJa, titleVi: e.titleVi,
+    summaryEn: e.summaryEn, summaryJa: e.summaryJa, summaryVi: e.summaryVi,
+    bodyEn: e.bodyEn, bodyJa: e.bodyJa, bodyVi: e.bodyVi,
+    featured: e.featured, sourceUrl: e.sourceUrl,
     horses: horsesByEvent.get(e.id) ?? [],
   }));
 }

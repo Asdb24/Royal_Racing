@@ -33,14 +33,14 @@ export const COURSE_JUMP_MARKERS: readonly JumpMarker[] = [
   { x: 440, y1: 438, y2: 472 },
 ];
 
-export const COURSE_DIRECTION_ARROW = {
+const COURSE_DIRECTION_ARROW = {
   x1: 545,
   y1: 441,
   x2: 618,
   y2: 469,
 } as const;
 
-export const COURSE_FINISH_X = 840;
+const COURSE_FINISH_X = 840;
 
 export function getCourseOverlayGeometry(
   direction: 'left' | 'right',

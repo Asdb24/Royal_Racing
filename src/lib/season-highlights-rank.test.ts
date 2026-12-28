@@ -91,3 +91,38 @@ describe('rankBiggestRaceDays merging and headline selection', () => {
     expect(rankBiggestRaceDays(candidates, 3).map((d) => d.raceDaySlug)).toEqual(['us-1', 'jp-1', 'us-2']);
   });
 });
+
+describe('rankBiggestRaceDays headlineDate matching', () => {
+  it('L11: exposes exact headlineDate and raceDaySlug matching the named headline race when merging consecutive days', () => {
+    const candidates: HighlightCandidateRow[] = [
+      row({
+        raceDaySlug: 'nakayama-2027-04-17',
+        onDate: '2027-04-17',
+        venueSlug: 'nakayama',
+        venueNameEn: 'Nakayama Racecourse',
+        country: 'JP',
+        grade: 'G1',
+        obstacle: true,
+        raceSlug: 'nakayama-grand-jump',
+        raceNameEn: 'Nakayama Grand Jump',
+      }),
+      row({
+        raceDaySlug: 'nakayama-2027-04-18',
+        onDate: '2027-04-18',
+        venueSlug: 'nakayama',
+        venueNameEn: 'Nakayama Racecourse',
+        country: 'JP',
+        grade: 'G1',
+        obstacle: false,
+        raceSlug: 'satsuki-sho',
+        raceNameEn: 'Satsuki Sho',
+      }),
+    ];
+    const [merged] = rankBiggestRaceDays(candidates, 5);
+    expect(merged?.onDate).toBe('2027-04-17');
+    expect(merged?.endDate).toBe('2027-04-18');
+    expect(merged?.headlineRace.nameEn).toBe('Satsuki Sho');
+    expect(merged?.headlineDate).toBe('2027-04-18');
+    expect(merged?.raceDaySlug).toBe('nakayama-2027-04-18');
+  });
+});

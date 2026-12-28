@@ -42,7 +42,12 @@ function parseRawRecords(text: string, file: string): string[][] {
   }
 }
 
-function validateHeaders(headers: readonly string[], headerLineNo: number, file: string): void {
+function validateHeaders<T>(
+  headers: readonly string[],
+  headerLineNo: number,
+  file: string,
+  rowSchema: z.ZodType<T>,
+): void {
   const headerErrors: string[] = [];
   const seenHeaders = new Set<string>();
 
@@ -54,6 +59,23 @@ function validateHeaders(headers: readonly string[], headerLineNo: number, file:
       headerErrors.push(`${file} dòng ${headerLineNo}: cột trùng lặp "${h}"`);
     } else {
       seenHeaders.add(h);
+    }
+  }
+
+  if ('shape' in rowSchema && typeof rowSchema.shape === 'object' && rowSchema.shape !== null) {
+    const shape = rowSchema.shape as Record<string, z.ZodType>;
+    for (const [key, fieldSchema] of Object.entries(shape)) {
+      if (!seenHeaders.has(key) && !fieldSchema.safeParse(undefined).success) {
+        headerErrors.push(`${file} dòng ${headerLineNo}: thiếu cột bắt buộc "${key}"`);
+      }
+    }
+    const def = (rowSchema as { def?: { catchall?: { def?: { type?: string } } } }).def;
+    if (def?.catchall?.def?.type === 'never') {
+      for (const h of headers) {
+        if (h.trim().length > 0 && !Object.hasOwn(shape, h)) {
+          headerErrors.push(`${file} dòng ${headerLineNo}: cột không hợp lệ "${h}"`);
+        }
+      }
     }
   }
 
@@ -123,7 +145,7 @@ export function readCsvWithLines<T>(
   }
 
   const headers = parsed[0]!;
-  validateHeaders(headers, recordStartLines[0] ?? 1, file);
+  validateHeaders(headers, recordStartLines[0] ?? 1, file, rowSchema);
   return parseValidatedRows(parsed, recordStartLines, headers, rowSchema, file);
 }
 

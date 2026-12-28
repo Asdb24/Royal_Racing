@@ -1,6 +1,6 @@
 {
   "raceDay": {
-    "metaTitle": "Ngày đua — Royal Racing",
+    "metaTitle": "Ngày đua | Royal Racing",
     "metaDescription": "Lịch các giải đua, giờ chạy, khán đài và giá vé tham khảo của ngày đua.",
     "backToSeason": "Về mùa giải",
     "countries": {
@@ -88,7 +88,7 @@
       "rail": "Đứng sát hàng rào khi ngựa nước kiệu kéo xe lao về đích"
     },
     "localGrades": {
-      "explainAria": "{grade} — Giải thích hạng địa phương",
+      "explainAria": "{grade}: Giải thích hạng địa phương",
       "readGlossary": "Xem trong trang thuật ngữ",
       "close": "Đóng",
       "families": {

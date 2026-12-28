@@ -57,9 +57,14 @@ test('Term popover stays near trigger, fits at 320px largest font, and honors WC
   const supportsAnchor = await page.evaluate(
     () => CSS.supports('anchor-name: --a') && CSS.supports('position-area: block-end'),
   );
-  if (supportsAnchor && btnBox && popBox) {
-    const gapY = Math.abs(popBox.y - (btnBox.y + btnBox.height));
+  if (supportsAnchor) {
+    const gapY = Math.abs(popBox!.y - (btnBox!.y + btnBox!.height));
     expect(gapY, `expected popover near button (gapY=${gapY})`).toBeLessThan(120);
+  } else {
+    expect(popBox!.x).toBeGreaterThanOrEqual(-1);
+    expect(popBox!.y).toBeGreaterThanOrEqual(-1);
+    expect(popBox!.x + popBox!.width).toBeLessThanOrEqual(1281);
+    expect(popBox!.y + popBox!.height).toBeLessThanOrEqual(801);
   }
   await page.keyboard.press('Escape');
 

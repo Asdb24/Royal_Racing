@@ -229,6 +229,47 @@ export function resolveMarkerCollisions(
   }));
 }
 
+export function computeMarkerHitRadii(
+  markers: readonly PositionedMapMarker[],
+  maxHitRadius: number,
+): number[] {
+  const radii = markers.map((marker, i) => {
+    let nearestDist = Number.POSITIVE_INFINITY;
+    for (let j = 0; j < markers.length; j += 1) {
+      if (i === j) continue;
+      const other = markers[j]!;
+      const dist = Math.hypot(other.x - marker.x, other.y - marker.y);
+      if (dist < nearestDist) nearestDist = dist;
+    }
+    const capped = Math.min(maxHitRadius, Math.max(0, nearestDist / 2 - 0.5));
+    return Math.floor(Math.max(0, Math.min(maxHitRadius, Math.max(marker.radius, capped))) * 10) / 10;
+  });
+
+  // Guarantee zero pairwise overlap even when unequal marker radii sit close together.
+  for (let i = 0; i < markers.length; i += 1) {
+    for (let j = i + 1; j < markers.length; j += 1) {
+      const dist = Math.hypot(markers[j]!.x - markers[i]!.x, markers[j]!.y - markers[i]!.y);
+      const maxSum = Math.max(0, dist - 0.6);
+      const sum = radii[i]! + radii[j]!;
+      if (sum <= maxSum) continue;
+      const half = Math.floor((maxSum / 2) * 10) / 10;
+      const slackI = Math.max(0, radii[i]! - markers[i]!.radius);
+      const slackJ = Math.max(0, radii[j]! - markers[j]!.radius);
+      const excess = sum - maxSum;
+      if (slackI + slackJ >= excess) {
+        const takeI = slackI > 0 ? Math.min(slackI, excess) : 0;
+        const takeJ = excess - takeI;
+        radii[i] = Math.floor((radii[i]! - takeI) * 10) / 10;
+        radii[j] = Math.floor((radii[j]! - takeJ) * 10) / 10;
+      } else {
+        radii[i] = Math.min(radii[i]!, half);
+        radii[j] = Math.min(radii[j]!, half);
+      }
+    }
+  }
+  return radii;
+}
+
 function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
