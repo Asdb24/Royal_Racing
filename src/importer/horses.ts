@@ -20,6 +20,7 @@ export interface HorsePlan {
 }
 
 export interface ExistingHorseTitle {
+  id: number;
   horseSlug: string;
   titleEn: string;
   titleJa: string;
@@ -156,6 +157,7 @@ export async function writeHorses(
 export async function readHorseTitles(db: Db): Promise<Map<string, ExistingHorseTitle>> {
   const rows = await db
     .select({
+      id: horseTitles.id,
       horseSlug: horses.slug,
       titleEn: horseTitles.titleEn,
       titleJa: horseTitles.titleJa,

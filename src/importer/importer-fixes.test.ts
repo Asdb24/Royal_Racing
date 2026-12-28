@@ -30,27 +30,28 @@ afterEach(() => {
 });
 
 describe('items 3 & 4: departed race day reconciliation', () => {
-  it('recomputes dateStatus and firstRaceAt when a tentative/early race leaves a shared day', async () => {
+  it('recomputes dateStatus and firstRaceAt when the last confirmed race leaves a shared day', async () => {
     writeFixtureFile(dir, 'venues.csv', [
       VENUES_HEADER,
       'nakayama,Nakayama,中山競馬場,JP,Chiba,Asia/Tokyo,35.725,139.962,dirt;turf,right,gallop,JRA,active,1840,https://jra.jp/nakayama',
     ].join('\n') + '\n');
     writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [
       RACES_HEADER,
-      'race-a,Race A,レースA,nakayama,2027-01-04,confirmed,G3,,turf,2000,false,15:00,https://jra.jp/a',
-      'race-b,Race B,レースB,nakayama,2027-01-04,tentative,G3,,turf,1600,false,09:00,https://jra.jp/b',
+      'race-a,Race A,レースA,nakayama,2027-01-04,tentative,G3,,turf,2000,false,15:00,https://jra.jp/a',
+      'race-b,Race B,レースB,nakayama,2027-01-04,confirmed,G3,,turf,1600,false,09:00,https://jra.jp/b',
     ].join('\n') + '\n');
     await importAll(db, dir, { write: true });
+    expect((await db.select().from(raceDays).where(eq(raceDays.slug, 'nakayama-2027-01-04')))[0]?.dateStatus).toBe('confirmed');
 
     writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [
       RACES_HEADER,
-      'race-a,Race A,レースA,nakayama,2027-01-04,confirmed,G3,,turf,2000,false,15:00,https://jra.jp/a',
-      'race-b,Race B,レースB,nakayama,2027-01-05,tentative,G3,,turf,1600,false,09:00,https://jra.jp/b',
+      'race-a,Race A,レースA,nakayama,2027-01-04,tentative,G3,,turf,2000,false,15:00,https://jra.jp/a',
+      'race-b,Race B,レースB,nakayama,2027-01-05,confirmed,G3,,turf,1600,false,09:00,https://jra.jp/b',
     ].join('\n') + '\n');
     await importAll(db, dir, { write: true });
 
     const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, 'nakayama-2027-01-04'));
-    expect(day?.dateStatus).toBe('confirmed');
+    expect(day?.dateStatus).toBe('tentative');
     expect(day?.firstRaceAt.toISOString()).toBe('2027-01-04T01:00:00.000Z');
   });
 

@@ -74,7 +74,7 @@ function isReal2027Date(s) {
 const SEASON_SPECS = [
   { file: 'data/seasons/2027/jra-graded.csv', organiser: 'JRA', count: 141 },
   { file: 'data/seasons/2027/jra-listed.csv', organiser: 'JRA', count: 62 },
-  { file: 'data/seasons/2027/nar-dirt.csv', organiser: 'NAR', count: 46 },
+  { file: 'data/seasons/2027/nar-dirt.csv', organiser: 'NAR', count: 47 },
   { file: 'data/seasons/2027/us-graded.csv', organiser: 'US', count: 408 },
   { file: 'data/seasons/2027/us-listed.csv', organiser: 'US', count: 208 },
 ];
@@ -277,7 +277,7 @@ test('grade breakdowns, AGSC 2027 reconciliation, and ABR 73670 spot-checks', ()
   assert.ok(!jraL.some((r) => r.slug === 'capital-stakes'));
 
   const nar = seasonRows.get('data/seasons/2027/nar-dirt.csv');
-  assert.deepEqual(countBy(nar, (r) => r.grade), { G1: 13, G2: 12, G3: 21 });
+  assert.deepEqual(countBy(nar, (r) => r.grade), { G1: 13, G2: 12, G3: 21, L: 1 });
   assert.ok(nar.every((r) => r.surface === 'dirt' && r.obstacle === 'false'));
 
   const usG = seasonRows.get('data/seasons/2027/us-graded.csv');

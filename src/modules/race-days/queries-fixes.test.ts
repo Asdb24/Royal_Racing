@@ -46,8 +46,9 @@ describe('item 2: NFKC and whitespace normalization in race search', () => {
       q: 'NHK マイル',
       region: 'New York',
       page: 1,
+      when: 'upcoming',
     });
-    expect(parseSeasonFilters({ q: '　  \t ' })).toEqual({ page: 1 });
+    expect(parseSeasonFilters({ q: '　  \t ' })).toEqual({ page: 1, when: 'upcoming' });
   });
 
   it('strips null bytes and avoids splitting surrogate pairs when truncating', async () => {

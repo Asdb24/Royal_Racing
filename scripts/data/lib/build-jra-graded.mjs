@@ -10,6 +10,7 @@ import {
   JRA_VENUE_JA_TO_SLUG,
   JUMP_MANUAL_EN,
 } from './jp-mappings.mjs';
+import { JRA_NAME_JA_OVERRIDES } from './jp-name-ja.mjs';
 
 const JRA_GRADED_SOURCE = 'https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html';
 
@@ -165,7 +166,7 @@ function mergeJraGradedRow(j, enByKey) {
   return {
     slug,
     name_en,
-    name_ja: j.name_ja,
+    name_ja: JRA_NAME_JA_OVERRIDES[slug] ?? j.name_ja,
     venue_slug: j.venue_slug,
     on_date: j.on_date,
     date_status: 'confirmed',

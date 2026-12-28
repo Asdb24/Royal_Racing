@@ -17,9 +17,23 @@ function formatReport(report: ImportReport): string {
   const lines = report.files.map((f) => {
     const missingText =
       f.missing.length > 0 ? ` missing=${f.missing.length} [${f.missing.join(', ')}]` : ' missing=0';
-    return `${f.file}: added=${f.added} changed=${f.changed}${missingText}`;
+    const retiredText =
+      f.retired !== undefined
+        ? f.retired.length > 0
+          ? ` retired=${f.retired.length} [${f.retired.join(', ')}]`
+          : ' retired=0'
+        : '';
+    return `${f.file}: added=${f.added} changed=${f.changed}${missingText}${retiredText}`;
   });
-  lines.push(`status: ${report.ok ? 'OK' : 'FAILED (missing rows detected)'}`);
+  if (report.blocked && report.blocked.length > 0) {
+    lines.push('blocked references:');
+    for (const b of report.blocked) {
+      lines.push(`  - ${b.file} [${b.key}] (${b.table}) referenced by ${b.referencedBy.join(', ')}`);
+    }
+    lines.push('status: FAILED (retired rows are still referenced)');
+  } else {
+    lines.push(`status: ${report.ok ? 'OK' : 'FAILED (missing rows detected)'}`);
+  }
   return lines.join('\n');
 }
 
@@ -54,7 +68,7 @@ async function runCli(): Promise<void> {
   const command = args[0];
   if (command !== 'check' && command !== 'import' && command !== 'project') {
     throw new Error(
-      'Usage: cli.ts <check|import> [--dir <path>] [--allow-missing] | project <toYear> [--from <fromYear>]',
+      'Usage: cli.ts <check|import> [--dir <path>] [--allow-missing | --retire-missing] | project <toYear> [--from <fromYear>]',
     );
   }
 
@@ -73,9 +87,13 @@ async function runCli(): Promise<void> {
 
     const dir = parseDirArg(args.slice(1));
     const allowMissing = args.includes('--allow-missing');
+    const retireMissing = args.includes('--retire-missing');
+    if (allowMissing && retireMissing) {
+      throw new Error('Cannot combine --allow-missing and --retire-missing');
+    }
     const write = command === 'import';
 
-    const report = await importAll(database, dir, { write, allowMissing });
+    const report = await importAll(database, dir, { write, allowMissing, retireMissing });
     console.log(formatReport(report));
     if (!report.ok) {
       process.exitCode = 1;

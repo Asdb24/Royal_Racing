@@ -7,7 +7,7 @@ import { RACE_HEADERS, writeCsv } from './build-shared.mjs';
 import { NAR_NAME_EN, NAR_VENUE_JA_TO_SLUG } from './jp-mappings.mjs';
 
 const NAR_DIRT_SOURCE = 'https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf';
-const GRADE_MAP = { Ⅰ: 'G1', Ⅱ: 'G2', Ⅲ: 'G3' };
+const GRADE_MAP = { Ⅰ: 'G1', Ⅱ: 'G2', Ⅲ: 'G3', '-': 'L' };
 
 export function parseNarRow(lines, i) {
   const line = lines[i].trim();
@@ -29,7 +29,7 @@ export function parseNarRow(lines, i) {
     detailMatch = [wrapMatch[0], nameJa, wrapMatch[1], wrapMatch[2], wrapMatch[3]];
   }
 
-  if (detailMatch[2] === '-') return null;
+  nameJa = nameJa.replace(/（ＪＲＡオープン交流競走）$/, '');
   const grade = GRADE_MAP[detailMatch[2]];
   const distance_m = detailMatch[3].replaceAll(',', '');
   const venue_slug = NAR_VENUE_JA_TO_SLUG[detailMatch[4].replace(/\s+/g, '').trim()];

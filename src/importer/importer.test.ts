@@ -141,7 +141,7 @@ describe('importAll race days and admin preservation', () => {
 
     expect((await importAll(db, dir, { write: true })).ok).toBe(true);
     expect((await db.select().from(raceDays)).length).toBe(4);
-    expect((await findDay(db, 'nakayama-2027-01-04'))?.dateStatus).toBe('tentative');
+    expect((await findDay(db, 'nakayama-2027-01-04'))?.dateStatus).toBe('confirmed');
     expect((await findDay(db, 'churchill-downs-2027-05-01'))?.firstRaceAt.toISOString()).toBe('2027-05-01T15:00:00.000Z');
     expect((await findDay(db, 'nakayama-2027-05-02'))?.firstRaceAt.toISOString()).toBe('2027-05-02T00:30:00.000Z');
     const [series] = await db.select().from(raceSeries).where(eq(raceSeries.slug, 'fairy-stakes'));
