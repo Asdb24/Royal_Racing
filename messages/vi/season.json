@@ -1,0 +1,23 @@
+{
+  "season": {
+    "metaTitle": "Mùa giải — Royal Racing",
+    "metaDescription": "Xem lịch các giải phân hạng và Listed tại Mỹ và Nhật Bản.",
+    "heading": "Mùa giải",
+    "intro": "Lọc các giải phân hạng và Listed theo quốc gia, khu vực, tháng, hạng giải hoặc mặt sân.",
+    "filters": {
+      "country": "Quốc gia",
+      "region": "Khu vực",
+      "month": "Tháng",
+      "grade": "Hạng giải",
+      "surface": "Mặt sân",
+      "search": "Tìm tên giải",
+      "searchPlaceholder": "Ví dụ: Tokyo Yushun"
+    },
+    "emptyTitle": "Không có giải phù hợp",
+    "emptyBody": "Không tìm thấy giải nào theo bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ lịch mùa giải.",
+    "clearFilters": "Xoá bộ lọc",
+    "count": "{count} giải",
+    "mapHeading": "Bản đồ trường đua",
+    "listHeading": "Danh sách giải"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "season": {
+    "metaTitle": "開催日程 — Royal Racing",
+    "metaDescription": "アメリカと日本の重賞・リステッド競走を一覧で探せます。",
+    "heading": "開催日程",
+    "intro": "国、地域、開催月、格付け、馬場で公式の重賞・リステッド競走を絞り込めます。",
+    "filters": {
+      "country": "国",
+      "region": "地域",
+      "month": "開催月",
+      "grade": "格付け",
+      "surface": "馬場",
+      "search": "レース名で検索",
+      "searchPlaceholder": "例：日本ダービー"
+    },
+    "emptyTitle": "該当するレースがありません",
+    "emptyBody": "指定した条件に合うレースは見つかりませんでした。条件をリセットして全体をご覧ください。",
+    "clearFilters": "条件をリセット",
+    "count": "{count}レース",
+    "mapHeading": "競馬場マップ",
+    "listHeading": "レース一覧"
+  }
+}

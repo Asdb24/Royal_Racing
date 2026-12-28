@@ -1,0 +1,23 @@
+{
+  "home": {
+    "heroTitle": "Royal Racing",
+    "heroSubtitle": "Đặt chỗ đơn giản, minh bạch cho các ngày đua ngựa lớn tại Mỹ và Nhật Bản.",
+    "heroCta": "Cách mua vé",
+    "demoNote": "Bản demo portfolio. Chưa mở bán vé thật.",
+    "howTitle": "Cách mua vé",
+    "s1": "Chọn ngày đua",
+    "s1b": "Mỗi ngày đua đều ghi rõ thời gian, trường đua và giá vé.",
+    "s2": "Chọn ghế",
+    "s2b": "Xem trước góc nhìn từ từng ghế rồi mới chọn. Ghế được giữ 10 phút và có thể gia hạn.",
+    "s3": "Xem lại và trả tiền",
+    "s3b": "Bạn thấy toàn bộ đơn hàng trước khi thanh toán. Vé và hoá đơn được gửi qua email.",
+    "glossaryLink": "Thuật ngữ",
+    "featuredHeading": "Các ngày đua tiêu biểu",
+    "seeAllRaces": "Xem tất cả các giải",
+    "simulationNote": "Mô phỏng giữa các nhà vô địch nhiều thời. Con nào cũng có cơ hội như nhau.",
+    "pauseRace": "Tạm dừng",
+    "watchRace": "Xem cuộc đua",
+    "fromPrice": "Từ {price}",
+    "standsHeading": "Chọn khán đài"
+  }
+}

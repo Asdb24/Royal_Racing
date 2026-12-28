@@ -1,0 +1,17 @@
+{
+  "raceDay": {
+    "metaTitle": "Race day — Royal Racing",
+    "metaDescription": "Schedule, post times, stands, and reference prices for this race day.",
+    "backToSeason": "Back to season",
+    "scheduleHeading": "Race schedule",
+    "standsHeading": "Stands and prices",
+    "firstRace": "First race",
+    "estimatedTime": "Estimated time",
+    "localTime": "Course time",
+    "viewerTime": "New York time",
+    "salesNote": "Seat selection and checkout open in the next release.",
+    "gradeLabel": "Grade",
+    "distanceLabel": "Distance",
+    "surfaceLabel": "Surface"
+  }
+}

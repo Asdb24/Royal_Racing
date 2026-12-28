@@ -1,0 +1,29 @@
+{
+  "horses": {
+    "metaTitle": "競走馬 — Royal Racing",
+    "metaDescription": "日本とアメリカの名馬・注目馬の戦績と主な勝ち鞍を紹介します。",
+    "heading": "競走馬",
+    "intro": "国や名馬指定で絞り込み、馬名・勝利数・生年で並べ替えられます。",
+    "legendsOnly": "名馬のみ",
+    "sortLabel": "並べ替え",
+    "sort": {
+      "name": "馬名順",
+      "wins": "勝利数順",
+      "year": "生年順"
+    },
+    "recordLabel": "通算成績",
+    "foaledLabel": "生年",
+    "sex": {
+      "horse": "牡",
+      "mare": "牝",
+      "gelding": "せん"
+    },
+    "activeStatus": "現役",
+    "retiredStatus": "引退",
+    "titlesHeading": "主な勝ち鞍",
+    "jockeysHeading": "主な騎乗騎手",
+    "historyHeading": "年表の出来事",
+    "recordAsOf": "{date}時点",
+    "silkCaption": "勝負服イメージ"
+  }
+}
