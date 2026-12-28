@@ -1,0 +1,139 @@
+import type { Locale } from '@/i18n/routing';
+import { formatRaceDate, formatStart } from '@/lib/dates';
+import { formatDistance } from '@/lib/distance';
+import { formatMoney } from '@/lib/money';
+import type { VenueDetail, VenueEventItem } from '@/modules/catalog';
+import type { FeaturedRaceDay } from '@/modules/race-days';
+import { resolveProperName } from '@/ui/proper-name';
+import type {
+  HomeHistoryEventView,
+  HomeHistorySpotlightView,
+  StageDayView,
+  StageStandView,
+  StandCode,
+} from './home-types';
+
+export interface HomeStandLabels {
+  names: Record<StandCode, string>;
+  details: Record<StandCode, string>;
+  fromPrice: (price: string) => string;
+}
+
+export function parseHomeCountryFilter(
+  raw: string | string[] | undefined,
+): 'US' | 'JP' | undefined {
+  const value = (Array.isArray(raw) ? raw[0] : raw)?.toUpperCase();
+  if (value === 'US' || value === 'JP') return value;
+  return undefined;
+}
+
+function buildStands(
+  day: FeaturedRaceDay,
+  locale: Locale,
+  labels: HomeStandLabels,
+): StageStandView[] {
+  return day.stands.map((stand) => ({
+    code: stand.code,
+    href: `/race-days/${day.raceDaySlug}#stand-${stand.code}`,
+    label: labels.names[stand.code],
+    detail: labels.details[stand.code],
+    priceText: formatMoney(stand.priceMinor, stand.currency, locale),
+  }));
+}
+
+export function buildStageDays(
+  days: readonly FeaturedRaceDay[],
+  locale: Locale,
+  labels: HomeStandLabels,
+): StageDayView[] {
+  return days.map((day) => {
+    const start = formatStart(day.firstRaceAt, day.venue.timezone, locale);
+    const minStand = day.stands.reduce<(typeof day.stands)[number] | null>(
+      (best, cur) => (best === null || cur.priceMinor < best.priceMinor ? cur : best),
+      null,
+    );
+    const direction = day.venue.direction === 'right' ? 'right' : 'left';
+    const surface = day.surface === 'turf' ? 'turf' : 'dirt';
+    const raceProper = resolveProperName({ nameEn: day.raceNameEn, nameJa: day.raceNameJa, locale });
+    const venueProper = resolveProperName({ nameEn: day.venue.nameEn, nameJa: day.venue.nameJa, locale });
+
+    return {
+      raceSlug: day.raceSlug,
+      raceDaySlug: day.raceDaySlug,
+      raceNameEn: day.raceNameEn,
+      raceNameJa: day.raceNameJa,
+      displayRaceName: raceProper.primary,
+      racePrimaryLang: raceProper.primaryLang,
+      venueSlug: day.venue.slug,
+      venueNameEn: day.venue.nameEn,
+      venueNameJa: day.venue.nameJa,
+      displayVenueName: venueProper.primary,
+      venuePrimaryLang: venueProper.primaryLang,
+      country: day.venue.country,
+      direction,
+      surface,
+      grade: day.grade,
+      dateText: formatRaceDate(day.onDate, locale),
+      timeLocal: start.local,
+      timeViewer: start.viewer,
+      distanceText: formatDistance(day.distanceM, locale, { country: day.venue.country }),
+      isTentative: day.dateStatus === 'tentative' || day.raceDayDateStatus === 'tentative',
+      timeEstimated: day.timeEstimated,
+      fromPriceText: minStand
+        ? labels.fromPrice(formatMoney(minStand.priceMinor, minStand.currency, locale))
+        : null,
+      stands: buildStands(day, locale, labels),
+    };
+  });
+}
+
+function localizedEventCopy(event: VenueEventItem, locale: Locale): { title: string; summary: string } {
+  if (locale === 'ja') return { title: event.titleJa, summary: event.summaryJa || event.bodyJa };
+  if (locale === 'vi') return { title: event.titleVi, summary: event.summaryVi || event.bodyVi };
+  return { title: event.titleEn, summary: event.summaryEn || event.bodyEn };
+}
+
+export function buildHistorySpotlight(
+  venue: VenueDetail | null,
+  locale: Locale,
+  maxEvents = 5,
+): HomeHistorySpotlightView | null {
+  if (!venue || venue.events.length === 0) return null;
+
+  const sorted = [...venue.events].sort((a, b) => a.year - b.year || a.id - b.id);
+  const founding = sorted.find((e) => e.kind === 'founding') ?? sorted[0]!;
+  const featured = sorted.filter((e) => e.featured && e.id !== founding.id);
+  const others = sorted.filter((e) => e.id !== founding.id && !e.featured);
+
+  const pickedIds = new Set<number>([founding.id]);
+  const picked: VenueEventItem[] = [founding];
+  for (const candidate of [...featured, ...others.slice(-2), ...others]) {
+    if (picked.length >= maxEvents) break;
+    if (pickedIds.has(candidate.id)) continue;
+    pickedIds.add(candidate.id);
+    picked.push(candidate);
+  }
+  picked.sort((a, b) => a.year - b.year || a.id - b.id);
+
+  const events: HomeHistoryEventView[] = picked.map((ev) => {
+    const copy = localizedEventCopy(ev, locale);
+    return {
+      id: ev.id,
+      year: ev.year,
+      title: copy.title,
+      summary: copy.summary,
+      sourceUrl: ev.sourceUrl,
+    };
+  });
+
+  const proper = resolveProperName({ nameEn: venue.nameEn, nameJa: venue.nameJa, locale });
+  return {
+    venueSlug: venue.slug,
+    venueNameEn: venue.nameEn,
+    venueNameJa: venue.nameJa,
+    displayVenueName: proper.primary,
+    venuePrimaryLang: proper.primaryLang,
+    sinceYear: founding.year,
+    events,
+  };
+}
