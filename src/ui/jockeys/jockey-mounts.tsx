@@ -2,11 +2,14 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { Reveal } from '@/ui/motion';
+import { resolveHorseNameJa } from '@/ui/horses';
 import { ProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
-import { sortMountsForDisplay } from './featured-mount';
+import { sortMountsChronologically } from './featured-mount';
 import type { JockeyDetail } from './jockey-list';
 import '@/ui/courses/catalog-badges.css';
+import '@/ui/courses/catalog-motion.css';
 
 export interface JockeyMountsProps {
   jockey: JockeyDetail;
@@ -16,10 +19,13 @@ export interface JockeyMountsProps {
 export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
   const t = useTranslations('jockeys');
   const tHorses = useTranslations('horses');
-  const mounts = sortMountsForDisplay(jockey.horses);
+  const mounts = sortMountsChronologically(jockey.horses);
 
   return (
     <section aria-labelledby="jockey-mounts-heading" className="border-t border-rule pt-8 pb-4 min-[900px]:py-10">
+      <Reveal variant="draw" className="rr-section-rule">
+        <span aria-hidden="true" className="block h-full w-full" />
+      </Reveal>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="jockey-mounts-heading" className="text-[1.6rem] font-semibold text-ink">
           {t('horsesHeading')}
@@ -32,14 +38,21 @@ export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
       {mounts.length === 0 ? (
         <p className="rr-prose mt-4 text-muted">{t('noMountsNote')}</p>
       ) : (
-        <ul className="mt-5 list-none border-b border-rule p-0">
+        <ol className="rr-chrono-list mt-5 list-none border-b border-rule p-0">
           {mounts.map((horse) => (
-            <li key={horse.slug} className="border-t border-rule">
+            <li
+              key={horse.slug}
+              className="rr-chrono-item border-t border-rule"
+            >
               <Link
                 href={`/horses/${horse.slug}`}
                 transitionTypes={['nav-forward']}
-                className="group grid min-h-[72px] grid-cols-[44px_minmax(0,1fr)] items-center gap-4 py-3.5 text-ink no-underline min-[768px]:grid-cols-[48px_minmax(0,1fr)_auto]"
+                className="group grid min-h-[76px] grid-cols-[56px_44px_minmax(0,1fr)] items-center gap-3 py-3.5 text-ink no-underline min-[768px]:grid-cols-[72px_48px_minmax(0,1fr)_auto] min-[768px]:gap-4"
               >
+                <span className="rr-history-year text-[1.05rem] font-semibold text-ink tabular-nums">
+                  {horse.foaledYear}
+                </span>
+
                 <div className="flex shrink-0 items-center justify-center">
                   <Silk
                     pattern={horse.silkPattern}
@@ -56,7 +69,7 @@ export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
                     <span className="text-[1.15rem] leading-[1.25] font-semibold break-words text-ink group-hover:underline">
                       <ProperName
                         nameEn={horse.name}
-                        nameJa={horse.nameJa}
+                        nameJa={resolveHorseNameJa(horse, locale)}
                         layout="stacked"
                         locale={locale}
                       />
@@ -74,7 +87,7 @@ export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
                   </p>
                 </div>
 
-                <div className="col-start-2 text-left text-[0.9rem] min-[768px]:col-start-3 min-[768px]:text-right">
+                <div className="col-start-3 text-left text-[0.9rem] min-[768px]:col-start-4 min-[768px]:text-right">
                   <span className="font-medium text-ink tabular-nums">
                     {tHorses('recordSummary', { wins: horse.wins, starts: horse.starts })}
                   </span>
@@ -87,7 +100,7 @@ export function JockeyMounts({ jockey, locale }: JockeyMountsProps) {
               </Link>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </section>
   );

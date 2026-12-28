@@ -5,6 +5,7 @@ import { formatRaceDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import type { VenueDetail, VenueUpcomingRaceDay } from '@/modules/catalog';
 import { GradeTag } from '@/ui/grade-tag';
+import { Reveal } from '@/ui/motion';
 import { ProperName } from '@/ui/proper-name';
 import { TentativeTag } from '@/ui/tentative-tag';
 import './catalog-filter-form.css';
@@ -104,11 +105,11 @@ export function VenueUpcoming({ venue, locale }: VenueUpcomingProps) {
         <p className="rr-prose mt-4 text-muted">{t('upcomingEmptyBody')}</p>
       ) : (
         <>
-          <ul className="mt-5 list-none border-b border-rule p-0">
+          <Reveal as="ul" variant="rise" stagger className="mt-5 list-none border-b border-rule p-0">
             {visibleDays.map((day) => (
               <UpcomingRaceDayRow key={day.slug} day={day} locale={locale} />
             ))}
-          </ul>
+          </Reveal>
 
           {extraDays.length > 0 ? (
             <details className="rr-upcoming-details mt-4">
