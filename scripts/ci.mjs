@@ -85,12 +85,13 @@ async function runBuildAndE2e(results) {
   if (buildResult.status === 'FAIL') {
     results.push(
       { name: 'db:up', status: 'SKIP', durationMs: 0, output: '' },
+      { name: 'test:pg', status: 'SKIP', durationMs: 0, output: '' },
       { name: 'e2e', status: 'SKIP', durationMs: 0, output: '' },
     );
     return;
   }
 
-  console.log('Phase 3: starting PostgreSQL in Docker and running e2e...');
+  console.log('Phase 3: starting PostgreSQL in Docker and running test:pg + e2e...');
   const dbResult = await runStep(
     'db:up',
     'docker',
@@ -100,9 +101,19 @@ async function runBuildAndE2e(results) {
   results.push(dbResult);
 
   if (dbResult.status === 'FAIL') {
-    results.push({ name: 'e2e', status: 'SKIP', durationMs: 0, output: '' });
+    results.push(
+      { name: 'test:pg', status: 'SKIP', durationMs: 0, output: '' },
+      { name: 'e2e', status: 'SKIP', durationMs: 0, output: '' },
+    );
     return;
   }
+
+  const pgTestEnv = {
+    ...process.env,
+    TEST_DATABASE_URL: process.env.TEST_DATABASE_URL || defaultDatabaseUrl,
+  };
+  const pgTestResult = await runStep('test:pg', npmCmd, ['run', 'test:pg'], pgTestEnv);
+  results.push(pgTestResult);
 
   const e2eEnv = {
     ...process.env,
@@ -128,6 +139,7 @@ async function main() {
     results.push(
       { name: 'build', status: 'SKIP', durationMs: 0, output: '' },
       { name: 'db:up', status: 'SKIP', durationMs: 0, output: '' },
+      { name: 'test:pg', status: 'SKIP', durationMs: 0, output: '' },
       { name: 'e2e', status: 'SKIP', durationMs: 0, output: '' },
     );
   } else {

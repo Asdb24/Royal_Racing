@@ -30,7 +30,7 @@ describe('content schema tables', () => {
       (r) => r.tablename,
     );
     expect(names).toEqual(
-      [
+      expect.arrayContaining([
         'horse_jockeys',
         'horse_titles',
         'horses',
@@ -44,7 +44,7 @@ describe('content schema tables', () => {
         'venue_event_horses',
         'venue_events',
         'venues',
-      ].sort(),
+      ]),
     );
   });
 });

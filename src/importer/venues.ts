@@ -4,6 +4,7 @@ import { stands, venues } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
 import type { VenueRow, VenueSurface } from './rows';
+import { ensureStandSeats } from './stand-seats';
 
 export const DEFAULT_STANDS = [
   { code: 'bend', kind: 'reserved', capacity: 180, covered: false, trackView: 'bend' },
@@ -215,6 +216,7 @@ export async function writeVenues(
   }
 
   const standState = await ensureDefaultStands(tx, venueBySlug);
+  await ensureStandSeats(tx, standState.standsByVenueId);
   return {
     venueBySlug,
     standsByVenueId: standState.standsByVenueId,
