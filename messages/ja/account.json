@@ -31,7 +31,7 @@
       "genericError": "エラーが発生しました。少し待ってからもう一度お試しください。"
     },
     "signIn": {
-      "metaTitle": "ログイン — Royal Racing",
+      "metaTitle": "ログイン | Royal Racing",
       "metaDescription": "Royal Racingのデモアカウントにログインします。",
       "heading": "ログイン",
       "intro": "アカウントの管理や座席の仮予約を行うにはログインしてください。",
@@ -46,7 +46,7 @@
       "sessionExpiredNotice": "操作中にセッションが切れました。もう一度ログインすると元のページへ戻ります。"
     },
     "signUp": {
-      "metaTitle": "アカウント作成 — Royal Racing",
+      "metaTitle": "アカウント作成 | Royal Racing",
       "metaDescription": "Royal Racingのデモアカウントを作成します。",
       "heading": "アカウント作成",
       "intro": "アカウントを作成すると座席を仮予約できます。登録後にメールアドレスの確認をお願いします。",
@@ -61,7 +61,7 @@
       "signInLink": "ログイン"
     },
     "verify": {
-      "metaTitle": "メール確認 — Royal Racing",
+      "metaTitle": "メール確認 | Royal Racing",
       "metaDescription": "メールアドレスを確認するか、確認リンクを再送信します。",
       "heading": "メールをご確認ください",
       "sentHeading": "受信トレイをご確認ください",
@@ -77,7 +77,7 @@
       "resendSuccess": "確認が未完了のアドレスであれば、新しいリンクをお送りしました。"
     },
     "forgot": {
-      "metaTitle": "パスワード再設定 — Royal Racing",
+      "metaTitle": "パスワード再設定 | Royal Racing",
       "metaDescription": "Royal Racingのパスワード再設定リンクを送信します。",
       "heading": "パスワード再設定",
       "intro": "登録したメールアドレスを入力してください。再設定用のリンクをお送りします。",
@@ -88,7 +88,7 @@
       "signInLink": "ログインへ戻る"
     },
     "reset": {
-      "metaTitle": "新しいパスワードの設定 — Royal Racing",
+      "metaTitle": "新しいパスワードの設定 | Royal Racing",
       "metaDescription": "Royal Racingの新しいパスワードを設定します。",
       "heading": "新しいパスワードを設定",
       "intro": "新しいパスワードを入力してください。他の端末のログイン状態は自動で終了します。",
@@ -100,7 +100,7 @@
       "requestNewLink": "新しいリンクをリクエスト"
     },
     "profile": {
-      "metaTitle": "マイアカウント — Royal Racing",
+      "metaTitle": "マイアカウント | Royal Racing",
       "metaDescription": "お名前、メール言語、パスワード、ログイン中の端末、アカウント削除を管理します。",
       "heading": "マイアカウント",
       "intro": "登録情報の変更、ログイン中の端末の管理、アカウント削除ができます。",

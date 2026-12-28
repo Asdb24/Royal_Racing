@@ -1,3 +1,5 @@
+import { sanitizeTextInput } from '@/lib/cache-keys';
+
 export const JOCKEY_PAGE_SIZE = 24;
 
 export type JockeyCountry = 'US' | 'JP';
@@ -32,7 +34,7 @@ export function parseJockeyFilters(
     result.country = country;
   }
 
-  const q = firstString(params.q)?.replaceAll('\u0000', '').trim().slice(0, 80);
+  const q = sanitizeTextInput(firstString(params.q), 80);
   if (q) {
     result.q = q;
   }

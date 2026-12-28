@@ -1,13 +1,13 @@
 {
   "jockeys": {
-    "metaTitle": "Nài ngựa — Royal Racing",
+    "metaTitle": "Nài ngựa | Royal Racing",
     "metaDescription": "Các nài ngựa nổi bật tại Mỹ và Nhật Bản cùng những chú ngựa gắn liền.",
-    "detailMetaTitle": "{name} — Nài ngựa — Royal Racing",
+    "detailMetaTitle": "{name} | Nài ngựa | Royal Racing",
     "detailMetaDescription": "Tiểu sử ngắn và những chú ngựa gắn liền với {name}.",
     "heading": "Nài ngựa",
     "intro": "Xem danh sách nài ngựa tại Nhật Bản và Mỹ, kèm tiểu sử ngắn và những chú ngựa họ từng cưỡi.",
     "backToList": "Tất cả nài ngựa",
-    "resultsCount": "Hiển thị {from}–{to} trên {total} nài ngựa",
+    "resultsCount": "Hiển thị {from} đến {to} trên {total} nài ngựa",
     "resultsCountEmpty": "Không có nài ngựa nào khớp bộ lọc",
     "filters": {
       "heading": "Lọc nài ngựa",

@@ -1,7 +1,7 @@
 {
   "invoices": {
     "verify": {
-      "metaTitle": "請求書確認 — Royal Racing",
+      "metaTitle": "請求書確認 | Royal Racing",
       "metaDescription": "Royal Racingデモ請求書・調整票の公開確認ページです。",
       "heading": "請求書の確認",
       "intro": "書類番号、発行日、合計金額、現在の支払い状況を確認できます。購入者のお名前やメールアドレスは表示されません。",

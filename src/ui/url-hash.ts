@@ -58,3 +58,7 @@ export function getUrlHashSnapshot(): string {
 export function getUrlHashServerSnapshot(): string {
   return '';
 }
+
+export function getUrlQuerySnapshot(): string {
+  return window.location.search.replace(/^\?/, '');
+}

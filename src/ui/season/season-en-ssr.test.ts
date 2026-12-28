@@ -56,7 +56,7 @@ describe('Season page English SSR integration', () => {
       createElement(SeasonMap, { venues: mapVenues, params: { season: 2027, page: 1 } }),
       createElement(SeasonRaceList, { items: races.items, venuesBySlug, params: { season: 2027, page: 1 } }),
     ));
-    expect(html).toContain(`Showing 1–24 of ${RACES_2027.toLocaleString('en-US')} races`);
+    expect(html).toContain(`Showing 1 to 24 of ${RACES_2027.toLocaleString('en-US')} races`);
     expect(html).toContain('Remove filter: Country: Japan');
     expect(html).toContain('value="ungraded"');
     expect(html).toContain('Local races');

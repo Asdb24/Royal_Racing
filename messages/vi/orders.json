@@ -1,6 +1,6 @@
 {
   "orders": {
-    "metaTitle": "Đơn hàng {code} — Royal Racing",
+    "metaTitle": "Đơn hàng {code} | Royal Racing",
     "metaDescription": "Trạng thái thanh toán, vé đã xuất, hoàn tiền và hoá đơn PDF cho đơn hàng của bạn.",
     "heading": "Đơn hàng {code}",
     "demoNotice": "Đây là đơn demo, không trừ tiền thật.",
@@ -89,7 +89,7 @@
       "standing": "Khu vé đứng"
     },
     "simulator": {
-      "metaTitle": "Cổng thanh toán giả lập — Royal Racing",
+      "metaTitle": "Cổng thanh toán giả lập | Royal Racing",
       "metaDescription": "Trang cổng thanh toán giả lập bên ngoài dành cho đơn demo Royal Racing.",
       "externalBadge": "Cổng thanh toán bên ngoài (giả lập)",
       "processorName": "DemoPay Sandbox",

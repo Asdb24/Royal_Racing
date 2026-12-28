@@ -83,6 +83,12 @@ const databaseEnvSchema = z.object({
     ),
 });
 
+function normalizeOptionalSecret(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 const envSchema = databaseEnvSchema
   .extend({
     SITE_URL: z
@@ -103,6 +109,7 @@ const envSchema = databaseEnvSchema
       (value) => value === undefined || value.startsWith('whsec_'),
       'STRIPE_WEBHOOK_SECRET must start with whsec_',
     ),
+    REVALIDATE_SECRET: z.preprocess(normalizeOptionalSecret, z.string().min(1).optional()),
     SMTP_URL: z
       .string({ error: 'SMTP_URL is required' })
       .trim()
@@ -170,6 +177,13 @@ export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 export type Env = z.infer<typeof envSchema>;
 
 type EnvSource = Record<string, string | undefined>;
+
+export function readRevalidateSecret(source: EnvSource = process.env): string | undefined {
+  const raw = source.REVALIDATE_SECRET;
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+}
 
 function parseWith<Schema extends z.ZodType>(schema: Schema, source: EnvSource): z.output<Schema> {
   const result = schema.safeParse(source);

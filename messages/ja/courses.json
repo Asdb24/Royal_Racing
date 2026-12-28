@@ -1,8 +1,8 @@
 {
   "courses": {
-    "metaTitle": "競馬場 — Royal Racing",
+    "metaTitle": "競馬場 | Royal Racing",
     "metaDescription": "日本とアメリカの主要競馬場と、出典付きの歩みを紹介します。",
-    "detailMetaTitle": "{name} — 競馬場 — Royal Racing",
+    "detailMetaTitle": "{name} | 競馬場 | Royal Racing",
     "detailMetaDescription": "{name}のコース概要、今後の開催予定、出典付きの年表をご覧いただけます。",
     "heading": "競馬場",
     "intro": "日本とアメリカの競馬場について、コース図・基本情報・出典付きの年表をご覧いただけます。",
@@ -120,6 +120,7 @@
     "capacityTotal": "{count}名",
     "yearBarLabel": "年表の年へ移動",
     "yearBarCurrent": "表示中",
-    "yearBarShock": "転機"
+    "yearBarShock": "転機",
+    "unknown": "未記載"
   }
 }

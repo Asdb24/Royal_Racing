@@ -1,4 +1,3 @@
-import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { races } from '@/db/schema';
 import {
@@ -8,25 +7,26 @@ import {
   type CanonicalSeries,
   type SeasonSeriesInput,
 } from './season-series';
-import { chunks, sqlLocalTimestamp } from './batch';
+import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
 import { reconcileDepartedRaceDays } from './race-day-reconcile';
-import { DISCIPLINE_BY_SOURCE_GROUP, type RaceRow } from './rows';
+import { seedRaceDayStands } from './race-day-stands';
+import type { RaceRow } from './rows';
 import {
   aggregateRaceDays,
-  seedRaceDayStands,
   upsertRaceDays,
 } from './season-days';
 import {
   checkStartsAtChanges,
   computeMissingByGroup,
+  isLockedPastDay,
   isRaceFieldChanged,
   readSeasons,
   validateSeasonRefs,
-  type ExistingRace,
   type ExistingSeasons,
   type VenueRefMeta,
 } from './season-read';
+import { RACE_UPDATE_SET, toRaceValues } from './season-race-values';
 import type { FileImportReport, LoadedSeasonFile } from './types';
 import type { StandRecord, VenueRecord } from './venues';
 
@@ -46,22 +46,8 @@ export interface SeasonPlan {
   oldRaceDayIdsToCheck: Set<number>;
   affectedDayKeys: Set<string>;
   touchedDayKeys: Set<string>;
+  nowIso?: string;
 }
-
-const RACE_UPDATE_SET = {
-  raceDayId: sql`excluded.race_day_id`,
-  startsAt: sql`excluded.starts_at`,
-  dateStatus: sql`excluded.date_status`,
-  grade: sql`excluded.grade`,
-  localGrade: sql`excluded.local_grade`,
-  discipline: sql`excluded.discipline`,
-  obstacle: sql`excluded.obstacle`,
-  distanceM: sql`excluded.distance_m`,
-  surface: sql`excluded.surface`,
-  pendingGrade: sql`excluded.pending_grade`,
-  sourceGroup: sql`excluded.source_group`,
-  sourceUrl: sql`excluded.source_url`,
-};
 
 function planSingleSeasonFile(
   sf: LoadedSeasonFile,
@@ -128,7 +114,6 @@ export async function planSeasons(
   existing: ExistingSeasons,
   seasonFiles: readonly LoadedSeasonFile[],
   venueTimezoneBySlug: ReadonlyMap<string, string>,
-  changedTimezones?: ReadonlyMap<string, { oldTimezone: string; newTimezone: string }>,
   nowIso?: string,
 ): Promise<SeasonPlan> {
   const startsChangedByKey = await checkStartsAtChanges(
@@ -136,7 +121,6 @@ export async function planSeasons(
     seasonFiles,
     existing,
     venueTimezoneBySlug,
-    changedTimezones,
     nowIso,
   );
   const missingByGroup = computeMissingByGroup(seasonFiles, existing);
@@ -163,34 +147,7 @@ export async function planSeasons(
   });
 
   const seriesToUpsert = selectSeriesToUpsert(canonicalSeries, existing.seriesBySlug);
-
-  return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, affectedDayKeys, touchedDayKeys };
-}
-
-function toRaceValues(
-  r: RaceRow,
-  fp: SeasonFilePlan,
-  venueBySlug: ReadonlyMap<string, VenueRecord>,
-  seriesIdBySlug: ReadonlyMap<string, number>,
-  raceDayIdByKey: ReadonlyMap<string, number>,
-) {
-  const v = venueBySlug.get(r.venue_slug)!;
-  return {
-    seriesId: seriesIdBySlug.get(r.slug)!,
-    raceDayId: raceDayIdByKey.get(`${r.venue_slug}|${r.on_date}`)!,
-    season: fp.season,
-    startsAt: r.start_local === null ? null : sqlLocalTimestamp(r.on_date, r.start_local, v.timezone),
-    dateStatus: r.date_status,
-    grade: r.grade,
-    localGrade: r.local_grade,
-    discipline: DISCIPLINE_BY_SOURCE_GROUP[fp.sourceGroup],
-    obstacle: r.obstacle,
-    distanceM: r.distance_m,
-    surface: r.surface,
-    pendingGrade: r.pending_grade,
-    sourceGroup: fp.sourceGroup,
-    sourceUrl: r.source_url,
-  };
+  return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, affectedDayKeys, touchedDayKeys, nowIso };
 }
 
 export async function writeSeasons(
@@ -205,40 +162,37 @@ export async function writeSeasons(
 ): Promise<void> {
   const dayKeysToUpsert = new Set(plan.affectedDayKeys);
   const dayKeysForStands = new Set(plan.affectedDayKeys);
+  const isLockedKey = (key: string): boolean => {
+    const sep = key.indexOf('|');
+    const venue = venueBySlug.get(key.slice(0, sep));
+    const dayStatus = existing.dayStatusByKey.get(key);
+    return venue !== undefined && dayStatus !== undefined && isLockedPastDay(key.slice(sep + 1), dayStatus, venue.timezone, plan.nowIso);
+  };
 
   for (const key of plan.touchedDayKeys) {
     const venueSlug = key.slice(0, key.indexOf('|'));
-    if (changedTimezoneVenueSlugs.has(venueSlug)) {
+    if (changedTimezoneVenueSlugs.has(venueSlug) && !isLockedKey(key)) {
       dayKeysToUpsert.add(key);
       dayKeysForStands.add(key);
     }
     const venue = venueBySlug.get(venueSlug);
-    if (venue && venuesWithNewStands.has(venue.id)) {
-      dayKeysForStands.add(key);
-    }
+    if (venue && venuesWithNewStands.has(venue.id)) dayKeysForStands.add(key);
   }
 
-  let existingRacesForAgg: readonly ExistingRace[] = existing.races;
-  if (changedTimezoneVenueSlugs.size > 0) {
-    existingRacesForAgg = (await readSeasons(tx)).races;
-  }
-
+  const lockedPastDayKeys = new Set([...dayKeysToUpsert].filter(isLockedKey));
+  const existingRacesForAgg = changedTimezoneVenueSlugs.size > 0 ? (await readSeasons(tx)).races : existing.races;
   const dayAgg = aggregateRaceDays(seasonFiles, existingRacesForAgg, venueBySlug, dayKeysToUpsert);
-  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey);
+  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys);
   await seedRaceDayStands(tx, dayKeysForStands, venueBySlug, raceDayIdByKey, standsByVenueId);
   const seriesIdBySlug = await upsertRaceSeries(tx, plan.seriesToUpsert, existing.seriesBySlug);
 
   for (const fp of plan.filePlans) {
     for (const batch of chunks(fp.racesToUpsert)) {
-      await tx
-        .insert(races)
-        .values(batch.map(({ data: r }) => toRaceValues(r, fp, venueBySlug, seriesIdBySlug, raceDayIdByKey)))
-        .onConflictDoUpdate({
-          target: [races.seriesId, races.season],
-          set: RACE_UPDATE_SET,
-        });
+      const vals = batch.map(({ data: r }) =>
+        toRaceValues(r, fp, venueBySlug, seriesIdBySlug, raceDayIdByKey, existing.raceByKey.get(`${r.slug}|${fp.season}`), plan.nowIso),
+      );
+      await tx.insert(races).values(vals).onConflictDoUpdate({ target: [races.seriesId, races.season], set: RACE_UPDATE_SET });
     }
   }
-
   await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck);
 }

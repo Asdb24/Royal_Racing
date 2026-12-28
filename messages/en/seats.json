@@ -10,7 +10,7 @@
       "seatAriaNoPrice": "{stand}, row {row}, seat {number}, {type}, {state}",
       "zoomLabel": "Zoom block",
       "zoomAll": "All",
-      "zoomBlock": "{start}–{end}",
+      "zoomBlock": "{start} to {end}",
       "keyboardHint": "Use arrow keys to move between seats, Home or End for row ends, and Enter or Space to select.",
       "empty": "No seats are available to display for this stand.",
       "unavailableAnnounce": "Seat {seat} is {state} and cannot be selected.",
@@ -21,7 +21,7 @@
       "minimapAria": "Grandstand overview, choose a block",
       "minimapBlockAria": "Seats {start} to {end}, {free} available",
       "overviewTapHint": "Tap any block to zoom in and choose seats.",
-      "zoomBlockHeading": "Seats {start}–{end}",
+      "zoomBlockHeading": "Seats {start} to {end}",
       "blockChangedAnnounce": "Showing seats {start} to {end}."
     },
     "legend": {

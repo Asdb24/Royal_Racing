@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import type { DisplayPrefs as DisplayPrefsValue, TextSizePref } from '@/ui/display-prefs-cookie';
 import {
   getDisplayPrefsSnapshot,
-  setDisplayPrefs,
   subscribeDisplayPrefs,
+  updateDisplayPrefs,
 } from '@/ui/display-prefs-store';
 
 const TEXT_SIZES: readonly TextSizePref[] = ['normal', 'large', 'largest'];
@@ -90,7 +90,7 @@ export function DisplayPrefs({
               value={size}
               checked={prefs.size === size}
               label={t(size)}
-              onToggle={() => setDisplayPrefs({ ...prefs, size })}
+              onToggle={() => updateDisplayPrefs({ size })}
             />
           ))}
         </div>
@@ -107,7 +107,7 @@ export function DisplayPrefs({
             checked={prefs.contrast === 'high'}
             label={t('contrast')}
             onToggle={(checked) =>
-              setDisplayPrefs({ ...prefs, contrast: checked ? 'high' : 'default' })
+              updateDisplayPrefs({ contrast: checked ? 'high' : 'default' })
             }
           />
           <PrefOption
@@ -116,7 +116,7 @@ export function DisplayPrefs({
             checked={prefs.motion === 'off'}
             label={t('nomotion')}
             onToggle={(checked) =>
-              setDisplayPrefs({ ...prefs, motion: checked ? 'off' : 'default' })
+              updateDisplayPrefs({ motion: checked ? 'off' : 'default' })
             }
           />
         </div>

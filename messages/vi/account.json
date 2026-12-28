@@ -31,7 +31,7 @@
       "genericError": "Có lỗi xảy ra. Vui lòng chờ giây lát rồi thử lại."
     },
     "signIn": {
-      "metaTitle": "Đăng nhập — Royal Racing",
+      "metaTitle": "Đăng nhập | Royal Racing",
       "metaDescription": "Đăng nhập vào tài khoản demo Royal Racing.",
       "heading": "Đăng nhập",
       "intro": "Đăng nhập để quản lý tài khoản và giữ ghế.",
@@ -46,7 +46,7 @@
       "sessionExpiredNotice": "Phiên đăng nhập vừa hết hạn. Đăng nhập lại để quay về trang đó."
     },
     "signUp": {
-      "metaTitle": "Tạo tài khoản — Royal Racing",
+      "metaTitle": "Tạo tài khoản | Royal Racing",
       "metaDescription": "Tạo tài khoản demo trên Royal Racing.",
       "heading": "Tạo tài khoản",
       "intro": "Tạo tài khoản để giữ ghế. Sau khi đăng ký, bạn sẽ xác minh email.",
@@ -61,7 +61,7 @@
       "signInLink": "Đăng nhập"
     },
     "verify": {
-      "metaTitle": "Xác minh email — Royal Racing",
+      "metaTitle": "Xác minh email | Royal Racing",
       "metaDescription": "Xác minh địa chỉ email hoặc gửi lại liên kết xác minh mới.",
       "heading": "Kiểm tra email",
       "sentHeading": "Kiểm tra hộp thư của bạn",
@@ -77,7 +77,7 @@
       "resendSuccess": "Nếu email đó vẫn chưa xác minh, liên kết mới đang được gửi tới bạn."
     },
     "forgot": {
-      "metaTitle": "Đặt lại mật khẩu — Royal Racing",
+      "metaTitle": "Đặt lại mật khẩu | Royal Racing",
       "metaDescription": "Yêu cầu liên kết đặt lại mật khẩu cho tài khoản demo Royal Racing.",
       "heading": "Đặt lại mật khẩu",
       "intro": "Nhập email tài khoản của bạn để nhận liên kết đặt lại mật khẩu.",
@@ -88,7 +88,7 @@
       "signInLink": "Quay lại đăng nhập"
     },
     "reset": {
-      "metaTitle": "Đặt mật khẩu mới — Royal Racing",
+      "metaTitle": "Đặt mật khẩu mới | Royal Racing",
       "metaDescription": "Chọn mật khẩu mới cho tài khoản demo Royal Racing.",
       "heading": "Đặt mật khẩu mới",
       "intro": "Nhập mật khẩu mới cho tài khoản. Các thiết bị cũ sẽ tự động đăng xuất.",
@@ -100,7 +100,7 @@
       "requestNewLink": "Yêu cầu liên kết mới"
     },
     "profile": {
-      "metaTitle": "Tài khoản của tôi — Royal Racing",
+      "metaTitle": "Tài khoản của tôi | Royal Racing",
       "metaDescription": "Cập nhật tên, ngôn ngữ nhận thư, mật khẩu, thiết bị đăng nhập và xoá tài khoản.",
       "heading": "Tài khoản của tôi",
       "intro": "Cập nhật thông tin, quản lý thiết bị đang đăng nhập hoặc xoá tài khoản.",

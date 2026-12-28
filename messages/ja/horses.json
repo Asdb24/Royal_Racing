@@ -1,8 +1,8 @@
 {
   "horses": {
-    "metaTitle": "競走馬 — Royal Racing",
+    "metaTitle": "競走馬 | Royal Racing",
     "metaDescription": "日本とアメリカの名馬・注目馬の戦績と主な勝ち鞍を紹介します。",
-    "detailMetaTitle": "{name} — 競走馬 — Royal Racing",
+    "detailMetaTitle": "{name} | 競走馬 | Royal Racing",
     "detailMetaDescription": "{name}の通算成績、主な勝ち鞍、騎乗騎手、関連する年表の出来事をご覧いただけます。",
     "heading": "競走馬",
     "intro": "国・現役状況・名馬指定で絞り込み、馬名・勝利数・生年で並べ替えられます。",

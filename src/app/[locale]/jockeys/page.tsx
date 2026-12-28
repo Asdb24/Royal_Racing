@@ -3,13 +3,12 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { routing, type Locale } from '@/i18n/routing';
-import { getCachedJockey, getCachedJockeys, getPageDb } from '@/lib/page-data';
-import { listJockeys } from '@/modules/catalog';
+import { getCachedJockeysWithHorses, getPageDb } from '@/lib/page-data';
+import { listJockeysWithHorses } from '@/modules/catalog';
 import { CatalogFilterForm } from '@/ui/courses';
 import { EmptyState } from '@/ui/empty-state';
 import type { FilterField } from '@/ui/filter-form';
 import {
-  type JockeyDetail,
   JockeyList,
   paginateJockeys,
   parseJockeyFilters,
@@ -52,13 +51,11 @@ export default async function JockeysPage({
   const filters = parseJockeyFilters(rawParams);
 
   const rows = filters.q
-    ? await listJockeys(await getPageDb(), { country: filters.country, q: filters.q })
-    : await getCachedJockeys({ country: filters.country });
+    ? await listJockeysWithHorses(await getPageDb(), { country: filters.country, q: filters.q })
+    : await getCachedJockeysWithHorses({ country: filters.country });
 
   const paginated = paginateJockeys(rows, filters.page);
-  const details = (
-    await Promise.all(paginated.items.map((jockey) => getCachedJockey(jockey.slug)))
-  ).filter((item): item is JockeyDetail => item !== null);
+  const details = paginated.items;
 
   const activeSecondaryCount = filters.country ? 1 : 0;
   const hasActiveFilters = Boolean(activeSecondaryCount > 0 || filters.q);

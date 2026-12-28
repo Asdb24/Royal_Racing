@@ -67,6 +67,7 @@ export function resolveRaceDaySaleState(
   }
   if (day.status === 'closed') return closedState('day_closed', false, 'closed');
   if (day.status === 'draft') return closedState('day_draft', false, 'unavailable');
+  if (day.status !== 'on_sale') return closedState('day_closed', false, 'unavailable');
   if (standCount === 0) return closedState('no_stands', false, 'unavailable');
 
   if (

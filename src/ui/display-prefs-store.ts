@@ -12,6 +12,7 @@ import {
 } from '@/ui/display-prefs-cookie';
 
 const CHANNEL_NAME = 'rr_display_prefs';
+const STORAGE_SYNC_KEY = 'rr_display_prefs_sync';
 const VALID_SIZES = new Set<TextSizePref>(['normal', 'large', 'largest']);
 const VALID_CONTRAST = new Set<ContrastPref>(['default', 'high']);
 const VALID_MOTION = new Set<MotionPref>(['default', 'off']);
@@ -43,7 +44,7 @@ export function getDisplayPrefsSnapshot(): DisplayPrefs {
   return cachedSnapshot;
 }
 
-export function applyPrefsToDocument(prefs: DisplayPrefs): void {
+function applyPrefsToDocument(prefs: DisplayPrefs): void {
   const root = document.documentElement;
   if (prefs.size === 'normal') delete root.dataset.size;
   else root.dataset.size = prefs.size;
@@ -117,6 +118,38 @@ function parseChannelMessage(data: unknown): DisplayPrefs | null {
   };
 }
 
+function ensureChannel(): BroadcastChannel | null {
+  if (channel) return channel;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(CHANNEL_NAME);
+    }
+  } catch {
+    channel = null;
+  }
+  return channel;
+}
+
+function handleChannelMessage(event: MessageEvent<unknown>): void {
+  const next = parseChannelMessage(event.data);
+  if (!next) return;
+  applyPrefsToDocument(next);
+  notifyListeners();
+}
+
+function handleStorageSync(event: StorageEvent): void {
+  if (event.key !== STORAGE_SYNC_KEY || !event.newValue) return;
+  try {
+    const parsed: unknown = JSON.parse(event.newValue);
+    const next = parseChannelMessage(parsed);
+    if (!next) return;
+    applyPrefsToDocument(next);
+    notifyListeners();
+  } catch {
+    // Ignore malformed storage sync payloads
+  }
+}
+
 function handleVisibilityChange(): void {
   if (document.visibilityState === 'visible') {
     syncFromCookie();
@@ -131,19 +164,11 @@ function startExternalSync(): void {
   });
   window.addEventListener('pageshow', syncFromCookie);
   window.addEventListener('focus', syncFromCookie);
+  window.addEventListener('storage', handleStorageSync);
   document.addEventListener('visibilitychange', handleVisibilityChange);
-  try {
-    if (typeof BroadcastChannel !== 'undefined') {
-      channel = new BroadcastChannel(CHANNEL_NAME);
-      channel.onmessage = (event: MessageEvent<unknown>) => {
-        const next = parseChannelMessage(event.data);
-        if (!next) return;
-        applyPrefsToDocument(next);
-        notifyListeners();
-      };
-    }
-  } catch {
-    channel = null;
+  const ch = ensureChannel();
+  if (ch) {
+    ch.onmessage = handleChannelMessage;
   }
 }
 
@@ -152,6 +177,7 @@ function stopExternalSync(): void {
   observer = null;
   window.removeEventListener('pageshow', syncFromCookie);
   window.removeEventListener('focus', syncFromCookie);
+  window.removeEventListener('storage', handleStorageSync);
   document.removeEventListener('visibilitychange', handleVisibilityChange);
   try {
     channel?.close();
@@ -165,11 +191,22 @@ export function setDisplayPrefs(next: DisplayPrefs): void {
   applyPrefsToDocument(next);
   persistPrefsCookie(next);
   try {
-    channel?.postMessage(next);
+    localStorage.setItem(STORAGE_SYNC_KEY, JSON.stringify(next));
+  } catch {
+    // localStorage may be blocked in restricted browser contexts
+  }
+  try {
+    ensureChannel()?.postMessage(next);
   } catch {
     // BroadcastChannel may be unavailable
   }
   notifyListeners();
+}
+
+export function updateDisplayPrefs(patch: Partial<DisplayPrefs>): DisplayPrefs {
+  const next: DisplayPrefs = { ...readPrefsFromDom(), ...patch };
+  setDisplayPrefs(next);
+  return next;
 }
 
 export function subscribeDisplayPrefs(listener: () => void): () => void {

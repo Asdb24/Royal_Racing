@@ -31,7 +31,7 @@
       "genericError": "Something went wrong. Wait a moment and try again."
     },
     "signIn": {
-      "metaTitle": "Sign in — Royal Racing",
+      "metaTitle": "Sign in | Royal Racing",
       "metaDescription": "Sign in to your Royal Racing demo account.",
       "heading": "Sign in",
       "intro": "Sign in to manage your account and hold seats.",
@@ -46,7 +46,7 @@
       "sessionExpiredNotice": "Your session ended while you were away. Sign in again to return to that page."
     },
     "signUp": {
-      "metaTitle": "Create account — Royal Racing",
+      "metaTitle": "Create account | Royal Racing",
       "metaDescription": "Create a demo account on Royal Racing.",
       "heading": "Create an account",
       "intro": "Create an account to hold seats. We will ask you to confirm your email.",
@@ -61,7 +61,7 @@
       "signInLink": "Sign in"
     },
     "verify": {
-      "metaTitle": "Verify email — Royal Racing",
+      "metaTitle": "Verify email | Royal Racing",
       "metaDescription": "Confirm your email address or request a new verification link.",
       "heading": "Check your email",
       "sentHeading": "Check your inbox",
@@ -77,7 +77,7 @@
       "resendSuccess": "If that address still needs verification, a new link is on its way."
     },
     "forgot": {
-      "metaTitle": "Reset password — Royal Racing",
+      "metaTitle": "Reset password | Royal Racing",
       "metaDescription": "Request a password reset link for your Royal Racing demo account.",
       "heading": "Reset your password",
       "intro": "Enter the email address for your account and we will send a reset link.",
@@ -88,7 +88,7 @@
       "signInLink": "Back to sign in"
     },
     "reset": {
-      "metaTitle": "Choose a new password — Royal Racing",
+      "metaTitle": "Choose a new password | Royal Racing",
       "metaDescription": "Set a new password for your Royal Racing demo account.",
       "heading": "Choose a new password",
       "intro": "Enter a new password for your account. You will be signed out on other devices automatically.",
@@ -100,7 +100,7 @@
       "requestNewLink": "Request a new reset link"
     },
     "profile": {
-      "metaTitle": "My account — Royal Racing",
+      "metaTitle": "My account | Royal Racing",
       "metaDescription": "Manage your name, email language, password, devices, and account.",
       "heading": "My account",
       "intro": "Update your details, manage signed-in devices, or delete your account.",

@@ -171,7 +171,7 @@ export function Silk({
   return (
     <figure className="inline-flex flex-col items-center gap-2">
       {wrappedSvg}
-      <figcaption className="text-sm text-muted">{caption}</figcaption>
+      <figcaption className="text-[0.92rem] text-muted">{caption}</figcaption>
     </figure>
   );
 }

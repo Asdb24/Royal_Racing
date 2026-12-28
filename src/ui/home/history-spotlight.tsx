@@ -18,7 +18,7 @@ export async function HistorySpotlight({
       aria-labelledby="home-history-heading"
       className="grid grid-cols-1 gap-11 pt-20 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[900px]:gap-12 min-[1100px]:gap-[72px] min-[900px]:pt-28"
     >
-      <div className="min-w-0 min-[900px]:sticky min-[900px]:top-10 min-[900px]:self-start">
+      <div className="min-w-0 min-[900px]:sticky min-[900px]:top-10 min-[900px]:self-start print:static">
         <div className="mb-5">
           <Course
             surfaces={spotlight.surfaces}

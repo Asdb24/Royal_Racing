@@ -1,6 +1,6 @@
 {
   "tickets": {
-    "metaTitle": "Vé của tôi — Royal Racing",
+    "metaTitle": "Vé của tôi | Royal Racing",
     "metaDescription": "Xem vé sắp tới, đã qua, đã huỷ cùng mã QR, thêm vào lịch và hoá đơn PDF.",
     "heading": "Vé của tôi",
     "intro": "Đưa mã QR khi vào cổng hoặc in ra khổ A4. Các vé đang mở vẫn xem được khi mất mạng.",
@@ -52,7 +52,7 @@
     "cancelUnavailableUsed": "Vé đã quét vào cổng.",
     "cancelDialog": {
       "title": "Huỷ vé {code}?",
-      "seatSummary": "{race} — {stand}, {seat}",
+      "seatSummary": "{race}: {stand}, {seat}",
       "refundAmountLabel": "Số tiền được hoàn",
       "refundPercentNote": "Hoàn {percent}% giá vé theo chính sách của ngày đua này.",
       "addOnsIncluded": "Đây là vé hợp lệ cuối cùng của đơn. Dịch vụ đi kèm còn hiệu lực ({amount}) cũng được hoàn {percent}%.",

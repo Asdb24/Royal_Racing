@@ -1,6 +1,6 @@
 {
   "tickets": {
-    "metaTitle": "マイチケット — Royal Racing",
+    "metaTitle": "マイチケット | Royal Racing",
     "metaDescription": "開催予定・過去・キャンセル済みのチケットを確認できます。QRコード表示、カレンダー登録、請求書PDFのダウンロードに対応しています。",
     "heading": "マイチケット",
     "intro": "入場口でQRコードをご提示いただくか、A4サイズで印刷してお使いください。開いているチケットはオフラインでも表示できます。",
@@ -52,7 +52,7 @@
     "cancelUnavailableUsed": "すでに入場済みです。",
     "cancelDialog": {
       "title": "チケット {code} をキャンセルしますか？",
-      "seatSummary": "{race} — {stand}・{seat}",
+      "seatSummary": "{race}（{stand}・{seat}）",
       "refundAmountLabel": "返金額",
       "refundPercentNote": "開催日の返金規定に基づき、チケット代の{percent}%を返金します。",
       "addOnsIncluded": "残りの有効なチケットが最後の1枚となるため、オプション（{amount}）もあわせて{percent}%返金されます。",

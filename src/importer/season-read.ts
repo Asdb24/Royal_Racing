@@ -5,6 +5,8 @@ import { chunks } from './batch';
 import { DISCIPLINE_BY_SOURCE_GROUP, type Discipline, type RaceRow, type SourceGroup } from './rows';
 import type { LoadedSeasonFile } from './types';
 
+export type RaceDayStatus = 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
+
 export interface ExistingRace {
   id: number;
   seriesId: number;
@@ -13,6 +15,7 @@ export interface ExistingRace {
   nameJa: string | null;
   season: number;
   raceDayId: number;
+  raceDayStatus: RaceDayStatus;
   venueSlug: string;
   onDate: string;
   startsAt: Date | null;
@@ -40,6 +43,29 @@ export interface ExistingSeasons {
   raceByKey: Map<string, ExistingRace>;
   seriesBySlug: Map<string, ExistingSeries>;
   dayIdByKey: Map<string, number>;
+  dayStatusByKey: Map<string, RaceDayStatus>;
+}
+
+function todayInTz(nowIso: string, tz: string): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(nowIso));
+  const y = parts.find((p) => p.type === 'year')!.value;
+  const m = parts.find((p) => p.type === 'month')!.value;
+  const d = parts.find((p) => p.type === 'day')!.value;
+  return `${y}-${m}-${d}`;
+}
+
+export function isLockedPastDay(
+  onDate: string,
+  status: RaceDayStatus,
+  tz: string,
+  nowIso?: string,
+): boolean {
+  return status === 'finished' || (nowIso !== undefined && onDate < todayInTz(nowIso, tz));
 }
 
 export async function readSeasons(db: Db): Promise<ExistingSeasons> {
@@ -52,6 +78,7 @@ export async function readSeasons(db: Db): Promise<ExistingSeasons> {
       nameJa: raceSeries.nameJa,
       season: races.season,
       raceDayId: races.raceDayId,
+      raceDayStatus: raceDays.status,
       venueSlug: venues.slug,
       onDate: raceDays.onDate,
       startsAt: races.startsAt,
@@ -74,9 +101,11 @@ export async function readSeasons(db: Db): Promise<ExistingSeasons> {
   const existingSeries = await db.select().from(raceSeries);
   const raceByKey = new Map<string, ExistingRace>();
   const dayIdByKey = new Map<string, number>();
+  const dayStatusByKey = new Map<string, RaceDayStatus>();
   for (const r of existingRaces) {
     raceByKey.set(`${r.seriesSlug}|${r.season}`, r);
     dayIdByKey.set(`${r.venueSlug}|${r.onDate}`, r.raceDayId);
+    dayStatusByKey.set(`${r.venueSlug}|${r.onDate}`, r.raceDayStatus);
   }
 
   const seriesBySlug = new Map<string, ExistingSeries>();
@@ -84,7 +113,7 @@ export async function readSeasons(db: Db): Promise<ExistingSeasons> {
     seriesBySlug.set(s.slug, s);
   }
 
-  return { races: existingRaces, raceByKey, seriesBySlug, dayIdByKey };
+  return { races: existingRaces, raceByKey, seriesBySlug, dayIdByKey, dayStatusByKey };
 }
 
 export interface VenueRefMeta {
@@ -126,54 +155,37 @@ export async function checkStartsAtChanges(
   seasonFiles: readonly LoadedSeasonFile[],
   existing: ExistingSeasons,
   venueTimezoneBySlug: ReadonlyMap<string, string>,
-  changedTimezones?: ReadonlyMap<string, { oldTimezone: string; newTimezone: string }>,
   nowIso?: string,
 ): Promise<Map<string, boolean>> {
-  const checks: Array<{
-    key: string;
-    onDate: string;
-    startLocal: string;
-    timezone: string;
-    curIso: string;
-    keepPastTz: boolean;
-    nowIso: string;
-  }> = [];
+  const checks: Array<{ key: string; onDate: string; startLocal: string; timezone: string; curIso: string }> = [];
+  const changedByKey = new Map<string, boolean>();
 
   for (const sf of seasonFiles) {
     for (const { data: r } of sf.rows) {
       const key = `${r.slug}|${sf.season}`;
       const cur = existing.raceByKey.get(key);
       if (!cur || r.start_local === null || cur.startsAt === null) continue;
-      const tzChange =
-        cur.venueSlug === r.venue_slug && cur.onDate === r.on_date
-          ? changedTimezones?.get(r.venue_slug)
-          : undefined;
-      checks.push({
-        key,
-        onDate: r.on_date,
-        startLocal: r.start_local,
-        timezone: venueTimezoneBySlug.get(r.venue_slug)!,
-        curIso: cur.startsAt.toISOString(),
-        keepPastTz: tzChange !== undefined && nowIso !== undefined,
-        nowIso: nowIso ?? '1970-01-01T00:00:00.000Z',
-      });
+      const timezone = venueTimezoneBySlug.get(r.venue_slug)!;
+      if (
+        cur.venueSlug === r.venue_slug &&
+        cur.onDate === r.on_date &&
+        isLockedPastDay(cur.onDate, cur.raceDayStatus, timezone, nowIso)
+      ) {
+        changedByKey.set(key, false);
+        continue;
+      }
+      checks.push({ key, onDate: r.on_date, startLocal: r.start_local, timezone, curIso: cur.startsAt.toISOString() });
     }
   }
 
-  const changedByKey = new Map<string, boolean>();
   for (const batch of chunks(checks)) {
     const valueTuples = batch.map(
-      (c) =>
-        sql`(${c.key}::text, ${c.onDate}::text, ${c.startLocal}::text, ${c.timezone}::text, ${c.curIso}::text, ${c.keepPastTz}::boolean, ${c.nowIso}::text)`,
+      (c) => sql`(${c.key}::text, ${c.onDate}::text, ${c.startLocal}::text, ${c.timezone}::text, ${c.curIso}::text)`,
     );
     const res = await db.execute(sql`
       SELECT v.k,
-             CASE
-               WHEN v.keep_past AND v.on_date::date < (v.now_iso::timestamptz AT TIME ZONE v.tz)::date
-                 THEN false
-               ELSE ((v.on_date::date + v.start_local::time) AT TIME ZONE v.tz IS DISTINCT FROM v.cur_ts::timestamptz)
-             END AS changed
-      FROM (VALUES ${sql.join(valueTuples, sql`, `)}) AS v(k, on_date, start_local, tz, cur_ts, keep_past, now_iso)
+             ((v.on_date::date + v.start_local::time) AT TIME ZONE v.tz IS DISTINCT FROM v.cur_ts::timestamptz) AS changed
+      FROM (VALUES ${sql.join(valueTuples, sql`, `)}) AS v(k, on_date, start_local, tz, cur_ts)
     `);
     const rows = (res as unknown as { rows: Array<{ k: string; changed: boolean }> }).rows;
     for (const row of rows) {

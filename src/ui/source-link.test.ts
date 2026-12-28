@@ -14,4 +14,9 @@ describe('formatSourceDomain', () => {
     expect(formatSourceDomain('not a url')).toBeNull();
     expect(formatSourceDomain('')).toBeNull();
   });
+
+  it('returns null for URLs with embedded userinfo credentials', () => {
+    expect(formatSourceDomain('https://user:pass@example.com/')).toBeNull();
+    expect(formatSourceDomain('https://user@example.com/')).toBeNull();
+  });
 });
