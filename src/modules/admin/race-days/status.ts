@@ -89,12 +89,27 @@ async function runChangeStatusTx(
   if (!allowed || !allowed.includes(input.to)) throw new StatusRollbackError('INVALID_TRANSITION');
   if (day.status !== input.from) throw new StatusRollbackError('STALE_STATUS');
 
+  if (input.to === 'finished') {
+    const [startedRow] = await queryRows<{ started: boolean }>(
+      tdb,
+      sql`SELECT (first_race_at <= clock_timestamp()) AS started FROM race_days WHERE id = ${day.id}`,
+    );
+    if (!startedRow?.started) {
+      throw new StatusRollbackError('BEFORE_FIRST_RACE');
+    }
+  }
+
   const nextPolicy =
     input.to === 'on_sale' ? await snapshotPolicyForSale(tdb, day) : day.refund_policy;
   const nextVersion = Number(day.version) + 1;
   await tdb
     .update(raceDays)
-    .set({ status: input.to, version: nextVersion, refundPolicy: nextPolicy })
+    .set({
+      status: input.to,
+      version: nextVersion,
+      refundPolicy: nextPolicy,
+      ...(input.to === 'finished' ? { gateOpen: false } : {}),
+    })
     .where(eq(raceDays.id, day.id));
   await recordAudit(tdb, {
     actorId: auth.value.id,

@@ -6,6 +6,8 @@ import { Link, usePathname } from '@/i18n/navigation';
 const NAV_ITEMS = [
   { href: '/admin', key: 'overview', exact: true },
   { href: '/admin/race-days', key: 'raceDays', exact: false },
+  { href: '/admin/orders', key: 'orders', exact: false },
+  { href: '/admin/recovery', key: 'recovery', exact: true },
   { href: '/admin/settings', key: 'settings', exact: true },
   { href: '/admin/users', key: 'users', exact: true },
   { href: '/admin/audit', key: 'audit', exact: true },

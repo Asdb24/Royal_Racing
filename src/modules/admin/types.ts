@@ -101,6 +101,8 @@ export interface AdminOverview {
   userCounts: Record<Role, number>;
   auditTotal: number;
   recentAudit: AuditLogItem[];
+  failedRefundCount: number;
+  deadJobCount: number;
 }
 
 export interface AdminRaceDaySummary {
@@ -168,6 +170,8 @@ export interface AdminRaceDayDetail {
   status: RaceDayStatus;
   dateStatus: 'confirmed' | 'tentative';
   version: number;
+  gateOpen: boolean;
+  finishBlockedBeforeStart: boolean;
   refundPolicy: RefundPolicy;
   currentDefaultRefundPolicy: RefundPolicy;
   salesCloseMinutes: number;
@@ -200,7 +204,14 @@ export type ChangeStatusError =
   | 'INVALID_TRANSITION'
   | 'STALE_STATUS'
   | 'PAST_CUTOFF'
-  | 'NO_PRICES';
+  | 'NO_PRICES'
+  | 'BEFORE_FIRST_RACE';
+
+export type GateOpenError =
+  | 'UNAUTHENTICATED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'GATE_NOT_ALLOWED';
 
 export type UpdatePricesError =
   | 'UNAUTHENTICATED'

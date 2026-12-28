@@ -36,7 +36,11 @@ export async function buildAdminMetadata(
     | 'admin.users'
     | 'admin.audit'
     | 'admin.raceDays'
-    | 'admin.raceDayDetail',
+    | 'admin.raceDayDetail'
+    | 'admin.orders'
+    | 'admin.orderDetail'
+    | 'admin.cancelRaceDay'
+    | 'admin.recovery',
   opts?: { title?: string; description?: string },
 ): Promise<Metadata> {
   const headerList = await headers();

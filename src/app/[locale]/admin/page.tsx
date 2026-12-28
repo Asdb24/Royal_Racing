@@ -87,6 +87,9 @@ export default async function AdminOverviewPage({
             <Link href="/admin/race-days" className={buttonClasses('primary')}>
               {t('openRaceDays')}
             </Link>
+            <Link href="/admin/orders" className={buttonClasses('quiet')}>
+              {t('openOrders')}
+            </Link>
             <Link href="/admin/settings" className={buttonClasses('quiet')}>
               {t('openSettings')}
             </Link>
@@ -114,6 +117,25 @@ export default async function AdminOverviewPage({
           </div>
         </section>
       </div>
+
+      <section aria-labelledby="overview-recovery-heading" className="border-t border-rule pt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h2 id="overview-recovery-heading" className="text-[1.4rem] font-semibold text-ink">
+              {t('recoveryHeading')}
+            </h2>
+            <p className="mt-1 text-[0.9rem] text-muted">
+              {t('recoverySummary', {
+                refunds: data.failedRefundCount,
+                jobs: data.deadJobCount,
+              })}
+            </p>
+          </div>
+          <Link href="/admin/recovery" className={buttonClasses('quiet')}>
+            {t('openRecovery')}
+          </Link>
+        </div>
+      </section>
 
       <section aria-labelledby="overview-audit-heading" className="flex flex-col gap-4 border-t border-rule pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

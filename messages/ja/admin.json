@@ -5,6 +5,8 @@
       "aria": "管理メニュー",
       "overview": "概要",
       "raceDays": "開催日",
+      "orders": "注文管理",
+      "recovery": "復旧",
       "settings": "販売設定",
       "users": "ユーザー",
       "audit": "操作履歴"
@@ -30,6 +32,14 @@
       "closed": "販売停止",
       "finished": "開催終了",
       "cancelled": "中止"
+    },
+    "orderStatus": {
+      "pending": "決済待ち",
+      "paid": "支払済み",
+      "expired": "期限切れ",
+      "cancelled": "キャンセル",
+      "partially_refunded": "一部返金済み",
+      "refunded": "返金済み"
     },
     "roles": {
       "customer": "一般会員",
@@ -59,9 +69,13 @@
       "auditHeading": "最近の操作",
       "auditCount": "合計 {count} 件の記録があります。",
       "openRaceDays": "開催日を管理する",
+      "openOrders": "注文を管理する",
       "openSettings": "販売設定を編集する",
       "openUsers": "権限を管理する",
       "openAudit": "すべての操作履歴を見る",
+      "recoveryHeading": "復旧キュー",
+      "recoverySummary": "失敗した返金 {refunds} 件 / 停止した処理 {jobs} 件",
+      "openRecovery": "復旧画面を開く",
       "noAudit": "まだ記録された操作はありません。"
     },
     "settings": {
@@ -146,14 +160,23 @@
       "entities": {
         "settings": "販売設定",
         "user": "ユーザー権限",
-        "race_day": "開催日"
+        "race_day": "開催日",
+        "order": "注文",
+        "refund": "返金",
+        "outbox": "バックグラウンド処理"
       },
       "actions": {
         "settings_update": "販売設定を更新",
         "user_change_role": "ユーザー権限を変更",
         "user_grant_admin_cli": "CLIから管理者を付与",
         "race_day_status": "開催日の販売状態を変更",
-        "race_day_prices": "スタンド料金を更新"
+        "race_day_prices": "スタンド料金を更新",
+        "race_day_gate_open": "入場受付の状態を変更",
+        "race_day_cancel_start": "開催中止の処理を開始",
+        "race_day_cancel_complete": "開催中止の処理を完了",
+        "order_refund": "管理者返金を実行",
+        "refund_retry": "失敗した返金を再実行",
+        "outbox_retry": "停止した処理を再実行"
       },
       "systemActor": "サーバーコマンド (admin:grant)",
       "unknownActor": "削除済みアカウント",
@@ -230,9 +253,25 @@
       },
       "reopenLabel": "販売を再開する",
       "statusLockedNote": "この開催日は「{status}」のため、状態と料金は編集できません。",
-      "cancelNote": "開催中止は返金見積もりの確認が必要なため、注文管理の画面から実行します。",
+      "cancelNote": "開催中止は返金見積もりの確認と競馬場名の入力による確定が必要です。",
+      "cancelRaceDayLink": "開催を中止する",
+      "resumeCancelLink": "中止処理を再開する",
       "blockedNoPrices": "発売できません: 下のスタンド料金を1つ以上設定してください。",
       "blockedPastCutoff": "発売できません: 第1レース前の発売締切をすでに過ぎています。",
+      "blockedBeforeFirstRace": "開催終了にできません: 第1レースの発走時刻前です。",
+      "gateHeading": "入場ゲート受付",
+      "gateStatusOpen": "現在の状態: 受付中",
+      "gateStatusClosed": "現在の状態: 受付停止",
+      "gateHint": "入場係がQRコードを読み取れるのは受付中のときだけです。",
+      "gateBlockedNote": "受付を開始できるのは「販売中」または「販売停止」の開催日だけです。",
+      "gateOpenButton": "入場受付を開始",
+      "gateCloseButton": "入場受付を停止",
+      "gateOpenedMessage": "入場受付を開始しました。",
+      "gateClosedMessage": "入場受付を停止しました。",
+      "gateErrors": {
+        "NOT_FOUND": "この開催日は見つかりません。",
+        "GATE_NOT_ALLOWED": "受付を開始できるのは販売中または販売停止の開催日だけです。"
+      },
       "statusUpdated": "販売状態を「{status}」に変更しました。",
       "pricesHeading": "スタンド料金（{currency}）",
       "pricesIntroUsd": "ドル建てで小数第2位まで入力できます（例: 45 または 45.50）。小数第3位以上や負の値は自動で丸めずエラーにします。空欄のエリアは現在の料金のまま維持されます。",
@@ -252,7 +291,185 @@
         "LOCKED_STATUS": "開催終了または中止の開催日は料金を変更できません。",
         "FORMAT": "数字で入力してください（USDのみ小数点可。カンマや通貨記号は使えません）。",
         "TOO_PRECISE": "{currency} ではこれより細かい小数は使えません。自動的な丸めは行いません。",
-        "OUT_OF_RANGE": "0より大きく上限以下の金額を入力してください。"
+        "OUT_OF_RANGE": "0より大きく上限以下の金額を入力してください。",
+        "BEFORE_FIRST_RACE": "第1レースの発走時刻前は開催終了に変更できません。"
+      }
+    },
+    "orders": {
+      "metaTitle": "注文管理 — 管理 — Royal Racing",
+      "metaDescription": "注文番号、購入者、状態、開催日で注文を検索します。",
+      "heading": "注文管理",
+      "intro": "注文の検索、入場状況や請求書の確認、管理者による返金を実行できます。",
+      "impactWhat": "一覧を見るだけではデータは変わりません。返金は詳細画面から実行します。",
+      "impactWho": "管理者専用です。",
+      "impactOrders": "返金はすべて内部メモと操作履歴に記録されます。",
+      "searchLabel": "注文番号・氏名・メールアドレス",
+      "searchPlaceholder": "RR23456789 またはメール",
+      "statusLabel": "注文状態",
+      "raceDayLabel": "開催日コード・ID",
+      "raceDayPlaceholder": "tokyo-2027-05-30",
+      "filterButton": "注文を絞り込む",
+      "totalCount": "該当 {count} 件",
+      "noResults": "条件に一致する注文はありません。",
+      "ticketCount": "{count} 枚",
+      "refundCount": "返金 {count} 件",
+      "viewLink": "詳細",
+      "table": {
+        "code": "注文番号",
+        "buyer": "購入者",
+        "raceDay": "開催日",
+        "status": "状態",
+        "total": "合計",
+        "action": "操作"
+      }
+    },
+    "orderDetail": {
+      "metaTitle": "注文詳細 — 管理 — Royal Racing",
+      "metaDescription": "チケット、請求書、返金履歴、タイムラインの確認と返金実行。",
+      "backLink": "注文一覧へ戻る",
+      "buyerLine": "購入者: {name}（{email}）",
+      "refundHeading": "管理者返金を実行",
+      "refundAlreadyDone": "この注文にはすでに管理者返金が実行されています。",
+      "refundUnavailable": "返金できる有効なチケットやオプションがありません。",
+      "refundAmountLabel": "返金予定額: {amount}",
+      "refundScopeWithAddOns": "有効なチケット {tickets} 枚とオプション {addOns} 件が対象です。",
+      "refundScopeWithoutAddOns": "有効なチケット {tickets} 枚が対象です。入場済みのチケットが {usedTickets} 枚あるためオプションは含みません。",
+      "refundAmountUpdatedNotice": "画面を開いている間に返金可能額が変更されました。最新の金額（{amount}）を確認し、もう一度送信してください。",
+      "refundNoteLabel": "内部メモ（お客様には表示されません）",
+      "refundNoteHint": "必須。管理画面と操作履歴にのみ保存されます（500文字以内）。",
+      "refundSubmitButton": "{amount} を返金する",
+      "refundConfirmUpdatedButton": "更新後の {amount} で返金する",
+      "refundSuccess": "{amount} の返金をキューに登録しました。",
+      "ticketsHeading": "チケット（{count} 枚）",
+      "noTickets": "発行済みのチケットはありません。",
+      "checkedInBadge": "{gate} にて入場済み（担当: {staff}）",
+      "ticketStatus": {
+        "valid": "有効",
+        "used": "入場済み",
+        "cancelled": "キャンセル"
+      },
+      "addOnsHeading": "オプション",
+      "cancelledTag": "取消済み",
+      "invoicesHeading": "請求書・調整書",
+      "noInvoices": "請求書はまだ発行されていません。",
+      "invoiceKind": {
+        "invoice": "請求書",
+        "adjustment": "調整書"
+      },
+      "downloadPdf": "PDFをダウンロード",
+      "refundsHeading": "返金履歴",
+      "noRefunds": "返金履歴はありません。",
+      "refundStatus": {
+        "queued": "処理待ち",
+        "sent": "送信済み",
+        "succeeded": "完了",
+        "failed": "失敗"
+      },
+      "checkInResult": {
+        "admitted": "入場承認",
+        "already_used": "入場済み",
+        "wrong_day": "開催日相違",
+        "invalid": "無効"
+      },
+      "internalNotePrefix": "内部メモ",
+      "timelineHeading": "タイムライン",
+      "noTimeline": "まだ履歴はありません。",
+      "timelineEvents": {
+        "order_held": "仮押さえ",
+        "payment_started": "決済開始",
+        "payment_succeeded": "決済完了",
+        "payment_declined": "決済拒否",
+        "payment_expired": "決済期限切れ",
+        "tickets_issued": "チケット発行",
+        "invoice_issued": "請求書発行",
+        "ticket_checked_in": "ゲート読み取り",
+        "ticket_cancelled": "チケット取消",
+        "refund_created": "返金を登録",
+        "adjustment_issued": "調整書発行"
+      },
+      "errors": {
+        "NOT_FOUND": "対象の注文が見つかりません。",
+        "NOTE_REQUIRED": "返金理由の内部メモを入力してください。",
+        "NOTE_TOO_LONG": "内部メモは500文字以内で入力してください。",
+        "ALREADY_REFUNDED": "この注文はすでに管理者返金済みです。",
+        "NOT_REFUNDABLE": "現在の状態では返金できません。",
+        "AMOUNT_CHANGED": "返金可能額が {amount} に変わりました。金額を確認して再度実行してください。"
+      }
+    },
+    "cancelRaceDay": {
+      "metaTitle": "開催中止 — 管理 — Royal Racing",
+      "metaDescription": "返金見積もりの確認と開催中止の実行。",
+      "backLink": "開催日の詳細へ戻る",
+      "heading": "開催を中止する",
+      "resumeHeading": "開催中止処理を再開する",
+      "intro": "中止を実行すると入場受付を直ちに停止し、未払い注文を解放したうえで、有効なチケットとオプションを全額返金します。",
+      "impactWhat": "開催日が「中止」に変わり、入場受付も停止します。",
+      "impactWho": "この開催日の未払いおよび支払済み注文をお持ちのすべてのお客様。",
+      "impactOrders": "未払い {pending} 件を解放し、支払済み {refundable} 件を全額返金します。",
+      "previewHeading": "返金対象の見積もり",
+      "resumeNotice": "この開催日はすでに中止扱いですが、未処理の注文が残っています。下のボタンで残りの返金を安全に完了できます。",
+      "pendingOrdersLabel": "解放される未払い注文",
+      "refundableOrdersLabel": "返金対象の支払済み注文",
+      "refundableTicketsLabel": "取消・返金対象のチケット",
+      "activeAddOnsLabel": "返金対象のオプション",
+      "totalsHeading": "通貨別の返金予定総額",
+      "currencyTotalRow": "{currency}（{orders} 件 / {tickets} 枚）",
+      "alreadyFinishedNote": "開催終了の開催日は中止できません。",
+      "alreadyCancelledDone": "この開催日はすでに中止されており、未処理の注文はありません。",
+      "confirmLabel": "確認のため競馬場名を入力してください（{venue}）",
+      "confirmHint": "「{venue}」と正確に入力すると実行できます。",
+      "noteLabel": "中止理由（内部メモ）",
+      "noteHint": "必須。返金記録と操作履歴に保存されます（500文字以内）。",
+      "submitButton": "開催を中止して全額返金する",
+      "resumeButton": "残りの注文の返金を再開する",
+      "cancelSuccess": "中止処理が完了しました（未払い解放 {expired} 件、返金 {refunded} 件）。",
+      "errors": {
+        "NOT_FOUND": "対象の開催日が見つかりません。",
+        "NOTE_REQUIRED": "中止理由を入力してください。",
+        "NOTE_TOO_LONG": "理由は500文字以内で入力してください。",
+        "ALREADY_FINISHED": "開催終了の開催日は中止できません。",
+        "CONFIRMATION_MISMATCH": "入力された競馬場名が一致しません。"
+      }
+    },
+    "recovery": {
+      "metaTitle": "復旧キュー — 管理 — Royal Racing",
+      "metaDescription": "失敗した返金と停止したバックグラウンド処理を確認し再実行します。",
+      "heading": "復旧キュー",
+      "intro": "決済会社で失敗した返金や、再試行上限に達して停止した処理を安全に再実行できます。",
+      "impactWhat": "選択した返金や処理を再度キューに登録します。",
+      "impactWho": "返金や確認メールをお待ちのお客様。",
+      "impactOrders": "同じ処理番号で再試行するため、二重返金は発生しません。",
+      "failedRefundsHeading": "失敗した返金（{count} 件）",
+      "failedRefundsIntro": "決済会社側で完了できなかった返金です。再実行すると再びキューに積まれます。",
+      "noFailedRefunds": "失敗した返金はありません。",
+      "refundItemTitle": "返金 #{id} · {amount}",
+      "attemptLabel": "試行 {attempt} 回目",
+      "retryRefundButton": "返金を再実行",
+      "refundRetried": "返金 #{id} を再キューしました。",
+      "refundReasons": {
+        "customer": "お客様都合のキャンセル返金",
+        "admin": "管理者による返金",
+        "race_day_cancelled": "開催中止による全額返金",
+        "late_payment": "期限後入金の自動返金",
+        "amount_mismatch": "金額不一致による自動返金"
+      },
+      "deadJobsHeading": "停止したバックグラウンド処理（{count} 件）",
+      "deadJobsIntro": "自動再試行の上限に達した処理です。原因を解消してから再実行してください。",
+      "noDeadJobs": "停止した処理はありません。",
+      "attemptsLabel": "失敗 {attempts} 回",
+      "retryJobButton": "処理を再実行",
+      "jobRetried": "処理 #{id} を再キューしました。",
+      "jobKinds": {
+        "order_paid_mail": "購入完了メール送信",
+        "late_refund_mail": "期限後返金メール送信",
+        "ticket_cancelled_mail": "チケット取消メール送信",
+        "send_refund": "決済会社への返金送信",
+        "expire_payment": "未払い決済の期限切れ処理"
+      },
+      "errors": {
+        "NOT_FOUND": "対象の項目が見つかりません。",
+        "NOT_FAILED": "この返金は失敗状態ではありません。",
+        "NOT_DEAD": "この処理は停止状態ではないか、関連する返金の状態が変わりました。"
       }
     }
   }

@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { isExactOrderCode } from './list';
+import { computeAdminRefundPreview } from './refund-preview';
+import { buildOrderTimeline } from './timeline';
+
+describe('isExactOrderCode', () => {
+  it('matches canonical RR order codes case-insensitively', () => {
+    expect(isExactOrderCode('RR23456789')).toBe(true);
+    expect(isExactOrderCode('rrabcdefgh')).toBe(true);
+    expect(isExactOrderCode('RR01IO2345')).toBe(false);
+    expect(isExactOrderCode('alice@example.com')).toBe(false);
+    expect(isExactOrderCode('RR2345')).toBe(false);
+  });
+});
+
+describe('computeAdminRefundPreview', () => {
+  it('includes valid tickets and active add-ons when no tickets are used', () => {
+    const preview = computeAdminRefundPreview({
+      orderStatus: 'paid',
+      currency: 'USD',
+      hasSettlingPayment: true,
+      alreadyRefunded: false,
+      tickets: [
+        { status: 'valid', priceMinor: 5000 },
+        { status: 'valid', priceMinor: 5000 },
+        { status: 'cancelled', priceMinor: 5000 },
+      ],
+      addOns: [
+        { cancelledAt: null, totalMinor: 2500 },
+        { cancelledAt: new Date('2027-05-01T00:00:00Z'), totalMinor: 1000 },
+      ],
+    });
+    expect(preview).toEqual({
+      canRefund: true,
+      alreadyRefunded: false,
+      amountMinor: 12500,
+      currency: 'USD',
+      validTicketCount: 2,
+      usedTicketCount: 0,
+      activeAddOnCount: 1,
+      includesAddOns: true,
+    });
+  });
+
+  it('excludes add-ons when any ticket is already used', () => {
+    const preview = computeAdminRefundPreview({
+      orderStatus: 'paid',
+      currency: 'JPY',
+      hasSettlingPayment: true,
+      alreadyRefunded: false,
+      tickets: [{ status: 'used', priceMinor: 4000 }, { status: 'valid', priceMinor: 4000 }],
+      addOns: [{ cancelledAt: null, totalMinor: 1500 }],
+    });
+    expect(preview.canRefund).toBe(true);
+    expect(preview.includesAddOns).toBe(false);
+    expect(preview.amountMinor).toBe(4000);
+    expect(preview.usedTicketCount).toBe(1);
+    expect(preview.validTicketCount).toBe(1);
+  });
+});
+
+describe('computeAdminRefundPreview guards', () => {
+  it('blocks refund when already refunded, missing payment, wrong status, or zero remaining', () => {
+    const base = {
+      orderStatus: 'paid' as const,
+      currency: 'JPY' as const,
+      hasSettlingPayment: true,
+      alreadyRefunded: false,
+      tickets: [{ status: 'valid' as const, priceMinor: 3000 }],
+      addOns: [] as Array<{ cancelledAt: Date | null; totalMinor: number }>,
+    };
+    expect(computeAdminRefundPreview({ ...base, alreadyRefunded: true }).canRefund).toBe(false);
+    expect(computeAdminRefundPreview({ ...base, hasSettlingPayment: false }).canRefund).toBe(false);
+    expect(computeAdminRefundPreview({ ...base, orderStatus: 'pending', tickets: [] }).canRefund).toBe(false);
+    expect(
+      computeAdminRefundPreview({
+        ...base,
+        orderStatus: 'partially_refunded',
+        tickets: [{ status: 'used', priceMinor: 3000 }],
+        addOns: [{ cancelledAt: null, totalMinor: 1000 }],
+      }).canRefund,
+    ).toBe(false);
+  });
+});
+
+function sampleTimelineInput() {
+  const t0 = new Date('2027-05-01T10:00:00Z');
+  const t1 = new Date('2027-05-01T10:01:00Z');
+  const t2 = new Date('2027-05-01T12:00:00Z');
+  return {
+    orderCode: 'RR23456789',
+    orderCreatedAt: t0,
+    currency: 'JPY' as const,
+    totalMinor: 6000,
+    payments: [
+      { id: 1, gateway: 'simulator' as const, gatewayRef: 'pay_1', chargeRef: null, status: 'succeeded' as const, amountMinor: 6000, currency: 'JPY' as const, cardBrand: 'visa', cardLast4: '4242', paidAt: t1, createdAt: t0 },
+    ],
+    tickets: [
+      { id: 1, code: 'T23456789ABC', status: 'cancelled' as const, standCode: 'finish' as const, standKind: 'reserved' as const, row: 'A', number: 1, priceMinor: 6000, usedAt: null, cancelledAt: t2, createdAt: t1, admittedGate: null, admittedAt: null, admittedStaffName: null },
+    ],
+    invoices: [
+      { id: 1, number: 'RR-2027-000001', kind: 'invoice' as const, totalMinor: 6000, currency: 'JPY' as const, issuedAt: t1 },
+      { id: 2, number: 'RR-2027-000002', kind: 'adjustment' as const, totalMinor: -6000, currency: 'JPY' as const, issuedAt: t2 },
+    ],
+    checkIns: [],
+    refunds: [
+      { id: 1, paymentId: 1, amountMinor: 6000, currency: 'JPY' as const, reason: 'admin' as const, status: 'succeeded' as const, note: 'secret internal note', key: 'admin_order:1', attempt: 1, gatewayRef: 're_1', createdAt: t2 },
+    ],
+  };
+}
+
+describe('buildOrderTimeline', () => {
+  it('sorts events chronologically and excludes internal admin note', () => {
+    const timeline = buildOrderTimeline(sampleTimelineInput());
+    expect(timeline.map((e) => e.kind)).toEqual([
+      'order_held',
+      'payment_started',
+      'payment_succeeded',
+      'tickets_issued',
+      'invoice_issued',
+      'ticket_cancelled',
+      'refund_created',
+      'adjustment_issued',
+    ]);
+    expect(JSON.stringify(timeline)).not.toContain('secret internal note');
+  });
+});

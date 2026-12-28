@@ -5,6 +5,8 @@
       "aria": "Điều hướng quản trị",
       "overview": "Tổng quan",
       "raceDays": "Ngày đua",
+      "orders": "Đơn hàng",
+      "recovery": "Khôi phục",
       "settings": "Cấu hình bán",
       "users": "Người dùng",
       "audit": "Nhật ký"
@@ -30,6 +32,14 @@
       "closed": "Tạm đóng bán",
       "finished": "Đã kết thúc",
       "cancelled": "Đã huỷ"
+    },
+    "orderStatus": {
+      "pending": "Đang chờ trả",
+      "paid": "Đã thanh toán",
+      "expired": "Hết hạn",
+      "cancelled": "Đã huỷ",
+      "partially_refunded": "Hoàn một phần",
+      "refunded": "Đã hoàn tiền"
     },
     "roles": {
       "customer": "Khách hàng",
@@ -59,9 +69,13 @@
       "auditHeading": "Hoạt động gần đây",
       "auditCount": "Tổng cộng {count} dòng nhật ký.",
       "openRaceDays": "Quản lý ngày đua",
+      "openOrders": "Quản lý đơn hàng",
       "openSettings": "Sửa quy tắc bán vé",
       "openUsers": "Quản lý vai trò",
       "openAudit": "Xem toàn bộ nhật ký",
+      "recoveryHeading": "Hàng đợi khôi phục",
+      "recoverySummary": "{refunds} khoản hoàn lỗi · {jobs} tác vụ nền đã dừng",
+      "openRecovery": "Mở khôi phục",
       "noAudit": "Chưa có thay đổi nào được ghi nhận."
     },
     "settings": {
@@ -146,14 +160,23 @@
       "entities": {
         "settings": "Quy tắc bán vé",
         "user": "Vai trò người dùng",
-        "race_day": "Ngày đua"
+        "race_day": "Ngày đua",
+        "order": "Đơn hàng",
+        "refund": "Hoàn tiền",
+        "outbox": "Tác vụ nền"
       },
       "actions": {
         "settings_update": "Cập nhật quy tắc bán vé",
         "user_change_role": "Đổi vai trò người dùng",
         "user_grant_admin_cli": "Cấp quyền quản trị bằng CLI",
         "race_day_status": "Đổi trạng thái ngày đua",
-        "race_day_prices": "Cập nhật giá khán đài"
+        "race_day_prices": "Cập nhật giá khán đài",
+        "race_day_gate_open": "Đổi trạng thái mở cổng soát vé",
+        "race_day_cancel_start": "Bắt đầu huỷ ngày đua",
+        "race_day_cancel_complete": "Hoàn tất huỷ ngày đua",
+        "order_refund": "Hoàn tiền từ quản trị",
+        "refund_retry": "Thử lại khoản hoàn lỗi",
+        "outbox_retry": "Thử lại tác vụ đã dừng"
       },
       "systemActor": "Lệnh máy chủ (admin:grant)",
       "unknownActor": "Tài khoản đã xoá",
@@ -230,9 +253,25 @@
       },
       "reopenLabel": "Mở bán lại",
       "statusLockedNote": "Ngày đua đang ở trạng thái {status}, không thể sửa trạng thái hay giá ở đây.",
-      "cancelNote": "Huỷ ngày đua cần xem trước tiền hoàn nên sẽ thao tác ở mục Đơn hàng.",
+      "cancelNote": "Huỷ ngày đua cần xem trước số tiền hoàn và nhập lại tên trường đua để xác nhận.",
+      "cancelRaceDayLink": "Huỷ ngày đua",
+      "resumeCancelLink": "Tiếp tục huỷ ngày đua",
       "blockedNoPrices": "Chưa mở bán được: hãy đặt giá cho ít nhất một khán đài bên dưới.",
       "blockedPastCutoff": "Không mở bán được: đã quá giờ đóng bán trước cuộc đua đầu.",
+      "blockedBeforeFirstRace": "Chưa đánh dấu kết thúc được: cuộc đua đầu chưa bắt đầu.",
+      "gateHeading": "Cổng soát vé",
+      "gateStatusOpen": "Trạng thái cổng: Đang mở soát vé",
+      "gateStatusClosed": "Trạng thái cổng: Đang đóng",
+      "gateHint": "Nhân viên soát vé chỉ quét được vé khi cổng đang mở.",
+      "gateBlockedNote": "Chỉ mở cổng được khi ngày đua đang bán hoặc tạm đóng bán.",
+      "gateOpenButton": "Mở cổng soát vé",
+      "gateCloseButton": "Đóng cổng soát vé",
+      "gateOpenedMessage": "Đã mở cổng soát vé cho nhân viên.",
+      "gateClosedMessage": "Đã đóng cổng soát vé.",
+      "gateErrors": {
+        "NOT_FOUND": "Ngày đua này không còn tồn tại.",
+        "GATE_NOT_ALLOWED": "Chỉ mở cổng được khi ngày đua đang bán hoặc tạm đóng bán."
+      },
       "statusUpdated": "Đã chuyển trạng thái ngày đua sang {status}.",
       "pricesHeading": "Giá khán đài ({currency})",
       "pricesIntroUsd": "Nhập số USD tối đa 2 chữ số lẻ (ví dụ 45 hoặc 45.50). Quá 2 chữ số lẻ hoặc số âm sẽ bị báo lỗi, không tự làm tròn. Ô để trống sẽ giữ nguyên giá hiện tại.",
@@ -252,7 +291,185 @@
         "LOCKED_STATUS": "Không thể sửa giá của ngày đua đã kết thúc hoặc đã huỷ.",
         "FORMAT": "Nhập số hợp lệ (với USD được dùng dấu chấm thập phân; không dùng dấu phẩy hoặc ký hiệu tiền tệ).",
         "TOO_PRECISE": "Số chữ số lẻ vượt quá mức của {currency}. Hệ thống không tự làm tròn.",
-        "OUT_OF_RANGE": "Nhập số lớn hơn 0 và nằm trong mức tối đa cho phép."
+        "OUT_OF_RANGE": "Nhập số lớn hơn 0 và nằm trong mức tối đa cho phép.",
+        "BEFORE_FIRST_RACE": "Không thể đánh dấu kết thúc trước giờ bắt đầu cuộc đua đầu."
+      }
+    },
+    "orders": {
+      "metaTitle": "Đơn hàng — Quản trị — Royal Racing",
+      "metaDescription": "Tìm đơn theo mã đơn, người mua, trạng thái hoặc ngày đua.",
+      "heading": "Đơn hàng",
+      "intro": "Tìm kiếm đơn hàng, xem lịch sử soát vé và hoá đơn, hoặc thực hiện hoàn tiền từ quản trị.",
+      "impactWhat": "Xem danh sách không thay đổi dữ liệu. Mở từng đơn để thực hiện hoàn tiền.",
+      "impactWho": "Chỉ dành cho quản trị viên.",
+      "impactOrders": "Mỗi lần hoàn tiền đều lưu ghi chú nội bộ và ghi nhật ký.",
+      "searchLabel": "Mã đơn, tên hoặc email người mua",
+      "searchPlaceholder": "RR23456789 hoặc email",
+      "statusLabel": "Trạng thái đơn",
+      "raceDayLabel": "Mã ngày đua hoặc ID",
+      "raceDayPlaceholder": "tokyo-2027-05-30",
+      "filterButton": "Lọc đơn hàng",
+      "totalCount": "Tìm thấy {count} đơn hàng",
+      "noResults": "Không có đơn hàng nào khớp bộ lọc.",
+      "ticketCount": "{count} vé",
+      "refundCount": "{count} lần hoàn",
+      "viewLink": "Xem",
+      "table": {
+        "code": "Mã đơn",
+        "buyer": "Người mua",
+        "raceDay": "Ngày đua",
+        "status": "Trạng thái",
+        "total": "Tổng tiền",
+        "action": "Mở"
+      }
+    },
+    "orderDetail": {
+      "metaTitle": "Chi tiết đơn hàng — Quản trị — Royal Racing",
+      "metaDescription": "Xem vé, hoá đơn, lịch sử hoàn tiền, dòng thời gian và hoàn tiền.",
+      "backLink": "Quay lại danh sách đơn",
+      "buyerLine": "Người mua: {name} ({email})",
+      "refundHeading": "Hoàn tiền từ quản trị",
+      "refundAlreadyDone": "Đơn hàng này đã được hoàn tiền từ quản trị trước đó.",
+      "refundUnavailable": "Đơn hàng không còn vé hoặc dịch vụ kèm nào để hoàn.",
+      "refundAmountLabel": "Số tiền có thể hoàn: {amount}",
+      "refundScopeWithAddOns": "Gồm {tickets} vé hợp lệ và {addOns} dịch vụ kèm còn hiệu lực.",
+      "refundScopeWithoutAddOns": "Gồm {tickets} vé hợp lệ. Không tính dịch vụ kèm vì đã có {usedTickets} vé đã dùng.",
+      "refundAmountUpdatedNotice": "Số tiền hoàn vừa thay đổi khi bạn mở trang. Hãy kiểm tra số tiền mới ({amount}) rồi bấm xác nhận lại.",
+      "refundNoteLabel": "Lý do nội bộ (không gửi cho khách)",
+      "refundNoteHint": "Bắt buộc. Chỉ hiển thị trong trang quản trị và nhật ký (tối đa 500 ký tự).",
+      "refundSubmitButton": "Hoàn {amount}",
+      "refundConfirmUpdatedButton": "Xác nhận hoàn {amount}",
+      "refundSuccess": "Đã đưa lệnh hoàn {amount} vào hàng đợi.",
+      "ticketsHeading": "Vé ({count})",
+      "noTickets": "Đơn này chưa phát hành vé nào.",
+      "checkedInBadge": "Đã qua cổng {gate} (nhân viên: {staff})",
+      "ticketStatus": {
+        "valid": "Hợp lệ",
+        "used": "Đã dùng",
+        "cancelled": "Đã huỷ"
+      },
+      "addOnsHeading": "Dịch vụ kèm",
+      "cancelledTag": "Đã huỷ",
+      "invoicesHeading": "Hoá đơn và điều chỉnh",
+      "noInvoices": "Chưa có hoá đơn nào.",
+      "invoiceKind": {
+        "invoice": "Hoá đơn",
+        "adjustment": "Điều chỉnh"
+      },
+      "downloadPdf": "Tải PDF",
+      "refundsHeading": "Lịch sử hoàn tiền",
+      "noRefunds": "Chưa có lần hoàn tiền nào.",
+      "refundStatus": {
+        "queued": "Đang chờ",
+        "sent": "Đã gửi",
+        "succeeded": "Thành công",
+        "failed": "Thất bại"
+      },
+      "checkInResult": {
+        "admitted": "Đã vào cổng",
+        "already_used": "Đã sử dụng",
+        "wrong_day": "Sai ngày đua",
+        "invalid": "Không hợp lệ"
+      },
+      "internalNotePrefix": "Ghi chú nội bộ",
+      "timelineHeading": "Dòng thời gian",
+      "noTimeline": "Chưa có sự kiện nào.",
+      "timelineEvents": {
+        "order_held": "Giữ ghế",
+        "payment_started": "Bắt đầu thanh toán",
+        "payment_succeeded": "Thanh toán thành công",
+        "payment_declined": "Thanh toán bị từ chối",
+        "payment_expired": "Thanh toán hết hạn",
+        "tickets_issued": "Phát hành vé",
+        "invoice_issued": "Phát hành hoá đơn",
+        "ticket_checked_in": "Quét vé tại cổng",
+        "ticket_cancelled": "Huỷ vé",
+        "refund_created": "Tạo khoản hoàn",
+        "adjustment_issued": "Phát hành hoá đơn điều chỉnh"
+      },
+      "errors": {
+        "NOT_FOUND": "Đơn hàng này không còn tồn tại.",
+        "NOTE_REQUIRED": "Hãy nhập lý do nội bộ trước khi hoàn tiền.",
+        "NOTE_TOO_LONG": "Lý do nội bộ không quá 500 ký tự.",
+        "ALREADY_REFUNDED": "Đơn này đã được hoàn tiền từ quản trị.",
+        "NOT_REFUNDABLE": "Trạng thái hiện tại không cho phép hoàn tiền.",
+        "AMOUNT_CHANGED": "Số tiền hoàn vừa đổi thành {amount}. Hãy kiểm tra và xác nhận lại."
+      }
+    },
+    "cancelRaceDay": {
+      "metaTitle": "Huỷ ngày đua — Quản trị — Royal Racing",
+      "metaDescription": "Xem trước tiền hoàn và xác nhận huỷ ngày đua.",
+      "backLink": "Quay lại ngày đua",
+      "heading": "Huỷ ngày đua",
+      "resumeHeading": "Tiếp tục huỷ ngày đua",
+      "intro": "Huỷ ngày đua sẽ đóng cổng soát vé ngay, giải phóng đơn đang chờ và hoàn 100% các vé và dịch vụ kèm còn lại.",
+      "impactWhat": "Trạng thái ngày đua đổi sang đã huỷ và đóng cổng soát vé.",
+      "impactWho": "Mọi khách có đơn đang chờ hoặc đã thanh toán trong ngày đua này.",
+      "impactOrders": "{pending} đơn đang chờ sẽ được giải phóng và {refundable} đơn đã trả sẽ được hoàn tiền.",
+      "previewHeading": "Xem trước số lượng hoàn",
+      "resumeNotice": "Ngày đua này đã đánh dấu huỷ nhưng vẫn còn đơn chưa xử lý xong. Bấm nút bên dưới để hoàn tất an toàn.",
+      "pendingOrdersLabel": "Đơn đang chờ cần giải phóng",
+      "refundableOrdersLabel": "Đơn đã trả cần hoàn",
+      "refundableTicketsLabel": "Vé cần huỷ và hoàn",
+      "activeAddOnsLabel": "Dịch vụ kèm cần hoàn",
+      "totalsHeading": "Tổng tiền hoàn dự kiến theo tiền tệ",
+      "currencyTotalRow": "{currency} ({orders} đơn, {tickets} vé)",
+      "alreadyFinishedNote": "Ngày đua đã kết thúc nên không thể huỷ.",
+      "alreadyCancelledDone": "Ngày đua này đã huỷ xong và không còn đơn chờ hoàn tiền nào.",
+      "confirmLabel": "Nhập tên trường đua để xác nhận ({venue})",
+      "confirmHint": "Nhập chính xác \"{venue}\" để xác nhận huỷ.",
+      "noteLabel": "Lý do huỷ nội bộ",
+      "noteHint": "Bắt buộc. Lưu trong bản ghi hoàn và nhật ký (tối đa 500 ký tự).",
+      "submitButton": "Huỷ ngày đua và hoàn tiền",
+      "resumeButton": "Tiếp tục huỷ và hoàn các đơn còn lại",
+      "cancelSuccess": "Hoàn tất huỷ ngày đua: đã giải phóng {expired} đơn chờ và hoàn {refunded} đơn đã trả.",
+      "errors": {
+        "NOT_FOUND": "Ngày đua này không còn tồn tại.",
+        "NOTE_REQUIRED": "Hãy nhập lý do nội bộ trước khi huỷ.",
+        "NOTE_TOO_LONG": "Lý do không quá 500 ký tự.",
+        "ALREADY_FINISHED": "Không thể huỷ ngày đua đã kết thúc.",
+        "CONFIRMATION_MISMATCH": "Tên trường đua bạn nhập không khớp."
+      }
+    },
+    "recovery": {
+      "metaTitle": "Khôi phục — Quản trị — Royal Racing",
+      "metaDescription": "Xem và thử lại khoản hoàn lỗi và tác vụ nền đã dừng.",
+      "heading": "Hàng đợi khôi phục",
+      "intro": "Thử lại an toàn các khoản hoàn bị lỗi ở cổng thanh toán hoặc tác vụ nền đã dừng sau nhiều lần lỗi.",
+      "impactWhat": "Đưa lại vào hàng đợi các khoản hoàn lỗi hoặc tác vụ đã dừng.",
+      "impactWho": "Khách đang chờ nhận tiền hoàn hoặc email xác nhận.",
+      "impactOrders": "Giữ nguyên khoá chống trùng nên khách không bao giờ bị hoàn hai lần.",
+      "failedRefundsHeading": "Khoản hoàn bị lỗi ({count})",
+      "failedRefundsIntro": "Các khoản hoàn chưa hoàn tất ở cổng thanh toán. Bấm thử lại để đưa lại vào hàng đợi.",
+      "noFailedRefunds": "Hiện không có khoản hoàn nào bị lỗi.",
+      "refundItemTitle": "Hoàn #{id} · {amount}",
+      "attemptLabel": "Lần thử {attempt}",
+      "retryRefundButton": "Thử lại hoàn tiền",
+      "refundRetried": "Đã đưa khoản hoàn #{id} vào lại hàng đợi.",
+      "refundReasons": {
+        "customer": "Hoàn khi khách tự huỷ vé",
+        "admin": "Hoàn tiền từ quản trị",
+        "race_day_cancelled": "Huỷ ngày đua (hoàn 100%)",
+        "late_payment": "Tự động hoàn do trả trễ",
+        "amount_mismatch": "Hoàn do lệch số tiền"
+      },
+      "deadJobsHeading": "Tác vụ nền đã dừng ({count})",
+      "deadJobsIntro": "Các tác vụ đã hết lượt tự thử lại. Hãy xử lý nguyên nhân trước khi thử lại.",
+      "noDeadJobs": "Hiện không có tác vụ nền nào bị dừng.",
+      "attemptsLabel": "{attempts} lần lỗi",
+      "retryJobButton": "Thử lại tác vụ",
+      "jobRetried": "Đã đưa tác vụ #{id} vào lại hàng đợi.",
+      "jobKinds": {
+        "order_paid_mail": "Email xác nhận đơn hàng",
+        "late_refund_mail": "Email báo hoàn tiền trả trễ",
+        "ticket_cancelled_mail": "Email báo huỷ vé",
+        "send_refund": "Gửi lệnh hoàn sang cổng thanh toán",
+        "expire_payment": "Hết hạn thanh toán chờ"
+      },
+      "errors": {
+        "NOT_FOUND": "Mục này không còn tồn tại.",
+        "NOT_FAILED": "Khoản hoàn này không còn ở trạng thái lỗi.",
+        "NOT_DEAD": "Tác vụ không còn ở trạng thái dừng hoặc khoản hoàn liên quan đã đổi."
       }
     }
   }
