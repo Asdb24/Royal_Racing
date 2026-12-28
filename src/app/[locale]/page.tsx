@@ -1,86 +1,123 @@
+import { cookies } from 'next/headers';
+import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
-import { buttonClasses } from '@/ui/button';
+import { routing, type Locale } from '@/i18n/routing';
+import {
+  getCachedFeaturedRaceDays,
+  getCachedHorses,
+  getCachedRaces,
+  getCachedVenue,
+} from '@/lib/page-data';
+import {
+  DISPLAY_PREFS_COOKIE,
+  parseDisplayPrefsCookie,
+} from '@/ui/display-prefs-cookie';
+import {
+  FeaturedDaysSection,
+  HistorySpotlight,
+  HomeErrorState,
+  HowToBuySection,
+  buildHistorySpotlight,
+  buildStageDays,
+  parseHomeCountryFilter,
+  selectRaceLineup,
+} from '@/ui/home';
 import { PageTransition } from '@/ui/page-transition';
-import { TrackHeroArt } from '@/ui/track-hero';
+import { RaceStage } from '@/ui/race';
 
-export default async function HomePage() {
-  const t = await getTranslations('home');
+interface HomePageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+async function loadHomeData(locale: Locale) {
+  const [featuredRaw, usHorses, jpHorses, seasonFirst] = await Promise.all([
+    getCachedFeaturedRaceDays(),
+    getCachedHorses({ country: 'US', sort: 'wins' }),
+    getCachedHorses({ country: 'JP', sort: 'wins' }),
+    getCachedRaces({ page: 1 }),
+  ]);
+
+  const spotlightSlug = featuredRaw[0]?.venue.slug;
+  const spotlightVenue = spotlightSlug ? await getCachedVenue(spotlightSlug) : null;
+
+  return { featuredRaw, usHorses, jpHorses, totalRaces: seasonFirst.total, spotlightVenue, locale };
+}
+
+export default async function HomePage({ params, searchParams }: HomePageProps) {
+  const [{ locale: rawLocale }, rawSearch, cookieStore] = await Promise.all([
+    params,
+    searchParams,
+    cookies(),
+  ]);
+  const locale: Locale = hasLocale(routing.locales, rawLocale)
+    ? rawLocale
+    : routing.defaultLocale;
+  const countryFilter = parseHomeCountryFilter(rawSearch.country);
+  const prefs = parseDisplayPrefsCookie(cookieStore.get(DISPLAY_PREFS_COOKIE)?.value);
+
+  let data: Awaited<ReturnType<typeof loadHomeData>>;
+  try {
+    data = await loadHomeData(locale);
+  } catch (error) {
+    console.error('[home] failed to load race data', error);
+    return (
+      <PageTransition>
+        <HomeErrorState />
+      </PageTransition>
+    );
+  }
+
+  const [tHome, tCourse] = await Promise.all([
+    getTranslations({ locale, namespace: 'home' }),
+    getTranslations({ locale, namespace: 'common.course' }),
+  ]);
+
+  const stageDays = buildStageDays(data.featuredRaw, locale, {
+    names: {
+      bend: tCourse('stands.bend'),
+      main: tCourse('stands.main'),
+      finish: tCourse('stands.finish'),
+      standing: tCourse('stands.standing'),
+    },
+    details: {
+      bend: tHome('standDetails.bend'),
+      main: tHome('standDetails.main'),
+      finish: tHome('standDetails.finish'),
+      standing: tHome('standDetails.standing'),
+    },
+    fromPrice: (price) => tHome('fromPrice', { price }),
+  });
+
+  const filteredDays = countryFilter
+    ? stageDays.filter((d) => d.country === countryFilter)
+    : stageDays;
+
+  const runnersByCountry = {
+    US: selectRaceLineup(data.usHorses, 8, locale),
+    JP: selectRaceLineup(data.jpHorses, 8, locale),
+  };
+
+  const spotlight = buildHistorySpotlight(data.spotlightVenue, locale, 5);
 
   return (
     <PageTransition>
       <div className="mx-auto w-[min(1240px,100%-36px)] min-[900px]:w-[min(1240px,100%-48px)]">
-        <section className="relative mt-8 flex flex-col-reverse gap-8 min-[900px]:mt-10 min-[900px]:block">
-          <div className="-mx-[18px] flex h-[250px] items-end justify-end overflow-hidden min-[900px]:mx-0 min-[900px]:block min-[900px]:h-auto">
-            <div className="relative w-[880px] max-w-none shrink-0 translate-x-[40px] min-[900px]:w-full min-[900px]:translate-x-0">
-              <TrackHeroArt />
-            </div>
-          </div>
+        <RaceStage
+          days={stageDays}
+          runnersByCountry={runnersByCountry}
+          initialMotionOff={prefs.motion === 'off'}
+        />
 
-          <div className="flex flex-col items-start text-left min-[900px]:absolute min-[900px]:inset-x-[21%] min-[900px]:top-[25%] min-[900px]:bottom-[27%] min-[900px]:items-center min-[900px]:justify-center min-[900px]:text-center">
-            <h1
-              tabIndex={-1}
-              className="text-[clamp(2.4rem,5vw,4.1rem)] font-semibold text-ink"
-            >
-              {t('heroTitle')}
-            </h1>
-            <p className="rr-prose mt-3.5 mb-6 text-[1.1rem] leading-[1.55] text-ink">
-              {t('heroSubtitle')}
-            </p>
-            <a href="#how-to-buy" className={`${buttonClasses('primary')} w-full min-[900px]:w-auto`}>
-              {t('heroCta')}
-            </a>
-          </div>
-        </section>
+        <FeaturedDaysSection
+          days={filteredDays}
+          activeCountry={countryFilter}
+          totalRaces={data.totalRaces}
+        />
 
-        <p className="rr-prose mt-6 text-muted">
-          {t('demoNote')}
-        </p>
+        <HowToBuySection />
 
-        <section
-          id="how-to-buy"
-          tabIndex={-1}
-          aria-labelledby="how-to-buy-heading"
-          className="pt-20 min-[900px]:pt-28"
-        >
-          <h2
-            id="how-to-buy-heading"
-            className="text-[clamp(2rem,3.6vw,3rem)] font-semibold text-ink"
-          >
-            {t('howTitle')}
-          </h2>
-
-          <ol className="mt-10 grid list-none grid-cols-1 gap-10 p-0 min-[900px]:grid-cols-3 min-[900px]:gap-12">
-            {[
-              { number: '1', title: t('s1'), body: t('s1b') },
-              { number: '2', title: t('s2'), body: t('s2b') },
-              { number: '3', title: t('s3'), body: t('s3b') },
-            ].map((step) => (
-              <li key={step.number}>
-                <span
-                  aria-hidden="true"
-                  className="mb-4 block text-[3.4rem] leading-none font-medium tracking-[-0.04em] text-ink tabular-nums"
-                >
-                  {step.number}
-                </span>
-                <h3 className="mb-2 text-[1.3rem] font-semibold text-ink">
-                  {step.title}
-                </h3>
-                <p className="max-w-[36ch] text-muted">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-
-          <p className="mt-10">
-            <Link
-              href="/glossary"
-              transitionTypes={['nav-forward']}
-              className={buttonClasses('quiet')}
-            >
-              {t('glossaryLink')}
-            </Link>
-          </p>
-        </section>
+        {spotlight ? <HistorySpotlight spotlight={spotlight} /> : null}
       </div>
     </PageTransition>
   );
