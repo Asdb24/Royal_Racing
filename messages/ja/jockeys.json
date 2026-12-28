@@ -11,6 +11,8 @@
     "resultsCountEmpty": "条件に合う騎手は0名です",
     "filters": {
       "heading": "騎手を絞り込む",
+      "toggle": "絞り込み",
+      "toggleCount": "絞り込み（{count}）",
       "country": "国",
       "search": "名前で検索",
       "searchPlaceholder": "例：武豊、マイク・スミス"

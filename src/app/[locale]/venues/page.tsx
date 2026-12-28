@@ -6,16 +6,19 @@ import { routing, type Locale } from '@/i18n/routing';
 import { getCachedVenues, getPageDb } from '@/lib/page-data';
 import { listVenues } from '@/modules/catalog';
 import {
+  CatalogFilterForm,
   extractRegionOptions,
   filterVenues,
+  formatRegion,
   paginateVenues,
   parseVenueFilters,
   VenueList,
 } from '@/ui/courses';
 import { EmptyState } from '@/ui/empty-state';
-import { FilterForm, type FilterField } from '@/ui/filter-form';
+import type { FilterField } from '@/ui/filter-form';
 import { PageTransition } from '@/ui/page-transition';
 import { Pagination } from '@/ui/pagination';
+import '@/ui/courses/catalog-badges.css';
 
 export async function generateMetadata({
   params,
@@ -36,42 +39,19 @@ export async function generateMetadata({
   });
 }
 
-export default async function VenuesPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const [{ locale: rawLocale }, rawParams] = await Promise.all([params, searchParams]);
-  const locale: Locale = hasLocale(routing.locales, rawLocale)
-    ? rawLocale
-    : routing.defaultLocale;
-  const t = await getTranslations({ locale, namespace: 'courses' });
-  const filters = parseVenueFilters(rawParams);
-
-  const allVenues = filters.q
-    ? await listVenues(await getPageDb())
-    : await getCachedVenues();
-
-  const regionOptions = extractRegionOptions(allVenues, filters.country);
-  const validRegion =
-    filters.region && regionOptions.some((r) => r.toLowerCase() === filters.region?.toLowerCase())
-      ? filters.region
-      : undefined;
-  const effectiveFilters = { ...filters, region: validRegion };
-  const filtered = filterVenues(allVenues, effectiveFilters);
-  const paginated = paginateVenues(filtered, effectiveFilters.page);
-
-  const hasActiveFilters = Boolean(
-    effectiveFilters.country ||
-      effectiveFilters.region ||
-      effectiveFilters.status ||
-      effectiveFilters.surface ||
-      effectiveFilters.q,
-  );
-
-  const fields: FilterField[] = [
+function buildVenueFilterFields(
+  t: Awaited<ReturnType<typeof getTranslations<'courses'>>>,
+  effectiveFilters: ReturnType<typeof parseVenueFilters>,
+  regionOptions: Array<{ value: string; label: string }>,
+): FilterField[] {
+  return [
+    {
+      kind: 'search',
+      name: 'q',
+      label: t('filters.search'),
+      value: effectiveFilters.q,
+      placeholder: t('filters.searchPlaceholder'),
+    },
     {
       kind: 'select',
       name: 'country',
@@ -87,7 +67,7 @@ export default async function VenuesPage({
       name: 'region',
       label: t('filters.region'),
       value: effectiveFilters.region,
-      options: regionOptions.map((region) => ({ value: region, label: region })),
+      options: regionOptions,
     },
     {
       kind: 'select',
@@ -113,46 +93,99 @@ export default async function VenuesPage({
       ],
     },
     {
-      kind: 'search',
-      name: 'q',
-      label: t('filters.search'),
-      value: effectiveFilters.q,
-      placeholder: t('filters.searchPlaceholder'),
+      kind: 'select',
+      name: 'sort',
+      label: t('sortLabel'),
+      value: effectiveFilters.sort,
+      allLabel: '',
+      options: [
+        { value: 'upcoming', label: t('sort.upcoming') },
+        { value: 'name', label: t('sort.name') },
+      ],
     },
   ];
+}
+
+export default async function VenuesPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ locale: rawLocale }, rawParams] = await Promise.all([params, searchParams]);
+  const locale: Locale = hasLocale(routing.locales, rawLocale)
+    ? rawLocale
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: 'courses' });
+  const filters = parseVenueFilters(rawParams);
+
+  const allVenues =
+    filters.q || filters.sort !== 'upcoming'
+      ? await listVenues(await getPageDb(), { sort: filters.sort })
+      : await getCachedVenues();
+
+  const regionOptions = extractRegionOptions(allVenues, filters.country)
+    .map((region) => ({ value: region, label: formatRegion(region, locale) }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
+
+  const validRegion =
+    filters.region && regionOptions.some((r) => r.value.toLowerCase() === filters.region?.toLowerCase())
+      ? filters.region
+      : undefined;
+  const effectiveFilters = { ...filters, region: validRegion };
+  const filtered = filterVenues(allVenues, effectiveFilters);
+  const paginated = paginateVenues(filtered, effectiveFilters.page);
+
+  const activeSecondaryCount = [
+    effectiveFilters.country,
+    effectiveFilters.region,
+    effectiveFilters.status,
+    effectiveFilters.surface,
+    effectiveFilters.sort !== 'upcoming' ? effectiveFilters.sort : undefined,
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = Boolean(activeSecondaryCount > 0 || effectiveFilters.q);
+  const fields = buildVenueFilterFields(t, effectiveFilters, regionOptions);
 
   const paginationParams: Record<string, string | undefined> = {
     country: effectiveFilters.country,
     region: effectiveFilters.region,
     status: effectiveFilters.status,
     surface: effectiveFilters.surface,
+    sort: effectiveFilters.sort !== 'upcoming' ? effectiveFilters.sort : undefined,
     q: effectiveFilters.q,
   };
   const filterKey = JSON.stringify(paginationParams);
 
   return (
     <PageTransition>
-      <div className="mx-auto w-[min(1240px,100%-36px)] py-12 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:py-16">
+      <div className="rr-catalog-page mx-auto w-[min(1240px,100%-36px)] pt-6 pb-4 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pt-14 min-[900px]:pb-12">
         <div className="rr-prose">
           <h1
             tabIndex={-1}
-            className="text-[clamp(2.1rem,4vw,3.4rem)] font-semibold text-ink"
+            className="text-[clamp(1.9rem,4vw,3.4rem)] font-semibold text-ink"
           >
             {t('heading')}
           </h1>
-          <p className="mt-4 text-[1.08rem] text-muted">{t('intro')}</p>
+          <p className="mt-2 text-base text-muted min-[768px]:mt-4 min-[768px]:text-[1.08rem]">
+            {t('intro')}
+          </p>
         </div>
 
-        <FilterForm
+        <CatalogFilterForm
           key={filterKey}
           action="/venues"
           heading={t('filters.heading')}
           fields={fields}
+          activeSecondaryCount={activeSecondaryCount}
           hasActiveFilters={hasActiveFilters}
-          className="mt-8"
+          toggleLabel={t('filters.toggle')}
+          toggleCountLabel={t('filters.toggleCount', { count: activeSecondaryCount })}
+          className="mt-4 min-[768px]:mt-8"
         />
 
-        <p role="status" aria-live="polite" className="mt-6 text-sm text-muted tabular-nums">
+        <p role="status" aria-live="polite" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
           {paginated.total === 0
             ? t('resultsCountEmpty')
             : t('resultsCount', {
@@ -178,7 +211,7 @@ export default async function VenuesPage({
           page={paginated.page}
           pages={paginated.pages}
           searchParams={paginationParams}
-          className="mt-8"
+          className="mt-6 min-[768px]:mt-8"
         />
       </div>
     </PageTransition>

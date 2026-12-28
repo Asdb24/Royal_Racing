@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/routing';
 import type { VenueDetail } from '@/modules/catalog';
 import { Course } from '@/ui/course';
 import { ProperName } from '@/ui/proper-name';
+import { formatVenueLocation } from './region-names';
 import { VenueStatusBadge } from './venue-status-badge';
 
 export interface VenueHeaderProps {
@@ -13,13 +14,18 @@ export interface VenueHeaderProps {
 
 export function VenueHeader({ venue, locale }: VenueHeaderProps) {
   const t = useTranslations('courses');
+  const location = formatVenueLocation(
+    venue.region,
+    t(`countries.${venue.country}`),
+    locale,
+  );
 
   return (
-    <header className="pt-8 pb-10">
+    <header className="pt-6 pb-8 min-[900px]:pt-8 min-[900px]:pb-10">
       <Link
         href="/venues"
         transitionTypes={['nav-back']}
-        className="inline-flex min-h-[44px] items-center gap-2 text-ink underline hover:bg-mist"
+        className="inline-flex min-h-[44px] items-center gap-2 text-base text-ink underline hover:bg-mist"
       >
         <span aria-hidden="true">←</span>
         <span>{t('backToList')}</span>
@@ -29,7 +35,7 @@ export function VenueHeader({ venue, locale }: VenueHeaderProps) {
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <VenueStatusBadge status={venue.status} />
-            <span className="text-sm text-muted">{t(`organisers.${venue.organiser}`)}</span>
+            <span className="text-[0.9rem] text-muted">{t(`organisers.${venue.organiser}`)}</span>
           </div>
 
           <h1
@@ -44,19 +50,17 @@ export function VenueHeader({ venue, locale }: VenueHeaderProps) {
             />
           </h1>
 
-          <p className="mt-3 text-[1.05rem] text-muted">
-            {venue.region}, {t(`countries.${venue.country}`)}
-          </p>
+          <p className="mt-3 text-[1.05rem] text-muted">{location}</p>
 
           {venue.status === 'closed' ? (
-            <div className="rr-prose mt-6 border-t-[4px] border-ink bg-mist px-5 py-4">
+            <div className="rr-prose mt-6 border-l-[3px] border-ink bg-mist px-5 py-4">
               <p className="font-semibold text-ink">{t('closedNoticeTitle')}</p>
-              <p className="mt-1 text-sm text-ink">{t('closedNoticeBody')}</p>
+              <p className="mt-1 text-base text-ink">{t('closedNoticeBody')}</p>
             </div>
           ) : null}
 
           {venue.discipline !== 'gallop' ? (
-            <p className="rr-prose mt-5 border-l-[3px] border-ink pl-4 text-sm text-ink">
+            <p className="rr-prose mt-5 border-l-[3px] border-ink pl-4 text-base text-ink">
               <strong className="font-semibold">{t(`disciplines.${venue.discipline}`)}: </strong>
               {t(`disciplineNotes.${venue.discipline}`)}
             </p>

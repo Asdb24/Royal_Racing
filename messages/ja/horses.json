@@ -11,6 +11,8 @@
     "resultsCountEmpty": "条件に合う競走馬は0頭です",
     "filters": {
       "heading": "競走馬を絞り込む",
+      "toggle": "絞り込み",
+      "toggleCount": "絞り込み（{count}）",
       "country": "国",
       "status": "現役状況",
       "search": "馬名で検索",
@@ -37,9 +39,11 @@
     "sexLabel": "性別",
     "statusLabel": "状況",
     "sex": {
-      "horse": "牡",
-      "mare": "牝",
-      "gelding": "せん"
+      "stallion": "牡馬（成馬のオス）",
+      "mare": "牝馬（成馬のメス）",
+      "gelding": "せん馬（去勢されたオス）",
+      "colt": "牡馬（若いオス）",
+      "filly": "牝馬（若いメス）"
     },
     "activeStatus": "現役",
     "retiredStatus": "引退",

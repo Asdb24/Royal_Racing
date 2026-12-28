@@ -5,8 +5,9 @@ import { buildPageMetadata } from '@/i18n/metadata';
 import { routing, type Locale } from '@/i18n/routing';
 import { getCachedHorses, getPageDb } from '@/lib/page-data';
 import { listHorses } from '@/modules/catalog';
+import { CatalogFilterForm } from '@/ui/courses';
 import { EmptyState } from '@/ui/empty-state';
-import { FilterForm, type FilterField } from '@/ui/filter-form';
+import type { FilterField } from '@/ui/filter-form';
 import {
   filterHorsesByStatus,
   HorseList,
@@ -15,6 +16,7 @@ import {
 } from '@/ui/horses';
 import { PageTransition } from '@/ui/page-transition';
 import { Pagination } from '@/ui/pagination';
+import '@/ui/courses/catalog-badges.css';
 
 export async function generateMetadata({
   params,
@@ -62,11 +64,23 @@ export default async function HorsesPage({
   const filtered = filterHorsesByStatus(rows, filters.status);
   const paginated = paginateHorses(filtered, filters.page);
 
-  const hasActiveFilters = Boolean(
-    filters.country || filters.status || filters.legend || filters.q || filters.sort !== 'name',
-  );
+  const activeSecondaryCount = [
+    filters.country,
+    filters.status,
+    filters.legend ? '1' : undefined,
+    filters.sort !== 'name' ? filters.sort : undefined,
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = Boolean(activeSecondaryCount > 0 || filters.q);
 
   const fields: FilterField[] = [
+    {
+      kind: 'search',
+      name: 'q',
+      label: t('filters.search'),
+      value: filters.q,
+      placeholder: t('filters.searchPlaceholder'),
+    },
     {
       kind: 'select',
       name: 'country',
@@ -100,13 +114,6 @@ export default async function HorsesPage({
       ],
     },
     {
-      kind: 'search',
-      name: 'q',
-      label: t('filters.search'),
-      value: filters.q,
-      placeholder: t('filters.searchPlaceholder'),
-    },
-    {
       kind: 'checkbox',
       name: 'legend',
       label: t('legendsOnly'),
@@ -126,27 +133,32 @@ export default async function HorsesPage({
 
   return (
     <PageTransition>
-      <div className="mx-auto w-[min(1240px,100%-36px)] py-12 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:py-16">
+      <div className="rr-catalog-page mx-auto w-[min(1240px,100%-36px)] pt-6 pb-4 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pt-14 min-[900px]:pb-12">
         <div className="rr-prose">
           <h1
             tabIndex={-1}
-            className="text-[clamp(2.1rem,4vw,3.4rem)] font-semibold text-ink"
+            className="text-[clamp(1.9rem,4vw,3.4rem)] font-semibold text-ink"
           >
             {t('heading')}
           </h1>
-          <p className="mt-4 text-[1.08rem] text-muted">{t('intro')}</p>
+          <p className="mt-2 text-base text-muted min-[768px]:mt-4 min-[768px]:text-[1.08rem]">
+            {t('intro')}
+          </p>
         </div>
 
-        <FilterForm
+        <CatalogFilterForm
           key={filterKey}
           action="/horses"
           heading={t('filters.heading')}
           fields={fields}
+          activeSecondaryCount={activeSecondaryCount}
           hasActiveFilters={hasActiveFilters}
-          className="mt-8"
+          toggleLabel={t('filters.toggle')}
+          toggleCountLabel={t('filters.toggleCount', { count: activeSecondaryCount })}
+          className="mt-4 min-[768px]:mt-8"
         />
 
-        <p role="status" aria-live="polite" className="mt-6 text-sm text-muted tabular-nums">
+        <p role="status" aria-live="polite" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
           {paginated.total === 0
             ? t('resultsCountEmpty')
             : t('resultsCount', {
@@ -172,7 +184,7 @@ export default async function HorsesPage({
           page={paginated.page}
           pages={paginated.pages}
           searchParams={paginationParams}
-          className="mt-8"
+          className="mt-6 min-[768px]:mt-8"
         />
       </div>
     </PageTransition>

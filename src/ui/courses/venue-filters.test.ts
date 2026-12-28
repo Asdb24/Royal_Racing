@@ -25,6 +25,7 @@ function makeVenue(overrides: Partial<VenueListItem>): VenueListItem {
     organiser: 'JRA',
     status: 'active',
     circumferenceM: 2083,
+    nextRaceDate: '2027-01-30',
     raceCount: 25,
     ...overrides,
   };
@@ -44,9 +45,10 @@ describe('parseVenueFilters', () => {
         country: 'XX',
         status: 'broken',
         surface: 'lava',
+        sort: 'hack',
         page: '-5',
       }),
-    ).toEqual({ page: 1 });
+    ).toEqual({ sort: 'upcoming', page: 1 });
   });
 
   it('keeps valid filters and takes the first value from arrays', () => {
@@ -56,6 +58,7 @@ describe('parseVenueFilters', () => {
         region: '  Tokyo ',
         status: 'closed',
         surface: 'synthetic',
+        sort: 'name',
         q: '  帯広  ',
         page: '3',
       }),
@@ -64,6 +67,7 @@ describe('parseVenueFilters', () => {
       region: 'Tokyo',
       status: 'closed',
       surface: 'synthetic',
+      sort: 'name',
       q: '帯広',
       page: 3,
     });
@@ -72,10 +76,12 @@ describe('parseVenueFilters', () => {
   it('treats non-numeric page as 1 and caps excessive search length safely', () => {
     const parsed = parseVenueFilters({ page: 'abc', q: 'a'.repeat(150) });
     expect(parsed.page).toBe(1);
+    expect(parsed.sort).toBe('upcoming');
     expect(parsed.q?.length).toBeLessThanOrEqual(80);
     expect(parseVenueFilters({ q: 'to\u0000kyo', region: 'Ky\u0000oto' })).toEqual({
       q: 'tokyo',
       region: 'Kyoto',
+      sort: 'upcoming',
       page: 1,
     });
   });
@@ -83,17 +89,17 @@ describe('parseVenueFilters', () => {
 
 describe('filterVenues', () => {
   it('filters by country, status, surface, and region', () => {
-    expect(filterVenues(SAMPLE_VENUES, { country: 'JP', page: 1 }).map((v) => v.slug)).toEqual(['tokyo', 'obihiro']);
-    expect(filterVenues(SAMPLE_VENUES, { status: 'closed', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
-    expect(filterVenues(SAMPLE_VENUES, { surface: 'synthetic', page: 1 }).map((v) => v.slug)).toEqual(['presque-isle']);
-    expect(filterVenues(SAMPLE_VENUES, { region: 'Florida', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
+    expect(filterVenues(SAMPLE_VENUES, { country: 'JP', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['tokyo', 'obihiro']);
+    expect(filterVenues(SAMPLE_VENUES, { status: 'closed', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
+    expect(filterVenues(SAMPLE_VENUES, { surface: 'synthetic', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['presque-isle']);
+    expect(filterVenues(SAMPLE_VENUES, { region: 'Florida', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
   });
 
   it('searches English name, Japanese name, and region case-insensitively without wildcards', () => {
-    expect(filterVenues(SAMPLE_VENUES, { q: 'hialeah', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
-    expect(filterVenues(SAMPLE_VENUES, { q: '帯広', page: 1 }).map((v) => v.slug)).toEqual(['obihiro']);
-    expect(filterVenues(SAMPLE_VENUES, { q: 'pennsylvania', page: 1 }).map((v) => v.slug)).toEqual(['presque-isle']);
-    expect(filterVenues(SAMPLE_VENUES, { q: '100%', page: 1 })).toEqual([]);
+    expect(filterVenues(SAMPLE_VENUES, { q: 'hialeah', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['hialeah-park']);
+    expect(filterVenues(SAMPLE_VENUES, { q: '帯広', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['obihiro']);
+    expect(filterVenues(SAMPLE_VENUES, { q: 'pennsylvania', sort: 'upcoming', page: 1 }).map((v) => v.slug)).toEqual(['presque-isle']);
+    expect(filterVenues(SAMPLE_VENUES, { q: '100%', sort: 'upcoming', page: 1 })).toEqual([]);
   });
 });
 

@@ -11,6 +11,8 @@
     "resultsCountEmpty": "Không có ngựa nào khớp bộ lọc",
     "filters": {
       "heading": "Lọc ngựa đua",
+      "toggle": "Bộ lọc",
+      "toggleCount": "Bộ lọc ({count})",
       "country": "Quốc gia",
       "status": "Tình trạng",
       "search": "Tìm theo tên",
@@ -31,15 +33,17 @@
     "recordLabel": "Thành tích",
     "recordSummary": "{wins} thắng / {starts} trận",
     "winlessNoteTitle": "Ngựa đua được yêu mến dù chưa từng thắng",
-    "winlessNoteBody": "Dù chưa có chiến thắng nào sau {starts} lần ra sân, sự bền bỉ và hành trình thi đấu lành lặn vẫn để lại dấu ấn đẹp trong lòng khán giả.",
+    "winlessNoteBody": "Dù chưa có chiến thắng nào sau {starts} trận, sự bền bỉ và hành trình thi đấu lành lặn vẫn để lại dấu ấn đẹp trong lòng khán giả.",
     "countryLabel": "Quốc gia",
     "foaledLabel": "Năm sinh",
     "sexLabel": "Giới tính",
     "statusLabel": "Tình trạng",
     "sex": {
-      "horse": "Ngựa đực",
-      "mare": "Ngựa cái",
-      "gelding": "Ngựa thiến"
+      "stallion": "Ngựa đực trưởng thành",
+      "mare": "Ngựa cái trưởng thành",
+      "gelding": "Ngựa thiến (đực đã thiến)",
+      "colt": "Ngựa đực non",
+      "filly": "Ngựa cái non"
     },
     "activeStatus": "Còn thi đấu",
     "retiredStatus": "Đã giải nghệ",

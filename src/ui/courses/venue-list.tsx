@@ -1,9 +1,11 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { formatShortDate } from '@/lib/dates';
 import type { VenueListItem } from '@/modules/catalog';
 import { Course } from '@/ui/course';
 import { ProperName } from '@/ui/proper-name';
+import { formatVenueLocation } from './region-names';
 import { VenueStatusBadge } from './venue-status-badge';
 
 export interface VenueListProps {
@@ -15,17 +17,22 @@ export function VenueList({ venues, locale }: VenueListProps) {
   const t = useTranslations('courses');
 
   return (
-    <ul className="mt-6 list-none border-b border-rule p-0">
+    <ul className="mt-4 list-none border-b border-rule p-0 min-[768px]:mt-6">
       {venues.map((venue) => {
         const surfaces = venue.surface.map((s) => t(`surfaces.${s}`)).join(' · ');
         const direction = t(`directions.${venue.direction}`);
+        const location = formatVenueLocation(
+          venue.region,
+          t(`countries.${venue.country}`),
+          locale,
+        );
 
         return (
           <li key={venue.slug} className="border-t border-rule">
             <Link
               href={`/venues/${venue.slug}`}
               transitionTypes={['nav-forward']}
-              className="group grid min-h-[88px] grid-cols-[88px_minmax(0,1fr)] items-center gap-4 py-5 text-ink no-underline min-[768px]:grid-cols-[120px_minmax(0,1fr)_auto] min-[768px]:gap-7"
+              className="group grid min-h-[88px] grid-cols-[88px_minmax(0,1fr)] items-center gap-4 py-4 text-ink no-underline min-[768px]:grid-cols-[120px_minmax(0,1fr)_auto] min-[768px]:gap-7 min-[768px]:py-5"
             >
               <div className="w-[88px] shrink-0 min-[768px]:w-[120px]">
                 <Course
@@ -46,30 +53,34 @@ export function VenueList({ venues, locale }: VenueListProps) {
                     locale={locale}
                   />
                 </h2>
-                <p className="mt-1.5 text-sm text-muted break-words">
-                  <span>{venue.region}, {t(`countries.${venue.country}`)}</span>
-                  <span aria-hidden="true"> · </span>
+                <p className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[0.9rem] text-muted break-words">
+                  <span>{location}</span>
                   <span>{surfaces}</span>
-                  <span aria-hidden="true"> · </span>
                   <span>{direction}</span>
                   {venue.discipline !== 'gallop' ? (
-                    <>
-                      <span aria-hidden="true"> · </span>
-                      <span>{t(`disciplines.${venue.discipline}`)}</span>
-                    </>
+                    <span>{t(`disciplines.${venue.discipline}`)}</span>
                   ) : null}
                 </p>
               </div>
 
-              <div className="col-start-2 flex flex-wrap items-center gap-2.5 min-[768px]:col-start-3 min-[768px]:flex-col min-[768px]:items-end min-[768px]:gap-1.5">
+              <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 min-[768px]:col-start-3 min-[768px]:flex-col min-[768px]:items-end min-[768px]:gap-1">
                 <VenueStatusBadge status={venue.status} />
                 {venue.status === 'closed' ? (
-                  <span className="text-sm text-muted">{t('closedListNote')}</span>
-                ) : venue.raceCount > 0 ? (
-                  <span className="text-sm text-muted tabular-nums">
-                    {t('raceCount', { count: venue.raceCount })}
-                  </span>
-                ) : null}
+                  <span className="text-[0.9rem] text-muted">{t('closedListNote')}</span>
+                ) : venue.nextRaceDate ? (
+                  <>
+                    <span className="text-[0.9rem] text-ink tabular-nums">
+                      {t('nextRaceDate', { date: formatShortDate(venue.nextRaceDate, locale) })}
+                    </span>
+                    {venue.raceCount > 0 ? (
+                      <span className="text-[0.9rem] text-muted tabular-nums">
+                        {t('upcomingRaceCount', { count: venue.raceCount })}
+                      </span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="text-[0.9rem] text-muted">{t('noUpcomingShort')}</span>
+                )}
               </div>
             </Link>
           </li>

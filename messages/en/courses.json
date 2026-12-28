@@ -11,12 +11,19 @@
     "resultsCountEmpty": "0 racecourses match your filters",
     "filters": {
       "heading": "Filter racecourses",
+      "toggle": "Filters",
+      "toggleCount": "Filters ({count})",
       "country": "Country",
       "region": "State or prefecture",
       "status": "Status",
       "surface": "Surface",
       "search": "Search by name",
       "searchPlaceholder": "e.g. Tokyo, Churchill, Obihiro"
+    },
+    "sortLabel": "Sort by",
+    "sort": {
+      "upcoming": "Upcoming race days",
+      "name": "Name"
     },
     "countries": {
       "US": "United States",
@@ -57,7 +64,13 @@
     "closedNoticeTitle": "This racecourse is closed",
     "closedNoticeBody": "Live racing no longer takes place here. You can still explore its track details and full history below.",
     "closedListNote": "History available",
-    "raceCount": "{count, plural, one {# graded race} other {# graded races}}",
+    "nextRaceDate": "Next race day: {date}",
+    "upcomingRaceCount": "{count, plural, one {# upcoming graded race} other {# upcoming graded races}}",
+    "noUpcomingShort": "No upcoming race days",
+    "andOtherRaces": "{count, plural, one {and # other race} other {and # other races}}",
+    "priceFrom": "From {price}",
+    "upcomingSeeAll": "See all {count} race days",
+    "raceDayCancelled": "Cancelled",
     "specsHeading": "Track specifications",
     "directionLabel": "Direction",
     "surfaceLabel": "Surface",

@@ -8,7 +8,7 @@ export interface VenueStatusBadgeProps {
 }
 
 const STATUS_STYLE: Record<VenueStatus, string> = {
-  active: 'rr-badge-solid border-ink bg-ink text-paper',
+  active: 'border-field bg-surface text-ink',
   seasonal: 'border-dashed border-ink bg-surface text-ink',
   suspended: 'border-dashed border-field bg-mist text-ink',
   closed: 'border-2 border-ink bg-mist text-ink',
@@ -17,7 +17,7 @@ const STATUS_STYLE: Record<VenueStatus, string> = {
 export function VenueStatusBadge({ status, className }: VenueStatusBadgeProps) {
   const t = useTranslations('courses.status');
   const base =
-    'inline-flex min-h-[28px] items-center rounded-[4px] border px-2.5 py-0.5 text-sm leading-tight font-medium whitespace-nowrap';
+    'inline-flex min-h-[28px] items-center rounded-[4px] border px-2.5 py-0.5 text-[0.9rem] leading-tight font-medium whitespace-nowrap';
 
   return (
     <span className={className ? `${base} ${STATUS_STYLE[status]} ${className}` : `${base} ${STATUS_STYLE[status]}`}>

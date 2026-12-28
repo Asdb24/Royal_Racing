@@ -16,7 +16,7 @@ test('Belmont Park gives every event a source link and supports kind filtering',
   expect(timelineSources).toBe(eventCount);
 
   await page.goto('/venues/belmont-park?kind=shock');
-  await expect(page.getByText('Ruffian').first()).toBeVisible();
+  await expect(page.locator('.rr-timeline').getByText('Ruffian').first()).toBeVisible();
   const shockCount = await page.getByTestId('event-year').count();
   expect(shockCount).toBeGreaterThanOrEqual(1);
   expect(shockCount).toBeLessThan(eventCount);

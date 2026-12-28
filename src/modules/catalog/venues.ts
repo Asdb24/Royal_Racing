@@ -1,16 +1,25 @@
-import { and, asc, eq, inArray, ne, notInArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { escapeLikePattern } from '@/db/like';
 import { normalizeSearchText } from '@/db/text';
+import { raceDays, races, stands, venues } from '@/db/schema';
 import {
-  horses,
-  raceDays,
-  races,
-  stands,
-  venueEventHorses,
-  venueEvents,
-  venues,
-} from '@/db/schema';
+  loadVenueEvents,
+  loadVenueUpcomingRaceDays,
+  type VenueEventHorseLink,
+  type VenueEventItem,
+  type VenueUpcomingHeadlineRace,
+  type VenueUpcomingRaceDay,
+} from './venue-detail-queries';
+
+export type {
+  VenueEventHorseLink,
+  VenueEventItem,
+  VenueUpcomingHeadlineRace,
+  VenueUpcomingRaceDay,
+};
+
+export type VenueListSort = 'upcoming' | 'name';
 
 export interface VenueListItem {
   id: number;
@@ -28,32 +37,8 @@ export interface VenueListItem {
   organiser: 'JRA' | 'NAR' | 'US';
   status: 'active' | 'seasonal' | 'suspended' | 'closed';
   circumferenceM: number | null;
+  nextRaceDate: string | null;
   raceCount: number;
-}
-
-export interface VenueEventHorseLink {
-  slug: string;
-  name: string;
-  nameJa: string | null;
-}
-
-export interface VenueEventItem {
-  id: number;
-  year: number;
-  onDate: string | null;
-  kind: 'founding' | 'record' | 'victory' | 'shock' | 'building';
-  titleEn: string;
-  titleJa: string;
-  titleVi: string;
-  summaryEn: string;
-  summaryJa: string;
-  summaryVi: string;
-  bodyEn: string;
-  bodyJa: string;
-  bodyVi: string;
-  featured: boolean;
-  sourceUrl: string;
-  horses: VenueEventHorseLink[];
 }
 
 export interface VenueDetail {
@@ -82,21 +67,22 @@ export interface VenueDetail {
     trackView: string;
   }>;
   events: VenueEventItem[];
-  upcomingRaceDays: Array<{
-    slug: string;
-    onDate: string;
-    dateStatus: 'confirmed' | 'tentative';
-    status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
-  }>;
+  upcomingRaceDays: VenueUpcomingRaceDay[];
 }
 
 const standOrderSql = sql`CASE ${stands.code} WHEN 'bend' THEN 1 WHEN 'main' THEN 2 WHEN 'finish' THEN 3 ELSE 4 END`;
 
-export async function listVenues(
-  db: Db,
-  opts?: { country?: 'US' | 'JP'; q?: string; now?: Date },
-): Promise<VenueListItem[]> {
-  const nowIso = (opts?.now ?? new Date()).toISOString();
+const venueStatusOrderSql = sql`CASE
+  WHEN ${venues.status} = 'active' AND min(${raceDays.onDate}) IS NOT NULL THEN 1
+  WHEN ${venues.status} = 'active' THEN 2
+  WHEN ${venues.status} = 'seasonal' THEN 3
+  WHEN ${venues.status} = 'suspended' THEN 4
+  ELSE 5
+END`;
+
+const activeNextDateOrderSql = sql`CASE WHEN ${venues.status} = 'active' THEN min(${raceDays.onDate}) ELSE NULL END`;
+
+function buildVenueConditions(opts?: { country?: 'US' | 'JP'; q?: string }): SQL[] {
   const conditions: SQL[] = [];
   if (opts?.country) {
     conditions.push(eq(venues.country, opts.country));
@@ -111,6 +97,25 @@ export async function listVenues(
       )!,
     );
   }
+  return conditions;
+}
+
+export async function listVenues(
+  db: Db,
+  opts?: { country?: 'US' | 'JP'; q?: string; sort?: VenueListSort; now?: Date },
+): Promise<VenueListItem[]> {
+  const nowIso = (opts?.now ?? new Date()).toISOString();
+  const conditions = buildVenueConditions(opts);
+  const orderBy =
+    opts?.sort === 'name'
+      ? [asc(venues.nameEn), asc(venues.slug)]
+      : [
+          asc(venueStatusOrderSql),
+          sql`${activeNextDateOrderSql} ASC NULLS LAST`,
+          asc(venues.nameEn),
+          asc(venues.slug),
+        ];
+
   return db
     .select({
       id: venues.id,
@@ -128,6 +133,7 @@ export async function listVenues(
       organiser: venues.organiser,
       status: venues.status,
       circumferenceM: venues.circumferenceM,
+      nextRaceDate: sql<string | null>`min(${raceDays.onDate})::text`,
       raceCount: sql<number>`count(${races.id})::int`,
     })
     .from(venues)
@@ -142,64 +148,7 @@ export async function listVenues(
     .leftJoin(races, eq(races.raceDayId, raceDays.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .groupBy(venues.id)
-    .orderBy(asc(venues.country), asc(venues.nameEn), asc(venues.slug));
-}
-
-async function loadVenueEvents(db: Db, venueId: number): Promise<VenueEventItem[]> {
-  const rawEvents = await db
-    .select()
-    .from(venueEvents)
-    .where(eq(venueEvents.venueId, venueId))
-    .orderBy(
-      asc(venueEvents.year),
-      sql`${venueEvents.onDate} ASC NULLS LAST`,
-      asc(venueEvents.id),
-    );
-
-  const horsesByEvent = new Map<number, VenueEventHorseLink[]>();
-  if (rawEvents.length > 0) {
-    const links = await db
-      .select({
-        eventId: venueEventHorses.eventId,
-        slug: horses.slug,
-        name: horses.name,
-        nameJa: horses.nameJa,
-      })
-      .from(venueEventHorses)
-      .innerJoin(horses, eq(venueEventHorses.horseId, horses.id))
-      .where(
-        inArray(
-          venueEventHorses.eventId,
-          rawEvents.map((e) => e.id),
-        ),
-      )
-      .orderBy(asc(horses.name), asc(horses.slug));
-
-    for (const link of links) {
-      const list = horsesByEvent.get(link.eventId) ?? [];
-      list.push({ slug: link.slug, name: link.name, nameJa: link.nameJa });
-      horsesByEvent.set(link.eventId, list);
-    }
-  }
-
-  return rawEvents.map((e) => ({
-    id: e.id,
-    year: e.year,
-    onDate: e.onDate,
-    kind: e.kind,
-    titleEn: e.titleEn,
-    titleJa: e.titleJa,
-    titleVi: e.titleVi,
-    summaryEn: e.summaryEn,
-    summaryJa: e.summaryJa,
-    summaryVi: e.summaryVi,
-    bodyEn: e.bodyEn,
-    bodyJa: e.bodyJa,
-    bodyVi: e.bodyVi,
-    featured: e.featured,
-    sourceUrl: e.sourceUrl,
-    horses: horsesByEvent.get(e.id) ?? [],
-  }));
+    .orderBy(...orderBy);
 }
 
 export async function getVenue(
@@ -212,39 +161,23 @@ export async function getVenue(
     return null;
   }
 
-  const venueStands = await db
-    .select({
-      id: stands.id,
-      code: stands.code,
-      kind: stands.kind,
-      capacity: stands.capacity,
-      covered: stands.covered,
-      trackView: stands.trackView,
-    })
-    .from(stands)
-    .where(eq(stands.venueId, venue.id))
-    .orderBy(standOrderSql, asc(stands.id));
-
-  const events = await loadVenueEvents(db, venue.id);
-
   const nowIso = (opts?.now ?? new Date()).toISOString();
-  const upcomingRaceDays = await db
-    .select({
-      slug: raceDays.slug,
-      onDate: raceDays.onDate,
-      dateStatus: raceDays.dateStatus,
-      status: raceDays.status,
-    })
-    .from(raceDays)
-    .where(
-      and(
-        eq(raceDays.venueId, venue.id),
-        ne(raceDays.status, 'draft'),
-        sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venue.timezone})::date`,
-      ),
-    )
-    .orderBy(asc(raceDays.onDate), asc(raceDays.slug))
-    .limit(20);
+  const [venueStands, events, upcomingRaceDays] = await Promise.all([
+    db
+      .select({
+        id: stands.id,
+        code: stands.code,
+        kind: stands.kind,
+        capacity: stands.capacity,
+        covered: stands.covered,
+        trackView: stands.trackView,
+      })
+      .from(stands)
+      .where(eq(stands.venueId, venue.id))
+      .orderBy(standOrderSql, asc(stands.id)),
+    loadVenueEvents(db, venue.id),
+    loadVenueUpcomingRaceDays(db, venue.id, venue.timezone, nowIso),
+  ]);
 
   return {
     ...venue,

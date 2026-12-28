@@ -11,6 +11,8 @@
     "resultsCountEmpty": "Không có nài ngựa nào khớp bộ lọc",
     "filters": {
       "heading": "Lọc nài ngựa",
+      "toggle": "Bộ lọc",
+      "toggleCount": "Bộ lọc ({count})",
       "country": "Quốc gia",
       "search": "Tìm theo tên",
       "searchPlaceholder": "Ví dụ: Yutaka Take, Mike Smith"

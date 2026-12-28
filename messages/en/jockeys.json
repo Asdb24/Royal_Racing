@@ -11,6 +11,8 @@
     "resultsCountEmpty": "0 jockeys match your filters",
     "filters": {
       "heading": "Filter jockeys",
+      "toggle": "Filters",
+      "toggleCount": "Filters ({count})",
       "country": "Country",
       "search": "Search by name",
       "searchPlaceholder": "e.g. Yutaka Take, Mike Smith"

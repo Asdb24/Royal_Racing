@@ -10,7 +10,7 @@ export interface TimelineFiltersProps {
 }
 
 const CHIP_BASE =
-  'rr-timeline-chip inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border px-4 text-sm font-medium no-underline whitespace-nowrap';
+  'rr-timeline-chip inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border px-4 text-[0.9rem] font-medium no-underline whitespace-nowrap';
 
 export function TimelineFilters({
   venueSlug,
@@ -40,6 +40,7 @@ export function TimelineFilters({
         </li>
         {EVENT_KINDS.map((kind) => {
           const isActive = activeKind === kind;
+          if (counts[kind] === 0 && !isActive) return null;
           return (
             <li key={kind}>
               <Link

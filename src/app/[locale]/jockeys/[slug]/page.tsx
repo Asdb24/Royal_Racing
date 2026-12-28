@@ -8,6 +8,7 @@ import { getCachedJockey } from '@/lib/page-data';
 import { JockeyHeader, JockeyMounts } from '@/ui/jockeys';
 import { PageTransition } from '@/ui/page-transition';
 import { resolveProperName } from '@/ui/proper-name';
+import '@/ui/courses/catalog-badges.css';
 
 export async function generateMetadata({
   params,
@@ -66,7 +67,7 @@ export default async function JockeyDetailPage({
 
   return (
     <PageTransition>
-      <div className="mx-auto w-[min(1240px,100%-36px)] pb-16 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pb-20">
+      <div className="rr-catalog-page mx-auto w-[min(1240px,100%-36px)] pb-4 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pb-12">
         <JockeyHeader jockey={jockey} locale={locale} />
         <JockeyMounts jockey={jockey} locale={locale} />
       </div>
