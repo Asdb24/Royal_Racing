@@ -1,3 +1,409 @@
 slug,name_en,name_ja,venue_slug,on_date,date_status,grade,pending_grade,surface,distance_m,obstacle,start_local,source_url
-kentucky-derby,Kentucky Derby,,churchill-downs,2027-05-01,confirmed,G1,,dirt,2012,false,18:57,https://www.kentuckyderby.com/tickets/2027/
-belmont-stakes,Belmont Stakes,,belmont-park,2027-06-05,confirmed,G1,,dirt,2414,false,,https://en.wikipedia.org/wiki/Belmont_Stakes
+robert-j-frankel-stakes,Robert J. Frankel Stakes,,santa-anita,2027-01-01,confirmed,G3,,turf,1811,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+mr-prospector-stakes,Mr. Prospector Stakes,,gulfstream-park,2027-01-02,confirmed,G3,,dirt,1408,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+las-flores-stakes,Las Flores Stakes,,santa-anita,2027-01-02,confirmed,G3,,dirt,1207,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+san-vicente-stakes,San Vicente Stakes,,santa-anita,2027-01-09,confirmed,G3,,dirt,1408,false,,https://www.horseracingnation.com/p/stakes-schedule
+las-cienegas-stakes,Las Cienegas Stakes,,santa-anita,2027-01-10,confirmed,G3,,turf,1308,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+lecomte-stakes,Lecomte Stakes,,fair-grounds,2027-01-16,confirmed,G3,,dirt,1710,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+louisiana-stakes,Louisiana Stakes,,fair-grounds,2027-01-16,confirmed,G3,,dirt,1710,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+forward-gal-stakes,Forward Gal Stakes,,gulfstream-park,2027-01-23,confirmed,G3,,dirt,1408,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+holy-bull-stakes,Holy Bull Stakes,,gulfstream-park,2027-01-23,confirmed,G3,,dirt,1710,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+houston-ladies-classic-stakes,Houston Ladies Classic Stakes,,sam-houston-race-park,2027-01-23,tentative,G3,,dirt,1710,false,,https://en.wikipedia.org/wiki/Sam_Houston_Race_Park
+la-canada-stakes,La Canada Stakes,,santa-anita,2027-01-24,confirmed,G3,,dirt,1710,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+christophe-clement-stakes,Christophe Clement Stakes,,gulfstream-park,2027-01-30,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+fred-w-hooper-stakes,Fred W. Hooper Stakes,,gulfstream-park,2027-01-30,confirmed,G3,,dirt,1609,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+inside-information-stakes,Inside Information Stakes,,gulfstream-park,2027-01-30,confirmed,G2,,dirt,1408,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+pegasus-world-cup-filly-and-mare-turf-invitational-stakes,Pegasus World Cup Filly and Mare Turf Invitational Stakes,ペガサスワールドカップフィリー&メアターフ,gulfstream-park,2027-01-30,confirmed,G2,,turf,1710,false,,https://www.horseracingnation.com/p/stakes-schedule
+pegasus-world-cup-invitational-stakes,Pegasus World Cup Invitational Stakes,ペガサスワールドカップ,gulfstream-park,2027-01-30,confirmed,G1,,dirt,1811,false,,https://www.horseracingnation.com/p/stakes-schedule
+pegasus-world-cup-turf-invitational-stakes,Pegasus World Cup Turf Invitational Stakes,ペガサスワールドカップターフ,gulfstream-park,2027-01-30,confirmed,G1,,turf,1811,false,,https://www.horseracingnation.com/p/stakes-schedule
+william-l-mcknight-stakes,William L. McKnight Stakes,,gulfstream-park,2027-01-30,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+bayakoa-stakes-oaklawn-park,Bayakoa Stakes,,oaklawn-park,2027-01-30,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+megahertz-stakes,Megahertz Stakes,,santa-anita,2027-01-30,confirmed,G3,,turf,1609,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+san-pasqual-stakes,San Pasqual Stakes,,santa-anita,2027-01-30,confirmed,G3,,dirt,1811,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+razorback-handicap,Razorback Handicap,,oaklawn-park,2027-02-06,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+southwest-stakes,Southwest Stakes,,oaklawn-park,2027-02-06,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+d-wayne-lukas-stakes,D. Wayne Lukas Stakes,サンタモニカステークス,santa-anita,2027-02-06,confirmed,G2,,dirt,1408,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+robert-b-lewis-stakes,Robert B. Lewis Stakes,,santa-anita,2027-02-06,confirmed,G3,,dirt,1609,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+thunder-road-stakes,Thunder Road Stakes,,santa-anita,2027-02-06,confirmed,G3,,turf,1609,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+endeavour-stakes,Endeavour Stakes,,tampa-bay-downs,2027-02-06,confirmed,G3,,turf,1710,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
+fair-grounds-stakes,Fair Grounds Stakes,,fair-grounds,2027-02-13,confirmed,G3,,turf,1811,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+mineshaft-stakes,Mineshaft Stakes,,fair-grounds,2027-02-13,confirmed,G3,,dirt,1710,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+rachel-alexandra-stakes,Rachel Alexandra Stakes,,fair-grounds,2027-02-13,confirmed,G2,,dirt,1710,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+risen-star-stakes,Risen Star Stakes,,fair-grounds,2027-02-13,confirmed,G2,,dirt,1811,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+royal-delta-stakes,Royal Delta Stakes,,gulfstream-park,2027-02-13,confirmed,G3,,dirt,1710,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+san-marcos-stakes,San Marcos Stakes,,santa-anita,2027-02-13,confirmed,G3,,turf,2012,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+gotham-stakes,Gotham Stakes,,belmont-park,2027-02-20,confirmed,G3,,synthetic,1811,false,,https://www.kentuckyderby.com/prep-races/
+suburban-stakes,Suburban Stakes,サバーバンハンデキャップ,belmont-park,2027-02-20,confirmed,G2,,synthetic,1811,false,,https://www.horseracingnation.com/p/stakes-schedule
+honeybee-stakes,Honeybee Stakes,,oaklawn-park,2027-02-20,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+tom-fool-handicap,Tom Fool Handicap,,belmont-park,2027-02-27,tentative,G3,,synthetic,1207,false,,https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/
+canadian-turf-stakes,Canadian Turf Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,turf,1710,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+davona-dale-stakes,Davona Dale Stakes,,gulfstream-park,2027-02-27,confirmed,G2,,dirt,1609,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+fountain-of-youth-stakes,Fountain of Youth Stakes,,gulfstream-park,2027-02-27,confirmed,G2,,dirt,1710,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+gulfstream-park-mile-stakes,Gulfstream Park Mile Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,dirt,1609,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+herecomesthebride-stakes,Herecomesthebride Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,turf,1609,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+honey-fox-stakes,Honey Fox Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,turf,1609,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+mac-diarmida-stakes,Mac Diarmida Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,turf,2213,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+the-very-one-stakes,The Very One Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,turf,2213,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+santa-ysabel-stakes,Santa Ysabel Stakes,,santa-anita,2027-02-27,confirmed,G3,,dirt,1710,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+hurricane-bertie-stakes,Hurricane Bertie Stakes,,gulfstream-park,2027-03-06,confirmed,G3,,dirt,1308,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+azeri-stakes,Azeri Stakes,,oaklawn-park,2027-03-06,confirmed,G2,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+beholder-mile-stakes,Beholder Mile Stakes,ビホルダーマイルステークス,santa-anita,2027-03-06,confirmed,G1,,dirt,1609,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+frank-e-kilroe-mile-stakes,Frank E. Kilroe Mile Stakes,フランク・E・キルローマイルハンデキャップ,santa-anita,2027-03-06,confirmed,G2,,turf,1609,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+gamely-stakes,Gamely Stakes,ゲイムリーステークス,santa-anita,2027-03-06,confirmed,G1,,turf,1811,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+san-felipe-stakes,San Felipe Stakes,サンフェリペステークス,santa-anita,2027-03-06,confirmed,G2,,dirt,1710,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+santa-anita-handicap,Santa Anita Handicap,サンタアニタハンデキャップ,santa-anita,2027-03-06,confirmed,G1,,dirt,2012,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+challenger-stakes,Challenger Stakes,,tampa-bay-downs,2027-03-06,confirmed,G3,,dirt,1710,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
+florida-oaks,Florida Oaks,,tampa-bay-downs,2027-03-06,confirmed,G3,,turf,1710,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
+hillsborough-stakes,Hillsborough Stakes,,tampa-bay-downs,2027-03-06,confirmed,G2,,turf,1811,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
+tampa-bay-derby,Tampa Bay Derby,,tampa-bay-downs,2027-03-06,confirmed,G2,,dirt,1710,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
+essex-handicap,Essex Handicap,,oaklawn-park,2027-03-13,confirmed,G3,,dirt,1811,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+rebel-stakes,Rebel Stakes,,oaklawn-park,2027-03-13,confirmed,G2,,dirt,1811,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+whitmore-stakes,Whitmore Stakes,,oaklawn-park,2027-03-13,confirmed,G3,,dirt,1207,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+san-simeon-stakes,San Simeon Stakes,,santa-anita,2027-03-13,confirmed,G3,,turf,1308,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+santa-ana-stakes,Santa Ana Stakes,,santa-anita,2027-03-14,confirmed,G3,,turf,2012,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+fair-grounds-oaks,Fair Grounds Oaks,,fair-grounds,2027-03-20,confirmed,G2,,dirt,1710,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+louisiana-derby,Louisiana Derby,,fair-grounds,2027-03-20,confirmed,G2,,dirt,1911,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+muniz-memorial-classic-stakes,Muniz Memorial Classic Stakes,,fair-grounds,2027-03-20,confirmed,G2,,turf,1811,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+new-orleans-classic-stakes,New Orleans Classic Stakes,ニューオリンズハンデキャップ,fair-grounds,2027-03-20,confirmed,G2,,dirt,1811,false,,https://www.fairgroundsracecourse.com/wp-content/uploads/2026/10/FGNO-67883_26-27-ThoroughbredRacingSched.PocketGuide-8.5x11-WEB_V2-1.pdf
+jeff-ruby-steaks,Jeff Ruby Steaks,,turfway-park,2027-03-20,confirmed,G2,,synthetic,1811,false,,https://www.turfway.com/wp-content/uploads/2026/12/c8c953f5ebad5674d040b54d2a394ba43b9dbcb03b344577c819f8617369.pdf
+kentucky-cup-classic-stakes,Kentucky Cup Classic Stakes,,turfway-park,2027-03-20,confirmed,G3,,synthetic,1811,false,,https://www.turfway.com/wp-content/uploads/2026/12/2026-2027-Turfway-Park-Live-Racing-Information-revised-12.3.2026.pdf
+wood-memorial-stakes,Wood Memorial Stakes,ウッドメモリアルステークス,belmont-park,2027-03-27,confirmed,G2,,dirt,1811,false,,https://www.kentuckyderby.com/prep-races/
+florida-derby,Florida Derby,フロリダダービー,gulfstream-park,2027-03-27,confirmed,G1,,dirt,1811,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+ghostzapper-stakes,Ghostzapper Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,dirt,1710,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+gulfstream-park-oaks,Gulfstream Park Oaks,,gulfstream-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+orchid-stakes,Orchid Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+pan-american-stakes,Pan American Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
+fantasy-stakes-oaklawn-park,Fantasy Stakes,,oaklawn-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+san-luis-rey-stakes,San Luis Rey Stakes,サンルイレイハンデキャップ,santa-anita,2027-03-27,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+san-carlos-stakes,San Carlos Stakes,,santa-anita,2027-03-28,confirmed,G3,,dirt,1408,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+ashland-stakes,Ashland Stakes,アッシュランドステークス,keeneland,2027-04-02,confirmed,G1,,dirt,1710,false,,https://www.kentuckyderby.com/prep-races/
+beaumont-stakes,Beaumont Stakes,,keeneland,2027-04-02,tentative,G3,,dirt,1464,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+transylvania-stakes,Transylvania Stakes,,keeneland,2027-04-02,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+carter-stakes,Carter Stakes,カーターハンデキャップ,belmont-park,2027-04-03,tentative,G3,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+distaff-stakes,Distaff Stakes,,belmont-park,2027-04-03,tentative,G3,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+gazelle-stakes,Gazelle Stakes,ガゼルステークス,belmont-park,2027-04-03,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+appalachian-stakes,Appalachian Stakes,,keeneland,2027-04-03,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+blue-grass-stakes,Blue Grass Stakes,ブルーグラスステークス,keeneland,2027-04-03,confirmed,G1,,dirt,1811,false,,https://www.kentuckyderby.com/prep-races/
+commonwealth-stakes,Commonwealth Stakes,,keeneland,2027-04-03,tentative,G3,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+madison-stakes,Madison Stakes,マディソンステークス,keeneland,2027-04-03,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+shakertown-stakes,Shakertown Stakes,,keeneland,2027-04-03,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+buena-vista-stakes,Buena Vista Stakes,,santa-anita,2027-04-03,confirmed,G3,,turf,1609,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+santa-anita-derby,Santa Anita Derby,サンタアニタダービー,santa-anita,2027-04-03,confirmed,G1,,dirt,1811,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+santa-anita-oaks,Santa Anita Oaks,サンタアニタオークス,santa-anita,2027-04-03,confirmed,G2,,dirt,1710,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
+limestone-stakes,Limestone Stakes,,keeneland,2027-04-09,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+makers-mark-mile-stakes,Maker's Mark Mile Stakes,メーカーズマークマイルステークス,keeneland,2027-04-09,tentative,G1,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+jenny-wiley-stakes,Jenny Wiley Stakes,ジェニーワイリーステークス,keeneland,2027-04-10,tentative,G1,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+lexington-stakes,Lexington Stakes,,keeneland,2027-04-10,confirmed,G3,,dirt,1710,false,,https://www.kentuckyderby.com/prep-races/
+arkansas-derby,Arkansas Derby,アーカンソーダービー,oaklawn-park,2027-04-10,confirmed,G1,,dirt,1811,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+count-fleet-sprint-handicap,Count Fleet Sprint Handicap,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1207,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+matron-stakes-oaklawn-park,Matron Stakes,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1207,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+oaklawn-mile-stakes,Oaklawn Mile Stakes,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1609,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+giants-causeway-stakes,Giant's Causeway Stakes,,keeneland,2027-04-11,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+doubledogdare-stakes,Doubledogdare Stakes,,keeneland,2027-04-16,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+ben-ali-stakes,Ben Ali Stakes,,keeneland,2027-04-17,tentative,G3,,dirt,1911,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+elkhorn-stakes,Elkhorn Stakes,,keeneland,2027-04-17,tentative,G2,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+apple-blossom-handicap,Apple Blossom Handicap,アップルブロッサムハンデキャップ,oaklawn-park,2027-04-17,confirmed,G1,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+oaklawn-handicap,Oaklawn Handicap,オークローンハンデキャップ,oaklawn-park,2027-04-17,confirmed,G2,,dirt,1811,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+monrovia-stakes,Monrovia Stakes,,santa-anita,2027-04-17,confirmed,G3,,turf,1308,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+bewitch-stakes,Bewitch Stakes,,keeneland,2027-04-23,tentative,G3,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+american-stakes,American Stakes,,santa-anita,2027-04-24,confirmed,G3,,turf,1609,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+mamzelle-stakes,Mamzelle Stakes,,churchill-downs,2027-04-29,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+opening-verse-stakes,Opening Verse Stakes,,churchill-downs,2027-04-29,tentative,G3,,turf,1609,false,,https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/
+sheepshead-bay-stakes,Sheepshead Bay Stakes,,belmont-park,2027-04-30,tentative,G3,,turf,2213,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+alysheba-stakes,Alysheba Stakes,,churchill-downs,2027-04-30,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+edgewood-stakes,Edgewood Stakes,,churchill-downs,2027-04-30,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+eight-belles-stakes,Eight Belles Stakes,,churchill-downs,2027-04-30,tentative,G2,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+kentucky-oaks,Kentucky Oaks,ケンタッキーオークス,churchill-downs,2027-04-30,confirmed,G1,,dirt,1811,false,,https://www.kentuckyderby.com/tickets/2027/
+la-troienne-stakes,La Troienne Stakes,ラトロワンヌステークス,churchill-downs,2027-04-30,tentative,G1,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+modesty-stakes,Modesty Stakes,,churchill-downs,2027-04-30,tentative,G2,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+unbridled-sidney-stakes,Unbridled Sidney Stakes,,churchill-downs,2027-04-30,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+fort-marcy-stakes,Fort Marcy Stakes,,belmont-park,2027-05-01,tentative,G3,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+american-turf-stakes,American Turf Stakes,アメリカンターフステークス,churchill-downs,2027-05-01,tentative,G1,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+churchill-distaff-turf-mile-stakes,Churchill Distaff Turf Mile Stakes,,churchill-downs,2027-05-01,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+churchill-downs-stakes,Churchill Downs Stakes,チャーチルダウンズステークス,churchill-downs,2027-05-01,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+derby-city-distaff-stakes,Derby City Distaff Stakes,ダービーシティディスタフステークス,churchill-downs,2027-05-01,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+kentucky-derby,Kentucky Derby,ケンタッキーダービー,churchill-downs,2027-05-01,confirmed,G1,,dirt,2012,false,18:57,https://www.kentuckyderby.com/tickets/2027/
+pat-day-mile-stakes,Pat Day Mile Stakes,,churchill-downs,2027-05-01,tentative,G2,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+turf-classic-stakes,Turf Classic Stakes,オールドフォレスター・ターフクラシックステークス,churchill-downs,2027-05-01,tentative,G1,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+twin-spires-turf-sprint-stakes,Twin Spires Turf Sprint Stakes,,churchill-downs,2027-05-01,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+charles-whittingham-stakes,Charles Whittingham Stakes,チャールズウィッティンガムステークス,santa-anita,2027-05-01,confirmed,G2,,turf,2012,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+beaugay-stakes,Beaugay Stakes,,belmont-park,2027-05-02,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+vagrancy-stakes,Vagrancy Stakes,,belmont-park,2027-05-02,tentative,G3,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+westchester-stakes,Westchester Stakes,,belmont-park,2027-05-02,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+john-a-nerud-stakes,John A. Nerud Stakes,,belmont-park,2027-05-08,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+peter-pan-stakes,Peter Pan Stakes,ピーターパンステークス,belmont-park,2027-05-08,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+ruffian-stakes,Ruffian Stakes,ラフィアンステークス,belmont-park,2027-05-08,tentative,G2,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+senorita-stakes,Senorita Stakes,,santa-anita,2027-05-08,confirmed,G3,,turf,1308,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+santa-maria-stakes,Santa Maria Stakes,サンタマリアハンデキャップ,santa-anita,2027-05-09,confirmed,G3,,dirt,1710,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+penn-mile-stakes,Penn Mile Stakes,,penn-national,2027-05-14,confirmed,G3,,turf,1609,false,,https://pennhorseracing.com/wp-content/uploads/2026/12/2027-Calendar-95-Days-Final-Penn.pdf
+louisville-stakes,Louisville Stakes,,churchill-downs,2027-05-15,tentative,G3,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+dinner-party-stakes,Dinner Party Stakes,ディキシーステークス,pimlico,2027-05-22,tentative,G3,,turf,1811,false,,https://en.wikipedia.org/wiki/Preakness_Stakes
+gallorette-stakes,Gallorette Stakes,,pimlico,2027-05-22,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/Preakness_Stakes
+george-e-mitchell-black-eyed-susan-stakes,George E. Mitchell Black-Eyed Susan Stakes,ブラックアイドスーザンステークス,pimlico,2027-05-22,confirmed,G3,,dirt,1811,false,,https://www.preakness.com/
+miss-preakness-stakes,Miss Preakness Stakes,,pimlico,2027-05-22,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/Preakness_Stakes
+pimlico-special-stakes,Pimlico Special Stakes,ピムリコスペシャル,pimlico,2027-05-22,tentative,G3,,dirt,1911,false,,https://en.wikipedia.org/wiki/Preakness_Stakes
+preakness-stakes,Preakness Stakes,プリークネスステークス,pimlico,2027-05-23,confirmed,G1,,dirt,1911,false,,https://www.preakness.com/
+aristides-stakes,Aristides Stakes,,churchill-downs,2027-05-29,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+arlington-stakes,Arlington Stakes,,churchill-downs,2027-05-29,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+blame-stakes,Blame Stakes,,churchill-downs,2027-05-29,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+mint-julep-stakes,Mint Julep Stakes,,churchill-downs,2027-05-29,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+regret-stakes,Regret Stakes,,churchill-downs,2027-05-29,tentative,G3,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+shawnee-stakes,Shawnee Stakes,,churchill-downs,2027-05-29,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+triple-bend-stakes,Triple Bend Stakes,トリプルベンドインビテーショナルハンデキャップ,santa-anita,2027-05-30,confirmed,G3,,dirt,1408,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+winning-colors-stakes,Winning Colors Stakes,,churchill-downs,2027-05-31,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+steve-sexton-mile-stakes,Steve Sexton Mile Stakes,,lone-star-park,2027-05-31,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/Steve_Sexton_Mile_Stakes
+hollywood-gold-cup-stakes,Hollywood Gold Cup Stakes,ハリウッドゴールドカップステークス,santa-anita,2027-05-31,confirmed,G2,,dirt,2012,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+royal-heroine-stakes,Royal Heroine Stakes,ロイヤルヒロインマイルステークス,santa-anita,2027-05-31,confirmed,G3,,turf,1609,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+shoemaker-mile-stakes,Shoemaker Mile Stakes,シューメイカーマイルステークス,santa-anita,2027-05-31,confirmed,G1,,turf,1609,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+belmont-gold-cup-stakes,Belmont Gold Cup Stakes,,belmont-park,2027-06-03,tentative,G3,,turf,3219,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+intercontinental-stakes,Intercontinental Stakes,,belmont-park,2027-06-03,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+pennine-ridge-stakes,Pennine Ridge Stakes,,belmont-park,2027-06-03,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+acorn-stakes,Acorn Stakes,エイコーンステークス,belmont-park,2027-06-04,tentative,G1,,dirt,1811,false,,https://www.thoroughbreddailynews.com/hughes-u-s-s-valor-lead-inaugural-thoroughbred-championship-series-nominations/
+bed-o-roses-stakes,Bed o' Roses Stakes,,belmont-park,2027-06-04,tentative,G2,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+new-york-stakes,New York Stakes,ニューヨークステークス,belmont-park,2027-06-04,tentative,G1,,turf,1911,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+ogden-phipps-stakes,Ogden Phipps Stakes,オグデンフィップスステークス,belmont-park,2027-06-04,tentative,G1,,dirt,1811,false,,https://www.thoroughbreddailynews.com/week-in-review-27-path-to-derby-and-beyond-is-improved-but-still-a-work-in-progress/
+wonder-again-stakes,Wonder Again Stakes,,belmont-park,2027-06-04,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+belmont-stakes,Belmont Stakes,ベルモントステークス,belmont-park,2027-06-05,confirmed,G1,,dirt,2414,false,,https://www.horseracingnation.com/p/stakes-schedule
+jaipur-stakes,Jaipur Stakes,ジャイプールインビテーショナルステークス,belmont-park,2027-06-05,tentative,G1,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+just-a-game-stakes,Just a Game Stakes,ジャストアゲームステークス,belmont-park,2027-06-05,tentative,G1,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+manhattan-stakes,Manhattan Stakes,マンハッタンステークス,belmont-park,2027-06-05,tentative,G1,,turf,1911,false,,https://www.thoroughbreddailynews.com/week-in-review-27-path-to-derby-and-beyond-is-improved-but-still-a-work-in-progress/
+metropolitan-handicap,Metropolitan Handicap,メトロポリタンハンデキャップ,belmont-park,2027-06-05,tentative,G1,,dirt,1609,false,,https://www.thoroughbreddailynews.com/week-in-review-27-path-to-derby-and-beyond-is-improved-but-still-a-work-in-progress/
+true-north-stakes,True North Stakes,,belmont-park,2027-06-05,tentative,G2,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+woody-stephens-stakes,Woody Stephens Stakes,ウッディスティーヴンスステークス,belmont-park,2027-06-05,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+poker-stakes,Poker Stakes,,belmont-park,2027-06-06,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+soaring-softly-stakes,Soaring Softly Stakes,,belmont-park,2027-06-06,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+matt-winn-stakes,Matt Winn Stakes,マットウィンステークス,churchill-downs,2027-06-06,tentative,G3,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+robert-g-dick-memorial-stakes,Robert G. Dick Memorial Stakes,,delaware-park,2027-06-12,tentative,G3,,turf,2213,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+eatontown-stakes,Eatontown Stakes,,monmouth-park,2027-06-12,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+salvator-mile-stakes,Salvator Mile Stakes,,monmouth-park,2027-06-12,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+santa-margarita-stakes,Santa Margarita Stakes,サンタマルガリータインビテーショナルハンデキャップ,santa-anita,2027-06-12,confirmed,G2,,dirt,1811,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+summertime-oaks,Summertime Oaks,,santa-anita,2027-06-13,confirmed,G3,,dirt,1710,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+chicago-stakes,Chicago Stakes,,churchill-downs,2027-06-19,tentative,G2,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+daytona-stakes,Daytona Stakes,,santa-anita,2027-06-19,confirmed,G3,,turf,1308,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+ohio-derby,Ohio Derby,,thistledown,2027-06-19,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+san-juan-capistrano-stakes,San Juan Capistrano Stakes,サンフアンカピストラーノインビテーショナルハンデキャップ,santa-anita,2027-06-20,confirmed,G3,,turf,2816,false,,https://www.santaanita.com/assets/rkhnw24d6im5/4hf9NLmT5OSREXZnnDhFRk/9e4c8e6544af6aeff34675a47435d7ab/SAP_Winter_2026-27_Media_Guide.pdf
+bango-stakes,Bango Stakes,,churchill-downs,2027-06-26,tentative,G3,,dirt,1308,false,,https://www.churchilldowns.com/horsemen/
+fleur-de-lis-stakes,Fleur de Lis Stakes,,churchill-downs,2027-06-26,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+stephen-foster-stakes,Stephen Foster Stakes,スティーブンフォスターハンデキャップ,churchill-downs,2027-06-26,tentative,G1,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+wise-dan-stakes,Wise Dan Stakes,,churchill-downs,2027-06-26,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+hanshin-stakes,Hanshin Stakes,,churchill-downs,2027-06-27,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+maxfield-stakes,Maxfield Stakes,,churchill-downs,2027-06-27,tentative,G3,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+belmont-derby-invitational-stakes,Belmont Derby Invitational Stakes,ベルモントダービーインビテーショナルステークス,belmont-park,2027-07-03,confirmed,G1,,turf,2012,false,,https://www.horseracingnation.com/p/stakes-schedule
+belmont-oaks-invitational-stakes,Belmont Oaks Invitational Stakes,ベルモントオークスインビテーショナルステークス,belmont-park,2027-07-04,tentative,G1,,turf,2012,false,,https://en.wikipedia.org/wiki/Belmont_Oaks
+great-lady-m-stakes,Great Lady M. Stakes,,los-alamitos,2027-07-04,tentative,G2,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+harvey-pack-stakes,Harvey Pack Stakes,,saratoga,2027-07-04,tentative,G3,,turf,1106,false,,https://www.americasbestracing.net/node/73670
+kelso-stakes,Kelso Stakes,,saratoga,2027-07-04,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+sanford-stakes,Sanford Stakes,,saratoga,2027-07-04,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+victory-ride-stakes,Victory Ride Stakes,,saratoga,2027-07-09,tentative,G3,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+indiana-derby,Indiana Derby,,horseshoe-indianapolis,2027-07-10,confirmed,G3,,dirt,1710,false,,https://www.caesars.com/content/dam/empire/uin/racing/pdfs/uin-2027-racing-calendar.pdf
+indiana-oaks,Indiana Oaks,,horseshoe-indianapolis,2027-07-10,tentative,G3,,dirt,1710,false,,https://www.caesars.com/horseshoe-indianapolis/racing
+prairie-meadows-cornhusker-handicap,Prairie Meadows Cornhusker Handicap,,prairie-meadows,2027-07-10,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+bowling-green-stakes,Bowling Green Stakes,,saratoga,2027-07-10,tentative,G3,,turf,2213,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+caress-stakes,Caress Stakes,,saratoga,2027-07-10,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+san-clemente-handicap,San Clemente Handicap,,del-mar,2027-07-17,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+san-diego-handicap,San Diego Handicap,,del-mar,2027-07-17,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/San_Diego_Handicap
+haskell-stakes,Haskell Stakes,ハスケルステークス,monmouth-park,2027-07-17,tentative,G1,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+matchmaker-stakes,Matchmaker Stakes,,monmouth-park,2027-07-17,tentative,G3,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+molly-pitcher-stakes,Molly Pitcher Stakes,,monmouth-park,2027-07-17,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+monmouth-cup-stakes,Monmouth Cup Stakes,,monmouth-park,2027-07-17,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+united-nations-stakes,United Nations Stakes,ユナイテッドネイションズステークス,monmouth-park,2027-07-17,tentative,G2,,turf,2213,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+coronation-cup-stakes,Coronation Cup Stakes,,saratoga,2027-07-17,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+diana-stakes,Diana Stakes,ダイアナステークス,saratoga,2027-07-17,tentative,G1,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+quick-call-stakes,Quick Call Stakes,,saratoga,2027-07-18,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+shuvee-stakes,Shuvee Stakes,シュヴィーハンデキャップ,saratoga,2027-07-23,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+bing-crosby-stakes,Bing Crosby Stakes,ビングクロスビーステークス,del-mar,2027-07-24,tentative,G1,,dirt,1207,false,,https://www.dmtc.com/racing/stakes-schedule
+monmouth-oaks,Monmouth Oaks,,monmouth-park,2027-07-24,tentative,G3,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+alfred-g-vanderbilt-handicap,Alfred G. Vanderbilt Handicap,アルフレッド・G・ヴァンダービルトハンデキャップ,saratoga,2027-07-24,tentative,G2,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+coaching-club-american-oaks,Coaching Club American Oaks,コーチングクラブアメリカンオークス,saratoga,2027-07-24,tentative,G1,,dirt,1811,false,,https://www.thoroughbreddailynews.com/hughes-u-s-s-valor-lead-inaugural-thoroughbred-championship-series-nominations/
+eddie-read-stakes,Eddie Read Stakes,エディーリードステークス,del-mar,2027-07-25,tentative,G2,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+honorable-miss-stakes,Honorable Miss Stakes,,saratoga,2027-07-25,tentative,G2,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+amsterdam-stakes,Amsterdam Stakes,,saratoga,2027-07-30,tentative,G2,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+arlington-million-stakes,Arlington Million Stakes,アーリントンミリオンステークス,colonial-downs,2027-07-31,tentative,G1,,turf,2012,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+beverly-d-stakes,Beverly D. Stakes,ビヴァリーD・ステークス,colonial-downs,2027-07-31,tentative,G2,,turf,1911,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+secretariat-stakes,Secretariat Stakes,セクレタリアトステークス,colonial-downs,2027-07-31,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+clement-l-hirsch-stakes,Clement L. Hirsch Stakes,クレメント・L・ハーシュステークス,del-mar,2027-07-31,tentative,G1,,dirt,1710,false,,https://www.dmtc.com/racing/stakes-schedule
+jim-dandy-stakes,Jim Dandy Stakes,ジムダンディステークス,saratoga,2027-07-31,tentative,G2,,dirt,1811,false,,https://www.thoroughbreddailynews.com/hughes-u-s-s-valor-lead-inaugural-thoroughbred-championship-series-nominations/
+lake-george-stakes,Lake George Stakes,,saratoga,2027-07-31,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+saratoga-special-stakes,Saratoga Special Stakes,,saratoga,2027-07-31,tentative,G2,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+adirondack-stakes,Adirondack Stakes,,saratoga,2027-08-01,confirmed,G3,,dirt,1308,false,,https://www.horseracingnation.com/p/stakes-schedule
+glens-falls-stakes,Glens Falls Stakes,,saratoga,2027-08-01,tentative,G2,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+national-museum-of-racing-hall-of-fame-stakes,National Museum of Racing Hall of Fame Stakes,アメリカ競馬名誉の殿堂博物館ステークス,saratoga,2027-08-06,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+saratoga-oaks-invitational-stakes,Saratoga Oaks Invitational Stakes,サラトガオークス,saratoga,2027-08-06,tentative,G2,,turf,1911,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+best-pal-stakes,Best Pal Stakes,,del-mar,2027-08-07,tentative,G3,,dirt,1207,false,,https://www.dmtc.com/racing/stakes-schedule
+yellow-ribbon-stakes,Yellow Ribbon Stakes,,del-mar,2027-08-07,tentative,G3,,turf,1710,false,,https://www.dmtc.com/racing/stakes-schedule
+fourstardave-stakes,Fourstardave Stakes,フォースターデイヴハンデキャップ,saratoga,2027-08-07,tentative,G1,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+saratoga-derby-invitational-stakes,Saratoga Derby Invitational Stakes,サラトガダービー,saratoga,2027-08-07,confirmed,G1,,turf,1911,false,,https://www.horseracingnation.com/p/stakes-schedule
+test-stakes,Test Stakes,テストステークス,saratoga,2027-08-07,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+whitney-stakes,Whitney Stakes,ホイットニーステークス,saratoga,2027-08-07,tentative,G1,,dirt,1811,false,,https://www.saratogaracetrack.com/racing/
+sorrento-stakes,Sorrento Stakes,,del-mar,2027-08-08,tentative,G3,,dirt,1207,false,,https://www.dmtc.com/racing/stakes-schedule
+west-virginia-derby,West Virginia Derby,,mountaineer,2027-08-08,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+troy-stakes,Troy Stakes,,saratoga,2027-08-08,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+philip-h-iselin-stakes,Philip H. Iselin Stakes,,monmouth-park,2027-08-14,tentative,G3,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+christophe-clement-turf-stakes,Christophe Clement Turf Stakes,ソードダンサーステークス,saratoga,2027-08-14,tentative,G1,,turf,2414,false,,https://en.wikipedia.org/wiki/Christophe_Clement_Turf_Stakes
+rancho-bernardo-stakes,Rancho Bernardo Stakes,,del-mar,2027-08-15,tentative,G3,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+mahony-stakes,Mahony Stakes,,saratoga,2027-08-15,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+del-mar-mile-stakes,Del Mar Mile Stakes,,del-mar,2027-08-21,tentative,G2,,turf,1609,false,,https://www.dmtc.com/racing/stakes-schedule
+del-mar-oaks,Del Mar Oaks,デルマーオークス,del-mar,2027-08-21,tentative,G1,,turf,1811,false,,https://www.dmtc.com/racing/stakes-schedule
+green-flash-handicap,Green Flash Handicap,,del-mar,2027-08-21,tentative,G2,,turf,1006,false,,https://www.dmtc.com/racing/stakes-schedule
+pacific-classic-stakes,Pacific Classic Stakes,パシフィッククラシックステークス,del-mar,2027-08-21,tentative,G1,,dirt,2012,false,,https://www.dmtc.com/racing/stakes-schedule
+alabama-stakes,Alabama Stakes,アラバマステークス,saratoga,2027-08-21,tentative,G1,,dirt,2012,false,,https://www.thoroughbreddailynews.com/hughes-u-s-s-valor-lead-inaugural-thoroughbred-championship-series-nominations/
+ballston-spa-stakes,Ballston Spa Stakes,,saratoga,2027-08-21,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+del-mar-derby,Del Mar Derby,,del-mar,2027-08-22,tentative,G3,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+charles-town-classic-stakes,Charles Town Classic Stakes,,charles-town,2027-08-27,tentative,G2,,dirt,1811,false,,https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/
+charles-town-oaks,Charles Town Oaks,,charles-town,2027-08-27,tentative,G3,,dirt,1408,false,,https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/
+waya-stakes,Waya Stakes,,saratoga,2027-08-27,tentative,G3,,turf,2213,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+del-mar-handicap,Del Mar Handicap,,del-mar,2027-08-28,tentative,G2,,turf,2213,false,,https://www.dmtc.com/racing/stakes-schedule
+pat-obrien-stakes,Pat O'Brien Stakes,パットオブライエンハンデキャップ,del-mar,2027-08-28,tentative,G2,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+torrey-pines-stakes,Torrey Pines Stakes,,del-mar,2027-08-28,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+kentucky-downs-ladies-turf-sprint-stakes,Kentucky Downs Ladies Turf Sprint Stakes,レディースターフスプリントステークス,kentucky-downs,2027-08-28,tentative,G1,,turf,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+ballerina-stakes,Ballerina Stakes,バレリーナステークス,saratoga,2027-08-28,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+forego-stakes,Forego Stakes,フォアゴーステークス,saratoga,2027-08-28,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+h-allen-jerkens-memorial-stakes,H. Allen Jerkens Memorial Stakes,H・アレン・ジャーケンスメモリアルステークス,saratoga,2027-08-28,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+lake-placid-stakes,Lake Placid Stakes,,saratoga,2027-08-28,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+personal-ensign-stakes,Personal Ensign Stakes,パーソナルエンスンステークス,saratoga,2027-08-28,tentative,G1,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+travers-stakes,Travers Stakes,トラヴァーズステークス,saratoga,2027-08-28,tentative,G1,,dirt,2012,false,,https://www.thoroughbreddailynews.com/hughes-u-s-s-valor-lead-inaugural-thoroughbred-championship-series-nominations/
+del-mar-debutante-stakes,Del Mar Debutante Stakes,デルマーデビュータントステークス,del-mar,2027-09-04,tentative,G1,,dirt,1408,false,,https://www.dmtc.com/racing/stakes-schedule
+del-mar-juvenile-turf-stakes,Del Mar Juvenile Turf Stakes,,del-mar,2027-09-04,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+kentucky-downs-ladies-turf-stakes,Kentucky Downs Ladies Turf Stakes,,kentucky-downs,2027-09-04,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+kentucky-downs-turf-sprint-stakes,Kentucky Downs Turf Sprint Stakes,,kentucky-downs,2027-09-04,tentative,G2,,turf,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+kentucky-turf-cup-invitational-stakes,Kentucky Turf Cup Invitational Stakes,,kentucky-downs,2027-09-04,tentative,G2,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+music-city-stakes,Music City Stakes,,kentucky-downs,2027-09-04,tentative,G2,,turf,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+nashville-derby-invitational-stakes,Nashville Derby Invitational Stakes,,kentucky-downs,2027-09-04,tentative,G2,,turf,2112,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+spinaway-stakes,Spinaway Stakes,スピナウェイステークス,saratoga,2027-09-04,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+with-anticipation-stakes,With Anticipation Stakes,,saratoga,2027-09-04,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+del-mar-futurity,Del Mar Futurity,デルマーフューチュリティステークス,del-mar,2027-09-05,tentative,G1,,dirt,1408,false,,https://www.dmtc.com/racing/stakes-schedule
+franklin-simpson-stakes,Franklin-Simpson Stakes,フランクリンシンプソンステークス,kentucky-downs,2027-09-05,tentative,G2,,turf,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+gun-runner-stakes-kentucky-downs,Gun Runner Stakes,,kentucky-downs,2027-09-05,tentative,G3,,turf,1609,false,,https://themintkentuckydowns.com/horsemen/
+kentucky-downs-ladies-marathon-invitational-stakes,Kentucky Downs Ladies Marathon Invitational Stakes,,kentucky-downs,2027-09-05,tentative,G3,,turf,2112,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+mint-millions-invitational-stakes,Mint Millions Invitational Stakes,,kentucky-downs,2027-09-05,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+hopeful-stakes-saratoga,Hopeful Stakes,ホープフルステークス,saratoga,2027-09-05,confirmed,G1,,dirt,1408,false,,https://www.horseracingnation.com/p/stakes-schedule
+prioress-stakes,Prioress Stakes,プライオレスステークス,saratoga,2027-09-05,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+old-dominion-derby,Old Dominion Derby,,colonial-downs,2027-09-06,tentative,G3,,turf,1811,false,,https://www.thoroughbreddailynews.com/virginia-derby-again-headlines-27-colonial-downs-meet/
+john-c-mabee-stakes,John C. Mabee Stakes,ジョン・C・マビーハンデキャップ,del-mar,2027-09-06,tentative,G2,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+dueling-grounds-oaks-invitational-stakes,Dueling Grounds Oaks Invitational Stakes,,kentucky-downs,2027-09-08,tentative,G3,,turf,2112,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+iroquois-stakes,Iroquois Stakes,,churchill-downs,2027-09-11,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+locust-grove-stakes,Locust Grove Stakes,,churchill-downs,2027-09-11,tentative,G2,,dirt,1710,false,,https://www.churchilldowns.com/horsemen/
+pocahontas-stakes,Pocahontas Stakes,,churchill-downs,2027-09-11,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+princess-rooney-stakes,Princess Rooney Stakes,プリンセスルーニーステークス,gulfstream-park,2027-09-11,tentative,G3,,dirt,1408,false,,https://en.wikipedia.org/wiki/Princess_Rooney_Stakes
+jockey-club-gold-cup,Jockey Club Gold Cup,ジョッキークラブゴールドカップ,belmont-park,2027-09-17,tentative,G1,,dirt,2012,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+presque-isle-downs-masters-stakes,Presque Isle Downs Masters Stakes,,presque-isle-downs,2027-09-17,tentative,G3,,synthetic,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+dogwood-stakes,Dogwood Stakes,,churchill-downs,2027-09-18,tentative,G3,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+cotillion-stakes,Cotillion Stakes,コティリオンステークス,parx,2027-09-18,confirmed,G1,,dirt,1710,false,,https://www.parxracing.com/pdf/live-racing-calendar.pdf
+gallant-bob-stakes,Gallant Bob Stakes,,parx,2027-09-18,tentative,G3,,dirt,1207,false,,https://www.parxracing.com/paderby.php
+pennsylvania-derby,Pennsylvania Derby,ペンシルベニアダービー,parx,2027-09-18,confirmed,G1,,dirt,1811,false,,https://www.parxracing.com/pdf/live-racing-calendar.pdf
+turf-monster-stakes,Turf Monster Stakes,,parx,2027-09-18,tentative,G3,,turf,1006,false,,https://en.wikipedia.org/wiki/Turf_Monster_Stakes
+beldame-stakes,Beldame Stakes,ベルデイムステークス,belmont-park,2027-09-24,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+woodward-stakes,Woodward Stakes,ウッドワードステークス,belmont-park,2027-09-25,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/Woodward_Stakes
+ack-ack-stakes,Ack Ack Stakes,,churchill-downs,2027-09-25,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+lukas-classic-stakes,Lukas Classic Stakes,,churchill-downs,2027-09-25,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+city-of-hope-mile-stakes,City of Hope Mile Stakes,,santa-anita,2027-09-25,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+eddie-d-stakes,Eddie D Stakes,,santa-anita,2027-09-25,tentative,G2,,turf,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+goodwood-stakes,Goodwood Stakes,グッドウッドステークス,santa-anita,2027-09-25,tentative,G1,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+john-c-harris-stakes,John C. Harris Stakes,,santa-anita,2027-09-25,tentative,G3,,turf,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+john-henry-turf-championship-stakes,John Henry Turf Championship Stakes,ジョンヘンリーターフチャンピオンシップステークス,santa-anita,2027-09-25,tentative,G2,,turf,2012,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+winter-memories-stakes,Winter Memories Stakes,,belmont-park,2027-09-26,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+oklahoma-derby,Oklahoma Derby,,remington-park,2027-09-26,tentative,G3,,dirt,1811,false,,https://www.remingtonpark.com/horsemen/
+santa-anita-sprint-championship-stakes,Santa Anita Sprint Championship Stakes,サンタアニタスプリントチャンピオンシップステークス,santa-anita,2027-09-26,tentative,G2,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+zenyatta-stakes,Zenyatta Stakes,ゼニヤッタステークス,santa-anita,2027-09-26,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+belmont-turf-sprint-stakes,Belmont Turf Sprint Stakes,,belmont-park,2027-09-30,tentative,G3,,turf,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+flower-bowl-stakes,Flower Bowl Stakes,フラワーボウルステークス,belmont-park,2027-09-30,tentative,G2,,turf,2213,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+gallant-bloom-stakes,Gallant Bloom Stakes,,belmont-park,2027-09-30,tentative,G2,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+joe-hirsch-turf-classic-stakes,Joe Hirsch Turf Classic Stakes,ジョーハーシュ・ターフクラシックステークス,belmont-park,2027-09-30,tentative,G1,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+vosburgh-stakes,Vosburgh Stakes,ヴォスバーグステークス,belmont-park,2027-09-30,tentative,G3,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+alcibiades-stakes,Alcibiades Stakes,アルシバイアディーズステークス,keeneland,2027-10-01,tentative,G1,,dirt,1710,false,,https://en.wikipedia.org/wiki/Alcibiades_Stakes
+jessamine-stakes,Jessamine Stakes,,keeneland,2027-10-01,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+phoenix-stakes,Phoenix Stakes,,keeneland,2027-10-01,tentative,G2,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+champagne-stakes,Champagne Stakes,シャンペンステークス,belmont-park,2027-10-02,tentative,G1,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+frizette-stakes,Frizette Stakes,フリゼットステークス,belmont-park,2027-10-02,tentative,G1,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+futurity-stakes,Futurity Stakes,フューチュリティステークス,belmont-park,2027-10-02,tentative,G3,,turf,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+matron-stakes-belmont-park,Matron Stakes,メイトロンステークス,belmont-park,2027-10-02,tentative,G3,,turf,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+miss-grillo-stakes,Miss Grillo Stakes,,belmont-park,2027-10-02,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+pilgrim-stakes,Pilgrim Stakes,,belmont-park,2027-10-02,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+delaware-handicap,Delaware Handicap,デラウェアハンデキャップ,delaware-park,2027-10-02,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+breeders-futurity-stakes,Breeders' Futurity Stakes,ブリーダーズフューチュリティステークス,keeneland,2027-10-02,tentative,G1,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+first-lady-stakes,First Lady Stakes,ファーストレディステークス,keeneland,2027-10-02,tentative,G1,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+thoroughbred-club-of-america-stakes,Thoroughbred Club of America Stakes,,keeneland,2027-10-02,tentative,G2,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+turf-mile-stakes,Turf Mile Stakes,キーンランドターフマイルステークス,keeneland,2027-10-02,tentative,G1,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+woodford-stakes,Woodford Stakes,,keeneland,2027-10-02,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+american-pharoah-stakes,American Pharoah Stakes,アメリカンファラオステークス,santa-anita,2027-10-02,tentative,G1,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+chillingworth-stakes,Chillingworth Stakes,,santa-anita,2027-10-02,tentative,G3,,dirt,1308,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+oak-leaf-stakes,Oak Leaf Stakes,シャンデリアステークス,santa-anita,2027-10-02,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+rodeo-drive-stakes,Rodeo Drive Stakes,ロデオドライブステークス,santa-anita,2027-10-02,tentative,G2,,turf,2012,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+bourbon-stakes,Bourbon Stakes,,keeneland,2027-10-03,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+indian-summer-stakes,Indian Summer Stakes,,keeneland,2027-10-03,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+spinster-stakes,Spinster Stakes,スピンスターステークス,keeneland,2027-10-03,tentative,G1,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+surfer-girl-stakes,Surfer Girl Stakes,,santa-anita,2027-10-03,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+zuma-beach-stakes,Zuma Beach Stakes,,santa-anita,2027-10-03,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+sycamore-stakes,Sycamore Stakes,,keeneland,2027-10-08,tentative,G2,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+hill-prince-stakes,Hill Prince Stakes,ヒルプリンスステークス,belmont-park,2027-10-09,tentative,G3,,turf,1911,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+queen-elizabeth-ii-challenge-cup-stakes,Queen Elizabeth II Challenge Cup Stakes,クイーンエリザベス2世チャレンジカップステークス,keeneland,2027-10-09,tentative,G1,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+franklin-stakes,Franklin Stakes,,keeneland,2027-10-10,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+perryville-stakes,Perryville Stakes,,keeneland,2027-10-16,tentative,G2,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+raven-run-stakes,Raven Run Stakes,,keeneland,2027-10-16,tentative,G2,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+dowager-stakes,Dowager Stakes,,keeneland,2027-10-17,tentative,G3,,turf,2414,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+sands-point-stakes,Sands Point Stakes,,belmont-park,2027-10-22,tentative,G3,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+valley-view-stakes,Valley View Stakes,,keeneland,2027-10-22,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+bryan-station-stakes,Bryan Station Stakes,,keeneland,2027-10-23,tentative,G2,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+fayette-stakes,Fayette Stakes,,keeneland,2027-10-23,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+glen-cove-stakes,Glen Cove Stakes,,belmont-park,2027-10-24,tentative,G3,,turf,1408,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
+street-sense-stakes,Street Sense Stakes,,churchill-downs,2027-10-24,tentative,G3,,dirt,1710,false,,https://en.wikipedia.org/wiki/Street_Sense_Stakes
+autumn-miss-stakes,Autumn Miss Stakes,,santa-anita,2027-10-24,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+breeders-cup-juvenile,Breeders' Cup Juvenile,ブリーダーズカップ・ジュヴェナイル,belmont-park,2027-10-29,confirmed,G1,,dirt,1710,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-juvenile-fillies,Breeders' Cup Juvenile Fillies,ブリーダーズカップ・ジュヴェナイルフィリーズ,belmont-park,2027-10-29,confirmed,G1,,dirt,1710,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-juvenile-fillies-turf,Breeders' Cup Juvenile Fillies Turf,ブリーダーズカップ・ジュヴェナイルフィリーズターフ,belmont-park,2027-10-29,confirmed,G1,,turf,1609,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-juvenile-turf,Breeders' Cup Juvenile Turf,ブリーダーズカップ・ジュヴェナイルターフ,belmont-park,2027-10-29,confirmed,G1,,turf,1609,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-juvenile-turf-sprint,Breeders' Cup Juvenile Turf Sprint,ブリーダーズカップ・ジュヴェナイルターフスプリント,belmont-park,2027-10-29,confirmed,G1,,turf,1106,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+thoroughbred-aftercare-alliance-stakes,Thoroughbred Aftercare Alliance Stakes,サラブレッドアフターケアアライアンスステークス,belmont-park,2027-10-29,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/Thoroughbred_Aftercare_Alliance_Stakes
+breeders-cup-classic,Breeders' Cup Classic,ブリーダーズカップ・クラシック,belmont-park,2027-10-30,confirmed,G1,,dirt,2012,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-dirt-mile,Breeders' Cup Dirt Mile,ブリーダーズカップ・ダートマイル,belmont-park,2027-10-30,confirmed,G1,,dirt,1609,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-distaff,Breeders' Cup Distaff,ブリーダーズカップ・ディスタフ,belmont-park,2027-10-30,confirmed,G1,,dirt,1811,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-filly-and-mare-sprint,Breeders' Cup Filly & Mare Sprint,ブリーダーズカップ・フィリー&メアスプリント,belmont-park,2027-10-30,confirmed,G1,,dirt,1408,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-filly-and-mare-turf,Breeders' Cup Filly & Mare Turf,ブリーダーズカップ・フィリー&メアターフ,belmont-park,2027-10-30,confirmed,G1,,turf,2012,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-mile,Breeders' Cup Mile,ブリーダーズカップ・マイル,belmont-park,2027-10-30,confirmed,G1,,turf,1609,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-sprint,Breeders' Cup Sprint,ブリーダーズカップ・スプリント,belmont-park,2027-10-30,confirmed,G1,,dirt,1207,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-turf,Breeders' Cup Turf,ブリーダーズカップ・ターフ,belmont-park,2027-10-30,confirmed,G1,,turf,2414,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+breeders-cup-turf-sprint,Breeders' Cup Turf Sprint,ブリーダーズカップ・ターフスプリント,belmont-park,2027-10-30,confirmed,G1,,turf,1207,false,,https://www.thoroughbreddailynews.com/belmont-stakes-breeders-cup-return-to-belmont-park-for-2027-wood-pushed-forward/
+goldikova-stakes,Goldikova Stakes,,santa-anita,2027-10-30,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+forty-niner-stakes,Forty Niner Stakes,,belmont-park,2027-10-31,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+twilight-derby,Twilight Derby,,santa-anita,2027-10-31,tentative,G2,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+mother-goose-stakes,Mother Goose Stakes,マザーグースステークス,belmont-park,2027-11-06,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+river-city-stakes,River City Stakes,,churchill-downs,2027-11-06,tentative,G3,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+pebbles-stakes,Pebbles Stakes,,belmont-park,2027-11-20,tentative,G3,,turf,1609,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
+commonwealth-turf-stakes,Commonwealth Turf Stakes,,churchill-downs,2027-11-20,tentative,G3,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+native-diver-stakes,Native Diver Stakes,,del-mar,2027-11-20,tentative,G3,,dirt,1811,false,,https://www.dmtc.com/racing/stakes-schedule
+manila-stakes,Manila Stakes,,belmont-park,2027-11-21,tentative,G3,,turf,1609,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
+falls-city-stakes,Falls City Stakes,,churchill-downs,2027-11-25,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+clark-stakes,Clark Stakes,クラークステークス,churchill-downs,2027-11-26,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+mrs-revere-stakes,Mrs. Revere Stakes,,churchill-downs,2027-11-26,tentative,G2,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+hollywood-turf-cup-stakes,Hollywood Turf Cup Stakes,ハリウッドターフカップステークス,del-mar,2027-11-26,tentative,G3,,turf,2414,false,,https://www.dmtc.com/racing/stakes-schedule
+jockey-club-derby-invitational-stakes,Jockey Club Derby Invitational Stakes,ジョッキークラブダービー,belmont-park,2027-11-27,tentative,G2,,turf,2112,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
+jockey-club-oaks-invitational-stakes,Jockey Club Oaks Invitational Stakes,ジョッキークラブオークス,belmont-park,2027-11-27,tentative,G3,,turf,2112,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
+long-island-stakes,Long Island Stakes,,belmont-park,2027-11-27,tentative,G3,,turf,2213,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+man-o-war-stakes,Man o' War Stakes,マンノウォーステークス,belmont-park,2027-11-27,tentative,G2,,turf,2012,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+golden-rod-stakes,Golden Rod Stakes,,churchill-downs,2027-11-27,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+kentucky-jockey-club-stakes,Kentucky Jockey Club Stakes,,churchill-downs,2027-11-27,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+hollywood-derby,Hollywood Derby,ハリウッドダービー,del-mar,2027-11-27,tentative,G1,,turf,1811,false,,https://www.dmtc.com/racing/stakes-schedule
+jimmy-durante-stakes,Jimmy Durante Stakes,,del-mar,2027-11-27,tentative,G3,,turf,1609,false,,https://www.dmtc.com/racing/stakes-schedule
+seabiscuit-handicap,Seabiscuit Handicap,シービスケットハンデキャップ,del-mar,2027-11-27,tentative,G2,,turf,1710,false,,https://www.dmtc.com/racing/stakes-schedule
+chilukki-stakes,Chilukki Stakes,,churchill-downs,2027-11-28,tentative,G3,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+bayakoa-stakes-del-mar,Bayakoa Stakes,,del-mar,2027-11-28,tentative,G3,,dirt,1609,false,,https://www.dmtc.com/racing/stakes-schedule
+cecil-b-demille-stakes,Cecil B. DeMille Stakes,,del-mar,2027-11-28,tentative,G3,,turf,1609,false,,https://www.dmtc.com/racing/stakes-schedule
+matriarch-stakes,Matriarch Stakes,メートリアークステークス,del-mar,2027-11-28,tentative,G1,,turf,1609,false,,https://www.dmtc.com/racing/stakes-schedule
+brooklyn-stakes,Brooklyn Stakes,ブルックリンハンデキャップ,belmont-park,2027-12-04,tentative,G2,,dirt,2414,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
+cigar-mile-handicap,Cigar Mile Handicap,シガーマイルハンデキャップ,belmont-park,2027-12-04,tentative,G2,,dirt,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+demoiselle-stakes,Demoiselle Stakes,,belmont-park,2027-12-04,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+elite-power-stakes,Elite Power Stakes,,belmont-park,2027-12-04,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+remsen-stakes,Remsen Stakes,,belmont-park,2027-12-04,tentative,G2,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+starlet-stakes,Starlet Stakes,スターレットステークス,los-alamitos,2027-12-04,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+comely-stakes,Comely Stakes,,belmont-park,2027-12-05,tentative,G3,,dirt,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+los-alamitos-futurity,Los Alamitos Futurity,ロスアラミトスフューチュリティ,los-alamitos,2027-12-11,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
+red-smith-stakes,Red Smith Stakes,,belmont-park,2027-12-26,tentative,G2,,synthetic,1911,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
+fort-lauderdale-stakes,Fort Lauderdale Stakes,,gulfstream-park,2027-12-26,tentative,G3,,turf,1811,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
+harlans-holiday-stakes,Harlan's Holiday Stakes,,gulfstream-park,2027-12-26,tentative,G3,,dirt,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
+american-oaks,American Oaks,アメリカンオークスステークス,santa-anita,2027-12-26,tentative,G1,,turf,2012,false,,https://www.santaanita.com/racing-information/stakes-schedule/
+joe-hernandez-stakes,Joe Hernandez Stakes,,santa-anita,2027-12-26,tentative,G3,,turf,1308,false,,https://www.santaanita.com/racing-information/stakes-schedule/
+la-brea-stakes,La Brea Stakes,ラブレアステークス,santa-anita,2027-12-26,tentative,G1,,dirt,1408,false,,https://www.santaanita.com/racing-information/stakes-schedule/
+laffit-pincay-jr-stakes,Laffit Pincay Jr. Stakes,,santa-anita,2027-12-26,tentative,G2,,dirt,1710,false,,https://www.santaanita.com/racing-information/stakes-schedule/
+malibu-stakes,Malibu Stakes,マリブステークス,santa-anita,2027-12-26,tentative,G1,,dirt,1408,false,,https://www.santaanita.com/racing-information/stakes-schedule/
+mathis-mile-stakes,Mathis Mile Stakes,,santa-anita,2027-12-26,tentative,G2,,turf,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
+san-gabriel-stakes,San Gabriel Stakes,,santa-anita,2027-12-30,tentative,G3,,turf,1811,false,,https://www.horseracingnation.com/p/stakes-schedule

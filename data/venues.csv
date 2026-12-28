@@ -24,5 +24,134 @@ himeji,Himeji Racecourse,姫路競馬場,JP,Hyogo,Asia/Tokyo,34.85628,134.70122,
 kochi,Kochi Racecourse,高知競馬場,JP,Kochi,Asia/Tokyo,33.50319,133.53056,dirt,right,gallop,NAR,active,1100,https://ja.wikipedia.org/wiki/%E9%AB%98%E7%9F%A5%E7%AB%B6%E9%A6%AC%E5%A0%B4
 saga,Saga Racecourse,佐賀競馬場,JP,Saga,Asia/Tokyo,33.34936,130.47086,dirt,right,gallop,NAR,active,1100,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%B3%80%E7%AB%B6%E9%A6%AC%E5%A0%B4
 obihiro,Obihiro Racecourse,帯広競馬場,JP,Hokkaido,Asia/Tokyo,42.92100,143.18217,dirt,straight,banei,NAR,active,200,https://ja.wikipedia.org/wiki/%E5%B8%AF%E5%BA%83%E7%AB%B6%E9%A6%AC%E5%A0%B4
+arizona-downs,Arizona Downs,,US,Arizona,America/Phoenix,34.64647,-112.28085,dirt,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Arizona_Downs
+rillito-park,Rillito Park,,US,Arizona,America/Phoenix,32.28972,-110.95667,dirt,left,gallop,US,suspended,1006,https://www.pima.gov/
+turf-paradise,Turf Paradise,,US,Arizona,America/Phoenix,33.63480,-112.09250,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Turf_Paradise_Race_Course
+oaklawn-park,Oaklawn Park,オークローンパーク競馬場,US,Arkansas,America/Chicago,34.48390,-93.05920,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Oaklawn_Racing_Casino_Resort
+big-fresno-fair,The Big Fresno Fair,,US,California,America/Los_Angeles,36.73139,-119.74980,dirt,left,gallop,US,suspended,1609,https://en.wikipedia.org/wiki/The_Big_Fresno_Fair
+cal-expo,Cal Expo,,US,California,America/Los_Angeles,38.59324,-121.43412,dirt,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/California_Exposition
+del-mar,Del Mar Racetrack,デルマー競馬場,US,California,America/Los_Angeles,32.97610,-117.26200,dirt;turf,left,gallop,US,seasonal,1609,https://en.wikipedia.org/wiki/Del_Mar_Fairgrounds
+golden-gate-fields,Golden Gate Fields,ゴールデンゲートフィールズ競馬場,US,California,America/Los_Angeles,37.88500,-122.31111,turf;synthetic,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Golden_Gate_Fields
+humboldt-county-fair,Humboldt County Fairgrounds,,US,California,America/Los_Angeles,40.58590,-124.26340,dirt,left,gallop,US,suspended,805,https://www.humboldtcountyfair.org
+los-alamitos,Los Alamitos Race Course,ロスアラミトス競馬場,US,California,America/Los_Angeles,33.80722,-118.04394,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Los_Alamitos_Race_Course
+pleasanton-fairgrounds,Pleasanton Fairgrounds Racetrack,,US,California,America/Los_Angeles,37.66310,-121.88400,dirt,left,gallop,US,suspended,1609,https://en.wikipedia.org/wiki/Pleasanton_Fairgrounds_Racetrack
+santa-anita,Santa Anita Park,サンタアニタパーク競馬場,US,California,America/Los_Angeles,34.14064,-118.04435,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Santa_Anita_Park
+sonoma-county-fair,Sonoma County Fairgrounds,,US,California,America/Los_Angeles,38.43230,-122.70140,dirt;turf,left,gallop,US,suspended,1609,https://en.wikipedia.org/wiki/Sonoma_County_Fairgrounds
+arapahoe-park,Bally's Arapahoe Park,,US,Colorado,America/Denver,39.62944,-104.68583,dirt,left,gallop,US,seasonal,1609,https://en.wikipedia.org/wiki/Arapahoe_Park
+ballys-dover,Bally's Dover,,US,Delaware,America/New_York,39.18920,-75.53268,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Bally%27s_Dover
+delaware-park,Delaware Park,デラウェアパーク競馬場,US,Delaware,America/New_York,39.70390,-75.66890,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Delaware_Park_(casino)
+harrington-raceway,Harrington Raceway & Casino,,US,Delaware,America/New_York,38.91500,-75.57490,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Harrington_Raceway_%26_Casino
+calder,Calder Race Course,コールダー競馬場,US,Florida,America/New_York,25.96921,-80.24064,dirt;turf,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Calder_Casino
+gulfstream-park,Gulfstream Park,ガルフストリームパーク競馬場,US,Florida,America/New_York,25.97850,-80.13800,dirt;turf;synthetic,left,gallop,US,active,1811,https://en.wikipedia.org/wiki/Gulfstream_Park
+hialeah-park,Hialeah Park,ハイアリアパーク競馬場,US,Florida,America/New_York,25.84806,-80.27833,dirt;turf,left,gallop,US,closed,1811,https://en.wikipedia.org/wiki/Hialeah_Park_Race_Track
+pompano-park,Pompano Park,,US,Florida,America/New_York,26.22889,-80.15194,dirt,left,harness,US,closed,1006,https://en.wikipedia.org/wiki/Harrah%27s_Pompano_Beach
+tampa-bay-downs,Tampa Bay Downs,,US,Florida,America/New_York,28.04830,-82.64560,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Tampa_Bay_Downs
+cassia-county-fair,Cassia County Fair,,US,Idaho,America/Boise,42.54010,-113.78850,dirt,left,gallop,US,seasonal,,https://www.cassiacountyfair.com/
+eastern-idaho-state-fair,Eastern Idaho State Fair,,US,Idaho,America/Boise,43.19470,-112.34100,dirt,left,gallop,US,seasonal,805,https://en.wikipedia.org/wiki/Eastern_Idaho_State_Fair
+jerome-county-fair,Jerome County Fair,,US,Idaho,America/Boise,42.72590,-114.52780,dirt,left,gallop,US,seasonal,805,https://isp.idaho.gov/racing/
+oneida-county-fair,Oneida County Fair,,US,Idaho,America/Boise,42.17460,-112.23990,dirt,left,gallop,US,seasonal,,https://isp.idaho.gov/racing/
+pocatello-downs,Pocatello Downs,,US,Idaho,America/Boise,42.92340,-112.43480,dirt,left,gallop,US,seasonal,1609,https://isp.idaho.gov/racing/
+arlington-park,Arlington Park,アーリントンパーク競馬場,US,Illinois,America/Chicago,42.09092,-88.01022,turf;synthetic,left,gallop,US,closed,1811,https://en.wikipedia.org/wiki/Arlington_Park
+du-quoin-state-fairgrounds,Du Quoin State Fairgrounds Racetrack,,US,Illinois,America/Chicago,37.98278,-89.22306,dirt,left,harness,US,seasonal,1609,https://en.wikipedia.org/wiki/DuQuoin_State_Fairgrounds_Racetrack
+fairmount-park,Fairmount Park Casino and Racing,,US,Illinois,America/Chicago,38.66310,-90.03560,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Fairmount_Park_Racetrack
+hawthorne,Hawthorne Race Course,,US,Illinois,America/Chicago,41.82700,-87.74400,dirt;turf,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Hawthorne_Race_Course
+illinois-state-fairgrounds,Illinois State Fairgrounds Racetrack,,US,Illinois,America/Chicago,39.83806,-89.63889,dirt,left,harness,US,seasonal,1609,https://en.wikipedia.org/wiki/Illinois_State_Fairgrounds_Racetrack
+harrahs-hoosier-park,Harrah's Hoosier Park,,US,Indiana,America/Indiana/Indianapolis,40.07222,-85.63889,dirt,left,harness,US,active,1408,https://en.wikipedia.org/wiki/Hoosier_Park
+horseshoe-indianapolis,Horseshoe Indianapolis,,US,Indiana,America/Indiana/Indianapolis,39.58862,-85.82563,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Horseshoe_Indianapolis
+prairie-meadows,Prairie Meadows,,US,Iowa,America/Chicago,41.65480,-93.48840,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Prairie_Meadows
+eureka-downs,Eureka Downs,,US,Kansas,America/Chicago,37.82060,-96.27660,dirt,left,gallop,US,seasonal,,https://en.wikipedia.org/wiki/Eureka_Downs
 churchill-downs,Churchill Downs,チャーチルダウンズ競馬場,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Churchill_Downs
-belmont-park,Belmont Park,ベルモントパーク競馬場,US,New York,America/New_York,40.71500,-73.72278,dirt;turf,left,gallop,US,active,2414,https://en.wikipedia.org/wiki/Belmont_Park
+cumberland-run,Cumberland Run,,US,Kentucky,America/New_York,36.92207,-84.05762,dirt,left,harness,US,seasonal,1006,https://themintcumberlandrun.com/
+ellis-park,Ellis Park,,US,Kentucky,America/Chicago,37.91610,-87.54420,dirt;turf,left,gallop,US,seasonal,1811,https://en.wikipedia.org/wiki/Ellis_Park_Race_Course
+keeneland,Keeneland,キーンランド競馬場,US,Kentucky,America/New_York,38.04556,-84.61056,dirt;turf,left,gallop,US,active,1710,https://en.wikipedia.org/wiki/Keeneland
+kentucky-downs,Kentucky Downs,ケンタッキーダウンズ競馬場,US,Kentucky,America/Chicago,36.64150,-86.56230,turf,left,gallop,US,seasonal,2112,https://en.wikipedia.org/wiki/Kentucky_Downs
+oak-grove,"Oak Grove Racing, Gaming & Hotel",,US,Kentucky,America/Chicago,36.65850,-87.43910,dirt,left,harness,US,active,1006,https://www.oakgrovegaming.com/
+sandy-ridge,Sandy Ridge,,US,Kentucky,America/New_York,38.40080,-82.71430,dirt,left,gallop,US,seasonal,,https://sandyridge.com/
+the-red-mile,The Red Mile,,US,Kentucky,America/New_York,38.04420,-84.51830,dirt,left,harness,US,active,1609,https://en.wikipedia.org/wiki/The_Red_Mile
+turfway-park,Turfway Park,,US,Kentucky,America/New_York,39.02520,-84.63491,synthetic,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Turfway_Park
+delta-downs,Delta Downs,デルタダウンズ競馬場,US,Louisiana,America/Chicago,30.19400,-93.62300,dirt,left,gallop,US,active,1207,https://en.wikipedia.org/wiki/Delta_Downs
+evangeline-downs,Evangeline Downs,,US,Louisiana,America/Chicago,30.52610,-92.06030,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Evangeline_Downs
+fair-grounds,Fair Grounds,フェアグラウンズ競馬場,US,Louisiana,America/Chicago,29.98380,-90.08110,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Fair_Grounds_Race_Course
+louisiana-downs,Louisiana Downs,ルイジアナダウンズ競馬場,US,Louisiana,America/Chicago,32.54720,-93.62460,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Louisiana_Downs
+bangor-raceway,Bangor Raceway,,US,Maine,America/New_York,44.78810,-68.77690,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Hollywood_Casino_Hotel_%26_Raceway_Bangor
+first-tracks-cumberland,First Tracks Cumberland,,US,Maine,America/New_York,43.79850,-70.26060,dirt,left,harness,US,active,805,https://firsttrackscumberland.com/
+scarborough-downs,Scarborough Downs,,US,Maine,America/New_York,43.59987,-70.35207,dirt,left,harness,US,closed,805,https://en.wikipedia.org/wiki/Scarborough_Downs
+laurel-park,Laurel Park,ローレルパーク競馬場,US,Maryland,America/New_York,39.10390,-76.83080,dirt;turf,left,gallop,US,active,1811,https://en.wikipedia.org/wiki/Laurel_Park_(race_track)
+ocean-downs,Ocean Downs,,US,Maryland,America/New_York,38.35240,-75.16390,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Ocean_Downs
+pimlico,Pimlico Race Course,ピムリコ競馬場,US,Maryland,America/New_York,39.35361,-76.67306,dirt;turf,left,gallop,US,seasonal,1609,https://en.wikipedia.org/wiki/Pimlico_Race_Course
+rosecroft-raceway,Rosecroft Raceway,,US,Maryland,America/New_York,38.79530,-76.96000,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Rosecroft_Raceway
+timonium,Timonium Racetrack (Maryland State Fair),,US,Maryland,America/New_York,39.44472,-76.63000,dirt,left,gallop,US,seasonal,1006,https://en.wikipedia.org/wiki/Maryland_State_Fair
+plainridge-park,Plainridge Park Casino,,US,Massachusetts,America/New_York,42.03390,-71.30240,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Plainridge_Park_Casino
+suffolk-downs,Suffolk Downs,,US,Massachusetts,America/New_York,42.39000,-71.01000,dirt;turf,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Suffolk_Downs
+barry-expo-center,Barry Expo Center,,US,Michigan,America/Detroit,42.68120,-85.39630,dirt,left,harness,US,seasonal,805,https://www.northvilledowns.com/
+northville-downs,Northville Downs,,US,Michigan,America/Detroit,42.43120,-83.48330,dirt,left,harness,US,closed,805,https://www.northvilledowns.com/
+canterbury-park,Canterbury Park,,US,Minnesota,America/Chicago,44.78963,-93.48010,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Canterbury_Park
+running-aces,Running Aces Casino & Racetrack,,US,Minnesota,America/Chicago,45.24452,-93.03379,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Running_Aces_Casino_%26_Racetrack
+eastern-montana-fairgrounds,Eastern Montana Fairgrounds,,US,Montana,America/Denver,46.39810,-105.85960,dirt,left,gallop,US,seasonal,,https://easternmontanafair.gov/
+montana-expopark,Montana ExpoPark,,US,Montana,America/Denver,47.51389,-111.31917,dirt,left,gallop,US,suspended,,https://en.wikipedia.org/wiki/Montana_ExpoPark
+atokad-downs,Atokad Downs,,US,Nebraska,America/Chicago,42.44209,-96.42995,dirt,left,gallop,US,seasonal,1006,https://en.wikipedia.org/wiki/Atokad_Downs
+fonner-park,Fonner Park,,US,Nebraska,America/Chicago,40.90611,-98.32806,dirt,left,gallop,US,seasonal,1006,https://en.wikipedia.org/wiki/Fonner_Park
+harrahs-columbus,Harrah's Columbus Racing & Casino,,US,Nebraska,America/Chicago,41.45292,-97.40262,dirt,left,gallop,US,seasonal,1609,https://nrgc.nebraska.gov/
+horsemens-park,Horsemen's Park,,US,Nebraska,America/Chicago,41.20764,-96.01199,dirt,left,gallop,US,seasonal,1006,https://en.wikipedia.org/wiki/Horsemen%27s_Park
+lake-mac,Lake Mac Casino Resort & Racetrack,,US,Nebraska,America/Denver,41.11126,-101.72324,dirt,left,gallop,US,seasonal,1006,https://nrgc.nebraska.gov/
+legacy-downs,Legacy Downs,,US,Nebraska,America/Chicago,40.72650,-96.71800,dirt,left,gallop,US,seasonal,1408,https://nrgc.nebraska.gov/
+elko-county-fairgrounds,Elko County Fairgrounds,,US,Nevada,America/Los_Angeles,40.84353,-115.76118,dirt,left,gallop,US,seasonal,805,https://elkocountyfair.com/
+white-pine-county-fairgrounds,White Pine County Fairgrounds,,US,Nevada,America/Los_Angeles,39.26922,-114.85268,dirt,left,gallop,US,seasonal,805,https://www.whitepinecounty.net/
+freehold-raceway,Freehold Raceway,,US,New Jersey,America/New_York,40.25500,-74.28762,dirt,left,harness,US,closed,805,https://en.wikipedia.org/wiki/Freehold_Raceway
+meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.81750,-74.07250,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Meadowlands_Racetrack
+monmouth-park,Monmouth Park,モンマスパーク競馬場,US,New Jersey,America/New_York,40.30968,-74.01449,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Monmouth_Park_Racetrack
+albuquerque-downs,The Downs at Albuquerque,,US,New Mexico,America/Denver,35.08060,-106.57230,dirt,left,gallop,US,active,1609,https://www.exponm.com/
+ruidoso-downs,Ruidoso Downs,,US,New Mexico,America/Denver,33.33170,-105.60800,dirt,left,gallop,US,suspended,,https://en.wikipedia.org/wiki/Ruidoso_Downs_Race_Track
+sunland-park,Sunland Park,,US,New Mexico,America/Denver,31.80640,-106.55900,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Sunland_Park_Racetrack_%26_Casino
+sunray-park,SunRay Park,,US,New Mexico,America/Denver,36.70010,-108.09870,dirt,left,gallop,US,seasonal,1207,https://www.sunraygaming.com/
+zia-park,Zia Park,,US,New Mexico,America/Denver,32.75080,-103.18750,dirt,left,gallop,US,seasonal,1609,https://www.ziaparkcasino.com/
+aqueduct,Aqueduct Racetrack,アケダクト競馬場,US,New York,America/New_York,40.67222,-73.82972,dirt;turf,left,gallop,US,closed,1811,https://en.wikipedia.org/wiki/Aqueduct_Racetrack
+batavia-downs,Batavia Downs,,US,New York,America/New_York,43.00970,-78.20510,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Batavia_Downs
+belmont-park,Belmont Park,ベルモントパーク競馬場,US,New York,America/New_York,40.71500,-73.72278,dirt;turf;synthetic,left,gallop,US,active,2414,https://en.wikipedia.org/wiki/Belmont_Park
+buffalo-raceway,Buffalo Raceway,,US,New York,America/New_York,42.73590,-78.81520,dirt,left,harness,US,active,805,https://www.buffaloraceway.com/
+finger-lakes,Finger Lakes Gaming & Racetrack,,US,New York,America/New_York,42.97120,-77.34350,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Finger_Lakes_Gaming_and_Race_Track
+goshen-historic-track,Goshen Historic Track,,US,New York,America/New_York,41.40222,-74.31944,dirt,left,harness,US,seasonal,805,https://en.wikipedia.org/wiki/Historic_Track
+monticello-raceway,Monticello Raceway,,US,New York,America/New_York,41.66870,-74.71460,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Monticello_Raceway
+saratoga,Saratoga Race Course,サラトガ競馬場,US,New York,America/New_York,43.07167,-73.76861,dirt;turf,left,gallop,US,active,1811,https://en.wikipedia.org/wiki/Saratoga_Race_Course
+saratoga-casino-hotel,Saratoga Casino Hotel,,US,New York,America/New_York,43.06150,-73.77380,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Saratoga_Casino_Hotel
+tioga-downs,Tioga Downs,,US,New York,America/New_York,42.02530,-76.41570,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Tioga_Downs
+vernon-downs,Vernon Downs,,US,New York,America/New_York,43.06810,-75.53110,dirt,left,harness,US,active,1408,https://en.wikipedia.org/wiki/Vernon_Downs
+yonkers-raceway,Yonkers Raceway,,US,New York,America/New_York,40.91802,-73.86529,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Yonkers_Raceway_%26_Empire_City_Casino
+chippewa-downs,Chippewa Downs,,US,North Dakota,America/Chicago,48.84100,-99.74800,dirt,left,gallop,US,seasonal,,https://www.racingcommission.nd.gov/
+north-dakota-horse-park,North Dakota Horse Park,,US,North Dakota,America/Chicago,46.90130,-96.87740,dirt,left,gallop,US,seasonal,1207,https://en.wikipedia.org/wiki/North_Dakota_Horse_Park
+belterra-park,Belterra Park,,US,Ohio,America/New_York,39.05080,-84.40840,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Belterra_Park_Gaming_%26_Entertainment_Center
+dayton-raceway,Hollywood Gaming at Dayton Raceway,,US,Ohio,America/New_York,39.81680,-84.17250,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Hollywood_Gaming_at_Dayton_Raceway
+delaware-county-fairgrounds,Delaware County Fairgrounds,,US,Ohio,America/New_York,40.31655,-83.07597,dirt,left,harness,US,seasonal,805,https://en.wikipedia.org/wiki/Delaware_County_Fairgrounds_racetrack
+mahoning-valley,Hollywood Gaming at Mahoning Valley Race Course,,US,Ohio,America/New_York,41.11694,-80.76167,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Hollywood_Gaming_at_Mahoning_Valley_Race_Course
+miami-valley-gaming,Miami Valley Gaming,,US,Ohio,America/New_York,39.44610,-84.20830,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Miami_Valley_Gaming
+northfield-park,MGM Northfield Park,,US,Ohio,America/New_York,41.34920,-81.52140,dirt,left,harness,US,active,805,https://en.wikipedia.org/wiki/Northfield_Park_Racino
+scioto-downs,Eldorado Gaming Scioto Downs,,US,Ohio,America/New_York,39.84060,-82.99580,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Eldorado_Gaming_Scioto_Downs
+thistledown,JACK Thistledown Racino,,US,Ohio,America/New_York,41.43710,-81.53030,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Jack_Thistledown_Racino
+fair-meadows,Fair Meadows Race Track,,US,Oklahoma,America/Chicago,36.13700,-95.92420,dirt,left,gallop,US,seasonal,1609,https://en.wikipedia.org/wiki/Fair_Meadows_Race_Track
+remington-park,Remington Park,,US,Oklahoma,America/Chicago,35.52830,-97.46860,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Remington_Park
+will-rogers-downs,Will Rogers Downs,,US,Oklahoma,America/Chicago,36.31110,-95.53250,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Will_Rogers_Downs
+crooked-river-roundup,Crooked River Roundup,,US,Oregon,America/Los_Angeles,44.29280,-120.84090,dirt,left,gallop,US,seasonal,805,https://crookedriverroundup.com
+eastern-oregon-livestock-show,Eastern Oregon Livestock Show,,US,Oregon,America/Los_Angeles,45.21350,-117.85800,dirt,left,gallop,US,seasonal,,https://easternoregonlivestockshow.com
+grants-pass-downs,Grants Pass Downs,,US,Oregon,America/Los_Angeles,42.42510,-123.34350,dirt,left,gallop,US,seasonal,805,https://racingontherogue.org
+portland-meadows,Portland Meadows,,US,Oregon,America/Los_Angeles,45.59140,-122.67280,dirt,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Portland_Meadows
+tillamook-county-fair,Tillamook County Fair,,US,Oregon,America/Los_Angeles,45.45670,-123.80750,dirt,left,gallop,US,seasonal,,https://tillamookfair.com
+harrahs-philadelphia,Harrah's Philadelphia,,US,Pennsylvania,America/New_York,39.84987,-75.34762,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Harrah%27s_Philadelphia
+meadows,Hollywood Casino at The Meadows,,US,Pennsylvania,America/New_York,40.22020,-80.19910,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Hollywood_Casino_at_The_Meadows
+mohegan-pennsylvania,Mohegan Pennsylvania,,US,Pennsylvania,America/New_York,41.26890,-75.81930,dirt,left,harness,US,active,1006,https://en.wikipedia.org/wiki/Mohegan_Pennsylvania
+parx,Parx Racing,パークスレーシング競馬場,US,Pennsylvania,America/New_York,40.11860,-74.95300,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Parx_Casino_and_Racing
+penn-national,Hollywood Casino at Penn National Race Course,,US,Pennsylvania,America/New_York,40.39670,-76.65860,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Hollywood_Casino_at_Penn_National_Race_Course
+presque-isle-downs,Presque Isle Downs,,US,Pennsylvania,America/New_York,42.06650,-80.03120,synthetic,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Presque_Isle_Downs_%26_Casino
+stanley-county-fairgrounds,Stanley County Fairgrounds,,US,South Dakota,America/Denver,44.35400,-100.37400,dirt,left,gallop,US,seasonal,,https://travelsouthdakota.com/
+gillespie-county-fairgrounds,Gillespie County Fairgrounds,,US,Texas,America/Chicago,30.24810,-98.90320,dirt,left,gallop,US,seasonal,1006,https://www.gillespiefair.com/
+lone-star-park,Lone Star Park,ローンスターパーク競馬場,US,Texas,America/Chicago,32.77361,-96.98639,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Lone_Star_Park
+retama-park,Retama Park,,US,Texas,America/Chicago,29.58500,-98.31500,dirt,left,gallop,US,seasonal,1609,https://en.wikipedia.org/wiki/Retama_Park
+sam-houston-race-park,Sam Houston Race Park,,US,Texas,America/Chicago,29.93040,-95.52870,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Sam_Houston_Race_Park
+weber-downs,Weber Downs,,US,Utah,America/Denver,41.27590,-111.99830,dirt,left,gallop,US,seasonal,,https://uqhra.com/
+colonial-downs,Colonial Downs,コロニアルダウンズ競馬場,US,Virginia,America/New_York,37.48604,-77.00567,dirt;turf,left,gallop,US,active,2012,https://en.wikipedia.org/wiki/Colonial_Downs
+shenandoah-downs,Shenandoah Downs,,US,Virginia,America/New_York,38.87410,-78.52260,dirt,left,harness,US,active,805,https://www.shenandoahdowns.com/
+emerald-downs,Emerald Downs,,US,Washington,America/Los_Angeles,47.32890,-122.23400,dirt,left,gallop,US,seasonal,1609,https://en.wikipedia.org/wiki/Emerald_Downs
+charles-town,Hollywood Casino at Charles Town Races,,US,West Virginia,America/New_York,39.29570,-77.84860,dirt,left,gallop,US,active,1207,https://en.wikipedia.org/wiki/Hollywood_Casino_at_Charles_Town_Races
+mountaineer,"Mountaineer Casino, Racetrack & Resort",,US,West Virginia,America/New_York,40.58030,-80.66170,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Mountaineer_Casino_Resort
+energy-downs,Energy Downs,,US,Wyoming,America/Denver,44.28015,-105.44561,dirt,left,gallop,US,seasonal,,https://307horseracing.com/
+sweetwater-downs,Sweetwater Downs,,US,Wyoming,America/Denver,41.63800,-109.24800,dirt,left,gallop,US,seasonal,805,https://www.sweetwaterevents.com/
+wyoming-downs,Wyoming Downs,,US,Wyoming,America/Denver,41.39090,-111.02860,dirt,left,gallop,US,seasonal,,https://www.wydowns.com/
