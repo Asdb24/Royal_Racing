@@ -50,6 +50,7 @@
     "silk": {
       "illustrative": "Áo nài minh hoạ",
       "altWithHorse": "Áo nài minh hoạ của {name}",
+      "altWithPattern": "Áo nài minh hoạ: {pattern}",
       "patterns": {
         "chevron": "Hoạ tiết chữ V",
         "hoop": "Hoạ tiết sọc ngang",
@@ -101,55 +102,55 @@
       "terms": {
         "g1": {
           "label": "G1",
-          "short": "Giải hạng cao nhất của mùa đua."
+          "short": "Hạng đua cao nhất, nơi các chú ngựa xuất sắc nhất mùa giải tranh tài cùng nhau."
         },
         "g2": {
           "label": "G2",
-          "short": "Giải phân hạng đứng ngay sau G1."
+          "short": "Giải lớn đứng ngay sau G1, thường là bước chạy đà trước các trận chung kết quan trọng."
         },
         "g3": {
           "label": "G3",
-          "short": "Cấp đầu tiên của nhóm giải phân hạng."
+          "short": "Cấp đầu tiên của nhóm giải đỉnh cao, nơi những chú ngựa đang lên thử sức với đối thủ mạnh."
         },
         "listed": {
           "label": "Listed",
-          "short": "Giải thưởng lớn đứng ngay dưới hạng G3."
+          "short": "Giải có tiền thưởng cao và nhiều chú ý, nằm ngay dưới ba cấp G1, G2 và G3."
         },
         "furlong": {
           "label": "furlong",
-          "short": "Một phần tám dặm, khoảng 201 m."
+          "short": "Đơn vị đo cự ly truyền thống của môn đua ngựa, bằng một phần tám dặm (khoảng 201 m)."
         },
         "turf": {
           "label": "sân cỏ",
-          "short": "Mặt đường đua trải cỏ tự nhiên."
+          "short": "Đường đua trồng cỏ tự nhiên, thường phù hợp với lối chạy mượt và bứt tốc nhanh."
         },
         "dirt": {
           "label": "sân cát",
-          "short": "Mặt đường đua bằng đất pha cát."
+          "short": "Đường đua bằng đất pha cát đầm chặt, rất phổ biến tại Mỹ và các trường địa phương ở Nhật."
         },
         "jump": {
           "label": "nhảy rào",
-          "short": "Cuộc đua vượt chướng ngại vật hoặc hàng rào."
+          "short": "Cuộc đua mà ngựa phải bật qua các hàng rào hoặc chướng ngại vật dọc đường, không chỉ chạy phẳng."
         },
         "handicap": {
           "label": "handicap",
-          "short": "Ngựa mạnh hơn phải mang thêm tạ cho công bằng."
+          "short": "Cuộc đua mà ngựa mạnh hơn sẽ mang thêm chút tạ để mọi con đều có cơ hội thắng công bằng hơn."
         },
         "direction": {
           "label": "chiều chạy",
-          "short": "Bên trái là ngược chiều, bên phải là thuận chiều kim đồng hồ."
+          "short": "Hướng ngựa chạy quanh sân bầu dục. Bên trái là ngược chiều, bên phải là thuận chiều kim đồng hồ."
         },
         "seating": {
           "label": "khán đài ghế số",
-          "short": "Có sẵn ghế đánh số riêng cho cả ngày đua."
+          "short": "Bạn có sẵn một ghế đánh số riêng trong suốt ngày đua, đi lại thoải mái mà không lo mất chỗ."
         },
         "draw": {
           "label": "ô xuất phát",
-          "short": "Số cổng lúc xuất phát; số nhỏ gần rào trong hơn."
+          "short": "Ô cổng xuất phát của mỗi chú ngựa. Số nhỏ nằm gần hàng rào trong hơn."
         },
         "photoFinish": {
           "label": "ảnh đích",
-          "short": "Ảnh chụp tại vạch đích để phân định thứ hạng sát nút."
+          "short": "Ảnh chụp từ camera ngay tại vạch đích để xác định ai về trước khi kết quả quá sát nút."
         }
       }
     },
@@ -173,7 +174,7 @@
     "states": {
       "retry": "Thử lại",
       "loadErrorTitle": "Không tải được dữ liệu",
-      "loadErrorBody": "Chưa kết nối được cơ sở dữ liệu. Vui lòng chờ giây lát rồi thử lại."
+      "loadErrorBody": "Chưa kết nối được hệ thống. Vui lòng chờ giây lát rồi thử lại."
     }
   }
 }

@@ -1,0 +1,90 @@
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { formatShortDate } from '@/lib/dates';
+import { formatMoney } from '@/lib/money';
+import type { BiggestRaceDayItem } from '@/lib/season-data';
+import { GradeTag } from '@/ui/grade-tag';
+import { ProperName } from '@/ui/proper-name';
+
+export interface SeasonHighlightsProps {
+  items: readonly BiggestRaceDayItem[];
+}
+
+export function SeasonHighlights({ items }: SeasonHighlightsProps) {
+  const t = useTranslations('season');
+  const locale = useLocale() as Locale;
+
+  if (items.length === 0) return null;
+
+  return (
+    <section aria-labelledby="biggest-race-days-heading" className="mt-5 overflow-x-clip">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          id="biggest-race-days-heading"
+          className="text-[1.1rem] font-semibold text-ink"
+        >
+          {t('highlightsHeading')}
+        </h2>
+        <p className="text-[0.9rem] text-muted">{t('demoPricesNote')}</p>
+      </div>
+
+      <ul className="relative mt-2 flex w-full max-w-full list-none flex-nowrap divide-x divide-rule overflow-x-auto border-y border-rule p-0 scroll-px-4">
+        {items.map((item) => {
+          const dateText = formatShortDate(item.onDate, locale);
+          const priceText = item.minPrice
+            ? t('fromPrice', {
+                price: formatMoney(item.minPrice.priceMinor, item.minPrice.currency, locale),
+              })
+            : null;
+
+          return (
+            <li
+              key={item.raceDaySlug}
+              className="w-[248px] shrink-0 min-[1024px]:w-auto min-[1024px]:min-w-0 min-[1024px]:flex-1"
+            >
+              <Link
+                href={`/race-days/${item.raceDaySlug}`}
+                transitionTypes={['nav-forward']}
+                className="flex h-full min-h-[116px] flex-col justify-between gap-2 px-3.5 py-3 text-ink no-underline hover:bg-mist"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <time
+                      dateTime={item.onDate}
+                      className="whitespace-nowrap text-[0.9rem] font-medium text-muted tabular-nums"
+                    >
+                      {dateText}
+                    </time>
+                    <GradeTag
+                      grade={item.headlineRace.grade}
+                      obstacle={item.headlineRace.obstacle}
+                      className="shrink-0"
+                    />
+                  </div>
+                  <p className="mt-1 text-base leading-snug font-semibold text-ink [&_[lang='ja']]:text-[0.9rem]">
+                    <ProperName
+                      nameEn={item.headlineRace.nameEn}
+                      nameJa={item.headlineRace.nameJa}
+                      layout="stacked"
+                    />
+                  </p>
+                </div>
+
+                <div className="space-y-1 text-[0.9rem] tabular-nums">
+                  <p className="min-w-0 text-muted [&_[lang='ja']]:text-[0.9rem]">
+                    <ProperName nameEn={item.venueNameEn} nameJa={item.venueNameJa} layout="stacked" />
+                    <span className="mt-0.5 block">{t(`countries.${item.country}`)}</span>
+                  </p>
+                  {priceText ? (
+                    <p className="font-semibold text-ink">{priceText}</p>
+                  ) : null}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

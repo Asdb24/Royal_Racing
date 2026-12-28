@@ -1,17 +1,86 @@
 {
   "raceDay": {
     "metaTitle": "Race day — Royal Racing",
-    "metaDescription": "Schedule, post times, stands, and reference prices for this race day.",
+    "metaDescription": "Race schedule, post times, stands, and demo reference prices for this race day.",
     "backToSeason": "Back to season",
-    "scheduleHeading": "Race schedule",
+    "countries": {
+      "US": "United States",
+      "JP": "Japan"
+    },
+    "organisers": {
+      "JRA": "Japan Racing Association (JRA)",
+      "NAR": "National Association of Racing (NAR)",
+      "US": "United States racing organisers"
+    },
+    "surfaces": {
+      "turf": "Turf",
+      "dirt": "Dirt",
+      "synthetic": "Synthetic",
+      "jump": "Jump"
+    },
+    "directions": {
+      "left": "Left-handed (counter-clockwise)",
+      "right": "Right-handed (clockwise)",
+      "straight": "Straight course"
+    },
+    "summaryWhere": "Where",
+    "summaryWhen": "When",
+    "summaryCountdown": "Time left",
+    "summaryFrom": "Prices",
+    "countdownToday": "Race day is today",
+    "countdownTomorrow": "Tomorrow",
+    "countdownDays": "In {count} days",
+    "countdownPast": "{count, plural, one {# day ago} other {# days ago}}",
+    "fromPrice": "From {price} (demo)",
+    "notOnSaleShort": "Not on sale",
+    "allProvisionalNote": "All race dates on this day are provisional until officially confirmed.",
+    "raceCountSummary": "{count} featured races share this race day ticket.",
+    "scheduleHeading": "Race program",
+    "scheduleIntro": "The main race is listed first. Supporting races follow by post time, then by grade. Select any term with a help button for a quick explanation.",
+    "mainRaceLabel": "Main race",
+    "supportingRacesHeading": "Other races on this day",
+    "colRace": "Race",
+    "colPostTime": "Post time",
     "standsHeading": "Stands and prices",
+    "standPickerHint": "Select a stand or track block to compare views.",
+    "standsListAria": "Choose a stand",
+    "standSelected": "Selected",
     "firstRace": "First race",
     "estimatedTime": "Estimated time",
     "localTime": "Course time",
     "viewerTime": "New York time",
-    "salesNote": "Seat selection and checkout open in the next release.",
+    "postTimeTba": "Time TBA",
+    "notOnSaleReasons": {
+      "coming_soon": "Online ticket sales for this demo race day are not open yet. Prices shown below are demo estimates.",
+      "on_sale": "Demo prices shown below. Tickets are issued in test mode only.",
+      "venue_closed": "Tickets are not sold because this racecourse is closed.",
+      "venue_suspended": "Tickets are not sold because racing at this course is suspended.",
+      "no_stands": "Seating details for this race day are not ready yet.",
+      "day_cancelled": "Tickets are not sold because this race day was cancelled.",
+      "day_closed": "Ticket sales for this race day are closed.",
+      "day_finished": "Tickets are not sold because this race day has already finished.",
+      "day_draft": "Ticket sales for this race day have not opened yet."
+    },
+    "standReserved": "Reserved seat",
+    "standGeneral": "Standing area",
+    "standCapacityReserved": "{count} seats",
+    "standCapacityGeneral": "{count} places",
+    "coveredYes": "Covered",
+    "coveredNo": "Open air",
+    "viewDescriptions": {
+      "bend": "Clear view of the field leaving the final turn",
+      "main": "Broad view across the whole course",
+      "finish": "Directly in front of the finish line",
+      "rail": "Close to the rail along the homestretch"
+    },
     "gradeLabel": "Grade",
     "distanceLabel": "Distance",
-    "surfaceLabel": "Surface"
+    "surfaceLabel": "Surface",
+    "venueGuideHeading": "About the racecourse",
+    "venueOrganiser": "Organiser",
+    "venueDirection": "Turn direction",
+    "venueCircumference": "Track circumference",
+    "venueTimezone": "Time zone",
+    "openVenuePage": "Open racecourse guide and history"
   }
 }
