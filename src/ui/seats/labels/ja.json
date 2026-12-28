@@ -1,0 +1,96 @@
+{
+  "map": {
+    "groupAria": "{stand}の座席図",
+    "trackLabel": "コース",
+    "finishLabel": "ゴール",
+    "rowPrefix": "{row}列",
+    "seatAria": "{stand}、{row}列{number}番、{type}、{price}、{state}",
+    "seatAriaNoPrice": "{stand}、{row}列{number}番、{type}、{state}",
+    "zoomLabel": "ブロック拡大",
+    "zoomAll": "全体",
+    "zoomBlock": "{start}–{end}",
+    "keyboardHint": "矢印キーで座席を移動、Home・Endで列の端へ移動、Enter・Spaceキーで選択できます。",
+    "empty": "このスタンドに表示できる座席はありません。",
+    "unavailableAnnounce": "{seat}席は{state}のため選べません。",
+    "selectedAnnounce": "{seat}席を選びました。{max}席中{count}席選択中です。",
+    "removedAnnounce": "{seat}席を取り消しました。{max}席中{count}席選択中です。",
+    "prevBlock": "前のブロック",
+    "nextBlock": "次のブロック",
+    "minimapAria": "スタンド全体図、ブロックを選択",
+    "minimapBlockAria": "{start}〜{end}番、空席{free}",
+    "overviewTapHint": "ブロックをタップすると拡大して座席を選べます。",
+    "zoomBlockHeading": "{start}〜{end}番",
+    "blockChangedAnnounce": "{start}〜{end}番を表示しています。"
+  },
+  "legend": {
+    "aria": "座席の凡例",
+    "free": "空席",
+    "held": "確保中",
+    "sold": "販売済み",
+    "mine": "選んだ座席",
+    "wheelchair": "車椅子席",
+    "companion": "同伴者席"
+  },
+  "states": {
+    "free": "空席",
+    "held": "他のお客様が確保中",
+    "sold": "販売済み",
+    "mine": "選択中"
+  },
+  "seatTypes": {
+    "standard": "一般席",
+    "wheelchair": "車椅子席",
+    "companion": "同伴者席"
+  },
+  "list": {
+    "heading": "一覧からも選べます",
+    "rowLabel": "列",
+    "rowOption": "{row}列（空席{free}）",
+    "groupAria": "{row}列の座席",
+    "emptyRow": "この列に表示できる座席はありません。",
+    "chipShort": "{seat}"
+  },
+  "view": {
+    "heading": "座席からの眺め",
+    "defaultCaption": "{stand}の中央からの眺めです（{surface}）。座席を選ぶと、その席からの眺めに変わります。",
+    "seatCaption": "{stand}、{seat}席からの眺め。{surface}まで約{distance} m、高さ約{height} mです。",
+    "standingCaption": "{stand}からの眺め。{surface}のラチ沿いまで約{distance} m、目の高さ約{height} mです。",
+    "surfaceDirt": "ダートコース",
+    "surfaceTurf": "芝コース",
+    "imgAltDefault": "{stand}の中央から{surface}とゴール板を見渡す模式図。",
+    "imgAltSeat": "{stand}、{seat}席から見た模式図。{surface}まで約{distance} m、高さ約{height} m。"
+  },
+  "countdown": {
+    "ariaLabel": "確保時間の残り",
+    "remainingLabel": "以内にお支払いください",
+    "urgentWarning": "残り2分を切りました。延長するかお支払いを完了してください。",
+    "expiredHeading": "確保時間が終了しました",
+    "expiredBody": "座席の確保が解除されました。もう一度座席をお選びください。",
+    "extendAction": "10分延長する",
+    "chooseAgainAction": "座席を選び直す",
+    "announceFiveMin": "座席の確保時間は残り5分です。",
+    "announceTwoMin": "座席の確保時間は残り2分です。10分間延長できます。",
+    "announceExpired": "座席の確保時間が終了しました。"
+  },
+  "standPicker": {
+    "legend": "どのスタンドにしますか",
+    "colStand": "スタンド",
+    "colPrice": "料金",
+    "colRoof": "屋根",
+    "colView": "見え方",
+    "colSeats": "残り座席",
+    "colWheelchair": "車椅子席",
+    "coveredYes": "屋根あり",
+    "coveredNo": "屋根なし",
+    "seatsLeft": "残り{count}席",
+    "soldOut": "完売",
+    "wheelchairLeft": "残り{count}席",
+    "wheelchairNone": "なし",
+    "standingBadge": "立ち見",
+    "reservedBadge": "指定席",
+    "empty": "この開催日に選べるスタンドはありません。"
+  },
+  "alerts": {
+    "maxSeatsReached": "1回のご注文は{max}席までです。別の座席を選ぶには、1席取り消してください。"
+  }
+}

@@ -1,0 +1,180 @@
+.mapRoot {
+  display: grid;
+  gap: 12px;
+}
+
+.mapFrame {
+  position: relative;
+  width: 100%;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+  padding: 12px 0;
+  background: var(--color-paper);
+  overflow: hidden;
+}
+
+.mapFrameZoomed {
+  touch-action: pan-y;
+}
+
+.mapSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.mapSvgZoomed {
+  max-width: 460px;
+  margin-inline: auto;
+}
+
+.trackLabel {
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--color-muted);
+}
+
+.rowLabel {
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--color-ink);
+}
+
+.overviewTapWrap {
+  position: relative;
+}
+
+.overviewOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.overviewBlockBtn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 4px;
+}
+
+.overviewBlockBtn:hover {
+  background: rgba(13, 51, 35, 0.08);
+}
+
+.overviewBlockBtn:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -3px;
+}
+
+.overviewHint {
+  margin: 0;
+  font-size: max(16px, 0.94rem);
+  color: var(--color-muted);
+}
+
+.seatNode {
+  cursor: pointer;
+  outline: none;
+}
+
+.seatNode[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.seatHit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.seatInner {
+  transition: transform 80ms var(--ease-rail);
+}
+
+.seatFocusRing {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+.seatNode:focus-visible .seatFocusRing {
+  stroke: var(--color-ink);
+  stroke-width: 2.8px;
+}
+
+@media (forced-colors: active) {
+  .seatNode:focus-visible .seatFocusRing {
+    stroke: Highlight;
+  }
+}
+
+.seatNode:not([aria-disabled='true']):active .seatInner,
+.seatNode[data-pressing='true'] .seatInner {
+  transform: translateY(1.5px) scale(0.92);
+}
+
+.seatNode:not([aria-disabled='true']):active .seatBg,
+.seatNode[data-pressing='true'] .seatBg {
+  fill: var(--color-mist);
+}
+
+.seatNodeSelected .seatInner {
+  animation: seatDip var(--motion-base) var(--ease-rail);
+}
+
+.seatNode:hover:not([aria-disabled='true']):not(.seatNodeSelected) .seatBg {
+  fill: var(--color-mist);
+}
+
+@keyframes seatDip {
+  40% {
+    transform: translateY(2px);
+  }
+}
+
+.hintText {
+  font-size: max(16px, 0.92rem);
+  color: var(--color-muted);
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seatNode,
+  .overviewSeat {
+    transform: translate(var(--seat-x), var(--seat-y)) rotate(var(--seat-rot)) !important;
+  }
+  .seatInner {
+    transition: none;
+    transform: none;
+  }
+  .seatNodeSelected .seatInner {
+    animation: none;
+  }
+  .seatNode:not([aria-disabled='true']):active .seatInner,
+  .seatNode[data-pressing='true'] .seatInner {
+    transform: none;
+  }
+}
+
+:global(html[data-motion='off']) .seatNode,
+:global(html[data-motion='off']) .overviewSeat {
+  transform: translate(var(--seat-x), var(--seat-y)) rotate(var(--seat-rot)) !important;
+}
+
+:global(html[data-motion='off']) .seatInner {
+  transition: none;
+  transform: none;
+}
+
+:global(html[data-motion='off']) .seatNodeSelected .seatInner {
+  animation: none;
+}
+
+:global(html[data-motion='off']) .seatNode:not([aria-disabled='true']):active .seatInner,
+:global(html[data-motion='off']) .seatNode[data-pressing='true'] .seatInner {
+  transform: none;
+}
