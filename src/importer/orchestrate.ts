@@ -1,11 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { imports } from '@/db/schema';
-import {
-  planHorseJockeys,
-  readHorseJockeys,
-  validateHorseJockeyRefs,
-} from './horse-jockeys';
+import { planHorseJockeys, readHorseJockeys, validateHorseJockeyRefs } from './horse-jockeys';
 import {
   planHorses,
   planHorseTitles,
@@ -16,18 +11,10 @@ import {
 } from './horses';
 import { planJockeys, readJockeys, type ExistingJockeys } from './jockeys';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
-import {
-  planSeasons,
-  readSeasons,
-  validateSeasonRefs,
-  type VenueRefMeta,
-} from './seasons';
+import { DryRunRollback, logImports, runRetireTx } from './retire-run';
+import { planSeasons, readSeasons, validateSeasonRefs, type VenueRefMeta } from './seasons';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
-import {
-  planVenueEvents,
-  readVenueEvents,
-  validateVenueEventRefs,
-} from './venue-events';
+import { planVenueEvents, readVenueEvents, validateVenueEventRefs } from './venue-events';
 import { planVenues, readVenues, type ExistingVenues } from './venues';
 
 export const IMPORTER_LOCK_KEY = 728391045;
@@ -43,7 +30,11 @@ interface BaseContext {
 function buildAvailableSlugSet(
   existingSlugs: Iterable<string>,
   incomingSlugs: Iterable<string> | null,
+  retireMissing: boolean,
 ): Set<string> {
+  if (retireMissing && incomingSlugs !== null) {
+    return new Set(incomingSlugs);
+  }
   const set = new Set(existingSlugs);
   if (incomingSlugs) {
     for (const slug of incomingSlugs) set.add(slug);
@@ -64,11 +55,13 @@ function pushSimpleReport(
 function buildVenueRefMaps(
   existingVenues: ExistingVenues | null,
   incomingVenues: LoadedImportData['venues'],
+  retireMissing: boolean,
 ) {
-  const countryBySlug = new Map(existingVenues?.countryBySlug ?? []);
-  const timezoneBySlug = new Map(existingVenues?.timezoneBySlug ?? []);
+  const replace = retireMissing && incomingVenues !== null;
+  const countryBySlug = new Map(replace ? [] : (existingVenues?.countryBySlug ?? []));
+  const timezoneBySlug = new Map(replace ? [] : (existingVenues?.timezoneBySlug ?? []));
   const venueMetaBySlug = new Map<string, VenueRefMeta>();
-  if (existingVenues) {
+  if (!replace && existingVenues) {
     for (const [slug, v] of existingVenues.bySlug) {
       venueMetaBySlug.set(slug, { status: v.status, discipline: v.discipline });
     }
@@ -81,14 +74,15 @@ function buildVenueRefMaps(
   return { countryBySlug, timezoneBySlug, venueMetaBySlug };
 }
 
-async function loadAndValidateContext(db: Db, data: LoadedImportData): Promise<BaseContext> {
+async function loadAndValidateContext(
+  db: Db,
+  data: LoadedImportData,
+  retireMissing: boolean,
+): Promise<BaseContext> {
   const needVenues =
     data.venues !== null || data.seasonFiles.length > 0 || data.venueEventFiles.length > 0;
   const needHorses =
-    data.horses !== null ||
-    data.horseTitles !== null ||
-    data.horseJockeys !== null ||
-    data.venueEventFiles.length > 0;
+    data.horses !== null || data.horseTitles !== null || data.horseJockeys !== null || data.venueEventFiles.length > 0;
   const needJockeys = data.jockeys !== null || data.horseJockeys !== null;
 
   const existingVenues = needVenues ? await readVenues(db) : null;
@@ -97,14 +91,17 @@ async function loadAndValidateContext(db: Db, data: LoadedImportData): Promise<B
   const { countryBySlug, timezoneBySlug, venueMetaBySlug } = buildVenueRefMaps(
     existingVenues,
     data.venues,
+    retireMissing,
   );
   const horseSlugs = buildAvailableSlugSet(
     existingHorses?.bySlug.keys() ?? [],
     data.horses ? data.horses.map((r) => r.data.slug) : null,
+    retireMissing,
   );
   const jockeySlugs = buildAvailableSlugSet(
     existingJockeys?.bySlug.keys() ?? [],
     data.jockeys ? data.jockeys.map((r) => r.data.slug) : null,
+    retireMissing,
   );
   const errors = [
     ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug),
@@ -120,48 +117,37 @@ export async function planAllEntities(
   db: Db,
   data: LoadedImportData,
   nowIso?: string,
+  opts?: { retireMissing?: boolean },
 ): Promise<PlannedImport> {
-  const ctx = await loadAndValidateContext(db, data);
+  const retireMissing = opts?.retireMissing === true;
+  const ctx = await loadAndValidateContext(db, data, retireMissing);
   const fileReports: FileImportReport[] = [];
 
-  const venuePlan =
-    data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
+  const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
   pushSimpleReport(fileReports, 'venues.csv', venuePlan);
 
   const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
   const seasonPlan = existingSeasons
-    ? await planSeasons(
-        db,
-        existingSeasons,
-        data.seasonFiles,
-        ctx.timezoneBySlug,
-        venuePlan?.changedTimezones,
-        nowIso,
-      )
+    ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, venuePlan?.changedTimezones, nowIso)
     : null;
   if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
 
-  const horsePlan =
-    data.horses && ctx.existingHorses ? planHorses(ctx.existingHorses, data.horses) : null;
+  const horsePlan = data.horses && ctx.existingHorses ? planHorses(ctx.existingHorses, data.horses) : null;
   pushSimpleReport(fileReports, 'horses.csv', horsePlan);
 
-  const horseTitlePlan = data.horseTitles
-    ? planHorseTitles(await readHorseTitles(db), data.horseTitles)
-    : null;
+  const existingHorseTitles = data.horseTitles ? await readHorseTitles(db) : null;
+  const horseTitlePlan = existingHorseTitles && data.horseTitles ? planHorseTitles(existingHorseTitles, data.horseTitles) : null;
   pushSimpleReport(fileReports, 'horse-titles.csv', horseTitlePlan);
 
-  const jockeyPlan =
-    data.jockeys && ctx.existingJockeys ? planJockeys(ctx.existingJockeys, data.jockeys) : null;
+  const jockeyPlan = data.jockeys && ctx.existingJockeys ? planJockeys(ctx.existingJockeys, data.jockeys) : null;
   pushSimpleReport(fileReports, 'jockeys.csv', jockeyPlan);
 
-  const horseJockeyPlan = data.horseJockeys
-    ? planHorseJockeys(await readHorseJockeys(db), data.horseJockeys)
-    : null;
+  const horseJockeyPlan = data.horseJockeys ? planHorseJockeys(await readHorseJockeys(db), data.horseJockeys) : null;
   pushSimpleReport(fileReports, 'horse-jockeys.csv', horseJockeyPlan);
 
   const existingVenueEvents = data.venueEventFiles.length > 0 ? await readVenueEvents(db) : null;
   const venueEventPlan = existingVenueEvents
-    ? planVenueEvents(existingVenueEvents, data.venueEventFiles)
+    ? planVenueEvents(existingVenueEvents, data.venueEventFiles, { retireMissing })
     : null;
   if (venueEventPlan) fileReports.push(...venueEventPlan.filePlans.map((fp) => fp.report));
 
@@ -171,6 +157,7 @@ export async function planAllEntities(
     existingSeasons,
     seasonPlan,
     horsePlan,
+    existingHorseTitles,
     horseTitlePlan,
     jockeyPlan,
     horseJockeyPlan,
@@ -184,9 +171,26 @@ export async function planAllEntities(
 export async function runImport(
   db: Db,
   data: LoadedImportData,
-  opts: { write: boolean; allowMissing: boolean; now?: Date },
+  opts: { write: boolean; allowMissing: boolean; retireMissing?: boolean; now?: Date },
 ): Promise<ImportReport> {
+  const retireMissing = opts.retireMissing === true;
+  if (opts.allowMissing && retireMissing) {
+    throw new Error('Cannot combine allowMissing and retireMissing');
+  }
   const nowIso = (opts.now ?? new Date()).toISOString();
+
+  if (retireMissing && !opts.write) {
+    try {
+      await db.transaction(async (tx) => {
+        const tdb = tx as unknown as Db;
+        const planned = await planAllEntities(tdb, data, nowIso, { retireMissing: true });
+        throw new DryRunRollback(await runRetireTx(tdb, data, planned, nowIso, false));
+      });
+    } catch (err) {
+      if (err instanceof DryRunRollback) return err.report;
+      throw err;
+    }
+  }
   if (!opts.write) {
     const planned = await planAllEntities(db, data, nowIso);
     return { files: planned.fileReports, ok: !planned.hasMissing || opts.allowMissing };
@@ -195,29 +199,18 @@ export async function runImport(
   return db.transaction(async (tx) => {
     const tdb = tx as unknown as Db;
     await tdb.execute(sql`SELECT pg_advisory_xact_lock(${IMPORTER_LOCK_KEY})`);
-
+    if (retireMissing) {
+      const planned = await planAllEntities(tdb, data, nowIso, { retireMissing: true });
+      return runRetireTx(tdb, data, planned, nowIso, true);
+    }
     const planned = await planAllEntities(tdb, data, nowIso);
     if (planned.hasMissing && !opts.allowMissing) {
       const abortedFiles = planned.fileReports.map((rep) => ({
-        file: rep.file,
-        added: 0,
-        changed: 0,
-        missing: rep.missing,
+        file: rep.file, added: 0, changed: 0, missing: rep.missing,
       }));
-      if (abortedFiles.length > 0) {
-        await tdb.insert(imports).values(
-          abortedFiles.map((rep) => ({
-            file: rep.file,
-            added: 0,
-            changed: 0,
-            missing: rep.missing.length,
-            ok: false,
-          })),
-        );
-      }
+      await logImports(tdb, abortedFiles, false);
       return { files: abortedFiles, ok: false };
     }
-
     await writeAllEntities(tdb, data, planned, nowIso);
     return { files: planned.fileReports, ok: true };
   });

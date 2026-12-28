@@ -6,6 +6,8 @@ import type { RaceRow } from './rows';
 import type { LoadedSeasonFile } from './types';
 
 export interface ExistingRace {
+  id: number;
+  seriesId: number;
   seriesSlug: string;
   nameEn: string;
   nameJa: string | null;
@@ -41,6 +43,8 @@ export interface ExistingSeasons {
 export async function readSeasons(db: Db): Promise<ExistingSeasons> {
   const existingRaces = await db
     .select({
+      id: races.id,
+      seriesId: races.seriesId,
       seriesSlug: raceSeries.slug,
       nameEn: raceSeries.nameEn,
       nameJa: raceSeries.nameJa,

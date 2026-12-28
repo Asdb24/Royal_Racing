@@ -36,13 +36,13 @@ describe('race-days search and pagination', () => {
     expect((await listRaces(db, { q: '\\', page: 1 }, { now })).total).toBe(0);
   });
 
-  it('clamps out-of-range page to last page for the full 865-race season', async () => {
+  it('clamps out-of-range page to last page for the full 866-race season', async () => {
     const now = new Date('2027-01-01T00:00:00Z');
     const first = await listRaces(db, { page: 1 }, { now });
     const clamped = await listRaces(db, { page: 999 }, { now });
-    expect(first.total).toBe(865);
+    expect(first.total).toBe(866);
     expect(clamped.page).toBe(first.pages);
-    expect(first.pages).toBe(Math.ceil(865 / 24));
+    expect(first.pages).toBe(Math.ceil(866 / 24));
   });
 
   it('returns empty page 1 cleanly when no races match', async () => {
@@ -78,7 +78,7 @@ describe('race-days details and query counts', () => {
     spy.mockRestore();
   });
 
-  it('preserves race dateStatus while also exposing raceDayDateStatus on mixed day', async () => {
+  it('preserves race dateStatus while exposing confirmed raceDayDateStatus on mixed day', async () => {
     const res = await listRaces(
       db,
       { q: 'kikuka sho', page: 1 },
@@ -87,7 +87,17 @@ describe('race-days details and query counts', () => {
     const kikuka = res.items.find((r) => r.slug === 'kikuka-sho');
     expect(kikuka?.raceDaySlug).toBe('kyoto-2027-10-24');
     expect(kikuka?.dateStatus).toBe('confirmed');
-    expect(kikuka?.raceDayDateStatus).toBe('tentative');
+    expect(kikuka?.raceDayDateStatus).toBe('confirmed');
+
+    const hagiRes = await listRaces(
+      db,
+      { q: 'hagi stakes', page: 1 },
+      { now: new Date('2027-01-01T00:00:00Z') },
+    );
+    const hagi = hagiRes.items.find((r) => r.slug === 'hagi-stakes');
+    expect(hagi?.raceDaySlug).toBe('kyoto-2027-10-24');
+    expect(hagi?.dateStatus).toBe('tentative');
+    expect(hagi?.raceDayDateStatus).toBe('confirmed');
   });
 
   it('returns the 4 featured race days ordered by date', async () => {
