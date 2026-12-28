@@ -7,3 +7,4 @@ export * from './race-days';
 export * from './imports';
 export * from './identity';
 export * from './booking';
+export * from './audit';
