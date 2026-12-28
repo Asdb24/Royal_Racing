@@ -46,6 +46,7 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 ## Quy ước cho mọi giai đoạn
 
 - **Chiều phụ thuộc:** `app` và `ui` gọi `modules`; `modules` gọi `db`. `modules` không import React, Next, `@/app`, `@/ui`. ESLint chặn.
+- **File nhỏ:** mỗi file một việc. File nguồn tối đa 250 dòng, file test 400, component React 150, hàm 60; ESLint `max-lines` và `max-lines-per-function` chặn. Chia theo trách nhiệm, không có file `utils` hay `helpers`. Miễn trừ: file do công cụ sinh ra và file dữ liệu.
 - **Cửa ra của module:** chỉ `src/modules/<tên>/index.ts` được import từ ngoài.
 - **Database là tham số đầu tiên:** mọi hàm nghiệp vụ nhận `db: Db`. Nhờ vậy test truyền database riêng.
 - **Lỗi nghiệp vụ là giá trị trả về:** `{ ok: true, value } | { ok: false, error: <mã> }`. Chỉ ném ngoại lệ khi hệ thống hỏng.
