@@ -3,11 +3,11 @@ import { addError, loadCsv } from './csv-reader.ts';
 import {
   COUNTRIES,
   SLUG_RE,
-  URL_RE,
   checkJaProse,
   checkLatinProse,
   checkTextRules,
 } from './prose-rules.ts';
+import { validateSourceUrl } from './source-url.ts';
 
 export const JOCKEYS_HEADERS = [
   'slug',
@@ -69,9 +69,7 @@ function validateJockeyRow(
     checkTextRules(ctx, file, line, 'note_vi', noteVi, 'vi');
     checkLatinProse(ctx, file, line, 'note_vi', noteVi, 2, 4, 25);
   }
-  if (!URL_RE.test(fields['source_url']!)) {
-    addError(ctx, file, line, `Invalid source_url "${fields['source_url']}".`);
-  }
+  validateSourceUrl(ctx, file, line, fields['source_url']!);
 }
 
 export function validateJockeys(ctx: ValidationContext, dataDir: string): JockeysResult {
