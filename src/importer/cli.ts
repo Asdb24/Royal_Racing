@@ -5,7 +5,7 @@ import pg from 'pg';
 import type { Db } from '@/db/client';
 import { getRootErrorMessage } from '@/db/error';
 import * as schema from '@/db/schema';
-import { env } from '@/env';
+import { databaseEnv } from '@/env';
 import { projectSeason } from '@/modules/race-days';
 import { importAll, type ImportReport } from './plan';
 
@@ -55,7 +55,7 @@ async function runCli(): Promise<void> {
   }
 
   const pool = new pg.Pool({
-    connectionString: env().DATABASE_URL,
+    connectionString: databaseEnv().DATABASE_URL,
     connectionTimeoutMillis: 5000,
   });
 
