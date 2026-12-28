@@ -7,6 +7,8 @@ import {
   jockeys,
   races,
   raceSeries,
+  seats,
+  stands,
   venueEvents,
   venues,
 } from '@/db/schema';
@@ -101,7 +103,7 @@ async function retireById(
   deleteBatch: (ids: number[]) => Promise<void>,
   opts: {
     excludeInternal?: ReadonlySet<string>;
-    children?: readonly { table: string; parentCol: string }[];
+    children?: readonly { table: string; parentCol: string; owned?: ReadonlySet<string> }[];
   },
   blocked: RetireBlock[],
 ): Promise<void> {
@@ -115,7 +117,7 @@ async function retireById(
   for (const child of opts.children ?? []) {
     mergeIdRefs(
       refsById,
-      await findReferencingSourcesViaChild(tx, fk.edges, fk.currentSchema, child.table, child.parentCol, ids),
+      await findReferencingSourcesViaChild(tx, fk.edges, fk.currentSchema, child.table, child.parentCol, ids, child.owned),
     );
   }
   const unblocked = recordBlockedItems(items, refsById, tableName, blocked);
@@ -198,6 +200,14 @@ async function cleanupEmptyRaceSeries(
   }
 }
 
+/** Stands and seats are generated from the venue, so they go with it. Sold seats keep the venue through order_items. */
+async function deleteVenuesWithStands(tx: Db, venueIds: number[]): Promise<void> {
+  const venueStands = tx.select({ id: stands.id }).from(stands).where(inArray(stands.venueId, venueIds));
+  await tx.delete(seats).where(inArray(seats.standId, venueStands));
+  await tx.delete(stands).where(inArray(stands.venueId, venueIds));
+  await tx.delete(venues).where(inArray(venues.id, venueIds));
+}
+
 export async function executeRetirements(
   tx: Db,
   targets: RetireTargets,
@@ -233,8 +243,8 @@ export async function executeRetirements(
   );
   await retireById(
     tx, fk, 'venues', targets.venues,
-    async (ids) => { await tx.delete(venues).where(inArray(venues.id, ids)); },
-    { excludeInternal: new Set(['stands']), children: [{ table: 'stands', parentCol: 'venue_id' }] },
+    (ids) => deleteVenuesWithStands(tx, ids),
+    { excludeInternal: new Set(['stands']), children: [{ table: 'stands', parentCol: 'venue_id', owned: new Set(['seats']) }] },
     blocked,
   );
 

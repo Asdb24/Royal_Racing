@@ -8,6 +8,7 @@ export const PROJECT_BATCH_SIZE = 250;
 export type StandPriceRow = {
   raceDayId: number;
   standId: number;
+  venueId: number;
   priceMinor: number;
   currency: 'USD' | 'JPY';
 };
@@ -56,6 +57,7 @@ export async function loadPricesBySrcDay(
       .select({
         raceDayId: raceDayStands.raceDayId,
         standId: raceDayStands.standId,
+        venueId: raceDayStands.venueId,
         priceMinor: raceDayStands.priceMinor,
         currency: raceDayStands.currency,
       })
@@ -256,7 +258,7 @@ export async function copyStandPrices(
       for (const p of pricesBySrcDay.get(srcDayId) ?? []) {
         if (!seenStandIds.has(p.standId)) {
           seenStandIds.add(p.standId);
-          standValues.push({ raceDayId: resolvedDayId, standId: p.standId, priceMinor: p.priceMinor, currency: p.currency });
+          standValues.push({ raceDayId: resolvedDayId, standId: p.standId, venueId: meta.venueId, priceMinor: p.priceMinor, currency: p.currency });
         }
       }
     }

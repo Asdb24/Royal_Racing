@@ -26,8 +26,43 @@
     {
       "idx": 3,
       "version": "7",
-      "when": 1798451685258,
-      "tag": "0003_aberrant_mentor",
+      "when": 1798442588423,
+      "tag": "0003_talented_darkstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798442707986,
+      "tag": "0004_serious_blue_shield",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798446314471,
+      "tag": "0005_demonic_ultragirl",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798449562450,
+      "tag": "0006_unknown_supreme_intelligence",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798453494494,
+      "tag": "0007_supreme_scrambler",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798456556196,
+      "tag": "0008_race_rules_and_disciplines",
       "breakpoints": true
     }
   ]

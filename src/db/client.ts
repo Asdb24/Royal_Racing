@@ -1,18 +1,26 @@
+import type { SQL } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import pg from 'pg';
-import { env } from '@/env';
+import { databaseEnv } from '@/env';
 import * as schema from './schema';
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
+
+export async function queryRows<T>(database: Db, query: SQL): Promise<T[]> {
+  const result = await database.execute(query);
+  return (result as unknown as { rows: T[] }).rows;
+}
 
 let instance: Db | undefined;
 
 export function db(): Db {
   if (!instance) {
     const pool = new pg.Pool({
-      connectionString: env().DATABASE_URL,
-      connectionTimeoutMillis: 2000,
+      connectionString: databaseEnv().DATABASE_URL,
+      connectionTimeoutMillis: 2500,
+      statement_timeout: 30_000,
+      idle_in_transaction_session_timeout: 30_000,
     });
     pool.on('error', (error) => {
       console.error('PostgreSQL pool error:', error.message);

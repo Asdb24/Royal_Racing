@@ -43,7 +43,16 @@ export const venueEvents = pgTable(
       table.titleEn,
     ),
     index('venue_events_venue_year_idx').on(table.venueId, table.year),
-    check('venue_events_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
+    check('venue_events_source_url_http', sql`${table.sourceUrl} ~ '^https?://[^/\\s]+\\S*$'`),
+    check('venue_events_year_range', sql`${table.year} BETWEEN 1700 AND 2100`),
+    check(
+      'venue_events_date_year_match',
+      sql`${table.onDate} IS NULL OR extract(year FROM ${table.onDate})::int = ${table.year}`,
+    ),
+    check(
+      'venue_events_text_non_empty',
+      sql`btrim(${table.titleEn}) <> '' AND btrim(${table.titleJa}) <> '' AND btrim(${table.titleVi}) <> '' AND btrim(${table.summaryEn}) <> '' AND btrim(${table.summaryJa}) <> '' AND btrim(${table.summaryVi}) <> '' AND btrim(${table.bodyEn}) <> '' AND btrim(${table.bodyJa}) <> '' AND btrim(${table.bodyVi}) <> ''`,
+    ),
   ],
 );
 
