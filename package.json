@@ -14,7 +14,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "ci": "node scripts/ci.mjs"
+    "ci": "node scripts/ci.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
