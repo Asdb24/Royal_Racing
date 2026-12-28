@@ -8,6 +8,13 @@ export { FeaturedDaysSection } from './featured-days-section';
 export { HistorySpotlight } from './history-spotlight';
 export { HomeErrorState } from './home-error-state';
 export { HowToBuySection } from './how-to-buy-section';
+export { resolveSaleCopyKeys, type SaleCopyKeys } from './sale-copy';
+export {
+  getCachedCurrentSeasonSummary,
+  pickCurrentSeasonSummary,
+  type CurrentSeasonSummary,
+  type SeasonRaceRow,
+} from './season-summary';
 export { selectRaceLineup, type HorseCandidate } from './select-lineup';
 export type {
   HomeHistoryEventView,

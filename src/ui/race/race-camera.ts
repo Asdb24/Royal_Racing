@@ -2,7 +2,6 @@ import {
   advanceRace,
   createRace,
   interpolatedRunner,
-  slowMotion,
   standings,
   type RacePhase,
   type RaceState,
@@ -15,6 +14,7 @@ import {
   projectTrackPoint,
   resolveCanvasSize,
 } from '@/race-sim/draw';
+import type { FinishTimers } from './race-finish';
 
 export interface RaceHudSnapshot {
   leadDistance: number;
@@ -22,6 +22,9 @@ export interface RaceHudSnapshot {
   gates: number[];
   phase: RacePhase;
   winnerIndex: number | null;
+  isPhotoFinish: boolean;
+  finishMargin: number | null;
+  photoFreezing: boolean;
 }
 
 export interface CanvasDims {
@@ -32,14 +35,6 @@ export interface CanvasDims {
   viewW: number;
 }
 
-export interface LoopTimers {
-  postFinish: number;
-  seed: number;
-  phase: RacePhase;
-  winner: number | null;
-}
-
-const POST_FINISH_DELAY_S = 4;
 const REDUCED_PREVIEW_S = 14;
 const MOBILE_CAM_BREAKPOINT = 900;
 const MAX_UINT32 = 0xffffffff;
@@ -61,7 +56,7 @@ export function readSeedOverride(fallback: number): number {
   return parsed >>> 0;
 }
 
-export function buildSnapshot(state: RaceState): RaceHudSnapshot {
+export function buildSnapshot(state: RaceState, timers?: FinishTimers): RaceHudSnapshot {
   let lead = 0;
   for (let i = 0; i < state.runners.length; i += 1) {
     const d = interpolatedRunner(state, i).distance;
@@ -73,6 +68,9 @@ export function buildSnapshot(state: RaceState): RaceHudSnapshot {
     gates: state.runners.map((r) => r.gate),
     phase: state.phase,
     winnerIndex: state.order[0] ?? null,
+    isPhotoFinish: timers?.isPhotoFinish ?? false,
+    finishMargin: timers?.finishMargin ?? null,
+    photoFreezing: (timers?.photoFreezeLeft ?? 0) > 0,
   };
 }
 
@@ -125,21 +123,4 @@ export function syncCanvasDimensions(
     canvas.width = next.width;
     canvas.height = next.height;
   }
-}
-
-export function stepAndMaybeRestart(
-  state: RaceState,
-  elapsed: number,
-  count: number,
-  timers: LoopTimers,
-): RaceState {
-  advanceRace(state, elapsed * slowMotion(state));
-  if (state.phase !== 'finished') return state;
-  timers.postFinish += elapsed;
-  if (timers.postFinish < POST_FINISH_DELAY_S) return state;
-  timers.seed = (timers.seed + 1) >>> 0;
-  timers.postFinish = 0;
-  timers.phase = 'gate';
-  timers.winner = null;
-  return createRace(timers.seed, count);
 }

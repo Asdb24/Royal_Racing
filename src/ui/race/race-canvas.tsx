@@ -17,6 +17,7 @@ export interface RaceCanvasProps {
   runners: readonly StageRunnerView[];
   userPlaying: boolean;
   introPlayedRef: React.RefObject<boolean>;
+  winnerFocusedRef: React.RefObject<boolean>;
   onReducedPause: () => void;
   onHudUpdate: (snapshot: RaceHudSnapshot) => void;
   stageRef: React.RefObject<HTMLElement | null>;
@@ -34,6 +35,7 @@ export function RaceCanvas(props: RaceCanvasProps) {
     runners,
     userPlaying,
     introPlayedRef,
+    winnerFocusedRef,
     onReducedPause,
     onHudUpdate,
     stageRef,
@@ -102,6 +104,7 @@ export function RaceCanvas(props: RaceCanvasProps) {
       runnerCount: Math.min(8, runners.length),
       playIntro: shouldPlayIntro,
       isPlaying: () => playingRef.current,
+      isRestartHeld: () => winnerFocusedRef.current,
       getDrawProps: () => drawPropsRef.current,
       onReducedPause: () => pauseRef.current(),
       onHudUpdate: (snapshot) => hudRef.current(snapshot),
@@ -115,13 +118,13 @@ export function RaceCanvas(props: RaceCanvasProps) {
       handle.dispose();
       loopRef.current = null;
     };
-  }, [raceKey, baseSeed, runners.length, introPlayedRef, stageRef, lensRef, camRef]);
+  }, [raceKey, baseSeed, runners.length, introPlayedRef, winnerFocusedRef, stageRef, lensRef, camRef]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 block h-full w-full"
+      className="pointer-events-none absolute inset-0 block h-full w-full [contain:strict]"
     />
   );
 }

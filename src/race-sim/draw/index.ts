@@ -1,4 +1,10 @@
 export { drawFrame } from './frame';
+export { HORSE_BASE_SCALE } from './horse-glyph';
+export {
+  computeBadgeLayout,
+  resolveBadgeDimensions,
+  type BadgeDimensions,
+} from './number-badges';
 export {
   computeBendBank,
   computeFourBeatLegs,

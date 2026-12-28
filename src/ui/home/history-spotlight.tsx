@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { buttonClasses } from '@/ui/button';
+import { Course } from '@/ui/course';
 import { SourceLink } from '@/ui/source-link';
 import type { HomeHistorySpotlightView } from './home-types';
 
@@ -17,6 +18,14 @@ export async function HistorySpotlight({
       className="grid grid-cols-1 gap-11 pt-20 min-[900px]:grid-cols-[5fr_7fr] min-[900px]:gap-[72px] min-[900px]:pt-28"
     >
       <div className="min-[900px]:sticky min-[900px]:top-10 min-[900px]:self-start">
+        <div className="mb-5">
+          <Course
+            surfaces={spotlight.surfaces}
+            direction={spotlight.direction}
+            size="card"
+            decorative
+          />
+        </div>
         <h2
           id="home-history-heading"
           className="text-[clamp(2rem,3.6vw,3rem)] font-semibold text-ink"
@@ -37,7 +46,7 @@ export async function HistorySpotlight({
         </Link>
       </div>
 
-      <ol className="relative list-none pl-[44px] before:absolute before:top-2.5 before:bottom-0 before:left-[6px] before:w-[1.6px] before:bg-ink after:absolute after:top-2.5 after:bottom-0 after:left-[15px] after:w-[1.6px] after:bg-ink">
+      <ol className="relative list-none pl-[44px] before:absolute before:top-[19px] before:bottom-0 before:left-[6px] before:w-[1.6px] before:bg-ink after:absolute after:top-[19px] after:bottom-0 after:left-[15px] after:w-[1.6px] after:bg-ink">
         {spotlight.events.map((ev) => (
           <li key={ev.id} className="relative pb-12 last:pb-2">
             <span
@@ -52,7 +61,7 @@ export async function HistorySpotlight({
             </h3>
             <p className="max-w-[54ch] text-muted">{ev.summary}</p>
             <div className="mt-1">
-              <SourceLink href={ev.sourceUrl} />
+              <SourceLink href={ev.sourceUrl} className="!text-[max(16px,0.94rem)]" />
             </div>
           </li>
         ))}

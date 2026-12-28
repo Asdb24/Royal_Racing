@@ -11,7 +11,8 @@ import type { StageDayView } from './home-types';
 export interface FeaturedDaysSectionProps {
   days: readonly StageDayView[];
   activeCountry: 'US' | 'JP' | undefined;
-  totalRaces: number;
+  seasonYear: number | null;
+  seasonRaceCount: number;
 }
 
 function ActiveCheck({ visible }: { visible: boolean }) {
@@ -26,7 +27,8 @@ function ActiveCheck({ visible }: { visible: boolean }) {
 export async function FeaturedDaysSection({
   days,
   activeCountry,
-  totalRaces,
+  seasonYear,
+  seasonRaceCount,
 }: FeaturedDaysSectionProps) {
   const t = await getTranslations('home');
 
@@ -86,28 +88,28 @@ export async function FeaturedDaysSection({
               <Link
                 href={`/race-days/${day.raceDaySlug}`}
                 transitionTypes={['nav-forward']}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-6 text-ink no-underline hover:bg-mist/40 min-[900px]:grid-cols-[220px_132px_1fr_auto] min-[900px]:gap-8"
+                className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-6 text-ink no-underline hover:bg-mist/40 min-[900px]:grid-cols-[264px_132px_1fr_auto] min-[900px]:gap-8"
               >
                 <div className="leading-[1.35] text-muted">
                   <strong className="block text-[1.1rem] font-semibold text-ink tabular-nums min-[900px]:text-[1.2rem]">
                     {day.dateText}
                   </strong>
-                  <span className="mt-1 block text-sm tabular-nums">
+                  <span className="mt-1 block text-[max(16px,0.94rem)] tabular-nums">
                     {t('localTime', { time: day.timeLocal })}
                   </span>
                   {day.timeViewer ? (
-                    <span className="block text-sm tabular-nums">
+                    <span className="block text-[max(16px,0.94rem)] tabular-nums">
                       {t('viewerTime', { time: day.timeViewer })}
                     </span>
                   ) : null}
                   {day.isTentative ? (
                     <span className="mt-1.5 mr-1.5 inline-block">
-                      <TentativeTag kind="date" />
+                      <TentativeTag kind="date" className="!text-[max(16px,0.9rem)]" />
                     </span>
                   ) : null}
                   {day.timeEstimated ? (
                     <span className="mt-1.5 inline-block">
-                      <TentativeTag kind="time" />
+                      <TentativeTag kind="time" className="!text-[max(16px,0.9rem)]" />
                     </span>
                   ) : null}
                 </div>
@@ -126,9 +128,13 @@ export async function FeaturedDaysSection({
                 <div className="col-span-2 min-[900px]:col-span-1">
                   <h3 className="text-[1.4rem] font-semibold text-ink min-[900px]:text-[1.6rem]">
                     <span className="mr-2 inline-block align-middle">
-                      <GradeTag grade={day.grade} />
+                      <GradeTag grade={day.grade} className="[&>span]:!text-[max(16px,0.9rem)]" />
                     </span>
-                    <ProperName nameEn={day.raceNameEn} nameJa={day.raceNameJa} />
+                    <ProperName
+                      nameEn={day.raceNameEn}
+                      nameJa={day.raceNameJa}
+                      className="[&>span:nth-child(2)]:!text-[max(16px,0.9rem)]"
+                    />
                   </h3>
                   <p className="mt-1.5 text-muted">
                     <span lang={day.venuePrimaryLang}>{day.displayVenueName}</span>
@@ -158,7 +164,9 @@ export async function FeaturedDaysSection({
           transitionTypes={['nav-forward']}
           className={buttonClasses('quiet')}
         >
-          {totalRaces > 0 ? t('seeAllRacesCount', { count: totalRaces }) : t('seeAllRaces')}
+          {seasonYear !== null && seasonRaceCount > 0
+            ? t('seeAllRacesSeason', { count: seasonRaceCount, year: seasonYear })
+            : t('seeAllRaces')}
         </Link>
       </p>
     </section>

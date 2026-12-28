@@ -2,6 +2,7 @@ import { interpolatedRunner, type RaceState } from '../race-state';
 import { computeBendBank, computeStridePhase, projectTrackPoint } from './gait';
 import { drawHoofSpray } from './hoof-spray';
 import { drawHorseGlyph } from './horse-glyph';
+import { computeBadgeLayout, drawNumberBadges } from './number-badges';
 import { drawStartingGate } from './starting-gate';
 import {
   VIEWBOX_HEIGHT,
@@ -64,6 +65,7 @@ function drawSceneLayers(
   count: number,
 ): void {
   const highContrast = Boolean(options.highContrast);
+  const motionScale = options.motionScale ?? 1;
 
   const gateAlpha =
     state.phase === 'gate'
@@ -83,7 +85,7 @@ function drawSceneLayers(
       workspace.y[idx] ?? 0,
       workspace.angle[idx] ?? 0,
       workspace.dist[idx] ?? 0,
-      workspace.speed[idx] ?? 0,
+      (workspace.speed[idx] ?? 0) * motionScale,
       idx,
       options.surface,
       highContrast,
@@ -97,7 +99,7 @@ function drawSceneLayers(
     if (!runner || !visual) continue;
     const speed = workspace.speed[idx] ?? 0;
     const distance = workspace.dist[idx] ?? 0;
-    const speedFactor = Math.min(1, Math.max(0, speed / 72));
+    const speedFactor = Math.min(1, Math.max(0, speed / 72)) * motionScale;
     drawHorseGlyph(ctx, {
       x: workspace.x[idx] ?? 0,
       y: workspace.y[idx] ?? 0,
@@ -112,8 +114,13 @@ function drawSceneLayers(
       country: options.country,
       visual,
       highContrast,
+      motionScale,
     });
   }
+
+  // Separate pass after all horses so badges are never obscured by bodies/silks
+  const badgeDims = computeBadgeLayout(workspace, count, Boolean(options.compactBadges));
+  drawNumberBadges(ctx, state, options, workspace, count, badgeDims);
 }
 
 export function drawFrame(

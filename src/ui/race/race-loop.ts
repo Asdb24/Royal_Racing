@@ -1,17 +1,16 @@
-import type { RaceCountry, RacePhase, RaceSurface } from '@/race-sim';
+import type { RaceCountry, RaceSurface } from '@/race-sim';
 import { drawFrame, type DrawRunnerVisual, type DrawWorkspace } from '@/race-sim/draw';
 import {
   buildSnapshot,
   createInitialRaceState,
   prefersReducedNow,
   readSeedOverride,
-  stepAndMaybeRestart,
   syncCanvasDimensions,
   updateMobileCamera,
   type CanvasDims,
-  type LoopTimers,
   type RaceHudSnapshot,
 } from './race-camera';
+import { createFinishTimers, stepRaceWithFinish, type FinishTimers } from './race-finish';
 
 export type { RaceHudSnapshot };
 
@@ -26,6 +25,7 @@ export interface RaceLoopConfig {
   runnerCount: number;
   playIntro: boolean;
   isPlaying: () => boolean;
+  isRestartHeld: () => boolean;
   getDrawProps: () => {
     surface: RaceSurface;
     country: RaceCountry;
@@ -119,6 +119,7 @@ function renderState(
   state: ReturnType<typeof createInitialRaceState>,
   rt: LoopRuntime,
   dims: CanvasDims,
+  timers: FinishTimers,
 ): void {
   if (config.canvas.width <= 0 || config.canvas.height <= 0) return;
   const p = config.getDrawProps();
@@ -129,7 +130,16 @@ function renderState(
   drawFrame(
     config.ctx,
     state,
-    { surface: p.surface, country: p.country, mirrored: p.mirrored, runners: p.runners, highContrast: rt.highContrast, introGateLoad },
+    {
+      surface: p.surface,
+      country: p.country,
+      mirrored: p.mirrored,
+      runners: p.runners,
+      highContrast: rt.highContrast,
+      introGateLoad,
+      compactBadges: dims.viewW >= 900,
+      motionScale: timers.motionScale,
+    },
     config.workspace,
   );
   updateMobileCamera(config.camEl, state, p.mirrored, dims);
@@ -156,33 +166,75 @@ function createLoopRuntime(useIntro: boolean): LoopRuntime {
   };
 }
 
+function syncStageAttrs(stageEl: HTMLElement | null, snap: RaceHudSnapshot): void {
+  if (!stageEl) return;
+  const lead = String(snap.leadDistance);
+  if (stageEl.dataset.leadDistance !== lead) stageEl.dataset.leadDistance = lead;
+  const photo = String(snap.isPhotoFinish);
+  if (stageEl.dataset.photoFinish !== photo) stageEl.dataset.photoFinish = photo;
+  const freezing = String(snap.photoFreezing);
+  if (stageEl.dataset.photoFreezing !== freezing) stageEl.dataset.photoFreezing = freezing;
+  const margin = snap.finishMargin !== null ? snap.finishMargin.toFixed(1) : '';
+  if (stageEl.dataset.finishMargin !== margin) stageEl.dataset.finishMargin = margin;
+}
+
+function createHudPusher(
+  config: RaceLoopConfig,
+  timers: FinishTimers,
+) {
+  let lastOrder: number[] = [];
+  let lastPhoto = false;
+  let lastFreezing = false;
+
+  const isUrgent = (state: ReturnType<typeof createInitialRaceState>): boolean => {
+    const winner = state.order[0] ?? null;
+    const freezing = timers.photoFreezeLeft > 0;
+    return (
+      state.phase !== timers.phase ||
+      winner !== timers.winner ||
+      timers.isPhotoFinish !== lastPhoto ||
+      freezing !== lastFreezing
+    );
+  };
+
+  const push = (snap: RaceHudSnapshot, force: boolean) => {
+    syncStageAttrs(config.stageEl, snap);
+    const changed =
+      force ||
+      snap.phase !== timers.phase ||
+      snap.winnerIndex !== timers.winner ||
+      snap.isPhotoFinish !== lastPhoto ||
+      snap.photoFreezing !== lastFreezing ||
+      !ordersEqual(snap.order, lastOrder);
+    if (!changed) return;
+    timers.phase = snap.phase;
+    timers.winner = snap.winnerIndex;
+    lastPhoto = snap.isPhotoFinish;
+    lastFreezing = snap.photoFreezing;
+    lastOrder = snap.order;
+    config.onHudUpdate(snap);
+  };
+
+  return { isUrgent, push };
+}
+
 export function startRaceLoop(config: RaceLoopConfig): RaceLoopHandle {
   const count = Math.min(8, Math.max(2, config.runnerCount));
   const initialReduced = prefersReducedNow();
   const useIntro = config.playIntro && !initialReduced;
   if (useIntro) config.onIntroConsumed();
 
-  const timers: LoopTimers = { postFinish: 0, seed: readSeedOverride(config.baseSeed), phase: 'gate' as RacePhase, winner: null };
+  const timers = createFinishTimers(readSeedOverride(config.baseSeed));
   let state = createInitialRaceState(timers.seed, count, initialReduced);
   timers.phase = state.phase;
   timers.winner = state.order[0] ?? null;
-  let lastOrder: number[] = [];
   if (initialReduced) config.onReducedPause();
 
   const dims: CanvasDims = { lensW: 0, lensH: 0, camW: 0, camH: 0, viewW: window.innerWidth };
   const rt = createLoopRuntime(useIntro);
-  const renderOnce = () => renderState(config, state, rt, dims);
+  const hud = createHudPusher(config, timers);
+  const renderOnce = () => renderState(config, state, rt, dims, timers);
   const shouldRun = () => !rt.disposed && config.isPlaying() && rt.inView && rt.tabVisible;
-
-  const pushHud = (snap: RaceHudSnapshot, force: boolean) => {
-    if (config.stageEl) config.stageEl.dataset.leadDistance = String(snap.leadDistance);
-    const changed = force || snap.phase !== timers.phase || snap.winnerIndex !== timers.winner || !ordersEqual(snap.order, lastOrder);
-    if (!changed) return;
-    timers.phase = snap.phase;
-    timers.winner = snap.winnerIndex;
-    lastOrder = snap.order;
-    config.onHudUpdate(snap);
-  };
 
   const tick = (now: number) => {
     rt.rafId = 0;
@@ -191,12 +243,11 @@ export function startRaceLoop(config: RaceLoopConfig): RaceLoopHandle {
     rt.lastTs = now;
     if (dims.camW > 0) {
       if (rt.introElapsed < 1.6) rt.introElapsed += elapsed;
-      state = stepAndMaybeRestart(state, elapsed, count, timers);
+      state = stepRaceWithFinish(state, elapsed, count, timers, prefersReducedNow(), config.isRestartHeld());
       renderOnce();
-      const winner = state.order[0] ?? null;
-      if (now - rt.lastHudTs >= HUD_INTERVAL_MS || state.phase !== timers.phase || winner !== timers.winner) {
+      if (now - rt.lastHudTs >= HUD_INTERVAL_MS || hud.isUrgent(state)) {
         rt.lastHudTs = now;
-        pushHud(buildSnapshot(state), false);
+        hud.push(buildSnapshot(state, timers), false);
       }
     }
     if (shouldRun()) rt.rafId = window.requestAnimationFrame(tick);
@@ -208,7 +259,7 @@ export function startRaceLoop(config: RaceLoopConfig): RaceLoopHandle {
   const syncSizes = () => { syncCanvasDimensions(config.canvas, config.lensEl, config.camEl, dims); renderOnce(); };
 
   syncSizes();
-  pushHud(buildSnapshot(state), true);
+  hud.push(buildSnapshot(state, timers), true);
   const detachObservers = attachLoopObservers(config, rt, syncSizes, renderOnce, wake);
   wake();
 
