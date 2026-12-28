@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { VenueDetail } from '@/modules/catalog';
-import { Course } from '@/ui/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import { Reveal, useMotionReduced } from '@/ui/motion';
 import { useStandCopy, type StandCopy } from '@/ui/stands';
 import { computeStandShowcaseStep } from './stand-showcase-math';
@@ -172,6 +172,7 @@ export function VenueStandShowcase({ venue }: VenueStandShowcaseProps) {
           <Reveal variant="settle" className="mt-4 overflow-hidden rounded-[6px]">
             <div ref={bodyRef} data-active-stand="" className="rr-course-scene-body">
               <Course
+                surfaceOrder={sourcedSurfaceOrder(venue.slug)}
                 surfaces={venue.surface}
                 direction={venue.direction}
                 size="full"

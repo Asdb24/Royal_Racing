@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Course, type CourseDirection, type CourseSurface, type StandCode } from '@/ui/course';
+import { Course, type CourseDirection, type CourseSurface, type StandCode, sourcedSurfaceOrder } from '@/ui/course';
 import { useMotionReduced } from '@/ui/motion/motion-pref';
 import { CourseTrackOverlay } from './course-track-overlay';
 
@@ -212,6 +212,7 @@ export function StandPicker({
         <div className="min-w-0">
           <div className="rr-stand-diagram-sticky relative mx-auto max-w-[490px]">
             <Course
+              surfaceOrder={sourcedSurfaceOrder(venueSlug)}
               surfaces={surfaces}
               direction={direction}
               size="full"

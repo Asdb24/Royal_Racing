@@ -1,8 +1,9 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueDetail } from '@/modules/catalog';
-import { Course } from '@/ui/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import { ProperName } from '@/ui/proper-name';
 import { formatVenueLocation } from './region-names';
 import { VenueStatusBadge } from './venue-status-badge';
@@ -44,7 +45,7 @@ export function VenueHeader({ venue, locale }: VenueHeaderProps) {
           >
             <ProperName
               nameEn={venue.nameEn}
-              nameJa={venue.nameJa}
+              nameJa={japaneseNameFor(venue.nameJa, venue.country, locale)}
               layout="stacked"
               locale={locale}
             />
@@ -69,6 +70,7 @@ export function VenueHeader({ venue, locale }: VenueHeaderProps) {
 
         <div className="min-w-0">
           <Course
+            surfaceOrder={sourcedSurfaceOrder(venue.slug)}
             surfaces={venue.surface}
             direction={venue.direction}
             size="full"

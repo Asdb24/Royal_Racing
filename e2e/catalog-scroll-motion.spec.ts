@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { median, motionCostPerRound } from './support/scroll-frames';
 
 const AXE_TAGS = [
   'wcag2a',
@@ -24,25 +25,6 @@ async function readScaleY(page: Page, selector: string): Promise<number> {
     const parts = m[1].split(',').map((n) => Number.parseFloat(n.trim()));
     return Number.isFinite(parts[3]) ? parts[3]! : 1;
   });
-}
-
-async function measureScrollFrames(page: Page, startY: number, span: number, frames = 60) {
-  return page.evaluate(
-    async ({ y0, dist, count }) => {
-      const deltas: number[] = [];
-      let last = performance.now();
-      for (let i = 1; i <= count; i += 1) {
-        window.scrollTo(0, Math.round(y0 + (dist * i) / count));
-        await new Promise((r) => requestAnimationFrame(r));
-        const now = performance.now();
-        deltas.push(now - last);
-        last = now;
-      }
-      const slow = deltas.filter((d) => d > 33).length;
-      return { total: count, slow, ratio: slow / deltas.length, max: Math.round(Math.max(...deltas)) };
-    },
-    { y0: startY, dist: span, count: frames },
-  );
 }
 
 test('timeline rail draws down, rewinds up, marks featured/shock, and sticky year bar jumps', async ({ page }) => {
@@ -287,7 +269,13 @@ test('never loses content without animation-timeline, on #hash, Ctrl+F, Tab, or 
   await ctx.close();
 });
 
-test('CLS < 0.02, 4x CPU scroll smooth on longest timeline, and axe AAA across 3 locales', async ({ page, context }) => {
+test('scroll effects cost almost nothing on the longest timeline under 4x CPU throttle', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const extra = await motionCostPerRound(browser, '/venues/churchill-downs');
+  expect(median(extra), `extra slow frames per round: ${extra.map((x) => x.toFixed(2)).join(', ')}`).toBeLessThan(0.1);
+});
+
+test('CLS < 0.02 on the longest timeline, and axe AAA across 3 locales', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.addInitScript(() => {
@@ -308,13 +296,6 @@ test('CLS < 0.02, 4x CPU scroll smooth on longest timeline, and axe AAA across 3
   await waitForMotionReady(page);
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => (window as unknown as { __rrCls: number }).__rrCls)).toBeLessThan(0.02);
-
-  const cdp = await context.newCDPSession(page);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const maxY = await page.evaluate(() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
-  const metrics = await measureScrollFrames(page, 0, maxY);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  expect(metrics.ratio, `churchill-downs 4x CPU slow frames: ${metrics.slow}/${metrics.total}, max=${metrics.max}ms`).toBeLessThanOrEqual(0.05);
 
   for (const path of ['/venues/tokyo', '/ja/venues/tokyo', '/vi/venues/tokyo', '/venues/churchill-downs', '/ja/horses/deep-impact', '/vi/jockeys/yutaka-take']) {
     await page.goto(path);

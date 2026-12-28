@@ -8,7 +8,6 @@ export { SeasonScrollSync, type SeasonScrollSyncProps } from './season-scroll-sy
 export { LocalGradeBadge, type LocalGradeBadgeProps } from './local-grade-badge';
 export {
   classifyLocalGrade,
-  resolveSecondaryJaName,
   isoDateInTimeZone,
   type LocalGradeFamily,
 } from './season-display';

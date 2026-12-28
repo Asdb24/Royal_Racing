@@ -14,9 +14,9 @@ test('LocaleSwitch preserves #hash after Link navigation and immediate replaceSt
 
   await page.getByRole('contentinfo').getByRole('link', { name: 'How to buy' }).click();
   await expect(page).toHaveURL('/#how-to-buy');
-  await expect(page.locator('header .rr-desktop-lang a[hreflang="ja"]')).toHaveAttribute('href', '/ja#how-to-buy');
-  await expect(page.locator('header .rr-mobile-menu a[hreflang="ja"]')).toHaveAttribute('href', '/ja#how-to-buy');
+  await expect(page.locator('header .rr-lang-popover a[hreflang="ja"]')).toHaveAttribute('href', '/ja#how-to-buy');
 
+  await page.getByRole('banner').getByRole('button', { name: 'Language: English, EN' }).click();
   await page.getByRole('banner').getByRole('link', { name: '日本語' }).click();
   await expect(page).toHaveURL('/ja#how-to-buy');
   await expect(page.locator('#how-to-buy')).toBeFocused();
@@ -25,7 +25,8 @@ test('LocaleSwitch preserves #hash after Link navigation and immediate replaceSt
   await waitForHydration(page);
   await page.evaluate(() => {
     history.replaceState(null, '', '/#how-to-buy');
-    document.querySelector<HTMLAnchorElement>('header .rr-desktop-lang a[hreflang="ja"]')?.click();
+    document.querySelector<HTMLButtonElement>('header button.rr-lang-trigger')?.click();
+    document.querySelector<HTMLAnchorElement>('header .rr-lang-popover a[hreflang="ja"]')?.click();
   });
   await expect(page).toHaveURL('/ja#how-to-buy');
 });
@@ -47,7 +48,13 @@ test('locale switch and Back keep focus, announcement, and scroll when sessionSt
   await waitForHydration(page);
   await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }));
   await page.waitForTimeout(80);
+  await page.evaluate(() => window.scrollBy({ top: -24, behavior: 'instant' }));
+  await page.waitForFunction(() => {
+    const h = document.querySelector('header.rr-site-header');
+    return h !== null && h.getAttribute('data-hidden') === 'false' && h.getBoundingClientRect().top >= -0.01;
+  });
 
+  await page.getByRole('banner').getByRole('button', { name: 'Language: English, EN' }).click();
   await page.getByRole('banner').getByRole('link', { name: '日本語' }).evaluate((el) => (el as HTMLAnchorElement).click());
   await expect(page).toHaveURL('/ja/glossary');
   await expect(page.locator('main h1')).toBeFocused();
@@ -62,15 +69,15 @@ test('locale switch and Back keep focus, announcement, and scroll when sessionSt
   expect(pageErrors).toEqual([]);
 });
 
-test('mobile menu closes on Back and when clicking the current locale', async ({ page }) => {
+test('mobile menu closes on Back and globe popover closes when clicking the current locale', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await waitForHydration(page);
 
   await page.locator('header summary').click();
-  await page.getByRole('banner').getByRole('link', { name: 'Glossary' }).click();
-  await expect(page).toHaveURL('/glossary');
-  await expect(page.getByRole('heading', { level: 1, name: 'Racing words explained' })).toBeFocused();
+  await page.getByRole('banner').getByRole('link', { name: 'Help' }).click();
+  await expect(page).toHaveURL('/help');
+  await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeFocused();
 
   await page.locator('header summary').click();
   await expect(page.locator('header details')).toHaveAttribute('open', '');
@@ -80,9 +87,13 @@ test('mobile menu closes on Back and when clicking the current locale', async ({
 
   await page.goto('/ja');
   await waitForHydration(page);
-  await page.locator('header summary').click();
+  const trigger = page.getByRole('banner').getByRole('button', { name: '表示言語：日本語' });
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await page.getByRole('banner').getByRole('link', { name: '日本語' }).click();
-  await expect(page.locator('header details')).not.toHaveAttribute('open', '');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('header .rr-lang-popover')).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test('target-bound locale flag does not leak scroll onto another link', async ({ page }) => {

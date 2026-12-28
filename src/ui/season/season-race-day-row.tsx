@@ -7,10 +7,11 @@ import { formatDistance } from '@/lib/distance';
 import { formatMoney } from '@/lib/money';
 import type { DayMinPrice } from '@/lib/season-data';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueListItem } from '@/modules/catalog';
 import type { RaceListItem } from '@/modules/race-days';
 import { buttonClasses } from '@/ui/button';
-import { Course } from '@/ui/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import { formatRegion } from '@/ui/courses/region-names';
 import { DisciplineTag } from '@/ui/discipline-tag';
 import { resolveGradeTagView } from '@/ui/grade-tag';
@@ -19,7 +20,6 @@ import { resolveRaceDaySaleState } from '@/ui/race-day/sale-state';
 import { TentativeTag } from '@/ui/tentative-tag';
 import type { GroupedRaceDay } from './group-races';
 import { LocalGradeBadge } from './local-grade-badge';
-import { resolveSecondaryJaName } from './season-display';
 
 function RaceRowEntry({
   race,
@@ -41,7 +41,7 @@ function RaceRowEntry({
       obstacle: race.obstacle,
     }) !== null || race.pendingGrade !== null;
 
-  const secondaryRaceJa = resolveSecondaryJaName(race.nameJa, day.country, locale);
+  const secondaryRaceJa = japaneseNameFor(race.nameJa, day.country, locale);
 
   return (
     <li className="flex flex-col gap-1 border-l-2 border-rule pl-3">
@@ -109,7 +109,7 @@ export function SeasonRaceDayRow({
   const direction = venueMeta?.direction ?? 'left';
   const dateText = formatRaceDate(day.onDate, locale);
   const venueLabel = locale === 'ja' && day.venueNameJa ? day.venueNameJa : day.venueNameEn;
-  const secondaryVenueJa = resolveSecondaryJaName(day.venueNameJa, day.country, locale);
+  const secondaryVenueJa = japaneseNameFor(day.venueNameJa, day.country, locale);
   const displayRegion = formatRegion(day.region, locale);
   const saleState = resolveRaceDaySaleState({
     status: day.status,
@@ -138,7 +138,7 @@ export function SeasonRaceDayRow({
       >
         <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-[100px_minmax(0,1fr)_196px] min-[768px]:items-start min-[768px]:gap-5">
           <div className="hidden pt-1 min-[768px]:block" style={{ contain: 'layout style paint' }}>
-            <Course surfaces={surfaces} direction={direction} size="mini" decorative transitionSlug={shouldTransitionCourse ? day.venueSlug : undefined} />
+            <Course surfaces={surfaces} surfaceOrder={sourcedSurfaceOrder(day.venueSlug)} direction={direction} size="mini" decorative transitionSlug={shouldTransitionCourse ? day.venueSlug : undefined} />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatRaceDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import { formatMoney } from '@/lib/money';
 import type { VenueDetail, VenueUpcomingRaceDay } from '@/modules/catalog';
 import { GradeTag } from '@/ui/grade-tag';
@@ -19,9 +20,11 @@ const VISIBLE_UPCOMING_COUNT = 6;
 
 function UpcomingRaceDayRow({
   day,
+  country,
   locale,
 }: {
   day: VenueUpcomingRaceDay;
+  country: VenueDetail['country'];
   locale: Locale;
 }) {
   const t = useTranslations('courses');
@@ -58,7 +61,7 @@ function UpcomingRaceDayRow({
               <span className="font-semibold text-ink group-hover:underline">
                 <ProperName
                   nameEn={day.headlineRace.nameEn}
-                  nameJa={day.headlineRace.nameJa}
+                  nameJa={japaneseNameFor(day.headlineRace.nameJa, country, locale)}
                   layout="inline"
                   locale={locale}
                 />
@@ -108,7 +111,7 @@ export function VenueUpcoming({ venue, locale }: VenueUpcomingProps) {
         <>
           <Reveal as="ul" variant="rise" stagger className="mt-5 list-none border-b border-rule p-0">
             {visibleDays.map((day) => (
-              <UpcomingRaceDayRow key={day.slug} day={day} locale={locale} />
+              <UpcomingRaceDayRow key={day.slug} day={day} country={venue.country} locale={locale} />
             ))}
           </Reveal>
 
@@ -119,7 +122,7 @@ export function VenueUpcoming({ venue, locale }: VenueUpcomingProps) {
               </summary>
               <ul className="mt-3 list-none border-b border-rule p-0">
                 {extraDays.map((day) => (
-                  <UpcomingRaceDayRow key={day.slug} day={day} locale={locale} />
+                  <UpcomingRaceDayRow key={day.slug} day={day} country={venue.country} locale={locale} />
                 ))}
               </ul>
             </details>

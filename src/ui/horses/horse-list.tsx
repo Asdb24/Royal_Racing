@@ -2,11 +2,11 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { listHorses } from '@/modules/catalog';
 import { CatalogFlipList } from '@/ui/courses';
 import { ProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
-import { resolveHorseNameJa } from './horse-name';
 import '@/ui/courses/catalog-badges.css';
 
 export type HorseListItem = Awaited<ReturnType<typeof listHorses>>[number];
@@ -69,7 +69,7 @@ export function HorseList({ horses, locale }: HorseListProps) {
                   <h2 className="text-[1.2rem] leading-[1.25] font-semibold break-words text-ink group-hover:underline">
                     <ProperName
                       nameEn={horse.name}
-                      nameJa={resolveHorseNameJa(horse, locale)}
+                      nameJa={japaneseNameFor(horse.nameJa, horse.country, locale)}
                       layout="stacked"
                       locale={locale}
                     />

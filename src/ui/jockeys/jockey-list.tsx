@@ -1,9 +1,9 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { getJockey } from '@/modules/catalog';
 import { CatalogFlipList } from '@/ui/courses';
-import { resolveHorseNameJa } from '@/ui/horses';
 import { ProperName, resolveProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
 import { pickFeaturedMount, sortMountsForDisplay } from './featured-mount';
@@ -111,7 +111,7 @@ export function JockeyList({ jockeys, locale }: JockeyListProps) {
                           >
                             <ProperName
                               nameEn={mount.name}
-                              nameJa={resolveHorseNameJa(mount, locale)}
+                              nameJa={japaneseNameFor(mount.nameJa, mount.country, locale)}
                               layout="inline"
                               locale={locale}
                             />

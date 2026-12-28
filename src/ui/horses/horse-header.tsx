@@ -2,12 +2,12 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { getHorse } from '@/modules/catalog';
 import { ProperName, resolveProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
 import { SourceLink } from '@/ui/source-link';
 import { isWinlessHorse } from './horse-filters';
-import { resolveHorseNameJa } from './horse-name';
 import { resolveHorseSexKey } from './horse-sex';
 import '@/ui/courses/catalog-badges.css';
 
@@ -20,7 +20,7 @@ export interface HorseHeaderProps {
 
 export function HorseHeader({ horse, locale }: HorseHeaderProps) {
   const t = useTranslations('horses');
-  const nameJa = resolveHorseNameJa(horse, locale);
+  const nameJa = japaneseNameFor(horse.nameJa, horse.country, locale);
   const displayName = resolveProperName({
     nameEn: horse.name,
     nameJa,

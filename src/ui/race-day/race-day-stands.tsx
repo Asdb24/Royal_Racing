@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { RaceDayDetail } from '@/modules/race-days';
-import { Course } from '@/ui/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import { useStandCopy } from '@/ui/stands';
 import { Term } from '@/ui/term';
 import { resolveRaceDaySaleState } from './sale-state';
@@ -67,6 +67,7 @@ export function RaceDayStands({ day, now }: RaceDayStandsProps) {
       ) : (
         <div className="mt-6 max-w-[780px]">
           <Course
+            surfaceOrder={sourcedSurfaceOrder(day.venue.slug)}
             surfaces={day.venue.surface}
             direction={day.venue.direction}
             size="full"

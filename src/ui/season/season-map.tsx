@@ -3,9 +3,9 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { SeasonMapVenue } from '@/lib/season-data';
 import { buildSeasonHref, type SeasonQueryParams } from '@/lib/season-params';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import { formatRegion } from '@/ui/courses/region-names';
 import { ProperName } from '@/ui/proper-name';
-import { resolveSecondaryJaName } from './season-display';
 import { CountrySvgMap, type RenderableMapMarker } from './country-svg-map';
 import {
   JAPAN_ISLAND_RINGS,
@@ -173,7 +173,7 @@ export function SeasonMap({ venues, params }: SeasonMapProps) {
                     params.region !== undefined &&
                     venue.region.toLowerCase() === params.region.toLowerCase();
                   const displayRegion = formatRegion(venue.region, locale);
-                  const secondaryVenueJa = resolveSecondaryJaName(venue.nameJa, venue.country, locale);
+                  const secondaryVenueJa = japaneseNameFor(venue.nameJa, venue.country, locale);
                   return (
                     <li key={venue.slug}>
                       <Link

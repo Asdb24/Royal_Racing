@@ -4,11 +4,11 @@ import type { Locale } from '@/i18n/routing';
 import { daysUntilRaceDay, formatRaceDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { formatRegion } from '@/ui/courses/region-names';
 import { DisciplineTag } from '@/ui/discipline-tag';
 import { ProperName } from '@/ui/proper-name';
-import { resolveSecondaryJaName } from '@/ui/season/season-display';
 import { TentativeTag } from '@/ui/tentative-tag';
 import { pickHeadlineRace } from './order-races';
 import { lowestStandPrice, resolveRaceDaySaleState } from './sale-state';
@@ -33,9 +33,9 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
   const allTentative =
     day.races.length > 0 && day.races.every((r) => r.dateStatus === 'tentative');
   const formattedRegion = formatRegion(day.venue.region, locale);
-  const secondaryVenueJa = resolveSecondaryJaName(day.venue.nameJa, day.venue.country, locale);
+  const secondaryVenueJa = japaneseNameFor(day.venue.nameJa, day.venue.country, locale);
   const secondaryHeadlineJa = headlineRace
-    ? resolveSecondaryJaName(headlineRace.nameJa, day.venue.country, locale)
+    ? japaneseNameFor(headlineRace.nameJa, day.venue.country, locale)
     : null;
 
   let countdownText: string;

@@ -20,6 +20,7 @@ import {
   parseHomeCountryFilter,
   selectRaceLineup,
 } from '@/ui/home';
+import { CourseScrollScene } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
 import { RaceStage } from '@/ui/race';
 
@@ -113,6 +114,16 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
   };
 
   const spotlight = buildHistorySpotlight(data.spotlightVenue, locale, 5);
+  const primaryDay = stageDays[0] ?? null;
+  const sceneSteps = primaryDay
+    ? primaryDay.stands.map((stand) => ({
+        code: stand.code,
+        name: stand.label,
+        sentence: stand.detail,
+        priceText: stand.priceText,
+        href: stand.href,
+      }))
+    : [];
 
   return (
     <PageTransition>
@@ -125,8 +136,28 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
           canSell={false}
         />
 
+        {primaryDay && sceneSteps.length > 0 ? (
+          <CourseScrollScene
+            surfaces={spotlight?.surfaces ?? [primaryDay.surface]}
+            surfaceOrder={spotlight?.surfaceOrder}
+            direction={primaryDay.direction}
+            courseLabel={tHome('courseScene.courseLabel', {
+              venue: primaryDay.displayVenueName,
+            })}
+            sceneLabel={tHome('courseScene.sceneLabel')}
+            heading={tHome('courseScene.heading')}
+            headingAs="h2"
+            headingId="home-course-scene-heading"
+            overviewNote={tHome('courseScene.overviewNote')}
+            steps={sceneSteps}
+            heightVh={220}
+            className="mt-16 border-t border-rule pt-6 min-[900px]:mt-20"
+          />
+        ) : null}
+
         <FeaturedDaysSection
           days={filteredDays}
+          locale={locale}
           activeCountry={countryFilter}
           seasonYear={data.currentSeason?.seasonYear ?? null}
           seasonRaceCount={data.currentSeason?.raceCount ?? 0}
