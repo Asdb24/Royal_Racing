@@ -1,16 +1,14 @@
-import { cookies } from 'next/headers';
+import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { buildPageMetadata } from '@/i18n/metadata';
 import { routing, type Locale } from '@/i18n/routing';
 import {
   getCachedFeaturedRaceDays,
   getCachedHorses,
   getCachedVenue,
 } from '@/lib/page-data';
-import {
-  DISPLAY_PREFS_COOKIE,
-  parseDisplayPrefsCookie,
-} from '@/ui/display-prefs-cookie';
+import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
 import {
   FeaturedDaysSection,
   HistorySpotlight,
@@ -30,6 +28,23 @@ interface HomePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
+export async function generateMetadata({
+  params,
+}: Pick<HomePageProps, 'params'>): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = hasLocale(routing.locales, rawLocale)
+    ? rawLocale
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+
+  return buildPageMetadata({
+    locale,
+    pathname: '/',
+    title: t('title'),
+    description: t('description'),
+  });
+}
+
 async function loadHomeData(locale: Locale) {
   const [featuredRaw, usHorses, jpHorses, currentSeason] = await Promise.all([
     getCachedFeaturedRaceDays(),
@@ -45,16 +60,15 @@ async function loadHomeData(locale: Locale) {
 }
 
 export default async function HomePage({ params, searchParams }: HomePageProps) {
-  const [{ locale: rawLocale }, rawSearch, cookieStore] = await Promise.all([
+  const [{ locale: rawLocale }, rawSearch, prefs] = await Promise.all([
     params,
     searchParams,
-    cookies(),
+    readServerDisplayPrefs(),
   ]);
   const locale: Locale = hasLocale(routing.locales, rawLocale)
     ? rawLocale
     : routing.defaultLocale;
   const countryFilter = parseHomeCountryFilter(rawSearch.country);
-  const prefs = parseDisplayPrefsCookie(cookieStore.get(DISPLAY_PREFS_COOKIE)?.value);
 
   let data: Awaited<ReturnType<typeof loadHomeData>>;
   try {
