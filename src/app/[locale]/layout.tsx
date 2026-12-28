@@ -12,6 +12,7 @@ import {
   parseDisplayPrefsCookie,
 } from '@/ui/display-prefs-cookie';
 import { LocaleDocumentSync } from '@/ui/locale-document-sync';
+import { MotionRuntime } from '@/ui/motion';
 import { RouteAnnouncer } from '@/ui/route-announcer';
 import { SiteFooter } from '@/ui/site-footer';
 import { SiteHeader } from '@/ui/site-header';
@@ -57,6 +58,7 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider>
       <LocaleDocumentSync locale={locale} jaFontClass={zenKakuGothicNew.variable} />
+      <MotionRuntime />
       <ViewTransition
         enter={{ 'locale-switch': 'locale-switch', default: 'none' }}
         exit={{ 'locale-switch': 'locale-switch', default: 'none' }}

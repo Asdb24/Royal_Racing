@@ -11,6 +11,7 @@ import {
   type CourseSurface,
   type StandCode,
 } from './course-geometry';
+import { StraightCourseSvg } from './course-straight';
 
 export interface CourseStandLink {
   code: StandCode;
@@ -25,6 +26,8 @@ export interface CourseProps {
   direction: CourseDirection;
   size?: 'mini' | 'card' | 'full';
   stands?: readonly CourseStandLink[];
+  activeStand?: StandCode;
+  showStandList?: boolean;
   label?: string;
   decorative?: boolean;
   transitionSlug?: string;
@@ -37,55 +40,12 @@ const SIZE_CLASSES: Record<'mini' | 'card' | 'full', string> = {
   full: 'w-full',
 };
 
-function StraightCourseSvg({
-  primarySurface,
-  showDetails,
-  accessibleLabel,
-  decorative,
-}: {
-  primarySurface: CourseSurface;
-  showDetails: boolean;
-  accessibleLabel: string;
-  decorative: boolean;
-}) {
-  return (
-    <svg
-      viewBox="92 140 1016 260"
-      role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : accessibleLabel}
-      aria-hidden={decorative ? true : undefined}
-      className="block h-auto w-full"
-    >
-      <rect x="160" y="218" width="880" height="84" fill={surfaceFillVar(primarySurface)} />
-      <line x1="160" y1="218" x2="1040" y2="218" stroke="var(--color-ink)" strokeWidth="2.4" />
-      <line x1="160" y1="302" x2="1040" y2="302" stroke="var(--color-ink)" strokeWidth="2.4" />
-      {/* Start gate */}
-      <line x1="196" y1="208" x2="196" y2="312" stroke="var(--color-ink)" strokeWidth="3.2" />
-      {/* Two Ban'ei hills */}
-      <path d="M430 218 V302 M446 218 V302" stroke="var(--color-ink)" strokeWidth="1.4" strokeDasharray="5 5" />
-      <path d="M680 218 V302 M706 218 V302" stroke="var(--color-ink)" strokeWidth="1.4" strokeDasharray="5 5" />
-      {/* Direction arrow */}
-      <path
-        d="M270 260 H370 M354 246 L372 260 L354 274"
-        fill="none"
-        stroke="var(--color-ink)"
-        strokeWidth={showDetails ? 3.2 : 4.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Finish line and post */}
-      <line x1="990" y1="212" x2="990" y2="308" stroke="var(--color-finish)" strokeWidth="5" />
-      <line x1="990" y1="212" x2="990" y2="180" stroke="var(--color-ink)" strokeWidth="2.4" />
-      <circle cx="990" cy="174" r="9" fill="var(--color-finish)" />
-    </svg>
-  );
-}
-
 function OvalCourseSvg({
   surfaces,
   direction,
   size,
   stands,
+  activeStand,
   accessibleLabel,
   decorative,
 }: {
@@ -93,6 +53,7 @@ function OvalCourseSvg({
   direction: 'left' | 'right';
   size: 'mini' | 'card' | 'full';
   stands?: readonly CourseStandLink[];
+  activeStand?: StandCode;
   accessibleLabel: string;
   decorative: boolean;
 }) {
@@ -152,17 +113,32 @@ function OvalCourseSvg({
         <circle cx="840" cy="380" r={showDetails ? 8 : 11} fill="var(--color-finish)" />
         {showDetails && footprints.length > 0 ? (
           <g aria-hidden="true">
-            {footprints.map((fp) => (
-              <rect
-                key={fp.code}
-                x={fp.x}
-                y={510}
-                width={fp.width}
-                height={18}
-                rx="3"
-                fill="var(--color-ink)"
-              />
-            ))}
+            {footprints.map((fp) => {
+              const hasActive = Boolean(activeStand);
+              const isSelected = activeStand === fp.code;
+              return (
+                <g
+                  key={fp.code}
+                  data-footprint={fp.code}
+                  className="rr-stand-footprint"
+                >
+                  <rect
+                    x={fp.x}
+                    y={isSelected ? 504 : 510}
+                    width={fp.width}
+                    height={isSelected ? 24 : 18}
+                    rx="3"
+                    fill={isSelected ? 'var(--color-turf)' : 'var(--color-ink)'}
+                    fillOpacity={hasActive && !isSelected ? 0.28 : 1}
+                    stroke={isSelected ? 'var(--color-ink)' : 'none'}
+                    strokeWidth={isSelected ? 2.4 : 0}
+                  />
+                  {isSelected ? (
+                    <circle cx={fp.x + fp.width / 2} cy={496} r="4.5" fill="var(--color-turf)" />
+                  ) : null}
+                </g>
+              );
+            })}
           </g>
         ) : null}
       </g>
@@ -175,6 +151,8 @@ export function Course({
   direction,
   size = 'full',
   stands,
+  activeStand,
+  showStandList = true,
   label,
   decorative = false,
   transitionSlug,
@@ -201,6 +179,7 @@ export function Course({
         direction={direction}
         size={size}
         stands={stands}
+        activeStand={activeStand}
         accessibleLabel={accessibleLabel}
         decorative={decorative}
       />
@@ -218,7 +197,7 @@ export function Course({
       {direction === 'straight' && size !== 'mini' ? (
         <p className="mt-2 text-sm text-muted">{t('straightTrackNote')}</p>
       ) : null}
-      {stands && stands.length > 0 ? (
+      {showStandList && stands && stands.length > 0 ? (
         <ul
           aria-label={t('standsRegion')}
           className="mt-5 grid list-none grid-cols-1 gap-4 p-0 min-[640px]:grid-cols-2 min-[960px]:grid-cols-4"

@@ -99,12 +99,32 @@ function determineTarget(kind: NavKind): { target: HTMLElement | null; heading: 
 
 function useScrollTracker(isRestoringRef: React.MutableRefObject<boolean>): void {
   useEffect(() => {
+    let timer = 0;
+    const flush = () => {
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = 0;
+      }
+      if (!isRestoringRef.current) {
+        savePathScroll(currentScrollKey(), window.scrollY);
+      }
+    };
     const onScroll = () => {
-      if (isRestoringRef.current) return;
-      savePathScroll(currentScrollKey(), window.scrollY);
+      if (isRestoringRef.current || timer) return;
+      timer = window.setTimeout(flush, 120);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      flush();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [isRestoringRef]);
 }
 
