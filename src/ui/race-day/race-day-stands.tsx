@@ -1,9 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
-import { formatNumber } from '@/lib/numbers';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { Course } from '@/ui/course';
+import { useStandCopy } from '@/ui/stands';
 import { Term } from '@/ui/term';
 import { resolveRaceDaySaleState } from './sale-state';
 import { StandPicker } from './stand-picker';
@@ -13,44 +13,29 @@ export interface RaceDayStandsProps {
   now?: Date;
 }
 
-function formatStandView(
-  trackView: string,
-  isStraight: boolean,
-  isHarnessDay: boolean,
-  t: ReturnType<typeof useTranslations<'raceDay'>>,
-): string {
-  const key = trackView.trim().toLowerCase();
-  if (key === 'bend' || key === 'main' || key === 'finish' || key === 'rail') {
-    if (isStraight) return t(`straightViewDescriptions.${key}`);
-    if (isHarnessDay) return t(`harnessViewDescriptions.${key}`);
-    return t(`viewDescriptions.${key}`);
-  }
-  return trackView;
-}
-
 export function RaceDayStands({ day, now }: RaceDayStandsProps) {
   const t = useTranslations('raceDay');
-  const tCourse = useTranslations('common.course');
   const locale = useLocale() as Locale;
   const saleState = resolveRaceDaySaleState({ ...day, onDate: day.onDate, now });
-  const isStraight = day.venue.direction === 'straight';
   const isHarnessDay =
     day.races.length > 0 && day.races.every((r) => r.discipline === 'harness');
 
-  const standItems = day.stands.map((stand) => ({
-    code: stand.code,
-    label: isStraight ? t(`straightStands.${stand.code}`) : tCourse(`stands.${stand.code}`),
-    priceText: saleState.showReferencePrices
-      ? formatMoney(stand.priceMinor, stand.currency, locale)
-      : '',
-    typeText: stand.kind === 'reserved' ? t('standReserved') : t('standGeneral'),
-    capacityText:
-      stand.kind === 'reserved'
-        ? t('standCapacityReserved', { count: formatNumber(stand.capacity, locale) })
-        : t('standCapacityGeneral', { count: formatNumber(stand.capacity, locale) }),
-    roofText: stand.covered ? t('coveredYes') : t('coveredNo'),
-    viewText: formatStandView(stand.trackView, isStraight, isHarnessDay, t),
-  }));
+  const describe = useStandCopy(day.venue.direction, isHarnessDay);
+
+  const standItems = day.stands.map((stand) => {
+    const copy = describe(stand);
+    return {
+      code: stand.code,
+      label: copy.name,
+      priceText: saleState.showReferencePrices
+        ? formatMoney(stand.priceMinor, stand.currency, locale)
+        : '',
+      typeText: copy.kind,
+      capacityText: copy.capacity,
+      roofText: copy.roof,
+      viewText: copy.view,
+    };
+  });
 
   return (
     <section aria-labelledby="stands-heading" className="mt-5">

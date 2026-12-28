@@ -3,6 +3,7 @@ export {
   paginateJockeys,
   parseJockeyFilters,
   pickFeaturedMount,
+  sortMountsChronologically,
   sortMountsForDisplay,
   type JockeyCountry,
   type JockeyFilters,

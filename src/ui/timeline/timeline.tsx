@@ -3,7 +3,6 @@ import type { Locale } from '@/i18n/routing';
 import type { VenueEventItem } from '@/modules/catalog';
 import { EmptyState } from '@/ui/empty-state';
 import {
-  buildDecadeIndex,
   countEventsByKind,
   filterEventsByKind,
   isHistoryIncomplete,
@@ -12,6 +11,9 @@ import {
 } from './decade-index';
 import { TimelineFilters } from './timeline-filters';
 import { TimelineItem, type TimelineHorseSilk } from './timeline-item';
+import { extractTimelineYears } from './timeline-rail-math';
+import { TimelineTrack } from './timeline-track';
+import { TimelineYearBar } from './timeline-year-bar';
 import './timeline.css';
 
 export interface TimelineProps {
@@ -34,9 +36,8 @@ export function Timeline({
   const filtered = filterEventsByKind(events, activeKind);
   const incomplete = isHistoryIncomplete(events.length);
   const showDecades = shouldShowDecadeIndex(filtered.length);
-  const decades = showDecades ? buildDecadeIndex(filtered) : [];
-  const hasDecadeNav = showDecades && decades.length > 1;
   const hasRelatedHorses = filtered.some((event) => event.horses.length > 0);
+  const yearStops = extractTimelineYears(filtered);
 
   const seenYears = new Set<number>();
   const seenDecades = new Set<number>();
@@ -79,58 +80,38 @@ export function Timeline({
           action={{ href: `/venues/${venueSlug}`, label: t('filterAll'), variant: 'quiet' }}
         />
       ) : filtered.length > 0 ? (
-        <div
-          className={
-            hasDecadeNav
-              ? 'mt-10 min-[1024px]:grid min-[1024px]:grid-cols-[140px_minmax(0,1fr)] min-[1024px]:items-start min-[1024px]:gap-10'
-              : 'mt-10'
-          }
-        >
-          {hasDecadeNav ? (
-            <nav
-              aria-label={t('decadeIndexLabel')}
-              className="mb-8 border-y border-rule py-3 min-[1024px]:sticky min-[1024px]:top-8 min-[1024px]:mb-0 min-[1024px]:max-h-[calc(100vh-4rem)] min-[1024px]:overflow-y-auto min-[1024px]:border-y-0 min-[1024px]:border-r min-[1024px]:border-rule min-[1024px]:py-0 min-[1024px]:pr-4"
-            >
-              <p className="mb-2 text-[0.9rem] font-medium text-muted min-[1024px]:sr-only">
-                {t('decadeIndexLabel')}
-              </p>
-              <ul className="flex list-none flex-wrap gap-1.5 p-0 min-[1024px]:flex-col min-[1024px]:gap-1">
-                {decades.map((entry) => (
-                  <li key={entry.decade}>
-                    <a
-                      href={`#${entry.anchorId}`}
-                      className="inline-flex min-h-[44px] items-center rounded-[6px] px-3 text-[0.9rem] font-medium text-ink tabular-nums underline hover:bg-mist min-[1024px]:w-full min-[1024px]:no-underline min-[1024px]:hover:underline"
-                    >
-                      {t('decadeFormat', { decade: entry.decade })}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+        <TimelineTrack className="mt-10">
+          <TimelineYearBar years={yearStops} />
 
-          <ol className="rr-timeline">
-            {filtered.map((event) => {
-              const yearAnchorId = seenYears.has(event.year) ? undefined : `year-${event.year}`;
-              seenYears.add(event.year);
-              const decade = Math.floor(event.year / 10) * 10;
-              const decadeAnchorId =
-                showDecades && !seenDecades.has(decade) ? `decade-${decade}` : undefined;
-              if (showDecades) seenDecades.add(decade);
+          <div className="rr-timeline-rail-wrap mt-6">
+            <div aria-hidden="true" className="rr-timeline-rail">
+              <div className="rr-timeline-rail-guide" />
+              <div data-testid="timeline-rail-fill" className="rr-timeline-rail-fill" />
+            </div>
 
-              return (
-                <TimelineItem
-                  key={event.id}
-                  event={event}
-                  locale={locale}
-                  yearAnchorId={yearAnchorId}
-                  decadeAnchorId={decadeAnchorId}
-                  silksByHorse={silksByHorse}
-                />
-              );
-            })}
-          </ol>
-        </div>
+            <ol className="rr-timeline">
+              {filtered.map((event) => {
+                const yearAnchorId = seenYears.has(event.year) ? undefined : `year-${event.year}`;
+                seenYears.add(event.year);
+                const decade = Math.floor(event.year / 10) * 10;
+                const decadeAnchorId =
+                  showDecades && !seenDecades.has(decade) ? `decade-${decade}` : undefined;
+                if (showDecades) seenDecades.add(decade);
+
+                return (
+                  <TimelineItem
+                    key={event.id}
+                    event={event}
+                    locale={locale}
+                    yearAnchorId={yearAnchorId}
+                    decadeAnchorId={decadeAnchorId}
+                    silksByHorse={silksByHorse}
+                  />
+                );
+              })}
+            </ol>
+          </div>
+        </TimelineTrack>
       ) : null}
     </section>
   );
