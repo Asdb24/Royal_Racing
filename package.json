@@ -19,6 +19,7 @@
     "setup:env": "node scripts/setup-env.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts",
+    "admin:grant": "node --import ./scripts/ts-loader.mjs scripts/admin-grant.mjs",
     "data:check": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts check",
     "data:import": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts import",
     "data:project": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts project"

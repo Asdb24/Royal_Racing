@@ -6,6 +6,7 @@ import {
   foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -39,6 +40,12 @@ export const raceSeries = pgTable(
   ],
 );
 
+export interface RefundPolicySnapshot {
+  fullBeforeHours: number;
+  partialBeforeHours: number;
+  partialBps: number;
+}
+
 export const raceDays = pgTable(
   'race_days',
   {
@@ -52,13 +59,17 @@ export const raceDays = pgTable(
     timeEstimated: boolean().notNull().default(true),
     status: raceDayStatusEnum().notNull().default('draft'),
     dateStatus: dateStatusEnum().notNull(),
+    version: integer().notNull().default(1),
+    refundPolicy: jsonb().$type<RefundPolicySnapshot>(),
   },
   (table) => [
     unique('race_days_id_venue_unique').on(table.id, table.venueId),
     uniqueIndex('race_days_venue_date_unique').on(table.venueId, table.onDate),
     index('race_days_on_date_idx').on(table.onDate),
     index('race_days_venue_idx').on(table.venueId),
+    index('race_days_status_on_date_idx').on(table.status, table.onDate),
     check('race_days_slug_non_empty', sql`btrim(${table.slug}) <> ''`),
+    check('race_days_version_positive', sql`${table.version} >= 1`),
   ],
 );
 

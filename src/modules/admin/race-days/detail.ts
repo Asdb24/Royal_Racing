@@ -1,0 +1,224 @@
+import { asc, eq, sql } from 'drizzle-orm';
+import { queryRows, type Db } from '@/db/client';
+import { raceDays, raceSeries, races, venues } from '@/db/schema';
+import type { Result, Viewer } from '@/modules/identity';
+import { requireActor } from '../actor';
+import { readSettingsSnapshot } from '../settings';
+import type {
+  AdminRaceDayDetail,
+  AdminStandPriceRow,
+  Country,
+  Currency,
+  OnSaleBlockReason,
+  RaceDayStatus,
+  RefundPolicy,
+  StandCode,
+  StandKind,
+} from '../types';
+import { allowedTransitionsFor } from './status';
+
+interface StandQueryRow {
+  stand_id: number;
+  code: StandCode;
+  kind: StandKind;
+  capacity: number;
+  covered: boolean;
+  price_minor: number | null;
+  sold_count: number;
+  held_count: number;
+}
+
+async function fetchDayStands(
+  db: Db,
+  raceDayId: number,
+  venueId: number,
+  currency: Currency,
+): Promise<AdminStandPriceRow[]> {
+  const rows = await queryRows<StandQueryRow>(
+    db,
+    sql`
+      SELECT
+        st.id AS stand_id,
+        st.code,
+        st.kind,
+        st.capacity,
+        st.covered,
+        rds.price_minor,
+        count(sc.seat_id) FILTER (WHERE sc.state = 'sold')::int AS sold_count,
+        count(sc.seat_id) FILTER (WHERE sc.state = 'held' AND sc.expires_at > clock_timestamp())::int AS held_count
+      FROM stands st
+      LEFT JOIN race_day_stands rds
+        ON rds.stand_id = st.id AND rds.race_day_id = ${raceDayId}
+      LEFT JOIN seats s ON s.stand_id = st.id
+      LEFT JOIN seat_claims sc
+        ON sc.race_day_id = ${raceDayId} AND sc.seat_id = s.id
+      WHERE st.venue_id = ${venueId}
+      GROUP BY st.id, st.code, st.kind, st.capacity, st.covered, rds.price_minor
+      ORDER BY CASE st.code WHEN 'bend' THEN 1 WHEN 'main' THEN 2 WHEN 'finish' THEN 3 ELSE 4 END, st.id
+    `,
+  );
+
+  return rows.map((row) => {
+    const capacity = Number(row.capacity);
+    const soldCount = Number(row.sold_count);
+    const heldCount = Number(row.held_count);
+    return {
+      standId: Number(row.stand_id),
+      code: row.code,
+      kind: row.kind,
+      capacity,
+      covered: row.covered,
+      priceMinor: row.price_minor === null ? null : Number(row.price_minor),
+      currency,
+      soldCount,
+      heldCount,
+      freeCount: Math.max(0, capacity - soldCount - heldCount),
+    };
+  });
+}
+
+async function fetchActiveOrderCount(db: Db, raceDayId: number): Promise<number> {
+  const [row] = await queryRows<{ c: number }>(
+    db,
+    sql`
+      SELECT count(*)::int AS c
+      FROM orders
+      WHERE race_day_id = ${raceDayId}
+        AND (
+          status IN ('paid', 'partially_refunded')
+          OR (status = 'pending' AND expires_at > clock_timestamp())
+        )
+    `,
+  );
+  return Number(row?.c ?? 0);
+}
+
+async function fetchDayHeader(db: Db, slug: string) {
+  const [day] = await db
+    .select({
+      id: raceDays.id,
+      slug: raceDays.slug,
+      onDate: raceDays.onDate,
+      firstRaceAt: raceDays.firstRaceAt,
+      timeEstimated: raceDays.timeEstimated,
+      status: raceDays.status,
+      dateStatus: raceDays.dateStatus,
+      version: raceDays.version,
+      refundPolicy: raceDays.refundPolicy,
+      venueId: venues.id,
+      venueSlug: venues.slug,
+      venueNameEn: venues.nameEn,
+      venueNameJa: venues.nameJa,
+      country: venues.country,
+      region: venues.region,
+      timezone: venues.timezone,
+      currency: venues.currency,
+    })
+    .from(raceDays)
+    .innerJoin(venues, eq(raceDays.venueId, venues.id))
+    .where(eq(raceDays.slug, slug));
+  return day ?? null;
+}
+
+async function fetchDayRaces(db: Db, raceDayId: number) {
+  return db
+    .select({
+      id: races.id,
+      nameEn: raceSeries.nameEn,
+      nameJa: raceSeries.nameJa,
+      grade: races.grade,
+      surface: races.surface,
+      distanceM: races.distanceM,
+      dateStatus: races.dateStatus,
+    })
+    .from(races)
+    .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
+    .where(eq(races.raceDayId, raceDayId))
+    .orderBy(
+      sql`CASE ${races.grade} WHEN 'G1' THEN 1 WHEN 'G2' THEN 2 WHEN 'G3' THEN 3 ELSE 4 END`,
+      asc(raceSeries.slug),
+      asc(races.id),
+    );
+}
+
+export async function getAdminRaceDay(
+  db: Db,
+  actor: Viewer | null,
+  slug: string,
+): Promise<Result<AdminRaceDayDetail | null, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+  const auth = await requireActor(db, actor, 'admin');
+  if (!auth.ok) return auth;
+
+  const day = await fetchDayHeader(db, slug);
+  if (!day) return { ok: true, value: null };
+
+  const [standRows, raceRows, activeOrderCount, settingsSnap, clockRows] = await Promise.all([
+    fetchDayStands(db, day.id, day.venueId, day.currency as Currency),
+    fetchDayRaces(db, day.id),
+    fetchActiveOrderCount(db, day.id),
+    readSettingsSnapshot(db),
+    queryRows<{ now: Date | string }>(db, sql`SELECT clock_timestamp() AS now`),
+  ]);
+
+  const nowMs = new Date(clockRows[0]!.now).getTime();
+  const cutoffMs = day.firstRaceAt.getTime() - settingsSnap.values.salesCloseMinutes * 60_000;
+  const onSaleBlockReasons: OnSaleBlockReason[] = [];
+  if (!standRows.some((s) => s.priceMinor !== null)) onSaleBlockReasons.push('NO_PRICES');
+  if (cutoffMs <= nowMs) onSaleBlockReasons.push('PAST_CUTOFF');
+
+  const currentDefaultRefundPolicy: RefundPolicy = {
+    fullBeforeHours: settingsSnap.values.refundFullHours,
+    partialBeforeHours: settingsSnap.values.refundPartialHours,
+    partialBps: settingsSnap.values.refundPartialBps,
+  };
+
+  return {
+    ok: true,
+    value: {
+      id: day.id,
+      slug: day.slug,
+      onDate: day.onDate,
+      firstRaceAt: day.firstRaceAt,
+      timeEstimated: day.timeEstimated,
+      status: day.status as RaceDayStatus,
+      dateStatus: day.dateStatus,
+      version: day.version,
+      refundPolicy: day.refundPolicy ?? null,
+      currentDefaultRefundPolicy,
+      salesCloseMinutes: settingsSnap.values.salesCloseMinutes,
+      venueId: day.venueId,
+      venueSlug: day.venueSlug,
+      venueNameEn: day.venueNameEn,
+      venueNameJa: day.venueNameJa,
+      country: day.country as Country,
+      region: day.region,
+      timezone: day.timezone,
+      currency: day.currency as Currency,
+      activeOrderCount,
+      stands: standRows,
+      races: raceRows,
+      allowedTransitions: allowedTransitionsFor(day.status as RaceDayStatus),
+      onSaleBlockReasons,
+    },
+  };
+}
+
+const MAX_PG_INT4 = 2_147_483_647;
+
+export async function getAdminRaceDayCurrency(
+  db: Db,
+  actor: Viewer | null,
+  raceDayId: number,
+): Promise<Result<Currency | null, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+  const auth = await requireActor(db, actor, 'admin');
+  if (!auth.ok) return auth;
+  if (!Number.isInteger(raceDayId) || raceDayId <= 0 || raceDayId > MAX_PG_INT4) {
+    return { ok: true, value: null };
+  }
+  const [row] = await db
+    .select({ currency: venues.currency })
+    .from(raceDays)
+    .innerJoin(venues, eq(raceDays.venueId, venues.id))
+    .where(eq(raceDays.id, raceDayId));
+  return { ok: true, value: row ? (row.currency as Currency) : null };
+}
