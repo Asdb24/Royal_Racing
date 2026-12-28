@@ -25,6 +25,22 @@ export function sanitizeHexColor(input: string, fallback: string): string {
   return HEX_COLOR_RE.test(trimmed) ? trimmed : fallback;
 }
 
+export function buildSilkLabel({
+  pattern,
+  horseName,
+  title,
+  t,
+}: {
+  pattern: SilkPattern;
+  horseName?: string;
+  title?: string;
+  t: (key: 'altWithHorse' | 'altWithPattern' | `patterns.${SilkPattern}`, values?: Record<string, string>) => string;
+}): string {
+  if (title) return title;
+  if (horseName) return t('altWithHorse', { name: horseName });
+  return t('altWithPattern', { pattern: t(`patterns.${pattern}`) });
+}
+
 function resolvePixelSize(size: SilkSize): number {
   if (typeof size === 'number') return size;
   if (size === 'sm') return 32;
@@ -96,9 +112,12 @@ export function Silk({
   const px = resolvePixelSize(size);
   const bodyColor = sanitizeHexColor(colorA, '#14553A');
   const accentColor = sanitizeHexColor(colorB, '#FFFFFF');
-  const label =
-    title ??
-    (horseName ? t('altWithHorse', { name: horseName }) : `${t('illustrative')} — ${t(`patterns.${pattern}`)}`);
+  const label = buildSilkLabel({
+    pattern,
+    horseName,
+    title,
+    t: (key, values) => (values ? t(key, values) : t(key)),
+  });
 
   const svg = (
     <svg

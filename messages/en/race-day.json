@@ -1,17 +1,74 @@
 {
   "raceDay": {
     "metaTitle": "Race day — Royal Racing",
-    "metaDescription": "Schedule, post times, stands, and reference prices for this race day.",
+    "metaDescription": "Race schedule, post times, stands, and reference prices for this race day.",
     "backToSeason": "Back to season",
-    "scheduleHeading": "Race schedule",
+    "countries": {
+      "US": "United States",
+      "JP": "Japan"
+    },
+    "surfaces": {
+      "turf": "Turf",
+      "dirt": "Dirt",
+      "synthetic": "Synthetic",
+      "jump": "Jump"
+    },
+    "summaryWhere": "Where",
+    "summaryWhen": "When",
+    "summaryCountdown": "Time left",
+    "summaryFrom": "Prices",
+    "countdownToday": "Race day is today",
+    "countdownTomorrow": "Tomorrow",
+    "countdownDays": "In {count} days",
+    "countdownPast": "{count, plural, one {# day ago} other {# days ago}}",
+    "fromPrice": "From {price} (demo)",
+    "notOnSaleShort": "Not on sale",
+    "allProvisionalNote": "All race dates on this day are provisional until officially confirmed.",
+    "raceCountSummary": "{count} featured races share this race day ticket.",
+    "scheduleHeading": "Race program",
+    "scheduleIntro": "Every featured race scheduled on this day. Select any dotted term with ? for a quick explanation.",
     "standsHeading": "Stands and prices",
     "firstRace": "First race",
     "estimatedTime": "Estimated time",
     "localTime": "Course time",
     "viewerTime": "New York time",
-    "salesNote": "Seat selection and checkout open in the next release.",
+    "postTimeTba": "Post time to be announced",
+    "salesNote": "Tickets open once accounts are available. Prices below are demo estimates.",
+    "notOnSaleReasons": {
+      "phase3_accounts": "Tickets open once accounts are available.",
+      "venue_closed": "Tickets are not sold because this racecourse is closed.",
+      "venue_suspended": "Tickets are not sold because racing at this course is suspended.",
+      "no_stands": "Seating details for this race day are not ready yet.",
+      "day_cancelled": "Tickets are not sold because this race day was cancelled.",
+      "day_closed": "Ticket sales for this race day are closed.",
+      "day_finished": "Tickets are not sold because this race day has already finished.",
+      "day_draft": "Ticket sales for this race day have not opened yet."
+    },
+    "standReserved": "Reserved seat",
+    "standGeneral": "Standing area",
+    "standTypeLabel": "Seating",
+    "standCapacityLabel": "Capacity",
+    "standCapacityReserved": "{count} seats",
+    "standCapacityGeneral": "{count} places",
+    "standRoofLabel": "Roof cover",
+    "coveredYes": "Covered",
+    "coveredNo": "Open air",
+    "standViewLabel": "Track view",
+    "viewDescriptions": {
+      "bend": "Clear view of the field leaving the final turn",
+      "main": "Broad view across the whole course",
+      "finish": "Directly in front of the finish line",
+      "rail": "Close to the rail along the homestretch"
+    },
+    "standPriceDemoNote": "Demo estimate.",
     "gradeLabel": "Grade",
     "distanceLabel": "Distance",
-    "surfaceLabel": "Surface"
+    "surfaceLabel": "Surface",
+    "venueGuideHeading": "About the racecourse",
+    "venueOrganiser": "Organiser",
+    "venueDirection": "Turn direction",
+    "venueCircumference": "Track circumference",
+    "venueTimezone": "Time zone",
+    "openVenuePage": "Open racecourse guide and history"
   }
 }

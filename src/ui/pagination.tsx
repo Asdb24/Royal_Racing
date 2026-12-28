@@ -63,6 +63,8 @@ export function visiblePageItems(current: number, total: number): PageItem[] {
 
 const LINK_BASE =
   'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border px-3 text-base tabular-nums no-underline';
+const STEP_LINK =
+  'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-[6px] border px-2.5 text-sm tabular-nums no-underline min-[640px]:px-3 min-[640px]:text-base';
 
 export function Pagination({
   pathname,
@@ -81,19 +83,25 @@ export function Pagination({
   return (
     <nav
       aria-label={label ?? t('nav')}
-      className={className ? `flex flex-wrap items-center gap-2 ${className}` : 'flex flex-wrap items-center gap-2'}
+      className={
+        className
+          ? `flex flex-wrap items-center justify-between gap-2 min-[640px]:justify-start ${className}`
+          : 'flex flex-wrap items-center justify-between gap-2 min-[640px]:justify-start'
+      }
     >
       {current > 1 ? (
         <Link
           href={buildPageHref(pathname, searchParams, current - 1)}
           rel="prev"
-          className={`${LINK_BASE} border-field bg-surface text-ink hover:bg-mist`}
+          className={`${STEP_LINK} order-1 border-field bg-surface text-ink hover:bg-mist`}
         >
           {t('previous')}
         </Link>
-      ) : null}
+      ) : (
+        <span aria-hidden="true" className="order-1 min-w-[44px] min-[640px]:hidden" />
+      )}
 
-      <ul className="flex list-none flex-wrap items-center gap-1.5 p-0">
+      <ul className="order-2 hidden list-none flex-wrap items-center gap-1.5 p-0 min-[640px]:flex">
         {items.map((item, idx) =>
           item === 'ellipsis' ? (
             <li
@@ -126,13 +134,15 @@ export function Pagination({
         <Link
           href={buildPageHref(pathname, searchParams, current + 1)}
           rel="next"
-          className={`${LINK_BASE} border-field bg-surface text-ink hover:bg-mist`}
+          className={`${STEP_LINK} order-3 border-field bg-surface text-ink hover:bg-mist`}
         >
           {t('next')}
         </Link>
-      ) : null}
+      ) : (
+        <span aria-hidden="true" className="order-3 min-w-[44px] min-[640px]:hidden" />
+      )}
 
-      <span className="ml-2 text-sm text-muted tabular-nums">
+      <span className="order-2 shrink-0 whitespace-nowrap text-sm text-muted tabular-nums min-[640px]:order-4 min-[640px]:ml-2">
         {t('status', { page: current, pages })}
       </span>
     </nav>
