@@ -351,7 +351,7 @@ Tiền lưu số nguyên theo đơn vị nhỏ nhất. JPY không có phần l�
 
 1. Mở giao dịch, khoá theo tài khoản để giới hạn 6 vé không bị lách.
 2. Kiểm tra ngày đua đang bán và chưa đến giờ đóng.
-3. Chèn các ghế theo thứ tự mã ghế. Nếu trùng, chỉ được thay hàng đang `held` và đã hết hạn.
+3. Khoá các hàng trong `seats` theo thứ tự mã, gồm cả ghế của đơn cũ sắp bỏ, rồi mới chèn. Thử với 300 yêu cầu đổi ghế chéo nhau: không khoá trước thì 63 yêu cầu bị khoá chéo, khoá trước thì không còn. Nếu trùng, chỉ được thay hàng đang `held` và đã hết hạn.
 4. Số ghế lấy được khác số ghế yêu cầu thì huỷ toàn bộ giao dịch.
 
 Ghế hết hạn được coi là trống ngay lúc đọc, nên không phụ thuộc tác vụ dọn dẹp. Thanh toán thành công đổi `held` thành `sold`. Huỷ vé thì xoá hàng, hoặc giữ cho người đầu danh sách chờ nếu có.

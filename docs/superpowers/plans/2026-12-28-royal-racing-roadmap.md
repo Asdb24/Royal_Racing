@@ -11,7 +11,7 @@ Bản thiết kế gồm nhiều phần độc lập, nên mỗi giai đoạn c�
 | 0 | Nền móng | [phase-0-foundation](2026-12-28-phase-0-foundation.md) | | Trang vỏ hai ngôn ngữ chạy bằng Docker, CI xanh |
 | 1 | Nội dung và dữ liệu Nhật | [phase-1-content](2026-12-28-phase-1-content.md) | 0 | 25 trường đua, 248 giải Nhật, cuộc đua chạy trên trang chủ |
 | 2 | Dữ liệu Mỹ | viết sau giai đoạn 1 | 1 | 616 giải Mỹ, danh sách trường đua đã lọc, test đếm xanh |
-| 3 | Tài khoản và giữ ghế | viết sau giai đoạn 1 | 1 | 50 yêu cầu cùng một ghế, đúng một thành công |
+| 3 | Tài khoản và giữ ghế | [phase-3-accounts-and-seats](2026-12-28-phase-3-accounts-and-seats.md) | 1 | 50 yêu cầu cùng một ghế, đúng một thành công |
 | 4 | Thanh toán, vé, hoá đơn | viết sau giai đoạn 3 | 3 | Mua, nhận QR, hoá đơn PDF, huỷ và hoàn tiền |
 | 5 | Quản trị và soát vé | viết sau giai đoạn 4 | 4 | Đổi giá không sửa code; quét vé lần hai báo đã dùng |
 | 6 | Ra mắt | viết sau giai đoạn 5 | 5 | Link chạy thật, chế độ demo, README mới |
@@ -52,7 +52,8 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 - **Thời gian:** cột `timestamptz`; hạn giữ ghế và giờ đóng bán so với `now()` của database.
 - **Tiền:** số nguyên theo đơn vị nhỏ nhất, kèm `currency`.
 - **Test database:** PGlite cho truy vấn và ràng buộc. Từ giai đoạn 3, mọi test có nhiều kết nối cùng lúc chạy trên **PostgreSQL thật**, vì PGlite chỉ có một kết nối.
-- **Nhánh:** làm trên `rebuild`. Chỉ push hoặc mở pull request khi chủ repo đồng ý.
+- **Thứ tự khoá trong giao dịch:** `users` → `orders` → `seats` theo `id` → `seat_claims`. Không đảo.
+- **Nhánh:** mỗi giai đoạn một nhánh và một pull request vào `rebuild`. Chủ repo đã đồng ý push và mở pull request; gộp thì để chủ repo quyết.
 
 ## Giao diện hàm giữa các giai đoạn
 
@@ -60,7 +61,7 @@ Các tên dưới đây chốt sớm để plan sau không đặt lệch nhau.
 
 | Giai đoạn | Hàm |
 |---|---|
-| 3 | `holdSeats(db, { userId, raceDayId, seatIds })`, lỗi: `SEATS_TAKEN` (kèm danh sách ghế), `LIMIT_EXCEEDED`, `SALES_CLOSED`, `EMAIL_NOT_VERIFIED` |
+| 3 | `holdSeats(db, { userId, raceDayId, seatIds, locale })`, lỗi: `SEATS_TAKEN` (kèm danh sách ghế), `LIMIT_EXCEEDED`, `SALES_CLOSED`, `EMAIL_NOT_VERIFIED` |
 | 3 | `findBestSeats(db, { raceDayId, count, maxPriceMinor })` |
 | 4 | `settlePayment(db, event)`: một đường duy nhất cho Stripe và cổng giả lập, chạy lại không đổi kết quả |
 | 4 | `quoteRefund(ticket, firstRaceAt, now, policy)`: hàm thuần, trả số tiền |
@@ -70,7 +71,7 @@ Các tên dưới đây chốt sớm để plan sau không đặt lệch nhau.
 ## Phải kiểm tra khi viết plan từng giai đoạn
 
 - **2:** danh sách giải của TOBA chặn tải tự động (HTTP 403), cần người tải bằng trình duyệt. Lọc 74 mục trường đua Mỹ: loại trùng, đánh dấu nơi đã đóng.
-- **3:** cách Better Auth lưu phiên với Drizzle bản đang dùng; nhà cung cấp email.
-- **4:** thời hạn ngắn nhất của phiên Stripe Checkout là 30 phút, dài hơn 10 phút giữ ghế, nên phải chủ động huỷ phiên và xử lý tiền về muộn. Kiểm tra thư viện PDF với dấu tiếng Việt và chữ Nhật trước khi chọn.
+- **3:** đã kiểm tra, xem đầu plan giai đoạn 3. Nhà cung cấp email thật chọn ở giai đoạn 6.
+- **4:** đơn `cancelled` do khách chọn lại ghế vẫn có thể nhận tiền về muộn: phải hoàn 100%. Thời hạn ngắn nhất của phiên Stripe Checkout là 30 phút, dài hơn 10 phút giữ ghế, nên phải chủ động huỷ phiên và xử lý tiền về muộn. Kiểm tra thư viện PDF với dấu tiếng Việt và chữ Nhật trước khi chọn.
 - **5:** thư viện quét QR trên Safari iPhone; camera cần HTTPS.
 - **6:** gói miễn phí hiện hành của nơi đặt ứng dụng và database, nhất là việc chạy theo lịch và ngủ khi không ai dùng. Xoá mật khẩu khỏi lịch sử git: hỏi chủ repo trước, và làm trước khi repo thành public.
