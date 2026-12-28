@@ -1,8 +1,20 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { buildSecurityHeaders } from './src/security/headers';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: buildSecurityHeaders({
+          isDev: process.env.NODE_ENV === 'development',
+        }),
+      },
+    ];
+  },
 };
 
 const withNextIntl = createNextIntlPlugin();

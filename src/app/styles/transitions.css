@@ -1,0 +1,84 @@
+@keyframes rr-rail-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.nav-forward) {
+  --rr-slide-offset: -48px;
+  animation:
+    var(--motion-fast) var(--ease-rail) both rr-fade-out,
+    var(--motion-page) var(--ease-rail) both rr-slide-out;
+}
+
+::view-transition-new(.nav-forward) {
+  --rr-slide-offset: 48px;
+  animation:
+    var(--motion-base) var(--ease-rail) 80ms both rr-fade-in,
+    var(--motion-page) var(--ease-rail) both rr-slide-in;
+}
+
+::view-transition-old(.nav-back) {
+  --rr-slide-offset: 48px;
+  animation:
+    var(--motion-fast) var(--ease-rail) both rr-fade-out,
+    var(--motion-page) var(--ease-rail) both rr-slide-out;
+}
+
+::view-transition-new(.nav-back) {
+  --rr-slide-offset: -48px;
+  animation:
+    var(--motion-base) var(--ease-rail) 80ms both rr-fade-in,
+    var(--motion-page) var(--ease-rail) both rr-slide-in;
+}
+
+::view-transition-old(.locale-switch) {
+  animation: var(--motion-fast) var(--ease-rail) both rr-fade-out;
+}
+
+::view-transition-new(.locale-switch) {
+  animation: var(--motion-base) var(--ease-rail) both rr-fade-in;
+}
+
+@keyframes rr-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rr-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rr-slide-in {
+  from {
+    translate: var(--rr-slide-offset) 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes rr-slide-out {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--rr-slide-offset) 0;
+  }
+}

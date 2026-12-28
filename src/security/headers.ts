@@ -1,0 +1,46 @@
+export interface HeaderEntry {
+  key: string;
+  value: string;
+}
+
+export interface SecurityHeaderOptions {
+  nonce?: string;
+  isDev?: boolean;
+}
+
+export const PERMISSIONS_POLICY_VALUE =
+  'camera=(), microphone=(), geolocation=()';
+
+export const REFERRER_POLICY_VALUE = 'strict-origin-when-cross-origin';
+
+export function buildCspHeader({ nonce, isDev = false }: SecurityHeaderOptions = {}): string {
+  const scriptSources = ["'self'"];
+  if (nonce) {
+    scriptSources.push(`'nonce-${nonce}'`, "'strict-dynamic'");
+  }
+  if (isDev) {
+    scriptSources.push("'unsafe-eval'");
+  }
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSources.join(' ')}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+}
+
+export function buildSecurityHeaders(options: SecurityHeaderOptions = {}): HeaderEntry[] {
+  return [
+    { key: 'Content-Security-Policy', value: buildCspHeader(options) },
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'Referrer-Policy', value: REFERRER_POLICY_VALUE },
+    { key: 'Permissions-Policy', value: PERMISSIONS_POLICY_VALUE },
+  ];
+}

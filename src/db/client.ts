@@ -12,7 +12,7 @@ export function db(): Db {
   if (!instance) {
     const pool = new pg.Pool({
       connectionString: env().DATABASE_URL,
-      connectionTimeoutMillis: 2500,
+      connectionTimeoutMillis: 2000,
     });
     pool.on('error', (error) => {
       console.error('PostgreSQL pool error:', error.message);
