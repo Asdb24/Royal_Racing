@@ -104,6 +104,25 @@ test('scroll effects cost almost nothing on /season under 4x CPU throttle', asyn
   expect(median(extra), `extra slow frames per round: ${extra.map((x) => x.toFixed(2)).join(', ')}`).toBeLessThan(0.1);
 });
 
+test('a slow device shows rows at once in a fast scroll instead of animating them', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/season?view=all', { waitUntil: 'networkidle' });
+  await waitForMotionReady(page);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await page.evaluate(async () => {
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    for (let y = 0; y <= maxY; y += 80) {
+      window.scrollTo(0, y);
+      const frameEnd = performance.now() + 45;
+      while (performance.now() < frameEnd);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  await expect(page.locator('.rr-season-row[data-season-visible="skip"]').last()).toBeAttached();
+  await expect(page.locator('.rr-season-row[data-season-visible="1"]')).toHaveCount(0);
+});
+
 test('rows animate in at reading speed and appear at once after a jump', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/season?view=all');
