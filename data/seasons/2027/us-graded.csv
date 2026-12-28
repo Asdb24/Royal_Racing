@@ -73,7 +73,7 @@ ghostzapper-stakes,Ghostzapper Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,
 gulfstream-park-oaks,Gulfstream Park Oaks,,gulfstream-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
 orchid-stakes,Orchid Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
 pan-american-stakes,Pan American Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/71tzd15sgbj0/61qoIIDLvq1sjxvsNKFMH4/bc0f72e745ba1e1ad3ffdfb780445fdb/26-27_ChampMeet_Stakes_Schedule-v4.pdf
-fantasy-stakes,Fantasy Stakes,,oaklawn-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+fantasy-stakes-oaklawn-park,Fantasy Stakes,,oaklawn-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 san-luis-rey-stakes,San Luis Rey Stakes,サンルイレイハンデキャップ,santa-anita,2027-03-27,confirmed,G3,,turf,2414,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
 san-carlos-stakes,San Carlos Stakes,,santa-anita,2027-03-28,confirmed,G3,,dirt,1408,false,,https://assets.ctfassets.net/rkhnw24d6im5/6lPmY14OcLnqL14ITQedHV/c5ce605ab505d5cdeadf70565bc91331/LATC26-27_Stakes_Schedule.pdf
 ashland-stakes,Ashland Stakes,アッシュランドステークス,keeneland,2027-04-02,confirmed,G1,,dirt,1710,false,,https://www.kentuckyderby.com/prep-races/
@@ -276,7 +276,7 @@ franklin-simpson-stakes,Franklin-Simpson Stakes,フランクリンシンプソ�
 gun-runner-stakes-kentucky-downs,Gun Runner Stakes,,kentucky-downs,2027-09-05,tentative,G3,,turf,1609,false,,https://themintkentuckydowns.com/horsemen/
 kentucky-downs-ladies-marathon-invitational-stakes,Kentucky Downs Ladies Marathon Invitational Stakes,,kentucky-downs,2027-09-05,tentative,G3,,turf,2112,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
 mint-millions-invitational-stakes,Mint Millions Invitational Stakes,,kentucky-downs,2027-09-05,tentative,G3,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
-hopeful-stakes,Hopeful Stakes,ホープフルステークス,saratoga,2027-09-05,confirmed,G1,,dirt,1408,false,,https://www.horseracingnation.com/p/stakes-schedule
+hopeful-stakes-saratoga,Hopeful Stakes,ホープフルステークス,saratoga,2027-09-05,confirmed,G1,,dirt,1408,false,,https://www.horseracingnation.com/p/stakes-schedule
 prioress-stakes,Prioress Stakes,プライオレスステークス,saratoga,2027-09-05,tentative,G3,,dirt,1207,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
 old-dominion-derby,Old Dominion Derby,,colonial-downs,2027-09-06,tentative,G3,,turf,1811,false,,https://www.thoroughbreddailynews.com/virginia-derby-again-headlines-27-colonial-downs-meet/
 john-c-mabee-stakes,John C. Mabee Stakes,ジョン・C・マビーハンデキャップ,del-mar,2027-09-06,tentative,G2,,turf,1811,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
