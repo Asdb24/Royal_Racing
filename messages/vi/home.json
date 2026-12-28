@@ -52,6 +52,12 @@
       "finish": "Ngay trước vạch đích",
       "standing": "Đứng bất cứ đâu dọc đường rào"
     },
+    "courseScene": {
+      "sceneLabel": "So sánh bốn khán đài trên đường đua",
+      "heading": "Bốn cách xem cuộc đua",
+      "overviewNote": "Cuộn để đi dọc đường rào và so sánh từng khán đài với giá vé hiện tại.",
+      "courseLabel": "Sơ đồ {venue} nhìn từ trên cao với bốn khu khán đài"
+    },
     "historyTitle": "<venueSpan>{venue}</venueSpan> từ năm {year}",
     "historyLead": "Trường đua nào cũng có lịch sử riêng, từ ngày đua đầu tiên đến nay.",
     "historyReadAll": "Đọc toàn bộ lịch sử"

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { getHorse } from '@/modules/catalog';
 import { ProperName, resolveProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
@@ -19,9 +20,10 @@ export interface HorseHeaderProps {
 
 export function HorseHeader({ horse, locale }: HorseHeaderProps) {
   const t = useTranslations('horses');
+  const nameJa = japaneseNameFor(horse.nameJa, horse.country, locale);
   const displayName = resolveProperName({
     nameEn: horse.name,
-    nameJa: horse.nameJa,
+    nameJa,
     locale,
   }).primary;
   const winless = isWinlessHorse(horse);
@@ -76,7 +78,7 @@ export function HorseHeader({ horse, locale }: HorseHeaderProps) {
           >
             <ProperName
               nameEn={horse.name}
-              nameJa={horse.nameJa}
+              nameJa={nameJa}
               layout="stacked"
               locale={locale}
             />

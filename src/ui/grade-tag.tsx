@@ -75,14 +75,14 @@ export function GradeTag({
     <span className={className ? `inline-flex flex-wrap items-center gap-1.5 ${className}` : 'inline-flex flex-wrap items-center gap-1.5'}>
       {view !== null && display !== null && ariaText !== null ? (
         <span
-          className={`inline-flex min-h-[28px] items-center rounded-[4px] px-2.5 py-0.5 text-sm leading-tight tabular-nums ${badgeStyle}`}
+          className={`inline-flex min-h-[28px] items-center rounded-[4px] px-2.5 py-0.5 text-[max(16px,0.9rem)] leading-tight tabular-nums ${badgeStyle}`}
         >
           <span className="sr-only">{ariaText}</span>
           <span aria-hidden="true">{display}</span>
         </span>
       ) : null}
       {pendingGrade ? (
-        <span className="inline-flex min-h-[28px] items-center rounded-[4px] border border-dashed border-field bg-mist px-2 py-0.5 text-sm leading-tight text-ink">
+        <span className="inline-flex min-h-[28px] items-center rounded-[4px] border border-dashed border-field bg-mist px-2 py-0.5 text-[max(16px,0.9rem)] leading-tight text-ink">
           {t('pending', { grade: pendingGrade })}
         </span>
       ) : null}

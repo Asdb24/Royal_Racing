@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { measureScrollFrames } from './support/scroll-frames';
 
 const DEV_MODE = process.env.E2E_DEV_MODE === '1';
 
@@ -240,30 +241,6 @@ test('SplitHeading keeps continuous accessible name and motion showcase passes a
     expect(axe.violations, `axe on ${item.path}`).toEqual([]);
   }
 });
-
-async function measureScrollFrames(
-  page: Page,
-  startY: number,
-  travel: number,
-  totalFrames = 60,
-): Promise<{ totalFrames: number; slow: number; ratio: number; maxDelta: number }> {
-  return page.evaluate(
-    async ({ y0, span, frames }) => {
-      const deltas: number[] = [];
-      let last = performance.now();
-      for (let i = 1; i <= frames; i += 1) {
-        window.scrollTo(0, Math.round(y0 + (span * i) / frames));
-        await new Promise((r) => requestAnimationFrame(r));
-        const now = performance.now();
-        deltas.push(now - last);
-        last = now;
-      }
-      const slow = deltas.filter((d) => d > 33).length;
-      return { totalFrames: frames, slow, ratio: slow / deltas.length, maxDelta: Math.round(Math.max(...deltas)) };
-    },
-    { y0: startY, span: travel, frames: totalFrames },
-  );
-}
 
 test('scroll stays smooth under 4x CPU throttle (<= 5% frames > 33ms)', async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

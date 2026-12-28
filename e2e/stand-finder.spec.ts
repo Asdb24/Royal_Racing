@@ -99,7 +99,7 @@ test('Obihiro Ban\'ei 200m straight and Meadowlands Harness show correct diagram
   await page.goto('/ja/race-days/obihiro-2027-01-02?stand=main');
   await waitHydrated(page);
   await expect(page.locator('#stands-heading')).toBeVisible();
-  await expect(page.locator('#stand-main').getByText('第2障害メインスタンド', { exact: true })).toBeVisible();
+  await expect(page.locator('#stand-main').getByText('第2障害・メインスタンド', { exact: true })).toBeVisible();
   await expect(page.locator('svg[data-track-shape="straight"]:visible').first()).toBeVisible();
   await expect(page.locator('svg[data-discipline="banei"]:visible').first()).toBeVisible();
   await expect(page.getByTestId('view-banei-hills').locator('visible=true').first()).toBeVisible();

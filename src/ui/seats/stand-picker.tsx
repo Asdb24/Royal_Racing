@@ -21,6 +21,7 @@ export interface StandPickerProps {
   headingId?: string;
   readOnly?: boolean;
   showAvailability?: boolean;
+  showPrices?: boolean;
   compareCodes?: readonly StandCode[];
   onToggleCompare?: (code: StandCode) => void;
   maxCompare?: number;
@@ -36,6 +37,7 @@ export const StandPicker = memo(function StandPicker({
   headingId,
   readOnly = false,
   showAvailability = true,
+  showPrices = true,
   compareCodes,
   onToggleCompare,
   maxCompare = 3,
@@ -57,7 +59,7 @@ export const StandPicker = memo(function StandPicker({
             <div className={styles.pickerHeader} aria-hidden="true">
               <span />
               <span>{labels.colStand}</span>
-              <span className={styles.standPriceCol}>{labels.colPrice}</span>
+              <span className={styles.standPriceCol}>{showPrices ? labels.colPrice : null}</span>
               <span>{labels.colRoof}</span>
               <span>{labels.colView}</span>
               {showAvailability ? <span>{labels.colSeats}</span> : null}
@@ -117,7 +119,7 @@ export const StandPicker = memo(function StandPicker({
                         </div>
 
                         <div className={styles.standPriceCol}>
-                          <b className={styles.standPrice}>{priceText}</b>
+                          {showPrices ? <b className={styles.standPrice}>{priceText}</b> : null}
                         </div>
 
                         <div className={styles.standMeta}>

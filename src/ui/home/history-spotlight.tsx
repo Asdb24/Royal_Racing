@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { buttonClasses } from '@/ui/button';
 import { Course } from '@/ui/course';
+import { Reveal } from '@/ui/motion';
 import { SourceLink } from '@/ui/source-link';
 import type { HomeHistorySpotlightView } from './home-types';
 
@@ -15,12 +16,13 @@ export async function HistorySpotlight({
   return (
     <section
       aria-labelledby="home-history-heading"
-      className="grid grid-cols-1 gap-11 pt-20 min-[900px]:grid-cols-[5fr_7fr] min-[900px]:gap-[72px] min-[900px]:pt-28"
+      className="grid grid-cols-1 gap-11 pt-20 min-[900px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[900px]:gap-12 min-[1100px]:gap-[72px] min-[900px]:pt-28"
     >
-      <div className="min-[900px]:sticky min-[900px]:top-10 min-[900px]:self-start">
+      <div className="min-w-0 min-[900px]:sticky min-[900px]:top-10 min-[900px]:self-start">
         <div className="mb-5">
           <Course
             surfaces={spotlight.surfaces}
+            surfaceOrder={spotlight.surfaceOrder}
             direction={spotlight.direction}
             size="card"
             decorative
@@ -46,23 +48,46 @@ export async function HistorySpotlight({
         </Link>
       </div>
 
-      <ol className="relative list-none pl-[44px] before:absolute before:top-[19px] before:bottom-0 before:left-[6px] before:w-[1.6px] before:bg-ink after:absolute after:top-[19px] after:bottom-0 after:left-[15px] after:w-[1.6px] after:bg-ink">
+      <ol className="relative min-w-0 list-none pl-[44px]">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 22 100"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute top-[19px] bottom-0 left-0 h-[calc(100%-19px)] w-[22px]"
+        >
+          <path
+            d="M6.8 0 V100"
+            fill="none"
+            stroke="var(--color-ink)"
+            strokeWidth="1.6"
+            className="rr-history-rail-path"
+          />
+          <path
+            d="M15.8 0 V100"
+            fill="none"
+            stroke="var(--color-ink)"
+            strokeWidth="1.6"
+            className="rr-history-rail-path"
+          />
+        </svg>
         {spotlight.events.map((ev) => (
           <li key={ev.id} className="relative pb-12 last:pb-2">
             <span
               aria-hidden="true"
-              className="absolute top-3 left-[-40px] z-10 h-[15px] w-[15px] rounded-full border-[3px] border-paper bg-ink"
+              className="rr-history-dot absolute top-3 left-[-40px] z-10 h-[15px] w-[15px] rounded-full border-[3px] border-paper bg-ink"
             />
-            <strong className="block text-[1.75rem] leading-[1.2] font-semibold tracking-[-0.02em] text-ink tabular-nums">
-              {ev.year}
-            </strong>
-            <h3 className="my-1.5 text-[1.3rem] font-semibold text-ink">
-              {ev.title}
-            </h3>
-            <p className="max-w-[54ch] text-muted">{ev.summary}</p>
-            <div className="mt-1">
-              <SourceLink href={ev.sourceUrl} className="!text-[max(16px,0.94rem)]" />
-            </div>
+            <Reveal variant="rise">
+              <strong className="block text-[1.75rem] leading-[1.2] font-semibold tracking-[-0.02em] text-ink tabular-nums">
+                {ev.year}
+              </strong>
+              <h3 className="my-1.5 text-[1.3rem] font-semibold text-ink">
+                {ev.title}
+              </h3>
+              <p className="max-w-[54ch] text-muted">{ev.summary}</p>
+              <div className="mt-1">
+                <SourceLink href={ev.sourceUrl} />
+              </div>
+            </Reveal>
           </li>
         ))}
       </ol>

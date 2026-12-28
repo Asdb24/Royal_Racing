@@ -26,6 +26,7 @@ async function readPrefsState(page: Page) {
 test('DisplayPrefs footer controls stay synced with DOM after locale switch and Back', async ({ page }) => {
   await page.goto('/glossary');
   await waitForHydration(page);
+  await page.getByRole('banner').getByRole('button', { name: 'Language: English, EN' }).click();
   await page.getByRole('banner').getByRole('link', { name: '日本語' }).click();
   await expect(page).toHaveURL('/ja/glossary');
 

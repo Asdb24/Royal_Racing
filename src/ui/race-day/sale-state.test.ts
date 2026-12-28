@@ -70,6 +70,25 @@ describe('sale-state unavailable reasons and lowest price', () => {
     expect(resolveRaceDaySaleState(baseDay({ status: 'draft' })).reason).toBe('day_draft');
     expect(resolveRaceDaySaleState(baseDay({ stands: [] })).reason).toBe('no_stands');
   });
+});
+
+describe('sale-state dates and prices', () => {
+  it('treats past race dates as finished even when stored status is on_sale', () => {
+    expect(
+      resolveRaceDaySaleState({
+        status: 'on_sale',
+        venueStatus: 'active',
+        standCount: 4,
+        onDate: '2026-01-01',
+        timezone: 'Asia/Tokyo',
+      }, { now: new Date('2027-01-01T00:00:00Z') }),
+    ).toEqual({
+      canBuyNow: false,
+      showReferencePrices: false,
+      reason: 'day_finished',
+      listStatusBadge: 'finished',
+    });
+  });
 
   it('returns the lowest stand price or null when empty', () => {
     expect(lowestStandPrice([sampleStand(12000), sampleStand(2500), sampleStand(4500)])).toEqual({

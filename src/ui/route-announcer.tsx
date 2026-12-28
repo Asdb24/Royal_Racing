@@ -11,6 +11,7 @@ import {
   getLastCommittedRoute,
   readPathScroll,
   savePathScroll,
+  scrollPageTo,
   setLastCommittedRoute,
   type LocaleSwitchIntent,
 } from '@/ui/scroll-memory';
@@ -47,18 +48,16 @@ function currentScrollKey(): string {
 function restoreScrollPosition(kind: NavKind, localeIntent: LocaleSwitchIntent | null): void {
   if (kind === 'locale') {
     const top = computeLocaleScrollTop(localeIntent);
-    if (top > 0) window.scrollTo({ top, behavior: 'instant' });
+    if (top > 0) scrollPageTo(top);
     return;
   }
   if (kind === 'history') {
     const savedY = readPathScroll(currentScrollKey());
-    if (savedY !== null && Math.abs(window.scrollY - savedY) > 1) {
-      window.scrollTo({ top: savedY, behavior: 'instant' });
-    }
+    if (savedY !== null) scrollPageTo(savedY);
     return;
   }
   if (kind === 'route') {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollPageTo(0);
   }
 }
 

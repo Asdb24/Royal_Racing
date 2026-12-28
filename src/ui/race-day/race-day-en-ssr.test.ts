@@ -29,9 +29,18 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../../data');
-const EN_MESSAGES = {
-  ...JSON.parse(readFileSync(path.resolve(process.cwd(), 'messages/en/common.json'), 'utf8')),
-  ...JSON.parse(readFileSync(path.resolve(process.cwd(), 'messages/en/race-day.json'), 'utf8')),
+
+function loadLocaleMessages(locale: 'en' | 'ja' | 'vi') {
+  return {
+    ...JSON.parse(readFileSync(path.resolve(process.cwd(), `messages/${locale}/common.json`), 'utf8')),
+    ...JSON.parse(readFileSync(path.resolve(process.cwd(), `messages/${locale}/race-day.json`), 'utf8')),
+  };
+}
+
+const MESSAGES = {
+  en: loadLocaleMessages('en'),
+  ja: loadLocaleMessages('ja'),
+  vi: loadLocaleMessages('vi'),
 };
 
 let db: Db;
@@ -40,9 +49,9 @@ beforeAll(async () => {
   db = await createTestDb();
   const report = await importAll(db, DATA_DIR, { write: true });
   expect(report.ok).toBe(true);
-}, 30_000);
+});
 
-function renderEn(content: ReactNode): string {
+function renderLocale(locale: 'en' | 'ja' | 'vi', content: ReactNode): string {
   const IntlProvider = NextIntlClientProvider as ComponentType<
     Omit<ComponentProps<typeof NextIntlClientProvider>, 'children'>
   >;
@@ -50,28 +59,35 @@ function renderEn(content: ReactNode): string {
     createElement(
       IntlProvider,
       {
-        locale: 'en',
-        messages: EN_MESSAGES,
-        timeZone: 'America/New_York',
+        locale,
+        messages: MESSAGES[locale],
+        timeZone: locale === 'ja' ? 'Asia/Tokyo' : 'America/New_York',
       },
       content,
     ),
   );
 }
 
-async function renderDayEn(slug: string): Promise<string> {
+function renderEn(content: ReactNode): string {
+  return renderLocale('en', content);
+}
+
+async function renderDay(slug: string, locale: 'en' | 'ja' | 'vi' = 'en', now = new Date('2027-01-15T12:00:00Z')): Promise<string> {
   const day = await getRaceDay(db, slug);
   expect(day, `missing race day ${slug}`).not.toBeNull();
-  const now = new Date('2027-01-15T12:00:00Z');
   const content = createElement(
     'div',
     null,
-    createElement(RaceDayHero, { day: day!, now }),
-    createElement(RaceDayStands, { day: day! }),
+    createElement(RaceDayHero, { day: day!, now, saleContext: { now } }),
+    createElement(RaceDayStands, { day: day!, saleContext: { now } }),
     createElement(RaceDaySchedule, { day: day! }),
     createElement(RaceDayVenueGuide, { day: day! }),
   );
-  return renderEn(content);
+  return renderLocale(locale, content);
+}
+
+async function renderDayEn(slug: string): Promise<string> {
+  return renderDay(slug, 'en');
 }
 
 describe('Race Day English SSR integration', () => {
@@ -130,5 +146,45 @@ describe('Race Day English SSR integration', () => {
     expect(kasamatsuHtml).toContain('Oguri Cap Kinen');
     expect(kasamatsuHtml).not.toContain('Grade ');
     expect(kasamatsuHtml).not.toContain('Racing type:');
+  });
+});
+
+describe('Race Day wave-2 special disciplines and closed pricing', () => {
+  it('uses straight-course copy on Obihiro (no bend/turn/vòng/khúc cua/コーナー) across EN/JA/VI and explains BG1', async () => {
+    const obEn = await renderDay('obihiro-2027-01-02', 'en');
+    expect(obEn).not.toContain('Bend stand');
+    expect(obEn).not.toContain('final turn');
+    expect(obEn).not.toContain('Turn direction');
+    expect(obEn).toMatch(/popoverTarget=/i);
+
+    const obJa = await renderDay('obihiro-2027-01-02', 'ja');
+    expect(obJa).not.toContain('コーナースタンド');
+    expect(obJa).not.toContain('最終コーナー');
+    expect(obJa).not.toContain('回り方向');
+    expect(obJa).toMatch(/popoverTarget=/i);
+
+    const obVi = await renderDay('obihiro-2027-01-02', 'vi');
+    expect(obVi).not.toContain('Khán đài Khúc cua');
+    expect(obVi).not.toContain('khúc cua');
+    expect(obVi.toLowerCase()).not.toContain('vòng');
+    expect(obVi).toMatch(/popoverTarget=/i);
+  });
+
+  it('hides Japanese secondary names on Meadowlands in EN/VI and omits empty Grade column', async () => {
+    const mEn = await renderDay('meadowlands-2027-07-03', 'en');
+    expect(mEn).not.toContain('メドウランズ競馬場');
+    expect(mEn).toContain('Harness');
+    expect(mEn).not.toContain('>Grade<');
+
+    const mVi = await renderDay('meadowlands-2027-07-03', 'vi');
+    expect(mVi).not.toContain('メドウランズ競馬場');
+  });
+
+  it('hides stand prices when a race day is closed or in the past', async () => {
+    const day = await getRaceDay(db, 'tokyo-2027-05-30');
+    const pastNow = new Date('2028-01-01T00:00:00Z');
+    const html = renderEn(createElement(RaceDayStands, { day: day!, saleContext: { now: pastNow } }));
+    expect(html).not.toContain('¥');
+    expect(html).toContain('already finished');
   });
 });

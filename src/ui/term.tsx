@@ -155,7 +155,7 @@ export function Term({ term, children, className }: TermProps) {
         ) : null}
         <span
           aria-hidden="true"
-          className="ml-1 inline-flex h-[1.25em] w-[1.25em] shrink-0 items-center justify-center rounded-full border border-field text-[0.78em] leading-none font-semibold text-ink no-underline"
+          className="ml-1 inline-flex h-[1.25em] min-h-[22px] w-[1.25em] min-w-[22px] shrink-0 items-center justify-center rounded-full border border-field text-[max(16px,0.9rem)] leading-none font-semibold text-ink no-underline"
         >
           ?
         </span>
@@ -175,7 +175,7 @@ export function Term({ term, children, className }: TermProps) {
         <span className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-2">
           <Link
             href={`/glossary#${anchor}`}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center text-sm font-medium text-ink underline hover:bg-mist"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center text-[max(16px,0.9rem)] font-medium text-ink underline hover:bg-mist"
           >
             {t('readGlossary')}
           </Link>
@@ -183,7 +183,7 @@ export function Term({ term, children, className }: TermProps) {
             type="button"
             popoverTarget={popoverId}
             popoverTargetAction="hide"
-            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-transparent px-3 text-sm font-medium text-ink hover:bg-mist"
+            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-transparent px-3 text-[max(16px,0.9rem)] font-medium text-ink hover:bg-mist"
           >
             {t('close')}
           </button>

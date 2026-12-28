@@ -79,7 +79,7 @@ beforeAll(async () => {
   db = await createTestDb();
   const report = await importAll(db, DATA_DIR, { write: true });
   expect(report.ok).toBe(true);
-}, 30_000);
+});
 
 describe('2027 real dataset totals and idempotency', () => {
   it('imports exact totals: 1197 races, 156 venues, 760 race days, 624 stands', async () => {
@@ -181,7 +181,7 @@ describe('2027 real dataset eligibility and idempotency', () => {
     const second = await importAll(db, DATA_DIR, { write: true });
     expect(second.ok).toBe(true);
     expect(second.files.every((f) => f.added === 0 && f.changed === 0 && f.missing.length === 0)).toBe(true);
-  }, 30_000);
+  });
 });
 
 describe('2027 anchor dates and Japanese name normalization', () => {

@@ -30,7 +30,7 @@ let db: Db;
 beforeAll(async () => {
   db = await createTestDb();
   expect((await importAll(db, DATA_DIR, { write: true })).ok).toBe(true);
-}, 30_000);
+});
 
 function renderEn(content: ReactNode): string {
   const IntlProvider = NextIntlClientProvider as ComponentType<Omit<ComponentProps<typeof NextIntlClientProvider>, 'children'>>;
@@ -56,7 +56,7 @@ describe('Season page English SSR integration', () => {
       createElement(SeasonMap, { venues: mapVenues, params: { season: 2027, page: 1 } }),
       createElement(SeasonRaceList, { items: races.items, venuesBySlug, params: { season: 2027, page: 1 } }),
     ));
-    expect(html).toContain(`Showing 1–24 of ${RACES_2027} races`);
+    expect(html).toContain(`Showing 1–24 of ${RACES_2027.toLocaleString('en-US')} races`);
     expect(html).toContain('Remove filter: Country: Japan');
     expect(html).toContain('value="ungraded"');
     expect(html).toContain('Local races');

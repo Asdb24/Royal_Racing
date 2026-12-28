@@ -1,23 +1,25 @@
-import { ViewTransition } from 'react';
+import { ViewTransition, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
 import { formatMoney } from '@/lib/money';
-import { regionName } from '@/lib/region-name';
 import type { DayMinPrice } from '@/lib/season-data';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueListItem } from '@/modules/catalog';
 import type { RaceListItem } from '@/modules/race-days';
 import { buttonClasses } from '@/ui/button';
-import { Course } from '@/ui/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
+import { formatRegion } from '@/ui/courses/region-names';
 import { DisciplineTag } from '@/ui/discipline-tag';
-import { GradeTag, resolveGradeTagView } from '@/ui/grade-tag';
+import { resolveGradeTagView } from '@/ui/grade-tag';
 import { ProperName } from '@/ui/proper-name';
-import { resolveRaceDaySaleState } from '@/ui/race-day';
+import { resolveRaceDaySaleState } from '@/ui/race-day/sale-state';
 import { TentativeTag } from '@/ui/tentative-tag';
 import type { GroupedRaceDay } from './group-races';
+import { LocalGradeBadge } from './local-grade-badge';
 
 function RaceRowEntry({
   race,
@@ -39,35 +41,38 @@ function RaceRowEntry({
       obstacle: race.obstacle,
     }) !== null || race.pendingGrade !== null;
 
+  const secondaryRaceJa = japaneseNameFor(race.nameJa, day.country, locale);
+
   return (
     <li className="flex flex-col gap-1 border-l-2 border-rule pl-3">
-      <div className="flex flex-wrap items-start gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {showGrade ? (
-          <span className="shrink-0 pt-0.5">
-            <GradeTag
+          <span className="shrink-0">
+            <LocalGradeBadge
               grade={race.grade}
               localGrade={race.localGrade}
               obstacle={race.obstacle}
               pendingGrade={race.pendingGrade}
+              namespace="season"
             />
           </span>
         ) : null}
         {race.discipline !== 'gallop' ? (
-          <span className="shrink-0 pt-0.5">
+          <span className="shrink-0">
             <DisciplineTag discipline={race.discipline} />
           </span>
         ) : null}
         <span className="min-w-0 flex-1 text-[1.08rem] leading-snug font-semibold text-ink [&_[lang='ja']]:text-[0.92rem]">
           {isPrimary ? (
             <Link href={`/race-days/${day.raceDaySlug}`} transitionTypes={['nav-forward']} className="text-ink no-underline hover:underline">
-              <ProperName nameEn={race.nameEn} nameJa={race.nameJa} layout="stacked" />
+              <ProperName nameEn={race.nameEn} nameJa={secondaryRaceJa} layout="stacked" />
             </Link>
           ) : (
-            <ProperName nameEn={race.nameEn} nameJa={race.nameJa} layout="stacked" />
+            <ProperName nameEn={race.nameEn} nameJa={secondaryRaceJa} layout="stacked" />
           )}
         </span>
         {!day.allTentative && race.dateStatus === 'tentative' ? (
-          <span className="shrink-0 pt-0.5">
+          <span className="shrink-0">
             <TentativeTag kind="date" />
           </span>
         ) : null}
@@ -86,11 +91,17 @@ export function SeasonRaceDayRow({
   venueMeta,
   dayPrice,
   shouldTransitionCourse,
+  waveSlot,
+  immediate = false,
+  now,
 }: {
   day: GroupedRaceDay;
   venueMeta?: VenueListItem;
   dayPrice?: DayMinPrice;
   shouldTransitionCourse: boolean;
+  waveSlot?: number;
+  immediate?: boolean;
+  now?: Date;
 }) {
   const t = useTranslations('season');
   const locale = useLocale() as Locale;
@@ -98,26 +109,44 @@ export function SeasonRaceDayRow({
   const direction = venueMeta?.direction ?? 'left';
   const dateText = formatRaceDate(day.onDate, locale);
   const venueLabel = locale === 'ja' && day.venueNameJa ? day.venueNameJa : day.venueNameEn;
-  const displayRegion = regionName(day.region, locale);
-  const saleState = resolveRaceDaySaleState({ status: day.status, venueStatus: venueMeta?.status ?? 'active', standCount: dayPrice ? 1 : 0 });
+  const secondaryVenueJa = japaneseNameFor(day.venueNameJa, day.country, locale);
+  const displayRegion = formatRegion(day.region, locale);
+  const saleState = resolveRaceDaySaleState({
+    status: day.status,
+    venueStatus: venueMeta?.status ?? 'active',
+    standCount: dayPrice ? 1 : 0,
+    onDate: day.onDate,
+    timezone: day.timezone,
+  }, { now });
   const ctaText = day.races.length > 1 ? t('openRaceDayMulti', { count: day.races.length }) : t('openRaceDay');
   const statusLabel = saleState.listStatusBadge ? t(`statuses.${saleState.listStatusBadge}`) : null;
+  const rowStyle = waveSlot !== undefined ? ({ '--rr-row-slot': waveSlot } as CSSProperties) : undefined;
 
   return (
-    <li className="py-5">
-      <ViewTransition name={`race-day-${day.raceDaySlug}`}>
+    <li
+      className="rr-season-row py-5"
+      data-season-reveal={immediate ? undefined : 'rise'}
+      style={rowStyle}
+    >
+      <ViewTransition
+        name={`race-day-${day.raceDaySlug}`}
+        default="rr-vt-row-move"
+        enter="rr-vt-row-enter"
+        exit="rr-vt-row-exit"
+        update="rr-vt-row-move"
+      >
         <div className="grid grid-cols-1 gap-4 min-[768px]:grid-cols-[100px_minmax(0,1fr)_196px] min-[768px]:items-start min-[768px]:gap-5">
-          <div className="hidden pt-1 min-[768px]:block">
-            <Course surfaces={surfaces} direction={direction} size="mini" decorative transitionSlug={shouldTransitionCourse ? day.venueSlug : undefined} />
+          <div className="hidden pt-1 min-[768px]:block" style={{ contain: 'layout style paint' }}>
+            <Course surfaces={surfaces} surfaceOrder={sourcedSurfaceOrder(day.venueSlug)} direction={direction} size="mini" decorative transitionSlug={shouldTransitionCourse ? day.venueSlug : undefined} />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <time dateTime={day.onDate} className="whitespace-nowrap text-base font-semibold text-ink tabular-nums">{dateText}</time>
               {day.allTentative ? <TentativeTag kind="date" /> : null}
             </div>
-            <p className="mt-1 text-[0.95rem] text-muted [&_[lang='ja']]:text-[0.9rem]">
-              <ProperName nameEn={day.venueNameEn} nameJa={day.venueNameJa} layout="inline" />
-              <span className="ml-2">· <span lang={locale !== 'en' && displayRegion === day.region ? 'en' : undefined}>{displayRegion}</span></span>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[0.95rem] text-muted [&_[lang='ja']]:text-[0.9rem]">
+              <ProperName nameEn={day.venueNameEn} nameJa={secondaryVenueJa} layout="inline" />
+              <span lang={locale !== 'en' && displayRegion === day.region ? 'en' : undefined}>{displayRegion}</span>
             </p>
             <ul className="mt-3 list-none space-y-2.5 p-0">
               {day.races.map((race, idx) => (

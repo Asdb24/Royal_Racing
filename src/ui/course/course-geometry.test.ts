@@ -12,7 +12,13 @@ describe('course-geometry', () => {
     expect(path).toMatch(/^M330 455H870A182 182 0 0 0 870 91H330A182 182 0 0 0 330 455Z$/);
   });
 
-  it('deduplicates and orders surfaces with turf outermost when both turf and dirt exist', () => {
+  it('orders surfaces outer-to-inner when explicit outerToInner order is supplied', () => {
+    expect(resolveCourseSurfaces(['dirt', 'turf'], ['dirt', 'turf'])).toEqual(['dirt', 'turf']);
+    expect(resolveCourseSurfaces(['turf', 'dirt'], ['dirt', 'turf'])).toEqual(['dirt', 'turf']);
+    expect(resolveCourseSurfaces(['dirt', 'turf'], ['turf', 'dirt'])).toEqual(['turf', 'dirt']);
+    expect(resolveCourseSurfaces(['dirt', 'turf', 'jump'], ['dirt', 'turf'])).toEqual(['dirt', 'turf', 'jump']);
+    expect(resolveCourseSurfaces(['synthetic', 'dirt', 'turf'], ['dirt'])).toEqual(['dirt', 'synthetic', 'turf']);
+    expect(resolveCourseSurfaces(['turf', 'dirt'], ['synthetic'])).toEqual(['turf', 'dirt']);
     expect(resolveCourseSurfaces(['dirt', 'turf'])).toEqual(['turf', 'dirt']);
     expect(resolveCourseSurfaces(['turf', 'turf'])).toEqual(['turf']);
     expect(resolveCourseSurfaces(['synthetic'])).toEqual(['synthetic']);

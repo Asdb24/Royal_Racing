@@ -14,6 +14,7 @@ export interface SeasonRaceListProps {
   venuesBySlug: Record<string, VenueListItem>;
   params: SeasonQueryParams;
   dayPricesBySlug?: Record<string, DayMinPrice>;
+  now?: Date;
 }
 
 export function SeasonRaceList({
@@ -21,6 +22,7 @@ export function SeasonRaceList({
   venuesBySlug,
   params,
   dayPricesBySlug = {},
+  now,
 }: SeasonRaceListProps) {
   const t = useTranslations('season');
   const locale = useLocale() as Locale;
@@ -72,15 +74,21 @@ export function SeasonRaceList({
       <h2 id="season-list-heading" className="sr-only">
         {t('listHeading')}
       </h2>
-      {months.map((month) => (
-        <div key={month.yearMonth}>
-          <h3 className="border-b-2 border-ink pb-2 text-[clamp(1.35rem,2.2vw,1.8rem)] font-semibold text-ink">
+      {months.map((month, monthIdx) => (
+        <div key={month.yearMonth} data-month={month.yearMonth} className="rr-season-month">
+          <h3
+            data-month-heading={month.yearMonth}
+            data-month-active={monthIdx === 0 ? 'true' : 'false'}
+            className="rr-season-month-heading text-[clamp(1.35rem,2.2vw,1.8rem)] font-semibold text-ink"
+          >
             {formatMonthHeading(month.yearMonth, locale)}
           </h3>
           <ul className="list-none divide-y divide-rule border-b border-rule p-0">
-            {month.days.map((day) => {
+            {month.days.map((day, rowIdx) => {
               const shouldTransitionCourse = !usedCourseSlugs.has(day.venueSlug);
               if (shouldTransitionCourse) usedCourseSlugs.add(day.venueSlug);
+              const waveSlot = rowIdx % 6;
+              const immediate = monthIdx === 0 && rowIdx < 2;
               return (
                 <SeasonRaceDayRow
                   key={day.raceDaySlug}
@@ -88,6 +96,9 @@ export function SeasonRaceList({
                   venueMeta={venuesBySlug[day.venueSlug]}
                   dayPrice={dayPricesBySlug[day.raceDaySlug]}
                   shouldTransitionCourse={shouldTransitionCourse}
+                  waveSlot={waveSlot}
+                  immediate={immediate}
+                  now={now}
                 />
               );
             })}

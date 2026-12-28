@@ -27,6 +27,20 @@
     "grades": {
       "ungraded": "地方・その他のレース"
     },
+    "localGrades": {
+      "explainAria": "{grade}（地方重賞の解説）",
+      "readGlossary": "用語解説で詳しく見る",
+      "close": "閉じる",
+      "families": {
+        "bg": "帯広のばんえい競馬の重賞格付けです。BG1が最上位で、BG2・BG3と続きます。",
+        "h": "ホッカイドウ競馬（門別）の重賞格付けです。H1が最上位で、H2・H3と続きます。",
+        "m": "岩手競馬（盛岡・水沢）の重賞格付けです。M1が最上位で、M2・M3と続きます。",
+        "s": "南関東競馬の重賞格付けです。SIが最上位で、SII・SIIIと続きます。",
+        "sp": "東海地区（名古屋・笠松）の重賞格付けです。SPIが最上位で、SPIIと続きます。",
+        "jusho": "地方競馬（NAR）の各主催者が設ける重賞競走の格付けです。",
+        "other": "各地域の主催者が定める地方独自の格付けです。"
+      }
+    },
     "disciplines": {
       "gallop": "平地・障害",
       "harness": "ハーネス競走",
@@ -92,7 +106,8 @@
       "venueAria": "{name}：{count}レース。この地域で絞り込む",
       "listHeading": "地図上の競馬場",
       "empty": "条件に合う競馬場はありません。",
-      "countShort": "{count}レース"
+      "countShort": "{count}レース",
+      "activeMonth": "{month}の開催場を表示中"
     }
   }
 }

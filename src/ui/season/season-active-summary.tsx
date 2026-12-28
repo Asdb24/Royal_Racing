@@ -2,8 +2,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMonthHeading } from '@/lib/dates';
-import { regionName } from '@/lib/region-name';
+import { formatNumber } from '@/lib/numbers';
 import { buildSeasonFilterChips, type SeasonQueryParams } from '@/lib/season-params';
+import { formatRegion } from '@/ui/courses/region-names';
 
 export function SeasonActiveSummary({
   params,
@@ -25,7 +26,7 @@ export function SeasonActiveSummary({
 
   const chips = buildSeasonFilterChips(params, {
     country: (code) => t('filters.chipCountry', { value: t(`countries.${code}`) }),
-    region: (value) => t('filters.chipRegion', { value: regionName(value, locale) }),
+    region: (value) => t('filters.chipRegion', { value: formatRegion(value, locale) }),
     month: (m) =>
       t('filters.chipMonth', {
         value: formatMonthHeading(`${activeSeason}-${String(m).padStart(2, '0')}`, locale),
@@ -50,7 +51,7 @@ export function SeasonActiveSummary({
       <p role="status" className="text-base font-medium text-ink tabular-nums">
         {total === 0
           ? t('count', { count: 0 })
-          : t('showingRange', { start: rangeStart, end: rangeEnd, total })}
+          : t('showingRange', { start: rangeStart, end: rangeEnd, total: formatNumber(total, locale) })}
       </p>
 
       {chips.length > 0 ? (

@@ -85,6 +85,12 @@
         "finish": "Finish stand",
         "standing": "Standing"
       },
+      "straightStands": {
+        "bend": "First hill stand",
+        "main": "Second hill stand",
+        "finish": "Finish stand",
+        "standing": "Railside walk"
+      },
       "standsRegion": "Stands along the homestretch",
       "finishLine": "Finish line",
       "straightTrackNote": "200 m straight Ban'ei course with two hills"

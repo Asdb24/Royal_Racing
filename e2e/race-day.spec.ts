@@ -55,20 +55,21 @@ test('Churchill Downs Derby Day promotes main race, uses single StandPicker, for
 
   // Only one stand list (not duplicated below diagram)
   expect(await page.locator('#stand-main').count()).toBe(1);
-  expect(await page.locator('ul[aria-label="Chọn khán đài"] button').count()).toBe(4);
+  expect(await page.locator('main input[type="radio"][value="main"]').count()).toBe(1);
+  expect(await page.locator('[id^="stand-"][data-stand-code]').count()).toBe(4);
 
   // Interactive bidirectional sync between stand row and diagram footprint
-  const finishBtn = page.locator('#stand-finish button');
+  const finishRadio = page.locator('#stand-finish input[type="radio"]');
   await expect(async () => {
-    await finishBtn.click();
-    await expect(finishBtn).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+    await finishRadio.click();
+    await expect(finishRadio).toBeChecked({ timeout: 500 });
   }).toPass({ timeout: 10_000 });
-  await expect(page.locator('[data-stand-code="finish"]')).toHaveAttribute('data-selected', 'true');
+  await expect(page.locator('#stand-finish')).toHaveAttribute('data-selected', 'true');
 
   // Reverse sync: clicking SVG stand block updates row button and diagram selection
   await page.locator('svg a[href="#stand-main"]').click();
-  await expect(page.locator('#stand-main button')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-stand-code="main"]')).toHaveAttribute('data-selected', 'true');
+  await expect(page.locator('#stand-main input[type="radio"]')).toBeChecked();
+  await expect(page.locator('#stand-main')).toHaveAttribute('data-selected', 'true');
 
   // Program table & headline order
   const scheduleHtml = await page.locator('section[aria-labelledby="schedule-heading"]').innerHTML();

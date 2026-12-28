@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RaceDayDetail } from '@/modules/race-days';
-import { resolveRaceDayDiscipline } from './stand-copy';
+import { resolveRaceDayDiscipline } from './race-day-discipline';
 
 function makeDay(
   venueDiscipline: RaceDayDetail['venue']['discipline'],
