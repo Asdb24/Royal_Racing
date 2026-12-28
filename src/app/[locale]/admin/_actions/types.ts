@@ -8,7 +8,7 @@ export interface AdminFieldError {
 
 export interface AdminActionState {
   attemptId: number;
-  status: 'idle' | 'error' | 'success';
+  status: 'idle' | 'error' | 'warning' | 'success';
   message?: string;
   errors: AdminFieldError[];
   fieldErrors: Record<string, string>;
@@ -53,6 +53,22 @@ export function makeAdminError(
     values: opts?.values,
     stale: opts?.stale,
     version: prev.version,
+  };
+}
+
+export function makeAdminWarning(
+  prev: AdminActionState,
+  message: string,
+  opts?: { values?: Record<string, string>; version?: number },
+): AdminActionState {
+  return {
+    attemptId: prev.attemptId + 1,
+    status: 'warning',
+    message,
+    errors: [],
+    fieldErrors: {},
+    values: opts?.values,
+    version: opts?.version ?? prev.version,
   };
 }
 

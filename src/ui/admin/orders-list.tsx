@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -6,6 +7,27 @@ import { formatMoney } from '@/lib/money';
 import type { AdminOrderSummary } from '@/modules/admin';
 import { buttonClasses } from '@/ui/button';
 import { AdminProperName } from './admin-proper-name';
+
+function BreakableEmail({ email }: { email: string }) {
+  const parts = email.split(/([@.])/);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part === '@' || part === '.' ? (
+          <Fragment key={idx}>
+            {part}
+            <wbr />
+          </Fragment>
+        ) : (
+          <Fragment key={idx}>{part}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+const GRID_COLS =
+  'min-[960px]:grid min-[960px]:grid-cols-[8.5rem_minmax(0,1.65fr)_minmax(0,1.1fr)_8.5rem_7rem_6rem] min-[960px]:gap-4';
 
 export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
   const locale = useLocale() as Locale;
@@ -25,7 +47,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
     <div className="border-t border-rule">
       <div
         aria-hidden="true"
-        className="hidden border-b border-rule py-3 text-[0.9rem] font-semibold text-muted min-[960px]:grid min-[960px]:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)_8.5rem_7.5rem_7rem] min-[960px]:gap-4"
+        className={`hidden border-b border-rule py-3 text-[0.9rem] font-semibold text-muted ${GRID_COLS}`}
       >
         <span>{t('table.code')}</span>
         <span>{t('table.buyer')}</span>
@@ -38,7 +60,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
         {items.map((item) => (
           <li
             key={item.id}
-            className="grid grid-cols-1 gap-3 border-b border-rule py-4 min-[960px]:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1fr)_8.5rem_7.5rem_7rem] min-[960px]:items-center min-[960px]:gap-4"
+            className={`grid grid-cols-1 gap-3 border-b border-rule py-4 min-[960px]:items-center ${GRID_COLS}`}
           >
             <div className="min-w-0">
               <p className="font-semibold text-ink tabular-nums">{item.code}</p>
@@ -54,8 +76,12 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
               <p className="break-words text-base text-ink" dir="auto">
                 {item.buyerName ?? tShared('emptyDash')}
               </p>
-              <p className="break-all text-[0.9rem] text-muted">
-                {item.buyerEmail ?? tShared('emptyDash')}
+              <p className="break-words text-[0.9rem] text-muted">
+                {item.buyerEmail ? (
+                  <BreakableEmail email={item.buyerEmail} />
+                ) : (
+                  tShared('emptyDash')
+                )}
               </p>
             </div>
 

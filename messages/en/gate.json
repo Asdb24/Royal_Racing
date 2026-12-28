@@ -1,6 +1,6 @@
 {
   "gate": {
-    "metaTitle": "Gate check-in — Royal Racing",
+    "metaTitle": "Gate check-in · Royal Racing",
     "metaDescription": "Scan or enter ticket codes to admit guests at an open gate.",
     "heading": "Gate check-in",
     "shift": {
@@ -62,7 +62,7 @@
     "result": {
       "admitted": {
         "title": "Admit guest",
-        "deduplicated": "Already recorded for this scan — guest admitted."
+        "deduplicated": "Already recorded for this scan. Guest admitted."
       },
       "alreadyUsed": {
         "title": "Already used",

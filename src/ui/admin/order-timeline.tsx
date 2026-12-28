@@ -13,7 +13,11 @@ function localizeEventDetail(
   tRecovery: ReturnType<typeof useTranslations<'admin.recovery'>>,
 ): string {
   if (event.kind === 'refund_created') {
-    return tRecovery(`refundReasons.${event.detail}` as 'refundReasons.admin');
+    const reason = tRecovery(`refundReasons.${event.detail}` as 'refundReasons.admin');
+    if (event.status) {
+      return `${reason} · ${t(`refundStatus.${event.status}` as 'refundStatus.queued')}`;
+    }
+    return reason;
   }
   if (event.kind === 'ticket_checked_in' && event.status) {
     const suffix = ` (${event.status})`;
@@ -33,7 +37,7 @@ export function OrderTimeline({ events }: { events: readonly OrderTimelineEvent[
   }
 
   return (
-    <ol className="list-none divide-y divide-rule border-y border-rule p-0">
+    <ol className="list-none divide-y divide-rule p-0">
       {events.map((event, idx) => (
         <li
           key={`${event.kind}-${event.at.toISOString()}-${idx}`}

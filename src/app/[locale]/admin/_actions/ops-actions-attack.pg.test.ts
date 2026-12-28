@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Db } from '@/db/client';
+import { queryRows, type Db } from '@/db/client';
 import {
   auditLogs,
   checkIns,
@@ -246,5 +246,49 @@ describe('ops Server Action authorization attack matrix', () => {
 
     const [tRow] = await db.select({ status: tickets.status }).from(tickets).where(eq(tickets.code, ticketCode));
     expect(tRow?.status).toBe('valid');
+  });
+});
+
+describe('cancelRaceDayAction incomplete warning path', () => {
+  it('returns warning status and logs cancel_incomplete on real refund invariant failure without hooks', async () => {
+    const maxRows = await queryRows<{ max_id: number }>(
+      db,
+      sql`SELECT COALESCE(max(id), 0)::int AS max_id FROM audit_logs`,
+    );
+    const minAuditId = Number(maxRows[0]?.max_id ?? 0);
+
+    // Turning the seeded partial refund into succeeded triggers 1000 + 4000 > 4000 inside refundRemainingOrderTx.
+    await db.update(refunds).set({ status: 'succeeded' }).where(eq(refunds.id, failedRefundId));
+    state.viewer = {
+      id: 'u-anchor',
+      name: 'Anchor Admin',
+      email: 'anchor@example.com',
+      emailVerified: true,
+      role: 'admin',
+      locale: 'en',
+    };
+
+    const res = await cancelRaceDayAction(
+      INITIAL_ADMIN_ACTION_STATE,
+      makeForm({
+        locale: 'en',
+        raceDayId: String(raceDayId),
+        slug: 'tokyo-open-attack',
+        confirmVenueName: 'Tokyo Racecourse',
+        note: 'Real refund failure test',
+      }),
+    );
+
+    expect(res.status).toBe('warning');
+    expect(res.message).toBe('cancelIncomplete');
+    expect(res.values?.confirmVenueName).toBe('Tokyo Racecourse');
+
+    const logs = await db
+      .select()
+      .from(auditLogs)
+      .where(sql`${auditLogs.id} > ${minAuditId} AND ${auditLogs.entity} = 'race_day' AND ${auditLogs.entityId} = ${String(raceDayId)}`);
+    expect(logs.filter((l) => l.action === 'race_day.cancel_complete')).toHaveLength(0);
+    const incomplete = logs.find((l) => l.action === 'race_day.cancel_incomplete');
+    expect(incomplete?.after).toMatchObject({ remainingPaidOrders: 1, remainingPendingOrders: 0 });
   });
 });

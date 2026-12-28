@@ -1,26 +1,42 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { orders, payments, refunds, seatClaims } from '@/db/schema';
+import { orders, payments, seatClaims } from '@/db/schema';
 import { enqueue } from '@/modules/outbox';
+import { listFailedRefunds, retryFailedRefund, type FailedRefundView } from './failed-refunds';
 import {
   applyRefundWebhookEvent,
   dispatchRefundToGateway,
-  formatRefundIdempotencyKey,
   refundRemainingOrderTx,
 } from './refunds-ops';
 
-export { applyRefundWebhookEvent, dispatchRefundToGateway };
+export {
+  applyRefundWebhookEvent,
+  dispatchRefundToGateway,
+  listFailedRefunds,
+  retryFailedRefund,
+  type FailedRefundView,
+};
 
 export type RefundOrderResult =
   | { ok: true; value: { refundMinor: number; refundId: number | null; alreadyRefunded: boolean } }
   | { ok: false; error: 'NOT_FOUND' | 'NOTE_REQUIRED' | 'NOT_REFUNDABLE' };
 
 export type CancelRaceDayResult =
-  | { ok: true; value: { expiredOrders: number; refundedOrders: number; refundedMinor: number } }
+  | {
+      ok: true;
+      value: {
+        expiredOrders: number;
+        refundedOrders: number;
+        refundedMinor: number;
+        remainingPendingOrders: number;
+        remainingPaidOrders: number;
+      };
+    }
   | { ok: false; error: 'NOT_FOUND' };
 
 export interface CancelRaceDayHooks {
   onBeforeOrder?: (orderId: number, phase: 'pending' | 'paid', index: number) => void | Promise<void>;
+  onOrderTx?: (orderId: number, phase: 'pending' | 'paid', index: number) => void | Promise<void>;
 }
 
 export async function refundOrder(
@@ -92,35 +108,67 @@ async function markRaceDayCancelled(db: Db, raceDayId: number): Promise<boolean>
   });
 }
 
-export async function cancelRaceDay(
+async function countRemainingOrdersOnRaceDay(
   db: Db,
-  input: { raceDayId: number; actorId: string; note: string },
-  hooks?: CancelRaceDayHooks,
-): Promise<CancelRaceDayResult> {
-  if (!(await markRaceDayCancelled(db, input.raceDayId))) return { ok: false, error: 'NOT_FOUND' };
+  raceDayId: number,
+): Promise<{ remainingPendingOrders: number; remainingPaidOrders: number }> {
+  const [row] = await queryRows<{ remaining_pending: number; remaining_paid: number }>(
+    db,
+    sql`
+      SELECT
+        (SELECT count(*)::int FROM orders WHERE race_day_id = ${raceDayId} AND status = 'pending') AS remaining_pending,
+        (SELECT count(*)::int FROM orders o
+          WHERE o.race_day_id = ${raceDayId}
+            AND o.status IN ('paid', 'partially_refunded')
+            AND (
+              EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.status IN ('valid', 'used'))
+              OR EXISTS (SELECT 1 FROM order_add_ons oa WHERE oa.order_id = o.id AND oa.cancelled_at IS NULL)
+            )
+        ) AS remaining_paid
+    `,
+  );
+  return {
+    remainingPendingOrders: Number(row?.remaining_pending ?? 0),
+    remainingPaidOrders: Number(row?.remaining_paid ?? 0),
+  };
+}
 
+async function cancelPendingOrders(
+  db: Db,
+  raceDayId: number,
+  hooks?: CancelRaceDayHooks,
+): Promise<number> {
   const pendingOrders = await queryRows<{ id: number }>(
     db,
-    sql`SELECT id FROM orders WHERE race_day_id = ${input.raceDayId} AND status = 'pending' ORDER BY id`,
+    sql`SELECT id FROM orders WHERE race_day_id = ${raceDayId} AND status = 'pending' ORDER BY id`,
   );
   let expiredOrders = 0;
   for (let i = 0; i < pendingOrders.length; i++) {
     const orderId = Number(pendingOrders[i]!.id);
     await hooks?.onBeforeOrder?.(orderId, 'pending', i);
     try {
-      if (await db.transaction((tx) => releasePendingOrderOnCancelTx(tx as unknown as Db, input.raceDayId, orderId))) {
+      await hooks?.onOrderTx?.(orderId, 'pending', i);
+      if (await db.transaction((tx) => releasePendingOrderOnCancelTx(tx as unknown as Db, raceDayId, orderId))) {
         expiredOrders++;
       }
     } catch (err) {
-      console.error(`cancelRaceDay pending order failed day=${input.raceDayId} order=${orderId}:`, err instanceof Error ? err.name : 'UnknownError');
+      console.error(`cancelRaceDay pending order failed day=${raceDayId} order=${orderId}:`, err instanceof Error ? err.name : 'UnknownError');
     }
   }
+  return expiredOrders;
+}
 
+async function cancelPaidOrders(
+  db: Db,
+  raceDayId: number,
+  note: string,
+  hooks?: CancelRaceDayHooks,
+): Promise<{ refundedOrders: number; refundedMinor: number }> {
   const paidOrders = await queryRows<{ id: number }>(
     db,
     sql`
       SELECT o.id FROM orders o
-      WHERE o.race_day_id = ${input.raceDayId}
+      WHERE o.race_day_id = ${raceDayId}
         AND o.status IN ('paid', 'partially_refunded')
         AND (
           EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.status IN ('valid', 'used'))
@@ -131,16 +179,16 @@ export async function cancelRaceDay(
   );
   let refundedOrders = 0;
   let refundedMinor = 0;
-  const note = `[by ${input.actorId}] ${input.note.trim() || 'Race day cancelled'}`;
   for (let i = 0; i < paidOrders.length; i++) {
     const orderId = Number(paidOrders[i]!.id);
     await hooks?.onBeforeOrder?.(orderId, 'paid', i);
     try {
+      await hooks?.onOrderTx?.(orderId, 'paid', i);
       const res = await db.transaction((tx) =>
         refundRemainingOrderTx(tx as unknown as Db, {
           orderId,
           reason: 'race_day_cancelled',
-          refundKey: `race_day_cancel:${input.raceDayId}:${orderId}`,
+          refundKey: `race_day_cancel:${raceDayId}:${orderId}`,
           note,
         }),
       );
@@ -149,108 +197,31 @@ export async function cancelRaceDay(
         refundedMinor += res.refundMinor;
       }
     } catch (err) {
-      console.error(`cancelRaceDay paid order failed day=${input.raceDayId} order=${orderId}:`, err instanceof Error ? err.name : 'UnknownError');
+      console.error(`cancelRaceDay paid order failed day=${raceDayId} order=${orderId}:`, err instanceof Error ? err.name : 'UnknownError');
     }
   }
-
-  return { ok: true, value: { expiredOrders, refundedOrders, refundedMinor } };
+  return { refundedOrders, refundedMinor };
 }
 
-export interface FailedRefundView {
-  id: number;
-  orderId: number;
-  orderCode: string;
-  paymentId: number;
-  amountMinor: number;
-  currency: 'USD' | 'JPY';
-  reason: 'customer' | 'admin' | 'race_day_cancelled' | 'late_payment' | 'amount_mismatch';
-  note: string | null;
-  key: string;
-  attempt: number;
-  gatewayRef: string | null;
-  createdAt: Date;
-}
-
-export async function listFailedRefunds(db: Db): Promise<FailedRefundView[]> {
-  return db
-    .select({
-      id: refunds.id,
-      orderId: refunds.orderId,
-      orderCode: orders.code,
-      paymentId: refunds.paymentId,
-      amountMinor: refunds.amountMinor,
-      currency: payments.currency,
-      reason: refunds.reason,
-      note: refunds.note,
-      key: refunds.key,
-      attempt: refunds.attempt,
-      gatewayRef: refunds.gatewayRef,
-      createdAt: refunds.createdAt,
-    })
-    .from(refunds)
-    .innerJoin(orders, eq(refunds.orderId, orders.id))
-    .innerJoin(payments, eq(refunds.paymentId, payments.id))
-    .where(eq(refunds.status, 'failed'))
-    .orderBy(desc(refunds.createdAt), desc(refunds.id));
-}
-
-const MAX_PG_INT4 = 2_147_483_647;
-
-export async function retryFailedRefund(
+export async function cancelRaceDay(
   db: Db,
-  refundId: number,
-): Promise<{ ok: true; value: { attempt: number; idempotencyKey: string } } | { ok: false; error: 'NOT_FOUND' | 'NOT_FAILED' }> {
-  if (!Number.isInteger(refundId) || refundId <= 0 || refundId > MAX_PG_INT4) {
-    return { ok: false, error: 'NOT_FOUND' };
-  }
-  return db.transaction(async (tx) => {
-    const tdb = tx as unknown as Db;
-    // Canonical lock order between outbox and refunds: outbox -> refunds
-    await tdb.execute(sql`
-      SELECT id FROM outbox
-      WHERE kind = 'send_refund' AND done_at IS NULL AND payload->>'refundId' = ${String(refundId)}
-      ORDER BY id FOR UPDATE
-    `);
-    const row = (await queryRows<{
-      id: number; status: string; attempt: number; key: string;
-      key_version: number; failure_confirmed: boolean;
-    }>(
-      tdb,
-      sql`SELECT id, status, attempt, key, key_version, failure_confirmed FROM refunds WHERE id = ${refundId} FOR UPDATE`,
-    ))[0];
-    if (!row) return { ok: false as const, error: 'NOT_FOUND' as const };
-    if (row.status !== 'failed') return { ok: false as const, error: 'NOT_FAILED' as const };
+  input: { raceDayId: number; actorId: string; note: string },
+  hooks?: CancelRaceDayHooks,
+): Promise<CancelRaceDayResult> {
+  if (!(await markRaceDayCancelled(db, input.raceDayId))) return { ok: false, error: 'NOT_FOUND' };
 
-    const nextAttempt = Number(row.attempt) + 1;
-    const confirmed = Boolean(row.failure_confirmed);
-    const nextKeyVersion = confirmed ? Number(row.key_version) + 1 : Number(row.key_version);
-    await tdb.execute(sql`
-      UPDATE refunds
-      SET status = 'queued',
-          attempt = ${nextAttempt},
-          key_version = ${nextKeyVersion},
-          dispatch_count = ${confirmed ? sql`0` : sql`dispatch_count`},
-          failure_confirmed = false,
-          previous_gateway_refs = CASE
-            WHEN gateway_ref IS NULL THEN previous_gateway_refs
-            WHEN gateway_ref = ANY(previous_gateway_refs) THEN previous_gateway_refs
-            ELSE array_append(previous_gateway_refs, gateway_ref)
-          END,
-          gateway_ref = NULL
-      WHERE id = ${refundId}
-    `);
-    await tdb.execute(sql`
-      UPDATE outbox SET done_at = clock_timestamp(), locked_until = NULL
-      WHERE kind = 'send_refund' AND done_at IS NULL AND payload->>'refundId' = ${String(refundId)}
-    `);
-    await enqueue(tdb, {
-      kind: 'send_refund',
-      payload: { refundId, attempt: nextAttempt },
-      dedupeKey: `send_refund:${refundId}:${nextAttempt}`,
-    });
-    return {
-      ok: true as const,
-      value: { attempt: nextAttempt, idempotencyKey: formatRefundIdempotencyKey(row.key, nextKeyVersion) },
-    };
-  });
+  const expiredOrders = await cancelPendingOrders(db, input.raceDayId, hooks);
+  const note = `[by ${input.actorId}] ${input.note.trim() || 'Race day cancelled'}`;
+  const { refundedOrders, refundedMinor } = await cancelPaidOrders(db, input.raceDayId, note, hooks);
+  const remaining = await countRemainingOrdersOnRaceDay(db, input.raceDayId);
+
+  return {
+    ok: true,
+    value: {
+      expiredOrders,
+      refundedOrders,
+      refundedMinor,
+      ...remaining,
+    },
+  };
 }

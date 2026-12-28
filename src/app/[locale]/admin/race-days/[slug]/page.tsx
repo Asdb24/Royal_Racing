@@ -9,6 +9,7 @@ import { formatRaceDate, formatShortDate, formatStart, formatTimeZoneAbbr } from
 import { formatDistance } from '@/lib/distance';
 import { getAdminRaceDay, requireActor } from '@/modules/admin';
 import { getViewer } from '@/modules/identity';
+import { buttonClasses } from '@/ui/button';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { RaceDayGatePanel } from '@/ui/admin/race-day-gate-panel';
 import { RaceDayStatusPanel } from '@/ui/admin/race-day-status-panel';
@@ -41,7 +42,7 @@ export async function generateMetadata({
   }).primary;
   const dateLabel = formatShortDate(dayRes.value.onDate, resolved);
   return buildAdminMetadata(resolved, `/admin/race-days/${slug}`, 'admin.raceDayDetail', {
-    title: `${venueLabel} · ${dateLabel} — Royal Racing`,
+    title: `${venueLabel} · ${dateLabel} · Royal Racing`,
   });
 }
 
@@ -69,12 +70,18 @@ export default async function AdminRaceDayDetailPage({
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/admin/race-days"
           className="inline-flex min-h-[44px] items-center text-base font-medium text-ink underline hover:text-turf"
         >
           {t('backLink')}
+        </Link>
+        <Link
+          href={`/admin/orders?raceDay=${encodeURIComponent(day.slug)}`}
+          className={buttonClasses('quiet')}
+        >
+          {t('viewOrdersLink', { count: day.totalOrderCount })}
         </Link>
       </div>
 

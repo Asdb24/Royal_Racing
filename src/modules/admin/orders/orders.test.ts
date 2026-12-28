@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isExactOrderCode } from './list';
+import { parseRaceDayFilterInput } from './race-day-filter';
 import { computeAdminRefundPreview } from './refund-preview';
 import { buildOrderTimeline } from './timeline';
 
@@ -123,5 +124,62 @@ describe('buildOrderTimeline', () => {
       'adjustment_issued',
     ]);
     expect(JSON.stringify(timeline)).not.toContain('secret internal note');
+    const refundEvent = timeline.find((e) => e.kind === 'refund_created');
+    expect(refundEvent?.status).toBe('succeeded');
+  });
+});
+
+describe('parseRaceDayFilterInput', () => {
+  it('parses numeric IDs, venue names, ISO/slash/EN/JA dates, and rejects invalid dates', () => {
+    expect(parseRaceDayFilterInput('42')).toEqual({ kind: 'id', id: 42, raw: '42', tokens: [] });
+    expect(parseRaceDayFilterInput('tokyo-2027-05-30')).toEqual({
+      kind: 'search',
+      raw: 'tokyo-2027-05-30',
+      exactDate: '2027-05-30',
+      yearMonth: undefined,
+      tokens: ['tokyo'],
+    });
+    expect(parseRaceDayFilterInput('Tokyo 2027-05-30')).toEqual({
+      kind: 'search',
+      raw: 'Tokyo 2027-05-30',
+      exactDate: '2027-05-30',
+      yearMonth: undefined,
+      tokens: ['Tokyo'],
+    });
+    expect(parseRaceDayFilterInput('東京 2027年5月30日')).toEqual({
+      kind: 'search',
+      raw: '東京 2027年5月30日',
+      exactDate: '2027-05-30',
+      yearMonth: undefined,
+      tokens: ['東京'],
+    });
+    expect(parseRaceDayFilterInput('May 30, 2027')).toEqual({
+      kind: 'search',
+      raw: 'May 30, 2027',
+      exactDate: '2027-05-30',
+      yearMonth: undefined,
+      tokens: [],
+    });
+    expect(parseRaceDayFilterInput('30/05/2027')).toEqual({
+      kind: 'search',
+      raw: '30/05/2027',
+      exactDate: '2027-05-30',
+      yearMonth: undefined,
+      tokens: [],
+    });
+    expect(parseRaceDayFilterInput('2027-05')).toEqual({
+      kind: 'search',
+      raw: '2027-05',
+      exactDate: undefined,
+      yearMonth: '2027-05',
+      tokens: [],
+    });
+    expect(parseRaceDayFilterInput('2027-99-99')).toEqual({
+      kind: 'search',
+      raw: '2027-99-99',
+      exactDate: undefined,
+      yearMonth: undefined,
+      tokens: ['2027-99-99'],
+    });
   });
 });

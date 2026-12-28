@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   retryDeadJobAction,
@@ -28,6 +28,27 @@ function FailedRefundsSection({
     INITIAL_ADMIN_ACTION_STATE,
   );
   const summaryRef = useAdminFormFocus(state);
+  const [highlightedRefundId, setHighlightedRefundId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const match = /^#refund-(\d+)$/.exec(window.location.hash);
+      if (!match) {
+        setHighlightedRefundId(null);
+        return;
+      }
+      const id = Number.parseInt(match[1]!, 10);
+      setHighlightedRefundId(Number.isInteger(id) ? id : null);
+      const target = document.getElementById(`refund-${id}`);
+      if (target instanceof HTMLElement) {
+        target.scrollIntoView({ block: 'center' });
+        target.focus({ preventScroll: true });
+      }
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, [items]);
 
   return (
     <section aria-labelledby="failed-refunds-heading" className="flex flex-col gap-4 border-t border-rule pt-6">
@@ -50,7 +71,13 @@ function FailedRefundsSection({
           {items.map((refund) => (
             <li
               key={refund.id}
-              className="flex flex-col gap-3 py-4 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between"
+              id={`refund-${refund.id}`}
+              tabIndex={-1}
+              className={`flex scroll-mt-6 flex-col gap-3 py-4 target:bg-mist target:px-3 focus-visible:outline-[3px] focus-visible:outline-ink min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between ${
+                highlightedRefundId === refund.id
+                  ? 'rounded-[6px] border-2 border-ink bg-mist px-3'
+                  : ''
+              }`}
             >
               <div className="min-w-0 flex-1">
                 <p className="text-base font-semibold text-ink tabular-nums">

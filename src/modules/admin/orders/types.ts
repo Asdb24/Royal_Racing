@@ -260,6 +260,8 @@ export interface AdminCancelRaceDayResult {
   expiredOrders: number;
   refundedOrders: number;
   refundedMinor: number;
+  remainingPendingOrders: number;
+  remainingPaidOrders: number;
 }
 
 export type AdminRecoveryError =

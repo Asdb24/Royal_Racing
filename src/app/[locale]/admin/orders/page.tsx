@@ -111,6 +111,7 @@ export default async function AdminOrdersPage({
             label: t('raceDayLabel'),
             value: raceDay,
             placeholder: t('raceDayPlaceholder'),
+            hint: t('raceDayHint'),
           },
         ]}
       />

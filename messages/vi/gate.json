@@ -1,6 +1,6 @@
 {
   "gate": {
-    "metaTitle": "Soát vé tại cổng — Royal Racing",
+    "metaTitle": "Soát vé tại cổng · Royal Racing",
     "metaDescription": "Quét mã QR hoặc nhập mã vé để kiểm tra vào cổng.",
     "heading": "Soát vé tại cổng",
     "shift": {
@@ -62,7 +62,7 @@
     "result": {
       "admitted": {
         "title": "Mời vào",
-        "deduplicated": "Lượt quét này đã được ghi nhận trước đó — mời khách vào."
+        "deduplicated": "Lượt quét này đã được ghi nhận trước đó. Mời khách vào."
       },
       "alreadyUsed": {
         "title": "Vé đã sử dụng",
