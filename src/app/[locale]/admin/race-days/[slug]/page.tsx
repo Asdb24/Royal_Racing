@@ -10,6 +10,7 @@ import { formatDistance } from '@/lib/distance';
 import { getAdminRaceDay, requireActor } from '@/modules/admin';
 import { getViewer } from '@/modules/identity';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { RaceDayGatePanel } from '@/ui/admin/race-day-gate-panel';
 import { RaceDayStatusPanel } from '@/ui/admin/race-day-status-panel';
 import { StandPricesForm } from '@/ui/admin/stand-prices-form';
 import { AdminProperName } from '@/ui/admin/admin-proper-name';
@@ -129,6 +130,7 @@ export default async function AdminRaceDayDetailPage({
       </section>
 
       <RaceDayStatusPanel day={day} />
+      <RaceDayGatePanel day={day} />
       <StandPricesForm day={day} />
     </div>
   );
