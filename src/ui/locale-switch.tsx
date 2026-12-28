@@ -2,27 +2,17 @@
 
 import NextLink from 'next/link';
 import { Suspense, useSyncExternalStore } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
-import { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG } from '@/ui/storage-keys';
-
-export { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG };
-
-function subscribeHash(callback: () => void): () => void {
-  window.addEventListener('hashchange', callback);
-  return () => window.removeEventListener('hashchange', callback);
-}
-
-function getHashSnapshot(): string {
-  return window.location.hash;
-}
-
-function getHashServerSnapshot(): string {
-  return '';
-}
+import { markLocaleSwitchIntent } from '@/ui/scroll-memory';
+import {
+  getUrlHashServerSnapshot,
+  getUrlHashSnapshot,
+  subscribeUrlHash,
+} from '@/ui/url-hash';
 
 function buildLocaleHref(
   targetLocale: Locale,
@@ -34,28 +24,21 @@ function buildLocaleHref(
   return `${path}${query ? `?${query}` : ''}${hash}`;
 }
 
-function markLocaleSwitch(event: React.MouseEvent<HTMLAnchorElement>): void {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return;
-  }
-  try {
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-    window.sessionStorage.setItem(LOCALE_SWITCH_FLAG, '1');
-    window.sessionStorage.setItem(
-      LOCALE_SCROLL_KEY,
-      JSON.stringify({ scrollY: window.scrollY, ratio }),
-    );
-  } catch {
-    // sessionStorage may be unavailable in restricted contexts
-  }
+function isPlainClick(event: React.MouseEvent<HTMLAnchorElement>): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
+function recordLocaleSwitch(targetPath: string): void {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const ratio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+  markLocaleSwitchIntent(targetPath, window.scrollY, ratio);
 }
 
 const LOCALE_LABEL_KEY: Record<Locale, 'switchToEn' | 'switchToJa' | 'switchToVi'> = {
@@ -88,6 +71,7 @@ function LocaleSwitchList({
   labels,
   ariaLabel,
   variant,
+  onNavigate,
 }: {
   pathname: string;
   query: string;
@@ -96,6 +80,7 @@ function LocaleSwitchList({
   labels: Record<Locale, string>;
   ariaLabel: string;
   variant: 'header' | 'drawer';
+  onNavigate?: (url: string) => void;
 }) {
   return (
     <div
@@ -109,6 +94,7 @@ function LocaleSwitchList({
     >
       {routing.locales.map((targetLocale) => {
         const isCurrent = targetLocale === currentLocale;
+        const targetPath = buildLocaleHref(targetLocale, pathname, query, '');
         return (
           <NextLink
             key={targetLocale}
@@ -118,7 +104,19 @@ function LocaleSwitchList({
             scroll={false}
             aria-current={isCurrent ? 'page' : undefined}
             transitionTypes={isCurrent ? undefined : ['locale-switch']}
-            onClick={isCurrent ? undefined : markLocaleSwitch}
+            onClick={
+              isCurrent
+                ? undefined
+                : (event) => {
+                    if (!isPlainClick(event)) return;
+                    const liveHash = window.location.hash;
+                    recordLocaleSwitch(targetPath);
+                    if (liveHash !== hash && onNavigate) {
+                      event.preventDefault();
+                      onNavigate(`${targetPath}${liveHash}`);
+                    }
+                  }
+            }
             className={getItemClasses(isCurrent, variant)}
           >
             {labels[targetLocale]}
@@ -142,11 +140,12 @@ function LocaleSwitchClient({
   ariaLabel: string;
   variant: 'header' | 'drawer';
 }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const hash = useSyncExternalStore(
-    subscribeHash,
-    getHashSnapshot,
-    getHashServerSnapshot,
+    subscribeUrlHash,
+    getUrlHashSnapshot,
+    getUrlHashServerSnapshot,
   );
 
   return (
@@ -158,6 +157,7 @@ function LocaleSwitchClient({
       labels={labels}
       ariaLabel={ariaLabel}
       variant={variant}
+      onNavigate={(url) => router.push(url, { scroll: false })}
     />
   );
 }

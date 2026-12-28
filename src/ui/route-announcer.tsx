@@ -3,31 +3,19 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { LOCALE_SWITCH_FLAG } from '@/ui/storage-keys';
 import {
   computeLocaleScrollTop,
-  readAndClearLocaleScroll,
+  consumeHistoryNavigation,
+  consumeLocaleSwitchIntent,
+  ensureHistoryNavigationListener,
+  getLastCommittedRoute,
   readPathScroll,
   savePathScroll,
+  setLastCommittedRoute,
+  type LocaleSwitchIntent,
 } from '@/ui/scroll-memory';
 
 type NavKind = 'locale' | 'history' | 'hash' | 'route';
-
-function hasLocaleSwitchFlag(): boolean {
-  try {
-    return window.sessionStorage.getItem(LOCALE_SWITCH_FLAG) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function clearLocaleSwitchFlag(): void {
-  try {
-    window.sessionStorage.removeItem(LOCALE_SWITCH_FLAG);
-  } catch {
-    // sessionStorage may be unavailable
-  }
-}
 
 function findHashTarget(): HTMLElement | null {
   const rawHash = window.location.hash;
@@ -56,9 +44,9 @@ function currentScrollKey(): string {
   return `${window.location.pathname}${window.location.search}`;
 }
 
-function restoreScrollPosition(kind: NavKind): void {
+function restoreScrollPosition(kind: NavKind, localeIntent: LocaleSwitchIntent | null): void {
   if (kind === 'locale') {
-    const top = computeLocaleScrollTop(readAndClearLocaleScroll());
+    const top = computeLocaleScrollTop(localeIntent);
     if (top > 0) window.scrollTo({ top, behavior: 'instant' });
     return;
   }
@@ -74,22 +62,27 @@ function restoreScrollPosition(kind: NavKind): void {
   }
 }
 
-function determineTarget(kind: NavKind): { target: HTMLElement | null; heading: HTMLElement | null } {
-  const heading = document.querySelector<HTMLElement>('main h1');
-  const main = document.getElementById('main');
+function focusHashTarget(): { target: HTMLElement; heading: HTMLElement | null } | null {
+  const hashTarget = findHashTarget();
+  if (!hashTarget) return null;
+  ensureFocusable(hashTarget);
+  hashTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+  hashTarget.focus({ preventScroll: true });
+  return { target: hashTarget, heading: document.querySelector<HTMLElement>('main h1') };
+}
 
-  if (kind === 'hash') {
-    const hashTarget = findHashTarget();
-    if (hashTarget) {
-      ensureFocusable(hashTarget);
-      hashTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
-      hashTarget.focus({ preventScroll: true });
-      return { target: hashTarget, heading };
-    }
+function determineTarget(
+  kind: NavKind,
+  localeIntent: LocaleSwitchIntent | null,
+): { target: HTMLElement | null; heading: HTMLElement | null } {
+  if (kind === 'hash' || (kind === 'locale' && window.location.hash.length > 1)) {
+    const focused = focusHashTarget();
+    if (focused) return focused;
   }
 
-  restoreScrollPosition(kind);
-  const target = heading ?? main;
+  restoreScrollPosition(kind, localeIntent);
+  const heading = document.querySelector<HTMLElement>('main h1');
+  const target = heading ?? document.getElementById('main');
   if (target) {
     ensureFocusable(target);
     target.focus({ preventScroll: true });
@@ -113,8 +106,9 @@ function classifyNavigation(
   pathChanged: boolean,
   hasHash: boolean,
   isHistory: boolean,
+  localeIntent: LocaleSwitchIntent | null,
 ): NavKind | null {
-  if (hasLocaleSwitchFlag()) return 'locale';
+  if (localeIntent) return 'locale';
   if (isFirst) return null;
   if (pathChanged) {
     if (isHistory) return 'history';
@@ -126,24 +120,30 @@ function classifyNavigation(
   return null;
 }
 
+interface PendingNavigation {
+  route: string;
+  hash: string;
+  kind: NavKind;
+  localeIntent: LocaleSwitchIntent | null;
+}
+
 export function RouteAnnouncer() {
   const pathname = usePathname();
   const t = useTranslations('announcer');
-  const isFirstRender = useRef(true);
-  const previousPath = useRef(pathname);
-  const isHistoryNav = useRef(false);
   const isRestoring = useRef(false);
-  const [hashVersion, setHashVersion] = useState(0);
+  const pendingRef = useRef<PendingNavigation | null>(null);
+  const [navVersion, setNavVersion] = useState(0);
   const [announcement, setAnnouncement] = useState('');
 
   useScrollTracker(isRestoring);
 
   useEffect(() => {
+    ensureHistoryNavigationListener();
     const onPopState = () => {
-      isHistoryNav.current = true;
       isRestoring.current = true;
+      setNavVersion((v) => v + 1);
     };
-    const onHashChange = () => setHashVersion((v) => v + 1);
+    const onHashChange = () => setNavVersion((v) => v + 1);
     window.addEventListener('popstate', onPopState);
     window.addEventListener('hashchange', onHashChange);
     return () => {
@@ -153,19 +153,32 @@ export function RouteAnnouncer() {
   }, []);
 
   useEffect(() => {
-    const isFirst = isFirstRender.current;
-    const pathChanged = previousPath.current !== pathname;
-    isFirstRender.current = false;
-    previousPath.current = pathname;
+    if (window.location.pathname !== pathname) return;
 
-    const hasHash = (hashVersion > 0 || pathChanged) && window.location.hash.length > 1;
-    const kind = classifyNavigation(isFirst, pathChanged, hasHash, isHistoryNav.current);
-    if (!kind) {
-      isHistoryNav.current = false;
-      isRestoring.current = false;
-      return;
+    const currentRoute = currentScrollKey();
+    const currentHash = window.location.hash;
+    let pending = pendingRef.current;
+
+    if (!pending || pending.route !== currentRoute || pending.hash !== currentHash) {
+      const previousRoute = getLastCommittedRoute();
+      const isFirst = previousRoute === null;
+      const pathChanged = previousRoute !== null && previousRoute !== currentRoute;
+      const localeIntent = consumeLocaleSwitchIntent(currentRoute);
+      const isHistory = consumeHistoryNavigation();
+      const hasHash = (navVersion > 0 || pathChanged) && currentHash.length > 1;
+      setLastCommittedRoute(currentRoute);
+
+      const kind = classifyNavigation(isFirst, pathChanged, hasHash, isHistory, localeIntent);
+      if (!kind) {
+        pendingRef.current = null;
+        isRestoring.current = false;
+        return;
+      }
+      pending = { route: currentRoute, hash: currentHash, kind, localeIntent };
+      pendingRef.current = pending;
     }
 
+    const { kind, localeIntent } = pending;
     isRestoring.current = kind === 'history' || kind === 'locale';
     let cancelled = false;
     let rafId = 0;
@@ -178,15 +191,14 @@ export function RouteAnnouncer() {
         rafId = window.requestAnimationFrame(run);
         return;
       }
-      const { target, heading } = determineTarget(kind);
+      const { target, heading } = determineTarget(kind, localeIntent);
       const label = resolvePageLabel(target, heading);
       if (!label && attempts < 10) {
         attempts += 1;
         rafId = window.requestAnimationFrame(run);
         return;
       }
-      isHistoryNav.current = false;
-      if (kind === 'locale') clearLocaleSwitchFlag();
+      pendingRef.current = null;
       window.requestAnimationFrame(() => {
         if (!cancelled) isRestoring.current = false;
       });
@@ -203,7 +215,7 @@ export function RouteAnnouncer() {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [pathname, hashVersion, t]);
+  }, [pathname, navVersion, t]);
 
   return (
     <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
