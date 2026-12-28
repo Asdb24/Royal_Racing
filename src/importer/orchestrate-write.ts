@@ -13,6 +13,7 @@ import {
   type HorseTitlePlan,
 } from './horses';
 import { writeJockeys, type ExistingJockeys, type JockeyPlan } from './jockeys';
+import { syncRaceDayDateStatuses } from './race-day-status-sync';
 import { writeSeasons, type ExistingSeasons, type SeasonPlan } from './seasons';
 import { recalculateVenueTimezones } from './timezone-recalc';
 import type { FileImportReport, LoadedImportData } from './types';
@@ -98,6 +99,7 @@ export async function writeAllEntities(
       writtenVenues.venuesWithNewStands,
       planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
     );
+    await syncRaceDayDateStatuses(tx);
   }
   await writeCatalogEntities(tx, planned, writtenVenues);
   if (!opts?.skipImportsLog && planned.fileReports.length > 0) {
