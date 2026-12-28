@@ -3,16 +3,19 @@ import { defineConfig, devices } from '@playwright/test';
 
 const siteUrl = process.env.SITE_URL || 'http://127.0.0.1:3100';
 const databaseUrl = process.env.DATABASE_URL || 'postgres://royal:royal@127.0.0.1:5433/royal';
-const authSecret = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('base64url');
-const ticketSecret = process.env.TICKET_SECRET || crypto.randomBytes(32).toString('base64url');
-const paymentSimulatorSecret =
-  process.env.PAYMENT_SIMULATOR_SECRET || crypto.randomBytes(32).toString('base64url');
-const jobsSecret = process.env.JOBS_SECRET || crypto.randomBytes(32).toString('base64url');
-const smtpUrl = process.env.SMTP_URL || 'smtp://127.0.0.1:1025';
+// Specs sign webhooks and read tickets with the same secrets the server gets.
+for (const name of ['AUTH_SECRET', 'TICKET_SECRET', 'PAYMENT_SIMULATOR_SECRET', 'JOBS_SECRET']) {
+  process.env[name] ||= crypto.randomBytes(32).toString('base64url');
+}
+process.env.SITE_URL = siteUrl;
+process.env.DATABASE_URL = databaseUrl;
 const mailFrom = process.env.MAIL_FROM || 'Royal Racing <noreply@royal-racing.example>';
 const skipBuild = process.env.PLAYWRIGHT_SKIP_BUILD === '1';
 const devMode = process.env.E2E_DEV_MODE === '1';
 const port = new URL(siteUrl).port || '3100';
+// Test mail always goes to the catcher of this run, never to a real server.
+process.env.SMTP_URL = `smtp://127.0.0.1:${Number(port) + 7000}`;
+process.env.MAIL_API_URL = `http://127.0.0.1:${Number(port) + 8000}`;
 const buildPrefix = process.platform === 'win32' ? 'npm.cmd run build && ' : 'npm run build && ';
 const serverCommand = devMode
   ? `node node_modules/next/dist/bin/next dev -p ${port}`
@@ -22,12 +25,21 @@ const serverCommand = devMode
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/support/global-setup.ts',
   use: {
     baseURL: siteUrl,
   },
   projects: [
     {
       name: 'chromium',
+      testIgnore: 'admin.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // Changes the booking rules every other spec relies on, so it runs last.
+      name: 'booking-rules',
+      testMatch: 'admin.spec.ts',
+      dependencies: ['chromium'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],
@@ -41,13 +53,6 @@ export default defineConfig({
           timeout: 120_000,
           env: {
             ...process.env,
-            DATABASE_URL: databaseUrl,
-            SITE_URL: siteUrl,
-            AUTH_SECRET: authSecret,
-            TICKET_SECRET: ticketSecret,
-            PAYMENT_SIMULATOR_SECRET: paymentSimulatorSecret,
-            JOBS_SECRET: jobsSecret,
-            SMTP_URL: smtpUrl,
             MAIL_FROM: mailFrom,
             ...(devMode ? { NEXT_TELEMETRY_DISABLED: '1' } : {}),
           },

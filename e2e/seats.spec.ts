@@ -9,13 +9,12 @@ import {
   selectSeatOnMap,
   selectStand,
   setOrderRemainingSeconds,
-  SITE_URL,
   waitHydrated,
   withDb,
 } from './seats-fixture';
+import { SHOTS_DIR, SITE_URL } from './support/environment';
 
 const DAY_SLUG = 'churchill-downs-2027-05-01';
-const SHOT_DIR = path.resolve(process.cwd(), '../reports/p3-seats-flow');
 
 test.beforeEach(async () => {
   await resetDayOrders(DAY_SLUG);
@@ -23,7 +22,7 @@ test.beforeEach(async () => {
 
 test('1. hold 2 seats, reload persists, second guest sees seats held', async ({ browser }) => {
   test.setTimeout(60_000);
-  mkdirSync(SHOT_DIR, { recursive: true });
+  mkdirSync(SHOTS_DIR, { recursive: true });
   const ctx1 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const p1 = await ctx1.newPage();
@@ -41,7 +40,7 @@ test('1. hold 2 seats, reload persists, second guest sees seats held', async ({ 
 
   await expect(p1.getByTestId('hold-bar')).toContainText('E9, E10');
   await expect(p1.getByTestId('countdown-time')).toBeVisible();
-  await p1.screenshot({ path: path.join(SHOT_DIR, 'en-1440-holdbar.png'), fullPage: false });
+  await p1.screenshot({ path: path.join(SHOTS_DIR, 'en-1440-holdbar.png'), fullPage: false });
 
   await p1.reload();
   await waitHydrated(p1);

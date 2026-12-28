@@ -1,19 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { startSmtpCatcher, type SmtpCatcher } from './account-smtp';
 import { grantAdminCli, randomAccount, signUpVerifyAndSignIn } from './admin-helpers';
 
-let smtp: SmtpCatcher;
 const adminRoutes = ['/admin', '/admin/race-days', '/admin/settings', '/admin/users', '/admin/audit'] as const;
 
 test.describe.configure({ timeout: 90_000 });
-
-test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
-});
 
 test('returns 404, noindex, and private cache headers for anonymous and non-admin users', async ({
   browser,
@@ -28,7 +18,7 @@ test('returns 404, noindex, and private cache headers for anonymous and non-admi
   const custCtx = await browser.newContext();
   const custPage = await custCtx.newPage();
   const cust = randomAccount('cust');
-  await signUpVerifyAndSignIn(custPage, smtp.apiUrl, cust);
+  await signUpVerifyAndSignIn(custPage, cust);
   for (const route of adminRoutes) {
     const res = await custPage.goto(route);
     expect(res?.status(), `customer GET ${route}`).toBe(404);
@@ -45,7 +35,7 @@ test('admin grant CLI, settings edit with validation & stale check, and audit lo
   const page = await ctx.newPage();
   const page2 = await ctx2.newPage();
 
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, adminAccount);
+  await signUpVerifyAndSignIn(page, adminAccount);
   const grantOut = grantAdminCli(adminAccount.email);
   expect(grantOut).toContain('promoted to admin');
 
@@ -60,7 +50,7 @@ test('admin grant CLI, settings edit with validation & stale check, and audit lo
   await page2.locator('#signin-email').fill(adminAccount.email);
   await page2.locator('#signin-password').fill(adminAccount.password);
   await page2.locator('form button[type="submit"]').click();
-  await expect(page2.getByRole('banner')).toBeVisible();
+  await expect(page2).not.toHaveURL(/sign-in/);
   await page2.goto('/admin/settings');
 
   // Invalid values report inline error and preserve typed values.
@@ -84,6 +74,13 @@ test('admin grant CLI, settings edit with validation & stale check, and audit lo
   await page2.locator('main form button[type="submit"]').click();
   await expect(page2.locator('main [role="alert"]')).toContainText('Someone else saved changes');
 
+  await page.locator('#setting-hold-minutes').fill(currentHold);
+  const saved = page.waitForResponse((res) => res.request().method() === 'POST' && res.url().includes('/admin/settings'));
+  await page.locator('main form button[type="submit"]').click();
+  await (await saved).finished();
+  await page.reload();
+  await expect(page.locator('#setting-hold-minutes')).toHaveValue(currentHold);
+
   // Audit log records settings.update and contains no email/password.
   await page.goto('/admin/audit?entity=settings');
   const auditText = await page.locator('main').textContent();
@@ -98,7 +95,7 @@ test('race day list filtering, invalid money rejection, and valid stand price sa
   page,
 }) => {
   const adminAccount = randomAccount('rd');
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, adminAccount);
+  await signUpVerifyAndSignIn(page, adminAccount);
   grantAdminCli(adminAccount.email);
 
   await page.goto('/admin/race-days?country=US&q=Churchill');
@@ -140,9 +137,9 @@ test('demoting an admin blocks their next admin request immediately and works wi
   const pageA = await ctxA.newPage();
   const pageB = await ctxB.newPage();
 
-  await signUpVerifyAndSignIn(pageA, smtp.apiUrl, adminA);
+  await signUpVerifyAndSignIn(pageA, adminA);
   grantAdminCli(adminA.email);
-  await signUpVerifyAndSignIn(pageB, smtp.apiUrl, adminB);
+  await signUpVerifyAndSignIn(pageB, adminB);
 
   // Assign gate role first and verify gate staff get 404 on /admin.
   await pageA.goto(`/admin/users?q=${encodeURIComponent(adminB.email)}`);

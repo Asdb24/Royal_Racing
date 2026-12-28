@@ -1,13 +1,6 @@
 import crypto from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
-import {
-  extractActionUrl,
-  startSmtpCatcher,
-  waitForMail,
-  type SmtpCatcher,
-} from './account-smtp';
-
-let smtp: SmtpCatcher;
+import { extractActionUrl, waitForMail } from './support/mailbox';
 
 function randomEmail(prefix = 'acct'): string {
   return `${prefix}-${crypto.randomBytes(6).toString('hex')}@royal-test.example`;
@@ -27,19 +20,11 @@ async function signUpAndVerify(
   await page.locator('#signup-password').fill(opts.password);
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/verify\?sent=1/);
-  const mail = await waitForMail(smtp.apiUrl, opts.email, 'verify-email');
+  const mail = await waitForMail(opts.email, 'verify-email');
   const url = extractActionUrl(mail, 'verify-email');
   await page.goto(url);
   return url;
 }
-
-test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
-});
 
 test('[en] account pages send noindex and non-shared Cache-Control headers', async ({ request }) => {
   for (const path of ['/sign-in', '/sign-up', '/verify', '/forgot', '/reset', '/account'] as const) {
@@ -89,7 +74,7 @@ test('full Japanese sign-up from anchor page preserves locale and hash, verifies
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/ja\/verify\?sent=1/);
 
-  const mail = await waitForMail(smtp.apiUrl, email, 'verify-email');
+  const mail = await waitForMail(email, 'verify-email');
   expect(mail.subject).toContain('メールアドレス');
   await page.goto(extractActionUrl(mail, 'verify-email'));
 
@@ -136,7 +121,7 @@ test('forgot and reset password invalidates old session', async ({ browser }) =>
   await page1.locator('form button[type="submit"]').click();
   await expect(page1.locator('[role="status"]').filter({ hasText: 'đặt lại mật khẩu' })).toBeVisible();
 
-  const resetMail = await waitForMail(smtp.apiUrl, email, 'reset-password');
+  const resetMail = await waitForMail(email, 'reset-password');
   const resetLink = extractActionUrl(resetMail, 'reset-password');
 
   const ctx2 = await browser.newContext();

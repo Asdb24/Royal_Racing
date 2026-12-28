@@ -105,6 +105,8 @@
       "heading": "My account",
       "intro": "Update your details, manage signed-in devices, or delete your account.",
       "signOut": "Sign out",
+      "ticketsLink": "My tickets",
+      "ticketsIntro": "View your QR passes, calendar downloads, cancellations, and invoices.",
       "profileSectionHeading": "Profile",
       "nameLabel": "Name",
       "emailLabel": "Email address",

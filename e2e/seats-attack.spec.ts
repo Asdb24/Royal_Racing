@@ -11,7 +11,7 @@ import {
   withDb,
 } from './seats-fixture';
 
-const DAY_SLUG = 'churchill-downs-2027-05-01';
+const DAY_SLUG = 'churchill-downs-2027-04-30';
 const OTHER_DAY_SLUG = 'tokyo-2027-05-30';
 
 test.beforeEach(async () => {

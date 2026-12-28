@@ -12,16 +12,16 @@ import {
   selectStand,
   waitHydrated,
 } from './seats-fixture';
+import { SHOTS_DIR } from './support/environment';
 
-const DAY_SLUG = 'churchill-downs-2027-05-01';
-const SHOT_DIR = path.resolve(process.cwd(), '../reports/p3-seats-flow');
+const DAY_SLUG = 'belmont-park-2027-06-05';
 
 test.beforeEach(async () => {
   await resetDayOrders(DAY_SLUG);
 });
 
 test('stand finder filters sync to URL, compare up to 3 stands, and Choose for me handles match and no-match', async ({ browser }) => {
-  mkdirSync(SHOT_DIR, { recursive: true });
+  mkdirSync(SHOTS_DIR, { recursive: true });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await createVerifiedSession(ctx, randomCreds('sf'));
@@ -49,7 +49,7 @@ test('stand finder filters sync to URL, compare up to 3 stands, and Choose for m
   await expect(compare).toContainText('3/3');
   await expect(page.getByLabel('Compare Standing')).toBeDisabled();
   await compare.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: path.join(SHOT_DIR, 'en-1440-compare.png'), fullPage: false });
+  await page.screenshot({ path: path.join(SHOTS_DIR, 'en-1440-compare.png'), fullPage: false });
 
   // Choose for me: 2 guests, $100 budget -> Bend stand contiguous pair
   const best = page.getByTestId('best-seats-picker');
@@ -94,7 +94,7 @@ test('seat map visual fixes: Track inside band, selected wheelchair check, singl
 });
 
 test('Obihiro Ban\'ei 200m straight and Meadowlands Harness show correct diagrams, views, and copy', async ({ page }) => {
-  mkdirSync(SHOT_DIR, { recursive: true });
+  mkdirSync(SHOTS_DIR, { recursive: true });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/ja/race-days/obihiro-2027-01-02?stand=main');
   await waitHydrated(page);
@@ -103,18 +103,18 @@ test('Obihiro Ban\'ei 200m straight and Meadowlands Harness show correct diagram
   await expect(page.locator('svg[data-track-shape="straight"]:visible').first()).toBeVisible();
   await expect(page.locator('svg[data-discipline="banei"]:visible').first()).toBeVisible();
   await expect(page.getByTestId('view-banei-hills').locator('visible=true').first()).toBeVisible();
-  await page.screenshot({ path: path.join(SHOT_DIR, 'ja-1440-obihiro-banei.png'), fullPage: true });
+  await page.screenshot({ path: path.join(SHOTS_DIR, 'ja-1440-obihiro-banei.png'), fullPage: true });
 
   await page.goto('/vi/race-days/meadowlands-2027-07-03?stand=finish');
   await waitHydrated(page);
   await expect(page.locator('svg[data-discipline="harness"]:visible').first()).toBeVisible();
   await expect(page.getByText(/xe ngựa/).first()).toBeVisible();
-  await page.screenshot({ path: path.join(SHOT_DIR, 'vi-1440-meadowlands-harness.png'), fullPage: true });
+  await page.screenshot({ path: path.join(SHOTS_DIR, 'vi-1440-meadowlands-harness.png'), fullPage: true });
 });
 
 test('axe AAA clean on 3 locales x 390/1440 x normal/high contrast', async ({ browser }) => {
   test.setTimeout(180_000);
-  mkdirSync(SHOT_DIR, { recursive: true });
+  mkdirSync(SHOTS_DIR, { recursive: true });
   const locales = [
     { prefix: '', name: 'en' },
     { prefix: '/ja', name: 'ja' },
@@ -140,7 +140,7 @@ test('axe AAA clean on 3 locales x 390/1440 x normal/high contrast', async ({ br
         const axe = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
         expect(axe.violations, `axe ${loc.name} ${vp.width} ${contrast}`).toEqual([]);
         if (contrast === 'normal') {
-          await page.screenshot({ path: path.join(SHOT_DIR, `${loc.name}-${vp.width}-seats.png`), fullPage: false });
+          await page.screenshot({ path: path.join(SHOTS_DIR, `${loc.name}-${vp.width}-seats.png`), fullPage: false });
         }
       }
     }
@@ -151,7 +151,7 @@ test('axe AAA clean on 3 locales x 390/1440 x normal/high contrast', async ({ br
 
 test('320px Largest reflow, HoldBar 2.4.12 on 1440 and 390, and hidden on /admin & /pay', async ({ browser }) => {
   test.setTimeout(90_000);
-  mkdirSync(SHOT_DIR, { recursive: true });
+  mkdirSync(SHOTS_DIR, { recursive: true });
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await createVerifiedSession(ctx, randomCreds('reflow'));
@@ -167,7 +167,7 @@ test('320px Largest reflow, HoldBar 2.4.12 on 1440 and 390, and hidden on /admin
   await page.goto(`/race-days/${DAY_SLUG}?stand=finish`);
   await waitHydrated(page);
   await page.locator('#seat-selection').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: path.join(SHOT_DIR, 'en-1440-seatmap.png'), fullPage: false });
+  await page.screenshot({ path: path.join(SHOTS_DIR, 'en-1440-seatmap.png'), fullPage: false });
 
   await selectStand(page, 'finish');
   await selectSeatOnMap(page, 'E9');
@@ -186,7 +186,7 @@ test('320px Largest reflow, HoldBar 2.4.12 on 1440 and 390, and hidden on /admin
   await focusBtn.scrollIntoViewIfNeeded();
   const btnBox390 = await focusBtn.boundingBox();
   expect(barBox390 && btnBox390 && btnBox390.y + btnBox390.height <= barBox390.y + 1).toBe(true);
-  await page.screenshot({ path: path.join(SHOT_DIR, 'en-390-holdbar.png'), fullPage: false });
+  await page.screenshot({ path: path.join(SHOTS_DIR, 'en-390-holdbar.png'), fullPage: false });
 
   await page.goto('/admin');
   await expect(page.getByTestId('hold-bar')).toHaveCount(0);

@@ -1,13 +1,7 @@
 import crypto from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import {
-  extractActionUrl,
-  startSmtpCatcher,
-  waitForMail,
-  type SmtpCatcher,
-} from './account-smtp';
-
-let smtp: SmtpCatcher;
+import { extractActionUrl, waitForMail } from './support/mailbox';
+import { SITE_URL } from './support/environment';
 
 function randomEmail(prefix = 'edge'): string {
   return `${prefix}-${crypto.randomBytes(6).toString('hex')}@royal-test.example`;
@@ -16,14 +10,6 @@ function randomEmail(prefix = 'edge'): string {
 function randomPassword(): string {
   return `Pw-${crypto.randomBytes(8).toString('hex')}!`;
 }
-
-test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
-});
 
 test('malicious next values redirect safely to localized home', async ({ page }) => {
   const email = randomEmail('next');
@@ -35,7 +21,7 @@ test('malicious next values redirect safely to localized home', async ({ page })
   await page.locator('#signup-password').fill(password);
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/vi\/verify\?sent=1/);
-  await page.goto(extractActionUrl(await waitForMail(smtp.apiUrl, email, 'verify-email'), 'verify-email'));
+  await page.goto(extractActionUrl(await waitForMail(email, 'verify-email'), 'verify-email'));
   await page.getByRole('banner').getByRole('link', { name: 'Tài khoản' }).click();
   await page.getByRole('button', { name: 'Đăng xuất' }).first().click();
   await expect(page).toHaveURL(/\/vi\/?$/);
@@ -50,7 +36,7 @@ test('malicious next values redirect safely to localized home', async ({ page })
     await page.locator('#signin-email').fill(email);
     await page.locator('#signin-password').fill(password);
     await page.locator('form button[type="submit"]').click();
-    await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:\d+\/vi\/?$/);
+    await expect(page).toHaveURL(new RegExp(`^${SITE_URL}/vi/?$`));
     await page.goto('/vi/account');
     await page.getByRole('button', { name: 'Đăng xuất' }).first().click();
     await expect(page).toHaveURL(/\/vi\/?$/);
@@ -104,7 +90,7 @@ test('handles mixed-case spaced email, 200-char name, emoji, and Arabic RTL with
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/vi\/verify\?sent=1/);
 
-  const mail = await waitForMail(smtp.apiUrl, normalized, 'verify-email');
+  const mail = await waitForMail(normalized, 'verify-email');
   await page.goto(extractActionUrl(mail, 'verify-email'));
   await page.goto('/vi/account');
 
@@ -137,7 +123,7 @@ test('two tabs: revoking session in tab 2 redirects tab 1 back to section after 
   await tab1.locator('#signup-password').fill(password);
   await tab1.locator('form button[type="submit"]').click();
   await expect(tab1).toHaveURL(/\/vi\/verify\?sent=1/);
-  await tab1.goto(extractActionUrl(await waitForMail(smtp.apiUrl, email, 'verify-email'), 'verify-email'));
+  await tab1.goto(extractActionUrl(await waitForMail(email, 'verify-email'), 'verify-email'));
 
   await tab1.goto('/vi/account');
   const tab2 = await ctx.newPage();
@@ -185,7 +171,7 @@ test('core account flows work with JavaScript disabled', async ({ browser }) => 
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/vi\/verify\?sent=1/);
 
-  await page.goto(extractActionUrl(await waitForMail(smtp.apiUrl, email, 'verify-email'), 'verify-email'));
+  await page.goto(extractActionUrl(await waitForMail(email, 'verify-email'), 'verify-email'));
   await page.goto('/vi/account');
   await page.locator('#profile-name').fill('NoJS Updated');
   await page.locator('#profile button[type="submit"]').click();
