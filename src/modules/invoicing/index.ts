@@ -32,7 +32,34 @@ export {
   type Locale,
   type LocalizedText,
 } from './snapshot';
+export {
+  issueAdjustment,
+  issueInvoice,
+  type IssueAdjustmentInput,
+  type IssueInvoiceOptions,
+  type StoredInvoice,
+} from './issue';
+export {
+  allocateInvoiceNumber,
+  formatInvoiceNumber,
+  type AllocatedInvoiceNumber,
+} from './numbering';
+export {
+  getInvoiceForViewer,
+  type InvoiceViewer,
+} from './query';
+export {
+  loadPrimaryRaceName,
+  loadPrimaryRaceNames,
+  toLocalizedRaceName,
+  type PrimaryRaceName,
+} from './primary-race';
+export { standDisplayName } from './snapshot-builder';
 export { splitTax, type TaxSplit } from './tax';
+export {
+  verifyInvoiceByToken,
+  type InvoiceVerificationView,
+} from './verify-query';
 export {
   buildInvoiceVerifyUrl,
   readInvoiceVerifyToken,
