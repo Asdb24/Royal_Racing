@@ -1,0 +1,196 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Db } from '@/db/client';
+import {
+  applyImport,
+  normalizeRaceRows,
+  planImport,
+  type FileImportReport,
+  type ImportReport,
+  type LoadedImportData,
+  type LoadedSeasonFile,
+} from './apply';
+import { readCsvWithLines, type ParsedCsvRow } from './csv';
+import {
+  SOURCE_GROUP_BY_FILENAME,
+  horseJockeyRowSchema,
+  horseRowSchema,
+  horseTitleRowSchema,
+  jockeyRowSchema,
+  raceRowSchema,
+  venueEventRowSchema,
+  venueRowSchema,
+} from './rows';
+
+export type { FileImportReport, ImportReport };
+
+function readOptionalFile(fullPath: string): string | null {
+  if (!fs.existsSync(fullPath)) {
+    return null;
+  }
+  const buf = fs.readFileSync(fullPath);
+  return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+}
+
+function assertUnique<T>(
+  rows: readonly ParsedCsvRow<T>[],
+  file: string,
+  keyOf: (row: T) => string,
+  label: string,
+): void {
+  const seen = new Map<string, number>();
+  const errors: string[] = [];
+  for (const entry of rows) {
+    const key = keyOf(entry.data);
+    const prev = seen.get(key);
+    if (prev !== undefined) {
+      errors.push(`${file} dòng ${entry.line}: trùng ${label} "${key}" (đã gặp ở dòng ${prev})`);
+    } else {
+      seen.set(key, entry.line);
+    }
+  }
+  if (errors.length > 0) {
+    throw new Error(errors.join('\n'));
+  }
+}
+
+export function loadImportDir(dir: string): LoadedImportData {
+  const venuesText = readOptionalFile(path.join(dir, 'venues.csv'));
+  const venues = venuesText === null ? null : readCsvWithLines(venuesText, venueRowSchema, 'venues.csv');
+  if (venues) {
+    assertUnique(venues, 'venues.csv', (r) => r.slug, 'slug');
+  }
+
+  const seasonFiles: LoadedSeasonFile[] = [];
+  const seasonsRoot = path.join(dir, 'seasons');
+  if (fs.existsSync(seasonsRoot) && fs.statSync(seasonsRoot).isDirectory()) {
+    const yearDirs = fs
+      .readdirSync(seasonsRoot, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && /^\d{4}$/.test(d.name))
+      .map((d) => d.name)
+      .sort();
+
+    for (const yearName of yearDirs) {
+      const season = Number(yearName);
+      const yearDir = path.join(seasonsRoot, yearName);
+      const seenRaceSlugs = new Map<string, string>();
+      const yearErrors: string[] = [];
+
+      const filenames = Object.keys(SOURCE_GROUP_BY_FILENAME) as Array<
+        keyof typeof SOURCE_GROUP_BY_FILENAME
+      >;
+
+      for (const filename of filenames) {
+        const text = readOptionalFile(path.join(yearDir, filename));
+        if (text === null) continue;
+        const relFile = `seasons/${yearName}/${filename}`;
+        const parsed = normalizeRaceRows(readCsvWithLines(text, raceRowSchema, relFile));
+
+        for (const entry of parsed) {
+          if (!entry.data.on_date.startsWith(`${yearName}-`)) {
+            yearErrors.push(
+              `${relFile} dòng ${entry.line}: on_date "${entry.data.on_date}" không thuộc mùa ${yearName}`,
+            );
+          }
+          const prev = seenRaceSlugs.get(entry.data.slug);
+          if (prev !== undefined) {
+            yearErrors.push(
+              `${relFile} dòng ${entry.line}: trùng slug giải "${entry.data.slug}" (đã gặp ở ${prev})`,
+            );
+          } else {
+            seenRaceSlugs.set(entry.data.slug, `${relFile} dòng ${entry.line}`);
+          }
+        }
+
+        seasonFiles.push({
+          file: relFile,
+          season,
+          sourceGroup: SOURCE_GROUP_BY_FILENAME[filename],
+          rows: parsed,
+        });
+      }
+
+      if (yearErrors.length > 0) {
+        throw new Error(yearErrors.join('\n'));
+      }
+    }
+  }
+
+  const horsesText = readOptionalFile(path.join(dir, 'horses.csv'));
+  const horses = horsesText === null ? null : readCsvWithLines(horsesText, horseRowSchema, 'horses.csv');
+  if (horses) {
+    assertUnique(horses, 'horses.csv', (r) => r.slug, 'slug');
+  }
+
+  const horseTitlesText = readOptionalFile(path.join(dir, 'horse-titles.csv'));
+  const horseTitles =
+    horseTitlesText === null
+      ? null
+      : readCsvWithLines(horseTitlesText, horseTitleRowSchema, 'horse-titles.csv');
+  if (horseTitles) {
+    assertUnique(
+      horseTitles,
+      'horse-titles.csv',
+      (r) => `${r.horse_slug}|${r.title_en}|${r.year}`,
+      'danh hiệu',
+    );
+  }
+
+  const jockeysText = readOptionalFile(path.join(dir, 'jockeys.csv'));
+  const jockeys =
+    jockeysText === null ? null : readCsvWithLines(jockeysText, jockeyRowSchema, 'jockeys.csv');
+  if (jockeys) {
+    assertUnique(jockeys, 'jockeys.csv', (r) => r.slug, 'slug');
+  }
+
+  const horseJockeysText = readOptionalFile(path.join(dir, 'horse-jockeys.csv'));
+  const horseJockeys =
+    horseJockeysText === null
+      ? null
+      : readCsvWithLines(horseJockeysText, horseJockeyRowSchema, 'horse-jockeys.csv');
+  if (horseJockeys) {
+    assertUnique(
+      horseJockeys,
+      'horse-jockeys.csv',
+      (r) => `${r.horse_slug}|${r.jockey_slug}`,
+      'liên kết ngựa-nài',
+    );
+  }
+
+  const venueEventsText = readOptionalFile(path.join(dir, 'venue-events.csv'));
+  const venueEvents =
+    venueEventsText === null
+      ? null
+      : readCsvWithLines(venueEventsText, venueEventRowSchema, 'venue-events.csv');
+  if (venueEvents) {
+    assertUnique(
+      venueEvents,
+      'venue-events.csv',
+      (r) => `${r.venue_slug}|${r.year}|${r.title_en}`,
+      'sự kiện',
+    );
+  }
+
+  return {
+    venues,
+    seasonFiles,
+    horses,
+    horseTitles,
+    jockeys,
+    horseJockeys,
+    venueEvents,
+  };
+}
+
+export async function importAll(
+  db: Db,
+  dir: string,
+  opts: { write: boolean; allowMissing?: boolean },
+): Promise<ImportReport> {
+  const data = loadImportDir(dir);
+  const allowMissing = opts.allowMissing ?? false;
+  if (!opts.write) {
+    return planImport(db, data, allowMissing);
+  }
+  return applyImport(db, data, allowMissing);
+}
