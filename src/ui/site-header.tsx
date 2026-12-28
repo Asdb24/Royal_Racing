@@ -51,7 +51,7 @@ export async function SiteHeader({
 
           <HeaderNav items={items} mainAria={t('mainAria')} />
 
-          <div className="rr-header-actions rr-desktop-lang">
+          <div className="rr-header-actions">
             <LocaleSwitch
               initialPathname={initialPathname}
               initialSearch={initialSearch}

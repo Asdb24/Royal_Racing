@@ -72,6 +72,29 @@ html[lang='ja'] .rr-prose {
   max-inline-size: min(40em, 100%);
 }
 
+.rr-race-hero {
+  container: race-stage / inline-size;
+}
+
+@media (min-width: 900px) {
+  @container race-stage (min-width: 46rem) {
+    .rr-race-hero-inner {
+      display: block;
+    }
+
+    .rr-race-hero-infield {
+      position: absolute;
+      inset-inline: 18%;
+      top: 17%;
+      bottom: 19%;
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+}
+
 /* Pre-paint rail draw: only animates when head script sets data-*-draw="1" */
 .rr-track-rail,
 .rr-logo-rail {
@@ -95,7 +118,7 @@ html[data-logo-draw='1'] .rr-logo-rail {
   background-color: var(--color-surface);
   color: var(--color-ink);
   padding: 14px 16px;
-  font-size: 0.95rem;
+  font-size: max(16px, 0.95rem);
   line-height: 1.55;
 }
 
