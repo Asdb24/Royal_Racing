@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 
 const isWin = process.platform === 'win32';
@@ -76,10 +77,14 @@ function printFailures(results) {
 
 /** @param {StepResult[]} results */
 async function runPhase2And3(results) {
-  console.log('Phase 2: running build without DATABASE_URL or SITE_URL...');
+  console.log('Phase 2: running build without runtime environment variables...');
   const buildEnv = { ...process.env };
   delete buildEnv.DATABASE_URL;
   delete buildEnv.SITE_URL;
+  delete buildEnv.AUTH_SECRET;
+  delete buildEnv.SMTP_URL;
+  delete buildEnv.MAIL_FROM;
+  delete buildEnv.TRUSTED_PROXIES;
   const buildResult = await runStep('build', npmCmd, ['run', 'build'], buildEnv);
   results.push(buildResult);
 
@@ -92,12 +97,14 @@ async function runPhase2And3(results) {
     return;
   }
 
+  const ephemeralAuthSecret = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('base64url');
+  const dbUpEnv = { ...process.env, AUTH_SECRET: ephemeralAuthSecret };
   console.log('Phase 3: starting PostgreSQL in Docker and running test:pg + e2e...');
   const dbResult = await runStep(
     'db:up',
     'docker',
     ['compose', 'up', '-d', '--wait', 'db'],
-    process.env,
+    dbUpEnv,
   );
   results.push(dbResult);
   if (dbResult.status === 'FAIL') {
@@ -119,6 +126,9 @@ async function runPhase2And3(results) {
     ...process.env,
     DATABASE_URL: process.env.DATABASE_URL || defaultDatabaseUrl,
     SITE_URL: process.env.SITE_URL || defaultSiteUrl,
+    AUTH_SECRET: ephemeralAuthSecret,
+    SMTP_URL: process.env.SMTP_URL || 'smtp://127.0.0.1:1025',
+    MAIL_FROM: process.env.MAIL_FROM || 'Royal Racing <noreply@royal-racing.example>',
     PLAYWRIGHT_SKIP_BUILD: '1',
   };
   results.push(await runStep('e2e', npmCmd, ['run', 'e2e'], e2eEnv));

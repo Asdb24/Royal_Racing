@@ -1,7 +1,8 @@
 import type { SeatSpec, SeatType, StandKind } from './types';
 
-export const RESERVED_SEATS_PER_ROW = 18;
-export const RESERVED_BLOCK_SPLIT = 9;
+export const RESERVED_SEATS_PER_ROW = 20;
+export const RESERVED_BLOCK_SIZE = 5;
+export const RESERVED_BLOCKS_PER_ROW = 4;
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 function rowLabel(index: number): string {
@@ -48,8 +49,9 @@ export function buildStandSeats(stand: { kind: StandKind; capacity: number }): S
     const rowCount = Math.min(RESERVED_SEATS_PER_ROW, remaining);
     const row = rowLabel(rowIndex);
     for (let num = 1; num <= rowCount; num++) {
+      const block = (Math.floor((num - 1) / RESERVED_BLOCK_SIZE) + 1) as 1 | 2 | 3 | 4;
       seats.push({
-        block: num <= RESERVED_BLOCK_SPLIT ? 1 : 2,
+        block,
         row,
         number: num,
         type: reservedSeatType(rowIndex, num, rowCount),

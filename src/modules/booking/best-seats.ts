@@ -2,7 +2,7 @@ import { and, eq, lte, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDayStands, stands } from '@/db/schema';
 import { getStandSeats } from './availability';
-import { RESERVED_BLOCK_SPLIT } from './layout';
+import { RESERVED_SEATS_PER_ROW } from './layout';
 import type { StandCode, StandSeat } from './types';
 
 export interface FindBestSeatsInput {
@@ -29,36 +29,33 @@ function rowLabelToIndex(row: string): number {
 }
 
 function rowDistanceToPreferred(rowIndex: number): number {
-  // E (4) and F (5) are the preferred center rows.
-  if (rowIndex < 4) return 4 - rowIndex;
-  if (rowIndex > 5) return rowIndex - 5;
-  return 0;
+  // E (4) is the preferred center row in the 9-row (A-I) layout.
+  return Math.abs(rowIndex - 4);
 }
 
-function aisleDistance(block: number, startNumber: number, endNumber: number): number {
-  if (block === 1) {
-    return Math.abs(RESERVED_BLOCK_SPLIT - endNumber);
-  }
-  return Math.abs(startNumber - (RESERVED_BLOCK_SPLIT + 1));
+function centerDistance2(startNumber: number, endNumber: number): number {
+  return Math.abs(startNumber + endNumber - (RESERVED_SEATS_PER_ROW + 1));
 }
 
 interface CandidateScore {
+  aislesCrossed: number;
   orphans: number;
   rowDist: number;
-  aisleDist: number;
+  centerDist2: number;
   rowIndex: number;
-  block: number;
   startNumber: number;
   seatIds: number[];
 }
 
 function isBetterScore(candidate: CandidateScore, best: CandidateScore | null): boolean {
   if (!best) return true;
+  if (candidate.aislesCrossed !== best.aislesCrossed) {
+    return candidate.aislesCrossed < best.aislesCrossed;
+  }
   if (candidate.orphans !== best.orphans) return candidate.orphans < best.orphans;
   if (candidate.rowDist !== best.rowDist) return candidate.rowDist < best.rowDist;
-  if (candidate.aisleDist !== best.aisleDist) return candidate.aisleDist < best.aisleDist;
+  if (candidate.centerDist2 !== best.centerDist2) return candidate.centerDist2 < best.centerDist2;
   if (candidate.rowIndex !== best.rowIndex) return candidate.rowIndex < best.rowIndex;
-  if (candidate.block !== best.block) return candidate.block < best.block;
   return candidate.startNumber < best.startNumber;
 }
 
@@ -67,10 +64,9 @@ function splitContiguousRuns(seats: readonly StandSeat[], wantWheelchair: boolea
   for (const seat of seats) {
     if (seat.state !== 'free') continue;
     if (!wantWheelchair && seat.type !== 'standard') continue;
-    const key = `${seat.row}|${seat.block}`;
-    const list = grouped.get(key) ?? [];
+    const list = grouped.get(seat.row) ?? [];
     list.push(seat);
-    grouped.set(key, list);
+    grouped.set(seat.row, list);
   }
 
   const runs: StandSeat[][] = [];
@@ -94,10 +90,65 @@ function splitContiguousRuns(seats: readonly StandSeat[], wantWheelchair: boolea
 }
 
 function isWindowEligible(windowSeats: readonly StandSeat[], wheelchair: boolean): boolean {
-  if (wheelchair) {
-    return windowSeats.some((s) => s.type === 'wheelchair');
+  if (!wheelchair) {
+    return windowSeats.every((s) => s.type === 'standard');
   }
-  return windowSeats.every((s) => s.type === 'standard');
+  if (!windowSeats.some((s) => s.type === 'wheelchair')) return false;
+  return windowSeats.every(
+    (s) =>
+      s.type !== 'companion' ||
+      windowSeats.some((w) => w.type === 'wheelchair' && Math.abs(w.number - s.number) === 1),
+  );
+}
+
+function countWindowOrphans(run: readonly StandSeat[], startIdx: number, count: number): number {
+  const firstBlock = run[startIdx]!.block;
+  let leftSameBlock = 0;
+  for (let i = startIdx - 1; i >= 0 && run[i]!.block === firstBlock; i--) {
+    leftSameBlock++;
+  }
+  const endIdx = startIdx + count - 1;
+  const lastBlock = run[endIdx]!.block;
+  let rightSameBlock = 0;
+  for (let i = endIdx + 1; i < run.length && run[i]!.block === lastBlock; i++) {
+    rightSameBlock++;
+  }
+  return (leftSameBlock === 1 ? 1 : 0) + (rightSameBlock === 1 ? 1 : 0);
+}
+
+function evaluateRun(
+  run: readonly StandSeat[],
+  count: number,
+  wantWheelchair: boolean,
+  currentBest: CandidateScore | null,
+): CandidateScore | null {
+  let best = currentBest;
+  if (run.length < count) return best;
+  const rowIndex = rowLabelToIndex(run[0]!.row);
+  const rowDist = rowDistanceToPreferred(rowIndex);
+
+  for (let i = 0; i <= run.length - count; i++) {
+    const windowSeats = run.slice(i, i + count);
+    const aislesCrossed = windowSeats[count - 1]!.block - windowSeats[0]!.block;
+    if (aislesCrossed > 1) continue;
+    if (!isWindowEligible(windowSeats, wantWheelchair)) continue;
+
+    const startNumber = windowSeats[0]!.number;
+    const endNumber = windowSeats[windowSeats.length - 1]!.number;
+    const candidate: CandidateScore = {
+      aislesCrossed,
+      orphans: countWindowOrphans(run, i, count),
+      rowDist,
+      centerDist2: centerDistance2(startNumber, endNumber),
+      rowIndex,
+      startNumber,
+      seatIds: windowSeats.map((s) => s.id),
+    };
+    if (isBetterScore(candidate, best)) {
+      best = candidate;
+    }
+  }
+  return best;
 }
 
 export function pickBestSeatCluster(
@@ -112,35 +163,7 @@ export function pickBestSeatCluster(
   let best: CandidateScore | null = null;
 
   for (const run of runs) {
-    if (run.length < opts.count) continue;
-    const row = run[0]!.row;
-    const block = run[0]!.block;
-    const rowIndex = rowLabelToIndex(row);
-    const rowDist = rowDistanceToPreferred(rowIndex);
-
-    for (let i = 0; i <= run.length - opts.count; i++) {
-      const windowSeats = run.slice(i, i + opts.count);
-      if (!isWindowEligible(windowSeats, wantWheelchair)) continue;
-
-      const leftLen = i;
-      const rightLen = run.length - (i + opts.count);
-      const orphans = (leftLen === 1 ? 1 : 0) + (rightLen === 1 ? 1 : 0);
-      const startNumber = windowSeats[0]!.number;
-      const endNumber = windowSeats[windowSeats.length - 1]!.number;
-
-      const candidate: CandidateScore = {
-        orphans,
-        rowDist,
-        aisleDist: aisleDistance(block, startNumber, endNumber),
-        rowIndex,
-        block,
-        startNumber,
-        seatIds: windowSeats.map((s) => s.id),
-      };
-      if (isBetterScore(candidate, best)) {
-        best = candidate;
-      }
-    }
+    best = evaluateRun(run, opts.count, wantWheelchair, best);
   }
 
   return best ? best.seatIds : null;

@@ -60,6 +60,7 @@ async function seedVenueAndDay() {
   await testDb.insert(raceDayStands).values({
     raceDayId: day!.id,
     standId: finish!.id,
+    venueId: venue!.id,
     priceMinor: 30000,
     currency: 'JPY',
   });
@@ -117,9 +118,23 @@ describe('GET /api/race-days/[slug]/availability', () => {
     expect(res.headers.get('cache-control')).toBe('no-store');
     const json = await res.json();
     expect(typeof json.serverTime).toBe('string');
+    expect(json.salesStatus).toBe('on_sale');
     expect(json.stands).toHaveLength(1);
     expect(json.seats).toHaveLength(180);
     expect(JSON.stringify(json)).not.toMatch(/userId|orderId|email|private@example\.com|secret-user-id/);
+  });
+
+  it('returns 404 for draft race days without leaking prices or seats', async () => {
+    const { day } = await seedVenueAndDay();
+    const { eq } = await import('drizzle-orm');
+    await testDb.update(raceDays).set({ status: 'draft' }).where(eq(raceDays.id, day.id));
+    const res = await GET(
+      new Request(`http://localhost:3000/api/race-days/${day.slug}/availability?stand=finish`),
+      { params: Promise.resolve({ slug: day.slug }) },
+    );
+    expect(res.status).toBe(404);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({ error: 'NOT_FOUND' });
   });
 
   it('returns 404 for unknown slug and 400 for invalid stand', async () => {

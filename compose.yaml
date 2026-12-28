@@ -40,7 +40,7 @@ services:
     environment:
       DATABASE_URL: postgres://royal:royal@db:5432/royal
       SITE_URL: ${SITE_URL:-http://localhost:3000}
-      AUTH_SECRET: ${AUTH_SECRET:-dev-only-change-me-at-least-32-chars!!}
+      AUTH_SECRET: ${AUTH_SECRET:?Run "npm run setup:env" to create .env with a random AUTH_SECRET}
       SMTP_URL: smtp://mailpit:1025
       MAIL_FROM: ${MAIL_FROM:-Royal Racing <noreply@royal-racing.example>}
     depends_on:

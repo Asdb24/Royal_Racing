@@ -1,5 +1,5 @@
 {
-  "id": "39e97303-467a-4fed-aadd-723964c8610e",
+  "id": "08099e6b-4b45-43f4-a9e4-9eb9b259a448",
   "prevId": "65c8bba2-0324-4433-af20-50c789a9b703",
   "version": "7",
   "dialect": "postgresql",
@@ -104,12 +104,25 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "stands_id_venue_unique": {
+          "name": "stands_id_venue_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "venue_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {
         "stands_capacity_positive": {
           "name": "stands_capacity_positive",
           "value": "\"stands\".\"capacity\" > 0"
+        },
+        "stands_track_view_non_empty": {
+          "name": "stands_track_view_non_empty",
+          "value": "btrim(\"stands\".\"track_view\") <> ''"
         }
       },
       "isRLSEnabled": false
@@ -159,6 +172,17 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "currency",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "CASE WHEN country = 'US' THEN 'USD'::currency ELSE 'JPY'::currency END",
+            "type": "stored"
+          }
         },
         "region": {
           "name": "region",
@@ -258,17 +282,37 @@
           "columns": [
             "slug"
           ]
+        },
+        "venues_id_currency_unique": {
+          "name": "venues_id_currency_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "currency"
+          ]
         }
       },
       "policies": {},
       "checkConstraints": {
         "venues_source_url_http": {
           "name": "venues_source_url_http",
-          "value": "\"venues\".\"source_url\" ~ '^https?://'"
+          "value": "\"venues\".\"source_url\" ~ '^https?://[^/\\s]+\\S*$'"
+        },
+        "venues_lat_range": {
+          "name": "venues_lat_range",
+          "value": "\"venues\".\"lat\" >= -90 AND \"venues\".\"lat\" <= 90"
+        },
+        "venues_lng_range": {
+          "name": "venues_lng_range",
+          "value": "\"venues\".\"lng\" >= -180 AND \"venues\".\"lng\" <= 180"
         },
         "venues_surface_non_empty": {
           "name": "venues_surface_non_empty",
-          "value": "cardinality(\"venues\".\"surface\") > 0"
+          "value": "array_ndims(\"venues\".\"surface\") = 1 AND array_lower(\"venues\".\"surface\", 1) = 1 AND array_position(\"venues\".\"surface\", NULL) IS NULL AND cardinality(\"venues\".\"surface\") BETWEEN 1 AND 3 AND (cardinality(\"venues\".\"surface\") < 2 OR \"venues\".\"surface\"[1] <> \"venues\".\"surface\"[2]) AND (cardinality(\"venues\".\"surface\") < 3 OR (\"venues\".\"surface\"[1] <> \"venues\".\"surface\"[3] AND \"venues\".\"surface\"[2] <> \"venues\".\"surface\"[3]))"
+        },
+        "venues_text_non_empty": {
+          "name": "venues_text_non_empty",
+          "value": "btrim(\"venues\".\"slug\") <> '' AND btrim(\"venues\".\"name_en\") <> '' AND (\"venues\".\"name_ja\" IS NULL OR btrim(\"venues\".\"name_ja\") <> '') AND btrim(\"venues\".\"region\") <> '' AND btrim(\"venues\".\"timezone\") <> ''"
         },
         "venues_circumference_positive": {
           "name": "venues_circumference_positive",
@@ -391,7 +435,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "horse_titles_text_non_empty": {
+          "name": "horse_titles_text_non_empty",
+          "value": "btrim(\"horse_titles\".\"title_en\") <> '' AND btrim(\"horse_titles\".\"title_ja\") <> '' AND btrim(\"horse_titles\".\"title_vi\") <> ''"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.horses": {
@@ -525,7 +574,19 @@
       "checkConstraints": {
         "horses_source_url_http": {
           "name": "horses_source_url_http",
-          "value": "\"horses\".\"source_url\" ~ '^https?://'"
+          "value": "\"horses\".\"source_url\" ~ '^https?://[^/\\s]+\\S*$'"
+        },
+        "horses_foaled_year_range": {
+          "name": "horses_foaled_year_range",
+          "value": "\"horses\".\"foaled_year\" BETWEEN 1700 AND 2100"
+        },
+        "horses_text_non_empty": {
+          "name": "horses_text_non_empty",
+          "value": "btrim(\"horses\".\"slug\") <> '' AND btrim(\"horses\".\"name\") <> '' AND (\"horses\".\"name_ja\" IS NULL OR btrim(\"horses\".\"name_ja\") <> '')"
+        },
+        "horses_silk_colors_hex": {
+          "name": "horses_silk_colors_hex",
+          "value": "\"horses\".\"silk_color_a\" ~ '^#[0-9A-Fa-f]{6}$' AND \"horses\".\"silk_color_b\" ~ '^#[0-9A-Fa-f]{6}$'"
         },
         "horses_record_valid": {
           "name": "horses_record_valid",
@@ -701,7 +762,11 @@
       "checkConstraints": {
         "jockeys_source_url_http": {
           "name": "jockeys_source_url_http",
-          "value": "\"jockeys\".\"source_url\" ~ '^https?://'"
+          "value": "\"jockeys\".\"source_url\" ~ '^https?://[^/\\s]+\\S*$'"
+        },
+        "jockeys_text_non_empty": {
+          "name": "jockeys_text_non_empty",
+          "value": "btrim(\"jockeys\".\"slug\") <> '' AND btrim(\"jockeys\".\"name\") <> '' AND (\"jockeys\".\"name_ja\" IS NULL OR btrim(\"jockeys\".\"name_ja\") <> '') AND btrim(\"jockeys\".\"note_en\") <> '' AND btrim(\"jockeys\".\"note_ja\") <> '' AND btrim(\"jockeys\".\"note_vi\") <> ''"
         }
       },
       "isRLSEnabled": false
@@ -967,7 +1032,19 @@
       "checkConstraints": {
         "venue_events_source_url_http": {
           "name": "venue_events_source_url_http",
-          "value": "\"venue_events\".\"source_url\" ~ '^https?://'"
+          "value": "\"venue_events\".\"source_url\" ~ '^https?://[^/\\s]+\\S*$'"
+        },
+        "venue_events_year_range": {
+          "name": "venue_events_year_range",
+          "value": "\"venue_events\".\"year\" BETWEEN 1700 AND 2100"
+        },
+        "venue_events_date_year_match": {
+          "name": "venue_events_date_year_match",
+          "value": "\"venue_events\".\"on_date\" IS NULL OR extract(year FROM \"venue_events\".\"on_date\")::int = \"venue_events\".\"year\""
+        },
+        "venue_events_text_non_empty": {
+          "name": "venue_events_text_non_empty",
+          "value": "btrim(\"venue_events\".\"title_en\") <> '' AND btrim(\"venue_events\".\"title_ja\") <> '' AND btrim(\"venue_events\".\"title_vi\") <> '' AND btrim(\"venue_events\".\"summary_en\") <> '' AND btrim(\"venue_events\".\"summary_ja\") <> '' AND btrim(\"venue_events\".\"summary_vi\") <> '' AND btrim(\"venue_events\".\"body_en\") <> '' AND btrim(\"venue_events\".\"body_ja\") <> '' AND btrim(\"venue_events\".\"body_vi\") <> ''"
         }
       },
       "isRLSEnabled": false
@@ -1001,6 +1078,12 @@
         },
         "stand_id": {
           "name": "stand_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "venue_id": {
+          "name": "venue_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -1058,28 +1141,47 @@
         }
       },
       "foreignKeys": {
-        "race_day_stands_race_day_id_race_days_id_fk": {
-          "name": "race_day_stands_race_day_id_race_days_id_fk",
+        "race_day_stands_race_day_venue_fk": {
+          "name": "race_day_stands_race_day_venue_fk",
           "tableFrom": "race_day_stands",
           "tableTo": "race_days",
           "columnsFrom": [
-            "race_day_id"
+            "race_day_id",
+            "venue_id"
           ],
           "columnsTo": [
-            "id"
+            "id",
+            "venue_id"
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "race_day_stands_stand_id_stands_id_fk": {
-          "name": "race_day_stands_stand_id_stands_id_fk",
+        "race_day_stands_stand_venue_fk": {
+          "name": "race_day_stands_stand_venue_fk",
           "tableFrom": "race_day_stands",
           "tableTo": "stands",
           "columnsFrom": [
-            "stand_id"
+            "stand_id",
+            "venue_id"
           ],
           "columnsTo": [
-            "id"
+            "id",
+            "venue_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "race_day_stands_venue_currency_fk": {
+          "name": "race_day_stands_venue_currency_fk",
+          "tableFrom": "race_day_stands",
+          "tableTo": "venues",
+          "columnsFrom": [
+            "venue_id",
+            "currency"
+          ],
+          "columnsTo": [
+            "id",
+            "currency"
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
@@ -1240,10 +1342,23 @@
           "columns": [
             "slug"
           ]
+        },
+        "race_days_id_venue_unique": {
+          "name": "race_days_id_venue_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "venue_id"
+          ]
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "race_days_slug_non_empty": {
+          "name": "race_days_slug_non_empty",
+          "value": "btrim(\"race_days\".\"slug\") <> ''"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.race_series": {
@@ -1299,7 +1414,12 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "race_series_text_non_empty": {
+          "name": "race_series_text_non_empty",
+          "value": "btrim(\"race_series\".\"slug\") <> '' AND btrim(\"race_series\".\"name_en\") <> '' AND (\"race_series\".\"name_ja\" IS NULL OR btrim(\"race_series\".\"name_ja\") <> '')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.races": {
@@ -1532,11 +1652,15 @@
       "checkConstraints": {
         "races_source_url_http": {
           "name": "races_source_url_http",
-          "value": "\"races\".\"source_url\" ~ '^https?://'"
+          "value": "\"races\".\"source_url\" ~ '^https?://[^/\\s]+\\S*$'"
         },
         "races_distance_positive": {
           "name": "races_distance_positive",
           "value": "\"races\".\"distance_m\" > 0"
+        },
+        "races_obstacle_surface_consistency": {
+          "name": "races_obstacle_surface_consistency",
+          "value": "\"races\".\"obstacle\" = (\"races\".\"surface\" = 'jump')"
         }
       },
       "isRLSEnabled": false
@@ -1605,7 +1729,16 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "imports_counts_non_negative": {
+          "name": "imports_counts_non_negative",
+          "value": "\"imports\".\"added\" >= 0 AND \"imports\".\"changed\" >= 0 AND \"imports\".\"missing\" >= 0"
+        },
+        "imports_file_non_empty": {
+          "name": "imports_file_non_empty",
+          "value": "btrim(\"imports\".\"file\") <> ''"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.accounts": {
@@ -1927,13 +2060,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'en'"
-        },
-        "deleting": {
-          "name": "deleting",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -2667,7 +2793,7 @@
       "checkConstraints": {
         "seats_block_valid": {
           "name": "seats_block_valid",
-          "value": "\"seats\".\"block\" IN (1, 2)"
+          "value": "\"seats\".\"block\" IN (1, 2, 3, 4)"
         },
         "seats_number_positive": {
           "name": "seats_number_positive",

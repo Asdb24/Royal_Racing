@@ -16,6 +16,7 @@
     "test:pg": "vitest run --config vitest.pg.config.ts",
     "e2e": "playwright test",
     "ci": "node scripts/ci.mjs",
+    "setup:env": "node scripts/setup-env.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts",
     "data:check": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts check",

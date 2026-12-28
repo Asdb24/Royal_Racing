@@ -58,7 +58,7 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 - **Tiếp cận:** WCAG 2.2 AAA theo mục 6 bản thiết kế. Mọi chỗ trong plan ghi ô bấm 24px thì hiểu là 44px, trừ ô trên sơ đồ ghế có danh sách thay thế. axe chạy với thẻ `wcag2a, wcag2aa, wcag2aaa, wcag21a, wcag21aa, wcag22aa, best-practice`.
 - **Chuyển động:** theo mục 6 bản thiết kế. Token `--motion-fast: 160ms`, `--motion-base: 320ms`, `--motion-page: 480ms`, `--ease-rail: cubic-bezier(.22, 1, .36, 1)` trong `globals.css`. Trang chi tiết và thẻ dùng chung tên `<ViewTransition>`: `course-<slug>`, `silk-<slug>`.
 - **Tài khoản:** không viết sẵn tài khoản hay mật khẩu nào trong code, dữ liệu mẫu, README hay image. Khách tự đăng ký. Quản trị đầu tiên là một tài khoản đăng ký bình thường, được nâng quyền bằng lệnh chạy trên máy chủ (`npm run admin:grant -- <email>`, giai đoạn 5). Tài khoản dùng thử ở giai đoạn 6 không có mật khẩu. Test tự tạo tài khoản ngẫu nhiên.
-- **Thứ tự khoá trong giao dịch:** `users` → `orders` → `seats` theo `id` → `seat_claims` → `tickets` theo `id` → `invoice_counters`. Không đảo.
+- **Thứ tự khoá trong giao dịch:** `race_days` theo `id` → `users` → `orders` → `seats` theo `id` → `seat_claims` → `tickets` theo `id` → `invoice_counters`. Không đảo.
 - **Nhánh:** mỗi giai đoạn một nhánh và một pull request vào `rebuild`. Chủ repo đã đồng ý push và mở pull request; gộp thì để chủ repo quyết.
 
 ## Giao diện hàm giữa các giai đoạn

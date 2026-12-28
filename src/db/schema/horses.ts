@@ -32,7 +32,16 @@ export const horses = pgTable(
     sourceUrl: text().notNull(),
   },
   (table) => [
-    check('horses_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
+    check('horses_source_url_http', sql`${table.sourceUrl} ~ '^https?://[^/\\s]+\\S*$'`),
+    check('horses_foaled_year_range', sql`${table.foaledYear} BETWEEN 1700 AND 2100`),
+    check(
+      'horses_text_non_empty',
+      sql`btrim(${table.slug}) <> '' AND btrim(${table.name}) <> '' AND (${table.nameJa} IS NULL OR btrim(${table.nameJa}) <> '')`,
+    ),
+    check(
+      'horses_silk_colors_hex',
+      sql`${table.silkColorA} ~ '^#[0-9A-Fa-f]{6}$' AND ${table.silkColorB} ~ '^#[0-9A-Fa-f]{6}$'`,
+    ),
     check(
       'horses_record_valid',
       sql`${table.starts} >= 0 AND ${table.wins} >= 0 AND ${table.wins} <= ${table.starts}`,
@@ -63,5 +72,9 @@ export const horseTitles = pgTable(
       table.year,
     ),
     index('horse_titles_horse_idx').on(table.horseId),
+    check(
+      'horse_titles_text_non_empty',
+      sql`btrim(${table.titleEn}) <> '' AND btrim(${table.titleJa}) <> '' AND btrim(${table.titleVi}) <> ''`,
+    ),
   ],
 );

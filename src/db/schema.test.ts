@@ -103,6 +103,7 @@ describe('content schema stand capacity and price', () => {
       db.insert(raceDayStands).values({
         raceDayId: day.id,
         standId,
+        venueId,
         priceMinor: 0,
         currency: 'JPY',
       }),
@@ -111,6 +112,7 @@ describe('content schema stand capacity and price', () => {
       db.insert(raceDayStands).values({
         raceDayId: day.id,
         standId,
+        venueId,
         priceMinor: -100,
         currency: 'JPY',
       }),

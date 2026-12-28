@@ -1,8 +1,22 @@
 import { z } from 'zod';
+import { isValidTrustedProxy } from '@/security/trusted-proxies';
 
 const postgresProtocols = new Set(['postgres:', 'postgresql:']);
 const httpProtocols = new Set(['http:', 'https:']);
 const smtpProtocols = new Set(['smtp:', 'smtps:']);
+const PLACEHOLDER_AUTH_SECRETS = new Set([
+  'dev-only-change-me-at-least-32-chars!!',
+  'replace-with-random-secret-at-least-32-chars',
+]);
+
+function isPlaceholderAuthSecret(value: string): boolean {
+  const lower = value.trim().toLowerCase();
+  return (
+    PLACEHOLDER_AUTH_SECRETS.has(lower) ||
+    /^(?:dev-only-change-me|replace-with-random-secret)/.test(lower) ||
+    lower.includes('change-me')
+  );
+}
 
 function hasProtocol(value: string, allowed: ReadonlySet<string>): boolean {
   try {
@@ -49,7 +63,12 @@ const envSchema = databaseEnvSchema.extend({
     .transform((value) => value.replace(/\/+$/, '')),
   AUTH_SECRET: z
     .string({ error: 'AUTH_SECRET is required' })
-    .min(32, 'AUTH_SECRET must be at least 32 characters'),
+    .min(32, 'AUTH_SECRET must be at least 32 characters')
+    .refine(
+      (value) => value.replace(/\s/g, '').length >= 32,
+      'AUTH_SECRET must be at least 32 non-whitespace characters',
+    )
+    .refine((value) => !isPlaceholderAuthSecret(value), 'AUTH_SECRET must not use a placeholder value'),
   SMTP_URL: z
     .string({ error: 'SMTP_URL is required' })
     .trim()
@@ -66,12 +85,21 @@ const envSchema = databaseEnvSchema.extend({
   TRUSTED_PROXIES: z
     .string()
     .default('')
-    .transform((value) =>
-      value
+    .transform((value, ctx) => {
+      const entries = value
         .split(',')
         .map((entry) => entry.trim())
-        .filter((entry) => entry.length > 0),
-    ),
+        .filter((entry) => entry.length > 0);
+      const invalid = entries.filter((entry) => !isValidTrustedProxy(entry));
+      if (invalid.length > 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `TRUSTED_PROXIES contains invalid IP or CIDR entries: ${invalid.join(', ')}`,
+        });
+        return z.NEVER;
+      }
+      return entries;
+    }),
 });
 
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;

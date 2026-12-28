@@ -2660,7 +2660,7 @@
       "checkConstraints": {
         "seats_block_valid": {
           "name": "seats_block_valid",
-          "value": "\"seats\".\"block\" IN (1, 2)"
+          "value": "\"seats\".\"block\" IN (1, 2, 3, 4)"
         },
         "seats_number_positive": {
           "name": "seats_number_positive",

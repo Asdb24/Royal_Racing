@@ -3,11 +3,13 @@ import {
   boolean,
   check,
   date,
+  foreignKey,
   index,
   integer,
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import {
@@ -21,12 +23,21 @@ import {
 } from './enums';
 import { stands, venues } from './venues';
 
-export const raceSeries = pgTable('race_series', {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  slug: text().notNull().unique(),
-  nameEn: text().notNull(),
-  nameJa: text(),
-});
+export const raceSeries = pgTable(
+  'race_series',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    slug: text().notNull().unique(),
+    nameEn: text().notNull(),
+    nameJa: text(),
+  },
+  (table) => [
+    check(
+      'race_series_text_non_empty',
+      sql`btrim(${table.slug}) <> '' AND btrim(${table.nameEn}) <> '' AND (${table.nameJa} IS NULL OR btrim(${table.nameJa}) <> '')`,
+    ),
+  ],
+);
 
 export const raceDays = pgTable(
   'race_days',
@@ -43,9 +54,11 @@ export const raceDays = pgTable(
     dateStatus: dateStatusEnum().notNull(),
   },
   (table) => [
+    unique('race_days_id_venue_unique').on(table.id, table.venueId),
     uniqueIndex('race_days_venue_date_unique').on(table.venueId, table.onDate),
     index('race_days_on_date_idx').on(table.onDate),
     index('race_days_venue_idx').on(table.venueId),
+    check('race_days_slug_non_empty', sql`btrim(${table.slug}) <> ''`),
   ],
 );
 
@@ -76,8 +89,12 @@ export const races = pgTable(
     index('races_season_source_group_idx').on(table.season, table.sourceGroup),
     index('races_season_grade_idx').on(table.season, table.grade),
     index('races_surface_idx').on(table.surface),
-    check('races_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
+    check('races_source_url_http', sql`${table.sourceUrl} ~ '^https?://[^/\\s]+\\S*$'`),
     check('races_distance_positive', sql`${table.distanceM} > 0`),
+    check(
+      'races_obstacle_surface_consistency',
+      sql`${table.obstacle} = (${table.surface} = 'jump')`,
+    ),
   ],
 );
 
@@ -85,12 +102,9 @@ export const raceDayStands = pgTable(
   'race_day_stands',
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    raceDayId: integer()
-      .notNull()
-      .references(() => raceDays.id, { onDelete: 'restrict' }),
-    standId: integer()
-      .notNull()
-      .references(() => stands.id, { onDelete: 'restrict' }),
+    raceDayId: integer().notNull(),
+    standId: integer().notNull(),
+    venueId: integer().notNull(),
     priceMinor: integer().notNull(),
     currency: currencyEnum().notNull(),
   },
@@ -98,5 +112,20 @@ export const raceDayStands = pgTable(
     uniqueIndex('race_day_stands_day_stand_unique').on(table.raceDayId, table.standId),
     index('race_day_stands_day_idx').on(table.raceDayId),
     check('race_day_stands_price_positive', sql`${table.priceMinor} > 0`),
+    foreignKey({
+      name: 'race_day_stands_race_day_venue_fk',
+      columns: [table.raceDayId, table.venueId],
+      foreignColumns: [raceDays.id, raceDays.venueId],
+    }).onDelete('restrict'),
+    foreignKey({
+      name: 'race_day_stands_stand_venue_fk',
+      columns: [table.standId, table.venueId],
+      foreignColumns: [stands.id, stands.venueId],
+    }).onDelete('restrict'),
+    foreignKey({
+      name: 'race_day_stands_venue_currency_fk',
+      columns: [table.venueId, table.currency],
+      foreignColumns: [venues.id, venues.currency],
+    }).onDelete('restrict'),
   ],
 );

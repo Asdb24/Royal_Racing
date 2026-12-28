@@ -5,7 +5,8 @@ import { raceDays, raceDayStands, seatClaims, seats, stands, users, venues } fro
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import type { MailMessage } from '@/modules/mail';
-import { createAuth, getViewer } from './auth';
+import { createAuth } from './auth';
+import { getViewer } from './runtime';
 
 const TEST_SECRET = 'test-auth-secret-minimum-32-characters!!';
 const SITE_URL = 'http://localhost:3000';
@@ -48,14 +49,19 @@ async function createHarness(beforeDeleteUser?: (userId: string) => Promise<void
     }
   };
 
-  const post = (path: string, body: Record<string, unknown>, headers?: HeadersInit) =>
-    auth.handler(
+  const post = (path: string, body: Record<string, unknown>, headers?: HeadersInit) => {
+    const merged = new Headers(headers);
+    if (!merged.has('content-type')) {
+      merged.set('content-type', 'application/json');
+    }
+    return auth.handler(
       new Request(`${SITE_URL}/api/auth${path}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...headers },
+        headers: merged,
         body: JSON.stringify(body),
       }),
     );
+  };
 
   const extractUrl = (email: string, marker: string) => {
     const mail = [...mails].reverse().find((m) => m.to.toLowerCase() === email.toLowerCase());
@@ -253,10 +259,10 @@ describe('identity rate limit and deletion', () => {
       deleted.push(userId);
     });
     const [venue] = await h.db.insert(venues).values({ slug: 'tokyo', nameEn: 'Tokyo', country: 'JP', region: 'Tokyo', timezone: 'Asia/Tokyo', lat: 35.66, lng: 139.48, surface: ['turf'], direction: 'left', discipline: 'gallop', organiser: 'JRA', status: 'active', sourceUrl: 'https://japanracing.jp/tokyo' }).returning();
-    const [stand] = await h.db.insert(stands).values({ venueId: venue!.id, code: 'finish', kind: 'reserved', capacity: 18, covered: true, trackView: 'finish' }).returning();
+    const [stand] = await h.db.insert(stands).values({ venueId: venue!.id, code: 'finish', kind: 'reserved', capacity: 20, covered: true, trackView: 'finish' }).returning();
     const [seat] = await h.db.insert(seats).values({ standId: stand!.id, block: 1, row: 'E', number: 8, type: 'standard' }).returning();
     const [day] = await h.db.insert(raceDays).values({ slug: 'tokyo-2027-05-30', venueId: venue!.id, onDate: '2027-05-30', firstRaceAt: new Date(Date.now() + 86_400_000), status: 'on_sale', dateStatus: 'confirmed' }).returning();
-    await h.db.insert(raceDayStands).values({ raceDayId: day!.id, standId: stand!.id, priceMinor: 30000, currency: 'JPY' });
+    await h.db.insert(raceDayStands).values({ raceDayId: day!.id, standId: stand!.id, venueId: venue!.id, priceMinor: 30000, currency: 'JPY' });
 
     await h.post('/sign-up/email', { name: 'Alice', email: 'a@example.com', password: PASSWORD });
     await h.flush();
