@@ -6,6 +6,7 @@ export { escapeLikePattern };
 export type Country = 'US' | 'JP';
 export type Grade = 'G1' | 'G2' | 'G3' | 'L';
 export type Surface = 'dirt' | 'turf' | 'synthetic' | 'jump';
+export type RaceWhen = 'upcoming' | 'all';
 
 export interface SeasonFilters {
   country?: Country;
@@ -14,6 +15,7 @@ export interface SeasonFilters {
   grade?: Grade;
   surface?: Surface;
   q?: string;
+  when?: RaceWhen;
   page: number;
 }
 
@@ -31,7 +33,12 @@ function firstString(value: string | string[] | undefined): string | undefined {
 export function parseSeasonFilters(
   params: Record<string, string | string[] | undefined>,
 ): SeasonFilters {
-  const filters: SeasonFilters = { page: 1 };
+  const filters: SeasonFilters = { page: 1, when: 'upcoming' };
+
+  const whenRaw = firstString(params.when)?.trim().toLowerCase();
+  if (whenRaw === 'all') {
+    filters.when = 'all';
+  }
 
   const country = firstString(params.country)?.trim().toUpperCase();
   if (country && VALID_COUNTRIES.has(country)) {

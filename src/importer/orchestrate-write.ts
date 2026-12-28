@@ -8,6 +8,7 @@ import {
   writeHorses,
   writeHorseTitles,
   type ExistingHorses,
+  type ExistingHorseTitle,
   type HorsePlan,
   type HorseTitlePlan,
 } from './horses';
@@ -31,6 +32,7 @@ export interface PlannedImport {
   existingSeasons: ExistingSeasons | null;
   seasonPlan: SeasonPlan | null;
   horsePlan: HorsePlan | null;
+  existingHorseTitles: Map<string, ExistingHorseTitle> | null;
   horseTitlePlan: HorseTitlePlan | null;
   jockeyPlan: JockeyPlan | null;
   horseJockeyPlan: HorseJockeyPlan | null;
@@ -71,6 +73,7 @@ export async function writeAllEntities(
   data: LoadedImportData,
   planned: PlannedImport,
   nowIso: string = new Date().toISOString(),
+  opts?: { skipImportsLog?: boolean },
 ): Promise<void> {
   const ensureStands = data.venues !== null || data.seasonFiles.length > 0;
   const writtenVenues = planned.existingVenues
@@ -97,7 +100,7 @@ export async function writeAllEntities(
     );
   }
   await writeCatalogEntities(tx, planned, writtenVenues);
-  if (planned.fileReports.length > 0) {
+  if (!opts?.skipImportsLog && planned.fileReports.length > 0) {
     await tx.insert(imports).values(
       planned.fileReports.map((rep) => ({
         file: rep.file,

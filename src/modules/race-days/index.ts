@@ -1,9 +1,11 @@
+export { resolveRaceDayDateStatus, type DateStatus } from './date-status';
 export { listFeaturedRaceDays } from './featured';
 export {
   escapeLikePattern,
   parseSeasonFilters,
   type Country,
   type Grade,
+  type RaceWhen,
   type SeasonFilters,
   type Surface,
 } from './filters';

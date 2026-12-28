@@ -81,10 +81,10 @@ beforeAll(async () => {
 }, 30_000);
 
 describe('2027 real dataset totals and idempotency', () => {
-  it('imports exact totals: 865 races, 156 venues, 505 race days, 476 stands', async () => {
-    expect((await db.select({ id: races.id }).from(races)).length).toBe(865);
+  it('imports exact totals: 866 races, 156 venues, 506 race days, 476 stands', async () => {
+    expect((await db.select({ id: races.id }).from(races)).length).toBe(866);
     expect((await db.select({ id: venues.id }).from(venues)).length).toBe(156);
-    expect((await db.select({ id: raceDays.id }).from(raceDays)).length).toBe(505);
+    expect((await db.select({ id: raceDays.id }).from(raceDays)).length).toBe(506);
     expect((await db.select({ id: stands.id }).from(stands)).length).toBe(476);
     expect(await countByOrganiser(db, 'JRA')).toBe(10);
     expect(await countByOrganiser(db, 'NAR')).toBe(15);
@@ -94,7 +94,7 @@ describe('2027 real dataset totals and idempotency', () => {
   it.each([
     ['jra-graded', 141],
     ['jra-listed', 62],
-    ['nar-dirt', 46],
+    ['nar-dirt', 47],
     ['us-graded', 408],
     ['us-listed', 208],
   ])('%s has %i races', async (group, expected) => {
@@ -103,7 +103,7 @@ describe('2027 real dataset totals and idempotency', () => {
 
   it('matches country and grade breakdowns', async () => {
     expect(await gradesOf(db, { country: 'US' })).toEqual({ G1: 92, G2: 124, G3: 192, L: 208 });
-    expect(await gradesOf(db, { country: 'JP' })).toEqual({ G1: 39, G2: 53, G3: 94, L: 63 });
+    expect(await gradesOf(db, { country: 'JP' })).toEqual({ G1: 39, G2: 53, G3: 94, L: 64 });
     expect(await gradesOf(db, { sourceGroup: 'jra-graded', obstacle: false })).toEqual({
       G1: 24,
       G2: 38,
@@ -115,7 +115,7 @@ describe('2027 real dataset totals and idempotency', () => {
       G2: 3,
       G3: 5,
     });
-    expect(await gradesOf(db, { sourceGroup: 'nar-dirt' })).toEqual({ G1: 13, G2: 12, G3: 21 });
+    expect(await gradesOf(db, { sourceGroup: 'nar-dirt' })).toEqual({ G1: 13, G2: 12, G3: 21, L: 1 });
   });
 });
 
@@ -171,13 +171,80 @@ describe('2027 anchor dates and Japanese name normalization', () => {
     expect(await findRace(db, 'capital-stakes')).toMatchObject({ grade: 'L', pendingGrade: 'G3' });
   });
 
-  it.each(['hakodate-2027-06-27', 'kyoto-2027-10-24'])(
-    'marks race day %s tentative when it includes a tentative listed race',
+  it.each(['hakodate-2027-06-27', 'kyoto-2027-10-24', 'churchill-downs-2027-05-01'])(
+    'marks race day %s confirmed when it has at least one confirmed race',
     async (daySlug) => {
       const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, daySlug));
-      expect(day?.dateStatus).toBe('tentative');
+      expect(day?.dateStatus).toBe('confirmed');
     },
   );
+
+  it('has zero tentative 2027 race days containing a confirmed race', async () => {
+    const tentativeDays = await db
+      .select({ id: raceDays.id, slug: raceDays.slug })
+      .from(raceDays)
+      .where(eq(raceDays.dateStatus, 'tentative'));
+    expect(tentativeDays.length).toBeGreaterThan(0);
+
+    const confirmedOnTentative = await db
+      .select({ raceDayId: races.raceDayId })
+      .from(races)
+      .where(
+        and(
+          inArray(
+            races.raceDayId,
+            tentativeDays.map((d) => d.id),
+          ),
+          eq(races.dateStatus, 'confirmed'),
+        ),
+      );
+    expect(confirmedOnTentative).toHaveLength(0);
+  });
+});
+
+describe('2027 Oguri Cap Kinen', () => {
+  it('includes Oguri Cap Kinen at Kasamatsu on 2027-05-27', async () => {
+    const [row] = await db
+      .select({
+        nameEn: raceSeries.nameEn,
+        nameJa: raceSeries.nameJa,
+        venue: venues.slug,
+        onDate: raceDays.onDate,
+        dateStatus: races.dateStatus,
+        grade: races.grade,
+        surface: races.surface,
+        distanceM: races.distanceM,
+        obstacle: races.obstacle,
+        sourceUrl: races.sourceUrl,
+      })
+      .from(races)
+      .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
+      .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+      .innerJoin(venues, eq(raceDays.venueId, venues.id))
+      .where(and(eq(races.season, 2027), eq(raceSeries.slug, 'oguri-cap-kinen')));
+    expect(row).toEqual({
+      nameEn: 'Oguri Cap Kinen',
+      nameJa: 'オグリキャップ記念',
+      venue: 'kasamatsu',
+      onDate: '2027-05-27',
+      dateStatus: 'confirmed',
+      grade: 'L',
+      surface: 'dirt',
+      distanceM: 1400,
+      obstacle: false,
+      sourceUrl: 'https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf',
+    });
+  });
+});
+
+describe('2027 Japanese name normalization', () => {
+  it('stores official Japanese name with popular alias for Tokyo Yushun and others', async () => {
+    expect((await findRace(db, 'tokyo-yushun'))?.nameJa).toBe('東京優駿(日本ダービー)');
+    expect((await findRace(db, 'yushun-himba'))?.nameJa).toBe('優駿牝馬(オークス)');
+    expect((await findRace(db, 'tokyo-sports-hai-nisai-stakes'))?.nameJa).toBe(
+      '東京スポーツ杯2歳ステークス(東スポ杯)',
+    );
+  });
 
   it.each([
     ['fairy-stakes', 'フェアリーステークス'],

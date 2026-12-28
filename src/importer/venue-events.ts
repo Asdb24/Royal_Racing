@@ -151,6 +151,7 @@ export function validateVenueEventRefs(
 export function planVenueEvents(
   existing: ExistingVenueEvents,
   files: readonly LoadedVenueEventFile[],
+  opts?: { retireMissing?: boolean },
 ): VenueEventPlan {
   const filePlans: VenueEventFilePlan[] = [];
   const linkSyncs: VenueEventLinkSync[] = [];
@@ -162,7 +163,9 @@ export function planVenueEvents(
     const missing = [...existing.byKey.keys()]
       .filter((k) => existing.countryByKey.get(k) === target && !incomingKeys.has(k))
       .sort();
-    renameErrors.push(...findEventRenameErrors(ef, existing, missing));
+    if (!opts?.retireMissing) {
+      renameErrors.push(...findEventRenameErrors(ef, existing, missing));
+    }
 
     const eventsToUpsert: ParsedCsvRow<VenueEventRow>[] = [];
     let added = 0;

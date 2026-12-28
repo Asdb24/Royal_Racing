@@ -128,7 +128,7 @@ describe('item 5: projecting into an existing target race day with estimated tim
       .select()
       .from(raceDays)
       .where(eq(raceDays.slug, 'churchill-downs-2028-05-06'));
-    expect(day28?.dateStatus).toBe('tentative');
+    expect(day28?.dateStatus).toBe('confirmed');
     expect(day28?.firstRaceAt.toISOString()).toBe('2028-05-06T13:30:00.000Z');
   });
 });
@@ -164,7 +164,7 @@ describe('item 5: projecting into an existing target race day with confirmed tim
         .where(eq(raceDays.slug, 'churchill-downs-2028-05-06'));
       expect(day28?.firstRaceAt.toISOString()).toBe('2028-05-06T14:30:00.000Z');
       expect(day28?.timeEstimated).toBe(false);
-      expect(day28?.dateStatus).toBe('tentative');
+      expect(day28?.dateStatus).toBe('confirmed');
       expect(res.warnings.length).toBeGreaterThan(0);
       expect(res.warnings[0]).toContain('churchill-downs-2028-05-06');
       expect(warnSpy).toHaveBeenCalled();
