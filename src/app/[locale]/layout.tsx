@@ -62,7 +62,7 @@ export default async function LocaleLayout({
         exit={{ 'locale-switch': 'locale-switch', default: 'none' }}
         default="none"
       >
-        <div className="flex min-h-screen flex-col">
+        <div className={`flex min-h-screen flex-col ${zenKakuGothicNew.variable}`}>
           <SiteHeader skipLabel={tNav('skipToContent')} />
           <RouteAnnouncer />
           <main id="main" tabIndex={-1} className="flex-1">
