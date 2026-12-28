@@ -1,0 +1,47 @@
+slug,name_en,name_ja,venue_slug,on_date,date_status,grade,pending_grade,surface,distance_m,obstacle,start_local,source_url
+bluebird-cup,Bluebird Cup,ブルーバードカップ,funabashi,2027-01-20,confirmed,G3,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+queen-sho,Queen Sho,クイーン賞,funabashi,2027-02-10,confirmed,G3,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+saga-kinen,Saga Kinen,佐賀記念,saga,2027-02-11,confirmed,G3,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+kumotori-sho,Kumotori Sho,雲取賞,oi,2027-02-17,confirmed,G3,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+kakitsubata-kinen,Kakitsubata Kinen,かきつばた記念,nagoya,2027-02-23,confirmed,G3,,dirt,1500,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+diolite-kinen,Diolite Kinen,ダイオライト記念,funabashi,2027-03-10,confirmed,G2,,dirt,2400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+kurofune-sho,Kurofune Sho,黒船賞,kochi,2027-03-17,confirmed,G3,,dirt,1400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+keihin-hai,Keihin Hai,京浜盃,oi,2027-03-24,confirmed,G2,,dirt,1700,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+kawasaki-kinen,Kawasaki Kinen,川崎記念,kawasaki,2027-04-07,confirmed,G1,,dirt,2100,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+hyogo-joohai,Hyogo Joohai,兵庫女王盃,sonoda,2027-04-08,confirmed,G3,,dirt,1870,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+tokyo-sprint,Tokyo Sprint,東京スプリント,oi,2027-04-14,confirmed,G3,,dirt,1200,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+haneda-hai,Haneda Hai,羽田盃,oi,2027-04-29,confirmed,G1,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+nagoya-grand-prix,Nagoya Grand Prix,名古屋グランプリ,nagoya,2027-05-03,confirmed,G2,,dirt,2100,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+kashiwa-kinen,Kashiwa Kinen,かしわ記念,funabashi,2027-05-04,confirmed,G1,,dirt,1600,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+hyogo-championship,Hyogo Championship,兵庫チャンピオンシップ,sonoda,2027-05-05,confirmed,G2,,dirt,1400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+empress-hai,Empress Hai,エンプレス杯,kawasaki,2027-05-12,confirmed,G2,,dirt,2100,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+tokyo-derby,Tokyo Derby,東京ダービー,oi,2027-06-09,confirmed,G1,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+kanto-oaks,Kanto Oaks,関東オークス,kawasaki,2027-06-16,confirmed,G2,,dirt,2100,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+sakitama-hai,Sakitama Hai,さきたま杯,urawa,2027-06-23,confirmed,G1,,dirt,1400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+teio-sho,Teio Sho,帝王賞,oi,2027-06-30,confirmed,G1,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+sparking-lady-cup,Sparking Lady Cup,スパーキングレディーカップ,kawasaki,2027-07-07,confirmed,G3,,dirt,1600,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+mercury-cup,Mercury Cup,マーキュリーカップ,morioka,2027-07-19,confirmed,G3,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+cluster-cup,Cluster Cup,クラスターカップ,morioka,2027-08-11,confirmed,G3,,dirt,1200,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+hokkaido-sprint-cup,Hokkaido Sprint Cup,北海道スプリントカップ,monbetsu,2027-08-12,confirmed,G3,,dirt,1200,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+breeders-gold-cup,Breeders' Gold Cup,ブリーダーズゴールドカップ,monbetsu,2027-08-26,confirmed,G3,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+kozukata-sho,Kozukata Sho,不来方賞,morioka,2027-08-31,confirmed,G2,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+summer-champion,Summer Champion,サマーチャンピオン,saga,2027-09-02,confirmed,G3,,dirt,1400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+hakusan-daishoten,Hakusan Daishoten,白山大賞典,kanazawa,2027-09-22,confirmed,G3,,dirt,2100,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+oval-sprint,Oval Sprint,オーバルスプリント,urawa,2027-09-23,confirmed,G3,,dirt,1400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+nippon-tv-hai,Nippon TV Hai,日本テレビ盃,funabashi,2027-09-29,confirmed,G2,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+marine-cup,Marine Cup,マリーンカップ,funabashi,2027-09-30,confirmed,G3,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+ladies-prelude,Ladies Prelude,レディスプレリュード,oi,2027-10-05,confirmed,G2,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+japan-dirt-classic,Japan Dirt Classic,ジャパンダートクラシック,oi,2027-10-06,confirmed,G1,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+tokyo-hai,Tokyo Hai,東京盃,oi,2027-10-07,confirmed,G2,,dirt,1200,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+mile-championship-nambu-hai,Mile Championship Nambu Hai,マイルチャンピオンシップ南部杯,morioka,2027-10-11,confirmed,G1,,dirt,1600,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+edelweiss-sho,Edelweiss Sho,エーデルワイス賞,monbetsu,2027-10-28,confirmed,G3,,dirt,1200,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+jbc-classic,JBC Classic,ＪＢＣクラシック,oi,2027-11-03,confirmed,G1,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+jbc-ladies-classic,JBC Ladies' Classic,ＪＢＣレディスクラシック,oi,2027-11-03,confirmed,G1,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+jbc-nisai-yushun,JBC Nisai Yushun,ＪＢＣ２歳優駿,monbetsu,2027-11-03,confirmed,G3,,dirt,1800,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+jbc-sprint,JBC Sprint,ＪＢＣスプリント,oi,2027-11-03,confirmed,G1,,dirt,1200,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+urawa-kinen,Urawa Kinen,浦和記念,urawa,2027-11-23,confirmed,G2,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+japan-junior-grand-prix,Japan Junior Grand Prix,ジャパンジュニアグランプリ,sonoda,2027-11-25,confirmed,G2,,dirt,1400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+zen-nippon-nisai-yushun,Zen-Nippon Nisai Yushun,全日本２歳優駿,kawasaki,2027-12-15,confirmed,G1,,dirt,1600,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+gold-trophy,Gold Trophy,ゴールドトロフィー,sonoda,2027-12-22,confirmed,G3,,dirt,1400,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+nagoya-daishoten,Nagoya Daishoten,名古屋大賞典,nagoya,2027-12-23,confirmed,G3,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
+tokyo-daishoten,Tokyo Daishoten,東京大賞典,oi,2027-12-29,confirmed,G1,,dirt,2000,false,,https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf
