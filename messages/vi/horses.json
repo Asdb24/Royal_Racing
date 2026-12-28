@@ -2,9 +2,26 @@
   "horses": {
     "metaTitle": "Ngựa đua — Royal Racing",
     "metaDescription": "Các nhà vô địch và ngựa đua nổi bật tại Mỹ và Nhật Bản.",
+    "detailMetaTitle": "{name} — Ngựa đua — Royal Racing",
+    "detailMetaDescription": "Thành tích, danh hiệu theo năm, nài ngựa và các dấu mốc lịch sử liên quan đến {name}.",
     "heading": "Ngựa đua",
-    "intro": "Lọc ngựa theo quốc gia hoặc nhóm huyền thoại, sắp xếp theo tên, số thắng hoặc năm sinh.",
+    "intro": "Lọc ngựa theo quốc gia, tình trạng thi đấu hoặc nhóm huyền thoại; sắp xếp theo tên, số thắng hoặc năm sinh.",
+    "backToList": "Tất cả ngựa đua",
+    "resultsCount": "Hiển thị {from}–{to} trên {total} con ngựa",
+    "resultsCountEmpty": "Không có ngựa nào khớp bộ lọc",
+    "filters": {
+      "heading": "Lọc ngựa đua",
+      "country": "Quốc gia",
+      "status": "Tình trạng",
+      "search": "Tìm theo tên",
+      "searchPlaceholder": "Ví dụ: Deep Impact, Secretariat, Haru Urara"
+    },
+    "countries": {
+      "US": "Mỹ",
+      "JP": "Nhật Bản"
+    },
     "legendsOnly": "Chỉ huyền thoại",
+    "legendBadge": "Huyền thoại",
     "sortLabel": "Sắp xếp",
     "sort": {
       "name": "Theo tên",
@@ -12,7 +29,13 @@
       "year": "Năm sinh"
     },
     "recordLabel": "Thành tích",
+    "recordSummary": "{wins} thắng / {starts} trận",
+    "winlessNoteTitle": "Ngựa đua được yêu mến dù chưa từng thắng",
+    "winlessNoteBody": "Dù chưa có chiến thắng nào sau {starts} lần ra sân, sự bền bỉ và hành trình thi đấu lành lặn vẫn để lại dấu ấn đẹp trong lòng khán giả.",
+    "countryLabel": "Quốc gia",
     "foaledLabel": "Năm sinh",
+    "sexLabel": "Giới tính",
+    "statusLabel": "Tình trạng",
     "sex": {
       "horse": "Ngựa đực",
       "mare": "Ngựa cái",
@@ -21,9 +44,17 @@
     "activeStatus": "Còn thi đấu",
     "retiredStatus": "Đã giải nghệ",
     "titlesHeading": "Danh hiệu lớn",
+    "noTitlesNote": "Chưa ghi nhận danh hiệu phân hạng lớn trong danh mục này.",
     "jockeysHeading": "Nài ngựa gắn liền",
+    "noJockeysNote": "Chưa có nài ngựa liên kết.",
     "historyHeading": "Dấu ấn lịch sử",
+    "noEventsNote": "Chưa có sự kiện trường đua nào gắn với chú ngựa này.",
     "recordAsOf": "Tính đến {date}",
-    "silkCaption": "Áo nài minh hoạ"
+    "silkCaption": "Áo nài minh hoạ",
+    "silkListNote": "Áo nài cạnh mỗi con ngựa chỉ là hình minh hoạ, không phải màu áo đăng ký chính thức.",
+    "sourceLabel": "Nguồn ngựa đua",
+    "emptyTitle": "Không có ngựa đua phù hợp",
+    "emptyBody": "Không tìm thấy ngựa theo bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ danh sách.",
+    "notFoundTitle": "Không tìm thấy ngựa đua"
   }
 }

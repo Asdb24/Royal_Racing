@@ -1,0 +1,105 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { buildPageMetadata } from '@/i18n/metadata';
+import { routing, type Locale } from '@/i18n/routing';
+import { getCachedHorses, getCachedVenue } from '@/lib/page-data';
+import { VenueHeader, VenueSpecs, VenueUpcoming } from '@/ui/courses';
+import { PageTransition } from '@/ui/page-transition';
+import { resolveProperName } from '@/ui/proper-name';
+import { parseEventKind, Timeline, type TimelineHorseSilk } from '@/ui/timeline';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const resolvedLocale: Locale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
+  const [t, venue] = await Promise.all([
+    getTranslations({ locale: resolvedLocale, namespace: 'courses' }),
+    slug.includes('\u0000') ? Promise.resolve(null) : getCachedVenue(slug),
+  ]);
+
+  if (!venue) {
+    return buildPageMetadata({
+      locale: resolvedLocale,
+      pathname: `/venues/${slug}`,
+      title: t('notFoundTitle'),
+      description: t('metaDescription'),
+    });
+  }
+
+  const name = resolveProperName({
+    nameEn: venue.nameEn,
+    nameJa: venue.nameJa,
+    locale: resolvedLocale,
+  }).primary;
+
+  return buildPageMetadata({
+    locale: resolvedLocale,
+    pathname: `/venues/${slug}`,
+    title: t('detailMetaTitle', { name }),
+    description: t('detailMetaDescription', { name }),
+  });
+}
+
+export default async function VenueDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ locale: rawLocale, slug }, rawSearchParams] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+  const locale: Locale = hasLocale(routing.locales, rawLocale)
+    ? rawLocale
+    : routing.defaultLocale;
+
+  if (slug.includes('\u0000')) {
+    notFound();
+  }
+
+  const [venue, allHorses] = await Promise.all([
+    getCachedVenue(slug),
+    getCachedHorses(),
+  ]);
+
+  if (!venue) {
+    notFound();
+  }
+
+  const silksByHorse = new Map<string, TimelineHorseSilk>();
+  for (const horse of allHorses) {
+    silksByHorse.set(horse.slug, {
+      pattern: horse.silkPattern,
+      colorA: horse.silkColorA,
+      colorB: horse.silkColorB,
+    });
+  }
+
+  const activeKind = parseEventKind(rawSearchParams.kind);
+
+  return (
+    <PageTransition>
+      <div className="mx-auto w-[min(1240px,100%-36px)] pb-16 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pb-20">
+        <VenueHeader venue={venue} locale={locale} />
+        <VenueSpecs venue={venue} locale={locale} />
+        <VenueUpcoming venue={venue} locale={locale} />
+        <Timeline
+          venueSlug={venue.slug}
+          events={venue.events}
+          locale={locale}
+          activeKind={activeKind}
+          silksByHorse={silksByHorse}
+        />
+      </div>
+    </PageTransition>
+  );
+}
