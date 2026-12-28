@@ -1,60 +1,71 @@
+import QRCode from 'qrcode';
 import { ROYAL_RACING_MONO_LOGO } from './logo-path';
-import type { PdfKitDoc, PdfKitStruct } from './pdfkit-runtime';
-import { encodeQrMatrix } from './qr-matrix';
+import type { InvoiceStructOptions } from './pdfkit-runtime';
 import { INVOICE_PALETTE } from './text-wrap';
 
 const QR_QUIET_MODULES = 4;
+const MIN_FONT_SIZE = 9;
 
 export function addTextStruct(
-  doc: PdfKitDoc,
-  parent: PdfKitStruct,
+  doc: PDFKit.PDFDocument,
+  parent: PDFKit.PDFStructureElement,
   tag: string,
   draw: () => void,
-  options?: { scope?: string },
+  options?: InvoiceStructOptions,
 ): void {
-  const node = options ? doc.struct(tag, options, draw) : doc.struct(tag, draw);
+  const node = doc.struct(tag, (options ?? {}) as PDFKit.Mixins.StructureElementOptions, draw);
   parent.add(node);
 }
 
 export function fitRightText(
-  doc: PdfKitDoc,
+  doc: PDFKit.PDFDocument,
   text: string,
   font: string,
   baseSize: number,
   x: number,
   y: number,
   width: number,
+  color: string = INVOICE_PALETTE.ink,
 ): void {
   let size = baseSize;
-  doc.fillColor(INVOICE_PALETTE.ink).font(font).fontSize(size);
-  while (size > 6.5 && doc.widthOfString(text) > width) {
-    size -= 0.5;
+  doc.fillColor(color).font(font).fontSize(size);
+  let measured = doc.widthOfString(text);
+  while (size > MIN_FONT_SIZE && measured > width) {
+    size = Math.max(MIN_FONT_SIZE, size - 0.5);
     doc.fontSize(size);
+    measured = doc.widthOfString(text);
   }
   const yOffset = (baseSize - size) * 0.45;
-  doc.text(text, x, y + yOffset, { width, align: 'right', lineBreak: false });
+  const drawX = x + width - measured;
+  doc.text(text, drawX, y + yOffset, { lineBreak: false });
 }
 
 export function fitLeftText(
-  doc: PdfKitDoc,
+  doc: PDFKit.PDFDocument,
   text: string,
   font: string,
   baseSize: number,
   x: number,
   y: number,
   width: number,
+  color: string = INVOICE_PALETTE.ink,
 ): void {
   let size = baseSize;
-  doc.fillColor(INVOICE_PALETTE.ink).font(font).fontSize(size);
-  while (size > 6.5 && doc.widthOfString(text) > width) {
-    size -= 0.5;
+  doc.fillColor(color).font(font).fontSize(size);
+  while (size > MIN_FONT_SIZE && doc.widthOfString(text) > width) {
+    size = Math.max(MIN_FONT_SIZE, size - 0.5);
     doc.fontSize(size);
   }
   const yOffset = (baseSize - size) * 0.45;
-  doc.text(text, x, y + yOffset, { width, lineBreak: false });
+  doc.text(text, x, y + yOffset, { lineBreak: false });
 }
 
-export function drawMonoLogo(doc: PdfKitDoc, x: number, y: number, height: number): void {
+export function drawMonoLogo(
+  doc: PDFKit.PDFDocument,
+  x: number,
+  y: number,
+  height: number,
+): void {
   const logo = ROYAL_RACING_MONO_LOGO;
   const scale = height / logo.viewBox.height;
   doc.save().translate(x, y).scale(scale);
@@ -89,20 +100,21 @@ export function drawMonoLogo(doc: PdfKitDoc, x: number, y: number, height: numbe
 }
 
 export function drawQrCode(
-  doc: PdfKitDoc,
+  doc: PDFKit.PDFDocument,
   url: string,
   x: number,
   y: number,
   boxSize: number,
 ): void {
-  const matrix = encodeQrMatrix(url);
-  const cell = boxSize / (matrix.size + QR_QUIET_MODULES * 2);
+  const qr = QRCode.create(url, { errorCorrectionLevel: 'M' });
+  const size = qr.modules.size;
+  const cell = boxSize / (size + QR_QUIET_MODULES * 2);
   doc.fillColor(INVOICE_PALETTE.surface).rect(x, y, boxSize, boxSize).fill();
   doc.strokeColor(INVOICE_PALETTE.rule).lineWidth(0.75).rect(x, y, boxSize, boxSize).stroke();
   doc.fillColor(INVOICE_PALETTE.ink);
-  for (let r = 0; r < matrix.size; r += 1) {
-    for (let c = 0; c < matrix.size; c += 1) {
-      if (matrix.get(r, c)) {
+  for (let r = 0; r < size; r += 1) {
+    for (let c = 0; c < size; c += 1) {
+      if (qr.modules.get(r, c) !== 0) {
         const px = x + (c + QR_QUIET_MODULES) * cell;
         const py = y + (r + QR_QUIET_MODULES) * cell;
         doc.rect(px, py, cell + 0.05, cell + 0.05).fill();

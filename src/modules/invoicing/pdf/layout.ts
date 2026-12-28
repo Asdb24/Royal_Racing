@@ -5,22 +5,25 @@ import {
   formatDocumentTitle,
   formatLineSubtitle,
   formatLineTitle,
+  formatPaymentMethod,
   formatPaymentStatus,
-  formatRefundPolicySummary,
-  formatTaxLabel,
 } from './labels';
+import { LAYOUT_METRICS, buildSummary, measureSummary, paginateRows, resolveTableColumns } from './layout-paginate';
 import {
   TABLE_COLUMNS,
   type InvoiceLayoutPlan,
   type MetaColumn,
+  type MetaLine,
   type PlannedPage,
   type PlannedRow,
   type PlannedSummary,
+  type ReasonBlock,
   type TableColumns,
 } from './layout-types';
 import {
   A4_PAGE,
   INVOICE_PALETTE,
+  formatShortVerifyUrl,
   sanitizePdfText,
   wrapLines,
   type GlyphChecker,
@@ -31,25 +34,20 @@ export {
   A4_PAGE,
   INVOICE_PALETTE,
   TABLE_COLUMNS,
+  formatShortVerifyUrl,
   sanitizePdfText,
   wrapLines,
   type GlyphChecker,
   type InvoiceLayoutPlan,
   type MetaColumn,
+  type MetaLine,
   type PlannedPage,
   type PlannedRow,
   type PlannedSummary,
+  type ReasonBlock,
   type TableColumns,
   type TextMeasurer,
 };
-
-const FOOTER_RESERVE = 26;
-const CONTENT_BOTTOM_Y = A4_PAGE.height - A4_PAGE.margin - FOOTER_RESERVE;
-const CONTINUATION_TOP_Y = A4_PAGE.margin + 28;
-const TABLE_HEADER_H = 24;
-const ROW_PAD_Y = 8;
-const SUMMARY_HEIGHT = 176;
-const QR_BOX_SIZE = 96;
 
 function buildMetaColumns(
   invoice: Invoice,
@@ -59,35 +57,47 @@ function buildMetaColumns(
 ): MetaColumn[] {
   const labels = INVOICE_LABELS[locale];
   const snap = invoice.snapshot;
-  const colW = (A4_PAGE.contentWidth - 32) / 3;
-  const wrapMeta = (s: string) => wrapLines(clean(s), colW, (t) => measure(t, 9));
+  const colWidths = [148, 148, 183.28] as const;
+  const gutter = 14;
+  const wrapAt = (s: string, width: number, link?: string): MetaLine[] =>
+    wrapLines(clean(s), width, (t) => measure(t, LAYOUT_METRICS.bodyFontSize)).map((text) =>
+      link ? { text, link } : { text },
+    );
 
   const sellerLines = [
-    ...wrapMeta(snap.seller.name[locale]),
-    ...wrapMeta(snap.seller.address[locale]),
-    ...wrapMeta(snap.seller.supportEmail),
+    ...wrapAt(snap.seller.name[locale], colWidths[0]),
+    ...wrapAt(snap.seller.address[locale], colWidths[0]),
+    ...wrapAt(snap.seller.supportEmail, colWidths[0], `mailto:${snap.seller.supportEmail}`),
   ];
-  const buyerLines = [...wrapMeta(snap.buyer.name), ...wrapMeta(snap.buyer.email)];
-  if (snap.buyer.billing?.companyName) buyerLines.push(...wrapMeta(snap.buyer.billing.companyName));
-  if (snap.buyer.billing?.address) buyerLines.push(...wrapMeta(snap.buyer.billing.address));
+  const buyerLines = [
+    ...wrapAt(snap.buyer.name, colWidths[1]),
+    ...wrapAt(snap.buyer.email, colWidths[1]),
+  ];
+  if (snap.buyer.billing?.companyName) {
+    buyerLines.push(...wrapAt(snap.buyer.billing.companyName, colWidths[1]));
+  }
+  if (snap.buyer.billing?.address) {
+    buyerLines.push(...wrapAt(snap.buyer.billing.address, colWidths[1]));
+  }
   if (snap.buyer.billing?.taxId) {
-    buyerLines.push(...wrapMeta(`${labels.taxIdLabel}: ${snap.buyer.billing.taxId}`));
+    buyerLines.push(...wrapAt(`${labels.taxIdLabel}: ${snap.buyer.billing.taxId}`, colWidths[1]));
   }
   const paymentLines = [
-    ...wrapMeta(`${labels.paidAtLabel}: ${formatPaymentTimestamp(snap.payment.paidAt, locale)}`),
-    ...wrapMeta(
-      snap.payment.cardLast4
-        ? `${snap.payment.methodLabel[locale]}, ${labels.cardLast4Prefix} ${snap.payment.cardLast4}`
-        : snap.payment.methodLabel[locale],
-    ),
-    ...wrapMeta(`${labels.orderLabel}: ${snap.orderCode}`),
-    ...wrapMeta(`${labels.transactionLabel}: ${snap.payment.transactionRef}`),
-    ...wrapMeta(formatPaymentStatus(snap.payment.status, locale)),
+    ...wrapAt(`${labels.paidAtLabel}: ${formatPaymentTimestamp(snap.payment.paidAt, locale)}`, colWidths[2]),
+    ...wrapAt(formatPaymentMethod(snap.payment, locale), colWidths[2]),
+    ...wrapAt(`${labels.orderLabel}: ${snap.orderCode}`, colWidths[2]),
+    ...wrapAt(`${labels.transactionLabel}: ${snap.payment.transactionRef}`, colWidths[2]),
+    ...wrapAt(`${labels.statusLabel}: ${formatPaymentStatus(snap.payment.status, locale)}`, colWidths[2]),
   ];
   return [
-    { heading: labels.sellerHeading, lines: sellerLines, x: A4_PAGE.margin, width: colW },
-    { heading: labels.buyerHeading, lines: buyerLines, x: A4_PAGE.margin + colW + 16, width: colW },
-    { heading: labels.paymentHeading, lines: paymentLines, x: A4_PAGE.margin + (colW + 16) * 2, width: colW },
+    { heading: labels.sellerHeading, lines: sellerLines, x: A4_PAGE.margin, width: colWidths[0] },
+    { heading: labels.buyerHeading, lines: buyerLines, x: A4_PAGE.margin + colWidths[0] + gutter, width: colWidths[1] },
+    {
+      heading: labels.paymentHeading,
+      lines: paymentLines,
+      x: A4_PAGE.margin + colWidths[0] + colWidths[1] + gutter * 2,
+      width: colWidths[2],
+    },
   ];
 }
 
@@ -97,10 +107,25 @@ function measureRow(
   currency: Invoice['snapshot']['totals']['currency'],
   measure: TextMeasurer,
   clean: (s: string) => string,
+  descW: number,
 ): Omit<PlannedRow, 'y'> {
-  const titleLines = wrapLines(clean(formatLineTitle(line, locale)), TABLE_COLUMNS.descW, (t) => measure(t, 9.5, true));
-  const subtitleLines = wrapLines(clean(formatLineSubtitle(line, locale)), TABLE_COLUMNS.descW, (t) => measure(t, 8.2));
-  const height = Math.max(30, titleLines.length * 13 + subtitleLines.length * 11 + ROW_PAD_Y * 2);
+  const titleLines = wrapLines(
+    clean(formatLineTitle(line, locale)),
+    descW,
+    (t) => measure(t, LAYOUT_METRICS.bodyFontSize, true),
+  );
+  const subtitleLines = wrapLines(
+    clean(formatLineSubtitle(line, locale)),
+    descW,
+    (t) => measure(t, LAYOUT_METRICS.secondaryFontSize),
+  );
+  const height = Math.max(
+    38,
+    LAYOUT_METRICS.rowPadY * 2 +
+      titleLines.length * LAYOUT_METRICS.bodyLineStep +
+      2 +
+      subtitleLines.length * LAYOUT_METRICS.secondaryLineStep,
+  );
   return {
     height,
     titleLines,
@@ -111,94 +136,27 @@ function measureRow(
   };
 }
 
-function measureSummary(
+function buildReasonBlock(
   invoice: Invoice,
   locale: Locale,
+  dividerY: number,
   measure: TextMeasurer,
   clean: (s: string) => string,
-): { policyLines: string[]; qrOffsetY: number; height: number } {
-  const policyLines = formatRefundPolicySummary(invoice.snapshot.refundPolicy, locale).flatMap((l) =>
-    wrapLines(clean(l), 224, (t) => measure(t, 8.2)),
-  );
-  const policyBottomRel = 15 + policyLines.length * 11.5;
-  const qrOffsetY = Math.max(60, policyBottomRel + 8);
-  const height = Math.max(SUMMARY_HEIGHT, qrOffsetY + QR_BOX_SIZE + 20);
-  return { policyLines, qrOffsetY, height };
-}
-
-function buildSummary(
-  invoice: Invoice,
-  locale: Locale,
-  topY: number,
-  measured: { policyLines: string[]; qrOffsetY: number; height: number },
-): PlannedSummary {
+): ReasonBlock | null {
+  if (invoice.kind !== 'adjustment' || !invoice.snapshot.adjustmentReason) {
+    return null;
+  }
   const labels = INVOICE_LABELS[locale];
-  const totals = invoice.snapshot.totals;
-  const isAdj = invoice.kind === 'adjustment';
+  const lines = wrapLines(
+    clean(`${labels.reasonLabel}: ${invoice.snapshot.adjustmentReason[locale]}`),
+    A4_PAGE.contentWidth - 28,
+    (t) => measure(t, LAYOUT_METRICS.bodyFontSize, true),
+  );
   return {
-    topY,
-    bottomY: topY + measured.height,
-    policyLines: measured.policyLines,
-    subtotalLabel: labels.subtotalLabel,
-    subtotalValue: formatInvoiceMoney(totals.netMinor, totals.currency),
-    taxLabel: formatTaxLabel(totals.taxRateBps, locale),
-    taxValue: formatInvoiceMoney(totals.taxMinor, totals.currency),
-    totalLabel: `${isAdj ? labels.adjustmentTotalLabel : labels.totalLabel} (${totals.currency})`,
-    totalValue: formatInvoiceMoney(totals.totalMinor, totals.currency),
-    paidLabel: isAdj ? labels.refundedTotalLabel : labels.paidTotalLabel,
-    paidValue: formatInvoiceMoney(totals.totalMinor, totals.currency),
-    qrBoxSize: QR_BOX_SIZE,
-    qrX: A4_PAGE.margin,
-    qrY: topY + measured.qrOffsetY,
+    y: dividerY + 14,
+    height: 10 + lines.length * LAYOUT_METRICS.bodyLineStep + 10,
+    lines,
   };
-}
-
-function newContinuationPage(pageIndex: number): PlannedPage {
-  return {
-    pageIndex,
-    hasHeader: false,
-    metaColumns: [],
-    tableHeaderY: CONTINUATION_TOP_Y,
-    rows: [],
-    summary: null,
-  };
-}
-
-function paginateRows(
-  metaColumns: MetaColumn[],
-  firstTableY: number,
-  measuredRows: Array<Omit<PlannedRow, 'y'>>,
-  summaryHeight: number,
-  makeSummary: (topY: number) => PlannedSummary,
-): PlannedPage[] {
-  const pages: PlannedPage[] = [];
-  let page: PlannedPage = { pageIndex: 0, hasHeader: true, metaColumns, tableHeaderY: firstTableY, rows: [], summary: null };
-  let cursorY = firstTableY + TABLE_HEADER_H;
-  const firstRow = measuredRows[0];
-  if (firstRow && cursorY + firstRow.height > CONTENT_BOTTOM_Y) {
-    pages.push(page);
-    page = newContinuationPage(pages.length);
-    cursorY = page.tableHeaderY + TABLE_HEADER_H;
-  }
-  for (const row of measuredRows) {
-    if (cursorY + row.height > CONTENT_BOTTOM_Y && page.rows.length > 0) {
-      pages.push(page);
-      page = newContinuationPage(pages.length);
-      cursorY = page.tableHeaderY + TABLE_HEADER_H;
-    }
-    page.rows.push({ ...row, y: cursorY });
-    cursorY += row.height;
-  }
-  const summaryTop = cursorY + 18;
-  if (summaryTop + summaryHeight > CONTENT_BOTTOM_Y) {
-    pages.push(page);
-    page = newContinuationPage(pages.length);
-    page.summary = makeSummary(CONTINUATION_TOP_Y + 6);
-  } else {
-    page.summary = makeSummary(summaryTop);
-  }
-  pages.push(page);
-  return pages;
 }
 
 export function planInvoiceLayout(
@@ -213,18 +171,20 @@ export function planInvoiceLayout(
   const metaColumns = buildMetaColumns(invoice, locale, measure, clean);
   const maxMetaLines = Math.max(...metaColumns.map((col) => col.lines.length));
   const origNum = invoice.originalNumber ?? invoice.snapshot.originalInvoiceNumber ?? null;
-  const demoNoticeY = A4_PAGE.margin + 54 + (origNum ? 16 : 0);
-  const dividerY = demoNoticeY + 28;
-  const metaStartY = dividerY + 14;
-  const reasonLines =
-    invoice.kind === 'adjustment' && invoice.snapshot.adjustmentReason
-      ? wrapLines(clean(`${labels.reasonLabel}: ${invoice.snapshot.adjustmentReason[locale]}`), A4_PAGE.contentWidth, (t) => measure(t, 9, true))
-      : [];
-  const firstTableY = metaStartY + reasonLines.length * 12 + 18 + maxMetaLines * 12.5 + 18;
-  const measuredRows = invoice.snapshot.lines.map((line) =>
-    measureRow(line, locale, invoice.snapshot.totals.currency, measure, clean),
+  const demoNoticeY = A4_PAGE.margin + (origNum ? 83 : 68);
+  const demoBadgeWidth = Math.min(
+    232,
+    Math.max(126, Math.ceil(measure(labels.demoNotice, LAYOUT_METRICS.secondaryFontSize, true) + 28)),
   );
-  const summaryMetrics = measureSummary(invoice, locale, measure, clean);
+  const dividerY = demoNoticeY + 24 + 14;
+  const reasonBlock = buildReasonBlock(invoice, locale, dividerY, measure, clean);
+  const metaStartY = reasonBlock ? reasonBlock.y + reasonBlock.height + 16 : dividerY + 16;
+  const firstTableY = metaStartY + 18 + maxMetaLines * LAYOUT_METRICS.bodyLineStep + 20;
+  const columns = resolveTableColumns(invoice, measure);
+  const measuredRows = invoice.snapshot.lines.map((line) =>
+    measureRow(line, locale, invoice.snapshot.totals.currency, measure, clean, columns.descW),
+  );
+  const summaryMetrics = measureSummary(invoice, locale, verifyUrl, measure, clean);
   const pages = paginateRows(metaColumns, firstTableY, measuredRows, summaryMetrics.height, (topY) =>
     buildSummary(invoice, locale, topY, summaryMetrics),
   );
@@ -235,9 +195,11 @@ export function planInvoiceLayout(
     issuedLine: `${labels.issuedLabel} ${formatInvoiceDate(invoice.issuedAt, locale)}`,
     originalInvoiceLine: origNum ? `${labels.originalInvoiceLabel}: ${origNum}` : null,
     demoNoticeY,
+    demoBadgeWidth,
     dividerY,
+    reasonBlock,
     metaStartY,
-    reasonLines,
+    columns,
     demoNotice: labels.demoNotice,
     verifyUrl,
     footerLeft: labels.footerDisclaimer,

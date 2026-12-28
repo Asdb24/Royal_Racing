@@ -54,6 +54,9 @@ describe('ticketCalendar core RFC 5545 output', () => {
     const ja = unfoldIcs(ticketCalendar(derbyTicket, 'ja'));
     const vi = unfoldIcs(ticketCalendar(derbyTicket, 'vi'));
 
+    expect(unfoldIcs(en)).not.toMatch(/[\u2013\u2014]/);
+    expect(unfoldIcs(ja)).not.toMatch(/[\u2013\u2014]/);
+    expect(unfoldIcs(vi)).not.toMatch(/[\u2013\u2014]/);
     expect(en).toContain('SUMMARY:Kentucky Derby');
     expect(en).toContain('DEMO');
     expect(en).not.toMatch(/[ぁ-んァ-ン一-龯]/);

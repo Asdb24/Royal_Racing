@@ -12,21 +12,32 @@ export interface TableColumns {
 }
 
 export const TABLE_COLUMNS: TableColumns = {
-  descX: A4_PAGE.margin,
-  descW: 228,
-  unitX: A4_PAGE.margin + 244,
-  unitW: 96,
-  qtyX: A4_PAGE.margin + 348,
-  qtyW: 34,
-  amountX: A4_PAGE.margin + 390,
-  amountW: A4_PAGE.contentWidth - 390,
+  descX: A4_PAGE.margin + 6,
+  descW: 266,
+  unitX: A4_PAGE.margin + 278,
+  unitW: 76,
+  qtyX: A4_PAGE.margin + 362,
+  qtyW: 48,
+  amountX: A4_PAGE.margin + 418,
+  amountW: A4_PAGE.contentWidth - 418 - 6,
 };
+
+export interface MetaLine {
+  text: string;
+  link?: string;
+}
 
 export interface MetaColumn {
   heading: string;
-  lines: string[];
+  lines: MetaLine[];
   x: number;
   width: number;
+}
+
+export interface ReasonBlock {
+  y: number;
+  height: number;
+  lines: string[];
 }
 
 export interface PlannedRow {
@@ -51,9 +62,13 @@ export interface PlannedSummary {
   totalValue: string;
   paidLabel: string;
   paidValue: string;
+  verifyDividerY: number;
   qrBoxSize: number;
   qrX: number;
   qrY: number;
+  qrCaptionLines: string[];
+  verifyUrlText: string;
+  verifyUrlY: number;
 }
 
 export interface PlannedPage {
@@ -72,9 +87,11 @@ export interface InvoiceLayoutPlan {
   issuedLine: string;
   originalInvoiceLine: string | null;
   demoNoticeY: number;
+  demoBadgeWidth: number;
   dividerY: number;
+  reasonBlock: ReasonBlock | null;
   metaStartY: number;
-  reasonLines: string[];
+  columns: TableColumns;
   demoNotice: string;
   verifyUrl: string;
   footerLeft: string;

@@ -1,6 +1,6 @@
 import { parseInvoice, type Invoice, type Locale } from '../snapshot';
 import { buildInvoiceVerifyUrl } from '../verify';
-import { addTextStruct, drawMonoLogo, drawQrCode, fitLeftText, fitRightText } from './draw-graphics';
+import { addTextStruct, drawQrCode, fitLeftText, fitRightText } from './draw-graphics';
 import { BCP47_LANG, INVOICE_LABELS, formatDocumentTitle } from './labels';
 import {
   A4_PAGE,
@@ -10,16 +10,10 @@ import {
   type InvoiceLayoutPlan,
   type PlannedPage,
   type PlannedSummary,
+  type TableColumns,
 } from './layout';
-import {
-  loadDefaultPdfKitRuntime,
-  type PdfKitDoc,
-  type PdfKitRuntime,
-  type PdfKitStruct,
-} from './pdfkit-runtime';
-
-const FONT_REGULAR = 'RRRegular';
-const FONT_BOLD = 'RRBold';
+import { loadDefaultPdfKitRuntime, type PdfKitRuntime } from './pdfkit-runtime';
+import { FONT_BOLD, FONT_REGULAR, renderHeader, renderMetaColumns, renderReasonBlock } from './render-header';
 
 export interface RenderInvoicePdfOptions {
   verifyBaseUrl: string;
@@ -27,65 +21,13 @@ export interface RenderInvoicePdfOptions {
   runtime?: PdfKitRuntime;
 }
 
-function renderHeaderAndMeta(
-  doc: PdfKitDoc,
-  root: PdfKitStruct,
-  plan: InvoiceLayoutPlan,
+function renderTable(
+  doc: PDFKit.PDFDocument,
+  root: PDFKit.PDFStructureElement,
   page: PlannedPage,
+  cols: TableColumns,
   locale: Locale,
 ): void {
-  const labels = INVOICE_LABELS[locale];
-  const top = A4_PAGE.margin;
-  const headerSect = doc.struct('Sect');
-  root.add(headerSect);
-  headerSect.add(doc.struct('Figure', { alt: labels.logoAlt }, () => drawMonoLogo(doc, A4_PAGE.margin, top + 2, 28)));
-  addTextStruct(doc, headerSect, 'P', () => {
-    doc.font(FONT_BOLD).fontSize(17).fillColor(INVOICE_PALETTE.ink).text('Royal Racing', A4_PAGE.margin + 58, top, { lineBreak: false });
-    doc.font(FONT_REGULAR).fontSize(8.5).fillColor(INVOICE_PALETTE.muted).text(labels.tagline, A4_PAGE.margin + 58, top + 21, { lineBreak: false });
-  });
-  const rightX = A4_PAGE.margin + 280;
-  const rightW = A4_PAGE.contentWidth - 280;
-  addTextStruct(doc, headerSect, 'H1', () => {
-    doc.font(FONT_BOLD).fontSize(19).fillColor(INVOICE_PALETTE.ink).text(plan.headingText, rightX, top - 2, { width: rightW, align: 'right', lineBreak: false });
-  });
-  addTextStruct(doc, headerSect, 'P', () => {
-    doc.font(FONT_REGULAR).fontSize(9).fillColor(INVOICE_PALETTE.muted).text(plan.numberLine, rightX, top + 23, { width: rightW, align: 'right', lineBreak: false });
-    doc.text(plan.issuedLine, rightX, top + 36, { width: rightW, align: 'right', lineBreak: false });
-    if (plan.originalInvoiceLine) doc.text(plan.originalInvoiceLine, rightX, top + 49, { width: rightW, align: 'right', lineBreak: false });
-  });
-  const badgeX = A4_PAGE.margin + A4_PAGE.contentWidth - 196;
-  doc.markContent('Artifact');
-  doc.fillColor(INVOICE_PALETTE.mist).roundedRect(badgeX, plan.demoNoticeY, 196, 20, 4).fill();
-  doc.strokeColor(INVOICE_PALETTE.turf).lineWidth(0.75).roundedRect(badgeX, plan.demoNoticeY, 196, 20, 4).stroke();
-  doc.endMarkedContent();
-  addTextStruct(doc, headerSect, 'P', () => {
-    doc.font(FONT_BOLD).fontSize(8.5).fillColor(INVOICE_PALETTE.ink).text(plan.demoNotice, badgeX + 4, plan.demoNoticeY + 5, { width: 188, align: 'center', lineBreak: false });
-  });
-  doc.markContent('Artifact');
-  doc.strokeColor(INVOICE_PALETTE.turf).lineWidth(1.5).moveTo(A4_PAGE.margin, plan.dividerY).lineTo(A4_PAGE.margin + A4_PAGE.contentWidth, plan.dividerY).stroke();
-  doc.endMarkedContent();
-
-  let metaY = plan.metaStartY;
-  for (const reasonLine of plan.reasonLines) {
-    addTextStruct(doc, headerSect, 'P', () => {
-      doc.font(FONT_BOLD).fontSize(9).fillColor(INVOICE_PALETTE.ink).text(reasonLine, A4_PAGE.margin, metaY, { lineBreak: false });
-    });
-    metaY += 12;
-  }
-  for (const col of page.metaColumns) {
-    const colSect = doc.struct('Sect');
-    headerSect.add(colSect);
-    addTextStruct(doc, colSect, 'H2', () => doc.font(FONT_BOLD).fontSize(8.5).fillColor(INVOICE_PALETTE.turf).text(col.heading, col.x, metaY, { width: col.width, lineBreak: false }));
-    addTextStruct(doc, colSect, 'P', () => {
-      doc.font(FONT_REGULAR).fontSize(9).fillColor(INVOICE_PALETTE.ink);
-      col.lines.forEach((line, idx) => doc.text(line, col.x, metaY + 15 + idx * 12.5, { width: col.width, lineBreak: false }));
-    });
-    colSect.end();
-  }
-  headerSect.end();
-}
-
-function renderTable(doc: PdfKitDoc, root: PdfKitStruct, page: PlannedPage, locale: Locale): void {
   const labels = INVOICE_LABELS[locale];
   const table = doc.struct('Table');
   root.add(table);
@@ -93,15 +35,15 @@ function renderTable(doc: PdfKitDoc, root: PdfKitStruct, page: PlannedPage, loca
   table.add(thead);
   const y = page.tableHeaderY;
   doc.markContent('Artifact');
-  doc.fillColor(INVOICE_PALETTE.mist).rect(A4_PAGE.margin, y, A4_PAGE.contentWidth, 24).fill();
+  doc.fillColor(INVOICE_PALETTE.mist).rect(A4_PAGE.margin, y, A4_PAGE.contentWidth, 28).fill();
   doc.endMarkedContent();
-  doc.font(FONT_BOLD).fontSize(8.5).fillColor(INVOICE_PALETTE.ink);
+  doc.font(FONT_BOLD).fontSize(9.5).fillColor(INVOICE_PALETTE.ink);
   const headRow = doc.struct('TR');
   thead.add(headRow);
-  addTextStruct(doc, headRow, 'TH', () => doc.text(labels.colDescription, TABLE_COLUMNS.descX + 6, y + 7, { width: TABLE_COLUMNS.descW, lineBreak: false }), { scope: 'col' });
-  addTextStruct(doc, headRow, 'TH', () => doc.text(labels.colUnitPrice, TABLE_COLUMNS.unitX, y + 7, { width: TABLE_COLUMNS.unitW, align: 'right', lineBreak: false }), { scope: 'col' });
-  addTextStruct(doc, headRow, 'TH', () => doc.text(labels.colQuantity, TABLE_COLUMNS.qtyX, y + 7, { width: TABLE_COLUMNS.qtyW, align: 'right', lineBreak: false }), { scope: 'col' });
-  addTextStruct(doc, headRow, 'TH', () => doc.text(labels.colAmount, TABLE_COLUMNS.amountX, y + 7, { width: TABLE_COLUMNS.amountW - 6, align: 'right', lineBreak: false }), { scope: 'col' });
+  addTextStruct(doc, headRow, 'TH', () => doc.text(labels.colDescription, cols.descX, y + 7, { width: cols.descW, lineBreak: false }), { scope: 'Column' });
+  addTextStruct(doc, headRow, 'TH', () => fitRightText(doc, labels.colUnitPrice, FONT_BOLD, 9.5, cols.unitX, y + 7, cols.unitW), { scope: 'Column' });
+  addTextStruct(doc, headRow, 'TH', () => fitRightText(doc, labels.colQuantity, FONT_BOLD, 9.5, cols.qtyX, y + 7, cols.qtyW), { scope: 'Column' });
+  addTextStruct(doc, headRow, 'TH', () => fitRightText(doc, labels.colAmount, FONT_BOLD, 9.5, cols.amountX, y + 7, cols.amountW), { scope: 'Column' });
   headRow.end();
   thead.end();
 
@@ -111,15 +53,15 @@ function renderTable(doc: PdfKitDoc, root: PdfKitStruct, page: PlannedPage, loca
     const tr = doc.struct('TR');
     tbody.add(tr);
     addTextStruct(doc, tr, 'TD', () => {
-      doc.font(FONT_BOLD).fontSize(9.5).fillColor(INVOICE_PALETTE.ink);
-      row.titleLines.forEach((line, i) => doc.text(line, TABLE_COLUMNS.descX + 6, row.y + 8 + i * 13, { width: TABLE_COLUMNS.descW, lineBreak: false }));
-      doc.font(FONT_REGULAR).fontSize(8.2).fillColor(INVOICE_PALETTE.muted);
-      const subStart = row.y + 8 + row.titleLines.length * 13;
-      row.subtitleLines.forEach((line, i) => doc.text(line, TABLE_COLUMNS.descX + 6, subStart + i * 11, { width: TABLE_COLUMNS.descW, lineBreak: false }));
+      doc.font(FONT_BOLD).fontSize(10.5).fillColor(INVOICE_PALETTE.ink);
+      row.titleLines.forEach((line, i) => doc.text(line, cols.descX, row.y + 9 + i * 15.5, { width: cols.descW, lineBreak: false }));
+      doc.font(FONT_REGULAR).fontSize(9.5).fillColor(INVOICE_PALETTE.muted);
+      const subStart = row.y + 9 + row.titleLines.length * 15.5 + 2;
+      row.subtitleLines.forEach((line, i) => doc.text(line, cols.descX, subStart + i * 14, { width: cols.descW, lineBreak: false }));
     });
-    addTextStruct(doc, tr, 'TD', () => fitRightText(doc, row.unitText, FONT_REGULAR, 9.2, TABLE_COLUMNS.unitX, row.y + 8, TABLE_COLUMNS.unitW));
-    addTextStruct(doc, tr, 'TD', () => fitRightText(doc, row.qtyText, FONT_REGULAR, 9.2, TABLE_COLUMNS.qtyX, row.y + 8, TABLE_COLUMNS.qtyW));
-    addTextStruct(doc, tr, 'TD', () => fitRightText(doc, row.amountText, FONT_REGULAR, 9.2, TABLE_COLUMNS.amountX, row.y + 8, TABLE_COLUMNS.amountW - 6));
+    addTextStruct(doc, tr, 'TD', () => fitRightText(doc, row.unitText, FONT_REGULAR, 10.5, cols.unitX, row.y + 9, cols.unitW));
+    addTextStruct(doc, tr, 'TD', () => fitRightText(doc, row.qtyText, FONT_REGULAR, 10.5, cols.qtyX, row.y + 9, cols.qtyW));
+    addTextStruct(doc, tr, 'TD', () => fitRightText(doc, row.amountText, FONT_REGULAR, 10.5, cols.amountX, row.y + 9, cols.amountW));
     doc.markContent('Artifact');
     doc.strokeColor(INVOICE_PALETTE.rule).lineWidth(0.75).moveTo(A4_PAGE.margin, row.y + row.height).lineTo(A4_PAGE.margin + A4_PAGE.contentWidth, row.y + row.height).stroke();
     doc.endMarkedContent();
@@ -129,55 +71,72 @@ function renderTable(doc: PdfKitDoc, root: PdfKitStruct, page: PlannedPage, loca
   table.end();
 }
 
-function renderSummary(doc: PdfKitDoc, root: PdfKitStruct, summary: PlannedSummary, verifyUrl: string, locale: Locale): void {
+function renderSummary(
+  doc: PDFKit.PDFDocument,
+  root: PDFKit.PDFStructureElement,
+  summary: PlannedSummary,
+  cols: TableColumns,
+  verifyUrl: string,
+  locale: Locale,
+): void {
   const labels = INVOICE_LABELS[locale];
   const sect = doc.struct('Sect');
   root.add(sect);
-  addTextStruct(doc, sect, 'H2', () => doc.font(FONT_BOLD).fontSize(8.5).fillColor(INVOICE_PALETTE.turf).text(labels.refundPolicyHeading, A4_PAGE.margin, summary.topY, { lineBreak: false }));
+  addTextStruct(doc, sect, 'H2', () => doc.font(FONT_BOLD).fontSize(9.5).fillColor(INVOICE_PALETTE.turf).text(labels.refundPolicyHeading, A4_PAGE.margin, summary.topY, { width: TABLE_COLUMNS.descW, lineBreak: false }));
   addTextStruct(doc, sect, 'P', () => {
-    doc.font(FONT_REGULAR).fontSize(8.2).fillColor(INVOICE_PALETTE.muted);
-    summary.policyLines.forEach((line, i) => doc.text(line, A4_PAGE.margin, summary.topY + 15 + i * 11.5, { width: 224, lineBreak: false }));
+    doc.font(FONT_REGULAR).fontSize(9.5).fillColor(INVOICE_PALETTE.muted);
+    summary.policyLines.forEach((line, i) => doc.text(line, A4_PAGE.margin, summary.topY + 18 + i * 14.5, { width: TABLE_COLUMNS.descW, lineBreak: false }));
   });
-  sect.add(doc.struct('Figure', { alt: labels.qrAlt }, () => drawQrCode(doc, verifyUrl, summary.qrX, summary.qrY, summary.qrBoxSize)));
+  const labelX = A4_PAGE.margin + 278;
+  const valX = cols.amountX;
+  const valW = cols.amountW;
+  const labelW = Math.max(96, valX - 8 - labelX);
   addTextStruct(doc, sect, 'P', () => {
-    doc.font(FONT_BOLD).fontSize(8).fillColor(INVOICE_PALETTE.ink).text(labels.qrHeading, summary.qrX + summary.qrBoxSize + 10, summary.qrY + 32, { width: 120, lineBreak: false });
-    doc.font(FONT_REGULAR).fontSize(7.8).fillColor(INVOICE_PALETTE.muted).text(labels.qrCaption, summary.qrX + summary.qrBoxSize + 10, summary.qrY + 45, { width: 120, lineBreak: false });
-  });
-  const labelX = A4_PAGE.margin + 240;
-  const labelW = 142;
-  const valX = A4_PAGE.margin + 390;
-  const valW = A4_PAGE.contentWidth - 390 - 6;
-  addTextStruct(doc, sect, 'P', () => {
-    doc.font(FONT_REGULAR).fontSize(9).fillColor(INVOICE_PALETTE.muted).text(summary.subtotalLabel, labelX, summary.topY, { width: labelW, lineBreak: false });
-    fitRightText(doc, summary.subtotalValue, FONT_REGULAR, 9, valX, summary.topY, valW);
-    doc.font(FONT_REGULAR).fontSize(9).fillColor(INVOICE_PALETTE.muted).text(summary.taxLabel, labelX, summary.topY + 18, { width: labelW, lineBreak: false });
-    fitRightText(doc, summary.taxValue, FONT_REGULAR, 9, valX, summary.topY + 18, valW);
+    fitLeftText(doc, summary.subtotalLabel, FONT_REGULAR, 10.5, labelX, summary.topY, labelW, INVOICE_PALETTE.muted);
+    fitRightText(doc, summary.subtotalValue, FONT_REGULAR, 10.5, valX, summary.topY, valW);
+    fitLeftText(doc, summary.taxLabel, FONT_REGULAR, 10.5, labelX, summary.topY + 20, labelW, INVOICE_PALETTE.muted);
+    fitRightText(doc, summary.taxValue, FONT_REGULAR, 10.5, valX, summary.topY + 20, valW);
   });
   doc.markContent('Artifact');
   doc.strokeColor(INVOICE_PALETTE.ink).lineWidth(1.2).moveTo(labelX, summary.topY + 42).lineTo(A4_PAGE.margin + A4_PAGE.contentWidth, summary.topY + 42).stroke();
   doc.endMarkedContent();
   addTextStruct(doc, sect, 'P', () => {
-    fitLeftText(doc, summary.totalLabel, FONT_BOLD, 11.5, labelX, summary.topY + 52, labelW);
-    fitRightText(doc, summary.totalValue, FONT_BOLD, 11.5, valX, summary.topY + 52, valW);
-    doc.font(FONT_REGULAR).fontSize(9).fillColor(INVOICE_PALETTE.muted).text(summary.paidLabel, labelX, summary.topY + 76, { width: labelW, lineBreak: false });
-    fitRightText(doc, summary.paidValue, FONT_REGULAR, 9, valX, summary.topY + 76, valW);
+    fitLeftText(doc, summary.totalLabel, FONT_BOLD, 13, labelX, summary.topY + 52, labelW);
+    fitRightText(doc, summary.totalValue, FONT_BOLD, 13, valX, summary.topY + 52, valW);
+    fitLeftText(doc, summary.paidLabel, FONT_REGULAR, 10.5, labelX, summary.topY + 78, labelW, INVOICE_PALETTE.muted);
+    fitRightText(doc, summary.paidValue, FONT_REGULAR, 10.5, valX, summary.topY + 78, valW);
+  });
+  doc.markContent('Artifact');
+  doc.strokeColor(INVOICE_PALETTE.rule).lineWidth(0.75).moveTo(A4_PAGE.margin, summary.verifyDividerY).lineTo(A4_PAGE.margin + A4_PAGE.contentWidth, summary.verifyDividerY).stroke();
+  doc.endMarkedContent();
+  sect.add(doc.struct('Figure', { alt: labels.qrAlt }, () => drawQrCode(doc, verifyUrl, summary.qrX, summary.qrY, summary.qrBoxSize)));
+  const captionX = summary.qrX + summary.qrBoxSize + 16;
+  const captionW = A4_PAGE.contentWidth - summary.qrBoxSize - 16;
+  addTextStruct(doc, sect, 'P', () => {
+    doc.font(FONT_BOLD).fontSize(10.5).fillColor(INVOICE_PALETTE.ink).text(labels.qrHeading, captionX, summary.qrY + 18, { width: captionW, lineBreak: false });
+    doc.font(FONT_REGULAR).fontSize(9.5).fillColor(INVOICE_PALETTE.muted);
+    summary.qrCaptionLines.forEach((line, i) => doc.text(line, captionX, summary.qrY + 38 + i * 14, { width: captionW, lineBreak: false }));
+  });
+  addTextStruct(doc, sect, 'P', () => {
+    doc.font(FONT_REGULAR).fontSize(9).fillColor(INVOICE_PALETTE.turf).text(summary.verifyUrlText, summary.qrX, summary.verifyUrlY, { width: A4_PAGE.contentWidth, lineBreak: false, link: verifyUrl, underline: true });
   });
   sect.end();
 }
 
-function renderChrome(doc: PdfKitDoc, plan: InvoiceLayoutPlan, locale: Locale): void {
+function renderChrome(doc: PDFKit.PDFDocument, plan: InvoiceLayoutPlan, locale: Locale): void {
   const labels = INVOICE_LABELS[locale];
+  const sep = locale === 'ja' ? '・' : ' · ';
   const range = doc.bufferedPageRange();
   for (let i = 0; i < range.count; i += 1) {
     doc.switchToPage(range.start + i);
     doc.markContent('Artifact');
     if (i > 0) {
-      doc.font(FONT_BOLD).fontSize(8.2).fillColor(INVOICE_PALETTE.muted).text(`Royal Racing — ${plan.numberLine}`, A4_PAGE.margin, A4_PAGE.margin - 4, { lineBreak: false });
-      doc.font(FONT_REGULAR).text(plan.demoNotice, A4_PAGE.margin + 300, A4_PAGE.margin - 4, { width: A4_PAGE.contentWidth - 300, align: 'right', lineBreak: false });
+      doc.font(FONT_BOLD).fontSize(9).fillColor(INVOICE_PALETTE.muted).text(`Royal Racing${sep}${plan.numberLine}`, A4_PAGE.margin, A4_PAGE.margin, { lineBreak: false });
+      doc.font(FONT_REGULAR).text(plan.demoNotice, A4_PAGE.margin + 260, A4_PAGE.margin, { width: A4_PAGE.contentWidth - 260, align: 'right', lineBreak: false });
     }
-    const fy = A4_PAGE.height - A4_PAGE.margin - 12;
-    doc.strokeColor(INVOICE_PALETTE.rule).lineWidth(0.75).moveTo(A4_PAGE.margin, fy - 8).lineTo(A4_PAGE.margin + A4_PAGE.contentWidth, fy - 8).stroke();
-    doc.font(FONT_REGULAR).fontSize(7.6).fillColor(INVOICE_PALETTE.muted);
+    const fy = A4_PAGE.height - A4_PAGE.margin - 14;
+    doc.strokeColor(INVOICE_PALETTE.rule).lineWidth(0.75).moveTo(A4_PAGE.margin, fy - 7).lineTo(A4_PAGE.margin + A4_PAGE.contentWidth, fy - 7).stroke();
+    doc.font(FONT_REGULAR).fontSize(9).fillColor(INVOICE_PALETTE.muted);
     doc.text(plan.footerLeft, A4_PAGE.margin, fy, { width: 410, lineBreak: false });
     doc.text(`${labels.pageLabel} ${i + 1}/${range.count}`, A4_PAGE.margin + 420, fy, { width: A4_PAGE.contentWidth - 420, align: 'right', lineBreak: false });
     doc.endMarkedContent();
@@ -223,9 +182,16 @@ export async function renderInvoicePdf(
 
   plan.pages.forEach((page, idx) => {
     if (idx > 0) doc.addPage();
-    if (page.hasHeader) renderHeaderAndMeta(doc, root, plan, page, locale);
-    if (page.rows.length > 0) renderTable(doc, root, page, locale);
-    if (page.summary) renderSummary(doc, root, page.summary, verifyUrl, locale);
+    if (page.hasHeader) {
+      const headerSect = doc.struct('Sect');
+      root.add(headerSect);
+      renderHeader(doc, headerSect, plan, locale);
+      renderReasonBlock(doc, headerSect, plan);
+      renderMetaColumns(doc, headerSect, plan, page);
+      headerSect.end();
+    }
+    if (page.rows.length > 0) renderTable(doc, root, page, plan.columns, locale);
+    if (page.summary) renderSummary(doc, root, page.summary, plan.columns, verifyUrl, locale);
   });
   renderChrome(doc, plan, locale);
   root.end();
