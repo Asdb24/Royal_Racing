@@ -4,6 +4,7 @@ import { validateHorseJockeys } from './validators/horse-jockeys.ts';
 import { validateHorseTitles } from './validators/horse-titles.ts';
 import { validateHorses } from './validators/horses.ts';
 import { validateJockeys } from './validators/jockeys.ts';
+import { validateRaceSeries } from './validators/race-series.ts';
 import { readUsVenues } from './validators/us-venues.ts';
 import { validateVenueEventsUs } from './validators/venue-events-us.ts';
 import { validateVenueEvents } from './validators/venue-events.ts';
@@ -29,6 +30,7 @@ function main(): void {
   const events = validateVenueEvents(ctx, DATA_DIR, horses.horseSlugs);
   const usVenues = readUsVenues(ctx, DATA_DIR);
   const usEvents = validateVenueEventsUs(ctx, DATA_DIR, horses.horseSlugs, usVenues);
+  const seriesCount = validateRaceSeries(ctx, DATA_DIR);
 
   const byFile = countErrorsByFile(ctx.errors);
   const summaryRows: Array<[string, number]> = [
@@ -38,6 +40,7 @@ function main(): void {
     ['horse-jockeys.csv', hjCount],
     ['venue-events.csv', events.rowCount],
     ['venue-events-us.csv', usEvents.rowCount],
+    ['race-series.csv', seriesCount],
   ];
 
   console.log('=== Unified Content & History Validation Summary ===');

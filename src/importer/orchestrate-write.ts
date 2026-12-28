@@ -13,6 +13,11 @@ import {
   type HorseTitlePlan,
 } from './horses';
 import { writeJockeys, type ExistingJockeys, type JockeyPlan } from './jockeys';
+import {
+  writeRaceSeriesMeta,
+  type ExistingRaceSeriesMeta,
+  type RaceSeriesPlan,
+} from './race-series';
 import { syncRaceDayDateStatuses } from './race-day-status-sync';
 import { writeSeasons, type ExistingSeasons, type SeasonPlan } from './seasons';
 import { recalculateVenueTimezones } from './timezone-recalc';
@@ -32,6 +37,8 @@ export interface PlannedImport {
   venuePlan: VenuePlan | null;
   existingSeasons: ExistingSeasons | null;
   seasonPlan: SeasonPlan | null;
+  existingSeriesMeta: ExistingRaceSeriesMeta | null;
+  raceSeriesPlan: RaceSeriesPlan | null;
   horsePlan: HorsePlan | null;
   existingHorseTitles: Map<string, ExistingHorseTitle> | null;
   horseTitlePlan: HorseTitlePlan | null;
@@ -75,7 +82,7 @@ export async function writeAllEntities(
   data: LoadedImportData,
   planned: PlannedImport,
   nowIso: string = new Date().toISOString(),
-  opts?: { skipImportsLog?: boolean },
+  opts?: { skipImportsLog?: boolean; clearMissingSeriesMeta?: boolean },
 ): Promise<void> {
   const ensureStands = data.venues !== null || data.seasonFiles.length > 0;
   const writtenVenues = planned.existingVenues
@@ -101,6 +108,9 @@ export async function writeAllEntities(
       planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
     );
     await syncRaceDayDateStatuses(tx);
+  }
+  if (planned.raceSeriesPlan) {
+    await writeRaceSeriesMeta(tx, planned.raceSeriesPlan, opts?.clearMissingSeriesMeta === true);
   }
   await writeCatalogEntities(tx, planned, writtenVenues);
   if (!opts?.skipImportsLog && planned.fileReports.length > 0) {

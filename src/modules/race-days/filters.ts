@@ -15,6 +15,7 @@ export interface SeasonFilters {
   region?: string;
   month?: number;
   grade?: GradeFilter;
+  discipline?: Discipline;
   surface?: Surface;
   q?: string;
   when?: RaceWhen;
@@ -24,6 +25,11 @@ export interface SeasonFilters {
 const VALID_COUNTRIES = new Set<string>(['US', 'JP']);
 const VALID_GRADES = new Set<string>(['G1', 'G2', 'G3', 'L']);
 const VALID_SURFACES = new Set<string>(['dirt', 'turf', 'synthetic', 'jump']);
+const DISCIPLINE_LOOKUP: Record<string, Discipline> = {
+  gallop: 'gallop',
+  harness: 'harness',
+  banei: 'banei',
+};
 
 function firstString(value: string | string[] | undefined): string | undefined {
   if (Array.isArray(value)) {
@@ -67,6 +73,15 @@ export function parseSeasonFilters(
     filters.grade = 'ungraded';
   } else if (gradeUpper && VALID_GRADES.has(gradeUpper)) {
     filters.grade = gradeUpper as Grade;
+  }
+
+  const disciplineRaw = firstString(params.discipline)?.trim().toLowerCase();
+  const discipline =
+    disciplineRaw && Object.hasOwn(DISCIPLINE_LOOKUP, disciplineRaw)
+      ? DISCIPLINE_LOOKUP[disciplineRaw]
+      : undefined;
+  if (discipline) {
+    filters.discipline = discipline;
   }
 
   const surface = firstString(params.surface)?.trim().toLowerCase();

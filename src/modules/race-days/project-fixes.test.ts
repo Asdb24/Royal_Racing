@@ -9,6 +9,7 @@ import { createTestDb } from '@/db/testing';
 import { importAll } from '@/importer/plan';
 import { RACES_HEADER, VENUES_HEADER, writeFixtureFile } from '@/importer/test-fixtures';
 import { projectRaceDate, projectSeason } from './index';
+import { planSeasonTargetDates } from './project-plan';
 
 let db: Db;
 let dir: string;
@@ -40,17 +41,41 @@ async function findRace(slug: string, season: number) {
 }
 
 describe('item 21: projectRaceDate order independence', () => {
-  it('returns identical date regardless of dayRaceSlugs order', () => {
+  it('returns identical date regardless of dayDateRules order', () => {
     const a = projectRaceDate('2027-05-01', 2028, {
       country: 'US',
-      dayRaceSlugs: ['kentucky-derby', 'kentucky-oaks'],
+      dayDateRules: ['first-sat-may', 'day-before-first-sat-may'],
     });
     const b = projectRaceDate('2027-05-01', 2028, {
       country: 'US',
-      dayRaceSlugs: ['kentucky-oaks', 'kentucky-derby'],
+      dayDateRules: ['day-before-first-sat-may', 'first-sat-may'],
     });
     expect(a).toBe(b);
     expect(a).toBe('2028-05-06');
+  });
+});
+
+describe('planSeasonTargetDates data-driven rules and cycle detection', () => {
+  it('works with arbitrary non-Triple-Crown slugs and throws on circular anchors', () => {
+    const planned = planSeasonTargetDates(
+      [
+        { venueId: 1, country: 'US', onDate: '2027-05-01', seriesSlug: 'custom-anchor', dateRule: 'first-sat-may' },
+        { venueId: 2, country: 'US', onDate: '2027-05-23', seriesSlug: 'custom-followup', dateRule: 'offset-from-anchor', anchorSlug: 'custom-anchor' },
+      ],
+      2028,
+    );
+    expect(planned.get('1|2027-05-01')).toBe('2028-05-06');
+    expect(planned.get('2|2027-05-23')).toBe('2028-05-28');
+
+    expect(() =>
+      planSeasonTargetDates(
+        [
+          { venueId: 1, country: 'US', onDate: '2027-05-01', seriesSlug: 'loop-a', dateRule: 'offset-from-anchor', anchorSlug: 'loop-b' },
+          { venueId: 2, country: 'US', onDate: '2027-05-15', seriesSlug: 'loop-b', dateRule: 'offset-from-anchor', anchorSlug: 'loop-a' },
+        ],
+        2028,
+      ),
+    ).toThrow(/loop-a.*loop-b|loop-b.*loop-a/);
   });
 });
 
@@ -75,6 +100,13 @@ describe('items 8 & 9: US Triple Crown spacing, neighbor shift, collision resolu
       'belmont-stakes,Belmont Stakes,,belmont-park,2027-06-05,confirmed,G1,,dirt,2414,false,18:40,https://example.com/b',
       'xmas-mon,Xmas Mon,,santa-anita,2027-12-27,tentative,G1,,dirt,1408,false,16:00,https://example.com/xm',
       'xmas-tue,Xmas Tue,,santa-anita,2027-12-28,tentative,G2,,turf,1609,false,16:00,https://example.com/xt',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'race-series.csv', [
+      'slug,featured_rank,date_rule,anchor_slug,source_url',
+      'kentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com',
+      'kentucky-oaks,,day-before-first-sat-may,,https://www.kentuckyderby.com',
+      'preakness-stakes,,offset-from-anchor,kentucky-derby,https://www.preakness.com',
+      'belmont-stakes,3,offset-from-anchor,kentucky-derby,https://www.nyra.com',
     ].join('\n') + '\n');
     await importAll(db, dir, { write: true });
 
@@ -121,6 +153,10 @@ describe('item 5: projecting into an existing target race day with estimated tim
       RACES_HEADER,
       'kentucky-derby,Kentucky Derby,,churchill-downs,2028-05-06,confirmed,G1,,dirt,2012,false,18:57,https://example.com/d28',
     ].join('\n') + '\n');
+    writeFixtureFile(dir, 'race-series.csv', [
+      'slug,featured_rank,date_rule,anchor_slug,source_url',
+      'kentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com',
+    ].join('\n') + '\n');
     await importAll(db, dir, { write: true });
 
     await projectSeason(db, 2027, 2028);
@@ -148,6 +184,10 @@ describe('item 5: projecting into an existing target race day with confirmed tim
     writeFixtureFile(dir, 'seasons/2028/us-graded.csv', [
       RACES_HEADER,
       'kentucky-derby,Kentucky Derby,,churchill-downs,2028-05-06,confirmed,G1,,dirt,2012,false,18:57,https://example.com/d28',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'race-series.csv', [
+      'slug,featured_rank,date_rule,anchor_slug,source_url',
+      'kentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com',
     ].join('\n') + '\n');
     await importAll(db, dir, { write: true });
     await db

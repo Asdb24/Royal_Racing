@@ -11,6 +11,12 @@ import {
 } from './horses';
 import { planJockeys, readJockeys, type ExistingJockeys } from './jockeys';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
+import {
+  planRaceSeriesMeta,
+  readRaceSeriesMeta,
+  validateRaceSeriesRefs,
+  type ExistingRaceSeriesMeta,
+} from './race-series';
 import { DryRunRollback, logImports, runRetireTx } from './retire-run';
 import { validateMaxRetireOption } from './retire-safety';
 import { planSeasons, readSeasons, validateSeasonRefs, type VenueRefMeta } from './seasons';
@@ -23,6 +29,7 @@ export { writeAllEntities, type PlannedImport };
 
 interface BaseContext {
   existingVenues: ExistingVenues | null;
+  existingSeriesMeta: ExistingRaceSeriesMeta | null;
   existingHorses: ExistingHorses | null;
   existingJockeys: ExistingJockeys | null;
   timezoneBySlug: Map<string, string>;
@@ -87,6 +94,7 @@ async function loadAndValidateContext(
   const needJockeys = data.jockeys !== null || data.horseJockeys !== null;
 
   const existingVenues = needVenues ? await readVenues(db) : null;
+  const existingSeriesMeta = data.raceSeries !== null ? await readRaceSeriesMeta(db) : null;
   const existingHorses = needHorses ? await readHorses(db) : null;
   const existingJockeys = needJockeys ? await readJockeys(db) : null;
   const { countryBySlug, timezoneBySlug, venueMetaBySlug } = buildVenueRefMaps(
@@ -94,6 +102,14 @@ async function loadAndValidateContext(
     data.venues,
     retireMissing,
   );
+  const incomingSeasonSeriesSlugs = data.seasonFiles.flatMap((sf) => sf.rows.map((r) => r.data.slug));
+  const seriesSlugs = existingSeriesMeta
+    ? buildAvailableSlugSet(
+        existingSeriesMeta.bySlug.keys(),
+        data.seasonFiles.length > 0 ? incomingSeasonSeriesSlugs : null,
+        false,
+      )
+    : new Set<string>();
   const horseSlugs = buildAvailableSlugSet(
     existingHorses?.bySlug.keys() ?? [],
     data.horses ? data.horses.map((r) => r.data.slug) : null,
@@ -106,12 +122,15 @@ async function loadAndValidateContext(
   );
   const errors = [
     ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug),
+    ...(data.raceSeries && existingSeriesMeta
+      ? validateRaceSeriesRefs(data.raceSeries, seriesSlugs, existingSeriesMeta, retireMissing)
+      : []),
     ...(data.horseTitles ? validateHorseTitleRefs(data.horseTitles, horseSlugs) : []),
     ...(data.horseJockeys ? validateHorseJockeyRefs(data.horseJockeys, horseSlugs, jockeySlugs) : []),
     ...validateVenueEventRefs(data.venueEventFiles, countryBySlug, horseSlugs),
   ];
   if (errors.length > 0) throw new Error(errors.join('\n'));
-  return { existingVenues, existingHorses, existingJockeys, timezoneBySlug };
+  return { existingVenues, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
 }
 
 export async function planAllEntities(
@@ -132,6 +151,12 @@ export async function planAllEntities(
     ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, venuePlan?.changedTimezones, nowIso)
     : null;
   if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
+
+  const raceSeriesPlan =
+    data.raceSeries && ctx.existingSeriesMeta
+      ? planRaceSeriesMeta(ctx.existingSeriesMeta, data.raceSeries)
+      : null;
+  pushSimpleReport(fileReports, 'race-series.csv', raceSeriesPlan);
 
   const horsePlan = data.horses && ctx.existingHorses ? planHorses(ctx.existingHorses, data.horses) : null;
   pushSimpleReport(fileReports, 'horses.csv', horsePlan);
@@ -158,6 +183,7 @@ export async function planAllEntities(
     venuePlan,
     existingSeasons,
     seasonPlan,
+    raceSeriesPlan,
     horsePlan,
     existingHorseTitles,
     horseTitlePlan,

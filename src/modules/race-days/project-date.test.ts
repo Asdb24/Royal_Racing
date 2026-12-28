@@ -1,29 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { FIXED_RACE_DATE_RULES, projectRaceDate } from './project-date';
+import {
+  DATE_RULES,
+  evaluateFixedDateRule,
+  FIXED_DATE_RULES,
+  isFixedDateRule,
+  projectRaceDate,
+} from './project-date';
 
 describe('projectRaceDate', () => {
-  it('applies fixed calendar rules for Kentucky Derby and Kentucky Oaks', () => {
-    expect(FIXED_RACE_DATE_RULES.has('kentucky-derby')).toBe(true);
-    expect(FIXED_RACE_DATE_RULES.has('kentucky-oaks')).toBe(true);
-    expect(projectRaceDate('2027-05-01', 2028, { country: 'US', dayRaceSlugs: ['kentucky-derby'] })).toBe('2028-05-06');
-    expect(projectRaceDate('2027-04-30', 2028, { country: 'US', dayRaceSlugs: ['kentucky-oaks'] })).toBe('2028-05-05');
-    expect(projectRaceDate('2026-05-02', 2027, { country: 'US', dayRaceSlugs: ['kentucky-derby'] })).toBe('2027-05-01');
-    expect(projectRaceDate('2026-05-01', 2027, { country: 'US', dayRaceSlugs: ['kentucky-oaks'] })).toBe('2027-04-30');
+  it('exposes the validated fixed date rule set and evaluates rules cleanly', () => {
+    expect(FIXED_DATE_RULES).toEqual(['first-sat-may', 'day-before-first-sat-may']);
+    expect(DATE_RULES).toEqual(['first-sat-may', 'day-before-first-sat-may', 'offset-from-anchor']);
+    expect(isFixedDateRule('first-sat-may')).toBe(true);
+    expect(isFixedDateRule('day-before-first-sat-may')).toBe(true);
+    expect(isFixedDateRule('offset-from-anchor')).toBe(false);
+    expect(evaluateFixedDateRule('first-sat-may', 2028)).toBe('2028-05-06');
+    expect(evaluateFixedDateRule('day-before-first-sat-may', 2028)).toBe('2028-05-05');
+    expect(evaluateFixedDateRule('first-sat-may', 2027)).toBe('2027-05-01');
+    expect(evaluateFixedDateRule('day-before-first-sat-may', 2027)).toBe('2027-04-30');
   });
 
-  it('moves co-located races on Derby or Oaks day with the anchor race', () => {
+  it('applies fixed calendar rules passed via dayDateRules regardless of order', () => {
     expect(
       projectRaceDate('2027-05-01', 2028, {
         country: 'US',
-        dayRaceSlugs: ['turf-classic-stakes', 'kentucky-derby'],
+        dayDateRules: [null, 'first-sat-may'],
       }),
     ).toBe('2028-05-06');
     expect(
       projectRaceDate('2027-04-30', 2028, {
         country: 'US',
-        dayRaceSlugs: ['la-troienne-stakes', 'kentucky-oaks'],
+        dayDateRules: ['day-before-first-sat-may', undefined],
       }),
     ).toBe('2028-05-05');
+    expect(
+      projectRaceDate('2027-05-01', 2028, {
+        country: 'US',
+        dayDateRules: ['day-before-first-sat-may', 'first-sat-may'],
+      }),
+    ).toBe('2028-05-06');
   });
 
   it('adds 364 days per year for standard races', () => {

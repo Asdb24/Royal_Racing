@@ -1,4 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import {
@@ -18,10 +19,13 @@ type SourceRace = Awaited<ReturnType<typeof loadSourceRaces>>[number];
 type PlannedRace = SourceRace & { targetDate: string; dayKey: string };
 
 async function loadSourceRaces(db: Db, from: number) {
+  const anchorSeries = alias(raceSeries, 'anchor_series');
   return db
     .select({
       seriesId: races.seriesId,
       seriesSlug: raceSeries.slug,
+      dateRule: raceSeries.dateRule,
+      anchorSlug: anchorSeries.slug,
       srcRaceDayId: races.raceDayId,
       startsAt: races.startsAt,
       grade: races.grade,
@@ -41,6 +45,7 @@ async function loadSourceRaces(db: Db, from: number) {
     })
     .from(races)
     .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
+    .leftJoin(anchorSeries, eq(raceSeries.anchorSeriesId, anchorSeries.id))
     .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
     .innerJoin(venues, eq(raceDays.venueId, venues.id))
     .where(eq(races.season, from));

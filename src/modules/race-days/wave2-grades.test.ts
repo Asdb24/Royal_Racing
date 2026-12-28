@@ -89,20 +89,26 @@ afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-describe('parseSeasonFilters ungraded grade option', () => {
-  it('accepts ungraded (case-insensitive and array) and ignores unknown grades', () => {
+describe('parseSeasonFilters ungraded grade and discipline options', () => {
+  it('accepts ungraded and discipline values case-insensitively and ignores unknown values', () => {
     expect(parseSeasonFilters({ grade: 'ungraded' }).grade).toBe('ungraded');
     expect(parseSeasonFilters({ grade: ' UNGRADED ' }).grade).toBe('ungraded');
     expect(parseSeasonFilters({ grade: ['ungraded', 'G1'] }).grade).toBe('ungraded');
     expect(parseSeasonFilters({ grade: 'G9' }).grade).toBeUndefined();
     expect(parseSeasonFilters({ grade: 'none' }).grade).toBeUndefined();
+    expect(parseSeasonFilters({ discipline: 'banei' }).discipline).toBe('banei');
+    expect(parseSeasonFilters({ discipline: ' HARNESS ' }).discipline).toBe('harness');
+    expect(parseSeasonFilters({ discipline: 'flying' }).discipline).toBeUndefined();
+    expect(parseSeasonFilters({ discipline: 'constructor' }).discipline).toBeUndefined();
+    expect(parseSeasonFilters({ discipline: '__proto__' }).discipline).toBeUndefined();
+    expect(parseSeasonFilters({ discipline: 'harness\u0000' }).discipline).toBeUndefined();
   });
 });
 
 describe('nullable grade ordering and filtering', () => {
   const now = new Date('2027-01-01T00:00:00Z');
 
-  it('includes null-grade races by default, filters ungraded only, and excludes nulls for L', async () => {
+  it('includes null-grade races by default, filters ungraded and discipline, and excludes nulls for L', async () => {
     const all = await listRaces(db, { page: 1 }, { now });
     expect(all.total).toBe(7);
 
@@ -112,6 +118,12 @@ describe('nullable grade ordering and filtering', () => {
 
     const ungraded = await listRaces(db, { grade: 'ungraded', page: 1 }, { now });
     expect(ungraded.items.map((r) => r.slug).sort()).toEqual(['banei-kinen', 'meadowlands-pace', 'r-null-a']);
+
+    const banei = await listRaces(db, { discipline: 'banei', page: 1 }, { now });
+    expect(banei.items.map((r) => r.slug)).toEqual(['banei-kinen']);
+
+    const harness = await listRaces(db, { discipline: 'harness', page: 1 }, { now });
+    expect(harness.items.map((r) => r.slug)).toEqual(['meadowlands-pace']);
 
     const listedOnly = await listRaces(db, { grade: 'L', page: 1 }, { now });
     expect(listedOnly.items.map((r) => r.slug)).toEqual(['r-l']);

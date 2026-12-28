@@ -46,6 +46,15 @@ function buildExistingCountByFile(planned: PlannedImport): Map<string, number> {
       counts.set(fp.file, n);
     }
   }
+  if (planned.existingSeriesMeta) {
+    let metaCount = 0;
+    for (const rec of planned.existingSeriesMeta.bySlug.values()) {
+      if (rec.featuredRank !== null || rec.dateRule !== null || rec.anchorSeriesId !== null || rec.sourceUrl !== null) {
+        metaCount += 1;
+      }
+    }
+    counts.set('race-series.csv', metaCount);
+  }
   if (planned.existingHorses) counts.set('horses.csv', planned.existingHorses.bySlug.size);
   if (planned.existingHorseTitles) counts.set('horse-titles.csv', planned.existingHorseTitles.size);
   if (planned.existingJockeys) counts.set('jockeys.csv', planned.existingJockeys.bySlug.size);

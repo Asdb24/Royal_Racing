@@ -12,7 +12,15 @@ export {
   type Surface,
 } from './filters';
 export { listRaces } from './list-races';
-export { FIXED_RACE_DATE_RULES, projectRaceDate } from './project-date';
+export {
+  DATE_RULES,
+  evaluateFixedDateRule,
+  FIXED_DATE_RULES,
+  isFixedDateRule,
+  projectRaceDate,
+  type DateRule,
+  type FixedDateRule,
+} from './project-date';
 export { projectSeason } from './project-season';
 export { getRaceDay } from './race-day-detail';
 export {

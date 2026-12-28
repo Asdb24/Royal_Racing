@@ -28,6 +28,9 @@ function buildRaceConditions(filters: SeasonFilters, nowIso: string): SQL[] {
   } else if (filters.grade) {
     conditions.push(eq(races.grade, filters.grade));
   }
+  if (filters.discipline) {
+    conditions.push(eq(races.discipline, filters.discipline));
+  }
   if (filters.surface) {
     conditions.push(eq(races.surface, filters.surface));
   }

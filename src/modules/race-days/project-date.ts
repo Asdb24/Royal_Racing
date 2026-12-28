@@ -1,5 +1,20 @@
 const DAY_MS = 86_400_000;
 
+export const FIXED_DATE_RULES = [
+  'first-sat-may',
+  'day-before-first-sat-may',
+] as const;
+
+export type FixedDateRule = (typeof FIXED_DATE_RULES)[number];
+
+export const DATE_RULES = [
+  'first-sat-may',
+  'day-before-first-sat-may',
+  'offset-from-anchor',
+] as const;
+
+export type DateRule = (typeof DATE_RULES)[number];
+
 function parseYmdUtc(onDate: string): number {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(onDate);
   if (!match) {
@@ -47,29 +62,35 @@ export function dayBeforeFirstSaturdayOfMay(year: number): string {
   return addDays(firstSaturdayOfMay(year), -1);
 }
 
-const FIXED_RACE_DATE_PRIORITY = ['kentucky-derby', 'kentucky-oaks'] as const;
+const FIXED_RULE_EVALUATORS: Record<FixedDateRule, (toYear: number) => string> = {
+  'first-sat-may': firstSaturdayOfMay,
+  'day-before-first-sat-may': dayBeforeFirstSaturdayOfMay,
+};
 
-export const FIXED_RACE_DATE_RULES: ReadonlyMap<string, (toYear: number) => string> = new Map([
-  ['kentucky-derby', firstSaturdayOfMay],
-  ['kentucky-oaks', dayBeforeFirstSaturdayOfMay],
-]);
+export function isFixedDateRule(rule: DateRule | null | undefined): rule is FixedDateRule {
+  return rule === 'first-sat-may' || rule === 'day-before-first-sat-may';
+}
+
+export function evaluateFixedDateRule(rule: FixedDateRule, toYear: number): string {
+  return FIXED_RULE_EVALUATORS[rule](toYear);
+}
 
 /**
  * Projects a YYYY-MM-DD race date into `toYear` using strict UTC arithmetic.
- * Fixed-calendar races (Kentucky Derby, Kentucky Oaks) use their official
- * calendar rules in deterministic priority order; other races preserve weekday
- * via 364-day steps clamped inside `toYear`, and US races avoid December 25.
+ * Fixed-calendar rules supplied from `race_series.date_rule` run in deterministic
+ * priority order; other races preserve weekday via 364-day steps clamped inside
+ * `toYear`, and US races avoid December 25.
  */
 export function projectRaceDate(
   onDate: string,
   toYear: number,
-  opts?: { country?: 'US' | 'JP'; dayRaceSlugs?: readonly string[] },
+  opts?: { country?: 'US' | 'JP'; dayDateRules?: readonly (DateRule | null | undefined)[] },
 ): string {
   const ms = parseYmdUtc(onDate);
-  const slugSet = new Set(opts?.dayRaceSlugs ?? []);
-  for (const slug of FIXED_RACE_DATE_PRIORITY) {
-    if (slugSet.has(slug)) {
-      return FIXED_RACE_DATE_RULES.get(slug)!(toYear);
+  const ruleSet = new Set(opts?.dayDateRules ?? []);
+  for (const rule of FIXED_DATE_RULES) {
+    if (ruleSet.has(rule)) {
+      return evaluateFixedDateRule(rule, toYear);
     }
   }
 

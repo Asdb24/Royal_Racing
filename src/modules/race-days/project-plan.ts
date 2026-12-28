@@ -1,9 +1,11 @@
 import {
   addDays,
-  dayBeforeFirstSaturdayOfMay,
   diffDays,
-  firstSaturdayOfMay,
+  evaluateFixedDateRule,
+  FIXED_DATE_RULES,
+  isFixedDateRule,
   projectRaceDate,
+  type DateRule,
 } from './project-date';
 
 export interface PlanSourceRace {
@@ -11,6 +13,8 @@ export interface PlanSourceRace {
   country: 'US' | 'JP';
   onDate: string;
   seriesSlug: string;
+  dateRule?: DateRule | null;
+  anchorSlug?: string | null;
 }
 
 interface SourceDay {
@@ -18,7 +22,7 @@ interface SourceDay {
   venueId: number;
   country: 'US' | 'JP';
   srcDate: string;
-  slugs: Set<string>;
+  rules: Set<DateRule>;
 }
 
 interface AnchorAssignment {
@@ -35,12 +39,8 @@ function isInYear(dateStr: string, year: number): boolean {
 
 function clampToYear(dateStr: string, toYear: number): string {
   let out = dateStr;
-  while (Number(out.slice(0, 4)) < toYear) {
-    out = addDays(out, 7);
-  }
-  while (Number(out.slice(0, 4)) > toYear) {
-    out = addDays(out, -7);
-  }
+  while (Number(out.slice(0, 4)) < toYear) out = addDays(out, 7);
+  while (Number(out.slice(0, 4)) > toYear) out = addDays(out, -7);
   return out;
 }
 
@@ -55,20 +55,11 @@ function findFreeTargetDate(
   occupied: ReadonlySet<string>,
 ): string {
   const start = clampToYear(initial, toYear);
-  if (!isForbidden(start, country, occupied)) {
-    return start;
-  }
-  for (let cand = addDays(start, 7); isInYear(cand, toYear); cand = addDays(cand, 7)) {
-    if (!isForbidden(cand, country, occupied)) return cand;
-  }
-  for (let cand = addDays(start, -7); isInYear(cand, toYear); cand = addDays(cand, -7)) {
-    if (!isForbidden(cand, country, occupied)) return cand;
-  }
-  for (let cand = addDays(start, 1); isInYear(cand, toYear); cand = addDays(cand, 1)) {
-    if (!isForbidden(cand, country, occupied)) return cand;
-  }
-  for (let cand = addDays(start, -1); isInYear(cand, toYear); cand = addDays(cand, -1)) {
-    if (!isForbidden(cand, country, occupied)) return cand;
+  if (!isForbidden(start, country, occupied)) return start;
+  for (const step of [7, -7, 1, -1]) {
+    for (let cand = addDays(start, step); isInYear(cand, toYear); cand = addDays(cand, step)) {
+      if (!isForbidden(cand, country, occupied)) return cand;
+    }
   }
   throw new Error(`No free projection date found in ${toYear} near ${initial}`);
 }
@@ -82,9 +73,9 @@ function groupSourceDays(sourceRaces: readonly PlanSourceRace[]): SourceDay[] {
       venueId: r.venueId,
       country: r.country,
       srcDate: r.onDate,
-      slugs: new Set<string>(),
+      rules: new Set<DateRule>(),
     };
-    existing.slugs.add(r.seriesSlug);
+    if (r.dateRule) existing.rules.add(r.dateRule);
     map.set(key, existing);
   }
   return [...map.values()].sort(
@@ -92,59 +83,94 @@ function groupSourceDays(sourceRaces: readonly PlanSourceRace[]): SourceDay[] {
   );
 }
 
-function pickUsAnchors(days: readonly SourceDay[], toYear: number): Map<string, AnchorAssignment> {
+function assertNoAnchorCycles(sourceRaces: readonly PlanSourceRace[]): void {
+  const anchorBySlug = new Map<string, string>();
+  for (const r of sourceRaces) {
+    if (r.dateRule === 'offset-from-anchor' && r.anchorSlug) {
+      if (r.anchorSlug === r.seriesSlug) {
+        throw new Error(`Circular date anchor detected: ${r.seriesSlug} -> ${r.anchorSlug}`);
+      }
+      anchorBySlug.set(r.seriesSlug, r.anchorSlug);
+    }
+  }
+  const state = new Map<string, 'visiting' | 'done'>();
+  const stack: string[] = [];
+  function visit(slug: string): void {
+    const st = state.get(slug);
+    if (st === 'done') return;
+    if (st === 'visiting') {
+      const idx = stack.indexOf(slug);
+      throw new Error(`Circular date anchor detected: ${[...stack.slice(idx), slug].join(' -> ')}`);
+    }
+    state.set(slug, 'visiting');
+    stack.push(slug);
+    const next = anchorBySlug.get(slug);
+    if (next) visit(next);
+    stack.pop();
+    state.set(slug, 'done');
+  }
+  for (const slug of [...anchorBySlug.keys()].sort()) visit(slug);
+}
+
+function resolveRuleAnchors(
+  days: readonly SourceDay[],
+  sourceRaces: readonly PlanSourceRace[],
+  toYear: number,
+): Map<string, AnchorAssignment> {
+  assertNoAnchorCycles(sourceRaces);
   const anchors = new Map<string, AnchorAssignment>();
-  const usDays = days.filter((d) => d.country === 'US');
-  const derbyDay = usDays.find((d) => d.slugs.has('kentucky-derby'));
-  const oaksDay = usDays.find((d) => d.slugs.has('kentucky-oaks'));
-  const preaknessDay = usDays.find((d) => d.slugs.has('preakness-stakes'));
-  const belmontDay = usDays.find((d) => d.slugs.has('belmont-stakes'));
+  const dayBySlug = new Map<string, SourceDay>();
+  const dayByKey = new Map(days.map((d) => [d.key, d]));
 
-  if (derbyDay) {
-    const targetDate = firstSaturdayOfMay(toYear);
-    anchors.set(derbyDay.key, {
-      venueId: derbyDay.venueId,
-      srcDate: derbyDay.srcDate,
-      targetDate,
-      shift: diffDays(derbyDay.srcDate, targetDate),
-      priority: 0,
-    });
-  }
-  if (oaksDay && !anchors.has(oaksDay.key)) {
-    const targetDate = dayBeforeFirstSaturdayOfMay(toYear);
-    anchors.set(oaksDay.key, {
-      venueId: oaksDay.venueId,
-      srcDate: oaksDay.srcDate,
-      targetDate,
-      shift: diffDays(oaksDay.srcDate, targetDate),
-      priority: 1,
-    });
-  }
-  if (derbyDay && preaknessDay && !anchors.has(preaknessDay.key)) {
-    const derbyTarget = anchors.get(derbyDay.key)!.targetDate;
-    const rawTarget = addDays(derbyTarget, diffDays(derbyDay.srcDate, preaknessDay.srcDate));
-    const targetDate = clampToYear(rawTarget, toYear);
-    anchors.set(preaknessDay.key, {
-      venueId: preaknessDay.venueId,
-      srcDate: preaknessDay.srcDate,
-      targetDate,
-      shift: diffDays(preaknessDay.srcDate, targetDate),
-      priority: 2,
-    });
-  }
-  if (derbyDay && belmontDay && !anchors.has(belmontDay.key)) {
-    const derbyTarget = anchors.get(derbyDay.key)!.targetDate;
-    const rawTarget = addDays(derbyTarget, diffDays(derbyDay.srcDate, belmontDay.srcDate));
-    const targetDate = clampToYear(rawTarget, toYear);
-    anchors.set(belmontDay.key, {
-      venueId: belmontDay.venueId,
-      srcDate: belmontDay.srcDate,
-      targetDate,
-      shift: diffDays(belmontDay.srcDate, targetDate),
-      priority: 3,
-    });
+  for (const r of sourceRaces) {
+    const day = dayByKey.get(`${r.venueId}|${r.onDate}`);
+    if (day && !dayBySlug.has(r.seriesSlug)) {
+      dayBySlug.set(r.seriesSlug, day);
+    }
   }
 
+  for (const day of days) {
+    const fixedIdx = FIXED_DATE_RULES.findIndex((rule) => day.rules.has(rule));
+    if (fixedIdx >= 0) {
+      const rule = FIXED_DATE_RULES[fixedIdx]!;
+      if (!isFixedDateRule(rule)) continue;
+      const targetDate = evaluateFixedDateRule(rule, toYear);
+      anchors.set(day.key, {
+        venueId: day.venueId,
+        srcDate: day.srcDate,
+        targetDate,
+        shift: diffDays(day.srcDate, targetDate),
+        priority: fixedIdx,
+      });
+    }
+  }
+
+  const offsetRaces = [...sourceRaces]
+    .filter((r) => r.dateRule === 'offset-from-anchor' && r.anchorSlug)
+    .sort((a, b) => a.onDate.localeCompare(b.onDate) || a.seriesSlug.localeCompare(b.seriesSlug));
+
+  let depth = 0;
+  let progressed = true;
+  while (progressed) {
+    progressed = false;
+    depth += 1;
+    for (const r of offsetRaces) {
+      const day = dayByKey.get(`${r.venueId}|${r.onDate}`);
+      const anchorDay = dayBySlug.get(r.anchorSlug!);
+      if (!day || !anchorDay || anchors.has(day.key)) continue;
+      const anchor = anchors.get(anchorDay.key);
+      if (!anchor) continue;
+      const targetDate = clampToYear(addDays(anchor.targetDate, diffDays(anchor.srcDate, day.srcDate)), toYear);
+      anchors.set(day.key, {
+        venueId: day.venueId,
+        srcDate: day.srcDate,
+        targetDate,
+        shift: diffDays(day.srcDate, targetDate),
+        priority: FIXED_DATE_RULES.length + depth,
+      });
+      progressed = true;
+    }
+  }
   return anchors;
 }
 
@@ -162,9 +188,7 @@ function findBestNeighborAnchor(
       best === null ||
       dist < bestDist ||
       (dist === bestDist && anchor.priority < best.priority) ||
-      (dist === bestDist &&
-        anchor.priority === best.priority &&
-        anchor.srcDate < best.srcDate)
+      (dist === bestDist && anchor.priority === best.priority && anchor.srcDate < best.srcDate)
     ) {
       best = anchor;
       bestDist = dist;
@@ -176,7 +200,7 @@ function findBestNeighborAnchor(
 /**
  * Computes deterministic, collision-free target dates for every source
  * `(venueId, onDate)` day in a season, independent of input row order.
- * - US Triple Crown anchors preserve spacing relative to Kentucky Derby.
+ * - Fixed and offset anchor rules come from `race_series` metadata.
  * - Same-venue US days within ±3 days of an anchor shift by the anchor's delta.
  * - Two distinct source days at the same venue never merge onto one target date.
  * - No US date lands on December 25.
@@ -186,7 +210,7 @@ export function planSeasonTargetDates(
   toYear: number,
 ): Map<string, string> {
   const days = groupSourceDays(sourceRaces);
-  const anchors = pickUsAnchors(days, toYear);
+  const anchors = resolveRuleAnchors(days, sourceRaces, toYear);
   const anchorList = [...anchors.values()].sort(
     (a, b) => a.priority - b.priority || a.srcDate.localeCompare(b.srcDate),
   );
@@ -199,7 +223,13 @@ export function planSeasonTargetDates(
     if (bestAnchor) {
       neighbors.push({ day, initial: clampToYear(addDays(day.srcDate, bestAnchor.shift), toYear) });
     } else {
-      regular.push({ day, initial: projectRaceDate(day.srcDate, toYear, { country: day.country }) });
+      regular.push({
+        day,
+        initial: projectRaceDate(day.srcDate, toYear, {
+          country: day.country,
+          dayDateRules: [...day.rules],
+        }),
+      });
     }
   }
 
@@ -217,11 +247,7 @@ export function planSeasonTargetDates(
     const anchor = anchors.get(day.key);
     if (anchor) result.set(day.key, claim(day, anchor.targetDate));
   }
-  for (const { day, initial } of neighbors) {
-    result.set(day.key, claim(day, initial));
-  }
-  for (const { day, initial } of regular) {
-    result.set(day.key, claim(day, initial));
-  }
+  for (const { day, initial } of neighbors) result.set(day.key, claim(day, initial));
+  for (const { day, initial } of regular) result.set(day.key, claim(day, initial));
   return result;
 }

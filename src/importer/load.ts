@@ -3,6 +3,7 @@ import path from 'node:path';
 import { normalizeSearchText } from '@/db/text';
 import { readCsvWithLines, type ParsedCsvRow } from './csv';
 import { normalizeJapaneseRaceName } from './normalize-ja';
+import { raceSeriesRowSchema } from './race-series';
 import {
   SOURCE_GROUP_BY_FILENAME,
   VENUE_EVENT_FILENAMES,
@@ -189,6 +190,13 @@ export function loadImportDir(dir: string): LoadedImportData {
     { keyOf: (r) => r.slug, label: 'slug' },
   );
   const seasonFiles = loadSeasonFiles(dir);
+  const raceSeries = loadNormalizedCsv(
+    dir,
+    'race-series.csv',
+    raceSeriesRowSchema,
+    (r) => r,
+    { keyOf: (r) => r.slug, label: 'slug giải' },
+  );
   const horses = loadNormalizedCsv(
     dir,
     'horses.csv',
@@ -219,5 +227,5 @@ export function loadImportDir(dir: string): LoadedImportData {
   );
   const venueEventFiles = loadVenueEventFiles(dir);
 
-  return { venues, seasonFiles, horses, horseTitles, jockeys, horseJockeys, venueEventFiles };
+  return { venues, seasonFiles, raceSeries, horses, horseTitles, jockeys, horseJockeys, venueEventFiles };
 }
