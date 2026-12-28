@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Racing: giải đua Mỹ và Nhật Bản</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{--turf:#24704A;--ink:#0D3323;--line:#B9CFD9;font-family:'Familjen Grotesk',sans-serif;font-size:17px;line-height:1.45;color:var(--ink);background:#EDF4F8}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+svg{display:block;max-width:100%}
+:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
+.picker{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 16px;background:#fff;border-bottom:1px solid #ccc;font-size:15px}
+.picker button{padding:7px 12px;background:#eee;border-radius:4px}
+.picker button[aria-pressed=true]{background:#222;color:#fff}
+.scr{display:none}.scr.on{display:block}
+.nav{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding:18px clamp(20px,4vw,56px);background:var(--turf);color:#fff}
+.nav b{font-size:21px;margin-right:auto}.nav span{font-weight:500}
+.wrap{padding:clamp(28px,4vw,52px) clamp(20px,4vw,56px)}
+h1{font-size:clamp(30px,3.6vw,50px);line-height:1.06;letter-spacing:-.025em;font-weight:700}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.01em;font-weight:700}
+.cta{background:var(--turf);color:#fff;padding:13px 22px;border-radius:10px;font-weight:700}
+.quiet{background:none;padding:11px 18px;border-radius:10px;font-weight:700;box-shadow:inset 0 0 0 2px var(--turf)}
+.quiet[aria-pressed=true]{background:var(--turf);color:#fff}
+.danger{background:none;color:#A4161A;font-weight:700;padding:12px 6px;text-decoration:underline;text-underline-offset:4px}
+.top{background:repeating-linear-gradient(90deg,#24704A 0 64px,#2A7A52 64px 128px);color:#fff}.top .nav{background:none}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:1160px;margin:0 auto;padding:0 clamp(12px,3vw,40px) 14px}
+.days button{background:#0D3323;color:#fff;border-radius:8px;padding:10px 14px;text-align:left;line-height:1.3;font-size:15px}
+.days button b{display:block;font-size:18px}
+.days button[aria-pressed=true]{background:#FFC93C;color:var(--ink)}
+.course{position:relative;max-width:1240px;margin:0 auto;padding:0 12px 14px}
+.track{position:relative}.track>svg{width:100%}
+.track>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stand{cursor:pointer}.stand rect{fill:#fff}.stand:hover rect{fill:#FFC93C}.stand text{fill:#0D3323}
+.infield{position:absolute;left:24%;right:24%;top:23.5%;text-align:center}
+.infield h1{text-wrap:balance;font-size:clamp(24px,3.6vw,48px)}
+.infield p{margin-top:8px;font-size:clamp(14px,1.35vw,18px)}
+.rank{position:relative;height:34px;width:296px;margin:12px auto 0}
+.rank i{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 1.5px #fff;font-style:normal;font-weight:700;line-height:32px;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+#call{min-height:1.5em;font-weight:700}
+.under{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:center;padding:0 20px 22px;font-size:15px}
+#toggle{background:#0D3323;color:#fff;padding:8px 14px;border-radius:8px}
+.stands{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.stands button{background:#fff;padding:12px 18px;border-radius:8px;text-align:left}.stands b{display:block}
+.stands button[aria-pressed=true]{background:#FFC93C}
+.pick{display:grid;grid-template-columns:2.2fr minmax(270px,1fr);gap:24px;align-items:start}
+.sheet{background:#fff;border-radius:18px;padding:20px}
+.seat{cursor:pointer}.seat.off{cursor:not-allowed}
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:18px}.sum p{flex:1 1 220px}
+.view svg{width:100%;border-radius:18px}.view p{margin:12px 0 0}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:#456355;padding:8px 14px 8px 0}
+td{padding:12px 14px 12px 0;border-top:1px solid var(--line)}
+.num{text-align:right}.scroll{overflow-x:auto}
+.big td:first-child{width:76px}.big svg{width:58px}.big b{font-size:20px}
+.st{display:inline-block;padding:2px 10px;border-radius:6px;font-weight:700;font-size:15px}
+.ok{background:#CFEBD6}.wait{background:#FFE7A6}.back{background:#F6D3D0}
+.venue{display:grid;grid-template-columns:minmax(220px,1fr) 1.5fr;gap:16px 44px;align-items:center;border-top:3px solid var(--turf);padding:26px 0}
+.venue ul{padding-left:0;list-style:none;margin-top:12px}.venue li{display:grid;grid-template-columns:64px 1fr;padding:5px 0}.venue li b{font-variant-numeric:tabular-nums}
+.head{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;margin-bottom:26px}.head div{flex:1 1 320px}
+.adm{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.gate{max-width:390px;margin:0 auto;min-height:560px;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;color:#fff}
+.gate header{padding:18px 22px;background:#0D3323;display:flex;justify-content:space-between}
+.gate .res{flex:1;padding:44px 26px;display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:20px}
+.gate .res strong{font-size:44px;line-height:1.04;letter-spacing:-.02em}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 24px}
+@media(max-width:900px){.pick,.adm,.venue{grid-template-columns:1fr}.scroll table{min-width:600px}.days{grid-template-columns:1fr 1fr}.infield{position:static;padding:12px}}
+</style></head><body>
+<div class="picker" role="group" aria-label="Chọn màn hình"><span>Màn hình:</span>
+<button data-d="S0" aria-pressed="true">Trang chủ</button><button data-d="S1" aria-pressed="false">Chọn ghế</button><button data-d="S2" aria-pressed="false">Ngựa</button><button data-d="S5" aria-pressed="false">Nài ngựa</button><button data-d="S6" aria-pressed="false">Trường đua</button><button data-d="S3" aria-pressed="false">Quản trị</button><button data-d="S4" aria-pressed="false">Soát vé</button></div>
+
+<main class="scr on" id="S0"><div class="top"><div class="nav"></div>
+ <div class="days" id="days" role="group" aria-label="Chọn ngày đua"></div>
+ <div class="course"><div class="track"><svg id="course" viewBox="0 0 1200 600" role="group" aria-label="Trường đua nhìn từ trên cao"></svg><canvas id="race" aria-hidden="true"></canvas></div>
+ <div class="infield"><h1 id="rn"></h1><p id="rd"></p><div class="rank" id="rank" aria-hidden="true"></div><p id="call"></p></div></div>
+ <div class="under"><button id="toggle">Tạm dừng</button><span>Cuộc đua mô phỏng giữa các nhà vô địch nhiều thời. Bản demo portfolio, không bán vé thật và không liên kết với ban tổ chức.</span></div></div></main>
+
+<main class="scr" id="S1"><div class="nav"></div><div class="wrap"><h1 id="sn"></h1><p id="sd"></p><div class="stands" id="st"></div>
+ <div class="pick"><div class="sheet"><div id="map"></div><div class="sum" id="sum" aria-live="polite"></div></div>
+ <div class="view"><svg id="viewC" viewBox="0 0 320 210" role="img" aria-label="Góc nhìn ra đường đua"></svg><p id="viewText" aria-live="polite"></p></div></div></div></main>
+
+<main class="scr" id="S2"><div class="nav"></div><div class="wrap"><h1>Ngựa đua</h1><div class="filter" data-t="horses"></div><div class="scroll"><table class="big" id="horses"></table></div></div></main>
+<main class="scr" id="S5"><div class="nav"></div><div class="wrap"><h1>Nài ngựa</h1><div class="filter" data-t="jockeys"></div><div class="scroll"><table id="jockeys"></table></div></div></main>
+<main class="scr" id="S6"><div class="nav"></div><div class="wrap"><h1 style="margin-bottom:28px">Lịch sử các trường đua</h1><div id="venues"></div></div></main>
+
+<main class="scr" id="S3"><div class="nav"><b>Royal Racing, quản trị</b><span>Ngày đua</span><span>Đơn hàng</span><span>Ngựa và nài</span><span>Trường đua</span><span>Nhật ký</span></div>
+ <div class="wrap"><div class="head"><div><h1>Kentucky Derby</h1><p>Đang mở bán, Thứ Bảy 01/05/2027 tại Churchill Downs</p></div><button class="quiet">Sửa giá vé</button><button class="danger">Huỷ ngày đua</button></div>
+ <div class="adm"><section class="sheet scroll"><h2>Vé theo khán đài</h2><table><tr><th>Khán đài</th><th class="num">Đã bán</th><th class="num">Đang giữ</th><th class="num">Doanh thu</th></tr><tr><td>Khúc cua</td><td class="num">41/180</td><td class="num">3</td><td class="num">$1,845</td></tr><tr><td>Chính</td><td class="num">50/180</td><td class="num">6</td><td class="num">$6,000</td></tr><tr><td>Đích</td><td class="num">62/180</td><td class="num">2</td><td class="num">$17,360</td></tr><tr><td><b>Tổng</b></td><td class="num"><b>153/540</b></td><td class="num"><b>11</b></td><td class="num"><b>$25,205</b></td></tr></table></section>
+ <section class="sheet scroll"><h2>Đơn hàng mới nhất</h2><table><tr><th>Mã đơn</th><th>Ghế</th><th class="num">Số tiền</th><th>Trạng thái</th></tr><tr><td>RR-7K2M9</td><td>Đích B4, B5</td><td class="num">$560</td><td><span class="st ok">Đã thanh toán</span></td></tr><tr><td>RR-3XQ8D</td><td>Chính D11</td><td class="num">$120</td><td><span class="st wait">Chờ thanh toán</span></td></tr><tr><td>RR-9TB4H</td><td>Khúc cua G2</td><td class="num">$45</td><td><span class="st back">Đã hoàn 100%</span></td></tr><tr><td>RR-5LW6C</td><td>Chính A7, A8</td><td class="num">$240</td><td><span class="st ok">Đã thanh toán</span></td></tr></table></section></div></div></main>
+
+<main class="scr" id="S4"><div class="wrap"><div class="tools"><button class="quiet" data-g="0">Quét vé hợp lệ</button><button class="quiet" data-g="1">Quét lại vé đó</button><button class="quiet" data-g="2">Quét vé khác ngày</button></div><div class="gate" id="gate" aria-live="assertive"></div></div></main>
+
+<script>
+let CUR='USD',SURF='#A87B52';
+const money=n=>CUR==='USD'?'$'+n.toLocaleString('en-US'):'¥'+n.toLocaleString('en-US');
+const $=id=>document.getElementById(id);
+const zoneOf=r=>Math.floor(r/3), L='ABCDEFGHI';
+const taken=(r,c,s)=>{const v=Math.sin((r+1)*127.1+(c+1)*311.7+s*74.7)*43758.5;return v-Math.floor(v)<.3};
+
+/* áo nài vẽ bằng code, không cần ảnh */
+function silk([p,a,b],id){
+ const body='M44 12Q60 24 76 12L92 20L116 62L97 74L88 56V112H32V56L23 74L4 62L28 20Z';
+ let s='';
+ if(p==='chevron')for(let y=-20;y<130;y+=30)s+=`<path d="M0 ${y}L60 ${y+34}L120 ${y}V${y+15}L60 ${y+49}L0 ${y+15}Z" fill="${b}"/>`;
+ if(p==='hoop')for(let y=16;y<120;y+=28)s+=`<rect y="${y}" width="120" height="14" fill="${b}"/>`;
+ if(p==='diamond')for(let y=0;y<5;y++)for(let x=0;x<6;x++)s+=`<path transform="translate(${x*24} ${y*28})" d="M0 -12L10 2L0 16L-10 2Z" fill="${b}"/>`;
+ if(p==='spot')for(let y=0;y<7;y++)for(let x=0;x<7;x++)s+=`<circle cx="${x*20+(y%2)*10}" cy="${y*18+6}" r="6" fill="${b}"/>`;
+ return `<svg viewBox="0 0 120 116" aria-hidden="true"><clipPath id="${id}"><path d="${body}"/></clipPath><path d="M60 0V16" stroke="#15193B" stroke-width="2.5"/><g clip-path="url(#${id})"><rect width="120" height="120" fill="${a}"/>${s}<path d="M32 56L36 30M88 56L84 30" stroke="#15193B" stroke-opacity=".35" stroke-width="1.5"/></g><path d="M44 12Q60 24 76 12L72 8Q60 17 48 8Z" fill="${b}"/></svg>`;
+}
+
+/* sơ đồ ghế: hàng A gần đường đua nhất, cong ôm theo đường đua */
+function seatMap(o){
+ const chosen=new Map(); let timer=null, secs=600;
+ const W=o.cols*27+(o.cols/5-1)*16+90, R0=o.radius, top=o.sag+34;
+ let h=`<svg viewBox="0 0 ${W} ${top+9*33+6}" role="group" aria-label="Sơ đồ ghế">`;
+ const arc=(R,half)=>{const t=half/R;return `M${W/2-R*Math.sin(t)} ${top-26-R0+R*Math.cos(t)}A${R} ${R} 0 0 0 ${W/2+R*Math.sin(t)} ${top-26-R0+R*Math.cos(t)}`};
+ h+=`<path d="${arc(R0,W/2-40)}" fill="none" stroke="${o.track}" stroke-width="9" stroke-linecap="round"/>`;
+ for(let r=0;r<9;r++){
+  const R=R0+30+r*31+zoneOf(r)*7;
+  const at=x=>{const t=x/R;return[W/2+R*Math.sin(t),top-26-R0+R*Math.cos(t),-t*57.3]};
+  const half=(o.cols*27+(o.cols/5-1)*16)/2;
+  const [lx,ly]=at(-half-16);
+  h+=`<text x="${lx}" y="${ly+5}" font-size="14" text-anchor="middle" fill="${o.label}">${L[r]}</text>`;
+  for(let c=0;c<o.cols;c++){
+   const [x,y,a]=at(-half+13.5+c*27+Math.floor(c/5)*16), off=taken(r,c,o.seed);
+   const z=o.zoneColor(r);
+   h+=`<rect class="seat ${off?'off':''}" data-r="${r}" data-c="${c}" x="-10.5" y="-10.5" width="21" height="21" rx="${o.rx}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})" fill="${off?o.off:z}" ${off?'aria-disabled="true"':'tabindex="0"'} role="button" aria-label="Ghế ${L[r]}${c+1}${off?', đã bán':', '+money(o.price(r))}"/>`;
+  }}
+ o.el.innerHTML=h+'</svg>';
+ const summary=()=>{
+  const list=[...chosen.values()], total=list.reduce((s,x)=>s+x.p,0);
+  o.sum.innerHTML=list.length?`<p><strong>${list.map(x=>x.id).join(', ')}</strong><br>Tổng <strong>${money(total)}</strong></p><p style="flex:0 1 auto">Giữ ghế trong <strong class="tick"></strong></p><button class="cta">Thanh toán ${list.length} vé</button>`:`<p>Chọn tối đa 6 ghế. Ghế được giữ 10 phút để bạn thanh toán.</p>`;
+  tick();
+ };
+ const tick=()=>{const t=o.sum.querySelector('.tick');if(t)t.textContent=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`};
+ const hit=e=>{
+  const s=e.target.closest('.seat'); if(!s||s.classList.contains('off'))return;
+  const r=+s.dataset.r,c=+s.dataset.c,id=L[r]+(c+1);
+  if(chosen.has(id)){chosen.delete(id);s.setAttribute('fill',o.zoneColor(r));s.setAttribute('aria-pressed','false')}
+  else if(chosen.size<6){chosen.set(id,{id,p:o.price(r)});s.setAttribute('fill',o.pick);s.setAttribute('aria-pressed','true');o.onPick&&o.onPick(r,c)}
+  else{o.sum.querySelector('p').textContent='Bạn đã chọn đủ 6 ghế. Bỏ một ghế để chọn ghế khác.';return}
+  clearInterval(o.el._t); if(!chosen.size)secs=600; else o.el._t=setInterval(()=>{secs=Math.max(0,secs-1);tick()},1000);
+  summary();
+ };
+ o.el.onclick=hit;
+ o.el.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.seat')){e.preventDefault();hit(e)}};
+ if(o.onPick)o.el.onmouseover=e=>{const s=e.target.closest('.seat:not(.off)');if(s)o.onPick(+s.dataset.r,+s.dataset.c)};
+ clearInterval(o.el._t); summary();
+}
+function view(r,c){
+ const h=2+r*.9,d=9+r*1.2,cx=(c-14.5)*.9,f=235,H=62,P=(X,z,y=0)=>[160+f*(X-cx)/z,H+f*(h-y)/z];
+ const band=(z1,z2,col)=>`<rect x="0" y="${P(0,z2)[1]}" width="320" height="${P(0,z1)[1]-P(0,z2)[1]}" fill="${col}"/>`;
+ let s=`<rect width="320" height="210" fill="#5A2256"/><rect y="40" width="320" height="24" fill="#D96B4C"/>`+band(120,900,'#1F4A33')+band(d+24,120,'#2C6440')+band(d,d+24,SURF)+`<rect x="0" y="${P(0,d)[1]}" width="320" height="${Math.max(0,210-P(0,d)[1])}" fill="#C6CCC2"/>`;
+ for(let i=-3;i<4;i++){const [x,y]=P(i*40,130,16);s+=`<circle cx="${x}" cy="${y}" r="9" fill="#FFC27A" opacity=".35"/><circle cx="${x}" cy="${y}" r="3.5" fill="#FFF2D4"/>`}
+ for(const z of[d+24,d]){s+=`<path d="M0 ${P(0,z,1.1)[1]}H320" stroke="#fff" stroke-width="${40/z}"/>`;for(let X=-90;X<=90;X+=4){const a=P(X,z),b=P(X,z,1.1);if(a[0]>-5&&a[0]<325)s+=`<path d="M${a}L${b}" stroke="#fff" stroke-width="${26/z}"/>`}}
+ const a=P(5,d+24),b=P(5,d+24,6),e=P(5,d);s+=`<path d="M${a}L${e}" stroke="#fff" stroke-width="2"/><path d="M${a}L${b}" stroke="#fff" stroke-width="3"/><circle cx="${b[0]}" cy="${b[1]}" r="6" fill="#FF5A5F"/>`;
+ $('viewC').innerHTML=s;
+ $('viewText').textContent=`Từ ghế ${L[r]}${c+1}: cách đường đua khoảng ${Math.round(d)} m, tầm mắt cao ${h.toFixed(1).replace('.',',')} m.`;
+}
+
+document.querySelectorAll('.nav:empty').forEach(n=>n.innerHTML='<b>Royal Racing</b><span>Ngày đua</span><span>Ngựa</span><span>Nài ngựa</span><span>Trường đua</span><span>Vé của tôi</span><span>Đăng nhập</span>');
+const DIRT={a:'#B08257',b:'#A4774D',dust:'120,80,44'},TURF={a:'#83C47A',b:'#93D08A',dust:'92,70,38'};
+const horses=[
+['Secretariat','US',1970,'21 trận, 16 thắng','Triple Crown 1973'],['Seattle Slew','US',1974,'17 trận, 14 thắng','Triple Crown 1977'],['Affirmed','US',1975,'29 trận, 22 thắng','Triple Crown 1978'],['Citation','US',1945,'45 trận, 32 thắng','Triple Crown 1948'],['American Pharoah','US',2012,'11 trận, 9 thắng','Triple Crown 2015'],['Justify','US',2015,'6 trận, 6 thắng','Triple Crown 2018'],['Zenyatta','US',2004,'20 trận, 19 thắng',"Breeders' Cup Classic 2009"],['Flightline','US',2018,'6 trận, 6 thắng',"Breeders' Cup Classic 2022"],
+['Deep Impact','JP',2002,'14 trận, 12 thắng','Tam quan Nhật Bản 2005'],['Orfevre','JP',2008,'21 trận, 12 thắng','Tam quan Nhật Bản 2011'],['Gentildonna','JP',2009,'19 trận, 10 thắng','Japan Cup 2012, 2013'],['Kitasan Black','JP',2012,'20 trận, 12 thắng','Arima Kinen 2017'],['Almond Eye','JP',2015,'15 trận, 11 thắng','Japan Cup 2018, 2020'],['Contrail','JP',2017,'11 trận, 8 thắng','Tam quan Nhật Bản 2020'],['Equinox','JP',2019,'10 trận, 8 thắng','Arima Kinen 2022, Japan Cup 2023'],['Do Deuce','JP',2019,'16 trận, 8 thắng','Tokyo Yushun 2022, Japan Cup 2024']];
+const jockeys=[['Mike Smith','US','Justify, Zenyatta','Triple Crown 2018'],['John Velazquez','US','Animal Kingdom, Always Dreaming, Authentic','Ba lần thắng Kentucky Derby'],['Victor Espinoza','US','American Pharoah','Triple Crown 2015'],['Flavien Prat','US','Flightline',"Breeders' Cup Classic 2022"],['Irad Ortiz Jr.','US','Creator, Mo Donegal','Hai lần thắng Belmont Stakes'],['Yutaka Take','JP','Deep Impact, Kitasan Black, Do Deuce','Tam quan Nhật Bản 2005'],['Christophe Lemaire','JP','Almond Eye, Equinox','Japan Cup 2018, 2020, 2023'],['Yuga Kawada','JP','Liberty Island','Tam quan ngựa cái 2023'],['Kenichi Ikezoe','JP','Orfevre','Tam quan Nhật Bản 2011'],['Yuichi Fukunaga','JP','Contrail','Tam quan Nhật Bản 2020']];
+/* Mỹ: màu khăn yên theo số; Nhật: màu mũ theo ô xuất phát */
+const colors={US:[['#D7263D','#fff'],['#FFFFFF','#15193B'],['#1B3FD6','#fff'],['#FFD23F','#15193B'],['#0C7A4D','#fff'],['#17181C','#FFD23F'],['#FF8A1F','#15193B'],['#FF9EC0','#15193B']],JP:[['#FFFFFF','#15193B'],['#17181C','#fff'],['#D7263D','#fff'],['#1B3FD6','#fff'],['#FFD23F','#15193B'],['#0C7A4D','#fff'],['#FF8A1F','#15193B'],['#FF9EC0','#15193B']]};
+const land={US:'Mỹ',JP:'Nhật Bản'};
+const raceDays=[
+{n:'Kentucky Derby',d:'Thứ Bảy 01/05/2027',v:'Churchill Downs, Mỹ',c:'US',s:DIRT},
+{n:'Tokyo Yushun',d:'Chủ nhật 30/05/2027 (dự kiến)',v:'Tokyo, Nhật Bản',c:'JP',s:TURF},
+{n:'Belmont Stakes',d:'Thứ Bảy 05/06/2027',v:'Belmont Park, Mỹ',c:'US',s:DIRT},
+{n:'Arima Kinen',d:'Chủ nhật 26/12/2027 (dự kiến)',v:'Nakayama, Nhật Bản',c:'JP',s:TURF,right:true}];
+const prices={US:[45,120,280],JP:[4000,12000,30000]},names=['Khán đài Khúc cua','Khán đài chính','Khán đài Đích'],where=[-60,-22,5];
+let day=raceDays[0];
+function pickStand(i){const p=prices[day.c][i];
+ $('st').innerHTML=names.map((x,j)=>`<button data-i="${j}" aria-pressed="${i===j}"><b>${x}</b>${money(prices[day.c][j])}</button>`).join('');
+ const look=(r,c)=>view(r,c+5+where[i]/.9);
+ seatMap({el:$('map'),sum:$('sum'),cols:20,radius:1300,sag:42,rx:10,seed:i+9+raceDays.indexOf(day)*3,track:day.s.a,label:'#0D3323',off:'#DDE5E9',pick:'#F2A900',zoneColor:()=>'#24704A',price:()=>p,onPick:(r,c)=>{look(r,c);$('viewText').textContent=$('viewText').textContent.replace(/^Từ ghế [^:]+/,`Từ ghế ${L[r]}${c+1}, ${names[i]}`)}});
+ look(4,9);$('viewText').textContent='Rê chuột lên ghế trống để xem góc nhìn từ ghế đó.';}
+$('st').onclick=e=>{const b=e.target.closest('button');if(b)pickStand(+b.dataset.i)};
+const show=id=>{document.querySelectorAll('.picker button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===id));document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id===id));scrollTo(0,0)};
+document.querySelectorAll('.picker button').forEach(b=>b.onclick=()=>show(b.dataset.d));
+
+const pats=['chevron','hoop','diamond','spot'];
+function list(t,c){
+ const pass=x=>!c||x[1]===c;
+ document.querySelector(`[data-t=${t}]`).innerHTML=[['','Tất cả'],['US','Mỹ'],['JP','Nhật Bản']].map(([k,n])=>`<button class="quiet" data-c="${k}" aria-pressed="${k===c}">${n}</button>`).join('');
+ $(t).innerHTML=t==='horses'?'<tr><th>Áo minh hoạ</th><th>Tên ngựa</th><th>Quốc gia</th><th>Năm sinh</th><th>Thành tích</th><th>Danh hiệu nổi bật</th></tr>'+horses.map((h,i)=>pass(h)?`<tr><td>${silk([pats[i%4],...colors[h[1]][i%8]],'h'+i)}</td><td><b>${h[0]}</b></td><td>${land[h[1]]}</td><td>${h[2]}</td><td>${h[3]}</td><td>${h[4]}</td></tr>`:'').join('')
+ :'<tr><th>Tên nài</th><th>Thi đấu tại</th><th>Ngựa gắn liền</th><th>Thành tích nổi bật</th></tr>'+jockeys.map(j=>pass(j)?`<tr><td><b>${j[0]}</b></td><td>${land[j[1]]}</td><td>${j[2]}</td><td>${j[3]}</td></tr>`:'').join('');
+}
+document.querySelectorAll('.filter').forEach(f=>{list(f.dataset.t,'');f.onclick=e=>{const b=e.target.closest('button');if(b)list(f.dataset.t,b.dataset.c)}});
+const mini=(s,right)=>`<svg viewBox="0 0 300 160" role="img" aria-label="Đường đua chạy ${right?'thuận':'ngược'} chiều kim đồng hồ"><rect x="22" y="22" width="256" height="116" rx="58" fill="#24704A" stroke="${s.a}" stroke-width="24"/><path d="${right?'M172 60H122M134 48L122 60L134 72':'M128 100H178M166 88L178 100L166 112'}" transform="${right?'translate(4 40)':''}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M${right?90:210} 126V150" stroke="#fff" stroke-width="4"/></svg>`;
+$('venues').innerHTML=[
+['Churchill Downs','Louisville, Mỹ',DIRT,0,'Mặt cát, chạy ngược chiều kim đồng hồ',[['1875','Tổ chức Kentucky Derby đầu tiên'],['1973','Secretariat thắng Kentucky Derby, mở đầu Triple Crown'],['2027','Kentucky Derby lần thứ 153, ngày 1 tháng 5']]],
+['Belmont Park','New York, Mỹ',DIRT,0,'Mặt cát, chạy ngược chiều kim đồng hồ',[['1905','Khánh thành'],['1973','Secretariat hoàn tất Triple Crown tại Belmont Stakes'],['2027',"Đón Belmont Stakes và Breeders' Cup trên trường đua xây lại"]]],
+['Trường đua Tokyo','Fuchu, Nhật Bản',TURF,0,'Mặt cỏ, chạy ngược chiều kim đồng hồ',[['1933','Mở cửa tại Fuchu'],['2005','Deep Impact thắng Tokyo Yushun'],['2023','Equinox thắng Japan Cup']]],
+['Trường đua Nakayama','Funabashi, Nhật Bản',TURF,1,'Mặt cỏ, chạy thuận chiều kim đồng hồ',[['1956','Tổ chức giải tiền thân của Arima Kinen'],['2017','Kitasan Black thắng Arima Kinen'],['2022','Equinox thắng Arima Kinen']]]
+].map(v=>`<article class="venue">${mini(v[2],v[3])}<div><h2>${v[0]}</h2><p>${v[1]}. ${v[4]}.</p><ul>${v[5].map(e=>`<li><b>${e[0]}</b><span>${e[1]}</span></li>`).join('')}</ul></div></article>`).join('');
+
+const G=[['#24704A','Mời vào','Ghế B4, Khán đài Đích','Kentucky Derby, 01/05/2027','Vé RR-7K2M9-1'],['#A4161A','Vé đã dùng','Vào cổng số 3 lúc 13:42','Ghế B4, Khán đài Đích','Vé RR-7K2M9-1'],['#8A5A00','Sai ngày','Vé này dành cho Thứ Bảy 05/06/2027','Belmont Stakes','Vé RR-2PF7N-1']];
+const gate=i=>{const g=G[i];$('gate').innerHTML=`<header><span>Cổng số 3</span><span>Đã vào 87</span></header><div class="res" style="background:${g[0]}"><strong>${g[1]}</strong><span>${g[2]}</span><span>${g[3]}</span><span>${g[4]}</span></div>`};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gate(+b.dataset.g));gate(0);
+
+/* cuộc đua mô phỏng */
+(()=>{
+const R=182,SL=540,CY=273,PER=2*SL+2*Math.PI*R,START=40,FIN=PER+510,HALF=42;
+const coats=['#8A4320','#5B321C','#7A4526','#2E1D14','#8F8478','#6A3A1F','#94592F','#4A2A1A'];
+let field=[],H=[],order=[],T=0,phase='gate',wait=0,dust=[],said='';
+const rand=(a,b)=>a+Math.random()*(b-a);
+function at(s,off){
+ let a=((s%PER)+PER)%PER;const r=R+off;
+ if(a<SL)return[330+a,CY+r,0,0]; a-=SL;
+ if(a<Math.PI*R){const t=a/R;return[870+r*Math.sin(t),CY+r*Math.cos(t),-t,1]} a-=Math.PI*R;
+ if(a<SL)return[870-a,CY-r,-Math.PI,0]; a-=SL;
+ const t=a/R;return[330-r*Math.sin(t),CY-r*Math.cos(t),-Math.PI-t,1];
+}
+function drawCourse(){
+ const s=day.s,m=day.right,ring=r=>`M330 ${CY+r}H870A${r} ${r} 0 0 0 870 ${CY-r}H330A${r} ${r} 0 0 0 330 ${CY+r}Z`;
+ let g=`<g ${m?'transform="translate(1200 0) scale(-1 1)"':''}><path d="${ring(R)}" fill="none" stroke="${s.a}" stroke-width="84"/><path d="${ring(R)}" fill="none" stroke="${s.b}" stroke-width="84" stroke-dasharray="46 46"/>`;
+ for(const r of[R-HALF,R+HALF])g+=`<path d="${ring(r)}" fill="none" stroke="#fff" stroke-width="3"/>`;
+ g+=`<path d="M840 ${CY+R-HALF}V${CY+R+HALF}" stroke="#fff" stroke-width="5"/><circle cx="840" cy="${CY+R-HALF-9}" r="9" fill="#E5383B" stroke="#fff" stroke-width="2.5"/></g>`;
+ [[190,240],[450,300],[770,240]].forEach(([x0,w],i)=>{const x=m?1200-x0-w:x0,p=money(prices[day.c][i]);g+=`<g class="stand" data-i="${i}" tabindex="0" role="button" aria-label="${names[i]}, ${p}"><rect x="${x}" y="512" width="${w}" height="74" rx="8"/><text x="${x+w/2}" y="544" text-anchor="middle" font-size="21" font-weight="700">${names[i]}</text><text x="${x+w/2}" y="570" text-anchor="middle" font-size="18">${p}</text></g>`});
+ $('course').innerHTML=g;
+}
+const openStand=e=>{const s=e.target.closest('.stand');if(!s||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();pickStand(+s.dataset.i);show('S1')};
+$('course').onclick=openStand;$('course').onkeydown=openStand;
+function reset(){
+ const lane=field.map((_,i)=>i).sort(()=>Math.random()-.5);
+ H=field.map((f,i)=>({i,s:START,off:-31+lane[i]*8.8,v:0,base:rand(93,95.5),early:rand(-5,5),kick:rand(0,9),amp:rand(2,5),w:rand(.25,.6),ph:rand(0,6.3),gait:rand(0,6.3),done:0}));
+ order=[];T=0;phase='gate';wait=1.6;dust=[];
+}
+function step(dt){
+ T+=dt;
+ if(phase==='gate'){wait-=dt;if(wait<=0){phase='run';T=0}return}
+ if(phase==='end'){wait-=dt;if(wait<=0){reset();return}}
+ const mean=H.reduce((a,h)=>a+h.s,0)/H.length;
+ for(const h of[...H].sort((a,b)=>b.s-a.s||a.off-b.off)){
+  const left=FIN-h.s,pr=h.s/FIN;
+  let v=h.base+h.amp*Math.sin(T*h.w*2+h.ph)+(mean-h.s)*.05+h.early*(pr<.55?1:pr<.75?1-(pr-.55)*10:-1.1);
+  if(left<520)v+=h.kick*(1-Math.max(left,0)/520);
+  v*=Math.min(1,.25+T/2.2);
+  if(h.done)v=Math.max(34,h.v-dt*22);
+  let want=h.off,blocked=null,push=0;
+  for(const o of H)if(o!==h){const d=o.s-h.s,l=o.off-h.off;
+   if(d>0&&d<46&&Math.abs(l)<10&&(!blocked||d<blocked.s-h.s))blocked=o;
+   if(Math.abs(d)<38&&Math.abs(l)<10)push+=(l>0||(l===0&&o.i>h.i)?-1:1)*(10-Math.abs(l))}
+  if(blocked){want=blocked.off+11;if(want>HALF-9)want=blocked.off-11;if(blocked.s-h.s<42)v=Math.min(v,blocked.v+(Math.abs(blocked.off-h.off)>6?4:-1))}
+  else if(T>2.5&&!H.some(o=>o!==h&&Math.abs(o.s-h.s)<46&&o.off<h.off&&h.off-o.off<14))want=Math.max(-HALF+9,h.off-6);
+  h.off+=Math.max(-7*dt,Math.min(20*dt,want-h.off))+Math.max(-14,Math.min(14,push*4))*dt;
+  h.off=Math.max(-HALF+8,Math.min(HALF-8,h.off));
+  h.v+=(v-h.v)*Math.min(1,dt*3);
+  h.s+=h.v*dt*(at(h.s,0)[3]?1-.3*h.off/(R+h.off):1);h.gait+=dt*h.v*.17;
+  if(!h.done&&h.s>=FIN){h.done=1;order.push(h);if(order.length===H.length){phase='end';wait=4}}
+  if(Math.random()<h.v*dt*(day.c==='US'?.22:.1)){const p=at(h.s-15,h.off+rand(-3,3));dust.push([p[0],p[1],rand(.3,.7),rand(1,2.4)])}
+ }
+ dust=dust.filter(d=>(d[2]-=dt)>0);
+}
+const cv=$('race'),x=cv.getContext('2d');
+function horse(h){
+ const [px,py,a]=at(h.s,h.off),[c1,c2]=field[h.i].col,k=Math.min(1,h.v/60),sw=Math.sin(h.gait);
+ x.save();x.translate(px,py);
+ x.save();x.translate(3,4);x.rotate(a);x.fillStyle='#0D332340';x.beginPath();x.ellipse(2,0,19,6,0,0,7);x.fill();x.restore();
+ x.rotate(a);x.scale(1.12+.05*k*sw,1.12);x.lineCap='round';
+ x.strokeStyle='#23150E';x.lineWidth=1.9;x.beginPath();
+ for(const s of[-1,1]){const f=sw*5*k+s*1.2,b=-sw*5*k+s*1.2;x.moveTo(8,s*3);x.lineTo(12+f,s*4.2);x.moveTo(-9,s*3);x.lineTo(-12+b,s*4.4)}x.stroke();
+ x.lineWidth=2.6;x.beginPath();x.moveTo(-12,0);x.quadraticCurveTo(-16,sw*1.2,-19,Math.cos(h.gait)*2);x.stroke();
+ const n=sw*k;x.fillStyle=coats[h.i];x.beginPath();x.moveTo(-13,0);x.bezierCurveTo(-13,-6,-4,-5,2,-4.8);x.bezierCurveTo(8,-5.2,11,-3.6,16+n,-2.2);x.lineTo(23+n*1.6,-1.6);x.quadraticCurveTo(25+n*1.6,0,23+n*1.6,1.6);x.lineTo(16+n,2.2);x.bezierCurveTo(11,3.6,8,5.2,2,4.8);x.bezierCurveTo(-4,5,-13,6,-13,0);x.fill();
+ x.strokeStyle='#23150E';x.lineWidth=1.5;x.beginPath();x.moveTo(6,0);x.lineTo(17+n,0);x.stroke();
+ const j=-n*.9;x.fillStyle=c1;x.beginPath();x.ellipse(-1+j,0,6,5,0,0,7);x.fill();x.strokeStyle='#0D332388';x.lineWidth=.7;x.stroke();
+ x.strokeStyle=c1;x.lineWidth=2.4;x.beginPath();x.moveTo(2+j,-3.6);x.lineTo(8,-1.6);x.moveTo(2+j,3.6);x.lineTo(8,1.6);x.stroke();
+ x.fillStyle=c2;x.beginPath();x.arc(2.4+j,0,3,0,7);x.fill();x.restore();
+}
+function draw(){
+ const w=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);if(!w)return;
+ if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(w*dpr/2)}
+ const k=cv.width/1200;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
+ x.setTransform(day.right?-k:k,0,0,k,day.right?cv.width:0,0);
+ for(const d of dust){x.fillStyle=`rgba(${day.s.dust},${Math.min(.6,d[2])})`;x.beginPath();x.arc(d[0],d[1],d[3],0,7);x.fill()}
+ if(phase==='gate'||T<1.2){x.globalAlpha=phase==='gate'?1:Math.max(0,1-T/1.2);x.fillStyle='#fff';x.fillRect(397,CY+R-HALF+3,5,2*HALF-6);for(let i=0;i<9;i++)x.fillRect(346,CY+R-35.6+i*8.8,53,1.4);x.globalAlpha=1}
+ [...H].sort((a,b)=>a.off-b.off).forEach(horse);
+}
+function board(){
+ const all=[...order,...H.filter(h=>!h.done).sort((a,b)=>b.s-a.s||a.i-b.i)];
+ all.forEach((h,k)=>$('rank').children[h.i].style.transform=`translateX(${k*37.5}px)`);
+ const top=all[0],n=field[top.i].name,msg=phase==='gate'?'Các ngựa đã vào chuồng xuất phát':order.length?`Về nhất: ${n}`:FIN-top.s<520?`Nước rút! ${n} đang dẫn`:`${n} đang dẫn`;
+ if(msg!==said)$('call').textContent=said=msg;
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let play=!calm,seen=true,last=0,nextBoard=0;
+function setDay(i){
+ day=raceDays[i];CUR=day.c==='US'?'USD':'JPY';SURF=day.s.a;
+ field=horses.filter(h=>h[1]===day.c).map((h,j)=>({name:h[0],col:colors[day.c][j]}));
+ $('days').innerHTML=raceDays.map((d,j)=>`<button data-i="${j}" aria-pressed="${i===j}"><b>${d.n}</b>${d.d.slice(0,d.d.indexOf('/2027'))}, ${land[d.c]}</button>`).join('');
+ $('rn').textContent=$('sn').textContent=day.n;$('rd').textContent=$('sd').textContent=`${day.d}, ${day.v}`;
+ $('rank').innerHTML=field.map((f,j)=>`<i style="background:${f.col[0]};color:${f.col[1]}">${j+1}</i>`).join('');
+ drawCourse();pickStand(1);reset();if(!play)for(let k=0;k<700;k++)step(.02);said='';board();draw();
+}
+$('days').onclick=e=>{const b=e.target.closest('button');if(b)setDay(+b.dataset.i)};
+const tick=t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(play&&seen&&cv.clientWidth){const lead=Math.max(...H.map(h=>h.s)),slow=!order.length&&FIN-lead<70?.4:1;step(dt*slow);draw();if(t>nextBoard){board();nextBoard=t+200}}
+ requestAnimationFrame(tick)};
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);
+const label=()=>$('toggle').textContent=play?'Tạm dừng':'Xem cuộc đua';
+$('toggle').onclick=()=>{play=!play;label()};
+label();setDay(0);addEventListener('resize',draw);requestAnimationFrame(tick);
+window.__race={step,draw,board,reset,setDay,get H(){return H},get order(){return order},get phase(){return phase},pause(){play=false;label()},FIN};
+})();
+</script></body></html>

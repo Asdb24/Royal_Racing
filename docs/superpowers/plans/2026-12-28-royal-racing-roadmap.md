@@ -1,0 +1,76 @@
+# Royal Racing: lộ trình
+
+**Bản thiết kế:** [2026-12-28-royal-racing-rebuild-design.md](../specs/2026-12-28-royal-racing-rebuild-design.md)
+
+Bản thiết kế gồm nhiều phần độc lập, nên mỗi giai đoạn có một plan riêng. Plan của một giai đoạn được viết **ngay trước khi làm**, dựa trên code thật của giai đoạn trước. File này giữ những quyết định chung để các giai đoạn khớp nhau.
+
+## Các giai đoạn
+
+| # | Giai đoạn | Plan | Cần trước | Xong khi |
+|---|---|---|---|---|
+| 0 | Nền móng | [phase-0-foundation](2026-12-28-phase-0-foundation.md) | | Trang vỏ hai ngôn ngữ chạy bằng Docker, CI xanh |
+| 1 | Nội dung và dữ liệu Nhật | [phase-1-content](2026-12-28-phase-1-content.md) | 0 | 25 trường đua, 248 giải Nhật, cuộc đua chạy trên trang chủ |
+| 2 | Dữ liệu Mỹ | viết sau giai đoạn 1 | 1 | 616 giải Mỹ, danh sách trường đua đã lọc, test đếm xanh |
+| 3 | Tài khoản và giữ ghế | viết sau giai đoạn 1 | 1 | 50 yêu cầu cùng một ghế, đúng một thành công |
+| 4 | Thanh toán, vé, hoá đơn | viết sau giai đoạn 3 | 3 | Mua, nhận QR, hoá đơn PDF, huỷ và hoàn tiền |
+| 5 | Quản trị và soát vé | viết sau giai đoạn 4 | 4 | Đổi giá không sửa code; quét vé lần hai báo đã dùng |
+| 6 | Ra mắt | viết sau giai đoạn 5 | 5 | Link chạy thật, chế độ demo, README mới |
+| 7 | Bán vé nâng cao | viết sau giai đoạn 6 | 6 | Chuyển vé, chợ vé, danh sách chờ, rút thăm, gói nhiều ngày |
+| 8 | Dữ liệu đợt 2 | viết sau giai đoạn 2 | 2 | Giải địa phương Nhật, ngựa kéo, xe ngựa Mỹ |
+
+Giai đoạn 2 không chạm vào code nghiệp vụ, nên làm song song được với 3 và 4.
+
+## Phiên bản đã thử chạy cùng nhau
+
+Thử ngày 2026-12-28 trong dự án nháp: build, lint, tạo migration, chạy migration và test đều qua.
+
+| Gói | Bản | Lưu ý |
+|---|---|---|
+| Node | 26 | `engines: ">=24"` |
+| next, eslint-config-next | 16.5.3 | `middleware.ts` nay là `proxy.ts`; `next lint` đã bị bỏ |
+| react, react-dom | 19.3.1 | |
+| typescript | **6.0.3** | Không dùng 7.x: `eslint-config-next` và `typescript-eslint` yêu cầu dưới 6.1 |
+| eslint | **9.39.5** | Bản đã thử; chưa thử 10 |
+| tailwindcss, @tailwindcss/postcss | 4.3.5 | Token khai báo bằng `@theme` |
+| next-intl | 4.17.5 | Đọc ngôn ngữ bằng `next/root-params` |
+| drizzle-orm / drizzle-kit | 0.45.4 / 0.31.11 | Trang tài liệu hiện viết cho bản 1.0 rc, cú pháp có thể khác |
+| pg | 8.23.1 | |
+| zod | 4.6.7 | |
+| vitest / vite | 5.1.2 / 8.4.6 | |
+| @electric-sql/pglite | 0.6.4 | PostgreSQL trong bộ nhớ cho test nhanh |
+| @playwright/test | 1.66.1 | |
+| csv-parse | 7.0.3 | |
+
+npm 12 chặn script cài đặt mặc định. Build đã chạy được mà không cần cho phép script nào.
+
+## Quy ước cho mọi giai đoạn
+
+- **Chiều phụ thuộc:** `app` và `ui` gọi `modules`; `modules` gọi `db`. `modules` không import React, Next, `@/app`, `@/ui`. ESLint chặn.
+- **Cửa ra của module:** chỉ `src/modules/<tên>/index.ts` được import từ ngoài.
+- **Database là tham số đầu tiên:** mọi hàm nghiệp vụ nhận `db: Db`. Nhờ vậy test truyền database riêng.
+- **Lỗi nghiệp vụ là giá trị trả về:** `{ ok: true, value } | { ok: false, error: <mã> }`. Chỉ ném ngoại lệ khi hệ thống hỏng.
+- **Thời gian:** cột `timestamptz`; hạn giữ ghế và giờ đóng bán so với `now()` của database.
+- **Tiền:** số nguyên theo đơn vị nhỏ nhất, kèm `currency`.
+- **Test database:** PGlite cho truy vấn và ràng buộc. Từ giai đoạn 3, mọi test có nhiều kết nối cùng lúc chạy trên **PostgreSQL thật**, vì PGlite chỉ có một kết nối.
+- **Nhánh:** làm trên `rebuild`. Chỉ push hoặc mở pull request khi chủ repo đồng ý.
+
+## Giao diện hàm giữa các giai đoạn
+
+Các tên dưới đây chốt sớm để plan sau không đặt lệch nhau.
+
+| Giai đoạn | Hàm |
+|---|---|
+| 3 | `holdSeats(db, { userId, raceDayId, seatIds })`, lỗi: `SEATS_TAKEN` (kèm danh sách ghế), `LIMIT_EXCEEDED`, `SALES_CLOSED`, `EMAIL_NOT_VERIFIED` |
+| 3 | `findBestSeats(db, { raceDayId, count, maxPriceMinor })` |
+| 4 | `settlePayment(db, event)`: một đường duy nhất cho Stripe và cổng giả lập, chạy lại không đổi kết quả |
+| 4 | `quoteRefund(ticket, firstRaceAt, now, policy)`: hàm thuần, trả số tiền |
+| 4 | `issueInvoice(db, orderId)`, `issueAdjustment(db, refundId)`, `renderInvoicePdf(invoice, locale)` |
+| 5 | `checkIn(db, { code, raceDayId, gate, staffId })`, kết quả: `ADMITTED`, `ALREADY_USED`, `WRONG_DAY`, `INVALID` |
+
+## Phải kiểm tra khi viết plan từng giai đoạn
+
+- **2:** danh sách giải của TOBA chặn tải tự động (HTTP 403), cần người tải bằng trình duyệt. Lọc 74 mục trường đua Mỹ: loại trùng, đánh dấu nơi đã đóng.
+- **3:** cách Better Auth lưu phiên với Drizzle bản đang dùng; nhà cung cấp email.
+- **4:** thời hạn ngắn nhất của phiên Stripe Checkout là 30 phút, dài hơn 10 phút giữ ghế, nên phải chủ động huỷ phiên và xử lý tiền về muộn. Kiểm tra thư viện PDF với dấu tiếng Việt và chữ Nhật trước khi chọn.
+- **5:** thư viện quét QR trên Safari iPhone; camera cần HTTPS.
+- **6:** gói miễn phí hiện hành của nơi đặt ứng dụng và database, nhất là việc chạy theo lịch và ngủ khi không ai dùng. Xoá mật khẩu khỏi lịch sử git: hỏi chủ repo trước, và làm trước khi repo thành public.
