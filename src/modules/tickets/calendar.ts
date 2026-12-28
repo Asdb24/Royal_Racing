@@ -49,7 +49,7 @@ const LABELS: Record<
     generalAdmission: 'General admission',
     order: 'Order',
     ticket: 'Ticket',
-    demo: 'DEMO ticket — no entry or cash value.',
+    demo: 'DEMO ticket, no entry or cash value.',
   },
   ja: {
     localStart: '現地発走時刻',
@@ -67,7 +67,7 @@ const LABELS: Record<
     generalAdmission: 'Vé đứng',
     order: 'Mã đơn',
     ticket: 'Mã vé',
-    demo: 'Vé DEMO — không dùng để vào cổng thật.',
+    demo: 'Vé DEMO, không dùng để vào cổng thật.',
   },
 };
 

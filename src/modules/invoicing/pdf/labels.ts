@@ -1,5 +1,4 @@
-import type { InvoiceKind, InvoiceLine, InvoiceSnapshot, Locale } from '../snapshot';
-import { formatHoursLabel, formatRaceDate, formatTaxRatePercent } from './format';
+import type { Locale } from '../snapshot';
 
 export interface InvoiceLabels {
   tagline: string;
@@ -15,6 +14,7 @@ export interface InvoiceLabels {
   orderLabel: string;
   transactionLabel: string;
   paidAtLabel: string;
+  statusLabel: string;
   cardLast4Prefix: string;
   statusPaid: string;
   statusPartiallyRefunded: string;
@@ -50,20 +50,21 @@ export const INVOICE_LABELS: Record<Locale, InvoiceLabels> = {
     invoiceNumberPrefix: 'No.',
     issuedLabel: 'Issued',
     originalInvoiceLabel: 'Original invoice',
-    demoNotice: 'DEMO — no tax value',
+    demoNotice: 'DEMO, no tax value',
     sellerHeading: 'Seller',
     buyerHeading: 'Buyer',
     paymentHeading: 'Payment',
     orderLabel: 'Order',
     transactionLabel: 'Ref',
     paidAtLabel: 'Paid',
+    statusLabel: 'Status',
     cardLast4Prefix: 'ending in',
     statusPaid: 'Paid',
     statusPartiallyRefunded: 'Partially refunded',
     statusRefunded: 'Refunded',
     colDescription: 'Description',
     colUnitPrice: 'Unit price',
-    colQuantity: 'Qty',
+    colQuantity: 'Quantity',
     colAmount: 'Amount',
     subtotalLabel: 'Subtotal (excl. tax)',
     taxLabelTemplate: 'Tax {rate}% (included)',
@@ -73,7 +74,7 @@ export const INVOICE_LABELS: Record<Locale, InvoiceLabels> = {
     refundedTotalLabel: 'Amount refunded',
     refundPolicyHeading: 'Refund policy',
     qrHeading: 'Verify invoice',
-    qrCaption: 'Scan to check status',
+    qrCaption: 'Scan the QR code or open the link below to check the current invoice status.',
     qrAlt: 'QR code to verify invoice status',
     logoAlt: 'Royal Racing logo',
     generalAdmission: 'General admission',
@@ -97,6 +98,7 @@ export const INVOICE_LABELS: Record<Locale, InvoiceLabels> = {
     orderLabel: '注文',
     transactionLabel: '取引ID',
     paidAtLabel: '決済日時',
+    statusLabel: '状況',
     cardLast4Prefix: '下4桁',
     statusPaid: 'お支払い済み',
     statusPartiallyRefunded: '一部返金済み',
@@ -113,7 +115,7 @@ export const INVOICE_LABELS: Record<Locale, InvoiceLabels> = {
     refundedTotalLabel: '返金額',
     refundPolicyHeading: '返金規定',
     qrHeading: '請求書確認',
-    qrCaption: 'QRで状態を確認',
+    qrCaption: 'QRコードを読み取るか、下のリンクから請求書の現在の状態を確認できます。',
     qrAlt: '請求書の状態を確認するQRコード',
     logoAlt: 'Royal Racingロゴ',
     generalAdmission: '立ち見エリア',
@@ -137,13 +139,14 @@ export const INVOICE_LABELS: Record<Locale, InvoiceLabels> = {
     orderLabel: 'Đơn',
     transactionLabel: 'Giao dịch',
     paidAtLabel: 'Đã trả',
+    statusLabel: 'Trạng thái',
     cardLast4Prefix: 'đuôi',
     statusPaid: 'Đã thanh toán',
     statusPartiallyRefunded: 'Hoàn một phần',
     statusRefunded: 'Đã hoàn tiền',
     colDescription: 'Nội dung',
     colUnitPrice: 'Đơn giá',
-    colQuantity: 'SL',
+    colQuantity: 'Số lượng',
     colAmount: 'Thành tiền',
     subtotalLabel: 'Tiền trước thuế',
     taxLabelTemplate: 'Thuế {rate}% (đã gồm)',
@@ -151,9 +154,9 @@ export const INVOICE_LABELS: Record<Locale, InvoiceLabels> = {
     adjustmentTotalLabel: 'Tổng điều chỉnh',
     paidTotalLabel: 'Đã thanh toán',
     refundedTotalLabel: 'Đã hoàn tiền',
-    refundPolicyHeading: 'Hoàn vé',
+    refundPolicyHeading: 'Chính sách hoàn vé',
     qrHeading: 'Kiểm tra hoá đơn',
-    qrCaption: 'Quét để kiểm tra',
+    qrCaption: 'Quét mã QR hoặc mở liên kết bên dưới để kiểm tra trạng thái hiện tại của hoá đơn.',
     qrAlt: 'Mã QR kiểm tra trạng thái hoá đơn',
     logoAlt: 'Logo Royal Racing',
     generalAdmission: 'Vé đứng',
@@ -171,87 +174,12 @@ export const BCP47_LANG: Record<Locale, string> = {
   vi: 'vi-VN',
 };
 
-export function formatDocumentTitle(
-  kind: InvoiceKind,
-  number: string,
-  locale: Locale,
-): string {
-  const labels = INVOICE_LABELS[locale];
-  const heading = kind === 'adjustment' ? labels.adjustmentTitle : labels.invoiceTitle;
-  return `Royal Racing ${heading} ${number}`;
-}
-
-export function formatTaxLabel(rateBps: number, locale: Locale): string {
-  return INVOICE_LABELS[locale].taxLabelTemplate.replace(
-    '{rate}',
-    formatTaxRatePercent(rateBps),
-  );
-}
-
-export function formatPaymentStatus(
-  status: InvoiceSnapshot['payment']['status'],
-  locale: Locale,
-): string {
-  const labels = INVOICE_LABELS[locale];
-  if (status === 'paid') return labels.statusPaid;
-  if (status === 'partially_refunded') return labels.statusPartiallyRefunded;
-  return labels.statusRefunded;
-}
-
-export function formatRefundPolicySummary(
-  policy: InvoiceSnapshot['refundPolicy'],
-  locale: Locale,
-): string[] {
-  const full = formatHoursLabel(policy.fullBeforeHours, locale);
-  const partial = formatHoursLabel(policy.partialBeforeHours, locale);
-  const pct = formatTaxRatePercent(policy.partialBps);
-  if (locale === 'ja') {
-    return [
-      `${full}より前: 100% / ${full}〜${partial}: ${pct}%`,
-      `${partial}未満: キャンセル不可 / 主催者中止: 100%`,
-    ];
-  }
-  if (locale === 'vi') {
-    return [
-      `Trên ${full}: 100%. Từ ${full} đến ${partial}: ${pct}%.`,
-      `Dưới ${partial}: không hoàn. Ban tổ chức huỷ: 100%.`,
-    ];
-  }
-  return [
-    `Over ${full} before: 100%. ${full} to ${partial}: ${pct}%.`,
-    `Under ${partial}: non-refundable. Cancelled day: 100%.`,
-  ];
-}
-
-export function formatLineTitle(line: InvoiceLine, locale: Locale): string {
-  const dateText = formatRaceDate(line.raceDate, locale);
-  if (line.kind === 'add_on') {
-    return line.name[locale];
-  }
-  if (locale === 'ja') {
-    return `${line.raceName.ja}（${dateText}）`;
-  }
-  return `${line.raceName[locale]}, ${dateText}`;
-}
-
-export function formatLineSubtitle(line: InvoiceLine, locale: Locale): string {
-  const venue = line.venueName[locale];
-  if (line.kind === 'add_on') {
-    const dateText = formatRaceDate(line.raceDate, locale);
-    return locale === 'ja' ? `${venue}（${dateText}）` : `${venue}, ${dateText}`;
-  }
-  const stand = line.standName[locale];
-  const labels = INVOICE_LABELS[locale];
-  if (line.seatLabels.length === 0) {
-    return locale === 'ja'
-      ? `${venue} ${stand} ${labels.generalAdmission}`
-      : `${venue}. ${stand}, ${labels.generalAdmission}`;
-  }
-  const seatJoin = locale === 'ja' ? '、' : ', ';
-  const seats = line.seatLabels.join(seatJoin);
-  const seatWord =
-    locale === 'en' && line.seatLabels.length === 1 ? 'seat' : labels.seatsPrefix;
-  return locale === 'ja'
-    ? `${venue} ${stand} ${seatWord} ${seats}`
-    : `${venue}. ${stand}, ${seatWord} ${seats}`;
-}
+export {
+  formatDocumentTitle,
+  formatLineSubtitle,
+  formatLineTitle,
+  formatPaymentMethod,
+  formatPaymentStatus,
+  formatRefundPolicySummary,
+  formatTaxLabel,
+} from './label-format';

@@ -52,6 +52,7 @@ export {
   formatDocumentTitle,
   formatLineSubtitle,
   formatLineTitle,
+  formatPaymentMethod,
   formatPaymentStatus,
   formatRefundPolicySummary,
   formatTaxLabel,
@@ -61,26 +62,26 @@ export {
   A4_PAGE,
   INVOICE_PALETTE,
   TABLE_COLUMNS,
+  formatShortVerifyUrl,
   planInvoiceLayout,
   sanitizePdfText,
   wrapLines,
   type GlyphChecker,
   type InvoiceLayoutPlan,
   type MetaColumn,
+  type MetaLine,
   type PlannedPage,
   type PlannedRow,
   type PlannedSummary,
+  type ReasonBlock,
   type TableColumns,
   type TextMeasurer,
 } from './pdf/layout';
 export { ROYAL_RACING_MONO_LOGO } from './pdf/logo-path';
 export {
   loadDefaultPdfKitRuntime,
-  type PdfKitDoc,
-  type PdfKitDocOptions,
+  resolveInvoiceFontPaths,
+  type InvoiceFontPaths,
   type PdfKitRuntime,
-  type PdfKitStruct,
-  type PdfKitTextOptions,
 } from './pdf/pdfkit-runtime';
-export { encodeQrMatrix, type QrMatrix } from './pdf/qr-matrix';
 export { renderInvoicePdf, type RenderInvoicePdfOptions } from './pdf/render';

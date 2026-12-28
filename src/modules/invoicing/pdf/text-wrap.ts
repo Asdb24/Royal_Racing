@@ -1,8 +1,8 @@
 export const A4_PAGE = {
   width: 595.28,
   height: 841.89,
-  margin: 48,
-  contentWidth: 499.28,
+  margin: 44,
+  contentWidth: 507.28,
 } as const;
 
 export const INVOICE_PALETTE = {
@@ -46,6 +46,8 @@ export function sanitizePdfText(text: string, hasGlyph?: GlyphChecker): string {
   return out;
 }
 
+const NO_LINE_START = new Set(['。', '、', '．', '，', '）', '」', '』', '】', '・', '!', '?', '.', ',', ':', ';']);
+
 function splitLongToken(
   token: string,
   maxWidth: number,
@@ -56,8 +58,15 @@ function splitLongToken(
   for (const ch of token) {
     const candidate = current + ch;
     if (measureWidth(candidate) > maxWidth && current.length > 0) {
-      parts.push(current);
-      current = ch;
+      if (NO_LINE_START.has(ch) && current.length > 1) {
+        const chars = Array.from(current);
+        const carry = chars.pop()!;
+        parts.push(chars.join(''));
+        current = carry + ch;
+      } else {
+        parts.push(current);
+        current = ch;
+      }
     } else {
       current = candidate;
     }
@@ -99,4 +108,31 @@ export function wrapLines(
   }
   if (current.length > 0) lines.push(current);
   return lines;
+}
+
+export function formatShortVerifyUrl(
+  verifyUrl: string,
+  maxWidth: number,
+  measureWidth: (s: string) => number,
+): string {
+  const clean = verifyUrl.replace(/^https?:\/\//i, '');
+  if (measureWidth(clean) <= maxWidth) return clean;
+  const ellipsis = '...';
+  if (measureWidth(ellipsis) > maxWidth) return '';
+  let tailLen = Math.min(10, Math.floor(clean.length / 4));
+  let headLen = clean.length - tailLen - 1;
+  while (headLen > 4) {
+    const candidate = `${clean.slice(0, headLen)}${ellipsis}${tailLen > 0 ? clean.slice(-tailLen) : ''}`;
+    if (measureWidth(candidate) <= maxWidth) return candidate;
+    if (headLen > 18 || tailLen <= 4) {
+      headLen -= 1;
+    } else {
+      tailLen -= 1;
+    }
+  }
+  let fallback = clean.slice(0, headLen);
+  while (fallback.length > 0 && measureWidth(`${fallback}${ellipsis}`) > maxWidth) {
+    fallback = fallback.slice(0, -1);
+  }
+  return `${fallback}${ellipsis}`;
 }

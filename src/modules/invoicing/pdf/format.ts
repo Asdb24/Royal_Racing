@@ -58,7 +58,7 @@ export function formatRaceDate(isoDate: string, locale: Locale): string {
   const dd = String(d).padStart(2, '0');
 
   if (locale === 'ja') {
-    return `${y}年${m}月${d}日(${JA_WEEKDAYS[wd]})`;
+    return `${y}年${m}月${d}日（${JA_WEEKDAYS[wd]}）`;
   }
   if (locale === 'vi') {
     return `${VI_WEEKDAYS[wd]}, ${dd}/${mm}/${y}`;

@@ -11,6 +11,7 @@ import {
   INVOICE_LABELS,
   formatLineSubtitle,
   formatLineTitle,
+  formatPaymentMethod,
   formatRefundPolicySummary,
 } from './labels';
 
@@ -38,9 +39,9 @@ describe('PDF money and date formatting', () => {
     expect(formatInvoiceMoney(1234567890123, 'USD')).toBe('$12,345,678,901.23');
   });
 
-  it('formats race dates using US English format, Japanese, and Vietnamese', () => {
+  it('formats race dates using US English, Japanese full-width parens, and Vietnamese', () => {
     expect(formatRaceDate('2027-05-30', 'en')).toBe('Sunday, May 30, 2027');
-    expect(formatRaceDate('2027-05-30', 'ja')).toBe('2027年5月30日(日)');
+    expect(formatRaceDate('2027-05-30', 'ja')).toBe('2027年5月30日（日）');
     expect(formatRaceDate('2027-05-30', 'vi')).toBe('Chủ nhật, 30/05/2027');
   });
 
@@ -59,42 +60,69 @@ describe('PDF money and date formatting', () => {
 });
 
 describe('INVOICE_LABELS localization isolation', () => {
-  it('provides distinct demo notices and full label keys for all 3 locales', () => {
-    expect(INVOICE_LABELS.en.demoNotice).toBe('DEMO — no tax value');
+  it('provides demo notices without em-dashes and full label keys for all 3 locales', () => {
+    expect(INVOICE_LABELS.en.demoNotice).toBe('DEMO, no tax value');
     expect(INVOICE_LABELS.ja.demoNotice).toBe('DEMO・税務上の効力はありません');
     expect(INVOICE_LABELS.vi.demoNotice).toBe('DEMO, không có giá trị thuế');
+    expect(INVOICE_LABELS.vi.colQuantity).toBe('Số lượng');
+    expect(INVOICE_LABELS.en.statusLabel).toBe('Status');
+    expect(INVOICE_LABELS.ja.statusLabel).toBe('状況');
+    expect(INVOICE_LABELS.vi.statusLabel).toBe('Trạng thái');
 
     const enKeys = Object.keys(INVOICE_LABELS.en).sort();
     expect(Object.keys(INVOICE_LABELS.ja).sort()).toEqual(enKeys);
     expect(Object.keys(INVOICE_LABELS.vi).sort()).toEqual(enKeys);
+    for (const locale of ['en', 'ja', 'vi'] as const) {
+      for (const value of Object.values(INVOICE_LABELS[locale])) {
+        expect(value).not.toMatch(/[\u2013\u2014]/);
+      }
+    }
   });
 
-  it('formats refund policy and line labels without cross-language leakage', () => {
+  it('formats payment method with cardBrand when present', () => {
+    const base = {
+      gateway: 'stripe' as const,
+      methodLabel: { en: 'Card', ja: 'カード', vi: 'Thẻ' },
+      cardBrand: 'Visa',
+      cardLast4: '4242',
+      transactionRef: 'pi_test',
+      paidAt: '2026-12-28T07:32:00.000Z',
+      status: 'paid' as const,
+    };
+    expect(formatPaymentMethod(base, 'en')).toBe('Visa ending in 4242');
+    expect(formatPaymentMethod(base, 'ja')).toBe('Visa（下4桁 4242）');
+    expect(formatPaymentMethod(base, 'vi')).toBe('Visa đuôi 4242');
+    expect(formatPaymentMethod({ ...base, cardBrand: null }, 'en')).toBe('Card, ending in 4242');
+    expect(formatPaymentMethod({ ...base, cardLast4: null }, 'en')).toBe('Card (Visa)');
+    expect(formatPaymentMethod({ ...base, cardBrand: null, cardLast4: null }, 'en')).toBe('Card');
+  });
+});
+
+describe('INVOICE_LABELS refund policy and line labels', () => {
+  it('formats refund policy sentences and separates race title from date/venue subtitle', () => {
     const policy = { fullBeforeHours: 168, partialBeforeHours: 48, partialBps: 5000 };
-    expect(formatRefundPolicySummary(policy, 'en').join(' ')).toContain('100%');
-    expect(formatRefundPolicySummary(policy, 'ja').join(' ')).toContain('7日');
-    expect(formatRefundPolicySummary(policy, 'vi').join(' ')).toContain('48 giờ');
+    expect(formatRefundPolicySummary(policy, 'en').join(' ')).toBe(
+      'Cancel more than 7 days before the first race: full refund. From 7 days to 48 hours before: 50%. Less than 48 hours: no refund. If the organiser cancels the race day: full refund.',
+    );
+    expect(formatRefundPolicySummary(policy, 'ja').join(' ')).toContain('全額返金');
+    expect(formatRefundPolicySummary(policy, 'vi').join(' ')).toContain('hoàn 100%');
     expect(formatRefundPolicySummary({ fullBeforeHours: 168, partialBeforeHours: 1, partialBps: 5050 }, 'en').join(' ')).toContain('50.5%');
     expect(formatRefundPolicySummary({ fullBeforeHours: 168, partialBeforeHours: 1, partialBps: 5050 }, 'en').join(' ')).toContain('1 hour');
 
-    expect(formatLineTitle(sampleTicketLine, 'en')).toBe(
-      'Tokyo Yushun, Sunday, May 30, 2027',
-    );
-    expect(formatLineTitle(sampleTicketLine, 'ja')).toBe('東京優駿（2027年5月30日(日)）');
-    expect(formatLineTitle(sampleTicketLine, 'vi')).toBe(
-      'Tokyo Yushun, Chủ nhật, 30/05/2027',
-    );
+    expect(formatLineTitle(sampleTicketLine, 'en')).toBe('Tokyo Yushun');
+    expect(formatLineTitle(sampleTicketLine, 'ja')).toBe('東京優駿');
+    expect(formatLineTitle(sampleTicketLine, 'vi')).toBe('Tokyo Yushun');
     expect(formatLineSubtitle(sampleTicketLine, 'en')).toBe(
-      'Tokyo Racecourse. Main Grandstand, seats C07, C08',
+      'Sunday, May 30, 2027 · Tokyo Racecourse · Main Grandstand, seats C07, C08',
     );
     expect(formatLineSubtitle(sampleTicketLine, 'ja')).toBe(
-      '東京競馬場 メインスタンド 座席 C07、C08',
+      '2027年5月30日（日） 東京競馬場・メインスタンド 座席 C07、C08',
     );
     expect(formatLineSubtitle(sampleTicketLine, 'vi')).toBe(
-      'Trường đua Tokyo. Khán đài Chính, ghế C07, C08',
+      'Chủ nhật, 30/05/2027 · Trường đua Tokyo · Khán đài Chính, ghế C07, C08',
     );
     expect(
       formatLineSubtitle({ ...sampleTicketLine, seatLabels: ['E8'], quantity: 1 }, 'en'),
-    ).toBe('Tokyo Racecourse. Main Grandstand, seat E8');
+    ).toBe('Sunday, May 30, 2027 · Tokyo Racecourse · Main Grandstand, seat E8');
   });
 });
