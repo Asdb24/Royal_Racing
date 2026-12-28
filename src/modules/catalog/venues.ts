@@ -12,6 +12,8 @@ import {
   venues,
 } from '@/db/schema';
 
+export type VenueDiscipline = 'gallop' | 'harness' | 'banei';
+
 export interface VenueListItem {
   id: number;
   slug: string;
@@ -24,7 +26,8 @@ export interface VenueListItem {
   lng: number;
   surface: Array<'dirt' | 'turf' | 'synthetic'>;
   direction: 'left' | 'right' | 'straight';
-  discipline: 'gallop' | 'harness' | 'banei';
+  disciplines: VenueDiscipline[];
+  discipline: VenueDiscipline;
   organiser: 'JRA' | 'NAR' | 'US';
   status: 'active' | 'seasonal' | 'suspended' | 'closed';
   circumferenceM: number | null;
@@ -68,7 +71,8 @@ export interface VenueDetail {
   lng: number;
   surface: Array<'dirt' | 'turf' | 'synthetic'>;
   direction: 'left' | 'right' | 'straight';
-  discipline: 'gallop' | 'harness' | 'banei';
+  disciplines: VenueDiscipline[];
+  discipline: VenueDiscipline;
   organiser: 'JRA' | 'NAR' | 'US';
   status: 'active' | 'seasonal' | 'suspended' | 'closed';
   circumferenceM: number | null;
@@ -124,6 +128,7 @@ export async function listVenues(
       lng: venues.lng,
       surface: venues.surface,
       direction: venues.direction,
+      disciplines: venues.disciplines,
       discipline: venues.discipline,
       organiser: venues.organiser,
       status: venues.status,

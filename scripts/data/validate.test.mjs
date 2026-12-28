@@ -112,7 +112,13 @@ function assertValidVenue(v, seen, orgCounts) {
   assert.notEqual(v.surface, 'both', `Legacy 'both' surface forbidden: ${v.slug}`);
   assert.match(v.surface, VENUE_SURFACE_RE, `Invalid canonical surface '${v.surface}' for ${v.slug}`);
   assert.ok(['left', 'right', 'straight'].includes(v.direction), `Bad direction: ${v.slug}`);
-  assert.ok(['gallop', 'harness', 'banei'].includes(v.discipline), `Bad discipline: ${v.slug}`);
+  const discParts = v.discipline.split(';');
+  assert.ok(
+    discParts.length > 0 &&
+      discParts.every((d) => ['gallop', 'harness', 'banei'].includes(d)) &&
+      new Set(discParts).size === discParts.length,
+    `Bad discipline '${v.discipline}': ${v.slug}`,
+  );
   assert.ok(['active', 'seasonal', 'suspended', 'closed'].includes(v.status), `Bad status: ${v.slug}`);
 
   const lat = Number(v.lat);
@@ -157,7 +163,10 @@ function assertValidRaceRow(r, spec, globalSlugs) {
   assert.equal(venue.organiser, spec.organiser, `${spec.file} organiser mismatch for ${r.slug}`);
   assert.notEqual(venue.status, 'closed', `${spec.file} race ${r.slug} on CLOSED venue ${r.venue_slug}`);
   assert.notEqual(venue.status, 'suspended', `${spec.file} race ${r.slug} on SUSPENDED venue ${r.venue_slug}`);
-  assert.equal(venue.discipline, 'gallop', `${spec.file} race ${r.slug} on non-gallop (${venue.discipline}) venue ${r.venue_slug}`);
+  assert.ok(
+    venue.discipline.split(';').includes('gallop'),
+    `${spec.file} race ${r.slug} on non-gallop (${venue.discipline}) venue ${r.venue_slug}`,
+  );
 
   if (r.surface !== 'jump') {
     const venueSurfaces = venue.surface.split(';');

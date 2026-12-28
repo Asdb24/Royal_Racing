@@ -143,13 +143,34 @@ describe('2027 real dataset eligibility and idempotency', () => {
     expect(onSaleDays).toHaveLength(0);
 
     const meadowlandsRaces = await db
-      .select({ discipline: races.discipline, venueDiscipline: venues.discipline })
+      .select({
+        discipline: races.discipline,
+        venueDiscipline: venues.discipline,
+        venueDisciplines: venues.disciplines,
+      })
       .from(races)
       .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
       .innerJoin(venues, eq(raceDays.venueId, venues.id))
       .where(eq(venues.slug, 'meadowlands'));
     expect(meadowlandsRaces).toHaveLength(54);
-    expect(meadowlandsRaces.every((r) => r.discipline === 'harness' && r.venueDiscipline === 'gallop')).toBe(true);
+    expect(
+      meadowlandsRaces.every(
+        (r) =>
+          r.discipline === 'harness' &&
+          r.venueDiscipline === 'gallop' &&
+          r.venueDisciplines.join(';') === 'gallop;harness',
+      ),
+    ).toBe(true);
+
+    const dualVenues = await db
+      .select({ slug: venues.slug, discipline: venues.discipline, disciplines: venues.disciplines })
+      .from(venues)
+      .where(inArray(venues.slug, ['cal-expo', 'hawthorne', 'meadowlands']));
+    expect(dualVenues.sort((a, b) => a.slug.localeCompare(b.slug))).toEqual([
+      { slug: 'cal-expo', discipline: 'gallop', disciplines: ['gallop', 'harness'] },
+      { slug: 'hawthorne', discipline: 'gallop', disciplines: ['gallop', 'harness'] },
+      { slug: 'meadowlands', discipline: 'gallop', disciplines: ['gallop', 'harness'] },
+    ]);
   });
 
   it('reports zero changes on check and re-import of real data', async () => {

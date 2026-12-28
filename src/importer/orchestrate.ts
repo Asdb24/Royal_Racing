@@ -64,13 +64,13 @@ function buildVenueRefMaps(
   const venueMetaBySlug = new Map<string, VenueRefMeta>();
   if (!replace && existingVenues) {
     for (const [slug, v] of existingVenues.bySlug) {
-      venueMetaBySlug.set(slug, { status: v.status, discipline: v.discipline });
+      venueMetaBySlug.set(slug, { status: v.status, disciplines: v.disciplines });
     }
   }
   for (const row of incomingVenues ?? []) {
     countryBySlug.set(row.data.slug, row.data.country);
     timezoneBySlug.set(row.data.slug, row.data.timezone);
-    venueMetaBySlug.set(row.data.slug, { status: row.data.status, discipline: row.data.discipline });
+    venueMetaBySlug.set(row.data.slug, { status: row.data.status, disciplines: row.data.discipline });
   }
   return { countryBySlug, timezoneBySlug, venueMetaBySlug };
 }

@@ -22,7 +22,7 @@ function seedBaseVenues(dir: string): void {
       'kasamatsu,Kasamatsu Racecourse,笠松競馬場,JP,Gifu,Asia/Tokyo,35.367,136.758,dirt,right,gallop,NAR,active,1100,https://www.kasamatsu-keiba.com',
       'obihiro,Obihiro Racecourse,帯広競馬場,JP,Hokkaido,Asia/Tokyo,42.922,143.164,dirt,straight,banei,NAR,active,200,https://www.banei-keiba.or.jp',
       'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
-      'meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.8175,-74.0725,dirt;turf,left,gallop,US,active,1609,https://playmeadowlands.com',
+      'meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.8175,-74.0725,dirt;turf,left,gallop;harness,US,active,1609,https://playmeadowlands.com',
       'the-red-mile,The Red Mile,,US,Kentucky,America/New_York,38.037,-84.512,dirt,left,harness,US,active,1609,https://www.redmileky.com',
     ].join('\n') + '\n',
   );
@@ -82,6 +82,7 @@ async function loadImportedBySlug(database: Db) {
       discipline: races.discipline,
       sourceGroup: races.sourceGroup,
       venueDiscipline: venues.discipline,
+      venueDisciplines: venues.disciplines,
     })
     .from(races)
     .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
@@ -104,8 +105,18 @@ describe('wave 2 importer format and idempotency', () => {
     expect(bySlug.get('kasamatsu-cup')).toMatchObject({ grade: null, localGrade: '重賞', discipline: 'gallop', sourceGroup: 'nar-local' });
     expect(bySlug.get('banei-kinen')).toMatchObject({ grade: null, localGrade: 'BG1', discipline: 'banei', sourceGroup: 'banei' });
     expect(bySlug.get('red-mile-trot')).toMatchObject({ grade: null, localGrade: null, discipline: 'harness', sourceGroup: 'us-harness' });
-    expect(bySlug.get('meadowlands-pace')).toMatchObject({ grade: null, discipline: 'harness', venueDiscipline: 'gallop' });
-    expect(bySlug.get('meadowlands-gallop')).toMatchObject({ grade: 'G3', discipline: 'gallop', venueDiscipline: 'gallop' });
+    expect(bySlug.get('meadowlands-pace')).toMatchObject({
+      grade: null,
+      discipline: 'harness',
+      venueDiscipline: 'gallop',
+      venueDisciplines: ['gallop', 'harness'],
+    });
+    expect(bySlug.get('meadowlands-gallop')).toMatchObject({
+      grade: 'G3',
+      discipline: 'gallop',
+      venueDiscipline: 'gallop',
+      venueDisciplines: ['gallop', 'harness'],
+    });
 
     expect(await db.select().from(stands)).toHaveLength(24);
     const [obihiroDay] = await db.select().from(raceDays).where(eq(raceDays.slug, 'obihiro-2027-03-21'));
@@ -173,4 +184,90 @@ describe('duplicate (slug, season) and discipline validation', () => {
     );
     expect(await db.select().from(raceDays)).toHaveLength(0);
   });
+
+  it('rejects harness races at meadowlands when venues.csv lists only gallop', async () => {
+    writeFixtureFile(
+      dir,
+      'venues.csv',
+      [
+        VENUES_HEADER,
+        'meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.8175,-74.0725,dirt;turf,left,gallop,US,active,1609,https://playmeadowlands.com',
+      ].join('\n') + '\n',
+    );
+    writeFixtureFile(
+      dir,
+      'seasons/2027/us-harness.csv',
+      [
+        LOCAL_HEADER,
+        'meadowlands-pace,Meadowlands Pace,,meadowlands,2027-07-10,tentative,,,,dirt,1609,false,,https://playmeadowlands.com',
+      ].join('\n') + '\n',
+    );
+    await expect(importAll(db, dir, { write: true })).rejects.toThrow(/meadowlands.*gallop.*harness/);
+    expect(await db.select().from(races)).toHaveLength(0);
+    expect(await db.select().from(raceDays)).toHaveLength(0);
+  });
+});
+
+describe('data-driven dual venue disciplines', () => {
+  it('supports data-driven dual disciplines for any venue slug and detects order changes', async () => {
+    writeFixtureFile(
+      dir,
+      'venues.csv',
+      [
+        VENUES_HEADER,
+        'dual-park,Dual Park,,US,Kentucky,America/New_York,38.0,-84.5,dirt;turf,left,harness;gallop,US,active,1609,https://example.com/dual',
+      ].join('\n') + '\n',
+    );
+    writeFixtureFile(
+      dir,
+      'seasons/2027/us-harness.csv',
+      [LOCAL_HEADER, 'dual-trot,Dual Trot,,dual-park,2027-07-10,tentative,,,,dirt,1609,false,,https://example.com/t'].join('\n') + '\n',
+    );
+    writeFixtureFile(
+      dir,
+      'seasons/2027/us-graded.csv',
+      [RACES_HEADER, 'dual-turf,Dual Turf,,dual-park,2027-09-01,tentative,G3,,turf,1800,false,,https://example.com/g'].join('\n') + '\n',
+    );
+
+    expect((await importAll(db, dir, { write: true })).ok).toBe(true);
+    let [v] = await db.select().from(venues).where(eq(venues.slug, 'dual-park'));
+    expect(v?.disciplines).toEqual(['harness', 'gallop']);
+    expect(v?.discipline).toBe('harness');
+
+    writeFixtureFile(
+      dir,
+      'venues.csv',
+      [
+        VENUES_HEADER,
+        'dual-park,Dual Park,,US,Kentucky,America/New_York,38.0,-84.5,dirt;turf,left,gallop;harness,US,active,1609,https://example.com/dual',
+      ].join('\n') + '\n',
+    );
+    const reordered = await importAll(db, dir, { write: true });
+    expect(reordered.ok).toBe(true);
+    expect(reordered.files.find((f) => f.file === 'venues.csv')).toMatchObject({ added: 0, changed: 1 });
+    [v] = await db.select().from(venues).where(eq(venues.slug, 'dual-park'));
+    expect(v?.disciplines).toEqual(['gallop', 'harness']);
+    expect(v?.discipline).toBe('gallop');
+
+    const again = await importAll(db, dir, { write: true });
+    expect(again.files.find((f) => f.file === 'venues.csv')).toMatchObject({ added: 0, changed: 0 });
+  });
+});
+
+describe('venue discipline CSV validation', () => {
+
+  it.each(['', 'gallop;', ';gallop', 'gallop;;harness', 'gallop;gallop', 'gallop;trotting'])(
+    'rejects invalid venue discipline CSV value %j',
+    async (badDisc) => {
+      writeFixtureFile(
+        dir,
+        'venues.csv',
+        [
+          VENUES_HEADER,
+          `bad-venue,Bad Venue,,US,Kentucky,America/New_York,38.0,-84.5,dirt,left,${badDisc},US,active,1609,https://example.com/bad`,
+        ].join('\n') + '\n',
+      );
+      await expect(importAll(db, dir, { write: true })).rejects.toThrow();
+    },
+  );
 });

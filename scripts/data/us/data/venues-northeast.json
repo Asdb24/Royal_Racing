@@ -292,7 +292,7 @@
     "lng": -74.0725,
     "surface": "dirt;turf",
     "direction": "left",
-    "discipline": "gallop",
+    "discipline": "gallop;harness",
     "organiser": "US",
     "status": "active",
     "circumference_m": 1609,

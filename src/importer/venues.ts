@@ -3,7 +3,7 @@ import type { Db } from '@/db/client';
 import { stands, venues } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
-import type { VenueRow, VenueSurface } from './rows';
+import type { VenueRow } from './rows';
 
 export const DEFAULT_STANDS = [
   { code: 'bend', kind: 'reserved', capacity: 180, covered: false, trackView: 'bend' },
@@ -36,7 +36,7 @@ export interface WrittenVenues {
   venuesWithNewStands: Set<number>;
 }
 
-function sameSurfaceArray(a: readonly VenueSurface[], b: readonly VenueSurface[]): boolean {
+function sameArray<T>(a: readonly T[], b: readonly T[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((v, i) => v === b[i]);
 }
@@ -50,9 +50,9 @@ function isVenueChanged(cur: VenueRecord, r: VenueRow): boolean {
     cur.timezone !== r.timezone ||
     cur.lat !== r.lat ||
     cur.lng !== r.lng ||
-    !sameSurfaceArray(cur.surface, r.surface) ||
+    !sameArray(cur.surface, r.surface) ||
     cur.direction !== r.direction ||
-    cur.discipline !== r.discipline ||
+    !sameArray(cur.disciplines, r.discipline) ||
     cur.organiser !== r.organiser ||
     cur.status !== r.status ||
     cur.circumferenceM !== r.circumference_m ||
@@ -160,7 +160,7 @@ const VENUE_UPDATE_SET = {
   lng: sql`excluded.lng`,
   surface: sql`excluded.surface`,
   direction: sql`excluded.direction`,
-  discipline: sql`excluded.discipline`,
+  disciplines: sql`excluded.disciplines`,
   organiser: sql`excluded.organiser`,
   status: sql`excluded.status`,
   circumferenceM: sql`excluded.circumference_m`,
@@ -179,7 +179,7 @@ function toVenueValues(r: VenueRow) {
     lng: r.lng,
     surface: r.surface,
     direction: r.direction,
-    discipline: r.discipline,
+    disciplines: r.discipline,
     organiser: r.organiser,
     status: r.status,
     circumferenceM: r.circumference_m,

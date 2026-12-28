@@ -58,17 +58,17 @@ function checkVenueAndSurface(
   if (venue.status === 'closed' || venue.status === 'suspended') {
     errors.push(`${prefix}: venue "${venueSlug}" has status "${venue.status}"`);
   }
+  const venueDisciplines = venue.discipline.split(';');
   if (ctx.group === 'nar-local') {
-    if (venue.organiser !== 'NAR' || venue.discipline !== 'gallop') {
+    if (venue.organiser !== 'NAR' || !venueDisciplines.includes('gallop')) {
       errors.push(`${prefix}: venue "${venueSlug}" is not an NAR gallop track`);
     }
   } else if (ctx.group === 'banei') {
-    if (venueSlug !== 'obihiro' || venue.discipline !== 'banei') {
+    if (venueSlug !== 'obihiro' || !venueDisciplines.includes('banei')) {
       errors.push(`${prefix}: banei race must use venue_slug "obihiro"`);
     }
   } else if (ctx.group === 'us-harness') {
-    const isAllowedDual = venueSlug === 'meadowlands';
-    if (venue.country !== 'US' || (venue.discipline !== 'harness' && !isAllowedDual)) {
+    if (venue.country !== 'US' || !venueDisciplines.includes('harness')) {
       errors.push(`${prefix}: venue "${venueSlug}" is not an eligible US harness track`);
     }
   }

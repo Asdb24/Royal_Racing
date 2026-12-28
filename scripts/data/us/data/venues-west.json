@@ -206,7 +206,7 @@
     "lng": -121.43412,
     "surface": "dirt",
     "direction": "left",
-    "discipline": "gallop",
+    "discipline": "gallop;harness",
     "organiser": "US",
     "status": "closed",
     "circumference_m": 1609,

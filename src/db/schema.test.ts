@@ -132,7 +132,7 @@ describe('content schema surfaces', () => {
         lng: -118.0439,
         surface: ['dirt', 'turf', 'synthetic'],
         direction: 'left',
-        discipline: 'gallop',
+        disciplines: ['gallop'],
         organiser: 'US',
         status: 'active',
         sourceUrl: 'https://example.com/multi',
@@ -151,7 +151,7 @@ describe('content schema surfaces', () => {
         lng: -118.0439,
         surface: [],
         direction: 'left',
-        discipline: 'gallop',
+        disciplines: ['gallop'],
         organiser: 'US',
         status: 'active',
         sourceUrl: 'https://example.com/empty',
@@ -190,7 +190,7 @@ describe('content schema synthetic race and urls', () => {
         lng: 139,
         surface: ['turf'],
         direction: 'left',
-        discipline: 'gallop',
+        disciplines: ['gallop'],
         organiser: 'JRA',
         status: 'active',
         sourceUrl: 'not-a-url',
@@ -209,5 +209,147 @@ describe('content schema synthetic race and urls', () => {
         sourceUrl: '',
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe('content schema venue disciplines', () => {
+  it('stores ordered disciplines array and keeps generated primary discipline in sync', async () => {
+    const [dual] = await db
+      .insert(venues)
+      .values({
+        slug: 'dual-gh',
+        nameEn: 'Dual GH',
+        country: 'US',
+        region: 'New Jersey',
+        timezone: 'America/New_York',
+        lat: 40.8175,
+        lng: -74.0725,
+        surface: ['dirt', 'turf'],
+        direction: 'left',
+        disciplines: ['gallop', 'harness'],
+        organiser: 'US',
+        status: 'active',
+        sourceUrl: 'https://example.com/dual-gh',
+      })
+      .returning();
+    expect(dual!.disciplines).toEqual(['gallop', 'harness']);
+    expect(dual!.discipline).toBe('gallop');
+
+    const [harnessFirst] = await db
+      .insert(venues)
+      .values({
+        slug: 'dual-hg',
+        nameEn: 'Dual HG',
+        country: 'US',
+        region: 'New Jersey',
+        timezone: 'America/New_York',
+        lat: 40.8175,
+        lng: -74.0725,
+        surface: ['dirt'],
+        direction: 'left',
+        disciplines: ['harness', 'gallop'],
+        organiser: 'US',
+        status: 'active',
+        sourceUrl: 'https://example.com/dual-hg',
+      })
+      .returning();
+    expect(harnessFirst!.disciplines).toEqual(['harness', 'gallop']);
+    expect(harnessFirst!.discipline).toBe('harness');
+
+    const [updated] = await db
+      .update(venues)
+      .set({ disciplines: ['harness', 'gallop'] })
+      .where(sql`${venues.id} = ${dual!.id}`)
+      .returning();
+    expect(updated!.disciplines).toEqual(['harness', 'gallop']);
+    expect(updated!.discipline).toBe('harness');
+  });
+});
+
+describe('content schema venue disciplines constraints', () => {
+  it('rejects empty, duplicate, NULL-element disciplines and direct writes to generated discipline', async () => {
+    await expect(
+      db.insert(venues).values({
+        slug: 'empty-disc',
+        nameEn: 'Empty Disc',
+        country: 'US',
+        region: 'Kentucky',
+        timezone: 'America/New_York',
+        lat: 38,
+        lng: -84,
+        surface: ['dirt'],
+        direction: 'left',
+        disciplines: [],
+        organiser: 'US',
+        status: 'active',
+        sourceUrl: 'https://example.com/empty-disc',
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      db.insert(venues).values({
+        slug: 'dup-disc',
+        nameEn: 'Dup Disc',
+        country: 'US',
+        region: 'Kentucky',
+        timezone: 'America/New_York',
+        lat: 38,
+        lng: -84,
+        surface: ['dirt'],
+        direction: 'left',
+        disciplines: ['gallop', 'gallop'],
+        organiser: 'US',
+        status: 'active',
+        sourceUrl: 'https://example.com/dup-disc',
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      db.execute(sql`
+        INSERT INTO venues (slug, name_en, country, region, timezone, lat, lng, surface, direction, disciplines, organiser, status, source_url)
+        VALUES ('null-disc', 'Null Disc', 'US', 'Kentucky', 'America/New_York', 38, -84, ARRAY['dirt']::venue_surface[], 'left', ARRAY['gallop', NULL]::discipline[], 'US', 'active', 'https://example.com/null-disc')
+      `),
+    ).rejects.toThrow();
+
+    await expect(
+      db.execute(sql`
+        INSERT INTO venues (slug, name_en, country, region, timezone, lat, lng, surface, direction, discipline, disciplines, organiser, status, source_url)
+        VALUES ('direct-disc', 'Direct Disc', 'US', 'Kentucky', 'America/New_York', 38, -84, ARRAY['dirt']::venue_surface[], 'left', 'harness'::discipline, ARRAY['gallop']::discipline[], 'US', 'active', 'https://example.com/direct-disc')
+      `),
+    ).rejects.toThrow();
+  });
+});
+
+describe('content schema migration 0002 to 0003 backfill', () => {
+  it('backfills existing venues rows cleanly when migrating from 0002 to 0003', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { PGlite } = await import('@electric-sql/pglite');
+    const migDir = path.resolve(import.meta.dirname, '../../drizzle');
+    const pg = new PGlite();
+    for (const file of [
+      '0000_square_greymalkin.sql',
+      '0001_smooth_marvel_zombies.sql',
+      '0002_woozy_magneto.sql',
+    ]) {
+      const sqlText = fs.readFileSync(path.join(migDir, file), 'utf8');
+      for (const stmt of sqlText.split('--> statement-breakpoint')) {
+        if (stmt.trim()) await pg.exec(stmt);
+      }
+    }
+    await pg.exec(`
+      INSERT INTO venues (slug, name_en, country, region, timezone, lat, lng, surface, direction, discipline, organiser, status, source_url)
+      VALUES ('legacy-harness', 'Legacy Harness', 'US', 'Kentucky', 'America/New_York', 38, -84, ARRAY['dirt']::venue_surface[], 'left', 'harness'::discipline, 'US', 'active', 'https://example.com/legacy-harness')
+    `);
+    const m3 = fs.readFileSync(path.join(migDir, '0003_aberrant_mentor.sql'), 'utf8');
+    for (const stmt of m3.split('--> statement-breakpoint')) {
+      if (stmt.trim()) await pg.exec(stmt);
+    }
+    const res = await pg.query<{ slug: string; discipline: string; disciplines: string[] }>(
+      `SELECT slug, discipline, disciplines::text[] AS disciplines FROM venues WHERE slug = 'legacy-harness'`,
+    );
+    expect(res.rows).toEqual([
+      { slug: 'legacy-harness', discipline: 'harness', disciplines: ['harness'] },
+    ]);
   });
 });

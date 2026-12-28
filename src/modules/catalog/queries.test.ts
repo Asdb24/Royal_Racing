@@ -28,6 +28,7 @@ function seedCatalogVenuesAndRaces(dir: string): void {
       'slug,name_en,name_ja,country,region,timezone,lat,lng,surface,direction,discipline,organiser,status,circumference_m,source_url',
       'nakayama,Nakayama Racecourse,中山競馬場,JP,Chiba,Asia/Tokyo,35.72556,139.9625,dirt;turf,right,gallop,JRA,active,1840,https://japanracing.jp/nakayama',
       'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
+      'meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.8175,-74.0725,dirt;turf,left,gallop;harness,US,active,1609,https://playmeadowlands.com',
     ].join('\n') + '\n',
   );
   writeFile(
@@ -103,22 +104,32 @@ afterEach(() => {
 });
 
 describe('catalog venue queries', () => {
-  it('lists venues with optional country filter and race counts', async () => {
+  it('lists venues with optional country filter, disciplines, and race counts', async () => {
     const all = await listVenues(db);
-    expect(all).toHaveLength(2);
+    expect(all).toHaveLength(3);
+    const meadowlands = all.find((v) => v.slug === 'meadowlands');
+    expect(meadowlands).toMatchObject({ discipline: 'gallop', disciplines: ['gallop', 'harness'] });
     const jp = await listVenues(db, { country: 'JP' });
     expect(jp).toHaveLength(1);
     expect(jp[0]!.slug).toBe('nakayama');
     expect(jp[0]!.surface).toEqual(['dirt', 'turf']);
+    expect(jp[0]!.discipline).toBe('gallop');
+    expect(jp[0]!.disciplines).toEqual(['gallop']);
     expect(jp[0]!.raceCount).toBe(1);
   });
 
-  it('returns venue events sorted ascending by year with linked horses', async () => {
+  it('returns venue events sorted ascending by year with linked horses and disciplines', async () => {
     expect(await getVenue(db, 'khong-co')).toBeNull();
     const venue = await getVenue(db, 'nakayama');
+    expect(venue!.discipline).toBe('gallop');
+    expect(venue!.disciplines).toEqual(['gallop']);
     expect(venue!.events.map((e) => e.year)).toEqual([1907, 1956, 2006]);
     expect(venue!.events[2]!.horses.map((h) => h.slug)).toEqual(['deep-impact']);
     expect(venue!.stands).toHaveLength(4);
+
+    const dual = await getVenue(db, 'meadowlands');
+    expect(dual!.discipline).toBe('gallop');
+    expect(dual!.disciplines).toEqual(['gallop', 'harness']);
   });
 });
 
