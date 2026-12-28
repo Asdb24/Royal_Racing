@@ -17,11 +17,11 @@ pegasus-world-cup-filly-and-mare-turf-invitational-stakes,Pegasus World Cup Fill
 pegasus-world-cup-invitational-stakes,Pegasus World Cup Invitational Stakes,,gulfstream-park,2027-01-30,confirmed,G1,,dirt,1811,false,,https://en.wikipedia.org/wiki/Pegasus_World_Cup
 pegasus-world-cup-turf-invitational-stakes,Pegasus World Cup Turf Invitational Stakes,,gulfstream-park,2027-01-30,confirmed,G1,,turf,1811,false,,https://en.wikipedia.org/wiki/Pegasus_World_Cup
 william-l-mcknight-stakes,William L. McKnight Stakes,,gulfstream-park,2027-01-30,confirmed,G3,,turf,2414,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-bayakoa-stakes-oaklawn-park,Bayakoa Stakes,,oaklawn-park,2027-01-30,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+bayakoa-stakes-oaklawn-park,Bayakoa Stakes,,oaklawn-park,2027-01-30,confirmed,G3,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 megahertz-stakes,Megahertz Stakes,,santa-anita,2027-01-30,confirmed,G3,,turf,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 san-pasqual-stakes,San Pasqual Stakes,,santa-anita,2027-01-30,confirmed,G3,,dirt,1811,false,,https://www.santaanita.com/racing-information/stakes-schedule/
-razorback-handicap,Razorback Handicap,,oaklawn-park,2027-02-06,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
-southwest-stakes,Southwest Stakes,,oaklawn-park,2027-02-06,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+razorback-handicap,Razorback Handicap,,oaklawn-park,2027-02-06,confirmed,G3,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+southwest-stakes,Southwest Stakes,,oaklawn-park,2027-02-06,confirmed,G3,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 d-wayne-lukas-stakes,D. Wayne Lukas Stakes,,santa-anita,2027-02-06,confirmed,G2,,dirt,1408,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 robert-b-lewis-stakes,Robert B. Lewis Stakes,,santa-anita,2027-02-06,confirmed,G3,,dirt,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 thunder-road-stakes,Thunder Road Stakes,,santa-anita,2027-02-06,confirmed,G3,,turf,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
@@ -35,7 +35,7 @@ san-marcos-stakes,San Marcos Stakes,,santa-anita,2027-02-13,confirmed,G3,,turf,2
 gotham-stakes,Gotham Stakes,,belmont-park,2027-02-20,confirmed,G3,,dirt,1811,false,,https://www.horseracingnation.com/p/stakes-schedule
 suburban-stakes,Suburban Stakes,,belmont-park,2027-02-20,confirmed,G2,,dirt,1811,false,,https://www.horseracingnation.com/p/stakes-schedule
 tom-fool-handicap,Tom Fool Handicap,,belmont-park,2027-02-20,confirmed,G3,,dirt,1207,false,,https://www.thoroughbreddailynews.com/graded-stakes-committee-holds-serve-with-408-races-no-grade-i-changes/
-honeybee-stakes,Honeybee Stakes,,oaklawn-park,2027-02-20,confirmed,G3,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+honeybee-stakes,Honeybee Stakes,,oaklawn-park,2027-02-20,confirmed,G3,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 canadian-turf-stakes,Canadian Turf Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,turf,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 davona-dale-stakes,Davona Dale Stakes,,gulfstream-park,2027-02-27,confirmed,G2,,dirt,1609,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 fountain-of-youth-stakes,Fountain of Youth Stakes,,gulfstream-park,2027-02-27,confirmed,G2,,dirt,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
@@ -46,7 +46,7 @@ mac-diarmida-stakes,Mac Diarmida Stakes,,gulfstream-park,2027-02-27,confirmed,G3
 the-very-one-stakes,The Very One Stakes,,gulfstream-park,2027-02-27,confirmed,G3,,turf,2213,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 santa-ysabel-stakes,Santa Ysabel Stakes,,santa-anita,2027-02-27,confirmed,G3,,dirt,1710,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 hurricane-bertie-stakes,Hurricane Bertie Stakes,,gulfstream-park,2027-03-06,confirmed,G3,,dirt,1308,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-azeri-stakes,Azeri Stakes,,oaklawn-park,2027-03-06,confirmed,G2,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+azeri-stakes,Azeri Stakes,,oaklawn-park,2027-03-06,confirmed,G2,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 beholder-mile-stakes,Beholder Mile Stakes,,santa-anita,2027-03-06,confirmed,G1,,dirt,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 frank-e-kilroe-mile-stakes,Frank E. Kilroe Mile Stakes,,santa-anita,2027-03-06,confirmed,G2,,turf,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 gamely-stakes,Gamely Stakes,,santa-anita,2027-03-06,confirmed,G1,,turf,1811,false,,https://www.santaanita.com/racing-information/stakes-schedule/
@@ -56,9 +56,9 @@ challenger-stakes,Challenger Stakes,,tampa-bay-downs,2027-03-06,confirmed,G3,,di
 florida-oaks,Florida Oaks,,tampa-bay-downs,2027-03-06,confirmed,G3,,turf,1710,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
 hillsborough-stakes,Hillsborough Stakes,,tampa-bay-downs,2027-03-06,confirmed,G2,,turf,1811,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
 tampa-bay-derby,Tampa Bay Derby,,tampa-bay-downs,2027-03-06,confirmed,G2,,dirt,1710,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
-essex-handicap,Essex Handicap,,oaklawn-park,2027-03-13,confirmed,G3,,dirt,1811,false,,https://oaklawn.com/racing/stakes-schedule/
-rebel-stakes,Rebel Stakes,,oaklawn-park,2027-03-13,confirmed,G2,,dirt,1811,false,,https://oaklawn.com/racing/stakes-schedule/
-whitmore-stakes,Whitmore Stakes,,oaklawn-park,2027-03-13,confirmed,G3,,dirt,1207,false,,https://oaklawn.com/racing/stakes-schedule/
+essex-handicap,Essex Handicap,,oaklawn-park,2027-03-13,confirmed,G3,,dirt,1811,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+rebel-stakes,Rebel Stakes,,oaklawn-park,2027-03-13,confirmed,G2,,dirt,1811,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+whitmore-stakes,Whitmore Stakes,,oaklawn-park,2027-03-13,confirmed,G3,,dirt,1207,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 san-simeon-stakes,San Simeon Stakes,,santa-anita,2027-03-13,confirmed,G3,,turf,1308,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 santa-ana-stakes,Santa Ana Stakes,,santa-anita,2027-03-14,confirmed,G3,,turf,2012,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 fair-grounds-oaks,Fair Grounds Oaks,,fair-grounds,2027-03-20,confirmed,G2,,dirt,1710,false,,https://www.fairgroundsracecourse.com/racing-information/horsemen/
@@ -73,7 +73,7 @@ ghostzapper-stakes,Ghostzapper Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,
 gulfstream-park-oaks,Gulfstream Park Oaks,,gulfstream-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 orchid-stakes,Orchid Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,turf,2414,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 pan-american-stakes,Pan American Stakes,,gulfstream-park,2027-03-27,confirmed,G3,,turf,2414,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-fantasy-stakes,Fantasy Stakes,,oaklawn-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+fantasy-stakes,Fantasy Stakes,,oaklawn-park,2027-03-27,confirmed,G2,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 san-luis-rey-stakes,San Luis Rey Stakes,,santa-anita,2027-03-27,confirmed,G3,,turf,2414,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 san-carlos-stakes,San Carlos Stakes,,santa-anita,2027-03-28,confirmed,G3,,dirt,1408,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 ashland-stakes,Ashland Stakes,,keeneland,2027-04-02,confirmed,G1,,dirt,1710,false,,https://www.kentuckyderby.com/tickets/2027/
@@ -92,15 +92,15 @@ commonwealth-stakes,Commonwealth Stakes,,keeneland,2027-04-10,tentative,G3,,dirt
 lexington-stakes,Lexington Stakes,,keeneland,2027-04-10,confirmed,G3,,dirt,1710,false,,https://www.kentuckyderby.com/tickets/2027/
 madison-stakes,Madison Stakes,,keeneland,2027-04-10,tentative,G1,,dirt,1408,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
 shakertown-stakes,Shakertown Stakes,,keeneland,2027-04-10,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
-arkansas-derby,Arkansas Derby,,oaklawn-park,2027-04-10,confirmed,G1,,dirt,1811,false,,https://oaklawn.com/racing/stakes-schedule/
-count-fleet-sprint-handicap,Count Fleet Sprint Handicap,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1207,false,,https://oaklawn.com/racing/stakes-schedule/
-matron-stakes-oaklawn-park,Matron Stakes,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1207,false,,https://oaklawn.com/racing/stakes-schedule/
-oaklawn-mile-stakes,Oaklawn Mile Stakes,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1609,false,,https://oaklawn.com/racing/stakes-schedule/
+arkansas-derby,Arkansas Derby,,oaklawn-park,2027-04-10,confirmed,G1,,dirt,1811,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+count-fleet-sprint-handicap,Count Fleet Sprint Handicap,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1207,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+matron-stakes-oaklawn-park,Matron Stakes,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1207,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+oaklawn-mile-stakes,Oaklawn Mile Stakes,,oaklawn-park,2027-04-10,confirmed,G3,,dirt,1609,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 limestone-stakes,Limestone Stakes,,keeneland,2027-04-16,tentative,G3,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
 makers-mark-mile-stakes,Maker's Mark Mile Stakes,,keeneland,2027-04-16,tentative,G1,,turf,1609,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
 jenny-wiley-stakes,Jenny Wiley Stakes,,keeneland,2027-04-17,tentative,G1,,turf,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
-apple-blossom-handicap,Apple Blossom Handicap,,oaklawn-park,2027-04-17,confirmed,G1,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
-oaklawn-handicap,Oaklawn Handicap,,oaklawn-park,2027-04-17,confirmed,G2,,dirt,1811,false,,https://oaklawn.com/racing/stakes-schedule/
+apple-blossom-handicap,Apple Blossom Handicap,,oaklawn-park,2027-04-17,confirmed,G1,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+oaklawn-handicap,Oaklawn Handicap,,oaklawn-park,2027-04-17,confirmed,G2,,dirt,1811,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 giants-causeway-stakes,Giant's Causeway Stakes,,keeneland,2027-04-18,tentative,G2,,turf,1106,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
 doubledogdare-stakes,Doubledogdare Stakes,,keeneland,2027-04-23,tentative,G2,,dirt,1710,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races
 ben-ali-stakes,Ben Ali Stakes,,keeneland,2027-04-24,tentative,G3,,dirt,1911,false,,https://en.wikipedia.org/wiki/List_of_American_and_Canadian_Graded_races

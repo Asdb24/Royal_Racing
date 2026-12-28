@@ -4,9 +4,20 @@ import { validateHorseJockeys } from './validators/horse-jockeys.ts';
 import { validateHorseTitles } from './validators/horse-titles.ts';
 import { validateHorses } from './validators/horses.ts';
 import { validateJockeys } from './validators/jockeys.ts';
-import { ALLOWED_VENUES, validateVenueEvents } from './validators/venue-events.ts';
+import { validateUsSchedule } from './validators/us-schedule.ts';
+import { validateVenueEventsUs } from './validators/venue-events-us.ts';
+import { validateVenueEvents } from './validators/venue-events.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
+
+function countErrorsByFile(errors: string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const err of errors) {
+    const file = err.split(':', 2)[0] ?? 'unknown';
+    counts.set(file, (counts.get(file) ?? 0) + 1);
+  }
+  return counts;
+}
 
 function main(): void {
   const ctx = createContext();
@@ -16,29 +27,37 @@ function main(): void {
   const jockeys = validateJockeys(ctx, DATA_DIR);
   const hjCount = validateHorseJockeys(ctx, DATA_DIR, horses.horseSlugs, jockeys.jockeySlugs);
   const events = validateVenueEvents(ctx, DATA_DIR, horses.horseSlugs);
+  const usSchedule = validateUsSchedule(ctx, DATA_DIR);
+  const usEvents = validateVenueEventsUs(ctx, DATA_DIR, horses.horseSlugs, usSchedule);
 
-  console.log('=== Content Validation Summary ===');
-  console.log(
-    `horses.csv:        ${horses.rowCount} rows (US=${horses.countByCountry['US']} [active=${horses.activeByCountry['US']}], JP=${horses.countByCountry['JP']} [active=${horses.activeByCountry['JP']}])`,
-  );
-  console.log(`horse-titles.csv:  ${titleCount} rows`);
-  console.log(`jockeys.csv:       ${jockeys.rowCount} rows (US=${jockeys.countByCountry['US']}, JP=${jockeys.countByCountry['JP']})`);
-  console.log(`horse-jockeys.csv: ${hjCount} rows`);
-  console.log(`venue-events.csv:  ${events.rowCount} rows`);
-  console.log('\nEvents per venue (founding count):');
-  for (const v of ALLOWED_VENUES) {
-    const count = events.eventCountByVenue[v] ?? 0;
-    const founding = events.foundingCountByVenue[v] ?? 0;
-    console.log(`  ${v.padEnd(16)} ${String(count).padStart(2)} (founding: ${founding})`);
+  const byFile = countErrorsByFile(ctx.errors);
+  const summaryRows: Array<[string, number]> = [
+    ['horses.csv', horses.rowCount],
+    ['horse-titles.csv', titleCount],
+    ['jockeys.csv', jockeys.rowCount],
+    ['horse-jockeys.csv', hjCount],
+    ['venue-events.csv', events.rowCount],
+    ['venues-us.csv', usSchedule.venuesRowCount],
+    ['seasons/2027/us-graded.csv', usSchedule.gradedRowCount],
+    ['seasons/2027/us-listed.csv', usSchedule.listedRowCount],
+    ['venue-events-us.csv', usEvents.rowCount],
+  ];
+
+  console.log('=== Unified Content & History Validation Summary ===');
+  for (const [file, rows] of summaryRows) {
+    const errCount = byFile.get(file) ?? 0;
+    console.log(`  ${file.padEnd(28)} ${String(rows).padStart(4)} rows  (${errCount} errors)`);
   }
+  console.log(
+    `\nUS history targets: ${usEvents.targetVenueCount} venues, ${usEvents.otherGradedCount} other graded, ${usEvents.closedVenueCount} closed`,
+  );
 
   if (ctx.errors.length > 0) {
     console.error(`\nFAILED with ${ctx.errors.length} error(s):`);
     for (const e of ctx.errors) console.error(`  - ${e}`);
     process.exit(1);
   }
-
-  console.log('\nOK: All content CSV checks passed.');
+  console.log('\nOK: All CSV checks passed.');
 }
 
 main();

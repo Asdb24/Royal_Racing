@@ -1,7 +1,7 @@
 slug,name_en,name_ja,venue_slug,on_date,date_status,grade,pending_grade,surface,distance_m,obstacle,start_local,source_url
 rampart-stakes,Rampart Stakes,,gulfstream-park,2027-01-01,confirmed,L,,dirt,1609,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 janus-stakes,Janus Stakes,,gulfstream-park,2027-01-02,confirmed,L,,turf,1006,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-smarty-jones-stakes,Smarty Jones Stakes,,oaklawn-park,2027-01-02,confirmed,L,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+smarty-jones-stakes,Smarty Jones Stakes,,oaklawn-park,2027-01-02,confirmed,L,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 santa-ynez-stakes,Santa Ynez Stakes,,santa-anita,2027-01-03,confirmed,L,,dirt,1408,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 toboggan-stakes,Toboggan Stakes,,belmont-park,2027-01-16,confirmed,L,,dirt,1106,false,,https://en.wikipedia.org/wiki/Toboggan_Stakes
 withers-stakes,Withers Stakes,,belmont-park,2027-01-16,confirmed,L,,dirt,1710,false,,https://en.wikipedia.org/wiki/Withers_Stakes
@@ -11,12 +11,12 @@ astra-stakes,Astra Stakes,,santa-anita,2027-01-18,confirmed,L,,turf,2414,false,,
 kittens-joy-stakes,Kitten's Joy Stakes,,gulfstream-park,2027-01-23,confirmed,L,,turf,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 swale-stakes,Swale Stakes,,gulfstream-park,2027-01-23,confirmed,L,,dirt,1408,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 sweetest-chant-stakes,Sweetest Chant Stakes,,gulfstream-park,2027-01-23,confirmed,L,,turf,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-king-cotton-stakes,King Cotton Stakes,,oaklawn-park,2027-01-23,confirmed,L,,dirt,1207,false,,https://oaklawn.com/racing/stakes-schedule/
-martha-washington-stakes,Martha Washington Stakes,,oaklawn-park,2027-01-23,confirmed,L,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+king-cotton-stakes,King Cotton Stakes,,oaklawn-park,2027-01-23,confirmed,L,,dirt,1207,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
+martha-washington-stakes,Martha Washington Stakes,,oaklawn-park,2027-01-23,confirmed,L,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 clockers-corner-stakes,Clocker's Corner Stakes,,santa-anita,2027-01-23,confirmed,L,,turf,1207,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 john-b-connally-turf-cup-stakes,John B. Connally Turf Cup Stakes,,sam-houston-race-park,2027-01-24,confirmed,L,,turf,2414,false,,https://en.wikipedia.org/wiki/Sam_Houston_Race_Park
 gulfstream-park-turf-sprint-stakes,Gulfstream Park Turf Sprint Stakes,,gulfstream-park,2027-01-30,confirmed,L,,turf,1006,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-american-beauty-stakes,American Beauty Stakes,,oaklawn-park,2027-01-30,confirmed,L,,dirt,1207,false,,https://oaklawn.com/racing/stakes-schedule/
+american-beauty-stakes,American Beauty Stakes,,oaklawn-park,2027-01-30,confirmed,L,,dirt,1207,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 las-virgenes-stakes,Las Virgenes Stakes,,santa-anita,2027-01-31,confirmed,L,,dirt,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 sweet-life-stakes,Sweet Life Stakes,,santa-anita,2027-02-06,confirmed,L,,turf,1308,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 pelican-stakes,Pelican Stakes,,tampa-bay-downs,2027-02-06,confirmed,L,,dirt,1207,false,,https://www.tampabaydowns.com/racing/betting/stakes-schedule/
@@ -36,7 +36,7 @@ wishing-well-stakes,Wishing Well Stakes,,santa-anita,2027-02-20,confirmed,L,,tur
 john-battaglia-memorial-stakes,John Battaglia Memorial Stakes,,turfway-park,2027-02-20,confirmed,L,,dirt,1710,false,,https://www.turfway.com/racing/stakes-schedule/
 sunland-park-derby,Sunland Park Derby,,sunland-park,2027-02-21,confirmed,L,,dirt,1710,false,,https://www.kentuckyderby.com/tickets/2027/
 colonel-liam-stakes,Colonel Liam Stakes,,gulfstream-park,2027-02-27,confirmed,L,,turf,1609,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-carousel-stakes,Carousel Stakes,,oaklawn-park,2027-02-27,confirmed,L,,dirt,1207,false,,https://oaklawn.com/racing/stakes-schedule/
+carousel-stakes,Carousel Stakes,,oaklawn-park,2027-02-27,confirmed,L,,dirt,1207,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 stymie-stakes,Stymie Stakes,,belmont-park,2027-03-06,tentative,L,,dirt,1609,false,,https://en.wikipedia.org/wiki/Stymie_Stakes
 silks-run-stakes,Silks Run Stakes,,gulfstream-park,2027-03-06,confirmed,L,,turf,1006,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 big-daddy-stakes,Big Daddy Stakes,,turfway-park,2027-03-06,confirmed,L,,dirt,1207,false,,https://www.turfway.com/racing/stakes-schedule/
@@ -50,7 +50,7 @@ sand-springs-stakes,Sand Springs Stakes,,gulfstream-park,2027-03-27,confirmed,L,
 sanibel-island-stakes,Sanibel Island Stakes,,gulfstream-park,2027-03-27,confirmed,L,,turf,1509,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 providencia-stakes,Providencia Stakes,,santa-anita,2027-04-04,confirmed,L,,turf,1811,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 lafayette-stakes,Lafayette Stakes,,keeneland,2027-04-09,tentative,L,,dirt,1408,false,,https://en.wikipedia.org/wiki/Keeneland
-temperence-hill-stakes,Temperence Hill Stakes,,oaklawn-park,2027-04-09,confirmed,L,,dirt,2414,false,,https://oaklawn.com/racing/stakes-schedule/
+temperence-hill-stakes,Temperence Hill Stakes,,oaklawn-park,2027-04-09,confirmed,L,,dirt,2414,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 excelsior-stakes,Excelsior Stakes,,belmont-park,2027-04-10,tentative,L,,dirt,2012,false,,https://en.wikipedia.org/wiki/Excelsior_Stakes
 john-shear-stakes,John Shear Stakes,,santa-anita,2027-04-18,confirmed,L,,turf,1308,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 plenty-of-grace-stakes,Plenty of Grace Stakes,,belmont-park,2027-04-23,tentative,L,,turf,1609,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
@@ -59,7 +59,7 @@ henry-s-clark-stakes,Henry S. Clark Stakes,,laurel-park,2027-04-24,tentative,L,,
 palisades-stakes,Palisades Stakes,,keeneland,2027-04-25,tentative,L,,turf,1106,false,,https://en.wikipedia.org/wiki/Keeneland
 santa-barbara-stakes,Santa Barbara Stakes,,santa-anita,2027-04-25,confirmed,L,,turf,2414,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 roxelana-stakes,Roxelana Stakes,,churchill-downs,2027-05-01,tentative,L,,dirt,1207,false,,https://www.churchilldowns.com/horsemen/
-lake-ouachita-stakes,Lake Ouachita Stakes,,oaklawn-park,2027-05-01,confirmed,L,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+lake-ouachita-stakes,Lake Ouachita Stakes,,oaklawn-park,2027-05-01,confirmed,L,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 memories-of-silver-stakes,Memories of Silver Stakes,,belmont-park,2027-05-02,tentative,L,,turf,1609,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
 wilshire-stakes,Wilshire Stakes,,santa-anita,2027-05-02,confirmed,L,,turf,1609,false,,https://www.santaanita.com/racing-information/stakes-schedule/
 isaac-murphy-marathon-stakes,Isaac Murphy Marathon Stakes,,churchill-downs,2027-05-05,tentative,L,,dirt,2414,false,,https://www.churchilldowns.com/horsemen/
@@ -180,7 +180,7 @@ chelsey-flower-stakes,Chelsey Flower Stakes,,belmont-park,2027-12-03,tentative,L
 noble-damsel-stakes,Noble Damsel Stakes,,belmont-park,2027-12-03,tentative,L,,turf,1609,false,,https://en.wikipedia.org/wiki/Noble_Damsel_Stakes
 pulpit-stakes,Pulpit Stakes,,gulfstream-park,2027-12-03,tentative,L,,turf,1509,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 fern-creek-stakes,Fern Creek Stakes,,churchill-downs,2027-12-04,tentative,L,,dirt,1308,false,,https://www.churchilldowns.com/horsemen/
-fifth-season-stakes,Fifth Season Stakes,,oaklawn-park,2027-12-04,tentative,L,,dirt,1609,false,,https://oaklawn.com/racing/stakes-schedule/
+fifth-season-stakes,Fifth Season Stakes,,oaklawn-park,2027-12-04,tentative,L,,dirt,1609,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 central-park-stakes,Central Park Stakes,,belmont-park,2027-12-05,tentative,L,,turf,1710,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
 lure-stakes-belmont-park,Lure Stakes,,belmont-park,2027-12-05,tentative,L,,turf,1609,false,,https://www.thoroughbreddailynews.com/wp-content/uploads/2026/12/2027-U.S.-Graded-and-Listed-Races.pdf
 stormy-liberal-stakes,Stormy Liberal Stakes,,del-mar,2027-12-05,tentative,L,,turf,1006,false,,https://www.dmtc.com/racing/stakes-schedule
@@ -193,7 +193,7 @@ tenacious-stakes,Tenacious Stakes,,fair-grounds,2027-12-18,tentative,L,,dirt,171
 tropical-park-derby,Tropical Park Derby,,gulfstream-park,2027-12-18,tentative,L,,turf,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 tropical-park-oaks,Tropical Park Oaks,,gulfstream-park,2027-12-18,tentative,L,,turf,1710,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 via-borghese-stakes,Via Borghese Stakes,,gulfstream-park,2027-12-18,tentative,L,,turf,2213,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-pippin-stakes,Pippin Stakes,,oaklawn-park,2027-12-18,tentative,L,,dirt,1710,false,,https://oaklawn.com/racing/stakes-schedule/
+pippin-stakes,Pippin Stakes,,oaklawn-park,2027-12-18,tentative,L,,dirt,1710,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 remington-springboard-mile-stakes,Remington Springboard Mile Stakes,,remington-park,2027-12-18,tentative,L,,dirt,1609,false,,https://www.remingtonpark.com/horsemen/
 holiday-cheer-stakes,Holiday Cheer Stakes,,turfway-park,2027-12-18,tentative,L,,dirt,1207,false,,https://www.turfway.com/racing/stakes-schedule/
 holiday-inaugural-stakes,Holiday Inaugural Stakes,,turfway-park,2027-12-18,tentative,L,,dirt,1207,false,,https://www.turfway.com/racing/stakes-schedule/
@@ -202,7 +202,7 @@ woodchopper-stakes,Woodchopper Stakes,,fair-grounds,2027-12-26,tentative,L,,turf
 ginger-brew-stakes,Ginger Brew Stakes,,gulfstream-park,2027-12-26,tentative,L,,turf,1609,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 mucho-macho-man-stakes,Mucho Macho Man Stakes,,gulfstream-park,2027-12-26,tentative,L,,dirt,1609,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
 suwannee-river-stakes,Suwannee River Stakes,,gulfstream-park,2027-12-26,tentative,L,,turf,1609,false,,https://www.gulfstreampark.com/racing/stakes-schedule/
-tinsel-stakes,Tinsel Stakes,,oaklawn-park,2027-12-26,tentative,L,,dirt,1811,false,,https://oaklawn.com/racing/stakes-schedule/
+tinsel-stakes,Tinsel Stakes,,oaklawn-park,2027-12-26,tentative,L,,dirt,1811,false,,https://www.oaklawn.com/site/assets/files/1110/stakes_schedule_26-27_revised.pdf
 blue-norther-stakes,Blue Norther Stakes,,santa-anita,2027-12-26,tentative,L,,turf,1609,false,,https://en.wikipedia.org/wiki/Blue_Norther_Stakes
 eddie-logan-stakes,Eddie Logan Stakes,,santa-anita,2027-12-26,tentative,L,,turf,1609,false,,https://en.wikipedia.org/wiki/Eddie_Logan_Stakes
 dania-beach-stakes,Dania Beach Stakes,,gulfstream-park,2027-12-30,tentative,L,,turf,1609,false,,https://www.gulfstreampark.com/racing/stakes-schedule/

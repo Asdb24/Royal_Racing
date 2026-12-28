@@ -101,24 +101,26 @@ function buildParsedCsv(
   ctx: ValidationContext,
   file: string,
   records: RawRecord[],
-  expectedHeaders: string[],
+  expectedHeaders?: string[],
 ): ParsedCsv | null {
   if (records.length === 0) {
     addError(ctx, file, 1, 'CSV file is empty.');
     return null;
   }
   const headers = records[0]!.values;
-  const headerMismatch =
-    headers.length !== expectedHeaders.length ||
-    headers.some((h, idx) => h !== expectedHeaders[idx]);
-  if (headerMismatch) {
-    addError(
-      ctx,
-      file,
-      1,
-      `Header mismatch. Expected "${expectedHeaders.join(',')}", got "${headers.join(',')}".`,
-    );
-    return null;
+  if (expectedHeaders) {
+    const headerMismatch =
+      headers.length !== expectedHeaders.length ||
+      headers.some((h, idx) => h !== expectedHeaders[idx]);
+    if (headerMismatch) {
+      addError(
+        ctx,
+        file,
+        1,
+        `Header mismatch. Expected "${expectedHeaders.join(',')}", got "${headers.join(',')}".`,
+      );
+      return null;
+    }
   }
 
   const rows: ParsedRow[] = [];
@@ -145,7 +147,7 @@ export function loadCsv(
   ctx: ValidationContext,
   dataDir: string,
   file: string,
-  expectedHeaders: string[],
+  expectedHeaders?: string[],
 ): ParsedCsv | null {
   const fullPath = path.join(dataDir, file);
   if (!fs.existsSync(fullPath)) {
