@@ -15,19 +15,11 @@ import { routing, type Locale } from '@/i18n/routing';
 import { GlobeIcon } from '@/ui/globe-icon';
 import { LocalePopover } from '@/ui/locale-popover';
 import { LOCALE_LABEL_KEY, computePopoverPosition } from '@/ui/locale-switch-helpers';
-
-function subscribeHash(callback: () => void): () => void {
-  window.addEventListener('hashchange', callback);
-  return () => window.removeEventListener('hashchange', callback);
-}
-
-function getHashSnapshot(): string {
-  return window.location.hash;
-}
-
-function getHashServerSnapshot(): string {
-  return '';
-}
+import {
+  getUrlHashServerSnapshot,
+  getUrlHashSnapshot,
+  subscribeUrlHash,
+} from '@/ui/url-hash';
 
 function usesNativeAnchor(): boolean {
   return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('anchor-name', '--rr-lang-anchor');
@@ -175,9 +167,9 @@ function LocaleSwitchClient({
 }) {
   const searchParams = useSearchParams();
   const hash = useSyncExternalStore(
-    subscribeHash,
-    getHashSnapshot,
-    getHashServerSnapshot,
+    subscribeUrlHash,
+    getUrlHashSnapshot,
+    getUrlHashServerSnapshot,
   );
 
   return (

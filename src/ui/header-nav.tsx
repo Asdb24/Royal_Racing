@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, type KeyboardEvent } from 'react';
+import { usePathname as useFullPathname } from 'next/navigation';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 
 export interface NavItem {
@@ -77,6 +78,7 @@ export function MobileMenu({
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
   const pathname = usePathname() || '/';
+  const fullPathname = useFullPathname() || '/';
   const currentItem = items.find((item) => isRouteActive(pathname, item.href));
   const currentOrder = currentItem?.order ?? -1;
 
@@ -88,6 +90,20 @@ export function MobileMenu({
       }
     }
   }
+
+  useEffect(() => {
+    closeDrawer(false);
+  }, [fullPathname]);
+
+  useEffect(() => {
+    const onHistoryChange = () => closeDrawer(false);
+    window.addEventListener('popstate', onHistoryChange);
+    window.addEventListener('hashchange', onHistoryChange);
+    return () => {
+      window.removeEventListener('popstate', onHistoryChange);
+      window.removeEventListener('hashchange', onHistoryChange);
+    };
+  }, []);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDetailsElement>): void {
     if (event.key === 'Escape' && detailsRef.current?.open) {
@@ -109,7 +125,14 @@ export function MobileMenu({
         {menuLabel}
       </summary>
 
-      <div className="w-full border-t border-rule pt-3 pb-2">
+      <div
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest('a')) {
+            closeDrawer(false);
+          }
+        }}
+        className="w-full border-t border-rule pt-3 pb-2"
+      >
         <nav aria-label={mainAria} className="flex flex-col gap-1">
           {items.map((item) => {
             const active = isRouteActive(pathname, item.href);

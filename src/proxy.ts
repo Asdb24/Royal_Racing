@@ -1,17 +1,10 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
+import { normalizePath } from './i18n/paths';
 import { routing, type Locale } from './i18n/routing';
 import { buildCspHeader, buildSecurityHeaders } from './security/headers';
 
 const intlMiddleware = createMiddleware(routing);
-
-function normalizePath(raw: string): string {
-  const sanitized = raw.replace(/[\u0000-\u001F\u007F]/g, '').replace(/\\/g, '/');
-  const collapsed = `/${sanitized.replace(/^\/+/, '')}`;
-  const resolved = new URL(collapsed, 'http://localhost');
-  const finalPath = `/${resolved.pathname.replace(/^\/+/, '')}`;
-  return finalPath || '/';
-}
 
 function stripLocalePrefix(pathname: string): string {
   const lower = pathname.toLowerCase();
@@ -61,21 +54,43 @@ function hasMalformedPercentEncoding(pathname: string): boolean {
   }
 }
 
+function safeRedirect(request: NextRequest, targetPath: string, nonce: string): NextResponse {
+  const target = new URL(`${targetPath}${request.nextUrl.search}`, request.nextUrl.origin);
+  if (target.origin !== request.nextUrl.origin) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL('/', request.nextUrl.origin), 308),
+      nonce,
+    );
+  }
+  return applySecurityHeaders(NextResponse.redirect(target, 308), nonce);
+}
+
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+
+  if (hasMalformedPercentEncoding(pathname)) {
+    return applySecurityHeaders(
+      new NextResponse('Bad Request', {
+        status: 400,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      }),
+      nonce,
+    );
+  }
+
   const defaultPrefix = `/${routing.defaultLocale.toLowerCase()}`;
   const lowerPath = pathname.toLowerCase();
-
   if (lowerPath === defaultPrefix || lowerPath.startsWith(`${defaultPrefix}/`)) {
     const stripped = normalizePath(
       lowerPath === defaultPrefix ? '/' : pathname.slice(defaultPrefix.length),
     );
-    const target = new URL(`${stripped}${search}`, request.nextUrl.origin);
-    if (target.origin !== request.nextUrl.origin) {
-      return applySecurityHeaders(NextResponse.redirect(new URL('/', request.nextUrl.origin), 308), nonce);
-    }
-    return applySecurityHeaders(NextResponse.redirect(target, 308), nonce);
+    return safeRedirect(request, stripped, nonce);
+  }
+
+  const canonicalPath = normalizePath(pathname);
+  if (pathname !== canonicalPath) {
+    return safeRedirect(request, canonicalPath, nonce);
   }
 
   const isDev = process.env.NODE_ENV === 'development';
@@ -84,11 +99,6 @@ export default function proxy(request: NextRequest) {
   request.headers.set('x-rr-search', search.startsWith('?') ? search.slice(1) : search);
   request.headers.set('x-rr-locale', resolveLocaleFromPath(pathname));
   request.headers.set('x-nonce', nonce);
-
-  if (hasMalformedPercentEncoding(pathname)) {
-    const fallback = NextResponse.next({ request: { headers: request.headers } });
-    return applySecurityHeaders(fallback, nonce);
-  }
 
   const response = intlMiddleware(request);
   const isRedirect = response.status >= 300 && response.status < 400;

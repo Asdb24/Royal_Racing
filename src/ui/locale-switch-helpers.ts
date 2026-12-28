@@ -1,8 +1,6 @@
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
-import { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG } from '@/ui/storage-keys';
-
-export { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG };
+import { markLocaleSwitchIntent } from '@/ui/scroll-memory';
 
 export const LOCALE_SHORT_CODES: Record<Locale, string> = {
   en: 'EN',
@@ -26,28 +24,21 @@ export function buildLocaleHref(
   return `${path}${query ? `?${query}` : ''}${hash}`;
 }
 
-export function markLocaleSwitch(event: React.MouseEvent<HTMLAnchorElement>): void {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return;
-  }
-  try {
-    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-    window.sessionStorage.setItem(LOCALE_SWITCH_FLAG, '1');
-    window.sessionStorage.setItem(
-      LOCALE_SCROLL_KEY,
-      JSON.stringify({ scrollY: window.scrollY, ratio }),
-    );
-  } catch {
-    // sessionStorage may be unavailable in restricted contexts
-  }
+export function isPlainClick(event: React.MouseEvent<HTMLAnchorElement>): boolean {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
+export function recordLocaleSwitch(targetPath: string): void {
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const ratio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+  markLocaleSwitchIntent(targetPath, window.scrollY, ratio);
 }
 
 export interface TriggerRect {

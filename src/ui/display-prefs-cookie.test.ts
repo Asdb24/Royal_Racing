@@ -34,4 +34,17 @@ describe('display-prefs-cookie', () => {
       motion: 'off',
     });
   });
+
+  it('uses the last value when duplicate keys appear in one cookie', () => {
+    expect(parseDisplayPrefsCookie('size=largest&size=normal&contrast=high&contrast=default')).toEqual({
+      size: 'normal',
+      contrast: 'default',
+      motion: 'default',
+    });
+    expect(parseDisplayPrefsCookie('size=normal&size=largest&motion=off&motion=default')).toEqual({
+      size: 'largest',
+      contrast: 'default',
+      motion: 'default',
+    });
+  });
 });

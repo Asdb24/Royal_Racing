@@ -1,9 +1,10 @@
 'use client';
 
 import NextLink from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { KeyboardEvent, RefObject } from 'react';
 import { routing, type Locale } from '@/i18n/routing';
-import { buildLocaleHref, markLocaleSwitch } from '@/ui/locale-switch-helpers';
+import { buildLocaleHref, isPlainClick, recordLocaleSwitch } from '@/ui/locale-switch-helpers';
 
 function CheckMark() {
   return (
@@ -73,6 +74,8 @@ export function LocalePopover({
   onSelectCurrent: () => void;
   onNavigate?: () => void;
 }) {
+  const router = useRouter();
+
   return (
     <div
       ref={popoverRef}
@@ -101,9 +104,16 @@ export function LocalePopover({
                     onSelectCurrent();
                     return;
                   }
-                  markLocaleSwitch(event);
+                  if (!isPlainClick(event)) return;
+                  const targetPath = buildLocaleHref(targetLocale, pathname, query, '');
+                  const liveHash = window.location.hash;
+                  recordLocaleSwitch(targetPath);
                   onNavigate?.();
                   popoverRef.current?.hidePopover?.();
+                  if (liveHash !== hash) {
+                    event.preventDefault();
+                    router.push(`${targetPath}${liveHash}`, { scroll: false });
+                  }
                 }}
                 className={
                   isCurrent
