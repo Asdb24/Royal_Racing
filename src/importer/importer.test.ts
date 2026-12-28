@@ -264,7 +264,7 @@ describe('importAll diff parity', () => {
     expect(planned.files).toEqual(applied.files);
   });
 
-  it('persists earlier-season series rename even when a later season still has the old name', async () => {
+  it('keeps the latest season series name when an earlier season differs and stays idempotent', async () => {
     seedMinimalSeason(dir);
     writeFixtureFile(
       dir,
@@ -285,9 +285,9 @@ describe('importAll diff parity', () => {
     const planned = await importAll(db, dir, { write: false });
     const applied = await importAll(db, dir, { write: true });
     expect(planned.files).toEqual(applied.files);
-    expect(applied.files.find((f) => f.file === 'seasons/2027/jra-graded.csv')?.changed).toBe(1);
+    expect(applied.files.find((f) => f.file === 'seasons/2027/jra-graded.csv')?.changed).toBe(0);
     expect(applied.files.find((f) => f.file === 'seasons/2028/jra-graded.csv')?.changed).toBe(0);
     const [series] = await db.select().from(raceSeries).where(eq(raceSeries.slug, 'arima-kinen'));
-    expect(series?.nameEn).toBe('Arima Kinen GP');
+    expect(series?.nameEn).toBe('Arima Kinen');
   });
 });

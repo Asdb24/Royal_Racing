@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { escapeLikePattern } from '@/db/like';
+import { normalizeSearchText } from '@/db/text';
 import {
   horseJockeys,
   horseTitles,
@@ -22,8 +23,8 @@ export async function listHorses(
   if (opts.legend !== undefined) {
     conditions.push(eq(horses.legend, opts.legend));
   }
-  const q = opts.q?.trim();
-  if (q) {
+  const q = opts.q === undefined ? '' : normalizeSearchText(opts.q);
+  if (q.length > 0) {
     const pattern = `%${escapeLikePattern(q)}%`;
     conditions.push(
       or(
@@ -35,10 +36,10 @@ export async function listHorses(
 
   const orderBy =
     opts.sort === 'wins'
-      ? [desc(horses.wins), asc(horses.name)]
+      ? [desc(horses.wins), asc(horses.name), asc(horses.slug)]
       : opts.sort === 'year'
-        ? [desc(horses.foaledYear), asc(horses.name)]
-        : [asc(horses.name)];
+        ? [desc(horses.foaledYear), asc(horses.name), asc(horses.slug)]
+        : [asc(horses.name), asc(horses.slug)];
 
   return db
     .select()
@@ -107,7 +108,7 @@ export async function getHorse(db: Db, slug: string) {
     .from(horseJockeys)
     .innerJoin(jockeys, eq(horseJockeys.jockeyId, jockeys.id))
     .where(eq(horseJockeys.horseId, horse.id))
-    .orderBy(asc(jockeys.name));
+    .orderBy(asc(jockeys.name), asc(jockeys.slug));
 
   const events = await loadHorseEvents(db, horse.id);
 

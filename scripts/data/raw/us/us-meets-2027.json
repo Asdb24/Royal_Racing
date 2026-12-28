@@ -356,6 +356,34 @@
         }
       ],
       "full_year": false
+    },
+    "saratoga": {
+      "source_url": "https://www.nyra.com/belmont/news/nyra-announces-2027-racing-schedule/",
+      "meets": [
+        {
+          "name": "Summer Meet",
+          "start": "2027-07-09",
+          "end": "2027-09-06",
+          "weekdays": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "source_url": "https://www.nyra.com/belmont/news/nyra-announces-2027-racing-schedule/"
+        },
+        {
+          "name": "Labor Day",
+          "start": "2027-09-06",
+          "end": "2027-09-06",
+          "weekdays": [
+            1
+          ],
+          "source_url": "https://www.nyra.com/belmont/news/nyra-announces-2027-racing-schedule/"
+        }
+      ],
+      "full_year": true
     }
   }
 }
