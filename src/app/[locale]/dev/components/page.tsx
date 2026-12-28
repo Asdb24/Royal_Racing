@@ -6,6 +6,7 @@ import { routing, type Locale } from '@/i18n/routing';
 import { PageTransition } from '@/ui/page-transition';
 import { isDevShowcaseEnabled } from './dev-guard';
 import { InteractiveSections } from './sections-interactive';
+import { MotionSections } from './sections-motion';
 import { VisualSections } from './sections-visual';
 import { SHOWCASE_COPY } from './showcase-copy';
 
@@ -62,6 +63,7 @@ export default async function DevComponentsPage({
         </div>
 
         <VisualSections locale={locale} copy={copy} />
+        <MotionSections locale={locale} />
         <InteractiveSections copy={copy} searchParams={resolvedSearchParams} />
       </div>
     </PageTransition>

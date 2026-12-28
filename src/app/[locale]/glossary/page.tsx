@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { parseRubySegments } from '@/i18n/ruby';
 import { buttonClasses } from '@/ui/button';
+import { Reveal } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
 
 const ITEM_KEYS = [
@@ -86,10 +87,12 @@ export default async function GlossaryPage() {
         </div>
 
         <dl className="mt-12 border-b border-rule">
-          {ITEM_KEYS.map((key) => (
-            <div
+          {ITEM_KEYS.map((key, index) => (
+            <Reveal
               key={key}
               id={key}
+              variant="rise"
+              immediate={index < 4}
               className="grid scroll-mt-6 grid-cols-1 gap-2 border-t border-rule py-6 min-[900px]:grid-cols-[minmax(0,320px)_1fr] min-[900px]:gap-10"
             >
               <dt className="text-[1.2rem] font-semibold text-ink">
@@ -99,7 +102,7 @@ export default async function GlossaryPage() {
                 </span>
               </dt>
               <dd className="rr-prose text-ink">{t(`items.${key}.definition`)}</dd>
-            </div>
+            </Reveal>
           ))}
         </dl>
 

@@ -1,0 +1,326 @@
+/* CSS-first scroll-driven motion system.
+ * Default state is ALWAYS fully visible so no-JS, print, Ctrl+F, #hash,
+ * focus, and back-navigation can never lose content.
+ */
+
+@keyframes rr-reveal-rise {
+  0% {
+    opacity: 0.25;
+    transform: translateY(24px);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rr-reveal-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rr-reveal-draw-path {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rr-reveal-settle {
+  0% {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rr-split-line-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes rr-parallax-drift {
+  from {
+    transform: translateY(calc(var(--rr-parallax-offset, 24px) * -1));
+  }
+  to {
+    transform: translateY(var(--rr-parallax-offset, 24px));
+  }
+}
+
+@keyframes rr-course-zoom {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.rr-split-line-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.rr-split-line-mask[data-space='1'] {
+  margin-inline-end: 0.26em;
+}
+
+.rr-split-line {
+  display: inline-block;
+}
+
+.rr-draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* ScrollScene defaults to normal static flow when JS is off, reduced-motion, or short viewport */
+.rr-scroll-scene {
+  position: relative;
+  height: auto;
+}
+
+.rr-scroll-scene-sticky {
+  position: static;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  html[data-motion-ready='1']:not([data-motion='off']) .rr-scroll-scene {
+    height: var(--rr-scene-height, 220vh);
+    view-timeline-name: --rr-course-scene;
+    view-timeline-axis: block;
+  }
+
+  html[data-motion-ready='1']:not([data-motion='off']) .rr-scroll-scene-sticky {
+    position: sticky;
+    top: var(--rr-header-offset, 84px);
+    min-height: calc(100svh - var(--rr-header-offset, 84px) - 24px);
+    display: flex;
+    align-items: center;
+    contain: layout style;
+  }
+
+  html[data-motion-ready='1']:not([data-motion='off']) .rr-course-scene-stage {
+    transform-origin: center center;
+    contain: layout style;
+    will-change: transform;
+  }
+
+  @supports (animation-timeline: view()) {
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-course-scene-stage {
+      animation: rr-course-zoom cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: --rr-course-scene;
+      animation-range: contain 0% contain 22%;
+    }
+  }
+}
+
+/* CourseScrollScene pure-CSS step + stand highlight (zero React re-renders on scroll) */
+.rr-course-scene-step {
+  transition: background-color 180ms var(--ease-rail), border-left-color 180ms var(--ease-rail);
+}
+
+html:not([data-motion='off']) .rr-course-scene-step[data-active='true'] {
+  border-left-color: var(--color-turf);
+  background-color: var(--color-mist);
+  color: var(--color-ink);
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand] .rr-stand-footprint rect {
+  transition:
+    fill-opacity 180ms var(--ease-rail),
+    fill 180ms var(--ease-rail),
+    stroke 180ms var(--ease-rail),
+    stroke-width 180ms var(--ease-rail);
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand=''] .rr-stand-footprint rect {
+  fill-opacity: 0.45;
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand]:not([data-active-stand='']) .rr-stand-footprint rect {
+  fill-opacity: 0.25;
+}
+
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='bend'] .rr-stand-footprint[data-footprint='bend'] rect,
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='main'] .rr-stand-footprint[data-footprint='main'] rect,
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='finish'] .rr-stand-footprint[data-footprint='finish'] rect,
+html:not([data-motion='off']) .rr-course-scene-body[data-active-stand='standing'] .rr-stand-footprint[data-footprint='standing'] rect {
+  fill: var(--color-turf);
+  fill-opacity: 1;
+  stroke: var(--color-ink);
+  stroke-width: 2.4;
+}
+
+/* Primary path: native CSS view() timeline (requires data-motion-ready so JS-off stays opacity: 1) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'] {
+      animation: rr-reveal-rise cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > * {
+      animation: rr-reveal-rise cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(1) {
+      animation-range: entry 0% cover 20%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(2) {
+      animation-range: entry 3% cover 23%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(3) {
+      animation-range: entry 6% cover 26%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(4) {
+      animation-range: entry 9% cover 29%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(5) {
+      animation-range: entry 12% cover 32%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(n + 6) {
+      animation-range: entry 15% cover 35%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] {
+      animation: none;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='draw']:not(:has(.rr-draw-path)) {
+      transform-origin: left center;
+      animation: rr-reveal-draw cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='draw'] .rr-draw-path {
+      animation: rr-reveal-draw-path cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='settle'] {
+      animation: rr-reveal-settle cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-split='1'] .rr-split-line {
+      animation: rr-split-line-rise cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range:
+        entry calc(var(--rr-line-index, 0) * 4%)
+        cover calc(22% + var(--rr-line-index, 0) * 4%);
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-parallax='1'] {
+      animation: rr-parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  /* Fallback path: only active when JS sets data-motion-io="1" (browsers without view()) */
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal='rise']:not([data-rr-visible='1']) {
+    opacity: 0.25;
+    transform: translateY(24px);
+  }
+
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal='settle']:not([data-rr-visible='1']) {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal='draw']:not([data-rr-visible='1']) {
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal] {
+    transition:
+      opacity 420ms var(--ease-rail),
+      transform 420ms var(--ease-rail);
+  }
+}
+
+/* Guaranteed visibility for focus, #hash targets, and printing */
+[data-rr-reveal]:focus-within,
+[data-rr-reveal]:target,
+[data-rr-reveal]:has(:target),
+:target [data-rr-reveal],
+[data-rr-split]:focus-within,
+[data-rr-split]:target {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+[data-rr-reveal]:focus-within .rr-draw-path,
+[data-rr-reveal]:target .rr-draw-path {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}
+
+[data-rr-reveal]:focus-within > *,
+[data-rr-reveal]:target > *,
+[data-rr-split]:focus-within .rr-split-line,
+[data-rr-split]:target .rr-split-line {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media print {
+  [data-rr-reveal],
+  [data-rr-reveal] > *,
+  [data-rr-split] .rr-split-line,
+  [data-rr-parallax],
+  .rr-draw-path {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .rr-scroll-scene {
+    height: auto !important;
+  }
+
+  .rr-scroll-scene-sticky {
+    position: static !important;
+    min-height: 0 !important;
+  }
+}
