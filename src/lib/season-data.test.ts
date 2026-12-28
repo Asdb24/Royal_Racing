@@ -2,6 +2,7 @@ import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { createTestDb } from '@/db/testing';
+import { countSeasonRaces } from '@/importer/data-test-fixtures';
 import { importAll } from '@/importer/plan';
 import { listRaces } from '@/modules/race-days';
 import {
@@ -15,6 +16,7 @@ import {
 import { parseSeasonSearchParams } from './season-params';
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../data');
+const RACES_2027 = countSeasonRaces(DATA_DIR, 2027);
 let db: Db;
 
 beforeAll(async () => {
@@ -27,7 +29,7 @@ describe('season-data venue counts and normalized queries', () => {
   it('matches venue race counts with active country, month, and grade filters', async () => {
     const now = new Date('2027-01-01T00:00:00Z');
     const allCounts = await queryFilteredVenueCounts(db, { page: 1 }, { now });
-    expect(allCounts.reduce((acc, row) => acc + row.raceCount, 0)).toBe(1197);
+    expect(allCounts.reduce((acc, row) => acc + row.raceCount, 0)).toBe(RACES_2027);
     const jpMayG1 = await queryFilteredVenueCounts(db, { country: 'JP', month: 5, grade: 'G1', page: 1 }, { now });
     expect(jpMayG1.find((row) => row.slug === 'tokyo')?.raceCount).toBeGreaterThanOrEqual(1);
     expect(jpMayG1.every((row) => row.raceCount > 0)).toBe(true);
@@ -52,7 +54,7 @@ describe('season-data venue counts and normalized queries', () => {
     const upcomingTotal = (await queryFilteredVenueCounts(db, { page: 1 }, { now: midYear })).reduce((a, r) => a + r.raceCount, 0);
     const fullTotal = (await queryFilteredVenueCounts(db, { view: 'all', page: 1 }, { now: midYear })).reduce((a, r) => a + r.raceCount, 0);
     expect(upcomingTotal).toBeLessThan(fullTotal);
-    expect(fullTotal).toBe(1197);
+    expect(fullTotal).toBe(RACES_2027);
   });
 });
 
@@ -65,7 +67,7 @@ describe('season separation and biggest race days', () => {
 
     const upcoming = await querySeasonRaces(db, { page: 1 }, 2027, { now: midYear });
     const allDates = await querySeasonRaces(db, { view: 'all', page: 1 }, 2027, { now: midYear });
-    expect(allDates.total).toBe(1197);
+    expect(allDates.total).toBe(RACES_2027);
     expect(upcoming.total).toBeLessThan(allDates.total);
     expect(upcoming.items.every((item) => item.season === 2027)).toBe(true);
     expect(allDates.items.every((item) => item.season === 2027)).toBe(true);

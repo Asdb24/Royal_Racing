@@ -1,0 +1,117 @@
+.rr-timeline {
+  position: relative;
+  list-style: none;
+  padding: 0 0 0 40px;
+}
+
+.rr-timeline::before,
+.rr-timeline::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  width: 1.6px;
+  background-color: var(--color-ink);
+  transform-origin: top center;
+}
+
+.rr-timeline::before {
+  left: 0;
+}
+
+.rr-timeline::after {
+  left: 9px;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='off']) .rr-timeline::before,
+    html:not([data-motion='off']) .rr-timeline::after {
+      animation: rr-timeline-rail-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 65%;
+    }
+  }
+}
+
+@keyframes rr-timeline-rail-grow {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0.25;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.rr-timeline-item {
+  position: relative;
+  scroll-margin-top: 24px;
+}
+
+.rr-timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -42px;
+  top: 24px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--color-ink);
+  border: 3px solid var(--color-paper);
+  z-index: 1;
+}
+
+.rr-timeline-item[data-featured='true']::before {
+  left: -45px;
+  top: 36px;
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+.rr-timeline-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.rr-timeline-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rr-timeline-details > summary::before {
+  content: '+';
+  display: inline-flex;
+  width: 1.25rem;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.rr-timeline-details[open] > summary::before {
+  content: '−';
+}
+
+@media (forced-colors: active) {
+  .rr-timeline::before,
+  .rr-timeline::after {
+    background-color: CanvasText;
+  }
+
+  .rr-timeline-item::before {
+    background-color: CanvasText;
+    border-color: Canvas;
+  }
+
+  .rr-timeline-item[data-featured='true']::before {
+    box-shadow: 0 0 0 2px CanvasText;
+  }
+
+  .rr-timeline-chip[aria-current='true'],
+  .rr-badge-solid {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}

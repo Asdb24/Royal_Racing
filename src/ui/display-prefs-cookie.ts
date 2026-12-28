@@ -33,9 +33,9 @@ export function parseDisplayPrefsCookie(raw: string | undefined): DisplayPrefs {
   }
 
   const params = new URLSearchParams(decoded);
-  const size = params.get('size');
-  const contrast = params.get('contrast');
-  const motion = params.get('motion');
+  const size = params.getAll('size').at(-1) ?? null;
+  const contrast = params.getAll('contrast').at(-1) ?? null;
+  const motion = params.getAll('motion').at(-1) ?? null;
 
   return {
     size: VALID_SIZES.has(size as TextSizePref)

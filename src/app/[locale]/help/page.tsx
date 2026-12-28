@@ -5,6 +5,7 @@ import { buildPageMetadata } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { buttonClasses } from '@/ui/button';
+import { Reveal } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
 
 export async function generateMetadata({
@@ -48,28 +49,40 @@ export default async function HelpPage() {
             <p className="mt-3 text-ink">{t('stepsBody')}</p>
           </section>
 
-          <section aria-labelledby="help-display" className="mt-10 border-t border-rule pt-8">
+          <Reveal variant="draw" className="mt-10 border-t border-rule">
+            <span className="block" />
+          </Reveal>
+          <Reveal as="section" variant="rise" aria-labelledby="help-display" className="pt-8">
             <h2 id="help-display" className="text-[1.4rem] font-semibold text-ink">
               {t('displayHeading')}
             </h2>
             <p className="mt-3 text-ink">{t('displayBody')}</p>
-          </section>
+          </Reveal>
 
-          <section aria-labelledby="help-keyboard" className="mt-10 border-t border-rule pt-8">
+          <Reveal variant="draw" className="mt-10 border-t border-rule">
+            <span className="block" />
+          </Reveal>
+          <Reveal as="section" variant="rise" aria-labelledby="help-keyboard" className="pt-8">
             <h2 id="help-keyboard" className="text-[1.4rem] font-semibold text-ink">
               {t('keyboardHeading')}
             </h2>
             <p className="mt-3 text-ink">{t('keyboardBody')}</p>
-          </section>
+          </Reveal>
 
-          <section aria-labelledby="help-demo" className="mt-10 border-t border-rule pt-8">
+          <Reveal variant="draw" className="mt-10 border-t border-rule">
+            <span className="block" />
+          </Reveal>
+          <Reveal as="section" variant="rise" aria-labelledby="help-demo" className="pt-8">
             <h2 id="help-demo" className="text-[1.4rem] font-semibold text-ink">
               {t('demoHeading')}
             </h2>
             <p className="mt-3 text-ink">{t('demoBody')}</p>
-          </section>
+          </Reveal>
 
-          <section aria-labelledby="help-links" className="mt-10 border-t border-rule pt-8">
+          <Reveal variant="draw" className="mt-10 border-t border-rule">
+            <span className="block" />
+          </Reveal>
+          <Reveal as="section" variant="rise" aria-labelledby="help-links" className="pt-8">
             <h2 id="help-links" className="text-[1.4rem] font-semibold text-ink">
               {t('linksHeading')}
             </h2>
@@ -96,7 +109,7 @@ export default async function HelpPage() {
                 {t('backHome')}
               </Link>
             </div>
-          </section>
+          </Reveal>
         </div>
       </div>
     </PageTransition>

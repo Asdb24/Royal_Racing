@@ -8,4 +8,7 @@ export {
   type VenueEventHorseLink,
   type VenueEventItem,
   type VenueListItem,
+  type VenueListSort,
+  type VenueUpcomingHeadlineRace,
+  type VenueUpcomingRaceDay,
 } from './venues';
