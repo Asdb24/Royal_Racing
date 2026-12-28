@@ -1,0 +1,28 @@
+slug,name_en,name_ja,country,region,timezone,lat,lng,surface,direction,discipline,organiser,status,circumference_m,source_url
+sapporo,Sapporo Racecourse,札幌競馬場,JP,Hokkaido,Asia/Tokyo,43.07778,141.32556,both,right,gallop,JRA,seasonal,1641,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/sapporo.html
+hakodate,Hakodate Racecourse,函館競馬場,JP,Hokkaido,Asia/Tokyo,41.78064,140.77533,both,right,gallop,JRA,seasonal,1627,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/hakodate.html
+fukushima,Fukushima Racecourse,福島競馬場,JP,Fukushima,Asia/Tokyo,37.76456,140.48253,both,right,gallop,JRA,active,1600,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/fukushima.html
+niigata,Niigata Racecourse,新潟競馬場,JP,Niigata,Asia/Tokyo,37.94764,139.18645,both,left,gallop,JRA,active,2223,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/niigata.html
+tokyo,Tokyo Racecourse,東京競馬場,JP,Tokyo,Asia/Tokyo,35.66250,139.48500,both,left,gallop,JRA,active,2083,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/tokyo.html
+nakayama,Nakayama Racecourse,中山競馬場,JP,Chiba,Asia/Tokyo,35.72556,139.96250,both,right,gallop,JRA,active,1840,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/nakayama.html
+chukyo,Chukyo Racecourse,中京競馬場,JP,Aichi,Asia/Tokyo,35.06674,136.98944,both,left,gallop,JRA,active,1706,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/chukyo.html
+kyoto,Kyoto Racecourse,京都競馬場,JP,Kyoto,Asia/Tokyo,34.90667,135.72500,both,right,gallop,JRA,active,1894,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/kyoto.html
+hanshin,Hanshin Racecourse,阪神競馬場,JP,Hyogo,Asia/Tokyo,34.78108,135.36300,both,right,gallop,JRA,active,2089,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/hanshin.html
+kokura,Kokura Racecourse,小倉競馬場,JP,Fukuoka,Asia/Tokyo,33.84300,130.87275,both,right,gallop,JRA,active,1615,https://japanracing.jp/en/racing/go_racing/jra_racecourses/course_details/kokura.html
+monbetsu,Monbetsu Racecourse,門別競馬場,JP,Hokkaido,Asia/Tokyo,42.53794,142.00297,dirt,right,gallop,NAR,seasonal,1600,https://ja.wikipedia.org/wiki/%E9%96%80%E5%88%A5%E7%AB%B6%E9%A6%AC%E5%A0%B4
+morioka,Morioka Racecourse,盛岡競馬場,JP,Iwate,Asia/Tokyo,39.69082,141.22007,both,left,gallop,NAR,active,1600,https://ja.wikipedia.org/wiki/%E7%9B%9B%E5%B2%A1%E7%AB%B6%E9%A6%AC%E5%A0%B4
+mizusawa,Mizusawa Racecourse,水沢競馬場,JP,Iwate,Asia/Tokyo,39.12994,141.17033,dirt,right,gallop,NAR,active,1200,https://ja.wikipedia.org/wiki/%E6%B0%B4%E6%B2%A2%E7%AB%B6%E9%A6%AC%E5%A0%B4
+urawa,Urawa Racecourse,浦和競馬場,JP,Saitama,Asia/Tokyo,35.85781,139.67039,dirt,left,gallop,NAR,active,1200,https://ja.wikipedia.org/wiki/%E6%B5%A6%E5%92%8C%E7%AB%B6%E9%A6%AC%E5%A0%B4
+funabashi,Funabashi Racecourse,船橋競馬場,JP,Chiba,Asia/Tokyo,35.68472,139.99778,dirt,left,gallop,NAR,active,1400,https://ja.wikipedia.org/wiki/%E8%88%B9%E6%A9%8B%E7%AB%B6%E9%A6%AC%E5%A0%B4
+oi,Oi Racecourse,大井競馬場,JP,Tokyo,Asia/Tokyo,35.59134,139.74261,dirt,right,gallop,NAR,active,1600,https://ja.wikipedia.org/wiki/%E5%A4%A7%E4%BA%95%E7%AB%B6%E9%A6%AC%E5%A0%B4
+kawasaki,Kawasaki Racecourse,川崎競馬場,JP,Kanagawa,Asia/Tokyo,35.53236,139.71067,dirt,left,gallop,NAR,active,1200,https://ja.wikipedia.org/wiki/%E5%B7%9D%E5%B4%8E%E7%AB%B6%E9%A6%AC%E5%A0%B4
+kanazawa,Kanazawa Racecourse,金沢競馬場,JP,Ishikawa,Asia/Tokyo,36.63644,136.67475,dirt,right,gallop,NAR,seasonal,1200,https://ja.wikipedia.org/wiki/%E9%87%91%E6%B2%A2%E7%AB%B6%E9%A6%AC%E5%A0%B4
+kasamatsu,Kasamatsu Racecourse,笠松競馬場,JP,Gifu,Asia/Tokyo,35.37217,136.76753,dirt,right,gallop,NAR,active,1100,https://ja.wikipedia.org/wiki/%E7%AC%A0%E6%9D%BE%E7%AB%B6%E9%A6%AC%E5%A0%B4
+nagoya,Nagoya Racecourse,名古屋競馬場,JP,Aichi,Asia/Tokyo,35.05245,136.78373,dirt,right,gallop,NAR,active,1180,https://ja.wikipedia.org/wiki/%E5%90%8D%E5%8F%A4%E5%B1%8B%E7%AB%B6%E9%A6%AC%E5%A0%B4
+sonoda,Sonoda Racecourse,園田競馬場,JP,Hyogo,Asia/Tokyo,34.76658,135.44519,dirt,right,gallop,NAR,active,1051,https://ja.wikipedia.org/wiki/%E5%9C%92%E7%94%B0%E7%AB%B6%E9%A6%AC%E5%A0%B4
+himeji,Himeji Racecourse,姫路競馬場,JP,Hyogo,Asia/Tokyo,34.85628,134.70122,dirt,right,gallop,NAR,seasonal,1200,https://ja.wikipedia.org/wiki/%E5%A7%AB%E8%B7%AF%E7%AB%B6%E9%A6%AC%E5%A0%B4
+kochi,Kochi Racecourse,高知競馬場,JP,Kochi,Asia/Tokyo,33.50319,133.53056,dirt,right,gallop,NAR,active,1100,https://ja.wikipedia.org/wiki/%E9%AB%98%E7%9F%A5%E7%AB%B6%E9%A6%AC%E5%A0%B4
+saga,Saga Racecourse,佐賀競馬場,JP,Saga,Asia/Tokyo,33.34936,130.47086,dirt,right,gallop,NAR,active,1100,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%B3%80%E7%AB%B6%E9%A6%AC%E5%A0%B4
+obihiro,Obihiro Racecourse,帯広競馬場,JP,Hokkaido,Asia/Tokyo,42.92100,143.18217,dirt,straight,banei,NAR,active,200,https://ja.wikipedia.org/wiki/%E5%B8%AF%E5%BA%83%E7%AB%B6%E9%A6%AC%E5%A0%B4
+churchill-downs,Churchill Downs,チャーチルダウンズ競馬場,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,both,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Churchill_Downs
+belmont-park,Belmont Park,ベルモントパーク競馬場,US,New York,America/New_York,40.71500,-73.72278,both,left,gallop,US,active,2414,https://en.wikipedia.org/wiki/Belmont_Park
