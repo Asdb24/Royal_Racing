@@ -52,6 +52,7 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 - **Thời gian:** cột `timestamptz`; hạn giữ ghế và giờ đóng bán so với `now()` của database.
 - **Tiền:** số nguyên theo đơn vị nhỏ nhất, kèm `currency`.
 - **Test database:** PGlite cho truy vấn và ràng buộc. Từ giai đoạn 3, mọi test có nhiều kết nối cùng lúc chạy trên **PostgreSQL thật**, vì PGlite chỉ có một kết nối.
+- **Tài khoản:** không viết sẵn tài khoản hay mật khẩu nào trong code, dữ liệu mẫu, README hay image. Khách tự đăng ký. Quản trị đầu tiên là một tài khoản đăng ký bình thường, được nâng quyền bằng lệnh chạy trên máy chủ (`npm run admin:grant -- <email>`, giai đoạn 5). Tài khoản dùng thử ở giai đoạn 6 không có mật khẩu. Test tự tạo tài khoản ngẫu nhiên.
 - **Thứ tự khoá trong giao dịch:** `users` → `orders` → `seats` theo `id` → `seat_claims`. Không đảo.
 - **Nhánh:** mỗi giai đoạn một nhánh và một pull request vào `rebuild`. Chủ repo đã đồng ý push và mở pull request; gộp thì để chủ repo quyết.
 
@@ -74,4 +75,4 @@ Các tên dưới đây chốt sớm để plan sau không đặt lệch nhau.
 - **3:** đã kiểm tra, xem đầu plan giai đoạn 3. Nhà cung cấp email thật chọn ở giai đoạn 6.
 - **4:** đơn `cancelled` do khách chọn lại ghế vẫn có thể nhận tiền về muộn: phải hoàn 100%. Thời hạn ngắn nhất của phiên Stripe Checkout là 30 phút, dài hơn 10 phút giữ ghế, nên phải chủ động huỷ phiên và xử lý tiền về muộn. Kiểm tra thư viện PDF với dấu tiếng Việt và chữ Nhật trước khi chọn.
 - **5:** thư viện quét QR trên Safari iPhone; camera cần HTTPS.
-- **6:** gói miễn phí hiện hành của nơi đặt ứng dụng và database, nhất là việc chạy theo lịch và ngủ khi không ai dùng. Xoá mật khẩu khỏi lịch sử git: hỏi chủ repo trước, và làm trước khi repo thành public.
+- **6:** gói miễn phí hiện hành của nơi đặt ứng dụng và database, nhất là việc chạy theo lịch và ngủ khi không ai dùng.
