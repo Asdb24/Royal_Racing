@@ -1,128 +1,25 @@
 import { z } from 'zod';
+import {
+  HEX_COLOR_RE,
+  SLUG_RE,
+  VENUE_SURFACES,
+  boolSchema,
+  dateSchema,
+  finiteNumber,
+  httpUrlSchema,
+  integerInRange,
+  nonEmptyText,
+  optionalDateSchema,
+  optionalPositiveInt,
+  optionalText,
+  optionalTimeSchema,
+  slugSchema,
+  timezoneSchema,
+  venueSurfaceSchema,
+  type VenueSurface,
+} from './field-schemas';
 
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const HTTP_URL_RE = /^https?:\/\/\S+$/;
-const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
-
-export const VENUE_SURFACES = ['dirt', 'turf', 'synthetic'] as const;
-export type VenueSurface = (typeof VENUE_SURFACES)[number];
-const VENUE_SURFACE_SET = new Set<string>(VENUE_SURFACES);
-
-function isValidCalendarDate(value: string): boolean {
-  const match = DATE_RE.exec(value);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() + 1 === month &&
-    date.getUTCDate() === day
-  );
-}
-
-function isValidTimezone(tz: string): boolean {
-  if (!tz) return false;
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const slugSchema = z
-  .string()
-  .regex(SLUG_RE, 'slug phải chỉ gồm chữ thường ASCII, số và gạch nối');
-
-const nonEmptyText = z
-  .string()
-  .refine((v) => v.trim().length > 0, 'không được để trống');
-
-const optionalText = z.string().transform((v) => {
-  const trimmed = v.trim();
-  return trimmed.length === 0 ? null : v;
-});
-
-const httpUrlSchema = z
-  .string()
-  .regex(HTTP_URL_RE, 'source_url phải bắt đầu bằng http:// hoặc https://');
-
-const dateSchema = z
-  .string()
-  .refine(isValidCalendarDate, 'ngày phải có dạng YYYY-MM-DD hợp lệ');
-
-const optionalDateSchema = z
-  .string()
-  .transform((v) => v.trim())
-  .refine((v) => v === '' || isValidCalendarDate(v), 'phải trống hoặc có dạng YYYY-MM-DD hợp lệ')
-  .transform((v) => (v === '' ? null : v));
-
-const boolSchema = z.enum(['true', 'false']).transform((v) => v === 'true');
-
-const finiteNumber = (label: string, min: number, max: number) =>
-  z
-    .string()
-    .refine((v) => v.trim() !== '' && Number.isFinite(Number(v)), `${label} phải là số hợp lệ`)
-    .transform((v) => Number(v))
-    .refine((n) => n >= min && n <= max, `${label} phải nằm trong [${min}, ${max}]`);
-
-const integerInRange = (label: string, min: number, max: number) =>
-  z
-    .string()
-    .refine((v) => /^-?\d+$/.test(v.trim()), `${label} phải là số nguyên`)
-    .transform((v) => Number(v.trim()))
-    .refine((n) => n >= min && n <= max, `${label} phải nằm trong [${min}, ${max}]`);
-
-const optionalPositiveInt = (label: string) =>
-  z
-    .string()
-    .transform((v) => v.trim())
-    .refine((v) => v === '' || /^\d+$/.test(v), `${label} phải trống hoặc là số nguyên dương`)
-    .transform((v) => (v === '' ? null : Number(v)))
-    .refine((n) => n === null || n > 0, `${label} phải lớn hơn 0`);
-
-const optionalTimeSchema = z
-  .string()
-  .transform((v) => v.trim())
-  .refine((v) => v === '' || TIME_RE.test(v), 'start_local phải trống hoặc có dạng HH:MM')
-  .transform((v) => (v === '' ? null : v));
-
-const venueSurfaceSchema = z
-  .string()
-  .transform((raw, ctx): VenueSurface[] => {
-    if (raw.length === 0) {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'surface không được để trống (dùng dirt|turf|synthetic, cách nhau bằng ";")',
-      });
-      return z.NEVER;
-    }
-    const parts = raw.split(';');
-    const seen = new Set<VenueSurface>();
-    for (const part of parts) {
-      if (!VENUE_SURFACE_SET.has(part)) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `surface chứa giá trị không hợp lệ "${part}" (chỉ nhận dirt, turf, synthetic cách nhau bằng ";")`,
-        });
-        return z.NEVER;
-      }
-      const surface = part as VenueSurface;
-      if (seen.has(surface)) {
-        ctx.addIssue({
-          code: 'custom',
-          message: `surface bị trùng "${surface}"`,
-        });
-        return z.NEVER;
-      }
-      seen.add(surface);
-    }
-    return VENUE_SURFACES.filter((s) => seen.has(s));
-  });
+export { VENUE_SURFACES, type VenueSurface };
 
 export const venueRowSchema = z
   .object({
@@ -131,7 +28,7 @@ export const venueRowSchema = z
     name_ja: optionalText,
     country: z.enum(['US', 'JP']),
     region: nonEmptyText,
-    timezone: z.string().refine(isValidTimezone, 'timezone IANA không hợp lệ'),
+    timezone: timezoneSchema,
     lat: finiteNumber('lat', -90, 90),
     lng: finiteNumber('lng', -180, 180),
     surface: venueSurfaceSchema,
@@ -164,7 +61,11 @@ export const raceRowSchema = z
     start_local: optionalTimeSchema,
     source_url: httpUrlSchema,
   })
-  .strict();
+  .strict()
+  .refine((r) => r.obstacle === (r.surface === 'jump'), {
+    path: ['obstacle'],
+    message: 'obstacle phải bằng true khi và chỉ khi surface là jump',
+  });
 
 export type RaceRow = z.infer<typeof raceRowSchema>;
 

@@ -1,0 +1,223 @@
+import { sql } from 'drizzle-orm';
+import type { Db } from '@/db/client';
+import { stands, venues } from '@/db/schema';
+import { chunks } from './batch';
+import type { ParsedCsvRow } from './csv';
+import type { VenueRow, VenueSurface } from './rows';
+
+export const DEFAULT_STANDS = [
+  { code: 'bend', kind: 'reserved', capacity: 180, covered: false, trackView: 'bend' },
+  { code: 'main', kind: 'reserved', capacity: 180, covered: true, trackView: 'main' },
+  { code: 'finish', kind: 'reserved', capacity: 180, covered: true, trackView: 'finish' },
+  { code: 'standing', kind: 'general', capacity: 200, covered: false, trackView: 'rail' },
+] as const;
+
+export type VenueRecord = typeof venues.$inferSelect;
+export type StandRecord = typeof stands.$inferSelect;
+
+export interface ExistingVenues {
+  bySlug: Map<string, VenueRecord>;
+  countryBySlug: Map<string, 'US' | 'JP'>;
+  timezoneBySlug: Map<string, string>;
+}
+
+export interface VenuePlan {
+  added: number;
+  changed: number;
+  missing: string[];
+  toWrite: ParsedCsvRow<VenueRow>[];
+  changedTimezoneSlugs: Set<string>;
+}
+
+export interface WrittenVenues {
+  venueBySlug: Map<string, VenueRecord>;
+  standsByVenueId: Map<number, StandRecord[]>;
+  venuesWithNewStands: Set<number>;
+}
+
+function sameSurfaceArray(a: readonly VenueSurface[], b: readonly VenueSurface[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((v, i) => v === b[i]);
+}
+
+function isVenueChanged(cur: VenueRecord, r: VenueRow): boolean {
+  return (
+    cur.nameEn !== r.name_en ||
+    cur.nameJa !== r.name_ja ||
+    cur.country !== r.country ||
+    cur.region !== r.region ||
+    cur.timezone !== r.timezone ||
+    cur.lat !== r.lat ||
+    cur.lng !== r.lng ||
+    !sameSurfaceArray(cur.surface, r.surface) ||
+    cur.direction !== r.direction ||
+    cur.discipline !== r.discipline ||
+    cur.organiser !== r.organiser ||
+    cur.status !== r.status ||
+    cur.circumferenceM !== r.circumference_m ||
+    cur.sourceUrl !== r.source_url
+  );
+}
+
+export async function readVenues(db: Db): Promise<ExistingVenues> {
+  const rows = await db.select().from(venues);
+  const bySlug = new Map<string, VenueRecord>();
+  const countryBySlug = new Map<string, 'US' | 'JP'>();
+  const timezoneBySlug = new Map<string, string>();
+  for (const row of rows) {
+    bySlug.set(row.slug, row);
+    countryBySlug.set(row.slug, row.country);
+    timezoneBySlug.set(row.slug, row.timezone);
+  }
+  return { bySlug, countryBySlug, timezoneBySlug };
+}
+
+export function planVenues(
+  existing: ExistingVenues,
+  incoming: readonly ParsedCsvRow<VenueRow>[],
+): VenuePlan {
+  const incomingSlugs = new Set(incoming.map((r) => r.data.slug));
+  const missing = [...existing.bySlug.keys()].filter((s) => !incomingSlugs.has(s)).sort();
+  const toWrite: ParsedCsvRow<VenueRow>[] = [];
+  const changedTimezoneSlugs = new Set<string>();
+  let added = 0;
+  let changed = 0;
+
+  for (const entry of incoming) {
+    const cur = existing.bySlug.get(entry.data.slug);
+    if (!cur) {
+      added++;
+      toWrite.push(entry);
+    } else if (isVenueChanged(cur, entry.data)) {
+      changed++;
+      toWrite.push(entry);
+      if (cur.timezone !== entry.data.timezone) {
+        changedTimezoneSlugs.add(entry.data.slug);
+      }
+    }
+  }
+
+  return { added, changed, missing, toWrite, changedTimezoneSlugs };
+}
+
+async function ensureDefaultStands(
+  tx: Db,
+  venueBySlug: Map<string, VenueRecord>,
+): Promise<{ standsByVenueId: Map<number, StandRecord[]>; venuesWithNewStands: Set<number> }> {
+  const standsByVenueId = new Map<number, StandRecord[]>();
+  const venuesWithNewStands = new Set<number>();
+  const gallopVenues = [...venueBySlug.values()].filter((v) => v.discipline === 'gallop');
+  if (gallopVenues.length === 0) {
+    return { standsByVenueId, venuesWithNewStands };
+  }
+
+  const existingStands = await tx.select().from(stands);
+  const existingKeys = new Set<string>();
+  for (const s of existingStands) {
+    existingKeys.add(`${s.venueId}|${s.code}`);
+    const list = standsByVenueId.get(s.venueId) ?? [];
+    list.push(s);
+    standsByVenueId.set(s.venueId, list);
+  }
+
+  const missingStands = gallopVenues.flatMap((v) =>
+    DEFAULT_STANDS.filter((s) => !existingKeys.has(`${v.id}|${s.code}`)).map((s) => ({
+      venueId: v.id,
+      code: s.code,
+      kind: s.kind,
+      capacity: s.capacity,
+      covered: s.covered,
+      trackView: s.trackView,
+    })),
+  );
+
+  for (const batch of chunks(missingStands)) {
+    const inserted = await tx.insert(stands).values(batch).onConflictDoNothing().returning();
+    for (const s of inserted) {
+      venuesWithNewStands.add(s.venueId);
+      const list = standsByVenueId.get(s.venueId) ?? [];
+      list.push(s);
+      standsByVenueId.set(s.venueId, list);
+    }
+  }
+
+  return { standsByVenueId, venuesWithNewStands };
+}
+
+const VENUE_UPDATE_SET = {
+  nameEn: sql`excluded.name_en`,
+  nameJa: sql`excluded.name_ja`,
+  country: sql`excluded.country`,
+  region: sql`excluded.region`,
+  timezone: sql`excluded.timezone`,
+  lat: sql`excluded.lat`,
+  lng: sql`excluded.lng`,
+  surface: sql`excluded.surface`,
+  direction: sql`excluded.direction`,
+  discipline: sql`excluded.discipline`,
+  organiser: sql`excluded.organiser`,
+  status: sql`excluded.status`,
+  circumferenceM: sql`excluded.circumference_m`,
+  sourceUrl: sql`excluded.source_url`,
+};
+
+function toVenueValues(r: VenueRow) {
+  return {
+    slug: r.slug,
+    nameEn: r.name_en,
+    nameJa: r.name_ja,
+    country: r.country,
+    region: r.region,
+    timezone: r.timezone,
+    lat: r.lat,
+    lng: r.lng,
+    surface: r.surface,
+    direction: r.direction,
+    discipline: r.discipline,
+    organiser: r.organiser,
+    status: r.status,
+    circumferenceM: r.circumference_m,
+    sourceUrl: r.source_url,
+  };
+}
+
+export async function writeVenues(
+  tx: Db,
+  plan: VenuePlan | null,
+  existing: ExistingVenues,
+  ensureStands: boolean,
+): Promise<WrittenVenues> {
+  const venueBySlug = new Map(existing.bySlug);
+
+  if (plan && plan.toWrite.length > 0) {
+    for (const batch of chunks(plan.toWrite)) {
+      const returned = await tx
+        .insert(venues)
+        .values(batch.map(({ data: r }) => toVenueValues(r)))
+        .onConflictDoUpdate({
+          target: venues.slug,
+          set: VENUE_UPDATE_SET,
+        })
+        .returning();
+
+      for (const row of returned) {
+        venueBySlug.set(row.slug, row);
+      }
+    }
+  }
+
+  if (!ensureStands) {
+    return {
+      venueBySlug,
+      standsByVenueId: new Map(),
+      venuesWithNewStands: new Set(),
+    };
+  }
+
+  const standState = await ensureDefaultStands(tx, venueBySlug);
+  return {
+    venueBySlug,
+    standsByVenueId: standState.standsByVenueId,
+    venuesWithNewStands: standState.venuesWithNewStands,
+  };
+}

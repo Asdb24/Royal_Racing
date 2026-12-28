@@ -1,18 +1,6 @@
 // Shared RFC 4180 CSV, slug, and distance helpers for Royal Racing data scripts.
 
-export function parseCsv(input, opts = {}) {
-  const rejectBom = opts.rejectBom ?? false;
-  const rejectCrlf = opts.rejectCrlf ?? false;
-
-  if (rejectBom && input.startsWith('\uFEFF')) {
-    throw new Error('CSV must not start with a UTF-8 BOM');
-  }
-  const text = input.startsWith('\uFEFF') ? input.slice(1) : input;
-
-  if (rejectCrlf && text.includes('\r')) {
-    throw new Error('CSV must use LF line endings only (found CR)');
-  }
-
+function tokenizeCsvRecords(text) {
   const records = [];
   let row = [];
   let field = '';
@@ -46,14 +34,8 @@ export function parseCsv(input, opts = {}) {
       row.push(field);
       field = '';
       fieldStartedQuoted = false;
-    } else if (ch === '\r') {
-      if (text[i + 1] === '\n') i++;
-      row.push(field);
-      records.push(row);
-      row = [];
-      field = '';
-      fieldStartedQuoted = false;
-    } else if (ch === '\n') {
+    } else if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
       row.push(field);
       records.push(row);
       row = [];
@@ -67,12 +49,14 @@ export function parseCsv(input, opts = {}) {
   if (inQuotes) {
     throw new Error('Unterminated quoted field in CSV');
   }
-
   if (field.length > 0 || row.length > 0 || fieldStartedQuoted) {
     row.push(field);
     records.push(row);
   }
+  return records;
+}
 
+function recordsToObjects(records) {
   if (records.length === 0) {
     return { headers: [], rows: [] };
   }
@@ -95,6 +79,22 @@ export function parseCsv(input, opts = {}) {
   }
 
   return { headers, rows };
+}
+
+export function parseCsv(input, opts = {}) {
+  const rejectBom = opts.rejectBom ?? false;
+  const rejectCrlf = opts.rejectCrlf ?? false;
+
+  if (rejectBom && input.startsWith('\uFEFF')) {
+    throw new Error('CSV must not start with a UTF-8 BOM');
+  }
+  const text = input.startsWith('\uFEFF') ? input.slice(1) : input;
+
+  if (rejectCrlf && text.includes('\r')) {
+    throw new Error('CSV must use LF line endings only (found CR)');
+  }
+
+  return recordsToObjects(tokenizeCsvRecords(text));
 }
 
 function escapeCsvField(value) {

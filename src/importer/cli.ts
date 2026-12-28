@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import type { Db } from '@/db/client';
+import { getRootErrorMessage } from '@/db/error';
 import * as schema from '@/db/schema';
 import { env } from '@/env';
 import { projectSeason } from '@/modules/race-days';
@@ -29,6 +30,21 @@ function parseDirArg(args: readonly string[]): string {
   return path.resolve('data');
 }
 
+async function runProjectCommand(database: Db, args: readonly string[]): Promise<void> {
+  const toRaw = args[1];
+  const toYear = toRaw !== undefined && /^\d{4}$/.test(toRaw) ? Number(toRaw) : NaN;
+  if (!Number.isInteger(toYear)) {
+    throw new Error('Usage: cli.ts project <toYear> [--from <fromYear>]');
+  }
+  const fromIdx = args.indexOf('--from');
+  const fromYear =
+    fromIdx !== -1 && args[fromIdx + 1] !== undefined
+      ? Number(args[fromIdx + 1])
+      : toYear - 1;
+  const result = await projectSeason(database, fromYear, toYear);
+  console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
+}
+
 async function runCli(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args[0];
@@ -47,18 +63,7 @@ async function runCli(): Promise<void> {
     const database = drizzle(pool, { schema, casing: 'snake_case' }) as unknown as Db;
 
     if (command === 'project') {
-      const toRaw = args[1];
-      const toYear = toRaw !== undefined && /^\d{4}$/.test(toRaw) ? Number(toRaw) : NaN;
-      if (!Number.isInteger(toYear)) {
-        throw new Error('Usage: cli.ts project <toYear> [--from <fromYear>]');
-      }
-      const fromIdx = args.indexOf('--from');
-      const fromYear =
-        fromIdx !== -1 && args[fromIdx + 1] !== undefined
-          ? Number(args[fromIdx + 1])
-          : toYear - 1;
-      const result = await projectSeason(database, fromYear, toYear);
-      console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
+      await runProjectCommand(database, args);
       return;
     }
 
@@ -82,7 +87,7 @@ const isMain =
 
 if (isMain) {
   runCli().catch((err: unknown) => {
-    console.error(err instanceof Error ? err.message : err);
+    console.error(getRootErrorMessage(err));
     process.exitCode = 1;
   });
 }

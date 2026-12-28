@@ -1,15 +1,15 @@
 import path from 'node:path';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, ne, or } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { raceDays, raceSeries, races, venues } from '@/db/schema';
+import { raceDays, raceSeries, races, stands, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { importAll } from './plan';
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../data');
 
-async function countVenues(db: Db, filter: { organiser: 'JRA' | 'NAR' | 'US' }): Promise<number> {
-  return (await db.select().from(venues).where(eq(venues.organiser, filter.organiser))).length;
+async function countByOrganiser(db: Db, organiser: 'JRA' | 'NAR' | 'US'): Promise<number> {
+  return (await db.select().from(venues).where(eq(venues.organiser, organiser))).length;
 }
 
 async function countRaces(db: Db, sourceGroup: string): Promise<number> {
@@ -19,20 +19,24 @@ async function countRaces(db: Db, sourceGroup: string): Promise<number> {
 
 async function gradesOf(
   db: Db,
-  sourceGroup: string,
-  opts?: { obstacle?: boolean },
+  filter: { sourceGroup?: string; obstacle?: boolean; country?: 'US' | 'JP' },
 ): Promise<Record<string, number>> {
   const rows = await db
     .select({
       sourceGroup: races.sourceGroup,
       obstacle: races.obstacle,
       grade: races.grade,
+      country: venues.country,
     })
-    .from(races);
+    .from(races)
+    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+    .innerJoin(venues, eq(raceDays.venueId, venues.id));
+
   const counts: Record<string, number> = {};
   for (const r of rows) {
-    if (r.sourceGroup !== sourceGroup) continue;
-    if (opts?.obstacle !== undefined && r.obstacle !== opts.obstacle) continue;
+    if (filter.sourceGroup && r.sourceGroup !== filter.sourceGroup) continue;
+    if (filter.obstacle !== undefined && r.obstacle !== filter.obstacle) continue;
+    if (filter.country && r.country !== filter.country) continue;
     counts[r.grade] = (counts[r.grade] ?? 0) + 1;
   }
   return counts;
@@ -68,74 +72,106 @@ async function weekday(db: Db, slug: string): Promise<number> {
   return new Date(Date.UTC(y!, m! - 1, d!)).getUTCDay();
 }
 
-describe('2027 season data import', () => {
-  let db: Db;
+let db: Db;
 
-  beforeAll(async () => {
-    db = await createTestDb();
-    const report = await importAll(db, DATA_DIR, { write: true });
-    expect(report.ok).toBe(true);
-  }, 30_000);
+beforeAll(async () => {
+  db = await createTestDb();
+  const report = await importAll(db, DATA_DIR, { write: true });
+  expect(report.ok).toBe(true);
+}, 30_000);
 
-  it('imports all 25 Japanese venues and 2 US venues', async () => {
-    expect(await countVenues(db, { organiser: 'JRA' })).toBe(10);
-    expect(await countVenues(db, { organiser: 'NAR' })).toBe(15);
-    expect(await countVenues(db, { organiser: 'US' })).toBe(2);
+describe('2027 real dataset totals and idempotency', () => {
+  it('imports exact totals: 865 races, 156 venues, 506 race days, 476 stands', async () => {
+    expect((await db.select({ id: races.id }).from(races)).length).toBe(865);
+    expect((await db.select({ id: venues.id }).from(venues)).length).toBe(156);
+    expect((await db.select({ id: raceDays.id }).from(raceDays)).length).toBe(506);
+    expect((await db.select({ id: stands.id }).from(stands)).length).toBe(476);
+    expect(await countByOrganiser(db, 'JRA')).toBe(10);
+    expect(await countByOrganiser(db, 'NAR')).toBe(15);
+    expect(await countByOrganiser(db, 'US')).toBe(131);
   });
 
   it.each([
     ['jra-graded', 141],
     ['jra-listed', 62],
     ['nar-dirt', 46],
-    ['us-graded', 2],
+    ['us-graded', 408],
+    ['us-listed', 208],
   ])('%s has %i races', async (group, expected) => {
     expect(await countRaces(db, group)).toBe(expected);
   });
 
-  it('matches JRA flat and jump grade breakdown', async () => {
-    expect(await gradesOf(db, 'jra-graded', { obstacle: false })).toEqual({
+  it('matches country and grade breakdowns', async () => {
+    expect(await gradesOf(db, { country: 'US' })).toEqual({ G1: 92, G2: 124, G3: 192, L: 208 });
+    expect(await gradesOf(db, { country: 'JP' })).toEqual({ G1: 39, G2: 53, G3: 94, L: 63 });
+    expect(await gradesOf(db, { sourceGroup: 'jra-graded', obstacle: false })).toEqual({
       G1: 24,
       G2: 38,
       G3: 68,
       L: 1,
     });
-    expect(await gradesOf(db, 'jra-graded', { obstacle: true })).toEqual({
+    expect(await gradesOf(db, { sourceGroup: 'jra-graded', obstacle: true })).toEqual({
       G1: 2,
       G2: 3,
       G3: 5,
     });
+    expect(await gradesOf(db, { sourceGroup: 'nar-dirt' })).toEqual({ G1: 13, G2: 12, G3: 21 });
+  });
+});
+
+describe('2027 real dataset eligibility and idempotency', () => {
+  it('gives closed, suspended, and non-gallop venues zero on-sale race days', async () => {
+    const nonRacingVenues = await db
+      .select({ id: venues.id, slug: venues.slug })
+      .from(venues)
+      .where(
+        or(
+          eq(venues.status, 'closed'),
+          eq(venues.status, 'suspended'),
+          ne(venues.discipline, 'gallop'),
+        ),
+      );
+    expect(nonRacingVenues.length).toBeGreaterThan(0);
+
+    const onSaleDays = await db
+      .select({ id: raceDays.id })
+      .from(raceDays)
+      .where(
+        and(
+          inArray(raceDays.venueId, nonRacingVenues.map((v) => v.id)),
+          eq(raceDays.status, 'on_sale'),
+        ),
+      );
+    expect(onSaleDays).toHaveLength(0);
   });
 
-  it('matches NAR dirt grade breakdown', async () => {
-    expect(await gradesOf(db, 'nar-dirt')).toEqual({
-      G1: 13,
-      G2: 12,
-      G3: 21,
-    });
-  });
+  it('reports zero changes on check and re-import of real data', async () => {
+    const check = await importAll(db, DATA_DIR, { write: false });
+    expect(check.ok).toBe(true);
+    expect(check.files.every((f) => f.added === 0 && f.changed === 0 && f.missing.length === 0)).toBe(true);
 
+    const second = await importAll(db, DATA_DIR, { write: true });
+    expect(second.ok).toBe(true);
+    expect(second.files.every((f) => f.added === 0 && f.changed === 0 && f.missing.length === 0)).toBe(true);
+  }, 30_000);
+});
+
+describe('2027 anchor dates and Japanese name normalization', () => {
   it.each([
     ['kentucky-derby', 'churchill-downs', '2027-05-01'],
     ['tokyo-yushun', 'tokyo', '2027-05-30'],
     ['belmont-stakes', 'belmont-park', '2027-06-05'],
     ['arima-kinen', 'nakayama', '2027-12-26'],
   ])('%s has the confirmed venue and date', async (race, venue, date) => {
-    expect(await findRace(db, race)).toMatchObject({
-      venue,
-      onDate: date,
-      dateStatus: 'confirmed',
-    });
+    expect(await findRace(db, race)).toMatchObject({ venue, onDate: date, dateStatus: 'confirmed' });
   });
 
   it('stores Capital Stakes on Monday 2027-11-29 as L pending G3', async () => {
     expect(await weekday(db, 'capital-stakes')).toBe(1);
-    expect(await findRace(db, 'capital-stakes')).toMatchObject({
-      grade: 'L',
-      pendingGrade: 'G3',
-    });
+    expect(await findRace(db, 'capital-stakes')).toMatchObject({ grade: 'L', pendingGrade: 'G3' });
   });
 
-  it.each(['tokyo-2027-06-20', 'nakayama-2027-12-26'])(
+  it.each(['hakodate-2027-06-27', 'kyoto-2027-10-24'])(
     'marks race day %s tentative when it includes a tentative listed race',
     async (daySlug) => {
       const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, daySlug));
@@ -162,12 +198,4 @@ describe('2027 season data import', () => {
   ])('normalizes Japanese name for %s to %s', async (slug, expectedJa) => {
     expect((await findRace(db, slug))?.nameJa).toBe(expectedJa);
   });
-
-  it('reports zero changes on re-import of real data', async () => {
-    const second = await importAll(db, DATA_DIR, { write: true });
-    expect(second.ok).toBe(true);
-    expect(
-      second.files.every((f) => f.added === 0 && f.changed === 0 && f.missing.length === 0),
-    ).toBe(true);
-  }, 30_000);
 });

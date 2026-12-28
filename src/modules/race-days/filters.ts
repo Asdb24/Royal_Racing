@@ -1,3 +1,7 @@
+import { escapeLikePattern } from '@/db/like';
+
+export { escapeLikePattern };
+
 export type Country = 'US' | 'JP';
 export type Grade = 'G1' | 'G2' | 'G3' | 'L';
 export type Surface = 'dirt' | 'turf' | 'synthetic' | 'jump';
@@ -21,10 +25,6 @@ function firstString(value: string | string[] | undefined): string | undefined {
     return value[0];
   }
   return value;
-}
-
-export function escapeLikePattern(raw: string): string {
-  return raw.replaceAll('\\', '\\\\').replaceAll('%', '\\%').replaceAll('_', '\\_');
 }
 
 export function parseSeasonFilters(
