@@ -6,6 +6,8 @@ const cssFiles = [
   'src/app/globals.css',
   'src/app/styles/tokens.css',
   'src/app/styles/base.css',
+  'src/app/styles/header.css',
+  'src/app/styles/motion.css',
   'src/app/styles/transitions.css',
   'src/app/styles/reduced-motion.css',
 ];
@@ -156,4 +158,40 @@ it('meets AAA 7:1 text and 3:1 UI contrast in high-contrast mode', () => {
     const ratio = contrastRatio(colors.paper!, colors[bg]!);
     expect(ratio, `HC paper on ${bg} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(7);
   }
+});
+
+function blendRgbOver(
+  fg: [number, number, number],
+  alpha: number,
+  bg: [number, number, number],
+): string {
+  const ch = [0, 1, 2].map((i) => Math.round(fg[i]! * alpha + bg[i]! * (1 - alpha)));
+  return `#${ch.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+it('keeps translucent sticky header at WCAG AAA 7:1 over darkest content underneath', () => {
+  const headerBlock = extractBlock(css, /\.rr-site-header\s*\{/);
+  const match = headerBlock.match(/background-color:\s*rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\/\s*([0-9.]+)\s*\)/);
+  expect(match, 'sticky header must define translucent rgb(r g b / a) background').not.toBeNull();
+
+  const [, r, g, b, a] = match!;
+  const fg: [number, number, number] = [Number(r), Number(g), Number(b)];
+  const alpha = Number(a);
+  expect(alpha).toBeGreaterThanOrEqual(0.85);
+  expect(alpha).toBeLessThan(1);
+
+  const colors = parseColorVars(extractBlock(css, /@theme\b/));
+  for (const underlying of ['#000000', colors.ink!, colors.turf!, colors.finish!] as const) {
+    const effectiveBg = blendRgbOver(fg, alpha, hexToRgb(underlying));
+    const ratio = contrastRatio(colors.ink!, effectiveBg);
+    expect(
+      ratio,
+      `ink on header(${alpha}) over ${underlying} -> ${effectiveBg} = ${ratio.toFixed(2)}:1`,
+    ).toBeGreaterThanOrEqual(7);
+  }
+
+  expect(css).toMatch(/prefers-reduced-transparency:\s*reduce/);
+  expect(css).toMatch(/prefers-contrast:\s*more/);
+  expect(css).toMatch(/html\[data-contrast=['"]high['"]\]\s+\.rr-site-header/);
+  expect(css).toMatch(/scroll-padding-top:\s*var\(--rr-header-offset/);
 });

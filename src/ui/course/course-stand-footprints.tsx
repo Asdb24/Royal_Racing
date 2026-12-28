@@ -46,6 +46,8 @@ export function CourseStandFootprints({
 
         const shape = (
           <g
+            className="rr-stand-footprint"
+            data-footprint={fp.code}
             data-stand-code={fp.code}
             data-selected={isSelected ? 'true' : 'false'}
             data-active={isActive ? 'true' : 'false'}

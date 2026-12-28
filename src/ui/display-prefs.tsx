@@ -1,33 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
+import type { DisplayPrefs as DisplayPrefsValue, TextSizePref } from '@/ui/display-prefs-cookie';
 import {
-  DISPLAY_PREFS_COOKIE,
-  serializeDisplayPrefsCookie,
-  type DisplayPrefs as DisplayPrefsValue,
-  type TextSizePref,
-} from '@/ui/display-prefs-cookie';
+  getDisplayPrefsSnapshot,
+  setDisplayPrefs,
+  subscribeDisplayPrefs,
+} from '@/ui/display-prefs-store';
 
 const TEXT_SIZES: readonly TextSizePref[] = ['normal', 'large', 'largest'];
-
-function applyPrefsToDocument(prefs: DisplayPrefsValue): void {
-  const root = document.documentElement;
-  if (prefs.size === 'normal') delete root.dataset.size;
-  else root.dataset.size = prefs.size;
-
-  if (prefs.contrast === 'high') root.dataset.contrast = 'high';
-  else delete root.dataset.contrast;
-
-  if (prefs.motion === 'off') root.dataset.motion = 'off';
-  else delete root.dataset.motion;
-}
-
-function persistCookie(prefs: DisplayPrefsValue): void {
-  const value = serializeDisplayPrefsCookie(prefs);
-  const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${DISPLAY_PREFS_COOKIE}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax${secureFlag}`;
-}
 
 function CheckMark({ visible }: { visible: boolean }) {
   if (!visible) return null;
@@ -87,13 +69,11 @@ export function DisplayPrefs({
   initialPrefs: DisplayPrefsValue;
 }) {
   const t = useTranslations('prefs');
-  const [prefs, setPrefs] = useState<DisplayPrefsValue>(initialPrefs);
-
-  function update(next: DisplayPrefsValue): void {
-    setPrefs(next);
-    applyPrefsToDocument(next);
-    persistCookie(next);
-  }
+  const prefs = useSyncExternalStore(
+    subscribeDisplayPrefs,
+    getDisplayPrefsSnapshot,
+    () => initialPrefs,
+  );
 
   return (
     <div role="group" className="grid gap-4" aria-label={t('heading')}>
@@ -110,7 +90,7 @@ export function DisplayPrefs({
               value={size}
               checked={prefs.size === size}
               label={t(size)}
-              onToggle={() => update({ ...prefs, size })}
+              onToggle={() => setDisplayPrefs({ ...prefs, size })}
             />
           ))}
         </div>
@@ -127,7 +107,7 @@ export function DisplayPrefs({
             checked={prefs.contrast === 'high'}
             label={t('contrast')}
             onToggle={(checked) =>
-              update({ ...prefs, contrast: checked ? 'high' : 'default' })
+              setDisplayPrefs({ ...prefs, contrast: checked ? 'high' : 'default' })
             }
           />
           <PrefOption
@@ -136,7 +116,7 @@ export function DisplayPrefs({
             checked={prefs.motion === 'off'}
             label={t('nomotion')}
             onToggle={(checked) =>
-              update({ ...prefs, motion: checked ? 'off' : 'default' })
+              setDisplayPrefs({ ...prefs, motion: checked ? 'off' : 'default' })
             }
           />
         </div>

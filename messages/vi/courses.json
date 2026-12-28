@@ -2,11 +2,98 @@
   "courses": {
     "metaTitle": "Trường đua — Royal Racing",
     "metaDescription": "Khám phá các trường đua tại Nhật Bản và Mỹ kèm dòng thời gian có nguồn.",
+    "detailMetaTitle": "{name} — Trường đua — Royal Racing",
+    "detailMetaDescription": "Thông số đường đua, lịch đua sắp tới và dòng thời gian lịch sử có nguồn dẫn của {name}.",
     "heading": "Trường đua",
-    "intro": "Xem thông tin đường đua và dòng thời gian lịch sử có nguồn dẫn của từng trường đua.",
+    "intro": "Xem sơ đồ đường đua, thông số dễ hiểu và dòng thời gian lịch sử có nguồn dẫn của từng trường đua tại Mỹ và Nhật Bản.",
+    "backToList": "Tất cả trường đua",
+    "resultsCount": "Hiển thị {from}–{to} trên {total} trường đua",
+    "resultsCountEmpty": "Không có trường đua nào khớp bộ lọc",
+    "filters": {
+      "heading": "Lọc trường đua",
+      "toggle": "Bộ lọc",
+      "toggleCount": "Bộ lọc ({count})",
+      "country": "Quốc gia",
+      "region": "Bang hoặc tỉnh",
+      "status": "Tình trạng",
+      "surface": "Mặt sân",
+      "search": "Tìm theo tên",
+      "searchPlaceholder": "Tokyo, Churchill, Obihiro"
+    },
+    "sortLabel": "Sắp xếp theo",
+    "sort": {
+      "upcoming": "Sắp có ngày đua",
+      "name": "Tên"
+    },
+    "countries": {
+      "US": "Mỹ",
+      "JP": "Nhật Bản"
+    },
+    "surfaces": {
+      "dirt": "Đất cát",
+      "turf": "Cỏ",
+      "synthetic": "Nhân tạo"
+    },
+    "directions": {
+      "left": "Ngược chiều kim đồng hồ",
+      "right": "Thuận chiều kim đồng hồ",
+      "straight": "Đường thẳng"
+    },
+    "disciplines": {
+      "gallop": "Đua ngựa phi và nhảy rào",
+      "harness": "Đua xe ngựa",
+      "banei": "Đua ngựa kéo Ban'ei"
+    },
+    "disciplineNotes": {
+      "gallop": "Đua ngựa thuần chủng trên đường bầu dục với mặt cỏ, đất cát hoặc nhân tạo.",
+      "harness": "Ngựa kéo xe hai bánh chạy nước kiệu trên đường bầu dục đất cát. Hình vẽ cho biết chiều chạy và mặt sân; lịch đua xe ngựa sẽ được bổ sung ở đợt sau.",
+      "banei": "Đặc sản của Obihiro: ngựa kéo xe trượt sắt nặng chạy trên đường cát thẳng dài 200 m có hai dốc."
+    },
+    "status": {
+      "active": "Đang hoạt động",
+      "seasonal": "Theo mùa",
+      "suspended": "Tạm đóng",
+      "closed": "Đã đóng"
+    },
+    "statusDescriptions": {
+      "active": "Tổ chức các kỳ đua định kỳ trong năm.",
+      "seasonal": "Chỉ mở cửa vào các mùa hội chợ hoặc đợt đua nhất định.",
+      "suspended": "Hiện đang tạm ngưng tổ chức đua trực tiếp.",
+      "closed": "Trường đua đã ngừng hoạt động vĩnh viễn. Bạn vẫn có thể xem lại toàn bộ lịch sử tại đây."
+    },
+    "closedNoticeTitle": "Trường đua này đã đóng cửa",
+    "closedNoticeBody": "Không còn kỳ đua mới diễn ra tại đây, nhưng thông số và dòng thời gian lịch sử vẫn được giữ nguyên để tham khảo.",
+    "closedListNote": "Vẫn xem được lịch sử",
+    "nextRaceDate": "Ngày đua gần nhất: {date}",
+    "upcomingRaceCount": "{count} giải phân hạng sắp tới",
+    "noUpcomingShort": "Chưa có lịch đua",
+    "andOtherRaces": "và {count} giải khác",
+    "priceFrom": "Từ {price}",
+    "upcomingSeeAll": "Xem cả {count} ngày đua",
+    "raceDayCancelled": "Đã huỷ",
+    "specsHeading": "Thông số đường đua",
+    "directionLabel": "Chiều chạy",
+    "surfaceLabel": "Mặt sân",
+    "circumferenceLabel": "Chu vi",
+    "courseLengthLabel": "Chiều dài đường đua",
+    "organiserLabel": "Đơn vị tổ chức",
+    "organisers": {
+      "JRA": "Hiệp hội Đua ngựa Nhật Bản (JRA)",
+      "NAR": "Hiệp hội Đua ngựa Địa phương Nhật Bản (NAR)",
+      "US": "Các đơn vị tổ chức tại Mỹ"
+    },
+    "disciplineLabel": "Hình thức đua",
+    "statusLabel": "Tình trạng",
+    "sourceLabel": "Nguồn trường đua",
+    "upcomingHeading": "Ngày đua sắp tới",
+    "upcomingClosedBody": "Trường đua đã đóng cửa nên không có ngày đua sắp tới.",
+    "upcomingEmptyBody": "Hiện chưa có ngày đua phân hạng sắp tới tại trường đua này.",
+    "upcomingViewDay": "Xem ngày đua",
     "timelineHeading": "Dòng thời gian lịch sử",
     "historyIncomplete": "Lịch sử đang được bổ sung thêm nguồn đã kiểm chứng.",
+    "historyNoneYet": "Trường đua này chưa có mốc lịch sử đã kiểm chứng. Lịch sử đang được bổ sung thêm nguồn đã kiểm chứng.",
     "filterAll": "Tất cả sự kiện",
+    "filterTimelineLabel": "Lọc dòng thời gian theo loại sự kiện",
     "eventKinds": {
       "founding": "Thành lập",
       "record": "Kỷ lục",
@@ -14,16 +101,16 @@
       "shock": "Chấn động",
       "building": "Xây dựng"
     },
-    "upcomingHeading": "Ngày đua sắp tới",
-    "status": {
-      "active": "Đang hoạt động",
-      "seasonal": "Theo mùa",
-      "suspended": "Tạm đóng",
-      "closed": "Đã đóng"
-    },
-    "directionLabel": "Chiều chạy",
-    "surfaceLabel": "Mặt sân",
-    "circumferenceLabel": "Chu vi",
-    "organiserLabel": "Đơn vị tổ chức"
+    "featuredLabel": "Dấu mốc nổi bật",
+    "readFullStory": "Đọc đầy đủ nội dung",
+    "relatedHorses": "Ngựa liên quan",
+    "silkTimelineNote": "Áo nài cạnh tên ngựa liên quan chỉ là hình minh hoạ, không phải màu áo đăng ký chính thức.",
+    "decadeIndexLabel": "Chuyển nhanh theo thập niên",
+    "decadeFormat": "Thập niên {decade}",
+    "timelineEmptyFilterTitle": "Không có sự kiện ở nhóm này",
+    "timelineEmptyFilterBody": "Chọn lại tất cả sự kiện để xem toàn bộ lịch sử của trường đua.",
+    "emptyTitle": "Không tìm thấy trường đua phù hợp",
+    "emptyBody": "Không có trường đua nào khớp với bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ danh sách.",
+    "notFoundTitle": "Không tìm thấy trường đua"
   }
 }

@@ -51,7 +51,7 @@ test('mobile Menu button aligns flush with primary CTA at 390px and passes axe A
   for (const path of ['/', '/ja', '/vi'] as const) {
     await page.goto(path);
     const menuRight = await page.locator('header summary').evaluate((el) => el.getBoundingClientRect().right);
-    const ctaRight = await page.locator('main a[href="#how-to-buy"]').evaluate((el) => el.getBoundingClientRect().right);
+    const ctaRight = await page.locator('main [data-testid="race-stage"] a[href*="/race-days/"]').first().evaluate((el) => el.getBoundingClientRect().right);
     expect(Math.abs(menuRight - ctaRight), `${path} menu=${menuRight} cta=${ctaRight}`).toBeLessThanOrEqual(1);
   }
 
@@ -66,7 +66,7 @@ test('mobile Menu button aligns flush with primary CTA at 390px and passes axe A
   expect(transitionProp).not.toContain('background-color');
   expect(transitionProp).not.toContain('color');
 
-  await page.getByRole('banner').getByRole('link', { name: '用語解説' }).focus();
+  await page.getByRole('banner').getByRole('link', { name: 'ヘルプ' }).focus();
   await page.keyboard.press('Escape');
   await expect(page.locator('header details')).not.toHaveAttribute('open', '');
   await expect(summary).toBeFocused();
@@ -131,9 +131,21 @@ test('keyboard user can tab skip link, header, main, and display prefs cleanly',
   await page.waitForTimeout(80);
 
   await page.keyboard.press('Tab');
-  await expect(page.locator('#main').getByRole('link', { name: 'How to buy' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('#main').getByRole('link', { name: 'Glossary' })).toBeFocused();
+  await expect(page.locator('#main [data-testid="race-stage"] button[aria-pressed="true"]')).toBeFocused();
+  for (let i = 0; i < 4; i += 1) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(page.locator('#main [data-testid="race-stage"] a[href*="/race-days/"]').first()).toBeFocused();
+  const glossaryLink = page.locator('#main').getByRole('link', { name: 'Glossary' });
+  let reachedGlossary = false;
+  for (let i = 0; i < 30; i += 1) {
+    await page.keyboard.press('Tab');
+    if (await glossaryLink.evaluate((el) => el === document.activeElement)) {
+      reachedGlossary = true;
+      break;
+    }
+  }
+  expect(reachedGlossary, 'Glossary link must be reachable via sequential Tab traversal').toBe(true);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/glossary');
   await expect(page.getByRole('heading', { level: 1, name: 'Racing words explained' })).toBeFocused();

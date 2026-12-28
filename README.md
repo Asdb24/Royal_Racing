@@ -50,6 +50,10 @@ When running the Next.js standalone bundle directly (`node .next/standalone/serv
 
 On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
 
+### Known Next.js HTTP normalization limitation
+
+`skipTrailingSlashRedirect: true` lets `src/proxy.ts` handle trailing slashes, malformed percent-encoding (`400`), and single-hop `/en/` redirects (`308`) with full security headers. However, Next.js 16 still emits a pre-proxy `308` redirect (without custom headers from `proxy.ts` or `next.config.ts headers()`) for raw repeated-slash or backslash paths such as `//evil.com`, `/\evil.com`, `/en//evil.com`, and `/glossary//sub`. These redirects stay strictly same-origin; if custom security headers are also required on them, apply them at a reverse proxy or CDN in front of Next.js.
+
 ## Environment variables
 
 Both variables are validated at runtime in `src/env.ts` on server startup. If either is missing or invalid, the server logs the variable name and exits with code `1`. `npm run build` succeeds without these variables set.
@@ -57,7 +61,7 @@ Both variables are validated at runtime in `src/env.ts` on server startup. If ei
 | Variable | Required | Description | Example |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection URL (`postgres://` or `postgresql://`). | `postgres://royal:royal@localhost:5433/royal` |
-| `SITE_URL` | Yes | Public origin (`http://` or `https://`, no query or hash) used at runtime for canonical and `hreflang` URLs. | `http://localhost:3000` |
+| `SITE_URL` | Yes | Public origin (`http://` or `https://`, no path, credentials, query, or hash) used at runtime for canonical and `hreflang` URLs. | `http://localhost:3000` |
 
 ## Checks and local CI
 

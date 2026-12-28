@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/db/client';
 import { createTestDb } from '@/db/testing';
+import { countSeasonRaces } from '@/importer/data-test-fixtures';
 import { importAll } from '@/importer/plan';
 import { listVenues } from '@/modules/catalog';
 import { listRaces } from '@/modules/race-days';
@@ -19,6 +20,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../../data');
+const RACES_2027 = countSeasonRaces(DATA_DIR, 2027);
 const EN_MESSAGES = {
   ...JSON.parse(readFileSync(path.resolve(process.cwd(), 'messages/en/common.json'), 'utf8')),
   ...JSON.parse(readFileSync(path.resolve(process.cwd(), 'messages/en/season.json'), 'utf8')),
@@ -54,7 +56,7 @@ describe('Season page English SSR integration', () => {
       createElement(SeasonMap, { venues: mapVenues, params: { season: 2027, page: 1 } }),
       createElement(SeasonRaceList, { items: races.items, venuesBySlug, params: { season: 2027, page: 1 } }),
     ));
-    expect(html).toContain('Showing 1–24 of 1197 races');
+    expect(html).toContain(`Showing 1–24 of ${RACES_2027} races`);
     expect(html).toContain('Remove filter: Country: Japan');
     expect(html).toContain('value="ungraded"');
     expect(html).toContain('Local races');

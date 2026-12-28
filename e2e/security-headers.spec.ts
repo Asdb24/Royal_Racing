@@ -71,6 +71,33 @@ test('308 redirect from /en/glossary also carries security headers and hides int
   expect(headers['x-content-type-options']).toBe('nosniff');
 });
 
+test('/en/ is a single 308 hop, trailing slashes redirect with headers, and /en/%ZZ returns 400', async ({ request, baseURL }) => {
+  const origin = baseURL ?? 'http://127.0.0.1:3100';
+  for (const [from, to] of [
+    ['/en/', '/'],
+    ['/glossary/', '/glossary'],
+    ['/ja/', '/ja'],
+    ['/vi/', '/vi'],
+  ] as const) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect(res.status(), `status for ${from}`).toBe(308);
+    expect(new URL(res.headers().location ?? '', origin).pathname, `location for ${from}`).toBe(to);
+    expect(res.headers()['content-security-policy'], `CSP on ${from}`).toContain("frame-ancestors 'none'");
+    expect(res.headers()['x-content-type-options'], `nosniff on ${from}`).toBe('nosniff');
+    expect(res.headers()['referrer-policy'], `referrer-policy on ${from}`).toBe('strict-origin-when-cross-origin');
+    expect(res.headers()['permissions-policy'], `permissions-policy on ${from}`).toBe(
+      'camera=(), microphone=(), geolocation=()',
+    );
+  }
+
+  for (const bad of ['/en/%ZZ', '/en/%E0%A4%A'] as const) {
+    const res = await request.get(bad, { maxRedirects: 0 });
+    expect(res.status(), `status for ${bad}`).toBe(400);
+    expect(res.headers()['content-security-policy'], `CSP on ${bad}`).toContain("frame-ancestors 'none'");
+    expect(res.headers()['x-content-type-options'], `nosniff on ${bad}`).toBe('nosniff');
+  }
+});
+
 test('pages run with zero CSP violation events in Chromium', async ({ page }) => {
   const violations: string[] = [];
   await page.addInitScript(() => {

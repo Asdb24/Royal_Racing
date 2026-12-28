@@ -2,11 +2,37 @@
   "jockeys": {
     "metaTitle": "騎手 — Royal Racing",
     "metaDescription": "日本とアメリカの騎手と主な騎乗馬を紹介します。",
+    "detailMetaTitle": "{name} — 騎手 — Royal Racing",
+    "detailMetaDescription": "{name}のプロフィールと主な騎乗馬をご覧いただけます。",
     "heading": "騎手",
-    "intro": "日本とアメリカの騎手から、主な騎乗馬の詳細へ進めます。",
+    "intro": "日本とアメリカの騎手を紹介しています。各騎乗馬の詳細ページへも移動できます。",
+    "backToList": "騎手一覧に戻る",
+    "resultsCount": "{total}名中 {from}〜{to}名を表示",
+    "resultsCountEmpty": "条件に合う騎手は0名です",
+    "filters": {
+      "heading": "騎手を絞り込む",
+      "toggle": "絞り込み",
+      "toggleCount": "絞り込み（{count}）",
+      "country": "国",
+      "search": "名前で検索",
+      "searchPlaceholder": "例：武豊、マイク・スミス"
+    },
+    "countries": {
+      "US": "アメリカ",
+      "JP": "日本"
+    },
+    "countryLabel": "主な拠点",
+    "bioHeading": "プロフィール",
     "horsesHeading": "主な騎乗馬",
-    "countryLabel": "国",
+    "mountsCount": "騎乗馬 {count}頭",
+    "noMountsNote": "この一覧に登録されている騎乗馬はまだありません。",
+    "moreMountsNote": "ほか{count}頭",
+    "silkListNote": "各騎手には、本サイトに登録された代表的な騎乗馬の勝負服イメージを表示しています。",
+    "silkCaptionWithMount": "勝負服イメージ（{horse}）",
+    "silkCaptionNone": "勝負服イメージなし",
+    "sourceLabel": "情報源",
     "emptyTitle": "該当する騎手がいません",
-    "emptyBody": "条件に合う騎手が見つかりませんでした。条件をリセットして一覧をご覧ください。"
+    "emptyBody": "条件に合う騎手が見つかりませんでした。条件をリセットして一覧をご覧ください。",
+    "notFoundTitle": "騎手が見つかりません"
   }
 }
