@@ -58,6 +58,11 @@ export const JUMP_MANUAL_EN = {
 };
 
 export const FLAT_EN_OVERRIDES = {
+  '2027-01-31|tokyo|1400': { name_en: 'Negishi Stakes', slug: 'negishi-stakes', pending_grade: 'G2' },
+  '2027-02-27|nakayama|1200': { name_en: 'Ocean Stakes', slug: 'ocean-stakes', pending_grade: 'G2' },
+  '2027-08-22|sapporo|1200': { name_en: 'Keeneland Cup', slug: 'keeneland-cup', pending_grade: 'G2' },
+  '2027-11-07|kyoto|1800': { name_en: 'Miyako Stakes', slug: 'miyako-stakes', pending_grade: 'G2' },
+  '2027-11-13|tokyo|1600': { name_en: 'Musashino Stakes', slug: 'musashino-stakes', pending_grade: 'G2' },
   '2027-11-29|tokyo|1600': { name_en: 'Capital Stakes', slug: 'capital-stakes', pending_grade: 'G3' },
   '2027-05-30|tokyo|2400': { name_en: 'Tokyo Yushun (Japanese Derby)', slug: 'tokyo-yushun' },
   '2027-12-26|nakayama|2500': { name_en: 'Arima Kinen (The Grand Prix)', slug: 'arima-kinen' },
