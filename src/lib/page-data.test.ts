@@ -90,6 +90,7 @@ const getHorseMock = vi.fn(async (_db: unknown, slug: string) =>
   slug === 'deep-impact' ? { slug, name: 'Deep Impact' } : null,
 );
 const listJockeysMock = vi.fn(async () => [{ slug: 'yutaka-take' }]);
+const listJockeysWithHorsesMock = vi.fn(async () => [{ slug: 'yutaka-take', horses: [] }]);
 const getJockeyMock = vi.fn(async (_db: unknown, slug: string) =>
   slug === 'yutaka-take' ? { slug, name: 'Yutaka Take' } : null,
 );
@@ -99,6 +100,7 @@ vi.mock('@/modules/catalog', () => ({
   listHorses: listHorsesMock,
   getHorse: getHorseMock,
   listJockeys: listJockeysMock,
+  listJockeysWithHorses: listJockeysWithHorsesMock,
   getJockey: getJockeyMock,
 }));
 
@@ -170,8 +172,28 @@ describe('page-data cache poisoning protection', () => {
       await mod.getCachedRaces({ q: `bogus-${i}`, page: 1 });
       await mod.getCachedHorses({ q: `bogus-${i}` });
       await mod.getCachedJockeys({ q: `bogus-${i}` });
+      await mod.getCachedJockeysWithHorses({ q: `bogus-${i}` });
     }
     expect(fetchCacheStore.size).toBe(0);
+  });
+});
+
+describe('page-data jockeys-with-horses cache', () => {
+  beforeEach(() => {
+    calls.length = 0;
+    fetchCacheStore.clear();
+    unstableCacheOpts.length = 0;
+    revalidatedCalls.length = 0;
+    vi.clearAllMocks();
+    vi.resetModules();
+  });
+
+  it('caches getCachedJockeysWithHorses when no search query is provided', async () => {
+    const mod = await import('./page-data');
+    await mod.getCachedJockeysWithHorses({ country: 'JP' });
+    await mod.getCachedJockeysWithHorses({ country: 'JP' });
+    expect(listJockeysWithHorsesMock).toHaveBeenCalledTimes(1);
+    expect(fetchCacheStore.size).toBe(1);
   });
 
   it('writes 0 cache entries for 60 non-existent slugs and returns null', async () => {

@@ -72,6 +72,7 @@ export interface FeaturedRaceDay {
     timezone: string;
     surface: Array<'dirt' | 'turf' | 'synthetic'>;
     direction: 'left' | 'right' | 'straight';
+    status: 'active' | 'seasonal' | 'suspended' | 'closed';
   };
   stands: RaceDayStandPrice[];
 }

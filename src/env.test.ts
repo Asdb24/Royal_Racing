@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { parseDatabaseEnv, parseEnv } from './env';
+import { parseDatabaseEnv, parseEnv, readRevalidateSecret } from './env';
 
 const VALID_DB = 'postgres://royal:royal@localhost:5433/royal';
 const VALID_SITE = 'https://royal.example';
@@ -73,4 +73,21 @@ it('accepts http localhost SITE_URL for local runs', () => {
     DATABASE_URL: VALID_DB,
     SITE_URL: 'http://localhost:3000',
   });
+});
+
+it('trims REVALIDATE_SECRET and treats blank or whitespace-only as undefined', () => {
+  expect(
+    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, REVALIDATE_SECRET: '  my-secret  ' }),
+  ).toEqual({
+    DATABASE_URL: VALID_DB,
+    SITE_URL: VALID_SITE,
+    REVALIDATE_SECRET: 'my-secret',
+  });
+  expect(
+    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, REVALIDATE_SECRET: '   ' })
+      .REVALIDATE_SECRET,
+  ).toBeUndefined();
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: '  tok  ' })).toBe('tok');
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: '   ' })).toBeUndefined();
+  expect(readRevalidateSecret({})).toBeUndefined();
 });

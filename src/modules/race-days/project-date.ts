@@ -51,14 +51,14 @@ export function diffDays(fromDate: string, toDate: string): number {
   return Math.round((parseYmdUtc(toDate) - parseYmdUtc(fromDate)) / DAY_MS);
 }
 
-export function firstSaturdayOfMay(year: number): string {
+function firstSaturdayOfMay(year: number): string {
   const may1Ms = Date.UTC(year, 4, 1);
   const may1Dow = new Date(may1Ms).getUTCDay();
   const offsetDays = (6 - may1Dow + 7) % 7;
   return formatYmdUtc(may1Ms + offsetDays * DAY_MS);
 }
 
-export function dayBeforeFirstSaturdayOfMay(year: number): string {
+function dayBeforeFirstSaturdayOfMay(year: number): string {
   return addDays(firstSaturdayOfMay(year), -1);
 }
 

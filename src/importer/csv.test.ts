@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { readCsv, readCsvWithLines } from './csv';
+import { raceRowSchema } from './rows';
 
 describe('readCsv parsing', () => {
   it('reads Excel CSV with BOM, CRLF, and quoted commas', () => {
@@ -127,5 +128,23 @@ describe('readCsv BOM and unclosed quotes', () => {
     const schema = z.object({ a: z.string(), b: z.string() });
     const text = 'a,b\r\n1,"line1\r\nline2"\r\n2,"unclosed';
     expect(() => readCsv(text, schema, 'bad.csv')).toThrow(/^bad\.csv dòng 4:/);
+  });
+});
+
+describe('L4: header-only CSV validation', () => {
+  const strictSchema = z.object({ a: z.string(), b: z.string() }).strict();
+
+  it('rejects header-only CSV missing a required column', () => {
+    expect(() => readCsv('a\n', strictSchema, 'missing.csv')).toThrow(/b/);
+  });
+
+  it('rejects header-only CSV with an unknown extra column on strict schema', () => {
+    expect(() => readCsv('a,b,extra\n', strictSchema, 'extra.csv')).toThrow(/extra/);
+  });
+
+  it('allows header-only valid raceRowSchema without optional local_grade', () => {
+    const header =
+      'slug,name_en,name_ja,venue_slug,on_date,date_status,grade,pending_grade,surface,distance_m,obstacle,start_local,source_url\n';
+    expect(readCsv(header, raceRowSchema, 'races.csv')).toEqual([]);
   });
 });

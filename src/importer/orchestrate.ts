@@ -22,9 +22,9 @@ import { validateMaxRetireOption } from './retire-safety';
 import { planSeasons, readSeasons, validateSeasonRefs, type VenueRefMeta } from './seasons';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents, validateVenueEventRefs } from './venue-events';
-import { planVenues, readVenues, type ExistingVenues } from './venues';
+import { planVenues, readVenues, validateVenueTransitions, type ExistingVenues } from './venues';
 
-export const IMPORTER_LOCK_KEY = 728391045;
+const IMPORTER_LOCK_KEY = 728391045;
 export { writeAllEntities, type PlannedImport };
 
 interface BaseContext {
@@ -133,7 +133,7 @@ async function loadAndValidateContext(
   return { existingVenues, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
 }
 
-export async function planAllEntities(
+async function planAllEntities(
   db: Db,
   data: LoadedImportData,
   nowIso?: string,
@@ -144,11 +144,15 @@ export async function planAllEntities(
   const fileReports: FileImportReport[] = [];
 
   const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
+  if (venuePlan && ctx.existingVenues) {
+    const venueErrors = await validateVenueTransitions(db, venuePlan, ctx.existingVenues, nowIso ?? new Date().toISOString());
+    if (venueErrors.length > 0) throw new Error(venueErrors.join('\n'));
+  }
   pushSimpleReport(fileReports, 'venues.csv', venuePlan);
 
   const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
   const seasonPlan = existingSeasons
-    ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, venuePlan?.changedTimezones, nowIso)
+    ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, nowIso)
     : null;
   if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
 
