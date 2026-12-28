@@ -5,3 +5,5 @@ export * from './jockeys';
 export * from './venue-events';
 export * from './race-days';
 export * from './imports';
+export * from './identity';
+export * from './booking';

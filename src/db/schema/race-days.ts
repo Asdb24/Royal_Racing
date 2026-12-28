@@ -35,11 +35,11 @@ export const raceDays = pgTable(
     slug: text().notNull().unique(),
     venueId: integer()
       .notNull()
-      .references(() => venues.id, { onDelete: 'cascade' }),
+      .references(() => venues.id, { onDelete: 'restrict' }),
     onDate: date().notNull(),
     firstRaceAt: timestamp({ withTimezone: true }).notNull(),
     timeEstimated: boolean().notNull().default(true),
-    status: raceDayStatusEnum().notNull().default('on_sale'),
+    status: raceDayStatusEnum().notNull().default('draft'),
     dateStatus: dateStatusEnum().notNull(),
   },
   (table) => [
@@ -55,10 +55,10 @@ export const races = pgTable(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     seriesId: integer()
       .notNull()
-      .references(() => raceSeries.id, { onDelete: 'cascade' }),
+      .references(() => raceSeries.id, { onDelete: 'restrict' }),
     raceDayId: integer()
       .notNull()
-      .references(() => raceDays.id, { onDelete: 'cascade' }),
+      .references(() => raceDays.id, { onDelete: 'restrict' }),
     season: integer().notNull(),
     startsAt: timestamp({ withTimezone: true }),
     dateStatus: dateStatusEnum().notNull().default('confirmed'),
@@ -87,10 +87,10 @@ export const raceDayStands = pgTable(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     raceDayId: integer()
       .notNull()
-      .references(() => raceDays.id, { onDelete: 'cascade' }),
+      .references(() => raceDays.id, { onDelete: 'restrict' }),
     standId: integer()
       .notNull()
-      .references(() => stands.id, { onDelete: 'cascade' }),
+      .references(() => stands.id, { onDelete: 'restrict' }),
     priceMinor: integer().notNull(),
     currency: currencyEnum().notNull(),
   },

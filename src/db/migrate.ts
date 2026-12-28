@@ -3,13 +3,13 @@ import { pathToFileURL } from 'node:url';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
-import { env } from '@/env';
+import { databaseEnv } from '@/env';
 import * as schema from './schema';
 
 const migrationsFolder = path.resolve(import.meta.dirname, '../../drizzle');
 
 export async function runMigrations(databaseUrl?: string): Promise<void> {
-  const connectionString = databaseUrl ?? env().DATABASE_URL;
+  const connectionString = databaseUrl ?? databaseEnv().DATABASE_URL;
   const pool = new pg.Pool({
     connectionString,
     connectionTimeoutMillis: 5000,

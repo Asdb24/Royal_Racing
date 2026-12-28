@@ -57,7 +57,7 @@ export const stands = pgTable(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     venueId: integer()
       .notNull()
-      .references(() => venues.id, { onDelete: 'cascade' }),
+      .references(() => venues.id, { onDelete: 'restrict' }),
     code: standCodeEnum().notNull(),
     kind: standKindEnum().notNull(),
     capacity: integer().notNull(),

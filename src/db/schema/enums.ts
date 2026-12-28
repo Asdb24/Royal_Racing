@@ -36,3 +36,15 @@ export const standKindEnum = pgEnum('stand_kind', ['reserved', 'general']);
 export const currencyEnum = pgEnum('currency', ['USD', 'JPY']);
 export const horseSexEnum = pgEnum('horse_sex', ['horse', 'mare', 'gelding']);
 export const silkPatternEnum = pgEnum('silk_pattern', ['chevron', 'hoop', 'diamond', 'spot']);
+export const userRoleEnum = pgEnum('user_role', ['customer', 'gate', 'admin']);
+export const localeEnum = pgEnum('locale', ['en', 'ja', 'vi']);
+export const seatTypeEnum = pgEnum('seat_type', ['standard', 'wheelchair', 'companion']);
+export const orderStatusEnum = pgEnum('order_status', [
+  'pending',
+  'paid',
+  'expired',
+  'cancelled',
+  'partially_refunded',
+  'refunded',
+]);
+export const seatClaimStateEnum = pgEnum('seat_claim_state', ['held', 'sold']);
