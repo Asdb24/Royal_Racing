@@ -14,6 +14,7 @@
     "demoPricesNote": "表示料金はデモ用の参考価格です。",
     "highlightAria": "{race}（{venue}）、{date}、{price}",
     "fromPrice": "{price}から",
+    "viewerTime": "日本時間：{time}",
     "statuses": {
       "cancelled": "開催中止",
       "closed": "販売終了",

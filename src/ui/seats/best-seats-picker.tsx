@@ -132,7 +132,7 @@ export function BestSeatsPicker({
           type="submit"
           disabled={submitting}
           aria-busy={submitting ? 'true' : undefined}
-          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-ink px-5 text-base font-semibold text-paper hover:bg-turf disabled:opacity-60"
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-paper px-5 text-base font-semibold text-ink hover:bg-surface disabled:opacity-60"
         >
           {submitting ? labels.findingAction : labels.action}
         </button>

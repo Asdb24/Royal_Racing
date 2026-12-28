@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { OrderPageData } from '@/app/[locale]/orders/[code]/order-page-data';
 import type { Locale } from '@/i18n/routing';
 import { buttonClasses } from '@/ui/button';
-import { Course } from '@/ui/course/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import styles from './order-reveal.module.css';
 
 export interface OrderTicketRevealProps {
@@ -78,13 +78,14 @@ export function OrderTicketReveal({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-lg font-semibold text-ink">{raceTitle}</p>
-                  <p className="text-sm text-muted">{venueTitle}</p>
+                  <p className="text-[max(16px,0.9rem)] text-muted">{venueTitle}</p>
                   <p className="mt-2 text-base font-medium text-ink">
                     {item.standKind === 'reserved' ? `${standName} · ${seatText}` : standName}
                   </p>
-                  <p className="mt-1 font-mono text-sm text-muted">{code}</p>
+                  <p className="mt-1 font-mono text-[max(16px,0.9rem)] text-muted">{code}</p>
                 </div>
                 <Course
+                  surfaceOrder={sourcedSurfaceOrder(data.venueSlug)}
                   surfaces={data.venueSurface}
                   direction={data.venueDirection}
                   size="mini"
@@ -94,7 +95,7 @@ export function OrderTicketReveal({
 
               <div className="flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-field pt-4">
                 <span
-                  className={`inline-flex rounded-[4px] border px-2.5 py-0.5 text-sm font-medium ${
+                  className={`inline-flex rounded-[4px] border px-2.5 py-0.5 text-[max(16px,0.9rem)] font-medium ${
                     status === 'cancelled'
                       ? 'border-finish bg-surface text-finish'
                       : 'border-ink bg-surface text-ink'

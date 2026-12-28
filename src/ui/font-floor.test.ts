@@ -18,6 +18,9 @@ const SHARED_FILES = [
   'src/ui/motion/reveal.tsx',
   'src/ui/motion/scroll-scene.tsx',
   'src/ui/motion/split-heading.tsx',
+  'src/ui/tickets/ticket-pass.tsx',
+  'src/ui/tickets/cancel-ticket-dialog.tsx',
+  'src/ui/orders/order-ticket-reveal.tsx',
 ] as const;
 
 const HOME_OVERRIDE_FILES = [

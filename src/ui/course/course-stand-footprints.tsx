@@ -3,6 +3,7 @@ import { standFootprintSegments, type StandCode } from './course-geometry';
 export interface CourseStandFootprintsProps {
   codes: readonly StandCode[];
   labels?: Partial<Record<StandCode, string>>;
+  disabledCodes?: ReadonlySet<StandCode>;
   activeStand?: StandCode | null;
   selectedStand?: StandCode | null;
   onStandHover?: (code: StandCode | null) => void;
@@ -15,6 +16,7 @@ export interface CourseStandFootprintsProps {
 export function CourseStandFootprints({
   codes,
   labels,
+  disabledCodes,
   activeStand = null,
   selectedStand = null,
   onStandHover,
@@ -71,6 +73,7 @@ export function CourseStandFootprints({
             {isSelected ? (
               <path
                 d={`M${cx - 8} ${y + height / 2} l5 5 l11 -10`}
+                transform={mirrored ? `translate(${cx * 2} 0) scale(-1 1)` : undefined}
                 fill="none"
                 stroke="var(--color-paper)"
                 strokeWidth="3.2"
@@ -95,9 +98,10 @@ export function CourseStandFootprints({
         );
 
         const transform = mirrored ? 'translate(1200 0) scale(-1 1)' : undefined;
-        if (!href && !onStandSelect && !onStandHover) {
+        const isDisabled = disabledCodes?.has(fp.code) ?? false;
+        if (isDisabled || (!href && !onStandSelect && !onStandHover)) {
           return (
-            <g key={fp.code} aria-hidden="true" transform={transform}>
+            <g key={fp.code} aria-hidden="true" opacity={isDisabled ? '0.4' : undefined} transform={transform}>
               {shape}
             </g>
           );

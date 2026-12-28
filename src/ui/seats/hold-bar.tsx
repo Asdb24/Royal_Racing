@@ -8,6 +8,7 @@ import { formatMoneyMinor } from './format-money';
 import { seatKey } from './geometry';
 import styles from './hold-bar.module.css';
 import { formatLabel, getSeatLabels } from './labels';
+import { isHoldBarHiddenPath } from './hold-bar-path';
 import type { CurrencyCode, SeatLocale, StandCode } from './types';
 import { broadcastHoldChange, useHoldBarOffset, useHoldBarSync } from './use-hold-bar-sync';
 
@@ -42,7 +43,7 @@ export interface HoldBarProps {
 }
 
 function isHiddenRoute(pathname: string): boolean {
-  return pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/pay' || pathname.startsWith('/pay/');
+  return isHoldBarHiddenPath(pathname);
 }
 
 function summarizeHoldItems(items: HoldBarOrder['items'], locale: SeatLocale): string {
@@ -171,6 +172,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
           ) : (
             <Link
               href={`/checkout/${order.code}`}
+              prefetch={false}
               className={styles.holdBarCheckout}
               onClick={(ev) => {
                 if (expired || isLiveExpired()) { ev.preventDefault(); setExpired(true); setErrorMsg(labels.holdBar.expiredStatus); }

@@ -45,6 +45,7 @@
     "standPickerHint": "スタンド名かコース図の枠を選ぶと、位置と見え方を確認できます。",
     "standsListAria": "スタンドを選ぶ",
     "standSelected": "選択中",
+    "standPreviewing": "表示中",
     "firstRace": "第1レース",
     "estimatedTime": "発走予定",
     "localTime": "現地時間",

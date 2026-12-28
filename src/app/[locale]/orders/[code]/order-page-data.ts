@@ -11,6 +11,7 @@ export interface OrderPageData {
   order: OrderView;
   raceNameEn: string;
   raceNameJa: string | null;
+  venueSlug: string;
   venueSurface: readonly ('turf' | 'dirt' | 'synthetic' | 'jump')[];
   venueDirection: 'left' | 'right' | 'straight';
   ticketQrUrls: Record<string, string>;
@@ -34,7 +35,7 @@ export async function loadOrderPageData(
   const [primaryRace, venueRows, ticketRows] = await Promise.all([
     loadPrimaryRaceName(database, order.raceDay.id, fallbackVenue),
     database
-      .select({ surface: venues.surface, direction: venues.direction })
+      .select({ slug: venues.slug, surface: venues.surface, direction: venues.direction })
       .from(venues)
       .innerJoin(raceDays, eq(raceDays.venueId, venues.id))
       .where(eq(raceDays.id, order.raceDay.id)),
@@ -73,6 +74,7 @@ export async function loadOrderPageData(
       primaryRace.ja === primaryRace.en || primaryRace.ja === order.raceDay.venueNameJa
         ? null
         : primaryRace.ja,
+    venueSlug: venue?.slug ?? '',
     venueSurface: venue?.surface ?? ['dirt'],
     venueDirection: venue?.direction ?? 'left',
     ticketQrUrls,

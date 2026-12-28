@@ -73,6 +73,17 @@
   background: var(--color-turf);
 }
 
+:global(html[data-booking-checkout='active']) .holdBarCheckout {
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+:global(html[data-booking-checkout='active']) .holdBarCheckout:hover {
+  background: var(--color-mist);
+}
+
 .holdBarSecondary {
   display: inline-flex;
   min-height: 44px;

@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
 import { formatMoney } from '@/lib/money';
+import { formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueDetail, VenueEventItem } from '@/modules/catalog';
 import type { FeaturedRaceDay } from '@/modules/race-days';
@@ -47,6 +48,7 @@ export function buildStageDays(
   days: readonly FeaturedRaceDay[],
   locale: Locale,
   labels: HomeStandLabels,
+  canSellBySlug: Readonly<Record<string, boolean>> = {},
 ): StageDayView[] {
   return days.map((day) => {
     const start = formatStart(day.firstRaceAt, day.venue.timezone, locale);
@@ -78,13 +80,14 @@ export function buildStageDays(
       localGrade: day.localGrade ?? null,
       dateText: formatRaceDate(day.onDate, locale),
       timeLocal: start.local,
-      timeViewer: start.viewer,
+      timeViewer: start.viewer ? formatViewerTimeWithZone(day.firstRaceAt, locale, start.viewer) : null,
       distanceText: formatDistance(day.distanceM, locale, { country: day.venue.country }),
       isTentative: day.dateStatus === 'tentative' || day.raceDayDateStatus === 'tentative',
       timeEstimated: day.timeEstimated,
       fromPriceText: minStand
         ? labels.fromPrice(formatMoney(minStand.priceMinor, minStand.currency, locale))
         : null,
+      canSell: canSellBySlug[day.raceDaySlug] ?? false,
       stands: buildStands(day, locale, labels),
     };
   });

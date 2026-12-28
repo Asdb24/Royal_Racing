@@ -75,6 +75,10 @@ export interface SeatBookingWorkspaceProps {
   onHoldStanding: (count: number) => void;
   onTogglePause: () => void;
   onRefreshNow: () => void;
+  standingCount: number;
+  onStandingCountChange: (count: number) => void;
+  reservedCheckoutHref: string | null;
+  standingCheckoutHref: string | null;
 }
 
 export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
@@ -113,6 +117,10 @@ export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
             viewerState={props.viewerState}
             verifyHref={props.verifyHref}
             onHold={props.onHoldStanding}
+            count={props.standingCount}
+            onCountChange={props.onStandingCountChange}
+            checkoutHref={props.standingCheckoutHref}
+            checkoutLabel={labels.holdBar.checkoutAction}
           />
         ) : (
           <>
@@ -176,6 +184,8 @@ export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
             verifyHref={props.verifyHref}
             onRemoveSeat={props.onToggleSeat}
             onHold={props.onHoldReserved}
+            checkoutHref={props.reservedCheckoutHref}
+            checkoutLabel={labels.holdBar.checkoutAction}
           />
         ) : null}
       </aside>

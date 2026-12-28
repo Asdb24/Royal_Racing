@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { daysUntilRaceDay, formatRaceDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
-import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { japaneseNameFor } from '@/lib/japanese-name';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { buttonClasses } from '@/ui/button';
@@ -135,7 +135,7 @@ export function RaceDayHero({ day, now, saleContext }: RaceDayHeroProps) {
             </span>
             {start.viewer ? (
               <span className="mt-0.5 block text-[0.92rem] font-normal text-muted">
-                {t('viewerTime')}: {start.viewer}
+                {t('viewerTime')}: {formatViewerTimeWithZone(day.firstRaceAt, locale, start.viewer)}
               </span>
             ) : null}
           </dd>

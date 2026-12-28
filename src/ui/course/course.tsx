@@ -20,6 +20,7 @@ export interface CourseStandLink {
   label?: string;
   detail?: string;
   priceText?: string;
+  disabled?: boolean;
 }
 
 export interface CourseProps {
@@ -52,6 +53,7 @@ function OvalCourseSvg({
   size,
   standCodes,
   standLabels,
+  disabledStandCodes,
   activeStand,
   selectedStand,
   onStandHover,
@@ -65,6 +67,7 @@ function OvalCourseSvg({
   size: 'mini' | 'card' | 'full';
   standCodes?: readonly StandCode[];
   standLabels?: Partial<Record<StandCode, string>>;
+  disabledStandCodes?: ReadonlySet<StandCode>;
   activeStand?: StandCode | null;
   selectedStand?: StandCode | null;
   onStandHover?: (code: StandCode | null) => void;
@@ -123,6 +126,7 @@ function OvalCourseSvg({
         <CourseStandFootprints
           codes={standCodes}
           labels={standLabels}
+          disabledCodes={disabledStandCodes}
           activeStand={activeStand}
           selectedStand={selectedStand}
           onStandHover={onStandHover}
@@ -159,6 +163,7 @@ export function Course({
   const directionText = t(`directions.${direction}`);
   const accessibleLabel = label ?? t('label', { surface: surfaceText, direction: directionText });
   const standCodes = stands?.map((s) => s.code);
+  const disabledStandCodes = new Set(stands?.filter((s) => s.disabled).map((s) => s.code) ?? []);
   const standNames = direction === 'straight' ? 'straightStands' : 'stands';
   const standLabels: Partial<Record<StandCode, string>> = {};
   for (const stand of stands ?? []) {
@@ -174,6 +179,7 @@ export function Course({
         decorative={decorative}
         standCodes={standCodes}
         standLabels={standLabels}
+        disabledStandCodes={disabledStandCodes}
         activeStand={activeStand}
         selectedStand={selectedStand}
         onStandHover={onStandHover}
@@ -187,6 +193,7 @@ export function Course({
         size={size}
         standCodes={standCodes}
         standLabels={standLabels}
+        disabledStandCodes={disabledStandCodes}
         activeStand={activeStand}
         selectedStand={selectedStand}
         onStandHover={onStandHover}

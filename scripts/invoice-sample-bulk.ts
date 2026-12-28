@@ -7,9 +7,9 @@ export const SAMPLE_SELLER = {
     vi: 'Royal Racing (demo)',
   },
   address: {
-    en: '123 Demo Way, Louisville, KY',
-    ja: '東京都府中市架空町1-2-3',
-    vi: '123 Đường Demo, Quận 1, TP. Hồ Chí Minh',
+    en: '2-14-8 Demo-cho, Chiyoda-ku, Tokyo 100-0000, Japan',
+    ja: '〒100-0000 東京都千代田区デモ町2-14-8',
+    vi: '2-14-8 Demo-cho, Quận Chiyoda, Tokyo 100-0000, Nhật Bản',
   },
   supportEmail: 'support@example.com',
 };
@@ -78,9 +78,9 @@ export function makeLongCase(locale: 'ja' | 'vi'): Invoice {
       seller: {
         name: SAMPLE_SELLER.name,
         address: {
-          en: '123 Demo Way, Louisville, KY',
-          ja: '東京都府中市架空町1-2-3 ロイヤルデモビル8階 サポートデスク',
-          vi: '123 Đường Demo, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh',
+          en: '2-14-8 Demo-cho, Chiyoda-ku, Tokyo 100-0000, Japan (8F Demo Building, Support Desk)',
+          ja: '〒100-0000 東京都千代田区デモ町2-14-8 ロイヤルデモビル8階 サポートデスク',
+          vi: '2-14-8 Demo-cho, Quận Chiyoda, Tokyo 100-0000, Nhật Bản (Tầng 8, Toà nhà Demo)',
         },
         supportEmail: SAMPLE_SELLER.supportEmail,
       },

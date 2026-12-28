@@ -5,6 +5,7 @@ import { formatMoney } from '@/lib/money';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { Course, sourcedSurfaceOrder, type StandCode } from '@/ui/course';
 import { getSeatLabels } from '@/ui/seats/labels';
+import type { HoldBarOrder } from '@/ui/seats/hold-bar';
 import { NoJsSeatForm } from '@/ui/seats/no-js-seat-form';
 import type { HoldActionResponse } from '@/ui/seats/race-day-booking';
 import type { StandSummary } from '@/ui/seats/types';
@@ -26,6 +27,8 @@ export interface RaceDayStandsProps {
   initialSeatIds?: readonly number[];
   initialErrorCode?: string | null;
   initialTakenIds?: readonly number[];
+  initialHoldOrder?: HoldBarOrder | null;
+  initialHoldServerTime?: string | null;
   maxTickets?: number;
   viewerState?: 'guest' | 'unverified' | 'verified';
   onHoldSeats?: (input: { raceDayId: number; seatIds: number[]; locale: Locale }) => Promise<HoldActionResponse>;
@@ -49,6 +52,8 @@ export function RaceDayStands({
   initialSeatIds,
   initialErrorCode,
   initialTakenIds,
+  initialHoldOrder = null,
+  initialHoldServerTime = null,
   maxTickets = 6,
   viewerState = 'guest',
   onHoldSeats = noopHold,
@@ -137,6 +142,8 @@ export function RaceDayStands({
             initialSeatIds={initialSeatIds}
             initialErrorCode={initialErrorCode}
             initialTakenIds={initialTakenIds}
+            initialHoldOrder={initialHoldOrder}
+            initialHoldServerTime={initialHoldServerTime}
             viewerState={viewerState}
             canBook={saleState.canBuyNow}
             showPrices={saleState.showReferencePrices}

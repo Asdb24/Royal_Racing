@@ -76,15 +76,15 @@ function CancelDialogBody({
       {quote.allowed ? (
         <>
           <div className="rounded-[6px] border border-ink bg-paper p-4">
-            <p className="text-sm text-muted">{t('cancelDialog.refundAmountLabel')}</p>
+            <p className="text-[max(16px,0.9rem)] text-muted">{t('cancelDialog.refundAmountLabel')}</p>
             <p className="mt-1 text-[1.75rem] font-semibold tabular-nums text-ink">
               {formatMoney(quote.amountMinor, ticket.currency, locale)}
             </p>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-[max(16px,0.9rem)] text-muted">
               {t('cancelDialog.refundPercentNote', { percent: Math.round(quote.bps / 100) })}
             </p>
             {ticket.isLastValidTicket && ticket.activeAddOnsMinor > 0 ? (
-              <p className="mt-2 text-sm text-ink">
+              <p className="mt-2 text-[max(16px,0.9rem)] text-ink">
                 {t('cancelDialog.addOnsIncluded', {
                   amount: formatMoney(ticket.activeAddOnsMinor, ticket.currency, locale),
                   percent: Math.round(quote.bps / 100),
@@ -92,7 +92,7 @@ function CancelDialogBody({
               </p>
             ) : null}
           </div>
-          <p className="text-sm text-muted">{t('cancelDialog.seatReleasedNote')}</p>
+          <p className="text-[max(16px,0.9rem)] text-muted">{t('cancelDialog.seatReleasedNote')}</p>
           <form action={formAction} className="flex flex-wrap gap-3 pt-2">
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="ticketCode" value={ticket.code} />

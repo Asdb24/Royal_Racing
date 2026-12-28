@@ -73,15 +73,15 @@ export function OrderDocuments({
             {refunds.map((ref) => (
               <li
                 key={ref.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-base"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-base"
               >
-                <span className="text-ink">
+                <span className="min-w-0 text-ink">
                   {t(`refundReason.${ref.reason}`)} ·{' '}
                   <span className="text-sm text-muted">
                     {t(`refundStatus.${ref.status}`)}
                   </span>
                 </span>
-                <span className="font-semibold tabular-nums text-ink">
+                <span className="whitespace-nowrap text-right font-semibold tabular-nums text-ink">
                   {formatMoney(ref.amountMinor, currency, locale)}
                 </span>
               </li>
@@ -99,9 +99,9 @@ export function OrderDocuments({
             {payments.map((pay) => (
               <li
                 key={pay.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 py-2.5 text-base"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-base"
               >
-                <span className="text-ink">
+                <span className="min-w-0 text-ink">
                   {pay.gateway === 'simulator'
                     ? t('gatewaySimulator')
                     : t('gatewayStripe')}
@@ -113,7 +113,7 @@ export function OrderDocuments({
                     {t(`paymentStatus.${pay.status}`)}
                   </span>
                 </span>
-                <span className="font-semibold tabular-nums text-ink">
+                <span className="whitespace-nowrap text-right font-semibold tabular-nums text-ink">
                   {formatMoney(pay.amountMinor, pay.currency, locale)}
                 </span>
               </li>

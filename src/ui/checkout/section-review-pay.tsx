@@ -85,7 +85,7 @@ export function SectionReviewPay({
           {t('orderCodeLabel')}:{' '}
           <span className="font-mono tabular-nums">{orderCode}</span>
         </p>
-        <p className="mt-1 text-sm text-muted">{t('demoBannerBody')}</p>
+        <p className="mt-1 text-[max(16px,0.9rem)] text-muted">{t('demoBannerBody')}</p>
       </div>
 
       <div className="mt-6">

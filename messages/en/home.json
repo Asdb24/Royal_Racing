@@ -42,7 +42,7 @@
     "directionRight": "clockwise",
     "surfaceDirt": "dirt",
     "surfaceTurf": "turf",
-    "viewerTime": "Your time: {time}",
+    "viewerTime": "New York time: {time}",
     "localTime": "Track time: {time}",
     "fromPrice": "From {price}",
     "standsHeading": "Choose a stand",

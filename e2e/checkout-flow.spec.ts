@@ -288,9 +288,9 @@ test('auth redirect, cross-user 404 parity, locale switching, and noindex/no-sto
     await assertCrossUser404Parity(pageB, '/pay/simulator', simRef, 'sim_999999_RRZZZZZZZZ');
 
     await pageA.goto(`/ja${simPath}`);
-    await expect(pageA.locator('h1')).toContainText('シミュレーション決済を完了');
+    await expect(pageA.locator('h1')).toContainText('デモのお支払い結果を選択');
     await pageA.goto(simPath);
-    await expect(pageA.locator('h1')).toContainText('Complete simulated payment');
+    await expect(pageA.locator('h1')).toContainText('Choose a demo payment result');
     await pageA.goto(`/ja/orders/${held.orderCode}`);
     await expect(pageA.locator('h1')).toContainText(`注文 ${held.orderCode}`);
     await pageA.goto(`/vi/orders/${held.orderCode}`);

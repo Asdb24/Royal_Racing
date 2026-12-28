@@ -3,11 +3,14 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FocusEvent,
   type PointerEvent,
 } from 'react';
+import { SEAT_LAYOUT } from './geometry';
+import type { SeatItem } from './types';
 
 const MOBILE_QUERY = '(max-width: 699px)';
 const SWIPE_THRESHOLD_PX = 48;
@@ -120,4 +123,40 @@ export function useBlockSwipe(enabled: boolean, onStep: (dir: -1 | 1) => void) {
   }, []);
 
   return { onPointerDown, onPointerUp, onPointerCancel, consumeSwipeFlag };
+}
+
+function getSeatKeyFromDomTarget(target: EventTarget | null): string | null {
+  return (target as Element | null)?.closest('[data-seat-key]')?.getAttribute('data-seat-key') ?? null;
+}
+
+export function useSeatRowHighlight(
+  validSeats: readonly SeatItem[],
+  selectedIds: ReadonlySet<number | string>,
+  onFocusExtra?: (event: FocusEvent<SVGSVGElement>) => void,
+) {
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const onPointerMove = useCallback((event: PointerEvent<SVGSVGElement>) => {
+    const key = getSeatKeyFromDomTarget(event.target);
+    setHoveredKey((prev) => (prev === key ? prev : key));
+  }, []);
+  const onBlur = useCallback((event: FocusEvent<SVGSVGElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusedKey(null);
+  }, []);
+  const onFocus = useCallback((event: FocusEvent<SVGSVGElement>) => {
+    onFocusExtra?.(event);
+    const key = getSeatKeyFromDomTarget(event.target);
+    if (key) setFocusedKey(key);
+  }, [onFocusExtra]);
+  const highlightedRows = useMemo(() => {
+    const rows = new Set<string>();
+    const hPos = hoveredKey ? SEAT_LAYOUT.byKey.get(hoveredKey) : undefined;
+    const fPos = focusedKey ? SEAT_LAYOUT.byKey.get(focusedKey) : undefined;
+    if (hPos) rows.add(hPos.row);
+    if (fPos) rows.add(fPos.row);
+    for (const seat of validSeats) if (selectedIds.has(seat.id)) rows.add(seat.row);
+    return rows;
+  }, [hoveredKey, focusedKey, validSeats, selectedIds]);
+  const clearHover = useCallback(() => setHoveredKey(null), []);
+  return { highlightedRows, onPointerMove, onBlur, onFocus, clearHover };
 }

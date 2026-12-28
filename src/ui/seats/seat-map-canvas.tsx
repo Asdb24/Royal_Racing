@@ -12,18 +12,17 @@ import {
   TRACK_BAND_WIDTH,
   TRACK_RAIL_RADIUS,
   buildTrackArcPath,
-  getBlockRowLabels,
   getBlockTrackLabelPos,
   getBlockViewBox,
 } from './geometry';
 import { formatLabel, type SeatLabels } from './labels';
 import styles from './seat-map.module.css';
+import { SeatMapRowHighlights, SeatMapRowLabels } from './seat-map-row-guides';
 import { SeatNodesLayer } from './seat-node';
 import {
   STRAIGHT_RAIL_Y,
   STRAIGHT_TRACK_BAND_HEIGHT,
   STRAIGHT_TRACK_BAND_Y,
-  getStraightRowLabels,
   getStraightTrackLabelPos,
   getStraightViewBox,
 } from './straight-geometry';
@@ -59,6 +58,7 @@ export interface SeatMapCanvasProps {
   selectedIds: ReadonlySet<number | string>;
   activeKey: string | null;
   pressingKey: string | null;
+  highlightedRows: ReadonlySet<string>;
   standName: string;
   priceMinor: number | undefined;
   currency: CurrencyCode;
@@ -70,9 +70,11 @@ export interface SeatMapCanvasProps {
   onFramePointerLeave: () => void;
   onSvgPointerDown: (event: PointerEvent<SVGSVGElement>) => void;
   onSvgPointerUp: () => void;
+  onSvgPointerMove: (event: PointerEvent<SVGSVGElement>) => void;
   onSvgClick: (event: MouseEvent<SVGSVGElement>) => void;
   onSvgKeyDown: (event: KeyboardEvent<SVGSVGElement>) => void;
   onSvgFocus: (event: FocusEvent<SVGSVGElement>) => void;
+  onSvgBlur: (event: FocusEvent<SVGSVGElement>) => void;
   onZoomBlock: (block: SeatBlock) => void;
 }
 
@@ -159,6 +161,7 @@ export function SeatMapCanvas({
   selectedIds,
   activeKey,
   pressingKey,
+  highlightedRows,
   standName,
   priceMinor,
   currency,
@@ -170,12 +173,13 @@ export function SeatMapCanvas({
   onFramePointerLeave,
   onSvgPointerDown,
   onSvgPointerUp,
+  onSvgPointerMove,
   onSvgClick,
   onSvgKeyDown,
   onSvgFocus,
+  onSvgBlur,
   onZoomBlock,
 }: SeatMapCanvasProps) {
-  const rowLabels = straight ? getStraightRowLabels(zoomBlock) : getBlockRowLabels(zoomBlock);
   const viewBox = straight ? getStraightViewBox(zoomBlock).viewBox : getBlockViewBox(zoomBlock).viewBox;
   const isZoomed = zoomBlock !== 'all';
   const trackLabel = straight ? (labels.map.straightTrackLabel ?? labels.map.trackLabel) : labels.map.trackLabel;
@@ -200,23 +204,15 @@ export function SeatMapCanvas({
           data-track-shape={straight ? 'straight' : 'oval'}
           onPointerDown={isMobileOverview ? undefined : onSvgPointerDown}
           onPointerUp={isMobileOverview ? undefined : onSvgPointerUp}
+          onPointerMove={isMobileOverview ? undefined : onSvgPointerMove}
           onClick={isMobileOverview ? undefined : onSvgClick}
           onKeyDown={isMobileOverview ? undefined : onSvgKeyDown}
           onFocus={isMobileOverview ? undefined : onSvgFocus}
+          onBlur={isMobileOverview ? undefined : onSvgBlur}
         >
           <TrackBand straight={straight} surface={surface} zoomBlock={zoomBlock} label={trackLabel} />
-          {rowLabels.map((lbl) => (
-            <text
-              key={lbl.row}
-              x={lbl.x.toFixed(2)}
-              y={lbl.y.toFixed(2)}
-              textAnchor="middle"
-              className={styles.rowLabel}
-              aria-hidden="true"
-            >
-              {lbl.row}
-            </text>
-          ))}
+          <SeatMapRowHighlights zoomBlock={zoomBlock} straight={straight} highlightedRows={highlightedRows} />
+          <SeatMapRowLabels zoomBlock={zoomBlock} straight={straight} highlightedRows={highlightedRows} />
           <SeatNodesLayer
             seatByKey={seatByKey}
             selectedIds={selectedIds}

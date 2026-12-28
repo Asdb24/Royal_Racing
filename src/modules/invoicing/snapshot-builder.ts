@@ -11,9 +11,9 @@ import { splitTax } from './tax';
 export const DEFAULT_SELLER_INFO: InvoiceSeller = {
   name: { en: 'Royal Racing (Demo)', ja: 'Royal Racing（デモ）', vi: 'Royal Racing (Demo)' },
   address: {
-    en: '123 Demo Trackside Ave, Louisville, KY 40208, USA',
-    ja: '東京都府中市デモ1-1-1（架空住所）',
-    vi: '123 Đường Demo, Quận Hoàn Kiếm, Hà Nội',
+    en: '2-14-8 Demo-cho, Chiyoda-ku, Tokyo 100-0000, Japan',
+    ja: '〒100-0000 東京都千代田区デモ町2-14-8',
+    vi: '2-14-8 Demo-cho, Quận Chiyoda, Tokyo 100-0000, Nhật Bản',
   },
   supportEmail: 'support@royal-racing.example',
 };

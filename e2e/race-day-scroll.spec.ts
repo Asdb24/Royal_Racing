@@ -69,6 +69,7 @@ test('Obihiro straight 200m and Meadowlands harness render accurate copy and loc
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto('/race-days/obihiro-2027-01-02');
+  await waitForMotionReady(page);
   const obEn = await page.locator('main').innerText();
   expect(obEn).not.toContain('Bend stand');
   expect(obEn).not.toContain('final turn');

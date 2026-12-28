@@ -99,11 +99,10 @@ export function SimulatorGateway({ session, locale }: SimulatorGatewayProps) {
             </div>
 
             <dl className="grid grid-cols-1 gap-4 rounded-[6px] border border-rule bg-paper p-4 min-[640px]:grid-cols-2">
-              <div><dt className="text-sm text-muted">{t('merchantLabel')}</dt><dd className="font-semibold text-ink">{t('merchantValue')}</dd></div>
-              <div><dt className="text-sm text-muted">{t('amountLabel')}</dt><dd className="text-[1.4rem] font-semibold tabular-nums text-ink">{amountText}</dd></div>
-              <div><dt className="text-sm text-muted">{t('orderLabel')}</dt><dd className="font-mono text-base text-ink">{session.orderCode}</dd></div>
-              <div><dt className="text-sm text-muted">{t('refLabel')}</dt><dd className="break-all font-mono text-sm text-ink">{session.gatewayRef}</dd></div>
-              <div className="min-[640px]:col-span-2"><dt className="text-sm text-muted">{t('cardPreviewLabel')}</dt><dd className="font-mono text-base text-ink">{t('cardPreviewValue')}</dd></div>
+              <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('merchantLabel')}</dt><dd className="font-semibold text-ink">{t('merchantValue')}</dd></div>
+              <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('amountLabel')}</dt><dd className="text-[1.4rem] font-semibold tabular-nums text-ink">{amountText}</dd></div>
+              <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('orderLabel')}</dt><dd className="font-mono text-base text-ink">{session.orderCode}</dd></div>
+              <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('cardPreviewLabel')}</dt><dd className="font-mono text-base text-ink">{t('cardPreviewValue')}</dd></div>
             </dl>
 
             {state.status === 'error' && state.message ? (
@@ -127,6 +126,21 @@ export function SimulatorGateway({ session, locale }: SimulatorGatewayProps) {
                 formAction={formAction}
               />
             )}
+
+            <details data-testid="simulator-technical-details" className="group rounded-[6px] border border-rule bg-paper p-4">
+              <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 font-medium text-ink">
+                <span>{t('technicalSummary')}</span>
+                <span aria-hidden="true" className="group-open:hidden">+</span>
+                <span aria-hidden="true" className="hidden group-open:inline">−</span>
+              </summary>
+              <dl className="mt-3 grid grid-cols-1 gap-3 border-t border-rule pt-3 text-[max(16px,0.9rem)] min-[640px]:grid-cols-2">
+                <div><dt className="text-muted">{t('technicalRefLabel')}</dt><dd className="break-all font-mono text-ink">{session.gatewayRef}</dd></div>
+                <div><dt className="text-muted">{t('technicalWebhookLabel')}</dt><dd className="break-all font-mono text-ink">/api/webhooks/simulator</dd></div>
+                <div><dt className="text-muted">{t('technicalSignatureLabel')}</dt><dd className="break-all font-mono text-ink">x-simulator-signature</dd></div>
+                <div><dt className="text-muted">{t('technicalEventsLabel')}</dt><dd className="font-mono text-ink">payment.succeeded, payment.declined</dd></div>
+              </dl>
+              <p className="mt-3 text-[max(16px,0.9rem)] text-muted">{t('technicalNote')}</p>
+            </details>
           </div>
         </div>
       </div>

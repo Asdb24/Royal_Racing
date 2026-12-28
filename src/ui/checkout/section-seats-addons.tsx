@@ -5,7 +5,7 @@ import type { CheckoutPageData } from '@/app/[locale]/checkout/[code]/checkout-d
 import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
-import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { inputClasses } from '@/ui/field';
 
 function localizedAddOnName(
@@ -69,7 +69,7 @@ export function SectionSeatsAddOns({
         </p>
         <p className="mt-1 text-sm text-muted">
           {t('localTimeLabel', { time: start.local, tz: tzAbbr })}
-          {start.viewer ? ` · ${t('viewerTimeLabel', { time: start.viewer })}` : ''}
+          {start.viewer ? ` · ${t('viewerTimeLabel', { time: formatViewerTimeWithZone(data.order.raceDay.firstRaceAt, locale, start.viewer) })}` : ''}
         </p>
 
         <h3 className="mt-5 border-t border-rule pt-4 text-base font-semibold text-ink">
