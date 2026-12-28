@@ -212,6 +212,7 @@ describe('item 18: deterministic tie-breaker in listRaces', () => {
       );
       expect(res.items.map((r) => r.slug)).toEqual(['tie-race-a', 'tie-race-b']);
     } finally {
+      await db.delete(races).where(eq(races.raceDayId, dayId));
       await db.delete(raceSeries).where(eq(raceSeries.slug, 'tie-race-a'));
       await db.delete(raceSeries).where(eq(raceSeries.slug, 'tie-race-b'));
       await db.delete(raceDays).where(eq(raceDays.id, dayId));

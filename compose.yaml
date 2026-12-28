@@ -27,6 +27,12 @@ services:
         condition: service_healthy
     restart: "no"
 
+  mailpit:
+    image: axllent/mailpit:v1.24
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
   app:
     build: .
     ports:
@@ -34,9 +40,19 @@ services:
     environment:
       DATABASE_URL: postgres://royal:royal@db:5432/royal
       SITE_URL: ${SITE_URL:-http://localhost:3000}
+      AUTH_SECRET: ${AUTH_SECRET:?Run "npm run setup:env" to create .env with a random AUTH_SECRET}
+      TICKET_SECRET: ${TICKET_SECRET:?Run "npm run setup:env" to create .env with a random TICKET_SECRET}
+      PAYMENT_SIMULATOR_SECRET: ${PAYMENT_SIMULATOR_SECRET:?Run "npm run setup:env" to create .env with a random PAYMENT_SIMULATOR_SECRET}
+      JOBS_SECRET: ${JOBS_SECRET:?Run "npm run setup:env" to create .env with a random JOBS_SECRET}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: ${MAIL_FROM:-Royal Racing <noreply@royal-racing.example>}
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
       setup:
         condition: service_completed_successfully
 

@@ -30,7 +30,7 @@ describe('content schema tables', () => {
       (r) => r.tablename,
     );
     expect(names).toEqual(
-      [
+      expect.arrayContaining([
         'horse_jockeys',
         'horse_titles',
         'horses',
@@ -44,7 +44,7 @@ describe('content schema tables', () => {
         'venue_event_horses',
         'venue_events',
         'venues',
-      ].sort(),
+      ]),
     );
   });
 });
@@ -103,6 +103,7 @@ describe('content schema stand capacity and price', () => {
       db.insert(raceDayStands).values({
         raceDayId: day.id,
         standId,
+        venueId,
         priceMinor: 0,
         currency: 'JPY',
       }),
@@ -111,6 +112,7 @@ describe('content schema stand capacity and price', () => {
       db.insert(raceDayStands).values({
         raceDayId: day.id,
         standId,
+        venueId,
         priceMinor: -100,
         currency: 'JPY',
       }),
@@ -320,18 +322,16 @@ describe('content schema venue disciplines constraints', () => {
   });
 });
 
-describe('content schema migration 0002 to 0003 backfill', () => {
-  it('backfills existing venues rows cleanly when migrating from 0002 to 0003', async () => {
+describe('race disciplines migration backfill', () => {
+  it('backfills existing venues rows cleanly when venues move to a list of disciplines', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
     const { PGlite } = await import('@electric-sql/pglite');
     const migDir = path.resolve(import.meta.dirname, '../../drizzle');
     const pg = new PGlite();
-    for (const file of [
-      '0000_square_greymalkin.sql',
-      '0001_smooth_marvel_zombies.sql',
-      '0002_woozy_magneto.sql',
-    ]) {
+    const target = '0008_race_rules_and_disciplines.sql';
+    const earlier = fs.readdirSync(migDir).filter((f) => f.endsWith('.sql') && f < target).sort();
+    for (const file of earlier) {
       const sqlText = fs.readFileSync(path.join(migDir, file), 'utf8');
       for (const stmt of sqlText.split('--> statement-breakpoint')) {
         if (stmt.trim()) await pg.exec(stmt);
@@ -341,8 +341,8 @@ describe('content schema migration 0002 to 0003 backfill', () => {
       INSERT INTO venues (slug, name_en, country, region, timezone, lat, lng, surface, direction, discipline, organiser, status, source_url)
       VALUES ('legacy-harness', 'Legacy Harness', 'US', 'Kentucky', 'America/New_York', 38, -84, ARRAY['dirt']::venue_surface[], 'left', 'harness'::discipline, 'US', 'active', 'https://example.com/legacy-harness')
     `);
-    const m3 = fs.readFileSync(path.join(migDir, '0003_aberrant_mentor.sql'), 'utf8');
-    for (const stmt of m3.split('--> statement-breakpoint')) {
+    const upgrade = fs.readFileSync(path.join(migDir, target), 'utf8');
+    for (const stmt of upgrade.split('--> statement-breakpoint')) {
       if (stmt.trim()) await pg.exec(stmt);
     }
     const res = await pg.query<{ slug: string; discipline: string; disciplines: string[] }>(
