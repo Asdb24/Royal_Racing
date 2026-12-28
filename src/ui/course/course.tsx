@@ -24,6 +24,7 @@ export interface CourseStandLink {
 
 export interface CourseProps {
   surfaces: readonly CourseSurface[];
+  surfaceOrder?: readonly CourseSurface[];
   direction: CourseDirection;
   size?: 'mini' | 'card' | 'full';
   stands?: readonly CourseStandLink[];
@@ -137,6 +138,7 @@ function OvalCourseSvg({
 
 export function Course({
   surfaces,
+  surfaceOrder,
   direction,
   size = 'full',
   stands,
@@ -152,14 +154,15 @@ export function Course({
   className,
 }: CourseProps) {
   const t = useTranslations('common.course');
-  const resolvedSurfaces = resolveCourseSurfaces(surfaces);
+  const resolvedSurfaces = resolveCourseSurfaces(surfaces, surfaceOrder);
   const surfaceText = resolvedSurfaces.map((s) => t(`surfaces.${s}`)).join(' / ');
   const directionText = t(`directions.${direction}`);
   const accessibleLabel = label ?? t('label', { surface: surfaceText, direction: directionText });
   const standCodes = stands?.map((s) => s.code);
+  const standNames = direction === 'straight' ? 'straightStands' : 'stands';
   const standLabels: Partial<Record<StandCode, string>> = {};
   for (const stand of stands ?? []) {
-    standLabels[stand.code] = stand.label ?? t(`stands.${stand.code}`);
+    standLabels[stand.code] = stand.label ?? t(`${standNames}.${stand.code}`);
   }
 
   const diagram =
@@ -211,7 +214,7 @@ export function Course({
           {stands.map((stand) => (
             <li key={stand.code}>
               <Link href={stand.href} className="flex h-full min-h-[64px] flex-col justify-between border-t-[6px] border-ink pt-3.5 pb-2 text-ink no-underline hover:underline">
-                <span className="text-[1.1rem] font-semibold">{stand.label ?? t(`stands.${stand.code}`)}</span>
+                <span className="text-[1.1rem] font-semibold">{stand.label ?? t(`${standNames}.${stand.code}`)}</span>
                 {stand.detail ? <span className="mt-1 text-base text-muted">{stand.detail}</span> : null}
                 {stand.priceText ? <span className="mt-2 font-semibold tabular-nums">{stand.priceText}</span> : null}
               </Link>

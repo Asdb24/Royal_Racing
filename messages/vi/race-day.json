@@ -63,24 +63,6 @@
       "day_draft": "Ngày đua này chưa đến lịch mở bán."
     },
     "chooseSeatsCta": "Chọn chỗ",
-    "baneiStands": {
-      "bend": "Khán đài dốc 1",
-      "main": "Khán đài chính dốc 2",
-      "finish": "Khán đài vạch đích",
-      "standing": "Khu đứng dọc đường thẳng"
-    },
-    "baneiViews": {
-      "bend": "Gần vạch xuất phát và dốc cát đầu tiên",
-      "main": "Ngay cạnh dốc lớn thứ hai trên đường thẳng 200 m",
-      "finish": "Ngay trước vạch đích của đường thẳng 200 m",
-      "rail": "Đứng dọc rào chắn đoạn đường thẳng 200 m"
-    },
-    "harnessViews": {
-      "bend": "Nhìn rõ đoàn xe ngựa rời khúc cua cuối",
-      "main": "Quan sát bao quát đường đua và đoạn nước rút của xe ngựa",
-      "finish": "Ngay trước vạch đích xe ngựa",
-      "rail": "Đứng sát đường rào đoạn thẳng về đích"
-    },
     "standReserved": "Ghế đánh số",
     "standGeneral": "Khu vé đứng",
     "standCapacityReserved": "{count} ghế",
@@ -93,12 +75,44 @@
       "finish": "Ngay trước vạch đích",
       "rail": "Đứng dọc đường rào gần đoạn về đích"
     },
+    "straightViewDescriptions": {
+      "bend": "Gần cổng xuất phát và dốc cát đầu tiên của đường thẳng 200 m",
+      "main": "Nhìn trực diện đoạn leo dốc cát thứ hai cao và gắt nhất",
+      "finish": "Ngay sát vạch đích 200 m nơi xe kéo vượt qua",
+      "rail": "Đi bộ song song cùng ngựa kéo dọc hàng rào thẳng"
+    },
+    "harnessViewDescriptions": {
+      "bend": "Góc nhìn rộng khi đàn ngựa kéo xe hai bánh tăng tốc khỏi khúc cua cuối",
+      "main": "Bao quát đường đua và xe cổng xuất phát di động",
+      "finish": "Ngay trước vạch đích để xem màn bứt tốc sít sao của các xe sulky",
+      "rail": "Đứng sát hàng rào khi ngựa nước kiệu kéo xe lao về đích"
+    },
+    "localGrades": {
+      "explainAria": "{grade} — Giải thích hạng địa phương",
+      "readGlossary": "Xem trong trang thuật ngữ",
+      "close": "Đóng",
+      "families": {
+        "bg": "Hạng giải đua ngựa kéo xe tại Obihiro. BG1 cao nhất, giảm dần tới BG3.",
+        "h": "Hạng giải địa phương Hokkaido (Monbetsu). H1 cao nhất, giảm dần tới H3.",
+        "m": "Hạng giải địa phương Iwate (Morioka và Mizusawa). M1 cao nhất, giảm dần tới M3.",
+        "s": "Hạng giải địa phương vùng Nam Kanto. SI cao nhất, giảm dần tới SIII.",
+        "sp": "Hạng giải Super Prestige vùng Tokai. SPI cao nhất, tiếp theo là SPII.",
+        "jusho": "Giải phân hạng khu vực do ban tổ chức đua ngựa địa phương Nhật (NAR) quy định.",
+        "other": "Hạng giải địa phương do ban tổ chức trường đua khu vực quy định."
+      }
+    },
+    "disciplineNotes": {
+      "harness": "Ngựa chạy nước kiệu kéo xe hai bánh nhẹ có người điều khiển.",
+      "banei": "Ngựa kéo nặng kéo xe trượt tạ trên đường cát thẳng 200 m có hai dốc."
+    },
     "gradeLabel": "Hạng",
     "distanceLabel": "Cự ly",
     "surfaceLabel": "Mặt sân",
     "venueGuideHeading": "Thông tin trường đua",
     "venueOrganiser": "Đơn vị tổ chức",
     "venueDirection": "Chiều chạy",
+    "venueCourseLayout": "Kiểu đường đua",
+    "venueRacingType": "Hình thức đua",
     "venueCircumference": "Chu vi đường đua",
     "venueTrackLength": "Chiều dài đường đua",
     "venueTimezone": "Múi giờ",

@@ -1,7 +1,9 @@
+import { sourcedSurfaceOrder } from '@/ui/course';
 import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
 import { formatMoney } from '@/lib/money';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueDetail, VenueEventItem } from '@/modules/catalog';
 import type { FeaturedRaceDay } from '@/modules/race-days';
 import { resolveProperName } from '@/ui/proper-name';
@@ -61,12 +63,12 @@ export function buildStageDays(
       raceSlug: day.raceSlug,
       raceDaySlug: day.raceDaySlug,
       raceNameEn: day.raceNameEn,
-      raceNameJa: day.raceNameJa,
+      raceNameJa: japaneseNameFor(day.raceNameJa, day.venue.country, locale),
       displayRaceName: raceProper.primary,
       racePrimaryLang: raceProper.primaryLang,
       venueSlug: day.venue.slug,
       venueNameEn: day.venue.nameEn,
-      venueNameJa: day.venue.nameJa,
+      venueNameJa: japaneseNameFor(day.venue.nameJa, day.venue.country, locale),
       displayVenueName: venueProper.primary,
       venuePrimaryLang: venueProper.primaryLang,
       country: day.venue.country,
@@ -136,6 +138,7 @@ export function buildHistorySpotlight(
     venuePrimaryLang: proper.primaryLang,
     sinceYear: founding.year,
     surfaces: venue.surface,
+    surfaceOrder: sourcedSurfaceOrder(venue.slug),
     direction: venue.direction,
     events,
   };

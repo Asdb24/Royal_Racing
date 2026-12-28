@@ -1,15 +1,19 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { notifyCacheRevalidation } from './revalidate';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe('notifyCacheRevalidation', () => {
   it('skips when SITE_URL or REVALIDATE_SECRET is not set', async () => {
+    vi.stubEnv('SITE_URL', undefined);
+    vi.stubEnv('REVALIDATE_SECRET', undefined);
     const fetchMock = vi.fn();
-    const res = await notifyCacheRevalidation([{ file: 'venues.csv' }], {
-      siteUrl: undefined,
-      secret: 'secret',
-      fetchImpl: fetchMock,
-    });
-    expect(res).toEqual({ status: 'skipped', reason: 'not_configured' });
+    const skipped = { status: 'skipped', reason: 'not_configured' };
+    const files = [{ file: 'venues.csv' }];
+    expect(await notifyCacheRevalidation(files, { secret: 'secret', fetchImpl: fetchMock })).toEqual(skipped);
+    expect(await notifyCacheRevalidation(files, { siteUrl: 'http://127.0.0.1:3110', fetchImpl: fetchMock })).toEqual(skipped);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

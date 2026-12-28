@@ -17,6 +17,7 @@ import {
   RaceDayStands,
   RaceDayVenueGuide,
 } from '@/ui/race-day';
+import '@/ui/race-day/race-day-scroll.css';
 import { holdBestSeatsAction, holdGeneralAction, holdSeatsAction } from './actions';
 import { holdGeneralFormAction, holdSeatsFormAction } from './form-actions';
 
@@ -128,7 +129,7 @@ export default async function RaceDayPage({
 
   return (
     <PageTransition>
-      <div className="mx-auto w-[min(1240px,100%-36px)] py-8 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:py-12 [&_.text-sm]:text-[0.92rem] [&_[lang='ja']]:text-[0.92rem]">
+      <div className="mx-auto w-[min(1240px,100%-36px)] py-6 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:py-8 [&_.text-sm]:text-[0.92rem] [&_[lang='ja']]:text-[0.92rem]">
         <RaceDayHero day={day} now={now} saleContext={saleContext} />
         <RaceDayStands
           day={day}

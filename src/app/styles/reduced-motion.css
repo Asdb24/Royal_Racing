@@ -8,16 +8,22 @@
 
   .rr-track-rail,
   .rr-logo-rail,
-  .rr-draw-path {
+  .rr-draw-path,
+  .rr-history-rail-path,
+  .rr-step-draw {
     animation: none !important;
     stroke-dashoffset: 0 !important;
+    transform: none !important;
   }
 
   [data-rr-reveal],
   [data-rr-reveal] > *,
   [data-rr-split] .rr-split-line,
   [data-rr-parallax],
-  .rr-course-scene-stage {
+  .rr-course-scene-stage,
+  .rr-history-dot,
+  .rr-step-focus,
+  .rr-step-ticket {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -25,6 +31,7 @@
   }
 
   .rr-scroll-scene {
+    min-height: 0 !important;
     height: auto !important;
   }
 
@@ -84,16 +91,22 @@ html[data-motion='off'] *::after {
 
 html[data-motion='off'] .rr-track-rail,
 html[data-motion='off'] .rr-logo-rail,
-html[data-motion='off'] .rr-draw-path {
+html[data-motion='off'] .rr-draw-path,
+html[data-motion='off'] .rr-history-rail-path,
+html[data-motion='off'] .rr-step-draw {
   animation: none !important;
   stroke-dashoffset: 0 !important;
+  transform: none !important;
 }
 
 html[data-motion='off'] [data-rr-reveal],
 html[data-motion='off'] [data-rr-reveal] > *,
 html[data-motion='off'] [data-rr-split] .rr-split-line,
 html[data-motion='off'] [data-rr-parallax],
-html[data-motion='off'] .rr-course-scene-stage {
+html[data-motion='off'] .rr-course-scene-stage,
+html[data-motion='off'] .rr-history-dot,
+html[data-motion='off'] .rr-step-focus,
+html[data-motion='off'] .rr-step-ticket {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;
@@ -101,6 +114,7 @@ html[data-motion='off'] .rr-course-scene-stage {
 }
 
 html[data-motion='off'] .rr-scroll-scene {
+  min-height: 0 !important;
   height: auto !important;
 }
 

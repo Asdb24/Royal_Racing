@@ -75,8 +75,7 @@ function LocaleSwitchInner({
     const popover = popoverRef.current;
     if (!popover) return;
     const reposition = () => positionPopover(buttonRef.current, popover);
-    const onToggle = (event: Event) => {
-      const open = (event as ToggleEvent).newState === 'open';
+    const applyState = (open: boolean) => {
       setIsOpen(open);
       if (open) {
         navigatingRef.current = false;
@@ -96,6 +95,9 @@ function LocaleSwitchInner({
         }
       }
     };
+    const onToggle = (event: Event) => applyState((event as ToggleEvent).newState === 'open');
+    // The button works before React does, so the menu may already be open by now.
+    if (popover.matches(':popover-open')) applyState(true);
     popover.addEventListener('toggle', onToggle);
     return () => {
       popover.removeEventListener('toggle', onToggle);
@@ -126,7 +128,7 @@ function LocaleSwitchInner({
             popoverRef.current?.querySelector<HTMLAnchorElement>('a[href]')?.focus();
           }
         }}
-        className="rr-lang-trigger inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[6px] border border-rule bg-transparent px-1.5 text-[0.86rem] font-medium whitespace-nowrap text-ink hover:border-field hover:bg-mist min-[480px]:gap-1.5 min-[480px]:px-2.5 min-[480px]:text-[0.95rem]"
+        className="rr-lang-trigger inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[6px] border border-rule bg-transparent px-1.5 text-[max(16px,0.89rem)] font-medium whitespace-nowrap text-ink hover:border-field hover:bg-mist min-[480px]:gap-1.5 min-[480px]:px-2.5 min-[480px]:text-[max(16px,0.95rem)]"
       >
         <GlobeIcon />
         <span>{codeLabel}</span>

@@ -1,3 +1,4 @@
+import type { CourseSurface } from '@/ui/course';
 import type { DrawSilkPattern } from '@/race-sim/draw';
 import type { RaceCountry, RaceSurface } from '@/race-sim';
 
@@ -68,6 +69,7 @@ export interface HomeHistorySpotlightView {
   venuePrimaryLang: 'en' | 'ja';
   sinceYear: number;
   surfaces: Array<'dirt' | 'turf' | 'synthetic'>;
+  surfaceOrder?: readonly CourseSurface[];
   direction: 'left' | 'right' | 'straight';
   events: HomeHistoryEventView[];
 }

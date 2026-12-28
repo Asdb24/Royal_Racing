@@ -2,9 +2,11 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatRaceDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import { formatMoney } from '@/lib/money';
 import type { VenueDetail, VenueUpcomingRaceDay } from '@/modules/catalog';
 import { GradeTag } from '@/ui/grade-tag';
+import { Reveal } from '@/ui/motion';
 import { ProperName } from '@/ui/proper-name';
 import { TentativeTag } from '@/ui/tentative-tag';
 import './catalog-filter-form.css';
@@ -18,9 +20,11 @@ const VISIBLE_UPCOMING_COUNT = 6;
 
 function UpcomingRaceDayRow({
   day,
+  country,
   locale,
 }: {
   day: VenueUpcomingRaceDay;
+  country: VenueDetail['country'];
   locale: Locale;
 }) {
   const t = useTranslations('courses');
@@ -50,13 +54,14 @@ function UpcomingRaceDayRow({
             <div className="flex flex-wrap items-center gap-2">
               <GradeTag
                 grade={day.headlineRace.grade}
+                localGrade={day.headlineRace.localGrade}
                 obstacle={day.headlineRace.obstacle}
                 pendingGrade={day.headlineRace.pendingGrade}
               />
               <span className="font-semibold text-ink group-hover:underline">
                 <ProperName
                   nameEn={day.headlineRace.nameEn}
-                  nameJa={day.headlineRace.nameJa}
+                  nameJa={japaneseNameFor(day.headlineRace.nameJa, country, locale)}
                   layout="inline"
                   locale={locale}
                 />
@@ -104,11 +109,11 @@ export function VenueUpcoming({ venue, locale }: VenueUpcomingProps) {
         <p className="rr-prose mt-4 text-muted">{t('upcomingEmptyBody')}</p>
       ) : (
         <>
-          <ul className="mt-5 list-none border-b border-rule p-0">
+          <Reveal as="ul" variant="rise" stagger className="mt-5 list-none border-b border-rule p-0">
             {visibleDays.map((day) => (
-              <UpcomingRaceDayRow key={day.slug} day={day} locale={locale} />
+              <UpcomingRaceDayRow key={day.slug} day={day} country={venue.country} locale={locale} />
             ))}
-          </ul>
+          </Reveal>
 
           {extraDays.length > 0 ? (
             <details className="rr-upcoming-details mt-4">
@@ -117,7 +122,7 @@ export function VenueUpcoming({ venue, locale }: VenueUpcomingProps) {
               </summary>
               <ul className="mt-3 list-none border-b border-rule p-0">
                 {extraDays.map((day) => (
-                  <UpcomingRaceDayRow key={day.slug} day={day} locale={locale} />
+                  <UpcomingRaceDayRow key={day.slug} day={day} country={venue.country} locale={locale} />
                 ))}
               </ul>
             </details>

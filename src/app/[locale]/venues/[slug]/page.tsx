@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { routing, type Locale } from '@/i18n/routing';
 import { getCachedHorses, getCachedVenue } from '@/lib/page-data';
-import { VenueHeader, VenueSpecs, VenueUpcoming } from '@/ui/courses';
+import { VenueHeader, VenueSpecs, VenueStandShowcase, VenueUpcoming } from '@/ui/courses';
 import { PageTransition } from '@/ui/page-transition';
 import { resolveProperName } from '@/ui/proper-name';
 import { parseEventKind, Timeline, type TimelineHorseSilk } from '@/ui/timeline';
@@ -79,6 +79,7 @@ export default async function VenueDetailPage({
   const silksByHorse = new Map<string, TimelineHorseSilk>();
   for (const horse of allHorses) {
     silksByHorse.set(horse.slug, {
+      country: horse.country,
       pattern: horse.silkPattern,
       colorA: horse.silkColorA,
       colorB: horse.silkColorB,
@@ -92,6 +93,7 @@ export default async function VenueDetailPage({
       <div className="rr-catalog-page mx-auto w-[min(1240px,100%-36px)] pb-4 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:pb-12">
         <VenueHeader venue={venue} locale={locale} />
         <VenueSpecs venue={venue} locale={locale} />
+        <VenueStandShowcase venue={venue} />
         <VenueUpcoming venue={venue} locale={locale} />
         <Timeline
           venueSlug={venue.slug}

@@ -65,7 +65,7 @@ export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
 
           <HeaderNav items={items} mainAria={t('mainAria')} />
 
-          <div className="rr-header-actions rr-desktop-lang">
+          <div className="rr-header-actions">
             <div className="rr-header-account">
               <AccountHeaderLink
                 signedIn={signedIn}

@@ -10,3 +10,4 @@ export {
   type StandCode,
   type StandFootprint,
 } from './course-geometry';
+export { sourcedSurfaceOrder } from './surface-order';

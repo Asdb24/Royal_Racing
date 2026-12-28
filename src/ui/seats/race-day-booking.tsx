@@ -52,12 +52,13 @@ export interface RaceDayBookingProps {
   initialTakenIds?: readonly number[];
   viewerState: 'guest' | 'unverified' | 'verified';
   canBook: boolean;
+  showPrices?: boolean;
   signInBasePath: string;
   verifyHref: string;
   onHoldSeats: (input: { raceDayId: number; seatIds: number[]; locale: SeatLocale }) => Promise<HoldActionResponse>;
   onHoldGeneral: (input: { raceDayId: number; standId: number; count: number; locale: SeatLocale }) => Promise<HoldActionResponse>;
   onHoldBestSeats: (input: { raceDayId: number; count: number; maxPriceMinor?: number; standCode?: StandCode; wheelchair?: boolean; locale: SeatLocale }) => Promise<HoldActionResponse>;
-  courseSlot?: (ctx: { selectedStand: StandCode; hoveredStand: StandCode | null; onSelect: (code: StandCode) => void; onHover: (code: StandCode | null) => void }) => React.ReactNode;
+  courseSlot?: (ctx: { visibleStands: readonly StandCode[]; selectedStand: StandCode; hoveredStand: StandCode | null; onSelect: (code: StandCode) => void; onHover: (code: StandCode | null) => void }) => React.ReactNode;
 }
 
 export function RaceDayBooking(props: RaceDayBookingProps) {
@@ -66,7 +67,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
     surface, direction, discipline, maxTickets, initialStandCode,
     initialStands, initialSeats, initialServerTime, initialSalesStatus,
     initialSeatIds = [], initialErrorCode = null, initialTakenIds = [],
-    viewerState, canBook, signInBasePath, verifyHref,
+    viewerState, canBook, showPrices = true, signInBasePath, verifyHref,
     onHoldSeats, onHoldGeneral, onHoldBestSeats, courseSlot,
   } = props;
 
@@ -165,7 +166,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
       <div className="grid grid-cols-1 gap-8 min-[960px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)] min-[960px]:items-start">
         <div className="min-w-0 min-[960px]:sticky min-[960px]:top-[calc(var(--rr-header-offset,88px)+12px)]">
           <div className={`${styles.courseStage} ${direction === 'straight' ? styles.courseStageStraight : ''}`} data-focus-stand={hoveredStand ?? selectedStand}>
-            {courseSlot?.({ selectedStand, hoveredStand, onSelect: handleSelectStand, onHover: setHoveredStand })}
+            {courseSlot?.({ visibleStands: filteredStands.map((s) => s.code), selectedStand, hoveredStand, onSelect: handleSelectStand, onHover: setHoveredStand })}
           </div>
         </div>
         <div className="min-w-0">
@@ -175,7 +176,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
           <div className="mt-4">
             <StandPicker
               stands={filteredStands} selectedCode={activeStand.code} onSelect={handleSelectStand} onHover={setHoveredStand}
-              locale={locale} labels={labels.standPicker} readOnly={!canBook} showAvailability={canBook}
+              locale={locale} labels={labels.standPicker} readOnly={!canBook} showAvailability={canBook} showPrices={showPrices}
               compareCodes={canBook ? compareCodes : undefined} onToggleCompare={canBook ? toggleCompare : undefined}
             />
             {canBook && filteredStands.length === 0 ? <p className="mt-3 text-base text-muted">{labels.finder.noMatches}</p> : null}

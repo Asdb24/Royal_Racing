@@ -9,7 +9,7 @@ let client: PGlite;
 beforeAll(async () => {
   client = new PGlite();
   await client.waitReady;
-}, 60_000);
+});
 
 afterAll(() => client.close());
 

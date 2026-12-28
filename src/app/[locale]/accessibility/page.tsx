@@ -49,7 +49,7 @@ export default async function AccessibilityPage() {
             <h2 id="verified-heading" className="text-[1.5rem] font-semibold text-ink">
               {t('verifiedHeading')}
             </h2>
-            <Reveal as="ul" variant="rise" stagger className="mt-5 list-disc space-y-3 pl-6 text-ink">
+            <Reveal as="ul" variant="rise" stagger immediate className="mt-5 list-disc space-y-3 pl-6 text-ink">
               <li>{t('verified1')}</li>
               <li>{t('verified2')}</li>
               <li>{t('verified3')}</li>

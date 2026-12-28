@@ -122,7 +122,7 @@ export function MobileMenu({
     >
       <summary
         ref={summaryRef}
-        className="rr-mobile-summary inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer list-none items-center justify-center rounded-[6px] border border-ink bg-transparent px-2.5 text-[0.9rem] font-medium whitespace-nowrap text-ink hover:bg-mist group-open:bg-ink group-open:text-paper group-open:hover:bg-turf group-open:hover:text-paper min-[480px]:px-[18px] min-[480px]:text-base [&::-webkit-details-marker]:hidden"
+        className="rr-mobile-summary inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer list-none items-center justify-center rounded-[6px] border border-ink bg-transparent px-2.5 text-[max(16px,0.9rem)] font-medium whitespace-nowrap text-ink hover:bg-mist group-open:bg-ink group-open:text-paper group-open:hover:bg-turf group-open:hover:text-paper min-[480px]:px-[18px] min-[480px]:text-base [&::-webkit-details-marker]:hidden"
       >
         {menuLabel}
       </summary>

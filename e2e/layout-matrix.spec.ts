@@ -106,7 +106,7 @@ test('container query header absorbs 7 nav links and Sign in without overflow or
           nav.appendChild(a);
         }
       }
-      const lang = document.querySelector('.rr-desktop-lang');
+      const lang = document.querySelector('.rr-header-actions');
       if (lang) {
         const btn = document.createElement('a');
         btn.href = '#';

@@ -1,10 +1,11 @@
 'use client';
 
 import type { Locale } from '@/i18n/routing';
-import { Course, type CourseDirection, type CourseSurface, type StandCode } from '@/ui/course';
+import type { CourseDirection, CourseSurface, StandCode } from '@/ui/course';
 import { RaceDayBooking, type HoldActionResponse } from '@/ui/seats/race-day-booking';
 import type { StandSummary, TrackDiscipline, TrackSurface } from '@/ui/seats/types';
 import type { AvailabilityPayload, AvailabilitySeatDto, AvailabilityStandDto } from '@/ui/seats/use-availability-poll';
+import { StandDiagram } from './stand-diagram';
 
 export interface StandCourseStageProps {
   raceDayId: number;
@@ -29,6 +30,7 @@ export interface StandCourseStageProps {
   initialTakenIds?: readonly number[];
   viewerState: 'guest' | 'unverified' | 'verified';
   canBook: boolean;
+  showPrices: boolean;
   signInBasePath: string;
   verifyHref: string;
   onHoldSeats: (input: { raceDayId: number; seatIds: number[]; locale: Locale }) => Promise<HoldActionResponse>;
@@ -63,29 +65,20 @@ export function StandCourseStage(props: StandCourseStageProps) {
       initialTakenIds={props.initialTakenIds}
       viewerState={props.viewerState}
       canBook={props.canBook}
+      showPrices={props.showPrices}
       signInBasePath={props.signInBasePath}
       verifyHref={props.verifyHref}
       onHoldSeats={props.onHoldSeats}
       onHoldGeneral={props.onHoldGeneral}
       onHoldBestSeats={props.onHoldBestSeats}
-      courseSlot={({ selectedStand, hoveredStand, onSelect, onHover }) => (
-        <Course
+      courseSlot={(focus) => (
+        <StandDiagram
+          venueSlug={props.venueSlug}
           surfaces={props.surfaces}
           direction={props.direction}
-          size="full"
-          showStandList={false}
-          transitionSlug={props.venueSlug}
-          activeStand={hoveredStand}
-          selectedStand={selectedStand}
-          onStandHover={onHover}
-          onStandSelect={onSelect}
-          standHrefFor={(code) => `#stand-${code}`}
-          stands={props.standsMeta.map((stand) => ({
-            code: stand.code,
-            href: `#stand-${stand.code}`,
-            label: stand.name,
-            priceText: props.standPriceTexts[stand.code],
-          }))}
+          stands={props.standsMeta}
+          priceTexts={props.standPriceTexts}
+          {...focus}
         />
       )}
     />
