@@ -103,6 +103,10 @@ html[lang='ja'] .rr-prose {
   display: contents;
 }
 
+.rr-mobile-menu::details-content {
+  flex-basis: 100%;
+}
+
 @container site-header (min-width: 68em) {
   .rr-header-bar {
     flex-wrap: nowrap;
@@ -118,6 +122,15 @@ html[lang='ja'] .rr-prose {
     align-items: center;
     gap: 0.6em;
     margin-right: auto;
+  }
+
+  /* Up to five links leave room for wide gaps; longer menus keep the tight ones */
+  .rr-header-bar:not(:has(.rr-desktop-nav > :nth-child(6))) {
+    column-gap: 2em;
+  }
+
+  .rr-desktop-nav:not(:has(> :nth-child(6))) {
+    gap: 1.75em;
   }
 
   .rr-desktop-lang {
