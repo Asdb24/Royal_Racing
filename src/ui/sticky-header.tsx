@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useMotionReduced } from '@/ui/motion/motion-pref';
+import { consumePageScroll } from '@/ui/scroll-memory';
 
 function hasOpenOverlay(header: HTMLElement): boolean {
   if (header.querySelector('details[open]')) return true;
@@ -64,7 +65,7 @@ export function StickyHeader({ children }: { children: React.ReactNode }) {
     const sync = () => {
       rafId = 0;
       const y = window.scrollY;
-      const delta = y - lastYRef.current;
+      const delta = consumePageScroll() ? 0 : y - lastYRef.current;
       lastYRef.current = y;
 
       const nextScrolled = y > 4;

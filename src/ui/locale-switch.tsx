@@ -75,8 +75,7 @@ function LocaleSwitchInner({
     const popover = popoverRef.current;
     if (!popover) return;
     const reposition = () => positionPopover(buttonRef.current, popover);
-    const onToggle = (event: Event) => {
-      const open = (event as ToggleEvent).newState === 'open';
+    const applyState = (open: boolean) => {
       setIsOpen(open);
       if (open) {
         navigatingRef.current = false;
@@ -96,6 +95,9 @@ function LocaleSwitchInner({
         }
       }
     };
+    const onToggle = (event: Event) => applyState((event as ToggleEvent).newState === 'open');
+    // The button works before React does, so the menu may already be open by now.
+    if (popover.matches(':popover-open')) applyState(true);
     popover.addEventListener('toggle', onToggle);
     return () => {
       popover.removeEventListener('toggle', onToggle);
