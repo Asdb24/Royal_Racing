@@ -63,6 +63,8 @@ test('all catalog internal links and bidirectional relationships resolve cleanly
     }
   }
 
+  expect(discoveredLinks.size).toBeGreaterThan(0);
+
   for (const link of discoveredLinks) {
     if (link.startsWith('/race-days/')) {
       const slug = link.slice('/race-days/'.length).split(/[?#]/)[0] ?? '';

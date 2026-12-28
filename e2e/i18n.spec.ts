@@ -131,9 +131,9 @@ test('Japanese glossary puts ruby furigana only on kanji compounds', async ({ pa
 
 test('404 routes render localized document title without canonical or hreflang', async ({ page, request }) => {
   for (const [path, title] of [
-    ['/abc', 'Page not found — Royal Racing'],
-    ['/ja/abc', 'ページが見つかりません — Royal Racing'],
-    ['/vi/abc', 'Không tìm thấy trang — Royal Racing'],
+    ['/abc', 'Page not found | Royal Racing'],
+    ['/ja/abc', 'ページが見つかりません | Royal Racing'],
+    ['/vi/abc', 'Không tìm thấy trang | Royal Racing'],
   ] as const) {
     const raw = await request.get(path);
     expect(raw.status(), `raw status for ${path}`).toBe(404);

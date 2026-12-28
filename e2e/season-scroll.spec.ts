@@ -80,7 +80,7 @@ test('season above-fold visible, zero infinite animations, CLS < 0.02, and Back 
 
 test('sticky month heading switches and map markers light up by active month on scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/season?view=all');
+  await page.goto('/season?view=all&grade=G1');
   await waitForMotionReady(page);
 
   const root = page.locator('.rr-season-root');
@@ -90,13 +90,12 @@ test('sticky month heading switches and map markers light up by active month on 
 
   const months = page.locator('.rr-season-month');
   const monthCount = await months.count();
-  if (monthCount > 1) {
-    const firstMonth = await root.getAttribute('data-active-month');
-    await months.nth(monthCount - 1).locator('h3').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(200);
-    const laterMonth = await root.getAttribute('data-active-month');
-    expect(laterMonth).not.toBe(firstMonth);
-  }
+  expect(monthCount).toBeGreaterThan(1);
+  const firstMonth = await root.getAttribute('data-active-month');
+  await months.nth(monthCount - 1).locator('h3').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  const laterMonth = await root.getAttribute('data-active-month');
+  expect(laterMonth).not.toBe(firstMonth);
 });
 
 test('scroll effects cost almost nothing on /season under 4x CPU throttle', async ({ browser }) => {

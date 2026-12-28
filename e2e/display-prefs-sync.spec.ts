@@ -3,8 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 async function waitForHydration(page: Page): Promise<void> {
   await page.waitForFunction(() => {
     const link = document.querySelector('header a[hreflang]');
-    return link !== null && Object.keys(link).some((key) => key.startsWith('__reactProps'));
+    const input = document.querySelector('footer input[name="rr-stop-motion"]');
+    return (
+      link !== null &&
+      Object.keys(link).some((key) => key.startsWith('__reactProps')) &&
+      input !== null &&
+      Object.keys(input).some((key) => key.startsWith('__reactProps'))
+    );
   });
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 }
 
 async function readPrefsState(page: Page) {
