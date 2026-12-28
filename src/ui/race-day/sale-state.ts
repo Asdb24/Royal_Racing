@@ -1,3 +1,4 @@
+import { daysUntilRaceDay } from '@/lib/dates';
 import type { RaceDayDetail, RaceDayStandPrice } from '@/modules/race-days';
 
 /**
@@ -30,13 +31,17 @@ export interface RaceDaySaleInput {
   status: RaceDayDetail['status'];
   venueStatus?: RaceDayDetail['venue']['status'];
   standCount?: number;
+  onDate?: string;
+  timezone?: string;
+  now?: Date;
 }
 
 export function resolveRaceDaySaleState(
-  day: RaceDaySaleInput | Pick<RaceDayDetail, 'status' | 'venue' | 'stands'>,
+  day: RaceDaySaleInput | (Pick<RaceDayDetail, 'status' | 'venue' | 'stands'> & { onDate?: string; now?: Date }),
 ): RaceDaySaleState {
   const venueStatus = 'venue' in day ? day.venue.status : (day.venueStatus ?? 'active');
   const standCount = 'stands' in day ? day.stands.length : (day.standCount ?? 1);
+  const timezone = 'venue' in day ? day.venue.timezone : (day.timezone ?? 'UTC');
 
   if (venueStatus === 'closed') {
     return { canBuyNow: false, showReferencePrices: false, reason: 'venue_closed', listStatusBadge: 'unavailable' };
@@ -48,6 +53,9 @@ export function resolveRaceDaySaleState(
     return { canBuyNow: false, showReferencePrices: false, reason: 'day_cancelled', listStatusBadge: 'cancelled' };
   }
   if (day.status === 'finished') {
+    return { canBuyNow: false, showReferencePrices: false, reason: 'day_finished', listStatusBadge: 'finished' };
+  }
+  if (day.onDate && day.now && daysUntilRaceDay(day.onDate, timezone, day.now) < 0) {
     return { canBuyNow: false, showReferencePrices: false, reason: 'day_finished', listStatusBadge: 'finished' };
   }
   if (day.status === 'closed') {

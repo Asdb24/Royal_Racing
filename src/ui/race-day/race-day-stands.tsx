@@ -10,53 +10,62 @@ import { StandPicker } from './stand-picker';
 
 export interface RaceDayStandsProps {
   day: RaceDayDetail;
+  now?: Date;
 }
 
 function formatStandView(
   trackView: string,
+  isStraight: boolean,
+  isHarnessDay: boolean,
   t: ReturnType<typeof useTranslations<'raceDay'>>,
 ): string {
   const key = trackView.trim().toLowerCase();
   if (key === 'bend' || key === 'main' || key === 'finish' || key === 'rail') {
+    if (isStraight) return t(`straightViewDescriptions.${key}`);
+    if (isHarnessDay) return t(`harnessViewDescriptions.${key}`);
     return t(`viewDescriptions.${key}`);
   }
   return trackView;
 }
 
-export function RaceDayStands({ day }: RaceDayStandsProps) {
+export function RaceDayStands({ day, now }: RaceDayStandsProps) {
   const t = useTranslations('raceDay');
   const tCourse = useTranslations('common.course');
   const locale = useLocale() as Locale;
-  const saleState = resolveRaceDaySaleState(day);
+  const saleState = resolveRaceDaySaleState({ ...day, onDate: day.onDate, now });
+  const isStraight = day.venue.direction === 'straight';
+  const isHarnessDay =
+    day.races.length > 0 && day.races.every((r) => r.discipline === 'harness');
 
   const standItems = day.stands.map((stand) => ({
     code: stand.code,
-    label: tCourse(`stands.${stand.code}`),
-    priceText: formatMoney(stand.priceMinor, stand.currency, locale),
+    label: isStraight ? t(`straightStands.${stand.code}`) : tCourse(`stands.${stand.code}`),
+    priceText: saleState.showReferencePrices
+      ? formatMoney(stand.priceMinor, stand.currency, locale)
+      : '',
     typeText: stand.kind === 'reserved' ? t('standReserved') : t('standGeneral'),
     capacityText:
       stand.kind === 'reserved'
         ? t('standCapacityReserved', { count: formatNumber(stand.capacity, locale) })
         : t('standCapacityGeneral', { count: formatNumber(stand.capacity, locale) }),
     roofText: stand.covered ? t('coveredYes') : t('coveredNo'),
-    viewText: formatStandView(stand.trackView, t),
+    viewText: formatStandView(stand.trackView, isStraight, isHarnessDay, t),
   }));
 
   return (
-    <section aria-labelledby="stands-heading" className="mt-12">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="stands-heading" className="text-[clamp(1.5rem,2.6vw,2.1rem)] font-semibold text-ink">
+    <section aria-labelledby="stands-heading" className="mt-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="stands-heading" className="text-[clamp(1.4rem,2.4vw,1.9rem)] font-semibold text-ink">
           {t('standsHeading')}
         </h2>
-        <p className="text-[0.95rem] text-muted">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.95rem] text-muted">
           <Term term="seating">{t('standReserved')}</Term>
-          {' · '}
-          {t('standPickerHint')}
+          <span>{t('standPickerHint')}</span>
         </p>
       </div>
 
-      <div className="mt-4 border-l-4 border-ink bg-mist px-5 py-4">
-        <p className="rr-prose text-base font-medium text-ink">
+      <div className="mt-2.5 border-l-4 border-ink bg-mist px-4 py-2.5">
+        <p className="rr-prose text-[0.95rem] font-medium text-ink">
           {t(`notOnSaleReasons.${saleState.reason}`)}
         </p>
       </div>
@@ -71,7 +80,7 @@ export function RaceDayStands({ day }: RaceDayStandsProps) {
           listAriaLabel={t('standsListAria')}
         />
       ) : (
-        <div className="mt-8 max-w-[780px]">
+        <div className="mt-6 max-w-[780px]">
           <Course
             surfaces={day.venue.surface}
             direction={day.venue.direction}
