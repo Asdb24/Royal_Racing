@@ -6,10 +6,14 @@ export interface HeaderEntry {
 export interface SecurityHeaderOptions {
   nonce?: string;
   isDev?: boolean;
+  allowCamera?: boolean;
 }
 
 export const PERMISSIONS_POLICY_VALUE =
   'camera=(), microphone=(), geolocation=()';
+
+export const PERMISSIONS_POLICY_GATE_VALUE =
+  'camera=(self), microphone=(), geolocation=()';
 
 export const REFERRER_POLICY_VALUE = 'strict-origin-when-cross-origin';
 
@@ -41,6 +45,9 @@ export function buildSecurityHeaders(options: SecurityHeaderOptions = {}): Heade
     { key: 'Content-Security-Policy', value: buildCspHeader(options) },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: REFERRER_POLICY_VALUE },
-    { key: 'Permissions-Policy', value: PERMISSIONS_POLICY_VALUE },
+    {
+      key: 'Permissions-Policy',
+      value: options.allowCamera ? PERMISSIONS_POLICY_GATE_VALUE : PERMISSIONS_POLICY_VALUE,
+    },
   ];
 }

@@ -78,6 +78,13 @@
       "when": 1798457362592,
       "tag": "0010_admin_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798458899619,
+      "tag": "0011_gate_check_ins_and_ops_indexes",
+      "breakpoints": true
     }
   ]
 }
