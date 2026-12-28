@@ -1,0 +1,196 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  computeRemainingSeconds,
+  createClockAnchor,
+  formatMmSs,
+  isUrgentCountdown,
+  nextCountdownMilestone,
+  type ClockAnchor,
+  type CountdownMilestone,
+} from './countdown-clock';
+import styles from './countdown-rail.module.css';
+import type { SeatLabels } from './labels';
+import shared from './shared.module.css';
+
+const RAIL_PATH = 'M27 49H69A22 22 0 0 0 69 5H27A22 22 0 0 0 27 49Z';
+
+export interface CountdownRailProps {
+  expiresAt: Date | string | number;
+  serverTime: Date | string | number;
+  totalDurationSeconds?: number;
+  extensionsLeft?: number;
+  onExtend?: () => void;
+  onExpire?: () => void;
+  onChooseAgain?: () => void;
+  labels: SeatLabels['countdown'];
+}
+
+function getAnnouncementText(milestone: CountdownMilestone, labels: SeatLabels['countdown']): string {
+  if (milestone === 'five_min') return labels.announceFiveMin;
+  if (milestone === 'two_min') return labels.announceTwoMin;
+  return labels.announceExpired;
+}
+
+export function CountdownRail({
+  expiresAt,
+  serverTime,
+  totalDurationSeconds = 600,
+  extensionsLeft = 0,
+  onExtend,
+  onExpire,
+  onChooseAgain,
+  labels,
+}: CountdownRailProps) {
+  const expiresKey = expiresAt instanceof Date ? expiresAt.getTime() : String(expiresAt);
+  const serverKey = serverTime instanceof Date ? serverTime.getTime() : String(serverTime);
+  const pairKey = `${expiresKey}|${serverKey}`;
+
+  const anchorRef = useRef<ClockAnchor | null>(null);
+  const lastMilestoneRef = useRef<CountdownMilestone | null>(null);
+  const expiredForKeyRef = useRef<string | number | null>(null);
+  const onExpireRef = useRef(onExpire);
+  const labelsRef = useRef(labels);
+
+  const initialSeconds = computeRemainingSeconds(
+    createClockAnchor(expiresKey, serverKey, 0, 0),
+    0,
+    0,
+  );
+  const [clockState, setClockState] = useState<{
+    key: string;
+    seconds: number;
+    announcement: string;
+  }>({ key: pairKey, seconds: initialSeconds, announcement: '' });
+
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+    labelsRef.current = labels;
+  }, [onExpire, labels]);
+
+  const syncClock = useCallback(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const secs = computeRemainingSeconds(anchor, performance.now(), Date.now());
+    const milestone = nextCountdownMilestone(secs, lastMilestoneRef.current);
+    const nextAnnouncement = milestone
+      ? getAnnouncementText(milestone, labelsRef.current)
+      : undefined;
+    if (milestone) {
+      lastMilestoneRef.current = milestone;
+    }
+
+    setClockState((prev) => {
+      const announcement = nextAnnouncement ?? (prev.key === pairKey ? prev.announcement : '');
+      if (prev.key === pairKey && prev.seconds === secs && prev.announcement === announcement) {
+        return prev;
+      }
+      return { key: pairKey, seconds: secs, announcement };
+    });
+
+    if (secs === 0 && expiredForKeyRef.current !== expiresKey) {
+      expiredForKeyRef.current = expiresKey;
+      onExpireRef.current?.();
+    }
+  }, [expiresKey, pairKey]);
+
+  useEffect(() => {
+    const anchor = createClockAnchor(expiresKey, serverKey, performance.now(), Date.now());
+    anchorRef.current = anchor;
+    const startSecs = computeRemainingSeconds(anchor, performance.now(), Date.now());
+    if (startSecs > 300) {
+      lastMilestoneRef.current = null;
+      expiredForKeyRef.current = null;
+    } else if (startSecs > 120) {
+      lastMilestoneRef.current = 'five_min';
+      expiredForKeyRef.current = null;
+    } else if (startSecs > 0) {
+      expiredForKeyRef.current = null;
+    }
+
+    const initTimer = window.setTimeout(syncClock, 0);
+    const intervalTimer = window.setInterval(syncClock, 1000);
+    const onWake = () => syncClock();
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', onWake);
+    window.addEventListener('pageshow', onWake);
+
+    return () => {
+      window.clearTimeout(initTimer);
+      window.clearInterval(intervalTimer);
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('focus', onWake);
+      window.removeEventListener('pageshow', onWake);
+    };
+  }, [expiresKey, serverKey, syncClock]);
+
+  const remainingSeconds = clockState.key === pairKey ? clockState.seconds : initialSeconds;
+  const announcement = clockState.key === pairKey ? clockState.announcement : '';
+  const safeTotal = Number.isFinite(totalDurationSeconds) && totalDurationSeconds > 0
+    ? totalDurationSeconds
+    : 600;
+  const fraction = Math.max(0, Math.min(1, remainingSeconds / safeTotal));
+  const isExpired = remainingSeconds <= 0;
+  const isUrgent = isUrgentCountdown(remainingSeconds);
+  const canExtend = isUrgent && extensionsLeft > 0 && Boolean(onExtend);
+
+  const rootClass = [styles.countdownRoot];
+  if (isExpired) rootClass.push(styles.countdownExpired);
+  else if (isUrgent) rootClass.push(styles.countdownUrgent);
+
+  return (
+    <div className={rootClass.join(' ')} aria-label={labels.ariaLabel}>
+      <div className={styles.countdownRow}>
+        <svg viewBox="0 0 96 54" aria-hidden="true" className={styles.countdownSvg}>
+          <path className={styles.railBg} d={RAIL_PATH} />
+          <path
+            className={styles.railFg}
+            pathLength={1}
+            strokeDasharray={1}
+            strokeDashoffset={1 - fraction}
+            d={RAIL_PATH}
+          />
+        </svg>
+        <div>
+          <b className={styles.countdownTime} data-testid="countdown-time">
+            {formatMmSs(remainingSeconds)}
+          </b>
+          <span className={styles.countdownSub}>
+            {isExpired ? labels.expiredHeading : labels.remainingLabel}
+          </span>
+        </div>
+      </div>
+
+      {isUrgent && !isExpired && <p className={styles.countdownWarning}>{labels.urgentWarning}</p>}
+      {isExpired && <p className={styles.countdownWarning}>{labels.expiredBody}</p>}
+
+      {(canExtend || (isExpired && onChooseAgain)) && (
+        <div className={styles.countdownActions}>
+          {canExtend && (
+            <button
+              type="button"
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-transparent px-5 font-medium text-ink hover:bg-mist"
+              onClick={onExtend}
+            >
+              {labels.extendAction}
+            </button>
+          )}
+          {isExpired && onChooseAgain && (
+            <button
+              type="button"
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-ink px-5 font-medium text-paper hover:bg-turf"
+              onClick={onChooseAgain}
+            >
+              {labels.chooseAgainAction}
+            </button>
+          )}
+        </div>
+      )}
+
+      <div role="status" aria-live="polite" aria-atomic="true" className={shared.srOnly}>
+        {announcement}
+      </div>
+    </div>
+  );
+}

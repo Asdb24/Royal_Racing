@@ -1,0 +1,195 @@
+.pickerContainer {
+  container-type: inline-size;
+}
+
+.pickerFieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.pickerLegend {
+  font-size: max(22px, 1.35rem);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-bottom: 14px;
+  padding: 0;
+}
+
+.pickerHeader {
+  display: none;
+}
+
+.pickerList {
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.standOption {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px 12px;
+  padding: 14px 12px 14px 10px;
+  border-top: 1px solid var(--color-rule);
+  border-left: 4px solid transparent;
+  background: var(--color-paper);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.standOption:first-child {
+  border-top: 0;
+}
+
+.standOption:hover {
+  background: var(--color-mist);
+}
+
+.standOptionSelected {
+  border-left-color: var(--color-ink);
+  background: var(--color-surface);
+}
+
+.standOption:has(:focus-visible) {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+.standRadio {
+  appearance: none;
+  margin: 2px 0 0;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--color-field);
+  border-radius: 50%;
+  background: var(--color-surface);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.standRadio:checked {
+  border: 8px solid var(--color-ink);
+}
+
+.standBody {
+  display: grid;
+  gap: 6px;
+}
+
+.standTitleCol {
+  display: grid;
+  gap: 4px;
+}
+
+.standTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 8px;
+}
+
+.standName {
+  font-size: max(18px, 1.05rem);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.standBadge {
+  display: inline-block;
+  margin-left: 0;
+  font-size: max(16px, 0.89rem);
+  font-weight: 500;
+  color: var(--color-muted);
+  border: 1px solid var(--color-field);
+  border-radius: 4px;
+  padding: 0 7px;
+  line-height: 1.35;
+}
+
+.standPrice {
+  font-size: max(18px, 1.1rem);
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.standDesc {
+  font-size: max(16px, 0.92rem);
+  color: var(--color-muted);
+}
+
+.standMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 6px 12px;
+  margin: 4px 0 0;
+  font-size: max(16px, 0.9rem);
+}
+
+.standMetaItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 2px 4px;
+  color: var(--color-muted);
+}
+
+.standMetaValue {
+  color: var(--color-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.standSoldOut {
+  color: var(--color-finish);
+  font-weight: 600;
+}
+
+@container (min-width: 44em) {
+  .pickerHeader {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1.65fr) minmax(88px, 0.8fr) minmax(96px, 0.9fr) minmax(112px, 1.1fr) minmax(88px, 0.85fr) minmax(88px, 0.85fr);
+    column-gap: 24px;
+    padding: 0 12px 10px 14px;
+    font-size: max(16px, 0.89rem);
+    font-weight: 600;
+    color: var(--color-muted);
+    align-items: end;
+  }
+
+  .standOption {
+    grid-template-columns: 28px minmax(0, 1.65fr) minmax(88px, 0.8fr) minmax(96px, 0.9fr) minmax(112px, 1.1fr) minmax(88px, 0.85fr) minmax(88px, 0.85fr);
+    align-items: center;
+    column-gap: 24px;
+    padding: 16px 12px 16px 10px;
+  }
+
+  .standBody {
+    display: contents;
+  }
+
+  .standTitleCol {
+    gap: 2px;
+  }
+
+  .standPriceCol {
+    text-align: right;
+    padding-right: 16px;
+  }
+
+  .standMeta {
+    display: contents;
+  }
+
+  .standMetaLabel {
+    display: none;
+  }
+}
+
+:global(html[data-contrast='high']) .standOptionSelected {
+  border-left-width: 6px;
+}
