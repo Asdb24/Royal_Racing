@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { races, stands } from '@/db/schema';
-import type { Country, Grade, Surface } from './filters';
+import type { Country, Discipline, Grade, Surface } from './filters';
 
 export interface RaceListItem {
   id: number;
@@ -20,7 +20,9 @@ export interface RaceListItem {
   dateStatus: 'confirmed' | 'tentative';
   raceDayDateStatus: 'confirmed' | 'tentative';
   status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
-  grade: Grade;
+  grade: Grade | null;
+  localGrade: string | null;
+  discipline: Discipline;
   pendingGrade: 'G1' | 'G2' | 'G3' | null;
   surface: Surface;
   distanceM: number;
@@ -49,7 +51,9 @@ export interface FeaturedRaceDay {
   raceSlug: string;
   raceNameEn: string;
   raceNameJa: string | null;
-  grade: Grade;
+  grade: Grade | null;
+  localGrade: string | null;
+  discipline: Discipline;
   surface: Surface;
   distanceM: number;
   dateStatus: 'confirmed' | 'tentative';
@@ -105,7 +109,9 @@ export interface RaceDayDetail {
     season: number;
     startsAt: Date | null;
     dateStatus: 'confirmed' | 'tentative';
-    grade: Grade;
+    grade: Grade | null;
+    localGrade: string | null;
+    discipline: Discipline;
     pendingGrade: 'G1' | 'G2' | 'G3' | null;
     surface: Surface;
     distanceM: number;
@@ -115,5 +121,5 @@ export interface RaceDayDetail {
   stands: RaceDayStandPrice[];
 }
 
-export const gradeRankSql = sql`CASE ${races.grade} WHEN 'G1' THEN 1 WHEN 'G2' THEN 2 WHEN 'G3' THEN 3 ELSE 4 END`;
+export const gradeRankSql = sql`CASE ${races.grade} WHEN 'G1' THEN 1 WHEN 'G2' THEN 2 WHEN 'G3' THEN 3 WHEN 'L' THEN 4 ELSE 5 END`;
 export const standOrderSql = sql`CASE ${stands.code} WHEN 'bend' THEN 1 WHEN 'main' THEN 2 WHEN 'finish' THEN 3 ELSE 4 END`;

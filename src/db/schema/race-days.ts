@@ -13,6 +13,7 @@ import {
 import {
   currencyEnum,
   dateStatusEnum,
+  disciplineEnum,
   gradeEnum,
   pendingGradeEnum,
   raceDayStatusEnum,
@@ -62,7 +63,9 @@ export const races = pgTable(
     season: integer().notNull(),
     startsAt: timestamp({ withTimezone: true }),
     dateStatus: dateStatusEnum().notNull().default('confirmed'),
-    grade: gradeEnum().notNull(),
+    grade: gradeEnum(),
+    localGrade: text(),
+    discipline: disciplineEnum().notNull().default('gallop'),
     obstacle: boolean().notNull().default(false),
     distanceM: integer().notNull(),
     surface: raceSurfaceEnum().notNull(),
@@ -75,9 +78,14 @@ export const races = pgTable(
     index('races_race_day_idx').on(table.raceDayId),
     index('races_season_source_group_idx').on(table.season, table.sourceGroup),
     index('races_season_grade_idx').on(table.season, table.grade),
+    index('races_discipline_idx').on(table.discipline),
     index('races_surface_idx').on(table.surface),
     check('races_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
     check('races_distance_positive', sql`${table.distanceM} > 0`),
+    check(
+      'races_local_grade_non_empty',
+      sql`${table.localGrade} IS NULL OR length(btrim(${table.localGrade})) > 0`,
+    ),
   ],
 );
 

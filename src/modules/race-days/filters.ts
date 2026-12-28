@@ -5,6 +5,8 @@ export { escapeLikePattern };
 
 export type Country = 'US' | 'JP';
 export type Grade = 'G1' | 'G2' | 'G3' | 'L';
+export type GradeFilter = Grade | 'ungraded';
+export type Discipline = 'gallop' | 'harness' | 'banei';
 export type Surface = 'dirt' | 'turf' | 'synthetic' | 'jump';
 export type RaceWhen = 'upcoming' | 'all';
 
@@ -12,7 +14,7 @@ export interface SeasonFilters {
   country?: Country;
   region?: string;
   month?: number;
-  grade?: Grade;
+  grade?: GradeFilter;
   surface?: Surface;
   q?: string;
   when?: RaceWhen;
@@ -59,9 +61,12 @@ export function parseSeasonFilters(
     }
   }
 
-  const grade = firstString(params.grade)?.trim().toUpperCase();
-  if (grade && VALID_GRADES.has(grade)) {
-    filters.grade = grade as Grade;
+  const gradeRaw = firstString(params.grade)?.trim();
+  const gradeUpper = gradeRaw?.toUpperCase();
+  if (gradeRaw?.toLowerCase() === 'ungraded') {
+    filters.grade = 'ungraded';
+  } else if (gradeUpper && VALID_GRADES.has(gradeUpper)) {
+    filters.grade = gradeUpper as Grade;
   }
 
   const surface = firstString(params.surface)?.trim().toLowerCase();

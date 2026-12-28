@@ -8,13 +8,14 @@ export { loadImportDir, type FileImportReport, type ImportReport, type RetireBlo
 export async function importAll(
   db: Db,
   dir: string,
-  opts: { write: boolean; allowMissing?: boolean; retireMissing?: boolean; now?: Date },
+  opts: { write: boolean; allowMissing?: boolean; retireMissing?: boolean; maxRetire?: number; now?: Date },
 ): Promise<ImportReport> {
   const data = loadImportDir(dir);
   return runImport(db, data, {
     write: opts.write,
     allowMissing: opts.allowMissing ?? false,
     retireMissing: opts.retireMissing ?? false,
+    maxRetire: opts.maxRetire,
     now: opts.now,
   });
 }

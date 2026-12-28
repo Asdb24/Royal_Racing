@@ -48,7 +48,7 @@ describe('listRaces when=upcoming vs when=all', () => {
     expect(upcomingInvalid.total).toBe(0);
 
     const allSeason = await listRaces(db, { page: 1, when: 'all' }, { now: midSeasonNow });
-    expect(allSeason.total).toBe(866);
+    expect(allSeason.total).toBe(1197);
     expect(allSeason.items.some((r) => r.slug === 'nakayama-kimpai')).toBe(true);
 
     const mayAll = await listRaces(db, { month: 5, page: 1, when: 'all' }, { now: midSeasonNow });
@@ -159,15 +159,15 @@ describe('listRaces when=all single-query pagination', () => {
     expect(spy.mock.calls.length).toBe(1);
     spy.mockRestore();
 
-    expect(p1.total).toBe(866);
+    expect(p1.total).toBe(1197);
     expect(p2.page).toBe(2);
     expect(p1.items.every((i) => i.startsAt === null || i.startsAt instanceof Date)).toBe(true);
     const seen = new Set(p1.items.map((i) => i.id));
     for (const item of p2.items) expect(seen.has(item.id)).toBe(false);
 
-    expect(clamped.page).toBe(Math.ceil(866 / 24));
-    expect(clamped.total).toBe(866);
-    expect(clamped.items.length).toBe(866 % 24);
+    expect(clamped.page).toBe(Math.ceil(1197 / 24));
+    expect(clamped.total).toBe(1197);
+    expect(clamped.items.length).toBe(1197 % 24);
     expect(emptyClamped).toEqual({ items: [], total: 0, page: 1, pages: 1 });
   });
 });

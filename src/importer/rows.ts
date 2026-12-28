@@ -51,10 +51,20 @@ export const raceRowSchema = z
     venue_slug: slugSchema,
     on_date: dateSchema,
     date_status: z.enum(['confirmed', 'tentative']),
-    grade: z.enum(['G1', 'G2', 'G3', 'L']),
+    grade: z
+      .enum(['', 'G1', 'G2', 'G3', 'L'])
+      .transform((v) => (v === '' ? null : v)),
     pending_grade: z
       .enum(['', 'G1', 'G2', 'G3'])
       .transform((v) => (v === '' ? null : v)),
+    local_grade: z
+      .string()
+      .optional()
+      .transform((v) => {
+        if (v === undefined) return null;
+        const trimmed = v.trim();
+        return trimmed.length === 0 ? null : trimmed;
+      }),
     surface: z.enum(['dirt', 'turf', 'synthetic', 'jump']),
     distance_m: integerInRange('distance_m', 1, 10000),
     obstacle: boolSchema,
@@ -180,8 +190,23 @@ export const SOURCE_GROUP_BY_FILENAME = {
   'jra-graded.csv': 'jra-graded',
   'jra-listed.csv': 'jra-listed',
   'nar-dirt.csv': 'nar-dirt',
+  'nar-local.csv': 'nar-local',
+  'banei.csv': 'banei',
   'us-graded.csv': 'us-graded',
   'us-listed.csv': 'us-listed',
+  'us-harness.csv': 'us-harness',
 } as const;
 
 export type SourceGroup = (typeof SOURCE_GROUP_BY_FILENAME)[keyof typeof SOURCE_GROUP_BY_FILENAME];
+export type Discipline = 'gallop' | 'harness' | 'banei';
+
+export const DISCIPLINE_BY_SOURCE_GROUP: Record<SourceGroup, Discipline> = {
+  'jra-graded': 'gallop',
+  'jra-listed': 'gallop',
+  'nar-dirt': 'gallop',
+  'nar-local': 'gallop',
+  banei: 'banei',
+  'us-graded': 'gallop',
+  'us-listed': 'gallop',
+  'us-harness': 'harness',
+};

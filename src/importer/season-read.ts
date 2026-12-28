@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import { chunks } from './batch';
-import type { RaceRow } from './rows';
+import { DISCIPLINE_BY_SOURCE_GROUP, type Discipline, type RaceRow, type SourceGroup } from './rows';
 import type { LoadedSeasonFile } from './types';
 
 export interface ExistingRace {
@@ -17,12 +17,14 @@ export interface ExistingRace {
   onDate: string;
   startsAt: Date | null;
   dateStatus: 'confirmed' | 'tentative';
-  grade: 'G1' | 'G2' | 'G3' | 'L';
+  grade: 'G1' | 'G2' | 'G3' | 'L' | null;
+  localGrade: string | null;
+  discipline: Discipline;
   obstacle: boolean;
   distanceM: number;
   surface: 'dirt' | 'turf' | 'synthetic' | 'jump';
   pendingGrade: 'G1' | 'G2' | 'G3' | null;
-  sourceGroup: 'jra-graded' | 'jra-listed' | 'nar-dirt' | 'us-graded' | 'us-listed';
+  sourceGroup: SourceGroup;
   sourceUrl: string;
 }
 
@@ -55,6 +57,8 @@ export async function readSeasons(db: Db): Promise<ExistingSeasons> {
       startsAt: races.startsAt,
       dateStatus: races.dateStatus,
       grade: races.grade,
+      localGrade: races.localGrade,
+      discipline: races.discipline,
       obstacle: races.obstacle,
       distanceM: races.distanceM,
       surface: races.surface,
@@ -88,26 +92,36 @@ export interface VenueRefMeta {
   discipline: 'gallop' | 'harness' | 'banei';
 }
 
+const DUAL_HARNESS_GALLOP_VENUES = new Set(['meadowlands']);
+
+function isVenueDisciplineAllowed(venueSlug: string, actual: Discipline, expected: Discipline): boolean {
+  if (actual === expected) return true;
+  return expected === 'harness' && actual === 'gallop' && DUAL_HARNESS_GALLOP_VENUES.has(venueSlug);
+}
+
 export function validateSeasonRefs(
   seasonFiles: readonly LoadedSeasonFile[],
   venueMetaBySlug: ReadonlyMap<string, VenueRefMeta>,
 ): string[] {
   const errors: string[] = [];
+  const seenBySeason = new Map<string, string>();
   for (const sf of seasonFiles) {
+    const expected = DISCIPLINE_BY_SOURCE_GROUP[sf.sourceGroup];
     for (const row of sf.rows) {
+      const slugKey = `${sf.season}|${row.data.slug}`;
+      const prev = seenBySeason.get(slugKey);
+      if (prev !== undefined) {
+        errors.push(`${sf.file} dòng ${row.line}: trùng slug giải "${row.data.slug}" trong mùa ${sf.season} (đã gặp ở ${prev})`);
+      } else {
+        seenBySeason.set(slugKey, `${sf.file} dòng ${row.line}`);
+      }
       const meta = venueMetaBySlug.get(row.data.venue_slug);
       if (!meta) {
-        errors.push(
-          `${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`,
-        );
+        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`);
       } else if (meta.status === 'closed' || meta.status === 'suspended') {
-        errors.push(
-          `${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" đang ${meta.status}`,
-        );
-      } else if (meta.discipline !== 'gallop') {
-        errors.push(
-          `${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không phải đua phi (${meta.discipline})`,
-        );
+        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" đang ${meta.status}`);
+      } else if (!isVenueDisciplineAllowed(row.data.venue_slug, meta.discipline, expected)) {
+        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" có hình thức ${meta.discipline}, cần ${expected}`);
       }
     }
   }
@@ -188,6 +202,8 @@ export function isRaceFieldChanged(
     startsChanged ||
     cur.dateStatus !== r.date_status ||
     cur.grade !== r.grade ||
+    cur.localGrade !== r.local_grade ||
+    cur.discipline !== DISCIPLINE_BY_SOURCE_GROUP[sourceGroup] ||
     cur.obstacle !== r.obstacle ||
     cur.distanceM !== r.distance_m ||
     cur.surface !== r.surface ||

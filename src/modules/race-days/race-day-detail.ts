@@ -53,6 +53,8 @@ async function fetchRaceDayRaces(db: Db, raceDayId: number) {
       startsAt: races.startsAt,
       dateStatus: races.dateStatus,
       grade: races.grade,
+      localGrade: races.localGrade,
+      discipline: races.discipline,
       pendingGrade: races.pendingGrade,
       surface: races.surface,
       distanceM: races.distanceM,

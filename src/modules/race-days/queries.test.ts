@@ -36,13 +36,13 @@ describe('race-days search and pagination', () => {
     expect((await listRaces(db, { q: '\\', page: 1 }, { now })).total).toBe(0);
   });
 
-  it('clamps out-of-range page to last page for the full 866-race season', async () => {
+  it('clamps out-of-range page to last page for the full 1197-race season', async () => {
     const now = new Date('2027-01-01T00:00:00Z');
     const first = await listRaces(db, { page: 1 }, { now });
     const clamped = await listRaces(db, { page: 999 }, { now });
-    expect(first.total).toBe(866);
+    expect(first.total).toBe(1197);
     expect(clamped.page).toBe(first.pages);
-    expect(first.pages).toBe(Math.ceil(866 / 24));
+    expect(first.pages).toBe(Math.ceil(1197 / 24));
   });
 
   it('returns empty page 1 cleanly when no races match', async () => {

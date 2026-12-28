@@ -12,6 +12,7 @@ import {
 import { planJockeys, readJockeys, type ExistingJockeys } from './jockeys';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
 import { DryRunRollback, logImports, runRetireTx } from './retire-run';
+import { validateMaxRetireOption } from './retire-safety';
 import { planSeasons, readSeasons, validateSeasonRefs, type VenueRefMeta } from './seasons';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents, validateVenueEventRefs } from './venue-events';
@@ -142,7 +143,8 @@ export async function planAllEntities(
   const jockeyPlan = data.jockeys && ctx.existingJockeys ? planJockeys(ctx.existingJockeys, data.jockeys) : null;
   pushSimpleReport(fileReports, 'jockeys.csv', jockeyPlan);
 
-  const horseJockeyPlan = data.horseJockeys ? planHorseJockeys(await readHorseJockeys(db), data.horseJockeys) : null;
+  const existingHorseJockeys = data.horseJockeys ? await readHorseJockeys(db) : null;
+  const horseJockeyPlan = existingHorseJockeys && data.horseJockeys ? planHorseJockeys(existingHorseJockeys, data.horseJockeys) : null;
   pushSimpleReport(fileReports, 'horse-jockeys.csv', horseJockeyPlan);
 
   const existingVenueEvents = data.venueEventFiles.length > 0 ? await readVenueEvents(db) : null;
@@ -160,6 +162,7 @@ export async function planAllEntities(
     existingHorseTitles,
     horseTitlePlan,
     jockeyPlan,
+    existingHorseJockeyCount: existingHorseJockeys?.size ?? 0,
     horseJockeyPlan,
     existingVenueEvents,
     venueEventPlan,
@@ -171,12 +174,13 @@ export async function planAllEntities(
 export async function runImport(
   db: Db,
   data: LoadedImportData,
-  opts: { write: boolean; allowMissing: boolean; retireMissing?: boolean; now?: Date },
+  opts: { write: boolean; allowMissing: boolean; retireMissing?: boolean; maxRetire?: number; now?: Date },
 ): Promise<ImportReport> {
   const retireMissing = opts.retireMissing === true;
   if (opts.allowMissing && retireMissing) {
     throw new Error('Cannot combine allowMissing and retireMissing');
   }
+  validateMaxRetireOption(retireMissing, opts.maxRetire);
   const nowIso = (opts.now ?? new Date()).toISOString();
 
   if (retireMissing && !opts.write) {
@@ -184,7 +188,7 @@ export async function runImport(
       await db.transaction(async (tx) => {
         const tdb = tx as unknown as Db;
         const planned = await planAllEntities(tdb, data, nowIso, { retireMissing: true });
-        throw new DryRunRollback(await runRetireTx(tdb, data, planned, nowIso, false));
+        throw new DryRunRollback(await runRetireTx(tdb, data, planned, nowIso, false, opts.maxRetire));
       });
     } catch (err) {
       if (err instanceof DryRunRollback) return err.report;
@@ -201,7 +205,7 @@ export async function runImport(
     await tdb.execute(sql`SELECT pg_advisory_xact_lock(${IMPORTER_LOCK_KEY})`);
     if (retireMissing) {
       const planned = await planAllEntities(tdb, data, nowIso, { retireMissing: true });
-      return runRetireTx(tdb, data, planned, nowIso, true);
+      return runRetireTx(tdb, data, planned, nowIso, true, opts.maxRetire);
     }
     const planned = await planAllEntities(tdb, data, nowIso);
     if (planned.hasMissing && !opts.allowMissing) {
