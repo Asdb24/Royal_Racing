@@ -5,7 +5,9 @@ import { formatDistance } from '@/lib/distance';
 import { formatTimeZoneDisplay } from '@/lib/timezone-display';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { buttonClasses } from '@/ui/button';
+import { Reveal } from '@/ui/motion';
 import { ProperName } from '@/ui/proper-name';
+import { resolveSecondaryJaName } from '@/ui/season/season-display';
 import { Term } from '@/ui/term';
 
 export interface RaceDayVenueGuideProps {
@@ -20,6 +22,13 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
     .map((s) => t(`surfaces.${s}`))
     .join(locale === 'ja' ? '・' : ', ');
   const timeZoneText = formatTimeZoneDisplay(day.firstRaceAt, day.venue.timezone, locale);
+  const secondaryVenueJa = resolveSecondaryJaName(day.venue.nameJa, day.venue.country, locale);
+  const isStraight = day.venue.direction === 'straight';
+  const specialDiscipline = day.races.some((r) => r.discipline === 'banei')
+    ? 'banei'
+    : day.races.length > 0 && day.races.every((r) => r.discipline === 'harness')
+      ? 'harness'
+      : null;
 
   return (
     <section aria-labelledby="venue-guide-heading" className="mt-14 border-t border-rule pt-10">
@@ -28,13 +37,13 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
       </h2>
 
       <div className="mt-5 grid grid-cols-1 gap-6 min-[768px]:grid-cols-[minmax(0,1fr)_auto] min-[768px]:items-start">
-        <dl className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
+        <Reveal variant="rise" stagger as="dl" className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
           <div className="border-t border-rule pt-3">
             <dt className="text-[0.92rem] text-muted">{t('summaryWhere')}</dt>
             <dd className="mt-1 text-base font-semibold text-ink [&_[lang='ja']]:text-[0.92rem]">
               <ProperName
                 nameEn={day.venue.nameEn}
-                nameJa={day.venue.nameJa}
+                nameJa={secondaryVenueJa}
                 layout="stacked"
               />
             </dd>
@@ -53,18 +62,31 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
           </div>
 
           <div className="border-t border-rule pt-3">
-            <dt className="text-[0.92rem] text-muted">{t('venueDirection')}</dt>
+            <dt className="text-[0.92rem] text-muted">
+              {isStraight ? t('venueCourseLayout') : t('venueDirection')}
+            </dt>
             <dd className="mt-1 text-base font-semibold text-ink">
-              <Term term="direction">{t(`directions.${day.venue.direction}`)}</Term>
+              {isStraight ? (
+                t('directions.straight')
+              ) : (
+                <Term term="direction">{t(`directions.${day.venue.direction}`)}</Term>
+              )}
             </dd>
           </div>
+
+          {specialDiscipline ? (
+            <div className="border-t border-rule pt-3 min-[640px]:col-span-2">
+              <dt className="text-[0.92rem] text-muted">{t('venueRacingType')}</dt>
+              <dd className="rr-prose mt-1 text-base text-ink">
+                {t(`disciplineNotes.${specialDiscipline}`)}
+              </dd>
+            </div>
+          ) : null}
 
           {day.venue.circumferenceM ? (
             <div className="border-t border-rule pt-3">
               <dt className="text-[0.92rem] text-muted">
-                {day.venue.direction === 'straight'
-                  ? t('venueTrackLength')
-                  : t('venueCircumference')}
+                {isStraight ? t('venueTrackLength') : t('venueCircumference')}
               </dt>
               <dd className="mt-1 text-base font-semibold text-ink tabular-nums">
                 {formatDistance(day.venue.circumferenceM, locale, { country: day.venue.country })}
@@ -76,7 +98,7 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
             <dt className="text-[0.92rem] text-muted">{t('venueTimezone')}</dt>
             <dd className="mt-1 text-base font-semibold text-ink">{timeZoneText}</dd>
           </div>
-        </dl>
+        </Reveal>
 
         <div className="flex flex-col gap-3">
           <Link

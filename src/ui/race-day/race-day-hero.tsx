@@ -3,11 +3,12 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { daysUntilRaceDay, formatRaceDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
-import { regionName } from '@/lib/region-name';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import type { RaceDayDetail } from '@/modules/race-days';
+import { formatRegion } from '@/ui/courses/region-names';
 import { DisciplineTag } from '@/ui/discipline-tag';
 import { ProperName } from '@/ui/proper-name';
+import { resolveSecondaryJaName } from '@/ui/season/season-display';
 import { TentativeTag } from '@/ui/tentative-tag';
 import { pickHeadlineRace } from './order-races';
 import { lowestStandPrice, resolveRaceDaySaleState } from './sale-state';
@@ -27,11 +28,15 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
   const start = formatStart(day.firstRaceAt, day.venue.timezone, locale);
   const tzAbbr = formatReadableTimeZoneAbbr(day.firstRaceAt, day.venue.timezone, locale);
   const lowest = lowestStandPrice(day.stands);
-  const saleState = resolveRaceDaySaleState(day);
+  const saleState = resolveRaceDaySaleState({ ...day, onDate: day.onDate, now });
   const headlineRace = pickHeadlineRace(day.races);
   const allTentative =
     day.races.length > 0 && day.races.every((r) => r.dateStatus === 'tentative');
-  const formattedRegion = regionName(day.venue.region, locale);
+  const formattedRegion = formatRegion(day.venue.region, locale);
+  const secondaryVenueJa = resolveSecondaryJaName(day.venue.nameJa, day.venue.country, locale);
+  const secondaryHeadlineJa = headlineRace
+    ? resolveSecondaryJaName(headlineRace.nameJa, day.venue.country, locale)
+    : null;
 
   let countdownText: string;
   if (daysAway === 0) {
@@ -45,7 +50,7 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
   }
 
   return (
-    <header className="mt-4">
+    <header className="mt-2">
       <Link
         href="/season"
         transitionTypes={['nav-back']}
@@ -55,7 +60,7 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
         <span>{t('backToSeason')}</span>
       </Link>
 
-      <div className="mt-3 min-w-0">
+      <div className="mt-2 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           {headlineRace && headlineRace.discipline !== 'gallop' ? (
             <DisciplineTag discipline={headlineRace.discipline} />
@@ -70,31 +75,31 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
 
         <h1
           tabIndex={-1}
-          className="mt-2 text-[clamp(2rem,4.5vw,3.4rem)] font-semibold text-ink [&_[lang='ja']]:text-[0.95rem]"
+          className="mt-1.5 text-[clamp(2rem,4vw,3.1rem)] font-semibold text-ink [&_[lang='ja']]:text-[0.95rem]"
         >
           {headlineRace ? (
             <ProperName
               nameEn={headlineRace.nameEn}
-              nameJa={headlineRace.nameJa}
+              nameJa={secondaryHeadlineJa}
               layout="stacked"
             />
           ) : (
             <ProperName
               nameEn={day.venue.nameEn}
-              nameJa={day.venue.nameJa}
+              nameJa={secondaryVenueJa}
               layout="stacked"
             />
           )}
         </h1>
 
         {day.races.length > 1 ? (
-          <p className="mt-2 text-base text-muted">
+          <p className="mt-1.5 text-base text-muted">
             {t('raceCountSummary', { count: day.races.length })}
           </p>
         ) : null}
       </div>
 
-      <dl className="mt-7 grid grid-cols-1 gap-5 border-y border-rule py-5 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-1 gap-4 border-y border-rule py-3 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-4">
         <div>
           <dt className="text-[0.92rem] text-muted">{t('summaryWhere')}</dt>
           <dd className="mt-1 text-base font-semibold text-ink">
@@ -104,7 +109,7 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
             >
               <ProperName
                 nameEn={day.venue.nameEn}
-                nameJa={day.venue.nameJa}
+                nameJa={secondaryVenueJa}
                 layout="stacked"
               />
             </Link>
@@ -112,7 +117,7 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
               <span lang={locale !== 'en' && formattedRegion === day.venue.region ? 'en' : undefined}>
                 {formattedRegion}
               </span>
-              {locale === 'ja' ? '・' : ', '}
+              {locale === 'ja' ? '、' : ', '}
               {t(`countries.${day.venue.country}`)}
             </span>
           </dd>

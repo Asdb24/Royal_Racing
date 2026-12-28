@@ -73,12 +73,50 @@
       "finish": "ゴール板のすぐ正面から観戦できます",
       "rail": "直線コースのラチ沿いで間近に観戦できます"
     },
+    "straightStands": {
+      "bend": "第1障害側スタンド",
+      "main": "第2障害・メインスタンド",
+      "finish": "ゴールスタンド",
+      "standing": "コース沿い立ち見"
+    },
+    "straightViewDescriptions": {
+      "bend": "スタートゲートと第1障害の近くから迫力ある発走が見えます",
+      "main": "最大の難所である急坂の第2障害を正面から観戦できます",
+      "finish": "そりが横切る200mのゴール板をすぐ間近で見届けられます",
+      "rail": "直線コースに沿ってばん馬と歩きながら応援できるエリアです"
+    },
+    "harnessViewDescriptions": {
+      "bend": "最終コーナーを抜けて加速する速歩馬の列が見やすい位置です",
+      "main": "コース全体と移動式スターティングゲートを見渡せます",
+      "finish": "ゴール線上の接戦と2輪車の駆け引きを正面から楽しめます",
+      "rail": "ホームストレッチのラチ沿いで迫力ある脚さばきを感じられます"
+    },
+    "localGrades": {
+      "explainAria": "{grade}（地方重賞の解説）",
+      "readGlossary": "用語解説で詳しく見る",
+      "close": "閉じる",
+      "families": {
+        "bg": "帯広のばんえい競馬の重賞格付けです。BG1が最上位で、BG2・BG3と続きます。",
+        "h": "ホッカイドウ競馬（門別）の重賞格付けです。H1が最上位で、H2・H3と続きます。",
+        "m": "岩手競馬（盛岡・水沢）の重賞格付けです。M1が最上位で、M2・M3と続きます。",
+        "s": "南関東競馬の重賞格付けです。SIが最上位で、SII・SIIIと続きます。",
+        "sp": "東海地区（名古屋・笠松）の重賞格付けです。SPIが最上位で、SPIIと続きます。",
+        "jusho": "地方競馬（NAR）の各主催者が設ける重賞競走の格付けです。",
+        "other": "各地域の主催者が定める地方独自の格付けです。"
+      }
+    },
+    "disciplineNotes": {
+      "harness": "馬が2輪車をひき、速歩で競うレースです。",
+      "banei": "ばん馬が重いそりをひき、2つの障害がある直線200mを進みます。"
+    },
     "gradeLabel": "格付け",
     "distanceLabel": "距離",
     "surfaceLabel": "馬場",
     "venueGuideHeading": "競馬場のご案内",
     "venueOrganiser": "主催",
     "venueDirection": "回り方向",
+    "venueCourseLayout": "コース形状",
+    "venueRacingType": "レース形式",
     "venueCircumference": "1周距離",
     "venueTrackLength": "コース全長",
     "venueTimezone": "タイムゾーン",

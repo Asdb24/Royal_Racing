@@ -73,12 +73,50 @@
       "finish": "Directly in front of the finish line",
       "rail": "Close to the rail along the homestretch"
     },
+    "straightStands": {
+      "bend": "First hill stand",
+      "main": "Second hill stand",
+      "finish": "Finish stand",
+      "standing": "Railside walk"
+    },
+    "straightViewDescriptions": {
+      "bend": "Close to the starting gate and the first sand hill",
+      "main": "Directly across from the steep second hill climb",
+      "finish": "Right beside the 200 m finish line where sleds cross",
+      "rail": "Walk alongside the draft horses along the straight rail"
+    },
+    "harnessViewDescriptions": {
+      "bend": "Wide angle as trotters and pacers exit the final turn",
+      "main": "Clear view of the oval and mobile starting gate",
+      "finish": "Directly in front of the finish wire for tight sulky duels",
+      "rail": "Close to the rail as horses and sulkies sprint down the stretch"
+    },
+    "localGrades": {
+      "explainAria": "{grade} — Local tier details",
+      "readGlossary": "Read in glossary",
+      "close": "Close",
+      "families": {
+        "bg": "Draft-horse sled graded stakes at Obihiro. BG1 is the top level, down to BG3.",
+        "h": "Hokkaido (Monbetsu) local graded stakes. H1 is the top level, down to H3.",
+        "m": "Iwate (Morioka and Mizusawa) local graded stakes. M1 is the top level, down to M3.",
+        "s": "South Kanto local graded stakes. SI is the top level, down to SIII.",
+        "sp": "Tokai Super Prestige local stakes. SPI is the top level, followed by SPII.",
+        "jusho": "Regional graded stakes run by a local Japanese racing organiser (NAR).",
+        "other": "Regional race grade assigned by the local racing organiser."
+      }
+    },
+    "disciplineNotes": {
+      "harness": "Horses trot or pace while pulling a driver in a light two-wheeled sulky.",
+      "banei": "Heavy draft horses pull weighted sleds up a 200 m straight sand track with two hills."
+    },
     "gradeLabel": "Grade",
     "distanceLabel": "Distance",
     "surfaceLabel": "Surface",
     "venueGuideHeading": "About the racecourse",
     "venueOrganiser": "Organiser",
     "venueDirection": "Turn direction",
+    "venueCourseLayout": "Course layout",
+    "venueRacingType": "Racing type",
     "venueCircumference": "Track circumference",
     "venueTrackLength": "Track length",
     "venueTimezone": "Time zone",
