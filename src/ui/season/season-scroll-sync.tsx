@@ -92,6 +92,8 @@ function watchMonthHeadings(
 
 /** Above this speed (px per ms) rows appear at once: nobody can see a 220ms entrance fly past. */
 const FAST_SCROLL_PX_PER_MS = 2.5;
+/** On a slow device long frames hide the real speed, so the distance covered in one frame counts too. */
+const FAST_SCROLL_PX_PER_FRAME = 64;
 const MAX_ROW_SLOTS = 6;
 
 function watchSeasonRows(root: HTMLElement): () => void {
@@ -105,13 +107,21 @@ function watchSeasonRows(root: HTMLElement): () => void {
 
   let lastY = window.scrollY;
   let lastTime = performance.now();
+  let frameY = window.scrollY;
+  let frameTravel = 0;
+  const onScroll = () => {
+    frameTravel = Math.abs(window.scrollY - frameY);
+    frameY = window.scrollY;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
   const io = new IntersectionObserver(
     (entries) => {
       const now = performance.now();
       const speed = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastTime);
       lastY = window.scrollY;
       lastTime = now;
-      let slot = speed > FAST_SCROLL_PX_PER_MS ? MAX_ROW_SLOTS : 0;
+      const isFast = speed > FAST_SCROLL_PX_PER_MS || frameTravel > FAST_SCROLL_PX_PER_FRAME;
+      let slot = isFast ? MAX_ROW_SLOTS : 0;
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         const row = entry.target as HTMLElement;
@@ -128,7 +138,10 @@ function watchSeasonRows(root: HTMLElement): () => void {
     { rootMargin: '0px 0px -4% 0px', threshold: 0.01 },
   );
   for (const row of pending) io.observe(row);
-  return () => io.disconnect();
+  return () => {
+    window.removeEventListener('scroll', onScroll);
+    io.disconnect();
+  };
 }
 
 export function SeasonScrollSync({
