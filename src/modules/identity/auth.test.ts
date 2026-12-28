@@ -8,7 +8,7 @@ import type { MailMessage } from '@/modules/mail';
 import { createAuth, getViewer } from './auth';
 
 const TEST_SECRET = 'test-auth-secret-minimum-32-characters!!';
-const APP_URL = 'http://localhost:3000';
+const SITE_URL = 'http://localhost:3000';
 const PASSWORD = 'strong-password-123';
 
 interface TestHarness {
@@ -29,7 +29,7 @@ async function createHarness(beforeDeleteUser?: (userId: string) => Promise<void
   const auth = createAuth({
     db,
     secret: TEST_SECRET,
-    appUrl: APP_URL,
+    siteUrl: SITE_URL,
     mailer: {
       async send(mail) {
         mails.push(mail);
@@ -50,7 +50,7 @@ async function createHarness(beforeDeleteUser?: (userId: string) => Promise<void
 
   const post = (path: string, body: Record<string, unknown>, headers?: HeadersInit) =>
     auth.handler(
-      new Request(`${APP_URL}/api/auth${path}`, {
+      new Request(`${SITE_URL}/api/auth${path}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...headers },
         body: JSON.stringify(body),
@@ -171,11 +171,11 @@ describe('identity password reset', () => {
 
     const existing = await h.post('/request-password-reset', {
       email: 'a@example.com',
-      redirectTo: `${APP_URL}/reset`,
+      redirectTo: `${SITE_URL}/reset`,
     });
     const missing = await h.post('/request-password-reset', {
       email: 'khong-co@example.com',
-      redirectTo: `${APP_URL}/reset`,
+      redirectTo: `${SITE_URL}/reset`,
     });
     await h.flush();
 
@@ -194,18 +194,18 @@ describe('identity password reset', () => {
       password: PASSWORD,
     });
     const oldCookie = cookieHeader(signInRes);
-    expect(await getViewer(h.db, oldCookie, { secret: TEST_SECRET, appUrl: APP_URL })).not.toBeNull();
+    expect(await getViewer(h.db, oldCookie, { secret: TEST_SECRET, siteUrl: SITE_URL })).not.toBeNull();
 
     await h.post('/request-password-reset', {
       email: 'a@example.com',
-      redirectTo: `${APP_URL}/reset`,
+      redirectTo: `${SITE_URL}/reset`,
     });
     await h.flush();
     const token = new URL(h.resetUrl('a@example.com')).pathname.split('/').pop()!;
     const resetRes = await h.post('/reset-password', { newPassword: 'new-strong-password-456', token });
     expect(resetRes.status).toBe(200);
 
-    expect(await getViewer(h.db, oldCookie, { secret: TEST_SECRET, appUrl: APP_URL })).toBeNull();
+    expect(await getViewer(h.db, oldCookie, { secret: TEST_SECRET, siteUrl: SITE_URL })).toBeNull();
   });
 });
 

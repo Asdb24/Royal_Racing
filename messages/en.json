@@ -1,46 +1,151 @@
 {
   "metadata": {
     "title": "Royal Racing",
-    "description": "Ticket booking for major US and Japan horse racing events (portfolio demo)."
+    "description": "Straightforward ticketing for major horse racing days in the United States and Japan. Portfolio demo."
   },
   "nav": {
-    "skipToContent": "Skip to main content",
+    "skipToContent": "Skip to content",
     "brand": "Royal Racing",
     "mainAria": "Main navigation",
+    "languageAria": "Language",
     "mobileMenu": "Menu",
-    "season": "Season",
-    "horses": "Horses",
-    "jockeys": "Jockeys",
-    "venues": "Venues",
+    "home": "Home",
+    "glossary": "Glossary",
+    "accessibility": "Accessibility",
+    "help": "Help",
     "switchToEn": "English",
+    "switchToJa": "日本語",
     "switchToVi": "Tiếng Việt"
   },
   "footer": {
-    "disclaimer": "Portfolio demo. No real tickets are sold. Not affiliated with any race organiser."
+    "disclaimer": "Royal Racing is a portfolio project. Payments run in test mode, no real tickets are sold, and it is not affiliated with any race organiser.",
+    "linksAria": "Helpful links",
+    "howToBuy": "How to buy",
+    "glossary": "Glossary",
+    "accessibility": "Accessibility",
+    "help": "Help"
+  },
+  "prefs": {
+    "heading": "Display options",
+    "textSize": "Text size",
+    "normal": "Normal",
+    "large": "Large",
+    "largest": "Largest",
+    "otherOptions": "Contrast and motion",
+    "contrast": "High contrast",
+    "nomotion": "Stop motion"
+  },
+  "announcer": {
+    "navigatedTo": "Loaded {page}"
   },
   "notFound": {
+    "metaTitle": "Page not found — Royal Racing",
+    "metaDescription": "The requested page could not be found on Royal Racing.",
     "heading": "Page not found",
-    "description": "The page you requested does not exist or is not open yet in this foundation build.",
-    "backHome": "Back to home"
+    "description": "We could not find that address. Return to the home page or open the help page.",
+    "backHome": "Home",
+    "helpLink": "Help"
   },
   "home": {
-    "eyebrow": "US & Japan",
-    "title": "Royal Racing",
-    "subtitle": "Foundation build for browsing and booking tickets to major US and Japan horse races.",
-    "primaryCta": "Explore season",
-    "secondaryCta": "Explore venues",
-    "sectionsHeading": "Core sections",
-    "demoNote": "This foundation build does not sell tickets or display race listings and prices yet.",
-    "statusLabel": "Coming next",
-    "sections": {
-      "seasonTitle": "Season",
-      "seasonDesc": "Major US and Japan race days with grandstand and seat selection.",
-      "horsesTitle": "Horses",
-      "horsesDesc": "Profiles of notable racehorses with illustrated silks.",
-      "jockeysTitle": "Jockeys",
-      "jockeysDesc": "Jockey profiles and notable race achievements.",
-      "venuesTitle": "Venues",
-      "venuesDesc": "History, track surfaces, and layouts of host racecourses."
+    "heroTitle": "Royal Racing",
+    "heroSubtitle": "Clear seat booking for major race days in the United States and Japan.",
+    "heroCta": "How to buy",
+    "demoNote": "Portfolio demo. Ticket sales are not open yet.",
+    "howTitle": "How to buy a ticket",
+    "s1": "Pick a race day",
+    "s1b": "Every race day shows its date, racecourse and prices.",
+    "s2": "Pick your seats",
+    "s2b": "See the track from each seat before you choose. We hold your seats for 10 minutes, and you can ask for more time.",
+    "s3": "Check and pay",
+    "s3b": "You see the full order before you pay. Your tickets and invoice arrive by email.",
+    "glossaryLink": "Glossary"
+  },
+  "glossary": {
+    "metaTitle": "Racing words explained — Royal Racing",
+    "metaDescription": "Plain-language guide to common horse racing and ticketing terms.",
+    "heading": "Racing words explained",
+    "intro": "Short, plain explanations of the terms you will see across race days and stands.",
+    "backHome": "Home",
+    "items": {
+      "furlong": {
+        "term": "Furlong",
+        "note": "201 m",
+        "definition": "One-eighth of a mile, about 201 metres. US race distances are often measured in furlongs, such as 10 furlongs (about 2,012 m)."
+      },
+      "graded": {
+        "term": "Grade 1, 2 and 3",
+        "note": "G1 to G3",
+        "definition": "The highest class of stakes races. Grade 1 events are the championship races of the season, followed by Grade 2 and Grade 3."
+      },
+      "listed": {
+        "term": "Listed race",
+        "note": "L",
+        "definition": "A strong stakes race sitting just below Grade 3. Often used as a stepping stone toward graded events."
+      },
+      "handicap": {
+        "term": "Handicap",
+        "note": "Weight rule",
+        "definition": "A race where stronger horses carry extra weight so that every runner has a fairer chance to win."
+      },
+      "surfaces": {
+        "term": "Turf and dirt",
+        "note": "Surface",
+        "definition": "Turf means grass tracks, common across Japan's major races. Dirt means sandy soil tracks, standard across much of the United States."
+      },
+      "direction": {
+        "term": "Left-handed and right-handed",
+        "note": "Course turn",
+        "definition": "Left-handed courses turn counter-clockwise (most US tracks and Tokyo). Right-handed courses turn clockwise (Nakayama, Kyoto, Hanshin)."
+      },
+      "seating": {
+        "term": "Reserved stand and standing",
+        "note": "Tickets",
+        "definition": "A reserved stand gives you a numbered seat for the whole race day. Standing tickets let you watch along the rail without an assigned seat."
+      },
+      "draw": {
+        "term": "Post position",
+        "note": "Gate number",
+        "definition": "The numbered starting stall assigned to each horse before the race. Lower numbers start closest to the inside rail."
+      },
+      "photoFinish": {
+        "term": "Photo finish",
+        "note": "Result check",
+        "definition": "When horses cross the finish line too closely to call by eye, stewards review a high-speed line camera image to confirm the order."
+      }
     }
+  },
+  "accessibility": {
+    "metaTitle": "Accessibility — Royal Racing",
+    "metaDescription": "Our WCAG 2.2 AAA accessibility goals, verified features, known exceptions, and honest limits.",
+    "heading": "Accessibility",
+    "intro": "Royal Racing aims for WCAG 2.2 Level AAA so anyone can read race information, use a keyboard or screen reader, and book a seat comfortably.",
+    "verifiedHeading": "What is built in",
+    "verified1": "Text contrast is tested at 7:1 or higher on default paper surfaces and in high-contrast mode. Input borders and focus rings meet 3:1 or higher.",
+    "verified2": "The base text size is 18 px, lines stay within 80 Latin characters (40 Japanese characters), and every interactive button or link is at least 44 by 44 px.",
+    "verified3": "Every control works with a keyboard alone, with a solid 3 px focus outline and a skip link straight to the main content.",
+    "verified4": "Changing pages moves focus to the new heading and announces the page title to assistive technology.",
+    "verified5": "Display options in the footer let you enlarge text, switch to high contrast, or stop motion. Preferences are saved in a cookie so pages load without flashing.",
+    "limitsHeading": "Known exceptions and honest limits",
+    "limit1": "Seat holds use a 10-minute timer to prevent seats being locked indefinitely. That is a known exception to WCAG 2.2.3 (No Timing). A warning appears with 2 minutes left, and you can extend the hold by 10 minutes twice.",
+    "limit2": "We only run automated axe-core and Chromium keyboard audits right now. Real usability testing with disabled visitors and screen readers such as NVDA and VoiceOver is still required before claiming full AAA conformance.",
+    "backHome": "Home"
+  },
+  "help": {
+    "metaTitle": "Help — Royal Racing",
+    "metaDescription": "Quick guidance for first-time visitors, keyboard users, and display settings.",
+    "heading": "Help",
+    "intro": "This link stays in the same place on every page so you can always find your way back.",
+    "stepsHeading": "How booking works",
+    "stepsBody": "When race schedules open, you choose a race day, pick a stand and seat with a preview of the view, then review the full order before paying. Seats are held for 10 minutes and can be extended.",
+    "displayHeading": "Reading comfortably",
+    "displayBody": "Scroll to the footer on any page to adjust text size, turn on high contrast, or stop motion. Your browser remembers these choices across pages.",
+    "keyboardHeading": "Keyboard and language",
+    "keyboardBody": "Use Tab to move between links and controls, Enter or Space to activate, and arrow keys inside option groups. Switch between English, Japanese and Vietnamese from the top bar at any time without losing your current page.",
+    "demoHeading": "About this demo",
+    "demoBody": "Royal Racing is a portfolio project. No real tickets are sold and payments run in test mode only.",
+    "linksHeading": "More guides",
+    "glossaryLink": "Glossary",
+    "accessibilityLink": "Accessibility",
+    "backHome": "Home"
   }
 }

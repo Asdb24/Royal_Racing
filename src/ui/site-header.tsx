@@ -1,83 +1,67 @@
+import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { HeaderNav, MobileMenu, type NavItem } from '@/ui/header-nav';
 import { LocaleSwitch } from '@/ui/locale-switch';
 import { Logo } from '@/ui/logo';
 
-const NAV_ITEMS = [
-  { href: '/season', key: 'season' },
-  { href: '/horses', key: 'horses' },
-  { href: '/jockeys', key: 'jockeys' },
-  { href: '/venues', key: 'venues' },
-] as const;
+export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
+  const [t, headerList] = await Promise.all([
+    getTranslations('nav'),
+    headers(),
+  ]);
 
-export async function SiteHeader() {
-  const t = await getTranslations('nav');
+  const initialPathname = headerList.get('x-rr-pathname') || '/';
+  const initialSearch = headerList.get('x-rr-search') || '';
+
+  const items: NavItem[] = [
+    { href: '/', label: t('home'), order: 0 },
+    { href: '/glossary', label: t('glossary'), order: 1 },
+    { href: '/accessibility', label: t('accessibility'), order: 2 },
+    { href: '/help', label: t('help'), order: 3 },
+  ];
 
   return (
-    <header className="relative bg-turf text-white">
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 py-3.5 sm:gap-4 sm:px-5 md:px-6 md:py-4 lg:px-10">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-bold text-white sm:gap-2.5 sm:text-xl"
-        >
-          <Logo size={26} onDark decorative className="shrink-0" />
-          <span>{t('brand')}</span>
-        </Link>
+    <header className="relative border-b border-rule bg-paper text-ink">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-6 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-[6px] focus:bg-ink focus:px-5 focus:py-3 focus:font-medium focus:text-paper focus:outline-3 focus:outline-offset-3 focus:outline-ink"
+      >
+        {skipLabel}
+      </a>
+      <div className="rr-header-shell">
+        <div className="rr-header-bar">
+          <Link
+            href="/"
+            transitionTypes={['nav-back']}
+            className="rr-header-logo inline-flex min-h-[44px] min-w-0 shrink items-center gap-2.5 text-[1.2rem] font-semibold tracking-[-0.01em] text-ink no-underline min-[360px]:shrink-0 min-[360px]:whitespace-nowrap"
+          >
+            <Logo size={27} decorative className="shrink-0" />
+            <span>{t('brand')}</span>
+          </Link>
 
-        <nav
-          aria-label={t('mainAria')}
-          className="hidden md:flex md:items-center md:gap-5 lg:gap-8"
-        >
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="shrink-0 whitespace-nowrap font-medium text-white underline-offset-4 hover:underline"
-            >
-              {t(item.key)}
-            </Link>
-          ))}
-        </nav>
+          <HeaderNav items={items} mainAria={t('mainAria')} />
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <LocaleSwitch />
+          <div className="rr-desktop-lang">
+            <LocaleSwitch
+              variant="header"
+              initialPathname={initialPathname}
+              initialSearch={initialSearch}
+            />
+          </div>
 
-          <details className="group md:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-white hover:text-ink group-open:bg-white group-open:text-ink [&::-webkit-details-marker]:hidden">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2.5 4.5H13.5M2.5 8H13.5M2.5 11.5H13.5"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <span>{t('mobileMenu')}</span>
-            </summary>
-
-            <nav
-              aria-label={t('mainAria')}
-              className="absolute inset-x-0 top-full z-40 border-b border-t border-white/20 bg-turf px-4 py-3 shadow-lg"
-            >
-              <div className="flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="rounded-lg px-3 py-2.5 font-medium text-white hover:bg-ink"
-                  >
-                    {t(item.key)}
-                  </Link>
-                ))}
-              </div>
-            </nav>
-          </details>
+          <MobileMenu
+            items={items}
+            menuLabel={t('mobileMenu')}
+            mainAria={t('mainAria')}
+            localeSwitch={
+              <LocaleSwitch
+                variant="drawer"
+                initialPathname={initialPathname}
+                initialSearch={initialSearch}
+              />
+            }
+          />
         </div>
       </div>
     </header>

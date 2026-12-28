@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
                 '@/app/*',
                 '@/ui/*',
               ],
-              message: 'modules không phụ thuộc giao diện',
+              message: 'modules must not depend on the interface',
             },
           ],
         },
@@ -40,7 +40,7 @@ const eslintConfig = defineConfig([
           patterns: [
             {
               group: ['@/modules/*/*'],
-              message: 'chỉ được import từ cửa ra @/modules/<tên>',
+              message: 'import modules only through @/modules/<name>',
             },
           ],
         },
@@ -73,6 +73,7 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     'playwright-report/**',
     'test-results/**',
+    'test-results-*/**',
     'drizzle/**',
     'data/**',
     'scripts/data/raw/**',

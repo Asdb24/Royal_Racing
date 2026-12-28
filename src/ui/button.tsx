@@ -2,22 +2,15 @@ import type { ButtonHTMLAttributes } from 'react';
 
 export type ButtonVariant = 'primary' | 'quiet';
 
-const baseClasses =
-  'inline-flex items-center justify-center rounded-[10px] font-bold transition-colors';
+export function buttonClasses(variant: ButtonVariant = 'primary'): string {
+  const base =
+    'inline-flex items-center justify-center rounded-[6px] border font-medium transition-[background-color,color,border-color,transform] duration-[var(--motion-fast)] ease-[var(--ease-rail)] motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted';
 
-const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-turf px-[22px] py-[13px] text-white hover:bg-ink',
-  quiet:
-    'bg-transparent px-[18px] py-[11px] text-ink shadow-[inset_0_0_0_2px_var(--color-turf)] hover:bg-turf hover:text-white',
-};
+  if (variant === 'quiet') {
+    return `${base} min-h-[44px] border-ink bg-transparent px-5 text-ink hover:bg-mist`;
+  }
 
-export function buttonClasses(
-  variant: ButtonVariant = 'primary',
-  className?: string,
-): string {
-  return [baseClasses, variantClasses[variant], className]
-    .filter(Boolean)
-    .join(' ');
+  return `${base} min-h-[52px] border-ink bg-ink px-7 text-paper hover:bg-turf`;
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -30,11 +23,9 @@ export function Button({
   className,
   ...props
 }: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={buttonClasses(variant, className)}
-      {...props}
-    />
-  );
+  const classes = className
+    ? `${buttonClasses(variant)} ${className}`
+    : buttonClasses(variant);
+
+  return <button type={type} className={classes} {...props} />;
 }

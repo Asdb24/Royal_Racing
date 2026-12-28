@@ -24,14 +24,14 @@ export interface AuthDeps {
   mailer: Mailer;
   background: (work: Promise<void>) => void;
   secret?: string;
-  appUrl?: string;
+  siteUrl?: string;
   trustedProxies?: readonly string[];
   beforeDeleteUser?: (userId: string) => Promise<void>;
 }
 
 export interface GetViewerOptions {
   secret?: string;
-  appUrl?: string;
+  siteUrl?: string;
 }
 
 function normalizeLocale(value: unknown): Locale {
@@ -181,11 +181,11 @@ function buildRateLimitConfig() {
 export function createAuth(deps: AuthDeps) {
   const mailCallbacks = buildMailCallbacks(deps);
   const secret = deps.secret ?? env().AUTH_SECRET;
-  const appUrl = deps.appUrl ?? env().APP_URL;
+  const siteUrl = deps.siteUrl ?? env().SITE_URL;
 
   return betterAuth({
     secret,
-    baseURL: appUrl,
+    baseURL: siteUrl,
     basePath: '/api/auth',
     telemetry: { enabled: false },
     database: drizzleAdapter(deps.db, {
@@ -229,7 +229,7 @@ export async function getViewer(
     mailer: NOOP_MAILER,
     background: () => {},
     secret: opts.secret,
-    appUrl: opts.appUrl,
+    siteUrl: opts.siteUrl,
   });
   const result = await auth.api.getSession({ headers });
   if (!result?.user) return null;
