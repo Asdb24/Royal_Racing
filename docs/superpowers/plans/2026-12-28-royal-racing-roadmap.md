@@ -73,6 +73,6 @@ Các tên dưới đây chốt sớm để plan sau không đặt lệch nhau.
 
 - **2:** danh sách giải của TOBA chặn tải tự động (HTTP 403), cần người tải bằng trình duyệt. Lọc 74 mục trường đua Mỹ: loại trùng, đánh dấu nơi đã đóng.
 - **3:** đã kiểm tra, xem đầu plan giai đoạn 3. Nhà cung cấp email thật chọn ở giai đoạn 6.
-- **4:** đơn `cancelled` do khách chọn lại ghế vẫn có thể nhận tiền về muộn: phải hoàn 100%. Thời hạn ngắn nhất của phiên Stripe Checkout là 30 phút, dài hơn 10 phút giữ ghế, nên phải chủ động huỷ phiên và xử lý tiền về muộn. Kiểm tra thư viện PDF với dấu tiếng Việt và chữ Nhật trước khi chọn.
+- **4:** đơn `cancelled` do khách chọn lại ghế vẫn có thể nhận tiền về muộn: phải hoàn 100%. Thời hạn ngắn nhất của phiên Stripe Checkout là 30 phút, dài hơn 10 phút giữ ghế, nên phải chủ động huỷ phiên và xử lý tiền về muộn. Hoá đơn dùng pdfkit 0.21.0, qrcode 1.5.4 và phông Noto Sans JP từ `@expo-google-fonts/noto-sans-jp` 0.4.4 (giấy phép OFL). Đã thử ngày 2026-12-28: một phông có đủ dấu tiếng Việt và chữ Nhật, chữ trong file đọc lại được, file khoảng 16 KB, dựng khoảng 0,1 giây, cùng dữ liệu cho file giống từng byte.
 - **5:** thư viện quét QR trên Safari iPhone; camera cần HTTPS.
 - **6:** gói miễn phí hiện hành của nơi đặt ứng dụng và database, nhất là việc chạy theo lịch và ngủ khi không ai dùng.
