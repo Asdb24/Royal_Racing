@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { normalizeSearchText } from '@/db/text';
 import { readCsvWithLines, type ParsedCsvRow } from './csv';
 import { normalizeJapaneseRaceName } from './normalize-ja';
 import {
@@ -46,11 +47,16 @@ function assertUnique<T>(
   }
 }
 
+function normalizeOptional(value: string | null): string | null {
+  return value === null ? null : normalizeSearchText(value);
+}
+
 export function normalizeRaceRows(rows: readonly ParsedCsvRow<RaceRow>[]): ParsedCsvRow<RaceRow>[] {
   return rows.map((entry) => ({
     line: entry.line,
     data: {
       ...entry.data,
+      name_en: normalizeSearchText(entry.data.name_en),
       name_ja: entry.data.name_ja === null ? null : normalizeJapaneseRaceName(entry.data.name_ja),
     },
   }));
@@ -154,67 +160,61 @@ function loadVenueEventFiles(dir: string): LoadedVenueEventFile[] {
   return venueEventFiles;
 }
 
+function loadNormalizedCsv<T>(
+  dir: string,
+  filename: string,
+  schema: Parameters<typeof readCsvWithLines<T>>[1],
+  transform: (row: T) => T,
+  unique?: { keyOf: (row: T) => string; label: string },
+): ParsedCsvRow<T>[] | null {
+  const text = readOptionalFile(path.join(dir, filename));
+  if (text === null) return null;
+  const rows = readCsvWithLines(text, schema, filename).map((e) => ({
+    line: e.line,
+    data: transform(e.data),
+  }));
+  if (unique) assertUnique(rows, filename, unique.keyOf, unique.label);
+  return rows;
+}
+
 export function loadImportDir(dir: string): LoadedImportData {
-  const venuesText = readOptionalFile(path.join(dir, 'venues.csv'));
-  const venues =
-    venuesText === null ? null : readCsvWithLines(venuesText, venueRowSchema, 'venues.csv');
-  if (venues) {
-    assertUnique(venues, 'venues.csv', (r) => r.slug, 'slug');
-  }
-
+  const venues = loadNormalizedCsv(
+    dir,
+    'venues.csv',
+    venueRowSchema,
+    (r) => ({ ...r, name_en: normalizeSearchText(r.name_en), name_ja: normalizeOptional(r.name_ja), region: normalizeSearchText(r.region) }),
+    { keyOf: (r) => r.slug, label: 'slug' },
+  );
   const seasonFiles = loadSeasonFiles(dir);
-
-  const horsesText = readOptionalFile(path.join(dir, 'horses.csv'));
-  const horses =
-    horsesText === null ? null : readCsvWithLines(horsesText, horseRowSchema, 'horses.csv');
-  if (horses) {
-    assertUnique(horses, 'horses.csv', (r) => r.slug, 'slug');
-  }
-
-  const horseTitlesText = readOptionalFile(path.join(dir, 'horse-titles.csv'));
-  const horseTitles =
-    horseTitlesText === null
-      ? null
-      : readCsvWithLines(horseTitlesText, horseTitleRowSchema, 'horse-titles.csv');
-  if (horseTitles) {
-    assertUnique(
-      horseTitles,
-      'horse-titles.csv',
-      (r) => `${r.horse_slug}|${r.title_en}|${r.year}`,
-      'danh hiệu',
-    );
-  }
-
-  const jockeysText = readOptionalFile(path.join(dir, 'jockeys.csv'));
-  const jockeys =
-    jockeysText === null ? null : readCsvWithLines(jockeysText, jockeyRowSchema, 'jockeys.csv');
-  if (jockeys) {
-    assertUnique(jockeys, 'jockeys.csv', (r) => r.slug, 'slug');
-  }
-
-  const horseJockeysText = readOptionalFile(path.join(dir, 'horse-jockeys.csv'));
-  const horseJockeys =
-    horseJockeysText === null
-      ? null
-      : readCsvWithLines(horseJockeysText, horseJockeyRowSchema, 'horse-jockeys.csv');
-  if (horseJockeys) {
-    assertUnique(
-      horseJockeys,
-      'horse-jockeys.csv',
-      (r) => `${r.horse_slug}|${r.jockey_slug}`,
-      'liên kết ngựa-nài',
-    );
-  }
-
+  const horses = loadNormalizedCsv(
+    dir,
+    'horses.csv',
+    horseRowSchema,
+    (r) => ({ ...r, name: normalizeSearchText(r.name), name_ja: normalizeOptional(r.name_ja) }),
+    { keyOf: (r) => r.slug, label: 'slug' },
+  );
+  const horseTitles = loadNormalizedCsv(
+    dir,
+    'horse-titles.csv',
+    horseTitleRowSchema,
+    (r) => r,
+    { keyOf: (r) => `${r.horse_slug}|${r.title_en}|${r.year}`, label: 'danh hiệu' },
+  );
+  const jockeys = loadNormalizedCsv(
+    dir,
+    'jockeys.csv',
+    jockeyRowSchema,
+    (r) => ({ ...r, name: normalizeSearchText(r.name), name_ja: normalizeOptional(r.name_ja) }),
+    { keyOf: (r) => r.slug, label: 'slug' },
+  );
+  const horseJockeys = loadNormalizedCsv(
+    dir,
+    'horse-jockeys.csv',
+    horseJockeyRowSchema,
+    (r) => r,
+    { keyOf: (r) => `${r.horse_slug}|${r.jockey_slug}`, label: 'liên kết ngựa-nài' },
+  );
   const venueEventFiles = loadVenueEventFiles(dir);
 
-  return {
-    venues,
-    seasonFiles,
-    horses,
-    horseTitles,
-    jockeys,
-    horseJockeys,
-    venueEventFiles,
-  };
+  return { venues, seasonFiles, horses, horseTitles, jockeys, horseJockeys, venueEventFiles };
 }
