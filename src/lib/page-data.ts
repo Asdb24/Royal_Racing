@@ -12,15 +12,23 @@ import {
 import {
   getRaceDay,
   listFeaturedRaceDays,
-  listRaces,
+  type Country,
+  type RaceListResult,
   type SeasonFilters,
 } from '@/modules/race-days';
+import {
+  CacheSkipError,
+  normalizeCountry,
+  normalizeHorseSort,
+  normalizeSlug,
+} from './cache-keys';
 import {
   ALL_CONTENT_CACHE_TAGS,
   CONTENT_CACHE_TAGS,
   reviveDates,
   type ContentCacheTag,
 } from './cache-tags';
+import { queryCachedRaces } from './race-page-cache';
 
 export { ALL_CONTENT_CACHE_TAGS, CONTENT_CACHE_TAGS, type ContentCacheTag };
 
@@ -53,6 +61,34 @@ export function cachedPageQuery<TArgs extends readonly unknown[], TResult>(
   };
 }
 
+function cachedNonNullBySlug<TResult>(
+  keyParts: readonly string[],
+  tags: readonly ContentCacheTag[],
+  fn: (database: Db, slug: string) => Promise<TResult | null>,
+): (slug: string) => Promise<TResult | null> {
+  const cached = unstable_cache(
+    async (normalizedSlug: string) => {
+      const value = await fn(db(), normalizedSlug);
+      if (value === null) throw new CacheSkipError();
+      return value;
+    },
+    [...keyParts],
+    { tags: [...tags], revalidate: DEFAULT_REVALIDATE_SECONDS },
+  );
+
+  return async (slug: string): Promise<TResult | null> => {
+    const normalized = normalizeSlug(slug);
+    if (!normalized) return null;
+    await connection();
+    try {
+      return reviveDates(await cached(normalized));
+    } catch (error) {
+      if (error instanceof CacheSkipError) return null;
+      throw error;
+    }
+  };
+}
+
 export function revalidateContentTags(
   tags?: readonly ContentCacheTag[],
 ): ContentCacheTag[] {
@@ -69,59 +105,89 @@ export const getCachedFeaturedRaceDays = cachedPageQuery(
   (database) => listFeaturedRaceDays(database),
 );
 
-export const getCachedRaces = cachedPageQuery(
-  ['list-races'],
-  ['races', 'venues'],
-  (database, filters: SeasonFilters) => listRaces(database, filters),
+const cachedVenuesByCountry = unstable_cache(
+  async (countryKey: '' | 'US' | 'JP') =>
+    listVenues(db(), countryKey ? { country: countryKey } : undefined),
+  ['list-venues'],
+  { tags: ['venues'], revalidate: DEFAULT_REVALIDATE_SECONDS },
 );
 
-export const getCachedRaceDay = cachedPageQuery(
+export async function getCachedVenues(opts?: { country?: Country }) {
+  await connection();
+  const value = await cachedVenuesByCountry(normalizeCountry(opts?.country) ?? '');
+  return reviveDates(value);
+}
+
+export async function getCachedRaces(filters: SeasonFilters): Promise<RaceListResult> {
+  return queryCachedRaces(filters, async (regionRaw) => {
+    if (!regionRaw) return undefined;
+    const venues = await getCachedVenues();
+    const lower = regionRaw.toLowerCase();
+    return venues.find((venue) => venue.region.toLowerCase() === lower)?.region ?? null;
+  });
+}
+
+export const getCachedRaceDay = cachedNonNullBySlug(
   ['race-day-detail'],
   ['races', 'venues'],
-  (database, slug: string) => getRaceDay(database, slug),
+  (database, slug) => getRaceDay(database, slug),
 );
 
-export const getCachedVenues = cachedPageQuery(
-  ['list-venues'],
-  ['venues'],
-  (database, opts?: { country?: 'US' | 'JP' }) => listVenues(database, opts),
-);
-
-export const getCachedVenue = cachedPageQuery(
+export const getCachedVenue = cachedNonNullBySlug(
   ['venue-detail'],
   ['venues', 'races'],
-  (database, slug: string) => getVenue(database, slug),
+  (database, slug) => getVenue(database, slug),
 );
 
-export const getCachedHorses = cachedPageQuery(
+const cachedHorsesTuple = unstable_cache(
+  async (countryKey: string, legendKey: '0' | '1', sortKey: 'name' | 'wins' | 'year') =>
+    listHorses(db(), {
+      ...(countryKey ? { country: countryKey as Country } : {}),
+      ...(legendKey === '1' ? { legend: true } : {}),
+      sort: sortKey,
+    }),
   ['list-horses'],
-  ['horses'],
-  (
-    database,
-    opts?: {
-      country?: 'US' | 'JP';
-      legend?: boolean;
-      q?: string;
-      sort?: 'name' | 'wins' | 'year';
-    },
-  ) => listHorses(database, opts),
+  { tags: ['horses'], revalidate: DEFAULT_REVALIDATE_SECONDS },
 );
 
-export const getCachedHorse = cachedPageQuery(
+export async function getCachedHorses(opts?: {
+  country?: Country;
+  legend?: boolean;
+  q?: string;
+  sort?: 'name' | 'wins' | 'year';
+}) {
+  await connection();
+  if (opts?.q?.trim()) return listHorses(db(), opts);
+  return reviveDates(
+    await cachedHorsesTuple(
+      normalizeCountry(opts?.country) ?? '',
+      opts?.legend ? '1' : '0',
+      normalizeHorseSort(opts?.sort),
+    ),
+  );
+}
+
+export const getCachedHorse = cachedNonNullBySlug(
   ['horse-detail'],
   ['horses', 'venues'],
-  (database, slug: string) => getHorse(database, slug),
+  (database, slug) => getHorse(database, slug),
 );
 
-export const getCachedJockeys = cachedPageQuery(
+const cachedJockeysTuple = unstable_cache(
+  async (countryKey: string) =>
+    listJockeys(db(), countryKey ? { country: countryKey as Country } : undefined),
   ['list-jockeys'],
-  ['horses'],
-  (database, opts?: { country?: 'US' | 'JP'; q?: string }) =>
-    listJockeys(database, opts),
+  { tags: ['horses'], revalidate: DEFAULT_REVALIDATE_SECONDS },
 );
 
-export const getCachedJockey = cachedPageQuery(
+export async function getCachedJockeys(opts?: { country?: Country; q?: string }) {
+  await connection();
+  if (opts?.q?.trim()) return listJockeys(db(), opts);
+  return reviveDates(await cachedJockeysTuple(normalizeCountry(opts?.country) ?? ''));
+}
+
+export const getCachedJockey = cachedNonNullBySlug(
   ['jockey-detail'],
   ['horses'],
-  (database, slug: string) => getJockey(database, slug),
+  (database, slug) => getJockey(database, slug),
 );
