@@ -28,7 +28,7 @@ export const RankBoard = memo(function RankBoard({
   return (
     <div
       aria-hidden="true"
-      className="relative h-[34px] w-full max-w-[300px] shrink-0"
+      className="relative h-[36px] w-full max-w-[288px] shrink-0 [contain:layout_style]"
     >
       {Array.from({ length: count }, (_, idx) => {
         const rank = rankByRunner[idx] ?? idx;
@@ -47,7 +47,7 @@ export const RankBoard = memo(function RankBoard({
               left: `${rank * slotPct}%`,
               width: `calc(${slotPct}% - 4px)`,
             }}
-            className="absolute top-0 grid h-[32px] place-items-center rounded-[4px] border border-ink text-[14px] leading-none font-semibold not-italic tabular-nums motion-safe:transition-[left] motion-safe:duration-[var(--motion-base)] motion-safe:ease-[var(--ease-rail)]"
+            className="absolute top-0 grid h-[34px] place-items-center rounded-[4px] border border-ink text-[16px] leading-none font-semibold not-italic tabular-nums motion-safe:transition-[left] motion-safe:duration-[var(--motion-base)] motion-safe:ease-[var(--ease-rail)]"
           >
             {idx + 1}
           </i>

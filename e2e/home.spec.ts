@@ -154,7 +154,7 @@ test('mô tả cảnh rõ ràng, canvas aria-hidden, chỉ thông báo con về 
 test('mở trang có đường rào tự vẽ một lần mỗi lượt vào, chữ và nút dùng được ngay', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByTestId('race-stage').getByRole('link', { name: 'Choose seats' })).toBeVisible();
+  await expect(page.getByTestId('race-stage').getByRole('link', { name: 'See race day' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('rr_track_drawn'))).toBe('1');
 });
 

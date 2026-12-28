@@ -17,6 +17,8 @@ export interface DrawFrameOptions {
   runners: readonly DrawRunnerVisual[];
   highContrast?: boolean;
   introGateLoad?: number;
+  compactBadges?: boolean;
+  motionScale?: number;
 }
 
 export interface DrawWorkspace {
@@ -29,6 +31,14 @@ export interface DrawWorkspace {
   off: Float64Array;
   bend: Uint8Array;
   speed: Float64Array;
+  badgeAx: Float64Array;
+  badgeAy: Float64Array;
+  badgeX: Float64Array;
+  badgeY: Float64Array;
+  badgeFx: Float64Array;
+  badgeFy: Float64Array;
+  badgeW: number;
+  badgeH: number;
 }
 
 export const VIEWBOX_X = 92;
@@ -47,6 +57,14 @@ export function createDrawWorkspace(capacity: number): DrawWorkspace {
     off: new Float64Array(capacity),
     bend: new Uint8Array(capacity),
     speed: new Float64Array(capacity),
+    badgeAx: new Float64Array(capacity),
+    badgeAy: new Float64Array(capacity),
+    badgeX: new Float64Array(capacity),
+    badgeY: new Float64Array(capacity),
+    badgeFx: new Float64Array(capacity),
+    badgeFy: new Float64Array(capacity),
+    badgeW: 10.6,
+    badgeH: 9.4,
   };
 }
 

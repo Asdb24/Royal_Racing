@@ -43,7 +43,7 @@ export async function HowToBuySection() {
         ))}
       </ol>
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
+      <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted [&_button_span[aria-hidden]]:!h-[22px] [&_button_span[aria-hidden]]:!w-[22px] [&_button_span[aria-hidden]]:!text-[16px]">
         <span>{t('termsHint')}</span>
         <Term term="g1" />
         <Term term="turf" />

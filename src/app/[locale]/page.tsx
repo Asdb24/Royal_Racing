@@ -5,7 +5,6 @@ import { routing, type Locale } from '@/i18n/routing';
 import {
   getCachedFeaturedRaceDays,
   getCachedHorses,
-  getCachedRaces,
   getCachedVenue,
 } from '@/lib/page-data';
 import {
@@ -19,6 +18,7 @@ import {
   HowToBuySection,
   buildHistorySpotlight,
   buildStageDays,
+  getCachedCurrentSeasonSummary,
   parseHomeCountryFilter,
   selectRaceLineup,
 } from '@/ui/home';
@@ -31,17 +31,17 @@ interface HomePageProps {
 }
 
 async function loadHomeData(locale: Locale) {
-  const [featuredRaw, usHorses, jpHorses, seasonFirst] = await Promise.all([
+  const [featuredRaw, usHorses, jpHorses, currentSeason] = await Promise.all([
     getCachedFeaturedRaceDays(),
     getCachedHorses({ country: 'US', sort: 'wins' }),
     getCachedHorses({ country: 'JP', sort: 'wins' }),
-    getCachedRaces({ page: 1 }),
+    getCachedCurrentSeasonSummary(),
   ]);
 
   const spotlightSlug = featuredRaw[0]?.venue.slug;
   const spotlightVenue = spotlightSlug ? await getCachedVenue(spotlightSlug) : null;
 
-  return { featuredRaw, usHorses, jpHorses, totalRaces: seasonFirst.total, spotlightVenue, locale };
+  return { featuredRaw, usHorses, jpHorses, currentSeason, spotlightVenue, locale };
 }
 
 export default async function HomePage({ params, searchParams }: HomePageProps) {
@@ -103,16 +103,19 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
   return (
     <PageTransition>
       <div className="mx-auto w-[min(1240px,100%-36px)] min-[900px]:w-[min(1240px,100%-48px)]">
+        {/* Wire canSell to src/ui/race-day/sale-state.ts once that branch is merged */}
         <RaceStage
           days={stageDays}
           runnersByCountry={runnersByCountry}
           initialMotionOff={prefs.motion === 'off'}
+          canSell={false}
         />
 
         <FeaturedDaysSection
           days={filteredDays}
           activeCountry={countryFilter}
-          totalRaces={data.totalRaces}
+          seasonYear={data.currentSeason?.seasonYear ?? null}
+          seasonRaceCount={data.currentSeason?.raceCount ?? 0}
         />
 
         <HowToBuySection />

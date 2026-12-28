@@ -134,6 +134,8 @@ export function buildHistorySpotlight(
     displayVenueName: proper.primary,
     venuePrimaryLang: proper.primaryLang,
     sinceYear: founding.year,
+    surfaces: venue.surface,
+    direction: venue.direction,
     events,
   };
 }
