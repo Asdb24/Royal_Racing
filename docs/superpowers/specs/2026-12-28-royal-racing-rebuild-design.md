@@ -182,9 +182,9 @@ Nguồn khởi đầu: [danh sách trường đua](https://en.wikipedia.org/wiki
 | Mỹ, phân hạng (Grade 1–3) | 408 | [American Graded Stakes Committee](https://www.americasbestracing.net/node/73670) |
 | Mỹ, Listed | 208 | Như trên |
 | Nhật, JRA phân hạng | 141, gồm 10 giải nhảy rào và Capital Stakes đang chờ duyệt lên hạng 3 | [JRA](https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html) |
-| Nhật, JRA Listed | 61, không tính lại Capital Stakes | [JRA](https://www.jra.go.jp/keiba/program/2027/pdf/listed.pdf) |
+| Nhật, JRA Listed | 62, Capital Stakes nằm bảng riêng và đã tính ở trên | [JRA](https://www.jra.go.jp/keiba/program/2027/pdf/listed.pdf) |
 | Nhật, đường cát địa phương phân hạng | 46 | [JRA/NAR](https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf) |
-| **Tổng đợt 1** | **864** | |
+| **Tổng đợt 1** | **865** | |
 
 **Đợt 2:** giải riêng của từng trường đua địa phương Nhật, giải đua ngựa kéo Obihiro và giải đua xe ngựa Mỹ. Chưa đếm được nên chưa hứa con số. Trong đợt 1, trường đua chưa có giải nào được nạp vẫn có trang và lịch sử, nhưng chưa bán vé.
 
@@ -443,7 +443,7 @@ Mỗi giai đoạn chạy được và có một plan riêng.
 | Giai đoạn | Kết quả |
 |---|---|
 | 0. Nền móng | Dự án mới, Docker, database, CI, bộ giao diện chung, logo; gỡ mật khẩu khỏi README |
-| 1. Nội dung | Trang chủ có cuộc đua, trang mùa giải, ngựa, nài, trường đua, dòng thời gian; công cụ nhập với 25 trường đua và 248 giải của Nhật |
+| 1. Nội dung | Trang chủ có cuộc đua, trang mùa giải, ngựa, nài, trường đua, dòng thời gian; công cụ nhập với 25 trường đua và 249 giải của Nhật |
 | 2. Dữ liệu Mỹ | Trường đua và 616 giải của Mỹ, bổ sung lịch sử. Chạy song song được với giai đoạn 3 và 4 |
 | 3. Tài khoản và giữ ghế | Đăng ký, đăng nhập, bộ lọc và so sánh chỗ, sơ đồ ghế, góc nhìn, vé đứng, chọn giúp ghế, giữ ghế |
 | 4. Thanh toán, vé, hoá đơn | Stripe, giả lập, vé QR, email, dịch vụ kèm, **hoá đơn PDF**, huỷ và hoàn tiền |

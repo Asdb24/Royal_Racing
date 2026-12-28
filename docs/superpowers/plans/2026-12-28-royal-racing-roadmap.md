@@ -9,7 +9,7 @@ Bản thiết kế gồm nhiều phần độc lập, nên mỗi giai đoạn c�
 | # | Giai đoạn | Plan | Cần trước | Xong khi |
 |---|---|---|---|---|
 | 0 | Nền móng | [phase-0-foundation](2026-12-28-phase-0-foundation.md) | | Trang vỏ ba ngôn ngữ chạy bằng Docker, CI xanh |
-| 1 | Nội dung và dữ liệu Nhật | [phase-1-content](2026-12-28-phase-1-content.md) | 0 | 25 trường đua, 248 giải Nhật, cuộc đua chạy trên trang chủ |
+| 1 | Nội dung và dữ liệu Nhật | [phase-1-content](2026-12-28-phase-1-content.md) | 0 | 25 trường đua, 249 giải Nhật, cuộc đua chạy trên trang chủ |
 | 2 | Dữ liệu Mỹ | viết sau giai đoạn 1 | 1 | 616 giải Mỹ, danh sách trường đua đã lọc, test đếm xanh |
 | 3 | Tài khoản và giữ ghế | [phase-3-accounts-and-seats](2026-12-28-phase-3-accounts-and-seats.md) | 1 | 50 yêu cầu cùng một ghế, đúng một thành công |
 | 4 | Thanh toán, vé, hoá đơn | viết sau giai đoạn 3 | 3 | Mua, nhận QR, hoá đơn PDF, huỷ và hoàn tiền |

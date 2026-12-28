@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Web có đủ 25 trường đua và 248 giải Nhật năm 2027 trong PostgreSQL, trang chủ có cuộc đua chuyển động, cùng các trang mùa giải, ngày đua, trường đua, ngựa và nài.
+**Goal:** Web có đủ 25 trường đua và 249 giải Nhật năm 2027 trong PostgreSQL, trang chủ có cuộc đua chuyển động, cùng các trang mùa giải, ngày đua, trường đua, ngựa và nài.
 
 **Architecture:** Dữ liệu gốc là CSV trong `data/`, vào database qua một lệnh nhập chạy lại được. `modules/catalog` và `modules/race-days` chỉ đọc. Mô phỏng cuộc đua gồm phần tính thuần (`engine`) và phần vẽ canvas (`draw`), nối nhau bằng một component.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Mọi ràng buộc của giai đoạn 0 vẫn áp dụng.
-- Số lượng phải khớp: **25** trường đua Nhật; **141** giải JRA phân hạng, **61** giải JRA Listed (62 trừ Capital Stakes), **46** giải đường cát địa phương. Tổng **248**.
+- Số lượng phải khớp: **25** trường đua Nhật; **141** giải JRA phân hạng, **62** giải JRA Listed (Capital Stakes nằm bảng riêng, đã tính ở nhóm phân hạng), **46** giải đường cát địa phương. Tổng **249**.
 - Chỉ lấy dữ kiện: tên, ngày, nơi, cự ly, mặt sân, hạng. Không chép bài viết, ảnh, logo. Đoạn kể lịch sử tự viết.
 - Sự kiện lịch sử không có nguồn thì database từ chối.
 - Ba ngôn ngữ `en` (mặc định), `ja`, `vi`. Tên riêng theo mục 6 bản thiết kế.
@@ -213,7 +213,7 @@ it('đủ 25 trường đua Nhật', async () => {
   expect(await countVenues(db, { organiser: 'JRA' })).toBe(10);
   expect(await countVenues(db, { organiser: 'NAR' })).toBe(15);
 });
-it.each([['jra-graded', 141], ['jra-listed', 61], ['nar-dirt', 46]])('%s có %i giải', async (g, n) => {
+it.each([['jra-graded', 141], ['jra-listed', 62], ['nar-dirt', 46]])('%s có %i giải', async (g, n) => {
   expect(await countRaces(db, g)).toBe(n);
 });
 it('giải phẳng JRA đúng từng hạng', async () => {
@@ -252,7 +252,7 @@ it('không dùng trùng ngày trong tuần sai', async () => { expect(await week
 
 - [ ] **Step 7: `us-featured.csv`**: Kentucky Derby (G1, dirt, 2012m, 18:57, [nguồn](https://www.kentuckyderby.com/tickets/2027/)) và Belmont Stakes (G1, dirt, 2414m, [nguồn](https://www.nyra.com/belmont/news/nyra-announces-2027-racing-schedule/)). `sourceGroup = us-graded`.
 
-- [ ] **Step 8: Chạy** `npm test -- data && npm run data:import`. Expected: PASS; báo cáo thêm 250 giải; chạy lại thì thêm 0, sửa 0.
+- [ ] **Step 8: Chạy** `npm test -- data && npm run data:import`. Expected: PASS; báo cáo thêm 251 giải; chạy lại thì thêm 0, sửa 0.
 
 - [ ] **Step 9: Đối chiếu tay** 10 giải lấy ngẫu nhiên với trang nguồn, ghi kết quả vào mô tả commit.
 
