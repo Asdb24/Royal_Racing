@@ -345,6 +345,7 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
         venueSlug: venues.slug,
         onDate: raceDays.onDate,
         startsAt: races.startsAt,
+        dateStatus: races.dateStatus,
         grade: races.grade,
         obstacle: races.obstacle,
         distanceM: races.distanceM,
@@ -388,6 +389,7 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
           cur.venueSlug !== r.venue_slug ||
           cur.onDate !== r.on_date ||
           startsChanged ||
+          cur.dateStatus !== r.date_status ||
           cur.grade !== r.grade ||
           cur.obstacle !== r.obstacle ||
           cur.distanceM !== r.distance_m ||
@@ -697,7 +699,7 @@ export async function applyImport(
           raceDayId: races.raceDayId,
           venueId: raceDays.venueId,
           onDate: raceDays.onDate,
-          dateStatus: raceDays.dateStatus,
+          raceDateStatus: races.dateStatus,
           startsAt: races.startsAt,
         })
         .from(races)
@@ -762,7 +764,7 @@ export async function applyImport(
         const key = `${er.venueId}|${er.onDate}`;
         if (!touchedDayKeys.has(key)) continue;
         const agg = dayAgg.get(key)!;
-        if (er.dateStatus === 'tentative') {
+        if (er.raceDateStatus === 'tentative') {
           agg.tentative = true;
         }
         if (
@@ -907,6 +909,7 @@ export async function applyImport(
               raceDayId,
               season: sf.season,
               startsAt: startsAtValue,
+              dateStatus: r.date_status,
               grade: r.grade,
               obstacle: r.obstacle,
               distanceM: r.distance_m,
@@ -920,6 +923,7 @@ export async function applyImport(
               set: {
                 raceDayId: sql`excluded.race_day_id`,
                 startsAt: sql`excluded.starts_at`,
+                dateStatus: sql`excluded.date_status`,
                 grade: sql`excluded.grade`,
                 obstacle: sql`excluded.obstacle`,
                 distanceM: sql`excluded.distance_m`,
@@ -931,6 +935,7 @@ export async function applyImport(
               setWhere: sql`(
                 ${races.raceDayId},
                 ${races.startsAt},
+                ${races.dateStatus},
                 ${races.grade},
                 ${races.obstacle},
                 ${races.distanceM},
@@ -941,6 +946,7 @@ export async function applyImport(
               ) IS DISTINCT FROM (
                 excluded.race_day_id,
                 excluded.starts_at,
+                excluded.date_status,
                 excluded.grade,
                 excluded.obstacle,
                 excluded.distance_m,
