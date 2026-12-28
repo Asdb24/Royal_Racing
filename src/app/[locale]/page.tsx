@@ -31,10 +31,7 @@ export default async function HomePage() {
               {t('subtitle')}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/season"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border-2 border-ink bg-pick px-[22px] py-[10px] font-bold text-ink transition-colors hover:bg-ink hover:text-white"
-              >
+              <Link href="/season" className={buttonClasses('primary')}>
                 {t('primaryCta')}
               </Link>
               <Link href="/venues" className={buttonClasses('quiet')}>

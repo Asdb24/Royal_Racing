@@ -49,17 +49,18 @@ function getVariantClasses(variant: 'header' | 'drawer'): string {
 }
 
 function LocaleSwitchLinks({
+  pathname,
   targets,
   labels,
   ariaLabel,
   variant,
 }: {
+  pathname: string;
   targets: Locale[];
   labels: Record<Locale, string>;
   ariaLabel: string;
   variant: 'header' | 'drawer';
 }) {
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const hash = useSyncExternalStore(
     subscribeHash,
@@ -100,6 +101,7 @@ export function LocaleSwitch({
   variant?: 'header' | 'drawer';
 }) {
   const locale = useLocale();
+  const pathname = usePathname();
   const t = useTranslations('nav');
   const targets = routing.locales.filter((candidate) => candidate !== locale);
   const labels: Record<Locale, string> = {
@@ -125,7 +127,7 @@ export function LocaleSwitch({
           {targets.map((targetLocale) => (
             <NextLink
               key={targetLocale}
-              href={buildLocaleHref(targetLocale, '/', '', '')}
+              href={buildLocaleHref(targetLocale, pathname, '', '')}
               hrefLang={targetLocale}
               lang={targetLocale}
               className={linkClass}
@@ -137,6 +139,7 @@ export function LocaleSwitch({
       }
     >
       <LocaleSwitchLinks
+        pathname={pathname}
         targets={targets}
         labels={labels}
         ariaLabel={ariaLabel}

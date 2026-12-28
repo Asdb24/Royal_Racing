@@ -61,12 +61,12 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-[10px] focus:bg-pick focus:px-4 focus:py-2 focus:font-bold focus:text-ink focus:outline-3 focus:outline-offset-2 focus:outline-ink"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-[10px] focus:bg-pick focus:px-4 focus:py-2 focus:font-bold focus:text-ink focus:outline-3 focus:outline-offset-2 focus:outline-white"
           >
             {tNav('skipToContent')}
           </a>
           <SiteHeader />
-          <main id="main" className="flex-1">
+          <main id="main" tabIndex={-1} className="flex-1">
             {children}
           </main>
           <SiteFooter />

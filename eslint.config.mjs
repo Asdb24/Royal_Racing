@@ -39,7 +39,7 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ['@/modules/*/*'],
+              group: ['@/modules/*/*', '**/modules/*/*'],
               message: 'chỉ được import từ cửa ra @/modules/<tên>',
             },
           ],

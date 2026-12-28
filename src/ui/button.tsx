@@ -10,7 +10,7 @@ export function buttonClasses(variant: ButtonVariant = 'primary'): string {
     return `${base} border-2 border-ink bg-transparent px-[18px] py-[10px] text-ink hover:bg-ink hover:text-white`;
   }
 
-  return `${base} bg-ink px-[22px] py-[11px] text-white hover:bg-pick hover:text-ink`;
+  return `${base} border-2 border-ink bg-pick px-[22px] py-[10px] text-ink hover:bg-ink hover:text-white`;
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
