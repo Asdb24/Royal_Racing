@@ -37,7 +37,7 @@ describe('content schema', () => {
         timezone: 'Asia/Tokyo',
         lat: 35.6625,
         lng: 139.485,
-        surface: 'both',
+        surface: ['dirt', 'turf'],
         direction: 'left',
         discipline: 'gallop',
         organiser: 'JRA',
@@ -80,6 +80,9 @@ describe('content schema', () => {
       titleEn: 'Opening day',
       titleJa: '開場',
       titleVi: 'Khai trương',
+      summaryEn: 'Tokyo Racecourse opened in Fuchu in 1933.',
+      summaryJa: '東京競馬場が1933年に府中で開場しました。',
+      summaryVi: 'Trường đua Tokyo khai trương tại Fuchu năm 1933.',
       bodyEn: 'Tokyo Racecourse opened in Fuchu.',
       bodyJa: '東京競馬場が府中に開場しました。',
       bodyVi: 'Trường đua Tokyo khai trương tại Fuchu.',
@@ -99,6 +102,7 @@ describe('content schema', () => {
       sex: 'horse',
       starts: 14,
       wins: 12,
+      recordAsOf: null,
       active: false,
       legend: true,
       silkPattern: 'diamond',
@@ -175,7 +179,7 @@ describe('content schema', () => {
         timezone: 'Asia/Tokyo',
         lat: 35,
         lng: 139,
-        surface: 'turf',
+        surface: ['turf'],
         direction: 'left',
         discipline: 'gallop',
         organiser: 'JRA',
@@ -298,6 +302,8 @@ describe('content schema', () => {
     await db.insert(horseTitles).values({
       horseId: horse!.id,
       titleEn: 'Japanese Triple Crown',
+      titleJa: '中央競馬クラシック三冠',
+      titleVi: 'Tam quan Nhật Bản',
       year: 2005,
     });
     await db.insert(horseJockeys).values({ horseId: horse!.id, jockeyId: jockey!.id });
@@ -313,6 +319,8 @@ describe('content schema', () => {
       db.insert(horseTitles).values({
         horseId: horse!.id,
         titleEn: 'Japanese Triple Crown',
+        titleJa: '中央競馬クラシック三冠',
+        titleVi: 'Tam quan Nhật Bản',
         year: 2005,
       }),
     ).rejects.toThrow();
@@ -320,5 +328,105 @@ describe('content schema', () => {
     const rows = await db.select().from(imports).where(eq(imports.file, 'venues.csv'));
     expect(rows).toHaveLength(1);
     expect(rows[0]!.ok).toBe(true);
+  });
+
+  it('supports venue surface arrays and rejects empty arrays', async () => {
+    const [multi] = await db
+      .insert(venues)
+      .values({
+        slug: 'multi-surface',
+        nameEn: 'Multi Surface Park',
+        country: 'US',
+        region: 'California',
+        timezone: 'America/Los_Angeles',
+        lat: 34.1397,
+        lng: -118.0439,
+        surface: ['dirt', 'turf', 'synthetic'],
+        direction: 'left',
+        discipline: 'gallop',
+        organiser: 'US',
+        status: 'active',
+        sourceUrl: 'https://example.com/multi',
+      })
+      .returning();
+    expect(multi!.surface).toEqual(['dirt', 'turf', 'synthetic']);
+
+    await expect(
+      db.insert(venues).values({
+        slug: 'empty-surface',
+        nameEn: 'Empty Surface Park',
+        country: 'US',
+        region: 'California',
+        timezone: 'America/Los_Angeles',
+        lat: 34.1397,
+        lng: -118.0439,
+        surface: [],
+        direction: 'left',
+        discipline: 'gallop',
+        organiser: 'US',
+        status: 'active',
+        sourceUrl: 'https://example.com/empty',
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('accepts synthetic surface on races', async () => {
+    const day = await insertDay('2027-06-12');
+    const [race] = await db
+      .insert(races)
+      .values({
+        seriesId,
+        raceDayId: day.id,
+        season: 2027,
+        grade: 'G3',
+        obstacle: false,
+        distanceM: 1800,
+        surface: 'synthetic',
+        sourceGroup: 'us-graded',
+        sourceUrl: 'https://example.com/synthetic-race',
+      })
+      .returning();
+    expect(race!.surface).toBe('synthetic');
+  });
+
+  it('requires recordAsOf when horse is active and allows null when inactive', async () => {
+    await expect(
+      insertHorse({ slug: 'active-no-date', active: true, recordAsOf: null }),
+    ).rejects.toThrow();
+
+    const [activeHorse] = await insertHorse({
+      slug: 'active-with-date',
+      active: true,
+      recordAsOf: '2026-12-01',
+    }).returning();
+    expect(activeHorse!.recordAsOf).toBe('2026-12-01');
+
+    const [inactiveHorse] = await insertHorse({
+      slug: 'inactive-no-date',
+      active: false,
+      recordAsOf: null,
+    }).returning();
+    expect(inactiveHorse!.recordAsOf).toBeNull();
+  });
+
+  it('stores trilingual summaries on venue events and titles on horse titles', async () => {
+    const [event] = await insertEvent().returning();
+    expect(event!.summaryEn).toContain('1933');
+    expect(event!.summaryJa).toContain('1933');
+    expect(event!.summaryVi).toContain('1933');
+
+    const [horse] = await insertHorse().returning();
+    const [title] = await db
+      .insert(horseTitles)
+      .values({
+        horseId: horse!.id,
+        titleEn: 'Horse of the Year',
+        titleJa: '年度代表馬',
+        titleVi: 'Ngựa của năm',
+        year: 2005,
+      })
+      .returning();
+    expect(title!.titleJa).toBe('年度代表馬');
+    expect(title!.titleVi).toBe('Ngựa của năm');
   });
 });

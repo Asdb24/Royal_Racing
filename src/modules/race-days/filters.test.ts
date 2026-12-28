@@ -38,5 +38,9 @@ describe('parseSeasonFilters', () => {
       q: 'Arima',
       page: 3,
     });
+    expect(parseSeasonFilters({ surface: 'synthetic' })).toEqual({
+      surface: 'synthetic',
+      page: 1,
+    });
   });
 });

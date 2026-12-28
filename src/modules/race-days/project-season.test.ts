@@ -74,8 +74,8 @@ describe('projectSeason', () => {
       'venues.csv',
       [
         VENUES_HEADER,
-        'nakayama,Nakayama Racecourse,中山競馬場,JP,Chiba,Asia/Tokyo,35.72556,139.9625,both,right,gallop,JRA,active,1840,https://japanracing.jp/nakayama',
-        'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,both,left,gallop,US,active,1609,https://www.kentuckyderby.com',
+        'nakayama,Nakayama Racecourse,中山競馬場,JP,Chiba,Asia/Tokyo,35.72556,139.9625,dirt;turf,right,gallop,JRA,active,1840,https://japanracing.jp/nakayama',
+        'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
       ].join('\n') + '\n',
     );
     writeFile(
@@ -88,7 +88,7 @@ describe('projectSeason', () => {
     );
     writeFile(
       dir,
-      'seasons/2027/us-featured.csv',
+      'seasons/2027/us-graded.csv',
       [
         RACES_HEADER,
         'kentucky-derby,Kentucky Derby,,churchill-downs,2027-05-01,confirmed,G1,,dirt,2012,false,18:57,https://www.kentuckyderby.com/tickets/2027/',

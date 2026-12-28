@@ -27,7 +27,7 @@ export interface VenueListItem {
   timezone: string;
   lat: number;
   lng: number;
-  surface: 'dirt' | 'turf' | 'both';
+  surface: Array<'dirt' | 'turf' | 'synthetic'>;
   direction: 'left' | 'right' | 'straight';
   discipline: 'gallop' | 'harness' | 'banei';
   organiser: 'JRA' | 'NAR' | 'US';
@@ -50,6 +50,9 @@ export interface VenueEventItem {
   titleEn: string;
   titleJa: string;
   titleVi: string;
+  summaryEn: string;
+  summaryJa: string;
+  summaryVi: string;
   bodyEn: string;
   bodyJa: string;
   bodyVi: string;
@@ -68,7 +71,7 @@ export interface VenueDetail {
   timezone: string;
   lat: number;
   lng: number;
-  surface: 'dirt' | 'turf' | 'both';
+  surface: Array<'dirt' | 'turf' | 'synthetic'>;
   direction: 'left' | 'right' | 'straight';
   discipline: 'gallop' | 'harness' | 'banei';
   organiser: 'JRA' | 'NAR' | 'US';
@@ -210,6 +213,9 @@ export async function getVenue(
       titleEn: e.titleEn,
       titleJa: e.titleJa,
       titleVi: e.titleVi,
+      summaryEn: e.summaryEn,
+      summaryJa: e.summaryJa,
+      summaryVi: e.summaryVi,
       bodyEn: e.bodyEn,
       bodyJa: e.bodyJa,
       bodyVi: e.bodyVi,
@@ -266,6 +272,8 @@ export async function getHorse(db: Db, slug: string) {
   const titles = await db
     .select({
       titleEn: horseTitles.titleEn,
+      titleJa: horseTitles.titleJa,
+      titleVi: horseTitles.titleVi,
       year: horseTitles.year,
     })
     .from(horseTitles)
@@ -296,6 +304,9 @@ export async function getHorse(db: Db, slug: string) {
       titleEn: venueEvents.titleEn,
       titleJa: venueEvents.titleJa,
       titleVi: venueEvents.titleVi,
+      summaryEn: venueEvents.summaryEn,
+      summaryJa: venueEvents.summaryJa,
+      summaryVi: venueEvents.summaryVi,
       bodyEn: venueEvents.bodyEn,
       bodyJa: venueEvents.bodyJa,
       bodyVi: venueEvents.bodyVi,
@@ -357,6 +368,7 @@ export async function getJockey(db: Db, slug: string) {
       foaledYear: horses.foaledYear,
       starts: horses.starts,
       wins: horses.wins,
+      recordAsOf: horses.recordAsOf,
       legend: horses.legend,
       silkPattern: horses.silkPattern,
       silkColorA: horses.silkColorA,

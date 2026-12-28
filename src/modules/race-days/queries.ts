@@ -88,7 +88,7 @@ export interface FeaturedRaceDay {
     country: Country;
     region: string;
     timezone: string;
-    surface: 'dirt' | 'turf' | 'both';
+    surface: Array<'dirt' | 'turf' | 'synthetic'>;
     direction: 'left' | 'right' | 'straight';
   };
   stands: RaceDayStandPrice[];
@@ -112,7 +112,7 @@ export interface RaceDayDetail {
     timezone: string;
     lat: number;
     lng: number;
-    surface: 'dirt' | 'turf' | 'both';
+    surface: Array<'dirt' | 'turf' | 'synthetic'>;
     direction: 'left' | 'right' | 'straight';
     discipline: 'gallop' | 'harness' | 'banei';
     organiser: 'JRA' | 'NAR' | 'US';

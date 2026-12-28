@@ -124,7 +124,7 @@ const venueBySlug = new Map<string, Record<string, string>>();
 const organiserCounts: Record<string, number> = { JRA: 0, NAR: 0, US: 0 };
 
 const COUNTRY_ENUM = new Set(['US', 'JP']);
-const VENUE_SURFACE_ENUM = new Set(['dirt', 'turf', 'both']);
+const VENUE_SURFACE_ENUM = new Set(['dirt', 'turf', 'synthetic']);
 const DIRECTION_ENUM = new Set(['left', 'right', 'straight']);
 const DISCIPLINE_ENUM = new Set(['gallop', 'harness', 'banei']);
 const ORGANISER_ENUM = new Set(['JRA', 'NAR', 'US']);
@@ -143,7 +143,21 @@ for (let i = 0; i < venueRows.length; i++) {
   if (!r.name_en) fail(ctx, 'empty name_en');
   if (!r.region) fail(ctx, 'empty region');
   if (!COUNTRY_ENUM.has(r.country!)) fail(ctx, `invalid country "${r.country}"`);
-  if (!VENUE_SURFACE_ENUM.has(r.surface!)) fail(ctx, `invalid surface "${r.surface}"`);
+  {
+    const parts = (r.surface ?? '').split(';');
+    const seen = new Set<string>();
+    if (parts.length === 0 || parts.some((p) => !VENUE_SURFACE_ENUM.has(p))) {
+      fail(ctx, `invalid surface "${r.surface}"`);
+    } else {
+      for (const p of parts) {
+        if (seen.has(p)) {
+          fail(ctx, `duplicate surface "${p}" in "${r.surface}"`);
+          break;
+        }
+        seen.add(p);
+      }
+    }
+  }
   if (!DIRECTION_ENUM.has(r.direction!)) fail(ctx, `invalid direction "${r.direction}"`);
   if (!DISCIPLINE_ENUM.has(r.discipline!)) fail(ctx, `invalid discipline "${r.discipline}"`);
   if (!ORGANISER_ENUM.has(r.organiser!)) fail(ctx, `invalid organiser "${r.organiser}"`);
@@ -198,14 +212,14 @@ if (organiserCounts.US !== 2) fail('data/venues.csv', `expected 2 US venues, got
 const DATE_STATUS_ENUM = new Set(['confirmed', 'tentative']);
 const GRADE_ENUM = new Set(['G1', 'G2', 'G3', 'L']);
 const PENDING_GRADE_ENUM = new Set(['', 'G1', 'G2', 'G3']);
-const RACE_SURFACE_ENUM = new Set(['dirt', 'turf', 'jump']);
+const RACE_SURFACE_ENUM = new Set(['dirt', 'turf', 'synthetic', 'jump']);
 const BOOL_ENUM = new Set(['true', 'false']);
 
 const SEASON_SPECS = [
   { file: 'data/seasons/2027/jra-graded.csv', expectedOrganiser: 'JRA', expectedCount: 141 },
   { file: 'data/seasons/2027/jra-listed.csv', expectedOrganiser: 'JRA', expectedCount: 62 },
   { file: 'data/seasons/2027/nar-dirt.csv', expectedOrganiser: 'NAR', expectedCount: 46 },
-  { file: 'data/seasons/2027/us-featured.csv', expectedOrganiser: 'US', expectedCount: 2 },
+  { file: 'data/seasons/2027/us-graded.csv', expectedOrganiser: 'US', expectedCount: 2 },
 ] as const;
 
 const globalRaceSlugs = new Map<string, string>();
@@ -366,7 +380,7 @@ console.log(`Venues: ${venueRows.length} (JRA=${organiserCounts.JRA}, NAR=${orga
 console.log(`jra-graded: ${countsByFile['data/seasons/2027/jra-graded.csv']} (flat=${JSON.stringify(gradedBreakdown.flat)}, jump=${JSON.stringify(gradedBreakdown.jump)})`);
 console.log(`jra-listed: ${countsByFile['data/seasons/2027/jra-listed.csv']} (confirmed=${listedStatus.confirmed}, tentative=${listedStatus.tentative})`);
 console.log(`nar-dirt:   ${countsByFile['data/seasons/2027/nar-dirt.csv']} (${JSON.stringify(narBreakdown)})`);
-console.log(`us-featured:${countsByFile['data/seasons/2027/us-featured.csv']}`);
+console.log(`us-graded:  ${countsByFile['data/seasons/2027/us-graded.csv']}`);
 for (const n of notes) console.log(`[NOTE] ${n}`);
 
 if (errors.length > 0) {

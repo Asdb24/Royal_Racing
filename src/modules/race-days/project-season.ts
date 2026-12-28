@@ -4,6 +4,15 @@ import { raceDays, raceDayStands, races, venues } from '@/db/schema';
 import { sameIsoWeekday } from './iso-week';
 
 const SEASON_WRITE_LOCK_KEY = 728391045;
+const BATCH_SIZE = 250;
+
+function chunks<T>(items: readonly T[], size = BATCH_SIZE): T[][] {
+  const result: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    result.push(items.slice(i, i + size));
+  }
+  return result;
+}
 
 function defaultOpeningTime(country: 'US' | 'JP'): string {
   return country === 'JP' ? '10:00' : '11:00';
@@ -68,20 +77,30 @@ export async function projectSeason(
     }
 
     const srcDayIds = [...new Set(toCreate.map((r) => r.srcRaceDayId))];
-    const srcPrices = await tdb
-      .select({
-        raceDayId: raceDayStands.raceDayId,
-        standId: raceDayStands.standId,
-        priceMinor: raceDayStands.priceMinor,
-        currency: raceDayStands.currency,
-      })
-      .from(raceDayStands)
-      .where(inArray(raceDayStands.raceDayId, srcDayIds));
-    const pricesBySrcDay = new Map<number, typeof srcPrices>();
-    for (const p of srcPrices) {
-      const list = pricesBySrcDay.get(p.raceDayId) ?? [];
-      list.push(p);
-      pricesBySrcDay.set(p.raceDayId, list);
+    const pricesBySrcDay = new Map<
+      number,
+      Array<{
+        raceDayId: number;
+        standId: number;
+        priceMinor: number;
+        currency: 'USD' | 'JPY';
+      }>
+    >();
+    for (const batch of chunks(srcDayIds)) {
+      const srcPrices = await tdb
+        .select({
+          raceDayId: raceDayStands.raceDayId,
+          standId: raceDayStands.standId,
+          priceMinor: raceDayStands.priceMinor,
+          currency: raceDayStands.currency,
+        })
+        .from(raceDayStands)
+        .where(inArray(raceDayStands.raceDayId, batch));
+      for (const p of srcPrices) {
+        const list = pricesBySrcDay.get(p.raceDayId) ?? [];
+        list.push(p);
+        pricesBySrcDay.set(p.raceDayId, list);
+      }
     }
 
     // Group projected races by target (venueId, targetDate) to compute earliest start time
@@ -116,82 +135,112 @@ export async function projectSeason(
       return { ...r, targetDate, dayKey: key };
     });
 
-    const targetDayIdByKey = new Map<string, number>();
+    const dayEntries = [...dayMeta.entries()];
 
-    for (const [key, meta] of dayMeta) {
-      const defaultTime = defaultOpeningTime(meta.country);
-      const candidates = [
-        sql`(${meta.targetDate}::date + ${defaultTime}::time) AT TIME ZONE ${meta.timezone}`,
-        ...meta.srcStarts.map((dt) => projectedStartsAtSql(meta.targetDate, dt, meta.timezone)),
-      ];
-      const firstRaceAtExpr =
-        candidates.length === 1
-          ? candidates[0]!
-          : sql`LEAST(${sql.join(candidates, sql`, `)})`;
-
+    // Batched race_days insert
+    for (const batch of chunks(dayEntries)) {
       await tdb
         .insert(raceDays)
-        .values({
-          slug: `${meta.venueSlug}-${meta.targetDate}`,
-          venueId: meta.venueId,
-          onDate: meta.targetDate,
-          firstRaceAt: firstRaceAtExpr,
-          timeEstimated: true,
-          status: 'on_sale',
-          dateStatus: 'tentative',
-        })
+        .values(
+          batch.map(([, meta]) => {
+            const defaultTime = defaultOpeningTime(meta.country);
+            const candidates = [
+              sql`(${meta.targetDate}::date + ${defaultTime}::time) AT TIME ZONE ${meta.timezone}`,
+              ...meta.srcStarts.map((dt) => projectedStartsAtSql(meta.targetDate, dt, meta.timezone)),
+            ];
+            const firstRaceAtExpr =
+              candidates.length === 1
+                ? candidates[0]!
+                : sql`LEAST(${sql.join(candidates, sql`, `)})`;
+            return {
+              slug: `${meta.venueSlug}-${meta.targetDate}`,
+              venueId: meta.venueId,
+              onDate: meta.targetDate,
+              firstRaceAt: firstRaceAtExpr,
+              timeEstimated: true,
+              status: 'on_sale' as const,
+              dateStatus: 'tentative' as const,
+            };
+          }),
+        )
         .onConflictDoNothing();
+    }
 
-      const [dayRow] = await tdb
-        .select({ id: raceDays.id })
+    // Batched SELECT for target race_day IDs
+    const targetDayIdByKey = new Map<string, number>();
+    const targetSlugs = dayEntries.map(([, meta]) => `${meta.venueSlug}-${meta.targetDate}`);
+    for (const batch of chunks(targetSlugs)) {
+      const rows = await tdb
+        .select({ id: raceDays.id, venueId: raceDays.venueId, onDate: raceDays.onDate })
         .from(raceDays)
-        .where(
-          and(eq(raceDays.venueId, meta.venueId), eq(raceDays.onDate, meta.targetDate)),
-        );
-      const targetDayId = dayRow!.id;
-      targetDayIdByKey.set(key, targetDayId);
-
-      // Copy stand prices from source race days (preserving any existing target prices)
-      const standValues = [...meta.srcDayIds].flatMap((srcDayId) =>
-        (pricesBySrcDay.get(srcDayId) ?? []).map((p) => ({
-          raceDayId: targetDayId,
-          standId: p.standId,
-          priceMinor: p.priceMinor,
-          currency: p.currency,
-        })),
-      );
-      if (standValues.length > 0) {
-        await tdb.insert(raceDayStands).values(standValues).onConflictDoNothing();
+        .where(inArray(raceDays.slug, batch));
+      for (const row of rows) {
+        targetDayIdByKey.set(`${row.venueId}|${row.onDate}`, row.id);
       }
     }
 
+    // Batched copy of stand prices (preserving any existing target prices)
+    const standValues: Array<{
+      raceDayId: number;
+      standId: number;
+      priceMinor: number;
+      currency: 'USD' | 'JPY';
+    }> = [];
+    for (const [key, meta] of dayEntries) {
+      const targetDayId = targetDayIdByKey.get(key);
+      if (targetDayId === undefined) {
+        const [fallback] = await tdb
+          .select({ id: raceDays.id })
+          .from(raceDays)
+          .where(and(eq(raceDays.venueId, meta.venueId), eq(raceDays.onDate, meta.targetDate)));
+        targetDayIdByKey.set(key, fallback!.id);
+      }
+      const resolvedDayId = targetDayIdByKey.get(key)!;
+      const seenStandIds = new Set<number>();
+      for (const srcDayId of meta.srcDayIds) {
+        for (const p of pricesBySrcDay.get(srcDayId) ?? []) {
+          if (seenStandIds.has(p.standId)) continue;
+          seenStandIds.add(p.standId);
+          standValues.push({
+            raceDayId: resolvedDayId,
+            standId: p.standId,
+            priceMinor: p.priceMinor,
+            currency: p.currency,
+          });
+        }
+      }
+    }
+    for (const batch of chunks(standValues)) {
+      await tdb.insert(raceDayStands).values(batch).onConflictDoNothing();
+    }
+
+    // Batched races insert
     let created = 0;
-    for (const r of planned) {
-      const targetDayId = targetDayIdByKey.get(r.dayKey)!;
+    for (const batch of chunks(planned)) {
       const inserted = await tdb
         .insert(races)
-        .values({
-          seriesId: r.seriesId,
-          raceDayId: targetDayId,
-          season: to,
-          startsAt:
-            r.startsAt === null
-              ? null
-              : projectedStartsAtSql(r.targetDate, r.startsAt, r.timezone),
-          dateStatus: 'tentative',
-          grade: r.grade,
-          obstacle: r.obstacle,
-          distanceM: r.distanceM,
-          surface: r.surface,
-          pendingGrade: r.pendingGrade,
-          sourceGroup: r.sourceGroup,
-          sourceUrl: r.sourceUrl,
-        })
+        .values(
+          batch.map((r) => ({
+            seriesId: r.seriesId,
+            raceDayId: targetDayIdByKey.get(r.dayKey)!,
+            season: to,
+            startsAt:
+              r.startsAt === null
+                ? null
+                : projectedStartsAtSql(r.targetDate, r.startsAt, r.timezone),
+            dateStatus: 'tentative' as const,
+            grade: r.grade,
+            obstacle: r.obstacle,
+            distanceM: r.distanceM,
+            surface: r.surface,
+            pendingGrade: r.pendingGrade,
+            sourceGroup: r.sourceGroup,
+            sourceUrl: r.sourceUrl,
+          })),
+        )
         .onConflictDoNothing()
         .returning({ id: races.id });
-      if (inserted.length > 0) {
-        created++;
-      }
+      created += inserted.length;
     }
 
     return { created };
