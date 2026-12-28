@@ -220,3 +220,38 @@ export function sameIsoWeekday(onDate: string, toYear: number): string {
   const targetMs = week1MondayMs + (clampedWeek - 1) * 7 * DAY_MS + (isoWeekday - 1) * DAY_MS;
   return formatYmdUtc(targetMs);
 }
+
+export function formatMonthHeading(yearMonth: string, locale: Locale): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(yearMonth);
+  if (!match) {
+    throw new Error(`Invalid year-month format (expected YYYY-MM): ${yearMonth}`);
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  if (month < 1 || month > 12) {
+    throw new Error(`Invalid month value: ${yearMonth}`);
+  }
+  if (locale === 'ja') {
+    return `${year}年${month}月`;
+  }
+  if (locale === 'vi') {
+    return `Tháng ${month}, ${year}`;
+  }
+  const utcDate = new Date(Date.UTC(year, month - 1, 1));
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  }).format(utcDate);
+}
+
+export function daysUntilRaceDay(
+  onDate: string,
+  venueTimezone: string,
+  now: Date,
+): number {
+  const { ms: targetMs } = parseYmdUtc(onDate);
+  const todayInVenue = extractParts(now, venueTimezone).dateKey;
+  const { ms: todayMs } = parseYmdUtc(todayInVenue);
+  return Math.round((targetMs - todayMs) / DAY_MS);
+}
