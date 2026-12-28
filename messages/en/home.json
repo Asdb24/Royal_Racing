@@ -1,0 +1,23 @@
+{
+  "home": {
+    "heroTitle": "Royal Racing",
+    "heroSubtitle": "Clear seat booking for major race days in the United States and Japan.",
+    "heroCta": "How to buy",
+    "demoNote": "Portfolio demo. Ticket sales are not open yet.",
+    "howTitle": "How to buy a ticket",
+    "s1": "Pick a race day",
+    "s1b": "Every race day shows its date, racecourse and prices.",
+    "s2": "Pick your seats",
+    "s2b": "See the track from each seat before you choose. We hold your seats for 10 minutes, and you can ask for more time.",
+    "s3": "Check and pay",
+    "s3b": "You see the full order before you pay. Your tickets and invoice arrive by email.",
+    "glossaryLink": "Glossary",
+    "featuredHeading": "Next featured race days",
+    "seeAllRaces": "See all races",
+    "simulationNote": "Simulation between champions of different eras. Every horse has the same chance.",
+    "pauseRace": "Pause the race",
+    "watchRace": "Watch the race",
+    "fromPrice": "From {price}",
+    "standsHeading": "Choose a stand"
+  }
+}

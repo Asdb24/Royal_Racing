@@ -1,65 +1,4 @@
 {
-  "metadata": {
-    "title": "Royal Racing",
-    "description": "アメリカと日本の主要レースの観戦チケット予約サイトです（ポートフォリオ用デモ）。"
-  },
-  "nav": {
-    "skipToContent": "本文へ移動",
-    "brand": "Royal Racing",
-    "mainAria": "メインメニュー",
-    "languageAria": "表示言語",
-    "mobileMenu": "メニュー",
-    "home": "トップ",
-    "glossary": "用語解説",
-    "accessibility": "アクセシビリティ",
-    "help": "ヘルプ",
-    "switchToEn": "English",
-    "switchToJa": "日本語",
-    "switchToVi": "Tiếng Việt"
-  },
-  "footer": {
-    "disclaimer": "Royal Racingはポートフォリオ用のデモサイトです。決済はテストモードのみで、実際のチケットは販売していません。各競馬主催者とは一切関係ありません。",
-    "linksAria": "ご案内",
-    "howToBuy": "購入方法",
-    "glossary": "用語解説",
-    "accessibility": "アクセシビリティ",
-    "help": "ヘルプ"
-  },
-  "prefs": {
-    "heading": "表示設定",
-    "textSize": "文字の大きさ",
-    "normal": "標準",
-    "large": "大",
-    "largest": "特大",
-    "otherOptions": "コントラストと動き",
-    "contrast": "高コントラスト",
-    "nomotion": "動きを止める"
-  },
-  "announcer": {
-    "navigatedTo": "{page}を表示しました"
-  },
-  "notFound": {
-    "metaTitle": "ページが見つかりません — Royal Racing",
-    "metaDescription": "Royal Racingでお探しのページが見つかりませんでした。",
-    "heading": "ページが見つかりません",
-    "description": "指定されたページが見つかりませんでした。トップページへお戻りいただくか、ヘルプをご覧ください。",
-    "backHome": "トップ",
-    "helpLink": "ヘルプ"
-  },
-  "home": {
-    "heroTitle": "Royal Racing",
-    "heroSubtitle": "アメリカと日本の主要レースの観戦席を、分かりやすくお選びいただける予約サイトです。",
-    "heroCta": "購入方法",
-    "demoNote": "ポートフォリオ用デモです。チケット販売はまだ始まっていません。",
-    "howTitle": "チケットの買い方",
-    "s1": "開催日を選ぶ",
-    "s1b": "日付、競馬場、料金を開催日ごとに確認できます。",
-    "s2": "座席を選ぶ",
-    "s2b": "座席からの眺めを確認してからお選びいただけます。座席は10分間確保され、時間の延長も可能です。",
-    "s3": "確認して支払う",
-    "s3b": "お支払いの前にご注文内容をすべてご確認いただけます。チケットと請求書（ご利用明細）はメールでお送りします。",
-    "glossaryLink": "用語解説"
-  },
   "glossary": {
     "metaTitle": "競馬用語の解説 — Royal Racing",
     "metaDescription": "開催日程や座席選びでよく使う競馬用語を、やさしくまとめました。",
@@ -81,6 +20,11 @@
         "term": "リステッド[競走|きょうそう]",
         "note": "L",
         "definition": "G3のすぐ下に位置する重要な競走です。重賞への登竜門として注目されるレースが多くあります。"
+      },
+      "jump": {
+        "term": "[障害競走|しょうがいきょうそう]",
+        "note": "J・G1〜J・G3",
+        "definition": "生垣や障害物を飛び越えながら走る競走です。日本の障害重賞にはJ・G1のようにJが付きます。"
       },
       "handicap": {
         "term": "ハンデ[戦|せん]",

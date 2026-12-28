@@ -1,0 +1,29 @@
+{
+  "courses": {
+    "metaTitle": "Racecourses — Royal Racing",
+    "metaDescription": "Explore major horse racing venues in the United States and Japan with sourced histories.",
+    "heading": "Racecourses",
+    "intro": "Browse racecourses in Japan and the United States with track details and sourced timelines.",
+    "timelineHeading": "History timeline",
+    "historyIncomplete": "History is still being expanded with verified sources.",
+    "filterAll": "All events",
+    "eventKinds": {
+      "founding": "Founding",
+      "record": "Record",
+      "victory": "Victory",
+      "shock": "Turning point",
+      "building": "Building"
+    },
+    "upcomingHeading": "Upcoming race days",
+    "status": {
+      "active": "Active",
+      "seasonal": "Seasonal",
+      "suspended": "Suspended",
+      "closed": "Closed"
+    },
+    "directionLabel": "Direction",
+    "surfaceLabel": "Surface",
+    "circumferenceLabel": "Circumference",
+    "organiserLabel": "Organiser"
+  }
+}

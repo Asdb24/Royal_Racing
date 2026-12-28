@@ -1,0 +1,29 @@
+{
+  "horses": {
+    "metaTitle": "Horses — Royal Racing",
+    "metaDescription": "Champions and notable racehorses from the United States and Japan.",
+    "heading": "Horses",
+    "intro": "Filter notable horses by country or legend status, and sort by name, wins, or year foaled.",
+    "legendsOnly": "Legends only",
+    "sortLabel": "Sort by",
+    "sort": {
+      "name": "Name",
+      "wins": "Most wins",
+      "year": "Year foaled"
+    },
+    "recordLabel": "Record",
+    "foaledLabel": "Foaled",
+    "sex": {
+      "horse": "Horse",
+      "mare": "Mare",
+      "gelding": "Gelding"
+    },
+    "activeStatus": "Active",
+    "retiredStatus": "Retired",
+    "titlesHeading": "Major titles",
+    "jockeysHeading": "Associated jockeys",
+    "historyHeading": "Timeline moments",
+    "recordAsOf": "As of {date}",
+    "silkCaption": "Illustrative racing silks"
+  }
+}

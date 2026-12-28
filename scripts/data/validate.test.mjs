@@ -38,6 +38,9 @@ const TENTATIVE_DATE_EXCEPTIONS = {
   'allaire-dupont-distaff-stakes': {
     reason: 'Preakness Weekend 2027 is Sat-Sun May 22-23 only (no Friday card); Black-Eyed Susan Day moved from Fri 2026-05-15 to Sat 2027-05-22 (+8d vs +364).',
   },
+  'sanford-stakes': {
+    reason: 'NYRA Saratoga 2027 summer meet opens Fri 2027-07-09 (no July 4th Festival at Saratoga); snapped from 2027-07-04 to nearest meet Sunday 2027-07-11 (+8d vs +364 from 2026-07-04).',
+  },
 };
 
 function loadStrictCsv(relPath, expectedHeaders) {

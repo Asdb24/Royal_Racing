@@ -7,7 +7,14 @@ const authSecret = process.env.AUTH_SECRET || crypto.randomBytes(32).toString('b
 const smtpUrl = process.env.SMTP_URL || 'smtp://127.0.0.1:1025';
 const mailFrom = process.env.MAIL_FROM || 'Royal Racing <noreply@royal-racing.example>';
 const skipBuild = process.env.PLAYWRIGHT_SKIP_BUILD === '1';
+const devMode = process.env.E2E_DEV_MODE === '1';
+const port = new URL(siteUrl).port || '3100';
 const buildPrefix = process.platform === 'win32' ? 'npm.cmd run build && ' : 'npm run build && ';
+const serverCommand = devMode
+  ? `node node_modules/next/dist/bin/next dev -p ${port}`
+  : skipBuild
+    ? 'node scripts/start-standalone.mjs'
+    : `${buildPrefix}node scripts/start-standalone.mjs`;
 
 export default defineConfig({
   testDir: './e2e',
@@ -20,20 +27,22 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  webServer: {
-    command: skipBuild
-      ? 'node scripts/start-standalone.mjs'
-      : `${buildPrefix}node scripts/start-standalone.mjs`,
-    url: siteUrl,
-    reuseExistingServer: false,
-    timeout: 120_000,
-    env: {
-      ...process.env,
-      DATABASE_URL: databaseUrl,
-      SITE_URL: siteUrl,
-      AUTH_SECRET: authSecret,
-      SMTP_URL: smtpUrl,
-      MAIL_FROM: mailFrom,
-    },
-  },
+  webServer:
+    process.env.PLAYWRIGHT_EXTERNAL_SERVER === '1'
+      ? undefined
+      : {
+          command: serverCommand,
+          url: siteUrl,
+          reuseExistingServer: false,
+          timeout: 120_000,
+          env: {
+            ...process.env,
+            DATABASE_URL: databaseUrl,
+            SITE_URL: siteUrl,
+            AUTH_SECRET: authSecret,
+            SMTP_URL: smtpUrl,
+            MAIL_FROM: mailFrom,
+            ...(devMode ? { NEXT_TELEMETRY_DISABLED: '1' } : {}),
+          },
+        },
 });

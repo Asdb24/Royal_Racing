@@ -1,0 +1,12 @@
+{
+  "jockeys": {
+    "metaTitle": "騎手 — Royal Racing",
+    "metaDescription": "日本とアメリカの騎手と主な騎乗馬を紹介します。",
+    "heading": "騎手",
+    "intro": "日本とアメリカの騎手から、主な騎乗馬の詳細へ進めます。",
+    "horsesHeading": "主な騎乗馬",
+    "countryLabel": "国",
+    "emptyTitle": "該当する騎手がいません",
+    "emptyBody": "条件に合う騎手が見つかりませんでした。条件をリセットして一覧をご覧ください。"
+  }
+}

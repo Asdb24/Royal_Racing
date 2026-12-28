@@ -1,0 +1,17 @@
+{
+  "raceDay": {
+    "metaTitle": "開催日詳細 — Royal Racing",
+    "metaDescription": "開催日の発走予定時刻、レース一覧、スタンドと参考料金です。",
+    "backToSeason": "開催日程に戻る",
+    "scheduleHeading": "レース番組",
+    "standsHeading": "スタンドと料金",
+    "firstRace": "第1レース",
+    "estimatedTime": "発走予定",
+    "localTime": "現地時間",
+    "viewerTime": "日本時間",
+    "salesNote": "座席選択と決済機能は今後の更新で公開します。",
+    "gradeLabel": "格付け",
+    "distanceLabel": "距離",
+    "surfaceLabel": "馬場"
+  }
+}

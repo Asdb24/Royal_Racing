@@ -28,6 +28,7 @@ export interface VenuePlan {
   missing: string[];
   toWrite: ParsedCsvRow<VenueRow>[];
   changedTimezoneSlugs: Set<string>;
+  changedTimezones: Map<string, { oldTimezone: string; newTimezone: string }>;
 }
 
 export interface WrittenVenues {
@@ -81,6 +82,7 @@ export function planVenues(
   const missing = [...existing.bySlug.keys()].filter((s) => !incomingSlugs.has(s)).sort();
   const toWrite: ParsedCsvRow<VenueRow>[] = [];
   const changedTimezoneSlugs = new Set<string>();
+  const changedTimezones = new Map<string, { oldTimezone: string; newTimezone: string }>();
   let added = 0;
   let changed = 0;
 
@@ -94,11 +96,15 @@ export function planVenues(
       toWrite.push(entry);
       if (cur.timezone !== entry.data.timezone) {
         changedTimezoneSlugs.add(entry.data.slug);
+        changedTimezones.set(entry.data.slug, {
+          oldTimezone: cur.timezone,
+          newTimezone: entry.data.timezone,
+        });
       }
     }
   }
 
-  return { added, changed, missing, toWrite, changedTimezoneSlugs };
+  return { added, changed, missing, toWrite, changedTimezoneSlugs, changedTimezones };
 }
 
 async function ensureDefaultStands(

@@ -1,0 +1,179 @@
+{
+  "metadata": {
+    "title": "Royal Racing",
+    "description": "Straightforward ticketing for major horse racing days in the United States and Japan. Portfolio demo."
+  },
+  "nav": {
+    "skipToContent": "Skip to content",
+    "brand": "Royal Racing",
+    "mainAria": "Main navigation",
+    "languageAria": "Language",
+    "mobileMenu": "Menu",
+    "home": "Home",
+    "glossary": "Glossary",
+    "accessibility": "Accessibility",
+    "help": "Help",
+    "switchToEn": "English",
+    "switchToJa": "日本語",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "Royal Racing is a portfolio project. Payments run in test mode, no real tickets are sold, and it is not affiliated with any race organiser.",
+    "linksAria": "Helpful links",
+    "howToBuy": "How to buy",
+    "glossary": "Glossary",
+    "accessibility": "Accessibility",
+    "help": "Help"
+  },
+  "prefs": {
+    "heading": "Display options",
+    "textSize": "Text size",
+    "normal": "Normal",
+    "large": "Large",
+    "largest": "Largest",
+    "otherOptions": "Contrast and motion",
+    "contrast": "High contrast",
+    "nomotion": "Stop motion"
+  },
+  "announcer": {
+    "navigatedTo": "Loaded {page}"
+  },
+  "notFound": {
+    "metaTitle": "Page not found — Royal Racing",
+    "metaDescription": "The requested page could not be found on Royal Racing.",
+    "heading": "Page not found",
+    "description": "We could not find that address. Return to the home page or open the help page.",
+    "backHome": "Home",
+    "helpLink": "Help"
+  },
+  "common": {
+    "silk": {
+      "illustrative": "Illustrative racing silks",
+      "altWithHorse": "Illustrative racing silks for {name}",
+      "patterns": {
+        "chevron": "Chevron pattern",
+        "hoop": "Hoop pattern",
+        "diamond": "Diamond pattern",
+        "spot": "Spot pattern"
+      }
+    },
+    "course": {
+      "label": "Course diagram: {surface}, {direction}",
+      "surfaces": {
+        "dirt": "dirt",
+        "turf": "turf",
+        "synthetic": "synthetic",
+        "jump": "jump"
+      },
+      "directions": {
+        "left": "left-handed (counter-clockwise)",
+        "right": "right-handed (clockwise)",
+        "straight": "straight course"
+      },
+      "stands": {
+        "bend": "Bend stand",
+        "main": "Main stand",
+        "finish": "Finish stand",
+        "standing": "Standing"
+      },
+      "standsRegion": "Stands along the homestretch",
+      "finishLine": "Finish line",
+      "straightTrackNote": "Straight draft-horse course with two hills"
+    },
+    "grade": {
+      "G1": "G1",
+      "G2": "G2",
+      "G3": "G3",
+      "L": "L",
+      "jumpPrefix": "J·{grade}",
+      "pending": "Pending {grade}",
+      "ariaLabel": "Grade {grade}",
+      "jumpAriaLabel": "Jump grade {grade}"
+    },
+    "tentative": {
+      "date": "Provisional",
+      "time": "Estimated time"
+    },
+    "term": {
+      "explain": "Explain {term}",
+      "close": "Close",
+      "readGlossary": "Read in glossary",
+      "terms": {
+        "g1": {
+          "label": "G1",
+          "short": "Top-level championship stakes race."
+        },
+        "g2": {
+          "label": "G2",
+          "short": "Second-highest class of graded stakes race."
+        },
+        "g3": {
+          "label": "G3",
+          "short": "Entry tier of graded stakes races."
+        },
+        "listed": {
+          "label": "Listed",
+          "short": "High-quality stakes race just below Grade 3."
+        },
+        "furlong": {
+          "label": "furlong",
+          "short": "One-eighth of a mile, about 201 metres."
+        },
+        "turf": {
+          "label": "turf",
+          "short": "Natural grass racing surface."
+        },
+        "dirt": {
+          "label": "dirt",
+          "short": "Packed sandy soil racing surface."
+        },
+        "jump": {
+          "label": "jump",
+          "short": "Obstacle race run over hurdles or fences."
+        },
+        "handicap": {
+          "label": "handicap",
+          "short": "Race where stronger horses carry extra weight."
+        },
+        "direction": {
+          "label": "turn direction",
+          "short": "Left-handed runs counter-clockwise; right-handed runs clockwise."
+        },
+        "seating": {
+          "label": "reserved seating",
+          "short": "Numbered seat kept for you all race day."
+        },
+        "draw": {
+          "label": "post position",
+          "short": "Starting stall number; low numbers start inside."
+        },
+        "photoFinish": {
+          "label": "photo finish",
+          "short": "Camera image on the line used to settle close finishes."
+        }
+      }
+    },
+    "pagination": {
+      "nav": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}",
+      "status": "Page {page} of {pages}"
+    },
+    "filter": {
+      "heading": "Filters",
+      "apply": "Apply filters",
+      "reset": "Clear filters",
+      "all": "All"
+    },
+    "source": {
+      "label": "Source",
+      "opensNewTab": "(opens in a new tab)"
+    },
+    "states": {
+      "retry": "Try again",
+      "loadErrorTitle": "Could not load data",
+      "loadErrorBody": "The database could not be reached right now. Wait a moment and try again."
+    }
+  }
+}

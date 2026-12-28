@@ -8,6 +8,7 @@ import * as schema from '@/db/schema';
 import { databaseEnv } from '@/env';
 import { projectSeason } from '@/modules/race-days';
 import { importAll, type ImportReport } from './plan';
+import { notifyCacheRevalidation } from './revalidate';
 
 function formatReport(report: ImportReport): string {
   if (report.files.length === 0) {
@@ -42,6 +43,9 @@ async function runProjectCommand(database: Db, args: readonly string[]): Promise
       ? Number(args[fromIdx + 1])
       : toYear - 1;
   const result = await projectSeason(database, fromYear, toYear);
+  for (const warning of result.warnings) {
+    console.warn(warning);
+  }
   console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
 }
 
@@ -75,6 +79,15 @@ async function runCli(): Promise<void> {
     console.log(formatReport(report));
     if (!report.ok) {
       process.exitCode = 1;
+    } else if (write) {
+      const reval = await notifyCacheRevalidation(report.files);
+      if (reval.status === 'revalidated') {
+        console.log(`cache revalidated: ${reval.tags.join(', ')}`);
+      } else if (reval.status === 'unreachable') {
+        console.log(`cache revalidation skipped (server unreachable): ${reval.message}`);
+      } else if (reval.status === 'failed') {
+        console.warn(`cache revalidation failed: HTTP ${reval.httpStatus}`);
+      }
     }
   } finally {
     await pool.end();
