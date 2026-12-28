@@ -83,6 +83,12 @@
         "finish": "Khán đài Đích",
         "standing": "Vé đứng"
       },
+      "straightStands": {
+        "bend": "Khán đài Dốc đầu",
+        "main": "Khán đài Dốc hai",
+        "finish": "Khán đài Đích",
+        "standing": "Lối đi dọc đường đua"
+      },
       "standsRegion": "Các khán đài dọc đoạn về đích",
       "finishLine": "Vạch đích",
       "straightTrackNote": "Đường cát thẳng 200 m có hai dốc của đua Ban'ei"

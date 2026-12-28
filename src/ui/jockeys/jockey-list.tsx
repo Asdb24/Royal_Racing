@@ -2,6 +2,8 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { getJockey } from '@/modules/catalog';
+import { CatalogFlipList } from '@/ui/courses';
+import { resolveHorseNameJa } from '@/ui/horses';
 import { ProperName, resolveProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
 import { pickFeaturedMount, sortMountsForDisplay } from './featured-mount';
@@ -26,8 +28,13 @@ export function JockeyList({ jockeys, locale }: JockeyListProps) {
     <div className="mt-4 min-[768px]:mt-6">
       <p className="rr-prose text-[0.9rem] text-muted">{t('silkListNote')}</p>
 
-      <ul className="mt-4 list-none border-b border-rule p-0 min-[768px]:mt-5">
-        {jockeys.map((jockey) => {
+      <CatalogFlipList
+        listId="jockeys"
+        itemKeys={jockeys.map((j) => j.slug)}
+        variant="ledger"
+        className="mt-4 list-none border-b border-rule p-0 min-[768px]:mt-5"
+      >
+        {jockeys.map((jockey, index) => {
           const featured = pickFeaturedMount(jockey.horses);
           const rankedMounts = sortMountsForDisplay(jockey.horses);
           const visibleMounts = rankedMounts.slice(0, 4);
@@ -39,9 +46,12 @@ export function JockeyList({ jockeys, locale }: JockeyListProps) {
           return (
             <li
               key={jockey.slug}
+              data-flip-key={jockey.slug}
+              data-stagger-immediate={index < 2 ? '1' : undefined}
+              data-stagger-slot={index >= 2 ? String((index - 2) % 6) : undefined}
               className="grid grid-cols-[52px_minmax(0,1fr)] items-start gap-4 border-t border-rule py-5 min-[768px]:grid-cols-[64px_minmax(0,1fr)] min-[768px]:gap-6 min-[768px]:py-6"
             >
-              <div className="flex shrink-0 items-center justify-center pt-1">
+              <div className="rr-cat-mark flex shrink-0 items-center justify-center pt-1">
                 {featured ? (
                   <Silk
                     pattern={featured.silkPattern}
@@ -101,7 +111,7 @@ export function JockeyList({ jockeys, locale }: JockeyListProps) {
                           >
                             <ProperName
                               nameEn={mount.name}
-                              nameJa={mount.nameJa}
+                              nameJa={resolveHorseNameJa(mount, locale)}
                               layout="inline"
                               locale={locale}
                             />
@@ -126,7 +136,7 @@ export function JockeyList({ jockeys, locale }: JockeyListProps) {
             </li>
           );
         })}
-      </ul>
+      </CatalogFlipList>
     </div>
   );
 }

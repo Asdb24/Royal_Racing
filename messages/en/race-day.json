@@ -73,12 +73,6 @@
       "finish": "Directly in front of the finish line",
       "rail": "Close to the rail along the homestretch"
     },
-    "straightStands": {
-      "bend": "First hill stand",
-      "main": "Second hill stand",
-      "finish": "Finish stand",
-      "standing": "Railside walk"
-    },
     "straightViewDescriptions": {
       "bend": "Close to the starting gate and the first sand hill",
       "main": "Directly across from the steep second hill climb",

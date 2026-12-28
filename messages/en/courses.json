@@ -111,6 +111,15 @@
     "timelineEmptyFilterBody": "Try viewing all events to read the full timeline for this racecourse.",
     "emptyTitle": "No matching racecourses",
     "emptyBody": "No racecourses match your current filters. Clear filters to browse all venues.",
-    "notFoundTitle": "Racecourse not found"
+    "notFoundTitle": "Racecourse not found",
+    "standsHeading": "The stands",
+    "standsIntro": "Each stand lights up its place on the course diagram.",
+    "foundedLabel": "Founded",
+    "foundedYear": "{year}",
+    "capacityLabel": "Places in the stands",
+    "capacityTotal": "{count}",
+    "yearBarLabel": "Jump to a year in the timeline",
+    "yearBarCurrent": "Viewing",
+    "yearBarShock": "turning point"
   }
 }

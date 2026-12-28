@@ -7,6 +7,7 @@ import { ProperName, resolveProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
 import { SourceLink } from '@/ui/source-link';
 import { isWinlessHorse } from './horse-filters';
+import { resolveHorseNameJa } from './horse-name';
 import { resolveHorseSexKey } from './horse-sex';
 import '@/ui/courses/catalog-badges.css';
 
@@ -19,9 +20,10 @@ export interface HorseHeaderProps {
 
 export function HorseHeader({ horse, locale }: HorseHeaderProps) {
   const t = useTranslations('horses');
+  const nameJa = resolveHorseNameJa(horse, locale);
   const displayName = resolveProperName({
     nameEn: horse.name,
-    nameJa: horse.nameJa,
+    nameJa,
     locale,
   }).primary;
   const winless = isWinlessHorse(horse);
@@ -76,7 +78,7 @@ export function HorseHeader({ horse, locale }: HorseHeaderProps) {
           >
             <ProperName
               nameEn={horse.name}
-              nameJa={horse.nameJa}
+              nameJa={nameJa}
               layout="stacked"
               locale={locale}
             />

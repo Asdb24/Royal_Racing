@@ -73,12 +73,6 @@
       "finish": "Ngay trước vạch đích của cuộc đua",
       "rail": "Đứng dọc đường rào gần đoạn về đích"
     },
-    "straightStands": {
-      "bend": "Khán đài Dốc đầu",
-      "main": "Khán đài Dốc hai",
-      "finish": "Khán đài Đích",
-      "standing": "Lối đi dọc đường đua"
-    },
     "straightViewDescriptions": {
       "bend": "Gần cổng xuất phát và dốc cát đầu tiên của đường thẳng 200 m",
       "main": "Nhìn trực diện đoạn leo dốc cát thứ hai cao và gắt nhất",

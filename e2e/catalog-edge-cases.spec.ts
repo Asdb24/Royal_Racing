@@ -29,9 +29,9 @@ test('closed venue is clearly labeled closed and preserves full history', async 
 
 test('Obihiro shows straight Ban-ei track diagram and 200 m course length', async ({ page }) => {
   await page.goto('/venues/obihiro');
-  await expect(page.getByText(/Straight draft-horse course with two hills/i)).toBeVisible();
+  await expect(page.getByText("200 m straight Ban'ei course with two hills")).toBeVisible();
   await expect(page.getByText('Course length')).toBeVisible();
-  await expect(page.getByText('200 m')).toBeVisible();
+  await expect(page.getByText('200 m', { exact: true })).toBeVisible();
 });
 
 test('harness venue explains harness racing plainly', async ({ page }) => {
