@@ -1,5 +1,6 @@
-import { and, asc, eq, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
+import { normalizeSearchText } from '@/db/text';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import { escapeLikePattern, type SeasonFilters } from './filters';
 import { gradeRankSql, type RaceListResult } from './types';
@@ -7,13 +8,17 @@ import { gradeRankSql, type RaceListResult } from './types';
 const PAGE_SIZE = 24;
 
 function buildRaceConditions(filters: SeasonFilters, nowIso: string): SQL[] {
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [
+    ne(raceDays.status, 'draft'),
+    sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
+  ];
 
   if (filters.country) {
     conditions.push(eq(venues.country, filters.country));
   }
-  if (filters.region) {
-    conditions.push(sql`lower(${venues.region}) = lower(${filters.region})`);
+  const region = filters.region === undefined ? '' : normalizeSearchText(filters.region);
+  if (region.length > 0) {
+    conditions.push(sql`lower(${venues.region}) = lower(${region})`);
   }
   if (filters.grade) {
     conditions.push(eq(races.grade, filters.grade));
@@ -23,13 +28,10 @@ function buildRaceConditions(filters: SeasonFilters, nowIso: string): SQL[] {
   }
   if (filters.month !== undefined) {
     conditions.push(sql`EXTRACT(MONTH FROM ${raceDays.onDate})::int = ${filters.month}`);
-  } else {
-    conditions.push(
-      sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
-    );
   }
-  if (filters.q) {
-    const pattern = `%${escapeLikePattern(filters.q)}%`;
+  const q = filters.q === undefined ? '' : normalizeSearchText(filters.q);
+  if (q.length > 0) {
+    const pattern = `%${escapeLikePattern(q)}%`;
     conditions.push(
       or(
         sql`${raceSeries.nameEn} ILIKE ${pattern} ESCAPE '\\'`,
@@ -60,6 +62,7 @@ async function fetchRacePage(db: Db, whereClause: SQL | undefined, offset: numbe
       startsAt: races.startsAt,
       dateStatus: races.dateStatus,
       raceDayDateStatus: raceDays.dateStatus,
+      status: raceDays.status,
       grade: races.grade,
       pendingGrade: races.pendingGrade,
       surface: races.surface,
@@ -71,7 +74,7 @@ async function fetchRacePage(db: Db, whereClause: SQL | undefined, offset: numbe
     .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
     .innerJoin(venues, eq(raceDays.venueId, venues.id))
     .where(whereClause)
-    .orderBy(asc(raceDays.onDate), gradeRankSql, asc(raceSeries.slug))
+    .orderBy(asc(raceDays.onDate), gradeRankSql, asc(raceSeries.slug), asc(races.id))
     .limit(PAGE_SIZE)
     .offset(offset);
 }
