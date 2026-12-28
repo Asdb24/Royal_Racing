@@ -184,3 +184,27 @@ test('item 9: stands align under track footprints with hairline connectors for b
     .evaluateAll((els) => els.map((el) => el.getAttribute('href')?.split('#')[1] ?? ''));
   expect(rightLabels).toEqual(['stand-standing', 'stand-finish', 'stand-main', 'stand-bend']);
 });
+
+test('infield date/venue has no middle dot and mobile track does not shift on winner banner', async ({ page }) => {
+  test.setTimeout(75_000);
+  for (const vp of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ] as const) {
+    await page.setViewportSize(vp);
+    await page.goto('/?seed=2');
+    await waitForHydration(page);
+    const metaText = await page.locator('[data-testid="stage-infield"] > p').first().innerText();
+    expect(metaText, `middots on ${vp.width}`).not.toContain('·');
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?seed=2');
+  await waitForHydration(page);
+  const lens = page.getByTestId('race-track-lens');
+  const yBefore = await lens.evaluate((el) => el.getBoundingClientRect().top);
+
+  await expect(page.getByTestId('winner-banner')).toBeVisible({ timeout: 60_000 });
+  const yAfter = await lens.evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(yAfter - yBefore), `track shifted ${yBefore} -> ${yAfter}`).toBeLessThanOrEqual(1);
+});
