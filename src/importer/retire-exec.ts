@@ -171,12 +171,23 @@ async function cleanupEmptyRaceSeries(
   if (emptySeriesIds.length === 0) return;
 
   const seriesRefs = await findReferencingSourcesById(tx, fk.edges, fk.currentSchema, 'race_series', emptySeriesIds, new Set(['races']));
+  const metaRows = await tx
+    .select({ id: raceSeries.id, featuredRank: raceSeries.featuredRank, dateRule: raceSeries.dateRule })
+    .from(raceSeries)
+    .where(inArray(raceSeries.id, emptySeriesIds));
+  const metaById = new Map(metaRows.map((m) => [m.id, m]));
   const toDelete: number[] = [];
   for (const seriesId of emptySeriesIds) {
     const refs = seriesRefs.get(seriesId);
+    const meta = metaById.get(seriesId);
+    const hasProtectedMeta = meta !== undefined && (meta.featuredRank !== null || meta.dateRule !== null);
     if (refs && refs.length > 0) {
       for (const item of deletedRaces.filter((r) => r.seriesId === seriesId)) {
         blocked.push({ file: item.file, key: item.key, table: 'race_series', referencedBy: refs });
+      }
+    } else if (hasProtectedMeta) {
+      for (const item of deletedRaces.filter((r) => r.seriesId === seriesId)) {
+        blocked.push({ file: item.file, key: item.key, table: 'race_series', referencedBy: ['race-series.csv'] });
       }
     } else {
       toDelete.push(seriesId);

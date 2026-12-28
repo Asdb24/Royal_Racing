@@ -1,0 +1,7 @@
+slug,featured_rank,date_rule,anchor_slug,source_url
+kentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com/tickets/2027/
+kentucky-oaks,,day-before-first-sat-may,,https://www.kentuckyderby.com/tickets/2027/
+preakness-stakes,,offset-from-anchor,kentucky-derby,https://www.preakness.com/
+tokyo-yushun,2,,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+belmont-stakes,3,offset-from-anchor,kentucky-derby,https://www.horseracingnation.com/p/stakes-schedule
+arima-kinen,4,,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html

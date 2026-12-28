@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -12,6 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import {
   currencyEnum,
+  dateRuleEnum,
   dateStatusEnum,
   disciplineEnum,
   gradeEnum,
@@ -22,12 +24,41 @@ import {
 } from './enums';
 import { stands, venues } from './venues';
 
-export const raceSeries = pgTable('race_series', {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  slug: text().notNull().unique(),
-  nameEn: text().notNull(),
-  nameJa: text(),
-});
+export const raceSeries = pgTable(
+  'race_series',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    slug: text().notNull().unique(),
+    nameEn: text().notNull(),
+    nameJa: text(),
+    featuredRank: integer(),
+    dateRule: dateRuleEnum(),
+    anchorSeriesId: integer().references((): AnyPgColumn => raceSeries.id, { onDelete: 'restrict' }),
+    sourceUrl: text(),
+  },
+  (table) => [
+    uniqueIndex('race_series_featured_rank_unique')
+      .on(table.featuredRank)
+      .where(sql`${table.featuredRank} IS NOT NULL`),
+    index('race_series_anchor_idx').on(table.anchorSeriesId),
+    check(
+      'race_series_featured_rank_positive',
+      sql`${table.featuredRank} IS NULL OR ${table.featuredRank} > 0`,
+    ),
+    check(
+      'race_series_anchor_not_self',
+      sql`${table.anchorSeriesId} IS NULL OR ${table.anchorSeriesId} <> ${table.id}`,
+    ),
+    check(
+      'race_series_date_rule_anchor_consistent',
+      sql`CASE WHEN ${table.dateRule} = 'offset-from-anchor' THEN ${table.anchorSeriesId} IS NOT NULL ELSE ${table.anchorSeriesId} IS NULL END`,
+    ),
+    check(
+      'race_series_source_url_http',
+      sql`${table.sourceUrl} IS NULL OR ${table.sourceUrl} ~ '^https?://'`,
+    ),
+  ],
+);
 
 export const raceDays = pgTable(
   'race_days',

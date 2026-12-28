@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, notInArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import {
   raceDays,
@@ -9,13 +9,6 @@ import {
   venues,
 } from '@/db/schema';
 import { standOrderSql, type FeaturedRaceDay, type RaceDayStandPrice } from './types';
-
-export const FEATURED_RACE_SLUGS = [
-  'kentucky-derby',
-  'tokyo-yushun',
-  'belmont-stakes',
-  'arima-kinen',
-] as const;
 
 async function fetchFeaturedCandidates(db: Db, nowIso: string) {
   return db
@@ -51,12 +44,12 @@ async function fetchFeaturedCandidates(db: Db, nowIso: string) {
     .innerJoin(venues, eq(raceDays.venueId, venues.id))
     .where(
       and(
-        inArray(raceSeries.slug, [...FEATURED_RACE_SLUGS]),
+        isNotNull(raceSeries.featuredRank),
         notInArray(raceDays.status, ['draft', 'cancelled']),
         sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
       ),
     )
-    .orderBy(asc(raceDays.onDate), asc(raceSeries.slug), asc(races.id));
+    .orderBy(asc(raceSeries.featuredRank), asc(raceDays.onDate), asc(races.id));
 }
 
 async function loadStandsByDay(

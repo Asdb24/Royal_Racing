@@ -109,6 +109,17 @@ function seedScaleSeasons(dir: string, jpSlugs: string[], usSlugs: string[]): vo
     return `us-l-${i},US Listed ${i},,${usSlugs[i % usSlugs.length]!},${dateIn2027(i + 15)},confirmed,L,,${i % 4 === 0 ? 'synthetic' : i % 2 === 0 ? 'turf' : 'dirt'},1600,false,,https://example.com/us-l`;
   });
   writeFile(dir, 'seasons/2027/us-listed.csv', `${RACES_HEADER}\n${usListed.join('\n')}\n`);
+  writeFile(
+    dir,
+    'race-series.csv',
+    [
+      'slug,featured_rank,date_rule,anchor_slug,source_url',
+      'kentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com/tickets/2027/',
+      'tokyo-yushun,2,,,https://jra.jp/2027',
+      'belmont-stakes,3,offset-from-anchor,kentucky-derby,https://www.nyra.com',
+      'arima-kinen,4,,,https://jra.jp/2027',
+    ].join('\n') + '\n',
+  );
 }
 
 function seedScaleCatalog(dir: string, jpSlugs: string[], usSlugs: string[]): void {

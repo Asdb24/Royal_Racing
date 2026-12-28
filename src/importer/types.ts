@@ -1,4 +1,5 @@
 import type { ParsedCsvRow } from './csv';
+import type { RaceSeriesRow } from './race-series';
 import type {
   HorseJockeyRow,
   HorseRow,
@@ -26,6 +27,7 @@ export interface LoadedVenueEventFile {
 export interface LoadedImportData {
   venues: ParsedCsvRow<VenueRow>[] | null;
   seasonFiles: LoadedSeasonFile[];
+  raceSeries: ParsedCsvRow<RaceSeriesRow>[] | null;
   horses: ParsedCsvRow<HorseRow>[] | null;
   horseTitles: ParsedCsvRow<HorseTitleRow>[] | null;
   jockeys: ParsedCsvRow<JockeyRow>[] | null;

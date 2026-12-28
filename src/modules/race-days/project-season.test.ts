@@ -82,6 +82,17 @@ function seedBaseFixtures(dir: string): void {
       'turf-classic-stakes,Turf Classic Stakes,,churchill-downs,2027-05-01,confirmed,G1,,turf,1811,false,17:20,https://www.kentuckyderby.com/tickets/2027/',
     ].join('\n') + '\n',
   );
+  writeFile(
+    dir,
+    'race-series.csv',
+    [
+      'slug,featured_rank,date_rule,anchor_slug,source_url',
+      'kentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com/tickets/2027/',
+      'kentucky-oaks,,day-before-first-sat-may,,https://www.kentuckyderby.com/tickets/2027/',
+      'tokyo-yushun,2,,,https://jra.jp/2027',
+      'arima-kinen,4,,,https://jra.jp/2027',
+    ].join('\n') + '\n',
+  );
 }
 
 let db: Db;

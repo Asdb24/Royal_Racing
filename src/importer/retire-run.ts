@@ -60,7 +60,10 @@ export async function runRetireTx(
     targets.races.map((r) => r.raceDayId),
   );
   if (write) await tdb.execute(sql`SAVEPOINT rr_retire_import`);
-  await writeAllEntities(tdb, data, planned, nowIso, { skipImportsLog: true });
+  await writeAllEntities(tdb, data, planned, nowIso, {
+    skipImportsLog: true,
+    clearMissingSeriesMeta: true,
+  });
   const blocked = await executeRetirements(tdb, targets, mainRaceByDay);
 
   if (blocked.length > 0) {

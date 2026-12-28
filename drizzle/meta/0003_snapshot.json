@@ -1299,10 +1299,81 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "featured_rank": {
+          "name": "featured_rank",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_rule": {
+          "name": "date_rule",
+          "type": "date_rule",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "anchor_series_id": {
+          "name": "anchor_series_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
+      "indexes": {
+        "race_series_featured_rank_unique": {
+          "name": "race_series_featured_rank_unique",
+          "columns": [
+            {
+              "expression": "featured_rank",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"race_series\".\"featured_rank\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "race_series_anchor_idx": {
+          "name": "race_series_anchor_idx",
+          "columns": [
+            {
+              "expression": "anchor_series_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "race_series_anchor_series_id_race_series_id_fk": {
+          "name": "race_series_anchor_series_id_race_series_id_fk",
+          "tableFrom": "race_series",
+          "tableTo": "race_series",
+          "columnsFrom": [
+            "anchor_series_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "race_series_slug_unique": {
@@ -1314,7 +1385,24 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "race_series_featured_rank_positive": {
+          "name": "race_series_featured_rank_positive",
+          "value": "\"race_series\".\"featured_rank\" IS NULL OR \"race_series\".\"featured_rank\" > 0"
+        },
+        "race_series_anchor_not_self": {
+          "name": "race_series_anchor_not_self",
+          "value": "\"race_series\".\"anchor_series_id\" IS NULL OR \"race_series\".\"anchor_series_id\" <> \"race_series\".\"id\""
+        },
+        "race_series_date_rule_anchor_consistent": {
+          "name": "race_series_date_rule_anchor_consistent",
+          "value": "CASE WHEN \"race_series\".\"date_rule\" = 'offset-from-anchor' THEN \"race_series\".\"anchor_series_id\" IS NOT NULL ELSE \"race_series\".\"anchor_series_id\" IS NULL END"
+        },
+        "race_series_source_url_http": {
+          "name": "race_series_source_url_http",
+          "value": "\"race_series\".\"source_url\" IS NULL OR \"race_series\".\"source_url\" ~ '^https?://'"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.races": {
@@ -1672,6 +1760,15 @@
       "values": [
         "USD",
         "JPY"
+      ]
+    },
+    "public.date_rule": {
+      "name": "date_rule",
+      "schema": "public",
+      "values": [
+        "first-sat-may",
+        "day-before-first-sat-may",
+        "offset-from-anchor"
       ]
     },
     "public.date_status": {

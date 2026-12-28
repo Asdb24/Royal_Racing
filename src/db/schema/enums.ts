@@ -21,6 +21,11 @@ export const raceDayStatusEnum = pgEnum('race_day_status', [
   'cancelled',
 ]);
 export const dateStatusEnum = pgEnum('date_status', ['confirmed', 'tentative']);
+export const dateRuleEnum = pgEnum('date_rule', [
+  'first-sat-may',
+  'day-before-first-sat-may',
+  'offset-from-anchor',
+]);
 export const gradeEnum = pgEnum('grade', ['G1', 'G2', 'G3', 'L']);
 export const pendingGradeEnum = pgEnum('pending_grade', ['G1', 'G2', 'G3']);
 export const raceSurfaceEnum = pgEnum('race_surface', ['dirt', 'turf', 'synthetic', 'jump']);

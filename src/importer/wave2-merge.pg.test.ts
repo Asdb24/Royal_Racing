@@ -134,6 +134,24 @@ describe('item 1 & 2 & 3: real 2027 wave 2 dataset on PostgreSQL', () => {
 
     await assertDualVenues(db);
 
+    const featured = await db
+      .select({
+        slug: raceSeries.slug,
+        featuredRank: raceSeries.featuredRank,
+        dateRule: raceSeries.dateRule,
+      })
+      .from(raceSeries)
+      .where(sql`${raceSeries.featuredRank} IS NOT NULL OR ${raceSeries.dateRule} IS NOT NULL`)
+      .orderBy(raceSeries.slug);
+    expect(featured).toEqual([
+      { slug: 'arima-kinen', featuredRank: 4, dateRule: null },
+      { slug: 'belmont-stakes', featuredRank: 3, dateRule: 'offset-from-anchor' },
+      { slug: 'kentucky-derby', featuredRank: 1, dateRule: 'first-sat-may' },
+      { slug: 'kentucky-oaks', featuredRank: null, dateRule: 'day-before-first-sat-may' },
+      { slug: 'preakness-stakes', featuredRank: null, dateRule: 'offset-from-anchor' },
+      { slug: 'tokyo-yushun', featuredRank: 2, dateRule: null },
+    ]);
+
     const ungraded = await listRaces(db, { grade: 'ungraded', page: 1 }, { now: new Date('2027-01-01T00:00:00Z') });
     expect(ungraded.total).toBe(332);
 
