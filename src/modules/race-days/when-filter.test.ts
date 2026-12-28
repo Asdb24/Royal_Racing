@@ -19,7 +19,7 @@ beforeAll(async () => {
   client = setup.client;
   const report = await importAll(db, DATA_DIR, { write: true });
   expect(report.ok).toBe(true);
-}, 30_000);
+});
 
 describe('parseSeasonFilters when parameter', () => {
   it('defaults to upcoming and accepts only all (case-insensitive)', () => {

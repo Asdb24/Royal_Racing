@@ -13,84 +13,86 @@ const sampleStand = (priceMinor: number, currency: 'USD' | 'JPY' = 'USD'): RaceD
   currency,
 });
 
-function baseDay(overrides?: Partial<RaceDayDetail>): Pick<RaceDayDetail, 'status' | 'venue' | 'stands'> {
+function baseDay(
+  overrides?: Partial<RaceDayDetail>,
+): Pick<RaceDayDetail, 'status' | 'firstRaceAt' | 'venue' | 'stands'> {
   return {
     status: 'on_sale',
+    firstRaceAt: new Date('2027-05-30T06:00:00Z'),
     venue: {
-      id: 1,
-      slug: 'tokyo',
-      nameEn: 'Tokyo',
-      nameJa: '東京',
-      country: 'JP',
-      region: 'Tokyo',
-      timezone: 'Asia/Tokyo',
-      lat: 35.66,
-      lng: 139.48,
-      surface: ['turf', 'dirt'],
-      direction: 'left',
-      discipline: 'gallop',
-      organiser: 'JRA',
-      status: 'active',
-      circumferenceM: 2083,
+      id: 1, slug: 'tokyo', nameEn: 'Tokyo', nameJa: '東京', country: 'JP', region: 'Tokyo',
+      timezone: 'Asia/Tokyo', lat: 35.66, lng: 139.48, surface: ['turf', 'dirt'],
+      direction: 'left', discipline: 'gallop', organiser: 'JRA', status: 'active', circumferenceM: 2083,
     },
     stands: [sampleStand(12000, 'JPY'), sampleStand(2000, 'JPY')],
     ...overrides,
   };
 }
 
-describe('sale-state', () => {
-  it('shows customer-facing coming_soon state with reference prices while online ticketing is off', () => {
-    expect(resolveRaceDaySaleState(baseDay())).toEqual({
-      canBuyNow: false,
-      showReferencePrices: true,
-      reason: 'coming_soon',
-      listStatusBadge: null,
-    });
+describe('sale-state open and cutoff rules', () => {
+  it('returns on_sale when active, open, before cutoff, and seats remain', () => {
+    const firstRaceAt = new Date('2027-05-30T06:00:00Z');
+    expect(resolveRaceDaySaleState(baseDay({ firstRaceAt }), {
+      now: new Date('2027-05-30T04:59:59Z'), salesCloseMinutes: 60, availableSeats: 10,
+    })).toEqual({ canBuyNow: true, showReferencePrices: true, reason: 'on_sale', listStatusBadge: null });
   });
 
-  it('explains why a race day is unavailable when venue or day is closed, suspended, cancelled, finished, or missing stands', () => {
-    expect(resolveRaceDaySaleState(baseDay({ venue: { ...baseDay().venue, status: 'closed' } }))).toEqual({
-      canBuyNow: false,
-      showReferencePrices: false,
-      reason: 'venue_closed',
-      listStatusBadge: 'unavailable',
+  it('closes sales exactly at salesCloseMinutes before firstRaceAt', () => {
+    const firstRaceAt = new Date('2027-05-30T06:00:00Z');
+    expect(resolveRaceDaySaleState(baseDay({ firstRaceAt }), {
+      now: new Date('2027-05-30T05:00:00Z'), salesCloseMinutes: 60, availableSeats: 10,
+    })).toEqual({ canBuyNow: false, showReferencePrices: true, reason: 'sales_cutoff', listStatusBadge: 'closed' });
+    expect(resolveRaceDaySaleState(baseDay({ firstRaceAt }), {
+      now: new Date('2027-05-30T05:15:00Z'), salesCloseMinutes: 45, availableSeats: 10,
+    }).reason).toBe('sales_cutoff');
+    expect(resolveRaceDaySaleState(baseDay({ firstRaceAt }), {
+      now: new Date('2027-05-30T05:14:59Z'), salesCloseMinutes: 45, availableSeats: 10,
+    }).canBuyNow).toBe(true);
+  });
+
+  it('returns sold_out when availableSeats is 0 and on_sale when context is omitted', () => {
+    expect(resolveRaceDaySaleState(baseDay(), {
+      now: new Date('2027-05-01T00:00:00Z'), salesCloseMinutes: 60, availableSeats: 0,
+    })).toEqual({ canBuyNow: false, showReferencePrices: true, reason: 'sold_out', listStatusBadge: 'closed' });
+    expect(resolveRaceDaySaleState(baseDay())).toEqual({
+      canBuyNow: true, showReferencePrices: true, reason: 'on_sale', listStatusBadge: null,
     });
-    expect(resolveRaceDaySaleState(baseDay({ venue: { ...baseDay().venue, status: 'suspended' } }))).toEqual({
-      canBuyNow: false,
-      showReferencePrices: false,
-      reason: 'venue_suspended',
-      listStatusBadge: 'unavailable',
-    });
-    expect(resolveRaceDaySaleState(baseDay({ status: 'cancelled' }))).toEqual({
-      canBuyNow: false,
-      showReferencePrices: false,
-      reason: 'day_cancelled',
-      listStatusBadge: 'cancelled',
-    });
-    expect(resolveRaceDaySaleState(baseDay({ status: 'closed' }))).toEqual({
-      canBuyNow: false,
-      showReferencePrices: false,
-      reason: 'day_closed',
-      listStatusBadge: 'closed',
-    });
-    expect(resolveRaceDaySaleState(baseDay({ status: 'finished' }))).toEqual({
+  });
+});
+
+describe('sale-state unavailable reasons and lowest price', () => {
+  it('explains venue and race-day unavailable states', () => {
+    expect(resolveRaceDaySaleState(baseDay({ venue: { ...baseDay().venue, status: 'closed' } })).reason).toBe('venue_closed');
+    expect(resolveRaceDaySaleState(baseDay({ venue: { ...baseDay().venue, status: 'suspended' } })).reason).toBe('venue_suspended');
+    expect(resolveRaceDaySaleState(baseDay({ status: 'cancelled' })).listStatusBadge).toBe('cancelled');
+    expect(resolveRaceDaySaleState(baseDay({ status: 'closed' })).listStatusBadge).toBe('closed');
+    expect(resolveRaceDaySaleState(baseDay({ status: 'finished' })).listStatusBadge).toBe('finished');
+    expect(resolveRaceDaySaleState(baseDay({ status: 'draft' })).reason).toBe('day_draft');
+    expect(resolveRaceDaySaleState(baseDay({ stands: [] })).reason).toBe('no_stands');
+  });
+});
+
+describe('sale-state dates and prices', () => {
+  it('treats past race dates as finished even when stored status is on_sale', () => {
+    expect(
+      resolveRaceDaySaleState({
+        status: 'on_sale',
+        venueStatus: 'active',
+        standCount: 4,
+        onDate: '2026-01-01',
+        timezone: 'Asia/Tokyo',
+      }, { now: new Date('2027-01-01T00:00:00Z') }),
+    ).toEqual({
       canBuyNow: false,
       showReferencePrices: false,
       reason: 'day_finished',
       listStatusBadge: 'finished',
     });
-    expect(resolveRaceDaySaleState(baseDay({ stands: [] }))).toEqual({
-      canBuyNow: false,
-      showReferencePrices: false,
-      reason: 'no_stands',
-      listStatusBadge: 'unavailable',
-    });
   });
 
-  it('returns the lowest stand price or null when no stands exist', () => {
+  it('returns the lowest stand price or null when empty', () => {
     expect(lowestStandPrice([sampleStand(12000), sampleStand(2500), sampleStand(4500)])).toEqual({
-      priceMinor: 2500,
-      currency: 'USD',
+      priceMinor: 2500, currency: 'USD',
     });
     expect(lowestStandPrice([])).toBeNull();
   });

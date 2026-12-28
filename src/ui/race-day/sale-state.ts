@@ -1,13 +1,7 @@
+import { daysUntilRaceDay } from '@/lib/dates';
 import type { RaceDayDetail, RaceDayStandPrice } from '@/modules/race-days';
 
-/**
- * Single switch controlling whether live ticket checkout is open in this release.
- * Flip to true once checkout and seat selection are enabled.
- */
-export const ONLINE_TICKETING_ENABLED = false;
-
 export type RaceDaySaleReason =
-  | 'coming_soon'
   | 'on_sale'
   | 'venue_closed'
   | 'venue_suspended'
@@ -15,7 +9,9 @@ export type RaceDaySaleReason =
   | 'day_cancelled'
   | 'day_closed'
   | 'day_finished'
-  | 'day_draft';
+  | 'day_draft'
+  | 'sales_cutoff'
+  | 'sold_out';
 
 export type RaceDayListStatusBadge = 'cancelled' | 'closed' | 'finished' | 'unavailable' | null;
 
@@ -28,40 +24,66 @@ export interface RaceDaySaleState {
 
 export interface RaceDaySaleInput {
   status: RaceDayDetail['status'];
+  firstRaceAt?: Date;
   venueStatus?: RaceDayDetail['venue']['status'];
   standCount?: number;
+  onDate?: string;
+  timezone?: string;
+}
+
+export interface RaceDaySaleContext {
+  now?: Date;
+  salesCloseMinutes?: number;
+  availableSeats?: number;
+}
+
+function closedState(
+  reason: Exclude<RaceDaySaleReason, 'on_sale'>,
+  showReferencePrices: boolean,
+  listStatusBadge: Exclude<RaceDayListStatusBadge, null>,
+): RaceDaySaleState {
+  return {
+    canBuyNow: false,
+    showReferencePrices,
+    reason,
+    listStatusBadge,
+  };
 }
 
 export function resolveRaceDaySaleState(
-  day: RaceDaySaleInput | Pick<RaceDayDetail, 'status' | 'venue' | 'stands'>,
+  day: RaceDaySaleInput | (Pick<RaceDayDetail, 'status' | 'firstRaceAt' | 'venue' | 'stands'> & { onDate?: string }),
+  context?: RaceDaySaleContext,
 ): RaceDaySaleState {
   const venueStatus = 'venue' in day ? day.venue.status : (day.venueStatus ?? 'active');
   const standCount = 'stands' in day ? day.stands.length : (day.standCount ?? 1);
+  const timezone = 'venue' in day ? day.venue.timezone : (day.timezone ?? 'UTC');
 
-  if (venueStatus === 'closed') {
-    return { canBuyNow: false, showReferencePrices: false, reason: 'venue_closed', listStatusBadge: 'unavailable' };
+  if (venueStatus === 'closed') return closedState('venue_closed', false, 'unavailable');
+  if (venueStatus === 'suspended') return closedState('venue_suspended', false, 'unavailable');
+  if (day.status === 'cancelled') return closedState('day_cancelled', false, 'cancelled');
+  if (day.status === 'finished') return closedState('day_finished', false, 'finished');
+  if (day.onDate && context?.now && daysUntilRaceDay(day.onDate, timezone, context.now) < 0) {
+    return closedState('day_finished', false, 'finished');
   }
-  if (venueStatus === 'suspended') {
-    return { canBuyNow: false, showReferencePrices: false, reason: 'venue_suspended', listStatusBadge: 'unavailable' };
+  if (day.status === 'closed') return closedState('day_closed', false, 'closed');
+  if (day.status === 'draft') return closedState('day_draft', false, 'unavailable');
+  if (standCount === 0) return closedState('no_stands', false, 'unavailable');
+
+  if (
+    day.firstRaceAt &&
+    context?.now &&
+    context.salesCloseMinutes !== undefined
+  ) {
+    const cutoffMs = day.firstRaceAt.getTime() - context.salesCloseMinutes * 60_000;
+    if (cutoffMs <= context.now.getTime()) {
+      return closedState('sales_cutoff', true, 'closed');
+    }
   }
-  if (day.status === 'cancelled') {
-    return { canBuyNow: false, showReferencePrices: false, reason: 'day_cancelled', listStatusBadge: 'cancelled' };
+
+  if (context?.availableSeats !== undefined && context.availableSeats <= 0) {
+    return closedState('sold_out', true, 'closed');
   }
-  if (day.status === 'finished') {
-    return { canBuyNow: false, showReferencePrices: false, reason: 'day_finished', listStatusBadge: 'finished' };
-  }
-  if (day.status === 'closed') {
-    return { canBuyNow: false, showReferencePrices: false, reason: 'day_closed', listStatusBadge: 'closed' };
-  }
-  if (day.status === 'draft') {
-    return { canBuyNow: false, showReferencePrices: false, reason: 'day_draft', listStatusBadge: 'unavailable' };
-  }
-  if (standCount === 0) {
-    return { canBuyNow: false, showReferencePrices: false, reason: 'no_stands', listStatusBadge: 'unavailable' };
-  }
-  if (!ONLINE_TICKETING_ENABLED) {
-    return { canBuyNow: false, showReferencePrices: true, reason: 'coming_soon', listStatusBadge: null };
-  }
+
   return { canBuyNow: true, showReferencePrices: true, reason: 'on_sale', listStatusBadge: null };
 }
 

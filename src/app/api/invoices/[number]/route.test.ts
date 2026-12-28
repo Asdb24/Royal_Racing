@@ -6,7 +6,7 @@ import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { settlePayment } from '@/modules/payments';
-import { handleInvoicePdfRequest } from './route';
+import { handleInvoicePdfRequest } from './invoice-pdf-response';
 
 async function readPdfText(pdfBytes: Uint8Array): Promise<string> {
   const loadingTask = pdfjs.getDocument({ data: pdfBytes, useSystemFonts: false, verbosity: 0 });

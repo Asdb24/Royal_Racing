@@ -57,6 +57,17 @@ export function sortMountsForDisplay<T extends MountRankable>(mounts: readonly T
   });
 }
 
+export function sortMountsChronologically<T extends MountRankable & { foaledYear: number }>(
+  mounts: readonly T[],
+): T[] {
+  return [...mounts].sort((a, b) => {
+    if (a.foaledYear !== b.foaledYear) return a.foaledYear - b.foaledYear;
+    if (a.legend !== b.legend) return a.legend ? -1 : 1;
+    if (a.wins !== b.wins) return b.wins - a.wins;
+    return a.name.localeCompare(b.name, 'en');
+  });
+}
+
 export function pickFeaturedMount<T extends MountRankable>(mounts: readonly T[]): T | null {
   const sorted = sortMountsForDisplay(mounts);
   return sorted[0] ?? null;

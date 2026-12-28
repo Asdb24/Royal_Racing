@@ -67,6 +67,7 @@ function SoldMark({ color }: { color: string }) {
 function CheckMark({ color }: { color: string }) {
   return (
     <path
+      data-glyph="check"
       d="M-5 0.4L-1.4 4L5.2 -4.2"
       fill="none"
       stroke={color}
@@ -125,9 +126,7 @@ export function SeatGlyph({ state, type, bgClassName }: SeatGlyphProps) {
         strokeWidth={strokeWidth}
         strokeDasharray={dashArray}
       />
-      {isSelected && isWheelchair && <WheelchairMark color="var(--color-paper)" />}
-      {isSelected && isCompanion && <CheckMark color="var(--color-paper)" />}
-      {isSelected && !isWheelchair && !isCompanion && <CheckMark color="var(--color-paper)" />}
+      {isSelected && <CheckMark color="var(--color-paper)" />}
       {!isSelected && isHeld && <ClockMark color="var(--color-muted)" />}
       {!isSelected && isSold && <SoldMark color="var(--color-field)" />}
       {state === 'free' && isWheelchair && <WheelchairMark color="var(--color-turf)" />}
@@ -148,8 +147,7 @@ export function SeatChipIcon({ state, type }: { state: SeatState; type: SeatType
   if (state === 'free' && type === 'standard') return null;
   return (
     <svg viewBox="-10 -10 20 20" aria-hidden="true" width="14" height="14" style={{ flexShrink: 0 }}>
-      {state === 'mine' && ! (type === 'wheelchair') && <CheckMark color="currentColor" />}
-      {state === 'mine' && type === 'wheelchair' && <WheelchairMark color="currentColor" />}
+      {state === 'mine' && <CheckMark color="currentColor" />}
       {state === 'held' && <ClockMark color="currentColor" />}
       {state === 'sold' && <SoldMark color="currentColor" />}
       {state === 'free' && type === 'wheelchair' && <WheelchairMark color="currentColor" />}

@@ -111,6 +111,15 @@
     "timelineEmptyFilterBody": "Chọn lại tất cả sự kiện để xem toàn bộ lịch sử của trường đua.",
     "emptyTitle": "Không tìm thấy trường đua phù hợp",
     "emptyBody": "Không có trường đua nào khớp với bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ danh sách.",
-    "notFoundTitle": "Không tìm thấy trường đua"
+    "notFoundTitle": "Không tìm thấy trường đua",
+    "standsHeading": "Các khán đài",
+    "standsIntro": "Mỗi khán đài sáng lên đúng vị trí trên sơ đồ đường đua.",
+    "foundedLabel": "Năm thành lập",
+    "foundedYear": "{year}",
+    "capacityLabel": "Tổng số chỗ xem",
+    "capacityTotal": "{count}",
+    "yearBarLabel": "Chuyển nhanh tới một năm trong lịch sử",
+    "yearBarCurrent": "Đang xem",
+    "yearBarShock": "chấn động"
   }
 }

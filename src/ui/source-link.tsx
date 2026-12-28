@@ -24,7 +24,7 @@ export function SourceLink({ href, label, className }: SourceLinkProps) {
   if (!domain) return null;
 
   const base =
-    'inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-sm text-ink underline hover:bg-mist';
+    'inline-flex min-h-[44px] min-w-[44px] items-center gap-1 text-[max(16px,0.9rem)] text-ink underline hover:bg-mist';
 
   return (
     <a

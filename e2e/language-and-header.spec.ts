@@ -54,6 +54,7 @@ test('globe button shows icon, current code, accessible name, and 44px target ac
     await expect(popover.locator('a[aria-current="page"]')).toHaveCount(1);
     await expect(popover.locator('a[aria-current="page"] svg')).toHaveCount(1);
 
+    await popover.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)));
     const axe = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
     expect(axe.violations, `axe open popover on ${loc.code}`).toEqual([]);
 

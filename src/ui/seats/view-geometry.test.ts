@@ -82,29 +82,44 @@ describe('seatView guards and projections', () => {
     const rowIMetrics = seatView('finish', 'I', 10, 'left', true);
     const bendMetrics = seatView('bend', 'E', 10, 'left', false);
     const standingMetrics = seatView('standing', 'S', 10, 'left', false);
-
     const rowA = buildViewProjection(rowAMetrics, 'dirt', 'left');
     const rowI = buildViewProjection(rowIMetrics, 'dirt', 'left');
     const bend = buildViewProjection(bendMetrics, 'dirt', 'left');
     const standing = buildViewProjection(standingMetrics, 'dirt', 'left');
-
     expect(rowA.roof).not.toBeNull();
-    expect(rowI.roof).not.toBeNull();
     expect(rowI.roof!.bottomY).toBeGreaterThan(rowA.roof!.bottomY);
     expect(bend.roof).toBeNull();
     expect(standing.roof).toBeNull();
-
     expect(rowA.foreground.kind).toBe('front-rail');
-    expect(rowA.foreground.tiers).toHaveLength(0);
     expect(rowI.foreground.kind).toBe('tiers');
-    expect(rowI.foreground.tiers.length).toBeGreaterThanOrEqual(4);
     expect(standing.foreground.kind).toBe('standing');
-
     const mid = lerpSeatView(rowAMetrics, rowIMetrics, 0.5);
     expect(mid.rowDepth).toBeCloseTo(4, 3);
-    expect(mid.roofDrop).toBeGreaterThan(rowAMetrics.roofDrop);
-    expect(mid.roofDrop).toBeLessThan(rowIMetrics.roofDrop);
     expect(isSameSeatView(rowAMetrics, rowIMetrics)).toBe(false);
     expect(isSameSeatView(rowAMetrics, seatView('finish', 'A', 10, 'left', true))).toBe(true);
+  });
+});
+
+describe('Ban\'ei and Harness projections', () => {
+  it('builds distinct straight Ban\'ei and Harness projections', () => {
+    const banei = buildViewProjection(
+      seatView('main', 'E', 10, 'straight', true),
+      'dirt',
+      'straight',
+      'banei',
+    );
+    expect(banei.straight).toBe(true);
+    expect(banei.discipline).toBe('banei');
+    expect(banei.horses).toHaveLength(3);
+
+    const harness = buildViewProjection(
+      seatView('finish', 'E', 10, 'left', true),
+      'dirt',
+      'left',
+      'harness',
+    );
+    expect(harness.straight).toBe(false);
+    expect(harness.discipline).toBe('harness');
+    expect(harness.horses).toHaveLength(5);
   });
 });

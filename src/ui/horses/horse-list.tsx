@@ -2,7 +2,9 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
+import { japaneseNameFor } from '@/lib/japanese-name';
 import type { listHorses } from '@/modules/catalog';
+import { CatalogFlipList } from '@/ui/courses';
 import { ProperName } from '@/ui/proper-name';
 import { Silk } from '@/ui/silk';
 import '@/ui/courses/catalog-badges.css';
@@ -32,15 +34,26 @@ export function HorseList({ horses, locale }: HorseListProps) {
         <span className="text-right">{t('recordLabel')}</span>
       </div>
 
-      <ul className="mt-3 list-none border-b border-rule p-0 min-[900px]:mt-0">
-        {horses.map((horse) => (
-          <li key={horse.slug} className="border-t border-rule">
+      <CatalogFlipList
+        listId="horses"
+        itemKeys={horses.map((h) => h.slug)}
+        variant="silk"
+        className="mt-3 list-none border-b border-rule p-0 min-[900px]:mt-0"
+      >
+        {horses.map((horse, index) => (
+          <li
+            key={horse.slug}
+            data-flip-key={horse.slug}
+            data-stagger-immediate={index < 2 ? '1' : undefined}
+            data-stagger-slot={index >= 2 ? String((index - 2) % 6) : undefined}
+            className="border-t border-rule"
+          >
             <Link
               href={`/horses/${horse.slug}`}
               transitionTypes={['nav-forward']}
               className="group grid min-h-[84px] grid-cols-[48px_minmax(0,1fr)] items-center gap-4 py-4 text-ink no-underline min-[900px]:grid-cols-[56px_minmax(0,1fr)_130px_145px_200px]"
             >
-              <div className="flex shrink-0 items-center justify-center">
+              <div className="rr-cat-mark flex shrink-0 items-center justify-center">
                 <Silk
                   pattern={horse.silkPattern}
                   colorA={horse.silkColorA}
@@ -56,7 +69,7 @@ export function HorseList({ horses, locale }: HorseListProps) {
                   <h2 className="text-[1.2rem] leading-[1.25] font-semibold break-words text-ink group-hover:underline">
                     <ProperName
                       nameEn={horse.name}
-                      nameJa={horse.nameJa}
+                      nameJa={japaneseNameFor(horse.nameJa, horse.country, locale)}
                       layout="stacked"
                       locale={locale}
                     />
@@ -115,7 +128,7 @@ export function HorseList({ horses, locale }: HorseListProps) {
             </Link>
           </li>
         ))}
-      </ul>
+      </CatalogFlipList>
     </div>
   );
 }

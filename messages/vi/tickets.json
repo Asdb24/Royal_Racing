@@ -1,0 +1,81 @@
+{
+  "tickets": {
+    "metaTitle": "Vé của tôi — Royal Racing",
+    "metaDescription": "Xem vé sắp tới, đã qua, đã huỷ cùng mã QR, thêm vào lịch và hoá đơn PDF.",
+    "heading": "Vé của tôi",
+    "intro": "Đưa mã QR khi vào cổng hoặc in ra khổ A4. Các vé đang mở vẫn xem được khi mất mạng.",
+    "offlineNotice": "Bạn đang mất mạng. Các vé đã mở sẵn trên trang này vẫn xem và in bình thường.",
+    "printButton": "In vé (A4)",
+    "filterLabel": "Lọc vé",
+    "tabs": {
+      "all": "Tất cả ({count})",
+      "upcoming": "Sắp tới ({count})",
+      "past": "Đã qua ({count})",
+      "cancelled": "Đã huỷ ({count})"
+    },
+    "sections": {
+      "upcoming": "Sắp tới",
+      "past": "Đã qua",
+      "cancelled": "Đã huỷ"
+    },
+    "emptyTitle": "Chưa có vé nào",
+    "emptyBody": "Khi thanh toán demo được xác nhận, vé QR của bạn sẽ hiện ra tại đây.",
+    "emptyBrowse": "Xem lịch ngày đua",
+    "sectionEmpty": "Chưa có vé trong mục này.",
+    "stubLabel": "Cuống vé",
+    "stubCodeLabel": "Mã vé",
+    "orderLabel": "Mã đơn",
+    "standLabel": "Khán đài",
+    "seatLabel": "Ghế",
+    "generalAdmission": "Vé đứng",
+    "localTime": "Giờ trường đua: {time} ({tz})",
+    "viewerTime": "Giờ Việt Nam: {time}",
+    "pricePaid": "Giá vé",
+    "qrAlt": "Mã QR của vé {code}",
+    "qrCaption": "Quét tại cổng",
+    "status": {
+      "valid": "Hợp lệ",
+      "used": "Đã dùng",
+      "cancelled": "Đã huỷ"
+    },
+    "cancelledStamp": "Đã huỷ",
+    "cancelledAt": "Đã huỷ lúc {date}",
+    "usedAt": "Đã vào cổng lúc {date}",
+    "addToCalendar": "Thêm vào lịch",
+    "downloadInvoice": "Tải hoá đơn {number}",
+    "downloadAdjustment": "Tải phiếu điều chỉnh {number}",
+    "viewOrder": "Chi tiết đơn",
+    "cancelButton": "Huỷ vé",
+    "cancelUnavailableOrganiser": "Ngày đua đã bị huỷ. Ban tổ chức tự động hoàn 100%.",
+    "cancelUnavailableFinished": "Ngày đua đã kết thúc, không thể tự huỷ.",
+    "cancelUnavailableTooLate": "Còn dưới {hours} giờ trước cuộc đua đầu tiên, không tự huỷ được.",
+    "cancelUnavailableUsed": "Vé đã quét vào cổng.",
+    "cancelDialog": {
+      "title": "Huỷ vé {code}?",
+      "seatSummary": "{race} — {stand}, {seat}",
+      "refundAmountLabel": "Số tiền được hoàn",
+      "refundPercentNote": "Hoàn {percent}% giá vé theo chính sách của ngày đua này.",
+      "addOnsIncluded": "Đây là vé hợp lệ cuối cùng của đơn. Dịch vụ đi kèm còn hiệu lực ({amount}) cũng được hoàn {percent}%.",
+      "seatReleasedNote": "Sau khi xác nhận, ghế sẽ mở bán lại ngay và mã QR này không còn hiệu lực.",
+      "confirmButton": "Xác nhận huỷ và hoàn {amount}",
+      "confirmChangedButton": "Xác nhận mức hoàn mới {amount}",
+      "keepButton": "Giữ lại vé",
+      "amountChangedTitle": "Số tiền hoàn đã thay đổi",
+      "amountChangedBody": "Đã qua mốc hoàn tiền cũ trong lúc bạn đang xem. Mức hoàn mới là {amount} ({percent}%). Vui lòng xác nhận lại nếu bạn vẫn muốn huỷ.",
+      "amountChangedNoRefund": "Đã quá hạn tự huỷ vé. Vé này không còn huỷ được nữa.",
+      "successMessage": "Đã huỷ vé {code}. Đang hoàn {amount}.",
+      "errorGeneric": "Chưa huỷ được vé. Vui lòng tải lại trang và thử lại.",
+      "errorAlreadyCancelled": "Vé này đã được huỷ trước đó.",
+      "errorAlreadyUsed": "Vé này đã quét vào cổng.",
+      "errorTooLate": "Đã quá hạn tự huỷ vé.",
+      "errorRaceDayCancelled": "Ngày đua đã bị huỷ nên hệ thống tự hoàn 100%.",
+      "errorNotFound": "Không tìm thấy vé này."
+    },
+    "stands": {
+      "bend": "Khán đài Khúc cua",
+      "main": "Khán đài Chính",
+      "finish": "Khán đài Đích",
+      "standing": "Khu vé đứng"
+    }
+  }
+}

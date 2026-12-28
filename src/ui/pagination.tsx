@@ -64,7 +64,7 @@ export function visiblePageItems(current: number, total: number): PageItem[] {
 const LINK_BASE =
   'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border px-3 text-base tabular-nums no-underline';
 const STEP_LINK =
-  'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-[6px] border px-2.5 text-[0.9rem] tabular-nums no-underline min-[640px]:px-3 min-[640px]:text-base';
+  'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-[6px] border px-2.5 text-[max(16px,0.9rem)] tabular-nums no-underline min-[640px]:px-3 min-[640px]:text-base';
 
 export function Pagination({
   pathname,
@@ -142,7 +142,7 @@ export function Pagination({
         <span aria-hidden="true" className="order-3 min-w-[44px] min-[640px]:hidden" />
       )}
 
-      <span className="order-2 shrink-0 whitespace-nowrap text-[0.9rem] text-muted tabular-nums min-[640px]:order-4 min-[640px]:ml-2">
+      <span className="order-2 shrink-0 whitespace-nowrap text-[max(16px,0.9rem)] text-muted tabular-nums min-[640px]:order-4 min-[640px]:ml-2">
         {t('status', { page: current, pages })}
       </span>
     </nav>

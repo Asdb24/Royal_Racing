@@ -1,0 +1,81 @@
+{
+  "tickets": {
+    "metaTitle": "My tickets — Royal Racing",
+    "metaDescription": "View your upcoming, past, and cancelled race day tickets with QR codes, calendar downloads, and invoices.",
+    "heading": "My tickets",
+    "intro": "Show the QR code at the gate or print your passes on A4 paper. Open tickets remain readable if you lose your connection.",
+    "offlineNotice": "You are offline. The tickets already open on this page remain viewable and printable.",
+    "printButton": "Print tickets (A4)",
+    "filterLabel": "Filter tickets",
+    "tabs": {
+      "all": "All ({count})",
+      "upcoming": "Upcoming ({count})",
+      "past": "Past ({count})",
+      "cancelled": "Cancelled ({count})"
+    },
+    "sections": {
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "emptyTitle": "No tickets yet",
+    "emptyBody": "Once your demo payment is confirmed, your QR passes will appear here.",
+    "emptyBrowse": "Browse race days",
+    "sectionEmpty": "No tickets in this section.",
+    "stubLabel": "Admit one",
+    "stubCodeLabel": "Ticket",
+    "orderLabel": "Order",
+    "standLabel": "Stand",
+    "seatLabel": "Seat",
+    "generalAdmission": "General admission",
+    "localTime": "Track: {time} ({tz})",
+    "viewerTime": "Yours: {time}",
+    "pricePaid": "Price paid",
+    "qrAlt": "QR code for ticket {code}",
+    "qrCaption": "Scan at gate",
+    "status": {
+      "valid": "Valid",
+      "used": "Used",
+      "cancelled": "Cancelled"
+    },
+    "cancelledStamp": "Cancelled",
+    "cancelledAt": "Cancelled on {date}",
+    "usedAt": "Used on {date}",
+    "addToCalendar": "Add to calendar",
+    "downloadInvoice": "Invoice {number}",
+    "downloadAdjustment": "Adjustment {number}",
+    "viewOrder": "Order details",
+    "cancelButton": "Cancel ticket",
+    "cancelUnavailableOrganiser": "Race day cancelled. A 100% refund is handled automatically.",
+    "cancelUnavailableFinished": "Race day finished. Self-cancellation is closed.",
+    "cancelUnavailableTooLate": "Under {hours} hours before first race. Self-cancellation is closed.",
+    "cancelUnavailableUsed": "Already scanned at the gate.",
+    "cancelDialog": {
+      "title": "Cancel ticket {code}?",
+      "seatSummary": "{race} — {stand}, {seat}",
+      "refundAmountLabel": "Refund amount",
+      "refundPercentNote": "{percent}% of ticket price according to the race day refund policy.",
+      "addOnsIncluded": "This is your last valid ticket on this order. Active add-ons ({amount}) will also be refunded at {percent}%.",
+      "seatReleasedNote": "Your seat will be released immediately and this QR code will stop working.",
+      "confirmButton": "Confirm cancellation and refund {amount}",
+      "confirmChangedButton": "Confirm new refund of {amount}",
+      "keepButton": "Keep ticket",
+      "amountChangedTitle": "Refund amount updated",
+      "amountChangedBody": "A refund cutoff passed while this dialog was open. The new refund amount is {amount} ({percent}%). Please confirm again if you still want to cancel.",
+      "amountChangedNoRefund": "The self-cancellation deadline has now passed. This ticket can no longer be cancelled.",
+      "successMessage": "Ticket {code} cancelled. Refund queued: {amount}.",
+      "errorGeneric": "Could not cancel this ticket. Reload and try again.",
+      "errorAlreadyCancelled": "This ticket was already cancelled.",
+      "errorAlreadyUsed": "This ticket has already been used at the gate.",
+      "errorTooLate": "It is too late to self-cancel this ticket.",
+      "errorRaceDayCancelled": "This race day was cancelled. A 100% refund is issued automatically.",
+      "errorNotFound": "This ticket could not be found."
+    },
+    "stands": {
+      "bend": "Turn Stand",
+      "main": "Main Grandstand",
+      "finish": "Finish Line Stand",
+      "standing": "General Admission"
+    }
+  }
+}

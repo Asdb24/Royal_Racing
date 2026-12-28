@@ -19,7 +19,7 @@ services:
     build:
       context: .
       target: build
-    command: ["sh", "-c", "npm run db:migrate && npm run data:import"]
+    command: ["sh", "-c", "npm run db:setup"]
     environment:
       DATABASE_URL: postgres://royal:royal@db:5432/royal
     depends_on:

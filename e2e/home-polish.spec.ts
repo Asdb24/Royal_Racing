@@ -88,22 +88,26 @@ test('item 4: reduced motion updates winner text cleanly without freeze', async 
 
 test('item 5 & 6: season link counts current season with year, sale state copy matches without internal jargon', async ({ page }) => {
   const cases = [
-    { path: '/', seasonRe: /See all 866 races in 2027/, cta: 'See race day', notOpen: 'Ticket sales are not open yet.' },
-    { path: '/ja', seasonRe: /2027年の全866レースを見る/, cta: '開催日を見る', notOpen: 'チケット販売はまだ始まっていません。' },
-    { path: '/vi', seasonRe: /Xem tất cả 866 giải năm 2027/, cta: 'Xem ngày đua', notOpen: 'Chưa mở bán vé.' },
+    { path: '/', seasonText: (n: string) => `See all ${n} races in 2027`, cta: 'Choose seats', notOpen: 'Ticket sales are not open yet.' },
+    { path: '/ja', seasonText: (n: string) => `2027年の全${n}レースを見る`, cta: '座席を選ぶ', notOpen: 'チケット販売はまだ始まっていません。' },
+    { path: '/vi', seasonText: (n: string) => `Xem tất cả ${n} giải năm 2027`, cta: 'Chọn ghế', notOpen: 'Chưa mở bán vé.' },
   ] as const;
 
   for (const tc of cases) {
+    await page.goto(`${tc.path === '/' ? '' : tc.path}/season?season=2027`);
+    const range = await page.locator('main').getByText(/24.*[\d.,]{3,}|[\d.,]{3,}.*24/).first().innerText();
+    const total = range.match(/\d{1,3}(?:[.,]\d{3})+|\d{3,}/)![0];
+
     await page.goto(tc.path);
     await waitForHydration(page);
     const mainText = await page.locator('main').innerText();
     expect(mainText).not.toMatch(/1731|1,731|1\.731/);
     expect(mainText).not.toMatch(/portfolio\s*demo|ポートフォリオ|bản\s*demo\s*portfolio/i);
 
-    await expect(page.locator('main a[href$="/season"]')).toContainText(tc.seasonRe);
+    await expect(page.locator('main a[href$="/season"]')).toContainText(tc.seasonText(total));
     const stage = page.getByTestId('race-stage');
     await expect(stage.locator('a[href*="/race-days/"]').first()).toContainText(tc.cta);
-    await expect(stage).toContainText(tc.notOpen);
+    await expect(stage).not.toContainText(tc.notOpen);
   }
 });
 
@@ -183,4 +187,28 @@ test('item 9: stands align under track footprints with hairline connectors for b
     .locator('[aria-labelledby="home-stands-heading"] li a')
     .evaluateAll((els) => els.map((el) => el.getAttribute('href')?.split('#')[1] ?? ''));
   expect(rightLabels).toEqual(['stand-standing', 'stand-finish', 'stand-main', 'stand-bend']);
+});
+
+test('infield date/venue has no middle dot and mobile track does not shift on winner banner', async ({ page }) => {
+  test.setTimeout(75_000);
+  for (const vp of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ] as const) {
+    await page.setViewportSize(vp);
+    await page.goto('/?seed=2');
+    await waitForHydration(page);
+    const metaText = await page.locator('[data-testid="stage-infield"] > p').first().innerText();
+    expect(metaText, `middots on ${vp.width}`).not.toContain('·');
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?seed=2');
+  await waitForHydration(page);
+  const lens = page.getByTestId('race-track-lens');
+  const yBefore = await lens.evaluate((el) => el.getBoundingClientRect().top);
+
+  await expect(page.getByTestId('winner-banner')).toBeVisible({ timeout: 60_000 });
+  const yAfter = await lens.evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(yAfter - yBefore), `track shifted ${yBefore} -> ${yAfter}`).toBeLessThanOrEqual(1);
 });

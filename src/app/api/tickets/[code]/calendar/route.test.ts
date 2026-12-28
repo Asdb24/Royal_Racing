@@ -5,7 +5,7 @@ import { payments, raceDays, seats, stands, tickets, users, venues } from '@/db/
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import { settlePayment } from '@/modules/payments';
-import { handleTicketCalendarRequest } from './route';
+import { handleTicketCalendarRequest } from './calendar-response';
 
 let db: Db;
 let ticketCode: string;

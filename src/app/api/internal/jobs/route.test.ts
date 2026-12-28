@@ -6,7 +6,7 @@ import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import type { OutboxHandlers } from '@/modules/outbox';
 import { cancelRaceDay, settlePayment } from '@/modules/payments';
-import { handleJobsRequest } from './route';
+import { handleJobsRequest } from './jobs-response';
 
 const JOBS_SECRET = 'jobs-test-secret-0123456789abcdefgh';
 const noopHandlers = (): OutboxHandlers => ({

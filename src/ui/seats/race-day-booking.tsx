@@ -1,0 +1,204 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import { BestSeatsPicker } from './best-seats-picker';
+import { mapHoldErrorText } from './hold-error-text';
+import { getSeatLabels } from './labels';
+import styles from './race-day-booking.module.css';
+import { SeatBookingWorkspace } from './seat-booking-workspace';
+import { StandCompare } from './stand-compare';
+import { EMPTY_STAND_FILTERS, filterStands, type StandFilterState } from './stand-filter-logic';
+import { StandFinder } from './stand-finder';
+import { StandPicker } from './stand-picker';
+import type {
+  SeatFocusTarget,
+  SeatItem,
+  SeatLocale,
+  StandCode,
+  StandSummary,
+  TrackDirection,
+  TrackDiscipline,
+  TrackSurface,
+} from './types';
+import {
+  useAvailabilityPoll,
+  type AvailabilityPayload,
+  type AvailabilitySeatDto,
+  type AvailabilityStandDto,
+} from './use-availability-poll';
+import { useHoldHandlers, type HoldActionResponse } from './use-hold-handlers';
+import { useInitialSeatDraftSync, useUrlSync } from './use-seat-draft';
+
+export type { HoldActionResponse };
+
+export interface RaceDayBookingProps {
+  raceDayId: number;
+  slug: string;
+  locale: SeatLocale;
+  standsMeta: readonly StandSummary[];
+  standIdByCode: Partial<Record<StandCode, number>>;
+  trackViews: Partial<Record<StandCode, string>>;
+  surface: TrackSurface;
+  direction: TrackDirection;
+  discipline: TrackDiscipline;
+  maxTickets: number;
+  initialStandCode: StandCode;
+  initialStands: readonly AvailabilityStandDto[];
+  initialSeats: readonly AvailabilitySeatDto[];
+  initialServerTime: string;
+  initialSalesStatus: AvailabilityPayload['salesStatus'];
+  initialSeatIds?: readonly number[];
+  initialErrorCode?: string | null;
+  initialTakenIds?: readonly number[];
+  viewerState: 'guest' | 'unverified' | 'verified';
+  canBook: boolean;
+  showPrices?: boolean;
+  signInBasePath: string;
+  verifyHref: string;
+  onHoldSeats: (input: { raceDayId: number; seatIds: number[]; locale: SeatLocale }) => Promise<HoldActionResponse>;
+  onHoldGeneral: (input: { raceDayId: number; standId: number; count: number; locale: SeatLocale }) => Promise<HoldActionResponse>;
+  onHoldBestSeats: (input: { raceDayId: number; count: number; maxPriceMinor?: number; standCode?: StandCode; wheelchair?: boolean; locale: SeatLocale }) => Promise<HoldActionResponse>;
+  courseSlot?: (ctx: { visibleStands: readonly StandCode[]; selectedStand: StandCode; hoveredStand: StandCode | null; onSelect: (code: StandCode) => void; onHover: (code: StandCode | null) => void }) => React.ReactNode;
+}
+
+export function RaceDayBooking(props: RaceDayBookingProps) {
+  const {
+    raceDayId, slug, locale, standsMeta, standIdByCode, trackViews,
+    surface, direction, discipline, maxTickets, initialStandCode,
+    initialStands, initialSeats, initialServerTime, initialSalesStatus,
+    initialSeatIds = [], initialErrorCode = null, initialTakenIds = [],
+    viewerState, canBook, showPrices = true, signInBasePath, verifyHref,
+    onHoldSeats, onHoldGeneral, onHoldBestSeats, courseSlot,
+  } = props;
+
+  const labels = getSeatLabels(locale);
+  const [selectedStand, setSelectedStand] = useState<StandCode>(initialStandCode);
+  const [hoveredStand, setHoveredStand] = useState<StandCode | null>(null);
+  const [compareCodes, setCompareCodes] = useState<StandCode[]>([]);
+  const [filters, setFilters] = useState<StandFilterState>(EMPTY_STAND_FILTERS);
+  const [selectedIds, setSelectedIds] = useState<number[]>(() =>
+    initialSeatIds.length > 0
+      ? [...initialSeatIds]
+      : initialSeats.filter((s) => s.state === 'mine').map((s) => s.id),
+  );
+  const [activeSeat, setActiveSeat] = useState<SeatFocusTarget | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(() =>
+    initialErrorCode
+      ? mapHoldErrorText(
+          { code: initialErrorCode, seatIds: [...initialTakenIds] },
+          initialSeats.map((s) => ({ ...s, block: 1 })),
+          labels,
+        )
+      : null,
+  );
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const poll = useAvailabilityPoll({
+    slug, standCode: selectedStand, initialStands, initialSeats, initialServerTime, initialSalesStatus, enabled: canBook,
+  });
+
+  useInitialSeatDraftSync({
+    slug,
+    initialStandCode,
+    initialSeats,
+    standsMeta,
+    draftTakenTemplate: labels.booking.draftTakenNotice,
+    setFilters,
+    setSelectedStand,
+    setSelectedIds,
+    setErrorMsg,
+    refreshAvailability: poll.refresh,
+  });
+
+  useUrlSync({ slug, stand: selectedStand, seatIds: selectedIds, filters, enabled: canBook });
+
+  const mergedStands = useMemo<StandSummary[]>(() => {
+    const byCode = new Map(poll.stands.map((s) => [s.standCode, s]));
+    return standsMeta.map((meta) => {
+      const live = byCode.get(meta.code);
+      return live ? { ...meta, freeCount: live.free, wheelchairFreeCount: live.wheelchairFree, priceMinor: live.priceMinor, currency: live.currency } : meta;
+    });
+  }, [standsMeta, poll.stands]);
+
+  const filteredStands = useMemo(() => filterStands(mergedStands, filters, trackViews), [mergedStands, filters, trackViews]);
+  const priceOptions = useMemo(() => [...new Set(mergedStands.map((s) => s.priceMinor))].sort((a, b) => a - b), [mergedStands]);
+  const activeStand = useMemo(() => mergedStands.find((s) => s.code === selectedStand) ?? mergedStands[0]!, [mergedStands, selectedStand]);
+  const displaySeats = useMemo<SeatItem[]>(() => {
+    if (poll.loadedStandCode !== selectedStand) return [];
+    const mine = new Set(selectedIds);
+    return poll.seats.map((s) => (s.state === 'mine' && !mine.has(Number(s.id)) ? { ...s, state: 'free' } : s));
+  }, [poll.seats, poll.loadedStandCode, selectedStand, selectedIds]);
+  const selectedIdSet = useMemo(() => new Set<number | string>(selectedIds), [selectedIds]);
+  const selectedSeatItems = useMemo(() => displaySeats.filter((s) => selectedIdSet.has(Number(s.id))), [displaySeats, selectedIdSet]);
+
+  const handlers = useHoldHandlers({
+    raceDayId, slug, locale, selectedStand, activeStandId: standIdByCode[activeStand.code],
+    selectedIds, displaySeats, viewerState, signInBasePath, labels,
+    onHoldSeats, onHoldGeneral, onHoldBestSeats,
+    refreshStand: poll.refresh, setSelectedIds, setSelectedStand, setErrorMsg, setStatusMsg,
+  });
+
+  const handleSelectStand = useCallback((code: StandCode) => {
+    if (code === selectedStand) return;
+    setSelectedStand(code);
+    setSelectedIds([]);
+    setActiveSeat(null);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    void poll.refresh(code);
+  }, [selectedStand, poll]);
+
+  const handleToggleSeat = useCallback((seat: SeatItem) => {
+    const id = Number(seat.id);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : prev.length >= maxTickets ? prev : [...prev, id]));
+  }, [maxTickets]);
+
+  const toggleCompare = useCallback((code: StandCode) => {
+    setCompareCodes((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : prev.length >= 3 ? prev : [...prev, code]));
+  }, []);
+
+  const primaryCurrency = mergedStands[0]?.currency ?? 'USD';
+
+  return (
+    <div className="mt-6">
+      <div className="grid grid-cols-1 gap-8 min-[960px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)] min-[960px]:items-start">
+        <div className="min-w-0 min-[960px]:sticky min-[960px]:top-[calc(var(--rr-header-offset,88px)+12px)]">
+          <div className={`${styles.courseStage} ${direction === 'straight' ? styles.courseStageStraight : ''}`} data-focus-stand={hoveredStand ?? selectedStand}>
+            {courseSlot?.({ visibleStands: filteredStands.map((s) => s.code), selectedStand, hoveredStand, onSelect: handleSelectStand, onHover: setHoveredStand })}
+          </div>
+        </div>
+        <div className="min-w-0">
+          {canBook ? (
+            <StandFinder filters={filters} onChange={setFilters} priceOptions={priceOptions} currency={primaryCurrency} locale={locale} matchCount={filteredStands.length} labels={labels.finder} />
+          ) : null}
+          <div className="mt-4">
+            <StandPicker
+              stands={filteredStands} selectedCode={activeStand.code} onSelect={handleSelectStand} onHover={setHoveredStand}
+              locale={locale} labels={labels.standPicker} readOnly={!canBook} showAvailability={canBook} showPrices={showPrices}
+              compareCodes={canBook ? compareCodes : undefined} onToggleCompare={canBook ? toggleCompare : undefined}
+            />
+            {canBook && filteredStands.length === 0 ? <p className="mt-3 text-base text-muted">{labels.finder.noMatches}</p> : null}
+          </div>
+        </div>
+      </div>
+
+      {canBook ? (
+        <>
+          <StandCompare stands={mergedStands} compareCodes={compareCodes} surface={surface} direction={direction} discipline={discipline} locale={locale} labels={labels} onSelectStand={handleSelectStand} onRemoveCompare={toggleCompare} />
+          <BestSeatsPicker stands={mergedStands} currency={primaryCurrency} locale={locale} labels={labels.bestSeats} submitting={handlers.bestSubmitting} message={handlers.bestMsg} onSubmit={handlers.handleBestSeats} />
+          <SeatBookingWorkspace
+            activeStand={activeStand} displaySeats={displaySeats} selectedIdSet={selectedIdSet} selectedSeatItems={selectedSeatItems}
+            activeSeat={activeSeat} surface={surface} direction={direction} discipline={discipline} maxTickets={maxTickets}
+            locale={locale} labels={labels} submitting={handlers.submitting} errorMsg={errorMsg} statusMsg={statusMsg}
+            viewerState={viewerState} verifyHref={verifyHref} offline={poll.offline} paused={poll.paused} refreshing={poll.refreshing}
+            onToggleSeat={handleToggleSeat} onActiveSeatChange={setActiveSeat}
+            onHoldReserved={handlers.handleHoldReserved} onHoldStanding={handlers.handleHoldStanding}
+            onTogglePause={() => poll.setPaused((p) => !p)} onRefreshNow={() => void poll.refresh(selectedStand)}
+          />
+        </>
+      ) : null}
+    </div>
+  );
+}

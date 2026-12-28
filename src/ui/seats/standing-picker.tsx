@@ -1,0 +1,110 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { formatLabel, type FullSeatMessages } from './labels';
+import { RollingMoney } from './rolling-money';
+import type { CurrencyCode, SeatLocale } from './types';
+
+export interface StandingPickerProps {
+  standName: string;
+  priceMinor: number;
+  currency: CurrencyCode;
+  freeCount: number;
+  maxTickets: number;
+  locale: SeatLocale;
+  labels: FullSeatMessages['booking'];
+  submitting: boolean;
+  errorMessage: string | null;
+  viewerState: 'guest' | 'unverified' | 'verified';
+  verifyHref: string;
+  onHold: (count: number) => void;
+}
+
+export function StandingPicker({
+  standName,
+  priceMinor,
+  currency,
+  freeCount,
+  maxTickets,
+  locale,
+  labels,
+  submitting,
+  errorMessage,
+  viewerState,
+  verifyHref,
+  onHold,
+}: StandingPickerProps) {
+  const selectId = useId();
+  const maxAllowed = Math.max(0, Math.min(maxTickets, freeCount));
+  const [count, setCount] = useState(1);
+  const effectiveCount = Math.min(count, Math.max(1, maxAllowed));
+
+  const formatOption = (n: number) => formatLabel(labels.standingOption, { count: n });
+
+  return (
+    <div className="border-t border-rule pt-6" data-testid="standing-picker">
+      <h3 className="text-[1.25rem] font-semibold text-ink">{standName}</h3>
+      <p className="mt-1 text-base text-muted">{labels.standingHint}</p>
+
+      {maxAllowed === 0 ? (
+        <p className="mt-4 border-l-4 border-finish bg-surface px-4 py-3 font-semibold text-finish">
+          {labels.standingSoldOut}
+        </p>
+      ) : (
+        <div className="mt-5 flex flex-wrap items-end gap-5">
+          <div className="flex flex-col gap-1">
+            <label htmlFor={selectId} className="text-base font-medium text-ink">
+              {labels.standingCountLabel}
+            </label>
+            <select
+              id={selectId}
+              value={effectiveCount}
+              onChange={(ev) => setCount(Number.parseInt(ev.target.value, 10))}
+              className="min-h-[44px] min-w-[140px] rounded-[6px] border border-field bg-surface px-3 text-base text-ink"
+            >
+              {Array.from({ length: maxAllowed }, (_, idx) => idx + 1).map((n) => (
+                <option key={n} value={n}>{formatOption(n)}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <p className="text-base text-muted">{labels.totalLabel}</p>
+            <p className="text-[1.35rem] font-semibold text-ink">
+              <RollingMoney
+                valueMinor={effectiveCount * priceMinor}
+                currency={currency}
+                locale={locale}
+              />
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={submitting}
+            aria-busy={submitting ? 'true' : undefined}
+            onClick={() => onHold(effectiveCount)}
+            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-ink px-6 text-base font-semibold text-paper hover:bg-turf disabled:opacity-60"
+          >
+            {submitting ? labels.holdingAction : labels.standingHoldAction}
+          </button>
+        </div>
+      )}
+
+      {viewerState === 'guest' ? (
+        <p className="mt-3 text-base text-muted">{labels.signInNotice}</p>
+      ) : null}
+      {viewerState === 'unverified' ? (
+        <p className="mt-3 text-base text-finish">
+          {labels.verifyNotice}{' '}
+          <a href={verifyHref} className="font-semibold underline">{labels.verifyLink}</a>
+        </p>
+      ) : null}
+      {errorMessage ? (
+        <p role="alert" className="mt-4 border-l-4 border-finish bg-surface px-4 py-3 font-semibold text-finish">
+          {errorMessage}
+        </p>
+      ) : null}
+    </div>
+  );
+}

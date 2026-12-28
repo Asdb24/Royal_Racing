@@ -21,6 +21,9 @@ export interface CountdownRailProps {
   serverTime: Date | string | number;
   totalDurationSeconds?: number;
   extensionsLeft?: number;
+  alwaysShowExtend?: boolean;
+  hideExtendButton?: boolean;
+  extending?: boolean;
   onExtend?: () => void;
   onExpire?: () => void;
   onChooseAgain?: () => void;
@@ -33,11 +36,56 @@ function getAnnouncementText(milestone: CountdownMilestone, labels: SeatLabels['
   return labels.announceExpired;
 }
 
+function CountdownActions({
+  canExtend,
+  extending,
+  showChooseAgain,
+  onExtend,
+  onChooseAgain,
+  labels,
+}: {
+  canExtend: boolean;
+  extending: boolean;
+  showChooseAgain: boolean;
+  onExtend?: () => void;
+  onChooseAgain?: () => void;
+  labels: SeatLabels['countdown'];
+}) {
+  if (!canExtend && !showChooseAgain) return null;
+  return (
+    <div className={styles.countdownActions}>
+      {canExtend && (
+        <button
+          type="button"
+          disabled={extending}
+          aria-busy={extending ? 'true' : undefined}
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-transparent px-5 font-medium text-ink hover:bg-mist disabled:opacity-60"
+          onClick={onExtend}
+        >
+          {labels.extendAction}
+        </button>
+      )}
+      {showChooseAgain && (
+        <button
+          type="button"
+          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-ink px-5 font-medium text-paper hover:bg-turf"
+          onClick={onChooseAgain}
+        >
+          {labels.chooseAgainAction}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function CountdownRail({
   expiresAt,
   serverTime,
   totalDurationSeconds = 600,
   extensionsLeft = 0,
+  alwaysShowExtend = false,
+  hideExtendButton = false,
+  extending = false,
   onExtend,
   onExpire,
   onChooseAgain,
@@ -133,14 +181,14 @@ export function CountdownRail({
   const fraction = Math.max(0, Math.min(1, remainingSeconds / safeTotal));
   const isExpired = remainingSeconds <= 0;
   const isUrgent = isUrgentCountdown(remainingSeconds);
-  const canExtend = isUrgent && extensionsLeft > 0 && Boolean(onExtend);
+  const canExtend = !hideExtendButton && !isExpired && (isUrgent || alwaysShowExtend) && extensionsLeft > 0 && Boolean(onExtend);
 
   const rootClass = [styles.countdownRoot];
   if (isExpired) rootClass.push(styles.countdownExpired);
   else if (isUrgent) rootClass.push(styles.countdownUrgent);
 
   return (
-    <div className={rootClass.join(' ')} aria-label={labels.ariaLabel}>
+    <div role="group" className={rootClass.join(' ')} aria-label={labels.ariaLabel}>
       <div className={styles.countdownRow}>
         <svg viewBox="0 0 96 54" aria-hidden="true" className={styles.countdownSvg}>
           <path className={styles.railBg} d={RAIL_PATH} />
@@ -165,28 +213,14 @@ export function CountdownRail({
       {isUrgent && !isExpired && <p className={styles.countdownWarning}>{labels.urgentWarning}</p>}
       {isExpired && <p className={styles.countdownWarning}>{labels.expiredBody}</p>}
 
-      {(canExtend || (isExpired && onChooseAgain)) && (
-        <div className={styles.countdownActions}>
-          {canExtend && (
-            <button
-              type="button"
-              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-transparent px-5 font-medium text-ink hover:bg-mist"
-              onClick={onExtend}
-            >
-              {labels.extendAction}
-            </button>
-          )}
-          {isExpired && onChooseAgain && (
-            <button
-              type="button"
-              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-ink px-5 font-medium text-paper hover:bg-turf"
-              onClick={onChooseAgain}
-            >
-              {labels.chooseAgainAction}
-            </button>
-          )}
-        </div>
-      )}
+      <CountdownActions
+        canExtend={canExtend}
+        extending={extending}
+        showChooseAgain={isExpired && Boolean(onChooseAgain)}
+        onExtend={onExtend}
+        onChooseAgain={onChooseAgain}
+        labels={labels}
+      />
 
       <div role="status" aria-live="polite" aria-atomic="true" className={shared.srOnly}>
         {announcement}

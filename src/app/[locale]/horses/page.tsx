@@ -129,7 +129,6 @@ export default async function HorsesPage({
     sort: filters.sort !== 'name' ? filters.sort : undefined,
     q: filters.q,
   };
-  const filterKey = JSON.stringify(paginationParams);
 
   return (
     <PageTransition>
@@ -147,8 +146,8 @@ export default async function HorsesPage({
         </div>
 
         <CatalogFilterForm
-          key={filterKey}
           action="/horses"
+          flipListId="horses"
           heading={t('filters.heading')}
           fields={fields}
           activeSecondaryCount={activeSecondaryCount}

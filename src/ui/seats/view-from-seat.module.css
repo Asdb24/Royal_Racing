@@ -42,16 +42,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .horseGroup {
-    transform: translate(var(--hx), var(--hy)) scale(var(--hsx), var(--hsy)) !important;
-  }
-}
-
-:global(html[data-motion='off']) .horseGroup {
-  transform: translate(var(--hx), var(--hy)) scale(var(--hsx), var(--hsy)) !important;
-}
-
 :global(html[data-contrast='high']) .viewFrame {
   border-color: var(--color-ink);
 }

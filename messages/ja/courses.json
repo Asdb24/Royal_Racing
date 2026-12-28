@@ -111,6 +111,15 @@
     "timelineEmptyFilterBody": "「すべての出来事」に戻して年表全体をご覧ください。",
     "emptyTitle": "該当する競馬場がありません",
     "emptyBody": "条件に合う競馬場が見つかりませんでした。条件をリセットして一覧をご覧ください。",
-    "notFoundTitle": "競馬場が見つかりません"
+    "notFoundTitle": "競馬場が見つかりません",
+    "standsHeading": "スタンド",
+    "standsIntro": "各スタンドの位置がコース図に表示されます。",
+    "foundedLabel": "開設年",
+    "foundedYear": "{year}年",
+    "capacityLabel": "観覧エリアの定員",
+    "capacityTotal": "{count}名",
+    "yearBarLabel": "年表の年へ移動",
+    "yearBarCurrent": "表示中",
+    "yearBarShock": "転機"
   }
 }

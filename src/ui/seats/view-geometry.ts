@@ -1,5 +1,6 @@
 import { SEAT_ROWS, SEATS_PER_ROW, rowIndex } from './geometry';
-import type { StandCode, TrackDirection, TrackSurface } from './types';
+import type { StandCode, TrackDirection, TrackDiscipline, TrackSurface } from './types';
+import { buildForeground, buildRoof } from './view-projection-parts';
 
 export const VIEW_WIDTH = 320;
 export const VIEW_HEIGHT = 210;
@@ -89,6 +90,8 @@ export interface ViewForeground {
 
 export interface ViewProjection {
   trackColor: string;
+  discipline: TrackDiscipline;
+  straight: boolean;
   farInfieldTopY: number;
   farInfieldBottomY: number;
   nearInfieldBottomY: number;
@@ -184,51 +187,14 @@ function buildRail(depth: number, cameraX: number, heightM: number): ProjectedRa
   return { topY, strokeWidth: 26 / Math.max(4, depth), postWidth: 17 / Math.max(4, depth), posts };
 }
 
-function buildRoof(roofDrop: number, cameraX: number): ProjectedRoof | null {
-  if (roofDrop <= 1) return null;
-  const vanishX = VIEW_WIDTH / 2 - cameraX * 2;
-  const beams = [-140, -70, 0, 70, 140].map((dx) => ({
-    xTop: vanishX + dx * 1.45,
-    xBottom: vanishX + dx * 0.9,
-  }));
-  return { bottomY: Math.min(54, roofDrop), fasciaHeight: 5.5, beams };
-}
-
-function buildForeground(apronBottomY: number, rowDepth: number, standingFactor: number, cameraX: number): ViewForeground {
-  if (standingFactor > 0.5) return { kind: 'standing', parapetTopY: VIEW_HEIGHT, tiers: [] };
-  if (rowDepth < 0.5) return { kind: 'front-rail', parapetTopY: Math.max(apronBottomY + 14, 168), tiers: [] };
-  const tierCount = Math.min(5, Math.max(1, Math.round(rowDepth * 0.65)));
-  const span = Math.max(24, VIEW_HEIGHT - apronBottomY);
-  const shades = ['#C9D2C8', '#B8C4B8', '#A5B4A7', '#8EA192', '#738979'];
-  const tiers: ProjectedSeatTier[] = [];
-  let cursorY = apronBottomY;
-  const weightSum = (tierCount * (tierCount + 1)) / 2;
-  for (let i = 0; i < tierCount; i += 1) {
-    const deckHeight = (span * (i + 1)) / weightSum;
-    const seatHeight = Math.max(5, deckHeight * 0.56);
-    const seatWidth = 11 + i * 3.6;
-    const seatGap = 3.2 + i * 1.1;
-    tiers.push({
-      deckY: cursorY,
-      deckHeight,
-      seatTopY: cursorY + deckHeight - seatHeight - 1,
-      seatHeight,
-      seatWidth,
-      seatGap,
-      offsetX: ((-cameraX * (1.2 + i * 0.4)) % (seatWidth + seatGap)),
-      shade: shades[Math.min(shades.length - 1, i)] ?? '#8EA192',
-    });
-    cursorY += deckHeight;
-  }
-  return { kind: 'tiers', parapetTopY: apronBottomY, tiers };
-}
-
 export function buildViewProjection(
   metrics: SeatViewMetrics,
   surface: TrackSurface,
   direction: TrackDirection,
+  discipline: TrackDiscipline = 'gallop',
 ): ViewProjection {
   const { distanceM, heightM, cameraX, finishX, rowDepth, standingFactor, roofDrop } = metrics;
+  const isStraight = direction === 'straight' || discipline === 'banei';
   const farDepth = distanceM + TRACK_BAND_DEPTH;
   const [, farInfieldTopY] = projectPoint(0, FAR_DEPTH, 0, cameraX, heightM);
   const [, farInfieldBottomY] = projectPoint(0, INFIELD_DEPTH, 0, cameraX, heightM);
@@ -237,14 +203,17 @@ export function buildViewProjection(
   const apronDepth = standingFactor > 0.5 ? 36 : Math.max(10, 26 - rowDepth * 1.8);
   const apronBottomY = Math.min(VIEW_HEIGHT, trackBottomY + apronDepth);
   const dirSign = direction === 'right' ? -1 : 1;
-  const horses: ProjectedHorse[] = HORSE_SILKS.map((silk, i) => {
-    const depth = distanceM + 20 - i * 3.4;
-    const worldX = cameraX + (-7 + i * 3.1 + (i % 2) * 1.2) * dirSign * (0.65 + metrics.scale * 0.35);
+  const horseCount = discipline === 'banei' ? 3 : HORSE_SILKS.length;
+  const horses: ProjectedHorse[] = HORSE_SILKS.slice(0, horseCount).map((silk, i) => {
+    const depth = distanceM + (discipline === 'banei' ? 18 - i * 4.5 : 20 - i * 3.4);
+    const spread = discipline === 'banei' ? -9 + i * 8.5 : -7 + i * 3.1 + (i % 2) * 1.2;
+    const worldX = cameraX + spread * dirSign * (0.65 + metrics.scale * 0.35);
     const [x, y] = projectPoint(worldX, depth, 0, cameraX, heightM);
+    const scaleFactor = discipline === 'banei' ? 0.54 : discipline === 'harness' ? 0.56 : 0.62;
     return {
       x,
       y,
-      scale: (FOCAL_LENGTH / Math.max(4, depth)) * 0.62 * dirSign,
+      scale: (FOCAL_LENGTH / Math.max(4, depth)) * scaleFactor * dirSign,
       silkPrimary: silk[0],
       silkCap: silk[1] === '#FFFFFF' ? silk[0] : silk[1],
       coat: silk[2],
@@ -254,6 +223,8 @@ export function buildViewProjection(
   const [, topY] = projectPoint(0, farDepth, 6, cameraX, heightM);
   return {
     trackColor: SURFACE_COLORS[surface],
+    discipline,
+    straight: isStraight,
     farInfieldTopY,
     farInfieldBottomY,
     nearInfieldBottomY,

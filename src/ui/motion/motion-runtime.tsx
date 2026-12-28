@@ -66,9 +66,7 @@ export function MotionRuntime() {
     root.dataset.motionReady = '1';
     if (supportsViewTimeline()) {
       delete root.dataset.motionIo;
-      return () => {
-        delete root.dataset.motionReady;
-      };
+      return;
     }
 
     root.dataset.motionIo = '1';
@@ -76,7 +74,6 @@ export function MotionRuntime() {
     return () => {
       stopWatching();
       delete root.dataset.motionIo;
-      delete root.dataset.motionReady;
     };
   }, [reduced]);
 

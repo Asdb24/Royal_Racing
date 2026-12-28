@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { startSmtpCatcher, type SmtpCatcher } from './account-smtp';
 import {
   grantAdminCli,
   OPS_SCREENSHOT_DIR,
@@ -21,17 +20,10 @@ const AXE_TAGS = [
   'best-practice',
 ] as const;
 
-let smtp: SmtpCatcher;
-
 test.describe.configure({ timeout: 240_000 });
 
-test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
+test.beforeAll(() => {
   fs.mkdirSync(OPS_SCREENSHOT_DIR, { recursive: true });
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
 });
 
 async function assertMinFontAndTargets(page: Page, contextLabel: string): Promise<void> {
@@ -117,10 +109,10 @@ test('admin orders, cancel, recovery, and gate pages pass axe AAA across 3 local
   page.on('console', (msg) => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
   page.on('pageerror', (err) => consoleErrors.push(err.message));
 
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, buyer);
+  await signUpVerifyAndSignIn(page, buyer);
   const fx = await seedOpsFixtureForEmail(buyer.email, 'a11y1');
   await page.context().clearCookies();
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, admin);
+  await signUpVerifyAndSignIn(page, admin);
   grantAdminCli(admin.email);
 
   const routes = [
