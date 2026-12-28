@@ -1,16 +1,11 @@
 import { ViewTransition } from 'react';
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { zenKakuGothicNew } from '@/app/fonts';
-import { buildPageMetadata } from '@/i18n/metadata';
 import { routing } from '@/i18n/routing';
-import {
-  DISPLAY_PREFS_COOKIE,
-  parseDisplayPrefsCookie,
-} from '@/ui/display-prefs-cookie';
+import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
 import { LocaleDocumentSync } from '@/ui/locale-document-sync';
 import { RouteAnnouncer } from '@/ui/route-announcer';
 import { SiteFooter } from '@/ui/site-footer';
@@ -27,12 +22,10 @@ export async function generateMetadata({
     : routing.defaultLocale;
   const t = await getTranslations({ locale: resolvedLocale, namespace: 'metadata' });
 
-  return buildPageMetadata({
-    locale: resolvedLocale,
-    pathname: '/',
+  return {
     title: t('title'),
     description: t('description'),
-  });
+  };
 }
 
 export default async function LocaleLayout({
@@ -47,12 +40,10 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const [tNav, cookieStore] = await Promise.all([
+  const [tNav, prefs] = await Promise.all([
     getTranslations({ locale, namespace: 'nav' }),
-    cookies(),
+    readServerDisplayPrefs(),
   ]);
-
-  const prefs = parseDisplayPrefsCookie(cookieStore.get(DISPLAY_PREFS_COOKIE)?.value);
 
   return (
     <NextIntlClientProvider>

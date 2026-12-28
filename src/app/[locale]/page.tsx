@@ -1,8 +1,31 @@
+import type { Metadata } from 'next';
+import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { buildPageMetadata } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
+import { routing } from '@/i18n/routing';
 import { buttonClasses } from '@/ui/button';
 import { PageTransition } from '@/ui/page-transition';
 import { TrackHeroArt } from '@/ui/track-hero';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const resolvedLocale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale: resolvedLocale, namespace: 'metadata' });
+
+  return buildPageMetadata({
+    locale: resolvedLocale,
+    pathname: '/',
+    title: t('title'),
+    description: t('description'),
+  });
+}
 
 export default async function HomePage() {
   const t = await getTranslations('home');
@@ -10,26 +33,31 @@ export default async function HomePage() {
   return (
     <PageTransition>
       <div className="mx-auto w-[min(1240px,100%-36px)] min-[900px]:w-[min(1240px,100%-48px)]">
-        <section className="relative mt-8 flex flex-col-reverse gap-8 min-[900px]:mt-10 min-[900px]:block">
-          <div className="-mx-[18px] flex h-[250px] items-end justify-end overflow-hidden min-[900px]:mx-0 min-[900px]:block min-[900px]:h-auto">
-            <div className="relative w-[880px] max-w-none shrink-0 translate-x-[40px] min-[900px]:w-full min-[900px]:translate-x-0">
-              <TrackHeroArt />
+        <section className="rr-track-hero mt-8 min-[900px]:mt-10">
+          <div className="rr-track-hero-inner relative flex flex-col-reverse gap-8 min-[900px]:flex-col">
+            <div className="-mx-[18px] flex h-[250px] items-end justify-end overflow-hidden min-[900px]:mx-0 min-[900px]:block min-[900px]:h-auto">
+              <div className="relative w-[880px] max-w-none shrink-0 translate-x-[40px] min-[900px]:w-full min-[900px]:translate-x-0">
+                <TrackHeroArt />
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col items-start text-left min-[900px]:absolute min-[900px]:inset-x-[21%] min-[900px]:top-[25%] min-[900px]:bottom-[27%] min-[900px]:items-center min-[900px]:justify-center min-[900px]:text-center">
-            <h1
-              tabIndex={-1}
-              className="text-[clamp(2.4rem,5vw,4.1rem)] font-semibold text-ink"
-            >
-              {t('heroTitle')}
-            </h1>
-            <p className="rr-prose mt-3.5 mb-6 text-[1.1rem] leading-[1.55] text-ink">
-              {t('heroSubtitle')}
-            </p>
-            <a href="#how-to-buy" className={`${buttonClasses('primary')} w-full min-[900px]:w-auto`}>
-              {t('heroCta')}
-            </a>
+            <div className="rr-track-hero-copy flex flex-col items-start text-left">
+              <h1
+                tabIndex={-1}
+                className="text-[clamp(2.4rem,5vw,4.1rem)] font-semibold text-ink"
+              >
+                {t('heroTitle')}
+              </h1>
+              <p className="rr-prose mt-3.5 mb-6 text-[1.1rem] leading-[1.55] text-ink">
+                {t('heroSubtitle')}
+              </p>
+              <a
+                href="#how-to-buy"
+                className={`${buttonClasses('primary')} w-full min-[900px]:w-auto`}
+              >
+                {t('heroCta')}
+              </a>
+            </div>
           </div>
         </section>
 

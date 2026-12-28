@@ -29,6 +29,7 @@
     color: var(--color-ink);
     line-height: 1.6;
     text-align: left;
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -141,6 +142,28 @@ html[lang='ja'] .rr-prose {
 
   .rr-mobile-menu {
     display: none;
+  }
+}
+
+.rr-track-hero {
+  container: track-hero / inline-size;
+}
+
+@media (min-width: 900px) {
+  @container track-hero (min-width: 47rem) {
+    .rr-track-hero-inner {
+      display: block;
+    }
+
+    .rr-track-hero-copy {
+      position: absolute;
+      inset-inline: 21%;
+      top: 23%;
+      bottom: 21%;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
   }
 }
 
