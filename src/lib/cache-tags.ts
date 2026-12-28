@@ -17,7 +17,7 @@ export function resolveImportCacheTags(
 
   for (const entry of files) {
     const normalized = entry.file.replace(/\\/g, '/').toLowerCase();
-    if (normalized.startsWith('seasons/')) {
+    if (normalized.startsWith('seasons/') || normalized === 'add-ons.csv') {
       tags.add('races');
     } else if (
       normalized === 'venues.csv' ||

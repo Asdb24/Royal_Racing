@@ -2,6 +2,7 @@
 
 import type { Locale } from '@/i18n/routing';
 import type { CourseDirection, CourseSurface, StandCode } from '@/ui/course';
+import type { HoldBarOrder } from '@/ui/seats/hold-bar';
 import { RaceDayBooking, type HoldActionResponse } from '@/ui/seats/race-day-booking';
 import type { StandSummary, TrackDiscipline, TrackSurface } from '@/ui/seats/types';
 import type { AvailabilityPayload, AvailabilitySeatDto, AvailabilityStandDto } from '@/ui/seats/use-availability-poll';
@@ -28,6 +29,8 @@ export interface StandCourseStageProps {
   initialSeatIds?: readonly number[];
   initialErrorCode?: string | null;
   initialTakenIds?: readonly number[];
+  initialHoldOrder?: HoldBarOrder | null;
+  initialHoldServerTime?: string | null;
   viewerState: 'guest' | 'unverified' | 'verified';
   canBook: boolean;
   showPrices: boolean;
@@ -63,6 +66,8 @@ export function StandCourseStage(props: StandCourseStageProps) {
       initialSeatIds={props.initialSeatIds}
       initialErrorCode={props.initialErrorCode}
       initialTakenIds={props.initialTakenIds}
+      initialHoldOrder={props.initialHoldOrder}
+      initialHoldServerTime={props.initialHoldServerTime}
       viewerState={props.viewerState}
       canBook={props.canBook}
       showPrices={props.showPrices}

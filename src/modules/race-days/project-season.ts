@@ -11,6 +11,7 @@ import {
   type DayEntry,
   type DayMeta,
 } from './project-days';
+import { copyRaceDayAddOns, loadAddOnsBySrcDay } from './project-add-ons';
 import { planSeasonTargetDates } from './project-plan';
 
 const SEASON_WRITE_LOCK_KEY = 728391045;
@@ -144,10 +145,15 @@ export async function projectSeason(
       tdb,
       [...new Set(toCreate.map((r) => r.srcRaceDayId))],
     );
+    const addOnsBySrcDay = await loadAddOnsBySrcDay(
+      tdb,
+      [...new Set(toCreate.map((r) => r.srcRaceDayId))],
+    );
     const { planned, dayEntries } = planProjectedDays(toCreate, targetDatesBySrcDay);
     const warnings: string[] = [];
     const targetDayIdByKey = await upsertTargetRaceDays(tdb, dayEntries, warnings);
     await copyStandPrices(tdb, dayEntries, targetDayIdByKey, pricesBySrcDay);
+    await copyRaceDayAddOns(tdb, dayEntries, targetDayIdByKey, addOnsBySrcDay);
     const created = await insertProjectedRaces(tdb, planned, targetDayIdByKey, to);
     return { created, warnings };
   });

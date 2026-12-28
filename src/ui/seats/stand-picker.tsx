@@ -88,6 +88,12 @@ export const StandPicker = memo(function StandPicker({
                     data-selected={isSelected ? 'true' : 'false'}
                     onMouseEnter={() => onHover?.(stand.code)}
                     onMouseLeave={() => onHover?.(null)}
+                    onFocus={() => onHover?.(stand.code)}
+                    onBlur={(ev) => {
+                      if (!ev.currentTarget.contains(ev.relatedTarget as Node | null)) {
+                        onHover?.(null);
+                      }
+                    }}
                   >
                     <label
                       className={
@@ -103,8 +109,6 @@ export const StandPicker = memo(function StandPicker({
                         checked={isSelected}
                         disabled={readOnly}
                         onChange={() => onSelect(stand.code)}
-                        onFocus={() => onHover?.(stand.code)}
-                        onBlur={() => onHover?.(null)}
                         className={styles.standRadio}
                       />
                       <div className={styles.standBody}>

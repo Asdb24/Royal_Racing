@@ -60,15 +60,9 @@ export default async function CheckoutPage({
     <PageTransition>
       <div className="mx-auto w-[min(1240px,100%-36px)] py-8 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:py-12">
         <header className="border-b border-rule pb-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center rounded-[4px] border border-ink bg-surface px-2.5 py-1 text-sm font-medium text-ink">
-              {t('demoBannerTitle')}
-            </span>
-            <p className="text-base font-medium text-ink">{t('demoBannerBody')}</p>
-          </div>
           <h1
             tabIndex={-1}
-            className="mt-4 text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink"
+            className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink"
           >
             {t('heading')}
           </h1>

@@ -20,6 +20,7 @@ import {
 import '@/ui/race-day/race-day-scroll.css';
 import { holdBestSeatsAction, holdGeneralAction, holdSeatsAction } from './actions';
 import { holdGeneralFormAction, holdSeatsFormAction } from './form-actions';
+import { loadActiveHoldForViewer } from './hold-bar-data';
 
 function firstStr(val: string | string[] | undefined): string {
   return Array.isArray(val) ? (val[0] ?? '') : (val ?? '');
@@ -104,13 +105,14 @@ export default async function RaceDayPage({
   const hdrs = await headers();
   const hasSessionCookie = /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/.test(hdrs.get('cookie') ?? '');
   const viewer = hasSessionCookie ? await getViewer(database, hdrs) : null;
-  const [availability, limits] = await Promise.all([
+  const [availability, limits, activeHold] = await Promise.all([
     getRaceDayAvailability(database, {
       slug: day.slug,
       standCode: day.stands.length > 0 ? initialStandCode : undefined,
       viewerId: viewer?.id,
     }),
     getLimits(database),
+    viewer ? loadActiveHoldForViewer() : Promise.resolve({ order: null, serverTime: '' }),
   ]);
 
   const now = availability ? new Date(availability.serverTime) : new Date();
@@ -142,6 +144,8 @@ export default async function RaceDayPage({
           initialSeatIds={initialSeatIds}
           initialErrorCode={initialErrorCode}
           initialTakenIds={initialTakenIds}
+          initialHoldOrder={activeHold.order}
+          initialHoldServerTime={activeHold.serverTime || null}
           maxTickets={limits.ticketsPerDay}
           viewerState={viewerState}
           onHoldSeats={holdSeatsAction}

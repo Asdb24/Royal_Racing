@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
-import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { japaneseNameFor } from '@/lib/japanese-name';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { DisciplineTag } from '@/ui/discipline-tag';
@@ -83,7 +83,7 @@ function HeadlineRaceBlock({
               <p className="mt-0.5 text-[0.92rem] text-muted">{t('localTime')}</p>
               {start.viewer ? (
                 <p className="mt-1 text-[0.95rem] text-ink">
-                  {t('viewerTime')}: {start.viewer}
+                  {t('viewerTime')}: {formatViewerTimeWithZone(race.startsAt!, locale, start.viewer)}
                 </p>
               ) : null}
             </div>
@@ -214,7 +214,7 @@ export function RaceDaySchedule({ day }: RaceDayScheduleProps) {
                             </span>
                             {start.viewer ? (
                               <span className="block text-[0.9rem] text-muted">
-                                {t('viewerTime')}: {start.viewer}
+                                {t('viewerTime')}: {formatViewerTimeWithZone(race.startsAt!, locale, start.viewer)}
                               </span>
                             ) : null}
                           </div>

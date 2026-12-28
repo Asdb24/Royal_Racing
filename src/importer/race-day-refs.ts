@@ -5,7 +5,7 @@ import {
   loadIncomingForeignKeys,
 } from './fk-refs';
 
-const RACE_DAY_INTERNAL_TABLES = new Set(['races', 'race_day_stands']);
+const RACE_DAY_INTERNAL_TABLES = new Set(['races', 'race_day_stands', 'race_day_add_ons']);
 
 /**
  * Discovers external foreign-key references pointing to `race_days` or
@@ -42,6 +42,18 @@ export async function findReferencedRaceDayIds(
     raceDayIds,
   );
   for (const id of viaStands.keys()) {
+    referenced.add(id);
+  }
+
+  const viaAddOns = await findReferencingSourcesViaChild(
+    tx,
+    edges,
+    currentSchema,
+    'race_day_add_ons',
+    'race_day_id',
+    raceDayIds,
+  );
+  for (const id of viaAddOns.keys()) {
     referenced.add(id);
   }
 

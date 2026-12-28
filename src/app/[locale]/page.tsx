@@ -3,13 +3,13 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { routing, type Locale } from '@/i18n/routing';
-import { getLimits, getRaceDayAvailability } from '@/modules/booking';
 import {
   getCachedFeaturedRaceDays,
   getCachedHorses,
   getCachedVenue,
   getPageDb,
 } from '@/lib/page-data';
+import { loadCanSellBySlug } from './home-can-sell';
 import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
 import {
   FeaturedDaysSection,
@@ -25,7 +25,6 @@ import {
 import { CourseScrollScene } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
 import { RaceStage } from '@/ui/race';
-import { resolveRaceDaySaleState } from '@/ui/race-day';
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -59,32 +58,15 @@ async function loadHomeData(locale: Locale) {
 
   const spotlightSlug = featuredRaw[0]?.venue.slug;
   const spotlightVenue = spotlightSlug ? await getCachedVenue(spotlightSlug) : null;
-  let canSell = false;
-  const firstDay = featuredRaw[0];
-  if (firstDay) {
-    const database = await getPageDb();
-    const [availability, limits] = await Promise.all([
-      getRaceDayAvailability(database, { slug: firstDay.raceDaySlug }),
-      getLimits(database),
-    ]);
-    if (availability) {
-      const availableSeats = availability.stands.reduce((sum, stand) => sum + stand.free, 0);
-      canSell = resolveRaceDaySaleState(
-        {
-          status: availability.salesStatus,
-          firstRaceAt: firstDay.firstRaceAt,
-          standCount: availability.stands.length,
-        },
-        {
-          now: new Date(availability.serverTime),
-          salesCloseMinutes: limits.salesCloseMinutes,
-          availableSeats,
-        },
-      ).canBuyNow;
-    }
-  }
+  const database = featuredRaw.length > 0 ? await getPageDb() : null;
+  const canSellBySlug = database
+    ? await loadCanSellBySlug(
+        database,
+        featuredRaw.map((d) => d.raceDaySlug),
+      )
+    : {};
 
-  return { featuredRaw, usHorses, jpHorses, currentSeason, spotlightVenue, canSell, locale };
+  return { featuredRaw, usHorses, jpHorses, currentSeason, spotlightVenue, canSellBySlug, locale };
 }
 
 export default async function HomePage({ params, searchParams }: HomePageProps) {
@@ -129,7 +111,7 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
       standing: tHome('standDetails.standing'),
     },
     fromPrice: (price) => tHome('fromPrice', { price }),
-  });
+  }, data.canSellBySlug);
 
   const filteredDays = countryFilter
     ? stageDays.filter((d) => d.country === countryFilter)
@@ -159,7 +141,7 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
           days={stageDays}
           runnersByCountry={runnersByCountry}
           initialMotionOff={prefs.motion === 'off'}
-          canSell={data.canSell}
+          canSell={stageDays[0]?.canSell ?? false}
         />
 
         {primaryDay && sceneSteps.length > 0 ? (

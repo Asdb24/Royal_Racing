@@ -29,7 +29,7 @@
     "seatLabel": "Seat",
     "generalAdmission": "General admission",
     "localTime": "Track: {time} ({tz})",
-    "viewerTime": "Yours: {time}",
+    "viewerTime": "New York time: {time}",
     "pricePaid": "Price paid",
     "qrAlt": "QR code for ticket {code}",
     "qrCaption": "Scan at gate",

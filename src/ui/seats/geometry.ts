@@ -82,7 +82,7 @@ export function seatArcOffset(colIndex: number): number {
   );
 }
 
-function pointOnArc(radius: number, arcOffset: number): { x: number; y: number; angleDeg: number } {
+export function pointOnArc(radius: number, arcOffset: number): { x: number; y: number; angleDeg: number } {
   const theta = arcOffset / radius;
   return {
     x: SEAT_MAP_WIDTH / 2 + radius * Math.sin(theta),
@@ -211,9 +211,9 @@ export function getBlockViewBox(block: SeatBlock | 'all'): ViewBoxRect {
   }
   const { minX, maxX, minY, maxY } = measureBlockBounds(block, SEAT_HIT_WIDTH / 2, SEAT_HIT_HEIGHT / 2);
   const trackLabel = getBlockTrackLabelPos(block);
-  const x = Math.max(0, Math.floor(minX - 24));
+  const x = Math.max(0, Math.floor(minX - 18));
   const y = Math.max(0, Math.floor(Math.min(minY - 58, trackLabel.y - 24)));
-  const width = Math.min(SEAT_MAP_WIDTH - x, Math.ceil(maxX - minX + 30));
+  const width = Math.min(SEAT_MAP_WIDTH - x, Math.ceil(maxX - minX + 36));
   const height = Math.min(SEAT_MAP_HEIGHT - y, Math.ceil(maxY - y + 18));
   return { x, y, width, height, viewBox: `${x} ${y} ${width} ${height}` };
 }

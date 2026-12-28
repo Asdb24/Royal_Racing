@@ -65,11 +65,11 @@
   opacity: 0.62;
 }
 
-/* Mirror footprint accent when scroll-sync highlights a stand */
-.rr-stand-stage[data-scroll-stand='bend'] .rr-stand-footprint[data-footprint='bend'] rect,
-.rr-stand-stage[data-scroll-stand='main'] .rr-stand-footprint[data-footprint='main'] rect,
-.rr-stand-stage[data-scroll-stand='finish'] .rr-stand-footprint[data-footprint='finish'] rect,
-.rr-stand-stage[data-scroll-stand='standing'] .rr-stand-footprint[data-footprint='standing'] rect {
+/* Mirror footprint accent when scroll-sync highlights a non-selected stand */
+.rr-stand-stage[data-scroll-stand='bend'] .rr-stand-footprint[data-footprint='bend'][data-selected='false'] rect,
+.rr-stand-stage[data-scroll-stand='main'] .rr-stand-footprint[data-footprint='main'][data-selected='false'] rect,
+.rr-stand-stage[data-scroll-stand='finish'] .rr-stand-footprint[data-footprint='finish'][data-selected='false'] rect,
+.rr-stand-stage[data-scroll-stand='standing'] .rr-stand-footprint[data-footprint='standing'][data-selected='false'] rect {
   stroke: var(--color-turf);
   stroke-width: 3;
 }
@@ -188,6 +188,7 @@
 /* Reduced motion & print guarantees */
 @media (prefers-reduced-motion: reduce) {
   .rr-track-seg,
+  .rr-stand-stage .rr-stand-footprint rect,
   .rr-timeline-progress,
   .rr-program-row {
     animation: none !important;
@@ -200,6 +201,7 @@
 }
 
 html[data-motion='off'] .rr-track-seg,
+html[data-motion='off'] .rr-stand-stage .rr-stand-footprint rect,
 html[data-motion='off'] .rr-timeline-progress,
 html[data-motion='off'] .rr-program-row {
   animation: none !important;

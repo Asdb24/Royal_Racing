@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
 import { seatKey } from './geometry';
 import { formatLabel, type FullSeatMessages } from './labels';
 import { RollingMoney } from './rolling-money';
@@ -19,6 +20,8 @@ export interface SeatSummaryPanelProps {
   verifyHref: string;
   onRemoveSeat: (seat: SeatItem) => void;
   onHold: () => void;
+  checkoutHref?: string | null;
+  checkoutLabel?: string;
 }
 
 export function SeatSummaryPanel({
@@ -35,6 +38,8 @@ export function SeatSummaryPanel({
   verifyHref,
   onRemoveSeat,
   onHold,
+  checkoutHref = null,
+  checkoutLabel,
 }: SeatSummaryPanelProps) {
   const hasCompanion = selectedSeats.some((s) => s.type === 'companion');
   const totalMinor = selectedSeats.length * priceMinor;
@@ -88,15 +93,26 @@ export function SeatSummaryPanel({
         />
       </div>
 
-      <button
-        type="button"
-        disabled={selectedSeats.length === 0 || submitting}
-        aria-busy={submitting ? 'true' : undefined}
-        onClick={onHold}
-        className="mt-4 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[6px] bg-ink px-5 text-base font-semibold text-paper hover:bg-turf disabled:cursor-not-allowed disabled:opacity-55"
-      >
-        {submitting ? labels.holdingAction : labels.holdAction}
-      </button>
+      {checkoutHref && checkoutLabel ? (
+        <Link
+          href={checkoutHref}
+          prefetch={false}
+          data-testid="booking-checkout-link"
+          className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center rounded-[6px] bg-ink px-5 text-base font-semibold text-paper no-underline hover:bg-turf"
+        >
+          {checkoutLabel}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          disabled={selectedSeats.length === 0 || submitting}
+          aria-busy={submitting ? 'true' : undefined}
+          onClick={onHold}
+          className="mt-4 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[6px] bg-ink px-5 text-base font-semibold text-paper hover:bg-turf disabled:cursor-not-allowed disabled:opacity-55"
+        >
+          {submitting ? labels.holdingAction : labels.holdAction}
+        </button>
+      )}
 
       {viewerState === 'guest' ? (
         <p className="mt-3 text-base text-muted">{labels.signInNotice}</p>

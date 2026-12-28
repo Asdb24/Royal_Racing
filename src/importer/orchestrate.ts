@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
+import { planAddOns, readAddOnsState } from './add-ons';
 import { planHorseJockeys, readHorseJockeys, validateHorseJockeyRefs } from './horse-jockeys';
 import {
   planHorses,
@@ -133,6 +134,19 @@ async function loadAndValidateContext(
   return { existingVenues, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
 }
 
+async function planOptionalAddOns(
+  db: Db,
+  rows: LoadedImportData['addOns'],
+  existingDaysCount: number | undefined,
+  fileReports: FileImportReport[],
+) {
+  if (!rows || rows.length === 0) return { existingAddOns: null, addOnPlan: null };
+  const existingAddOns = await readAddOnsState(db);
+  const addOnPlan = planAddOns(existingAddOns, rows, existingDaysCount);
+  fileReports.push(addOnPlan.report);
+  return { existingAddOns, addOnPlan };
+}
+
 export async function planAllEntities(
   db: Db,
   data: LoadedImportData,
@@ -152,10 +166,7 @@ export async function planAllEntities(
     : null;
   if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
 
-  const raceSeriesPlan =
-    data.raceSeries && ctx.existingSeriesMeta
-      ? planRaceSeriesMeta(ctx.existingSeriesMeta, data.raceSeries)
-      : null;
+  const raceSeriesPlan = data.raceSeries && ctx.existingSeriesMeta ? planRaceSeriesMeta(ctx.existingSeriesMeta, data.raceSeries) : null;
   pushSimpleReport(fileReports, 'race-series.csv', raceSeriesPlan);
 
   const horsePlan = data.horses && ctx.existingHorses ? planHorses(ctx.existingHorses, data.horses) : null;
@@ -173,27 +184,31 @@ export async function planAllEntities(
   pushSimpleReport(fileReports, 'horse-jockeys.csv', horseJockeyPlan);
 
   const existingVenueEvents = data.venueEventFiles.length > 0 ? await readVenueEvents(db) : null;
-  const venueEventPlan = existingVenueEvents
-    ? planVenueEvents(existingVenueEvents, data.venueEventFiles, { retireMissing })
-    : null;
+  const venueEventPlan = existingVenueEvents ? planVenueEvents(existingVenueEvents, data.venueEventFiles, { retireMissing }) : null;
   if (venueEventPlan) fileReports.push(...venueEventPlan.filePlans.map((fp) => fp.report));
+
+  const incomingDayKeys = new Set<string>();
+  for (const fp of seasonPlan?.filePlans ?? []) {
+    for (const r of fp.racesToUpsert) {
+      const key = `${r.data.venue_slug}|${r.data.on_date}`;
+      if (!existingSeasons?.dayIdByKey.has(key)) incomingDayKeys.add(key);
+    }
+  }
+  const newDayCount = incomingDayKeys.size;
+  const { existingAddOns, addOnPlan } = await planOptionalAddOns(
+    db,
+    data.addOns,
+    newDayCount > 0 && existingSeasons ? existingSeasons.dayIdByKey.size + newDayCount : undefined,
+    fileReports,
+  );
 
   return {
     ...ctx,
-    venuePlan,
-    existingSeasons,
-    seasonPlan,
-    raceSeriesPlan,
-    horsePlan,
-    existingHorseTitles,
-    horseTitlePlan,
-    jockeyPlan,
+    venuePlan, existingSeasons, seasonPlan, raceSeriesPlan,
+    horsePlan, existingHorseTitles, horseTitlePlan, jockeyPlan,
     existingHorseJockeyCount: existingHorseJockeys?.size ?? 0,
-    horseJockeyPlan,
-    existingVenueEvents,
-    venueEventPlan,
-    fileReports,
-    hasMissing: fileReports.some((f) => f.missing.length > 0),
+    horseJockeyPlan, existingVenueEvents, venueEventPlan, existingAddOns, addOnPlan,
+    fileReports, hasMissing: fileReports.some((f) => f.missing.length > 0),
   };
 }
 

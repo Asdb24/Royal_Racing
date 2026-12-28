@@ -19,7 +19,7 @@ export const STRAIGHT_TRACK_BAND_Y = 44;
 export const STRAIGHT_TRACK_BAND_HEIGHT = 28;
 export const STRAIGHT_RAIL_Y = STRAIGHT_TRACK_BAND_Y + STRAIGHT_TRACK_BAND_HEIGHT / 2;
 
-function straightRowY(rIdx: number): number {
+export function straightRowY(rIdx: number): number {
   return 86 + rIdx * 31 + Math.floor(rIdx / 3) * 7;
 }
 
@@ -90,9 +90,9 @@ export function getStraightViewBox(block: SeatBlock | 'all'): ViewBoxRect {
     maxX = Math.max(maxX, s.x + SEAT_HIT_WIDTH / 2);
     maxY = Math.max(maxY, s.y + SEAT_HIT_HEIGHT / 2);
   }
-  const x = Math.max(0, Math.floor(minX - 24));
+  const x = Math.max(0, Math.floor(minX - 18));
   const y = 20;
-  const width = Math.min(SEAT_MAP_WIDTH - x, Math.ceil(maxX - minX + 30));
+  const width = Math.min(SEAT_MAP_WIDTH - x, Math.ceil(maxX - minX + 36));
   const height = Math.min(SEAT_MAP_HEIGHT - y, Math.ceil(maxY - y + 18));
   return { x, y, width, height, viewBox: `${x} ${y} ${width} ${height}` };
 }

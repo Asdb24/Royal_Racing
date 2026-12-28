@@ -2,7 +2,9 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { BestSeatsPicker } from './best-seats-picker';
+import type { HoldBarOrder } from './hold-bar';
 import { mapHoldErrorText } from './hold-error-text';
+import { getInitialStandingHoldCount, resolveReservedCheckoutHref, resolveStandingCheckoutHref } from './hold-match';
 import { getSeatLabels } from './labels';
 import styles from './race-day-booking.module.css';
 import { SeatBookingWorkspace } from './seat-booking-workspace';
@@ -27,6 +29,7 @@ import {
   type AvailabilityStandDto,
 } from './use-availability-poll';
 import { useHoldHandlers, type HoldActionResponse } from './use-hold-handlers';
+import { useBookingCheckoutFlag, useSyncedHold } from './use-hold-bar-sync';
 import { useInitialSeatDraftSync, useUrlSync } from './use-seat-draft';
 
 export type { HoldActionResponse };
@@ -50,6 +53,8 @@ export interface RaceDayBookingProps {
   initialSeatIds?: readonly number[];
   initialErrorCode?: string | null;
   initialTakenIds?: readonly number[];
+  initialHoldOrder?: HoldBarOrder | null;
+  initialHoldServerTime?: string | null;
   viewerState: 'guest' | 'unverified' | 'verified';
   canBook: boolean;
   showPrices?: boolean;
@@ -67,6 +72,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
     surface, direction, discipline, maxTickets, initialStandCode,
     initialStands, initialSeats, initialServerTime, initialSalesStatus,
     initialSeatIds = [], initialErrorCode = null, initialTakenIds = [],
+    initialHoldOrder = null, initialHoldServerTime = null,
     viewerState, canBook, showPrices = true, signInBasePath, verifyHref,
     onHoldSeats, onHoldGeneral, onHoldBestSeats, courseSlot,
   } = props;
@@ -76,6 +82,10 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   const [hoveredStand, setHoveredStand] = useState<StandCode | null>(null);
   const [compareCodes, setCompareCodes] = useState<StandCode[]>([]);
   const [filters, setFilters] = useState<StandFilterState>(EMPTY_STAND_FILTERS);
+  const [standingCount, setStandingCount] = useState<number>(() =>
+    getInitialStandingHoldCount(initialHoldOrder, slug),
+  );
+  const syncedHold = useSyncedHold(initialHoldOrder, initialHoldServerTime);
   const [selectedIds, setSelectedIds] = useState<number[]>(() =>
     initialSeatIds.length > 0
       ? [...initialSeatIds]
@@ -121,6 +131,8 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   }, [standsMeta, poll.stands]);
 
   const filteredStands = useMemo(() => filterStands(mergedStands, filters, trackViews), [mergedStands, filters, trackViews]);
+  const visibleStandCodes = useMemo(() => filteredStands.map((s) => s.code), [filteredStands]);
+  const focusStand = hoveredStand && visibleStandCodes.includes(hoveredStand) ? hoveredStand : visibleStandCodes.includes(selectedStand) ? selectedStand : visibleStandCodes[0];
   const priceOptions = useMemo(() => [...new Set(mergedStands.map((s) => s.priceMinor))].sort((a, b) => a - b), [mergedStands]);
   const activeStand = useMemo(() => mergedStands.find((s) => s.code === selectedStand) ?? mergedStands[0]!, [mergedStands, selectedStand]);
   const displaySeats = useMemo<SeatItem[]>(() => {
@@ -160,13 +172,23 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   }, []);
 
   const primaryCurrency = mergedStands[0]?.currency ?? 'USD';
+  const serverNowMs = Number.isFinite(Date.parse(poll.serverTime)) ? Date.parse(poll.serverTime) : Date.parse(initialServerTime);
+  const effectiveNowMs = Number.isFinite(serverNowMs) ? serverNowMs : 0;
+  const reservedCheckoutHref = resolveReservedCheckoutHref(syncedHold, slug, activeStand.code, selectedIds, effectiveNowMs);
+  const standingCheckoutHref = resolveStandingCheckoutHref(syncedHold, slug, standingCount, effectiveNowMs);
+  useBookingCheckoutFlag(
+    canBook &&
+      (activeStand.kind === 'general'
+        ? Boolean(standingCheckoutHref) || activeStand.freeCount > 0
+        : Boolean(reservedCheckoutHref) || selectedIds.length > 0),
+  );
 
   return (
     <div className="mt-6">
       <div className="grid grid-cols-1 gap-8 min-[960px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)] min-[960px]:items-start">
         <div className="min-w-0 min-[960px]:sticky min-[960px]:top-[calc(var(--rr-header-offset,88px)+12px)]">
-          <div className={`${styles.courseStage} ${direction === 'straight' ? styles.courseStageStraight : ''}`} data-focus-stand={hoveredStand ?? selectedStand}>
-            {courseSlot?.({ visibleStands: filteredStands.map((s) => s.code), selectedStand, hoveredStand, onSelect: handleSelectStand, onHover: setHoveredStand })}
+          <div className={`${styles.courseStage} ${direction === 'straight' ? styles.courseStageStraight : ''}`} data-course-direction={direction} data-focus-stand={focusStand}>
+            {courseSlot?.({ visibleStands: visibleStandCodes, selectedStand, hoveredStand, onSelect: handleSelectStand, onHover: setHoveredStand })}
           </div>
         </div>
         <div className="min-w-0">
@@ -196,6 +218,8 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
             onToggleSeat={handleToggleSeat} onActiveSeatChange={setActiveSeat}
             onHoldReserved={handlers.handleHoldReserved} onHoldStanding={handlers.handleHoldStanding}
             onTogglePause={() => poll.setPaused((p) => !p)} onRefreshNow={() => void poll.refresh(selectedStand)}
+            standingCount={standingCount} onStandingCountChange={setStandingCount}
+            reservedCheckoutHref={reservedCheckoutHref} standingCheckoutHref={standingCheckoutHref}
           />
         </>
       ) : null}

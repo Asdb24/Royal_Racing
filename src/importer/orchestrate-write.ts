@@ -1,5 +1,6 @@
 import type { Db } from '@/db/client';
 import { imports } from '@/db/schema';
+import { writeAddOns, type AddOnPlan, type ExistingAddOnsState } from './add-ons';
 import {
   writeHorseJockeys,
   type HorseJockeyPlan,
@@ -47,6 +48,8 @@ export interface PlannedImport {
   horseJockeyPlan: HorseJockeyPlan | null;
   existingVenueEvents: ExistingVenueEvents | null;
   venueEventPlan: VenueEventPlan | null;
+  existingAddOns?: ExistingAddOnsState | null;
+  addOnPlan?: AddOnPlan | null;
   fileReports: FileImportReport[];
   hasMissing: boolean;
 }
@@ -113,6 +116,9 @@ export async function writeAllEntities(
     await writeRaceSeriesMeta(tx, planned.raceSeriesPlan, opts?.clearMissingSeriesMeta === true);
   }
   await writeCatalogEntities(tx, planned, writtenVenues);
+  if (planned.addOnPlan && planned.existingAddOns && data.addOns) {
+    await writeAddOns(tx, planned.addOnPlan, data.addOns, planned.existingAddOns);
+  }
   if (!opts?.skipImportsLog && planned.fileReports.length > 0) {
     await tx.insert(imports).values(
       planned.fileReports.map((rep) => ({

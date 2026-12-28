@@ -35,9 +35,53 @@
 }
 
 .rowLabel {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   fill: var(--color-ink);
+  pointer-events: none;
+}
+
+.rowLabelZoomed {
+  font-size: 10.5px;
+}
+
+.rowLabelActive {
+  fill: var(--color-paper);
+  font-weight: 700;
+}
+
+.rowLabelBadge {
+  fill: var(--color-ink);
+  pointer-events: none;
+}
+
+.rowHighlightArc {
+  stroke: var(--color-mist);
+  stroke-width: 28px;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.rowHighlightStraight {
+  fill: var(--color-mist);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .rowHighlightArc {
+    stroke: Highlight;
+    stroke-opacity: 0.25;
+  }
+  .rowHighlightStraight {
+    fill: Highlight;
+    fill-opacity: 0.25;
+  }
+  .rowLabelBadge {
+    fill: Highlight;
+  }
+  .rowLabelActive {
+    fill: HighlightText;
+  }
 }
 
 .overviewTapWrap {
@@ -148,6 +192,12 @@
   font-size: max(16px, 0.92rem);
   color: var(--color-muted);
   margin: 0;
+  min-height: 1.5em;
+}
+
+.hintTextHidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,9 +7,9 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatShortDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
-import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { buttonClasses } from '@/ui/button';
-import { Course } from '@/ui/course/course';
+import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import { CancelTicketDialog } from './cancel-ticket-dialog';
 import styles from './ticket-pass.module.css';
 
@@ -33,7 +33,7 @@ function TicketStub({
   const showActiveQr = !isCancelled && ticket.status === 'valid' && ticket.qrDataUrl;
   return (
     <div className={styles.stub}>
-      <p className="text-sm font-semibold text-muted">{t('stubLabel')}</p>
+      <p className="text-[max(16px,0.9rem)] font-semibold text-muted">{t('stubLabel')}</p>
       {showActiveQr ? (
         <div className={styles.qrFrame}>
           <Image
@@ -61,9 +61,9 @@ function TicketStub({
         </div>
       ) : null}
       <div className={styles.stubMeta}>
-        <p className="text-xs text-muted">{t('stubCodeLabel')}</p>
-        <p className="font-mono text-sm font-semibold text-ink">{ticket.code}</p>
-        {showActiveQr ? <p className="mt-1 text-xs text-muted">{t('qrCaption')}</p> : null}
+        <p className="text-[max(16px,0.9rem)] text-muted">{t('stubCodeLabel')}</p>
+        <p className="font-mono text-[max(16px,0.9rem)] font-semibold text-ink">{ticket.code}</p>
+        {showActiveQr ? <p className="mt-1 text-[max(16px,0.9rem)] text-muted">{t('qrCaption')}</p> : null}
       </div>
     </div>
   );
@@ -150,7 +150,7 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex rounded-[4px] border px-2.5 py-0.5 text-sm font-semibold ${
+                className={`inline-flex rounded-[4px] border px-2.5 py-0.5 text-[max(16px,0.9rem)] font-semibold ${
                   isCancelled
                     ? 'border-finish bg-surface text-finish'
                     : ticket.status === 'valid'
@@ -160,38 +160,38 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
               >
                 {isCancelled ? t('status.cancelled') : t(`status.${ticket.status}`)}
               </span>
-              <span className="font-mono text-sm text-muted">{t('orderLabel')}: {ticket.orderCode}</span>
+              <span className="font-mono text-[max(16px,0.9rem)] text-muted">{t('orderLabel')}: {ticket.orderCode}</span>
             </div>
             <h3 className="mt-2.5 text-[clamp(1.35rem,2.5vw,1.7rem)] font-semibold leading-snug text-ink">{raceTitle}</h3>
             {locale !== 'ja' &&
             ticket.raceNameJa &&
             ticket.raceNameJa !== ticket.venueNameJa &&
             ticket.raceNameJa !== ticket.raceNameEn ? (
-              <p lang="ja" className="mt-0.5 text-sm text-muted">
+              <p lang="ja" className="mt-0.5 text-[max(16px,0.9rem)] text-muted">
                 {ticket.raceNameJa}
               </p>
             ) : null}
             <p className="mt-1.5 text-base font-medium text-ink">{venueTitle}</p>
             <p className="mt-0.5 text-base text-muted">
               {formatRaceDate(ticket.onDate, locale)} · {t('localTime', { time: start.local, tz: tzAbbr })}
-              {start.viewer ? ` · ${t('viewerTime', { time: start.viewer })}` : ''}
+              {start.viewer ? ` · ${t('viewerTime', { time: formatViewerTimeWithZone(ticket.firstRaceAt, locale, start.viewer) })}` : ''}
             </p>
           </div>
-          <div className="shrink-0">
-            <Course surfaces={ticket.venueSurface} direction={ticket.venueDirection} size="mini" decorative />
+          <div className="hidden shrink-0 min-[460px]:block">
+            <Course surfaceOrder={sourcedSurfaceOrder(ticket.venueSlug)} surfaces={ticket.venueSurface} direction={ticket.venueDirection} size="mini" decorative />
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-4 border-t border-rule pt-4 min-[560px]:grid-cols-3">
-          <div><dt className="text-sm text-muted">{t('standLabel')}</dt><dd className="text-base font-semibold text-ink">{standName}</dd></div>
-          <div><dt className="text-sm text-muted">{t('seatLabel')}</dt><dd className="text-base font-semibold tabular-nums text-ink">{seatText}</dd></div>
-          <div><dt className="text-sm text-muted">{t('pricePaid')}</dt><dd className="text-base font-semibold tabular-nums text-ink">{formatMoney(ticket.priceMinor, ticket.currency, locale)}</dd></div>
+          <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('standLabel')}</dt><dd className="text-base font-semibold text-ink">{standName}</dd></div>
+          <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('seatLabel')}</dt><dd className="text-base font-semibold tabular-nums text-ink">{seatText}</dd></div>
+          <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('pricePaid')}</dt><dd className="text-base font-semibold tabular-nums text-ink">{formatMoney(ticket.priceMinor, ticket.currency, locale)}</dd></div>
         </dl>
         {isCancelled && ticket.cancelledAt ? (
-          <p className="text-sm text-muted">
+          <p className="text-[max(16px,0.9rem)] text-muted">
             {t('cancelledAt', { date: formatShortDate(ticket.cancelledAt.toISOString().slice(0, 10), locale) })}
           </p>
         ) : null}
-        {unavailableNote ? <p className="text-sm text-muted">{unavailableNote}</p> : null}
+        {unavailableNote ? <p className="text-[max(16px,0.9rem)] text-muted">{unavailableNote}</p> : null}
         <TicketActions ticket={ticket} locale={locale} isCancelled={isCancelled} onCancelled={onCancelled} />
       </div>
       <TicketStub ticket={ticket} isCancelled={isCancelled} justCancelled={justCancelled} />

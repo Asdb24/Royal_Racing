@@ -27,7 +27,7 @@ import type {
   SeatLocale,
   TrackSurface,
 } from './types';
-import { useBlockSwipe, useIsMobileViewport, useKeyboardHint } from './use-seat-map-controls';
+import { useBlockSwipe, useIsMobileViewport, useKeyboardHint, useSeatRowHighlight } from './use-seat-map-controls';
 import { useSeatToggle } from './use-seat-toggle';
 
 function indexSeatsByKey(seats: readonly SeatItem[]): Map<string, SeatItem> {
@@ -86,10 +86,7 @@ export function SeatMap(props: SeatMapProps) {
   const validSeats = useMemo(() => [...seatByKey.values()], [seatByKey]);
   const defaultMobileBlock = useMemo(() => pickDefaultMobileBlock(validSeats), [validSeats]);
   const [lastBlock, setLastBlock] = useState<SeatBlock | null>(null);
-  const zoomBlock: SeatBlock | 'all' =
-    userZoom && userZoom.stand === standName && userZoom.isMobile === isMobile
-      ? userZoom.block
-      : isMobile ? defaultMobileBlock : 'all';
+  const zoomBlock: SeatBlock | 'all' = userZoom && userZoom.stand === standName && userZoom.isMobile === isMobile ? userZoom.block : isMobile ? defaultMobileBlock : 'all';
   const derivedActiveKey = useMemo(
     () => getInitialActiveSeatKey(validSeats, activeSeat, selectedIds),
     [validSeats, activeSeat, selectedIds],
@@ -184,6 +181,8 @@ export function SeatMap(props: SeatMapProps) {
     }
   }, [handleMapFocus, seatByKey, onActiveSeatChange]);
 
+  const rowHighlight = useSeatRowHighlight(validSeats, selectedIds, onSvgFocus);
+
   const isMobileOverview = isMobile && zoomBlock === 'all';
   const shownAlert = errorMessage ?? (limitAttempted && selectedIds.size >= maxSeats
     ? formatLabel(labels.alerts.maxSeatsReached, { max: maxSeats })
@@ -206,17 +205,21 @@ export function SeatMap(props: SeatMapProps) {
           svgRef={svgRef} zoomBlock={zoomBlock} isMobileOverview={isMobileOverview}
           surface={surface} straight={trackShape === 'straight'} validSeats={validSeats} seatByKey={seatByKey}
           selectedIds={selectedIds} activeKey={activeKey} pressingKey={pressingKey}
+          highlightedRows={rowHighlight.highlightedRows}
           standName={standName} priceMinor={priceMinor} currency={currency} locale={locale} labels={labels}
           onFramePointerDown={swipe.onPointerDown} onFramePointerUp={swipe.onPointerUp}
-          onFramePointerCancel={() => { setPressingKey(null); swipe.onPointerCancel(); }}
-          onFramePointerLeave={() => setPressingKey(null)}
+          onFramePointerCancel={() => { setPressingKey(null); rowHighlight.clearHover(); swipe.onPointerCancel(); }}
+          onFramePointerLeave={() => { setPressingKey(null); rowHighlight.clearHover(); }}
           onSvgPointerDown={onSvgPointerDown} onSvgPointerUp={() => setPressingKey(null)}
-          onSvgClick={onSvgClick} onSvgKeyDown={onSvgKeyDown} onSvgFocus={onSvgFocus}
+          onSvgPointerMove={rowHighlight.onPointerMove}
+          onSvgClick={onSvgClick} onSvgKeyDown={onSvgKeyDown} onSvgFocus={rowHighlight.onFocus} onSvgBlur={rowHighlight.onBlur}
           onZoomBlock={(block) => setZoomBlock(block)}
         />
       )}
       {isMobileOverview && validSeats.length > 0 && <p className={styles.overviewHint}>{labels.map.overviewTapHint}</p>}
-      {showHint && !isMobileOverview && <p className={styles.hintText}>{labels.map.keyboardHint}</p>}
+      {!isMobileOverview && validSeats.length > 0 && (
+        <p className={showHint ? styles.hintText : `${styles.hintText} ${styles.hintTextHidden}`} aria-hidden={showHint ? undefined : 'true'}>{labels.map.keyboardHint}</p>
+      )}
       {shownAlert && <p role="alert" className={shared.alertBox}>{shownAlert}</p>}
       <div role="status" aria-live="polite" aria-atomic="true" className={shared.srOnly}>{statusMessage}</div>
     </div>

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { INITIAL_EXTEND_HOLD_STATE } from '@/app/[locale]/checkout/[code]/action-types';
 import { extendHoldAction } from '@/app/[locale]/checkout/[code]/actions';
 import type { Locale } from '@/i18n/routing';
+import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import { Button } from '@/ui/button';
 
 export interface HoldCountdownProps {
@@ -27,12 +28,13 @@ function formatClock(totalSeconds: number): string {
 
 function formatDeadlineTime(iso: string, timezone: string, locale: Locale): string {
   const date = new Date(iso);
-  return new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale === 'ja' ? 'ja-JP' : 'vi-VN', {
+  const clock = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale === 'ja' ? 'ja-JP' : 'vi-VN', {
     timeZone: timezone,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(date);
+  return `${clock} ${formatReadableTimeZoneAbbr(date, timezone, locale)}`;
 }
 
 export function HoldCountdown({

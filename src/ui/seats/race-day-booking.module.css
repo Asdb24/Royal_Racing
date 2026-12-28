@@ -93,55 +93,67 @@
   background: var(--color-mist);
 }
 
-.courseStage {
+.courseStage :global(.rr-stand-tilt) {
   transition: transform 420ms var(--ease-rail);
   transform-origin: center center;
 }
 
-.courseStage[data-focus-stand='bend'] {
+.courseStage[data-focus-stand='bend'] :global(.rr-stand-tilt) {
   transform: rotate(3.5deg) translateX(6px);
 }
 
-.courseStage[data-focus-stand='main'] {
+.courseStage[data-focus-stand='main'] :global(.rr-stand-tilt) {
   transform: rotate(0deg) translateX(0);
 }
 
-.courseStage[data-focus-stand='finish'] {
+.courseStage[data-focus-stand='finish'] :global(.rr-stand-tilt) {
   transform: rotate(-3.5deg) translateX(-6px);
 }
 
-.courseStage[data-focus-stand='standing'] {
+.courseStage[data-focus-stand='standing'] :global(.rr-stand-tilt) {
   transform: rotate(-1.5deg) translateY(-4px);
 }
 
-.courseStageStraight[data-focus-stand='bend'] {
+.courseStage[data-course-direction='right'][data-focus-stand='bend'] :global(.rr-stand-tilt) {
+  transform: rotate(-3.5deg) translateX(-6px);
+}
+
+.courseStage[data-course-direction='right'][data-focus-stand='finish'] :global(.rr-stand-tilt) {
+  transform: rotate(3.5deg) translateX(6px);
+}
+
+.courseStage[data-course-direction='right'][data-focus-stand='standing'] :global(.rr-stand-tilt) {
+  transform: rotate(1.5deg) translateY(-4px);
+}
+
+.courseStageStraight[data-focus-stand='bend'] :global(.rr-stand-tilt) {
   transform: translateX(10px);
 }
 
-.courseStageStraight[data-focus-stand='main'] {
+.courseStageStraight[data-focus-stand='main'] :global(.rr-stand-tilt) {
   transform: translateX(0);
 }
 
-.courseStageStraight[data-focus-stand='finish'] {
+.courseStageStraight[data-focus-stand='finish'] :global(.rr-stand-tilt) {
   transform: translateX(-10px);
 }
 
-.courseStageStraight[data-focus-stand='standing'] {
+.courseStageStraight[data-focus-stand='standing'] :global(.rr-stand-tilt) {
   transform: translateY(-4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .courseStage,
-  .courseStage[data-focus-stand],
-  .courseStageStraight[data-focus-stand] {
+  .courseStage :global(.rr-stand-tilt),
+  .courseStage[data-focus-stand] :global(.rr-stand-tilt),
+  .courseStageStraight[data-focus-stand] :global(.rr-stand-tilt) {
     transition: none;
     transform: none;
   }
 }
 
-:global(html[data-motion='off']) .courseStage,
-:global(html[data-motion='off']) .courseStage[data-focus-stand],
-:global(html[data-motion='off']) .courseStageStraight[data-focus-stand] {
+:global(html[data-motion='off']) .courseStage :global(.rr-stand-tilt),
+:global(html[data-motion='off']) .courseStage[data-focus-stand] :global(.rr-stand-tilt),
+:global(html[data-motion='off']) .courseStageStraight[data-focus-stand] :global(.rr-stand-tilt) {
   transition: none;
   transform: none;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { Link } from '@/i18n/navigation';
 import { formatLabel, type FullSeatMessages } from './labels';
 import { RollingMoney } from './rolling-money';
 import type { CurrencyCode, SeatLocale } from './types';
@@ -18,6 +19,10 @@ export interface StandingPickerProps {
   viewerState: 'guest' | 'unverified' | 'verified';
   verifyHref: string;
   onHold: (count: number) => void;
+  count?: number;
+  onCountChange?: (count: number) => void;
+  checkoutHref?: string | null;
+  checkoutLabel?: string;
 }
 
 export function StandingPicker({
@@ -33,10 +38,16 @@ export function StandingPicker({
   viewerState,
   verifyHref,
   onHold,
+  count: controlledCount,
+  onCountChange,
+  checkoutHref = null,
+  checkoutLabel,
 }: StandingPickerProps) {
   const selectId = useId();
   const maxAllowed = Math.max(0, Math.min(maxTickets, freeCount));
-  const [count, setCount] = useState(1);
+  const [localCount, setLocalCount] = useState(1);
+  const count = controlledCount ?? localCount;
+  const setCount = onCountChange ?? setLocalCount;
   const effectiveCount = Math.min(count, Math.max(1, maxAllowed));
 
   const formatOption = (n: number) => formatLabel(labels.standingOption, { count: n });
@@ -79,15 +90,26 @@ export function StandingPicker({
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={submitting}
-            aria-busy={submitting ? 'true' : undefined}
-            onClick={() => onHold(effectiveCount)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-ink px-6 text-base font-semibold text-paper hover:bg-turf disabled:opacity-60"
-          >
-            {submitting ? labels.holdingAction : labels.standingHoldAction}
-          </button>
+          {checkoutHref && checkoutLabel ? (
+            <Link
+              href={checkoutHref}
+              prefetch={false}
+              data-testid="booking-checkout-link"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] bg-ink px-6 text-base font-semibold text-paper no-underline hover:bg-turf"
+            >
+              {checkoutLabel}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled={submitting}
+              aria-busy={submitting ? 'true' : undefined}
+              onClick={() => onHold(effectiveCount)}
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-ink px-6 text-base font-semibold text-paper hover:bg-turf disabled:opacity-60"
+            >
+              {submitting ? labels.holdingAction : labels.standingHoldAction}
+            </button>
+          )}
         </div>
       )}
 

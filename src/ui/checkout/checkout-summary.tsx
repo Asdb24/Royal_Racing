@@ -126,10 +126,6 @@ export function CheckoutSummary({
           </ul>
           <p className="mt-2 text-sm text-muted">{t('policyNote')}</p>
         </div>
-
-        <p className="mt-4 border-t border-rule pt-3 text-sm font-medium text-ink">
-          {t('demoBannerBody')}
-        </p>
       </div>
     </aside>
   );

@@ -29,7 +29,7 @@
     "seatLabel": "座席",
     "generalAdmission": "立ち見エリア",
     "localTime": "現地：{time}（{tz}）",
-    "viewerTime": "日本：{time}",
+    "viewerTime": "日本時間：{time}",
     "pricePaid": "お支払い額",
     "qrAlt": "チケット {code} のQRコード",
     "qrCaption": "入場口でスキャン",

@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import { eq, sql } from 'drizzle-orm';
 import { orders, raceDays } from '@/db/schema';
+import { isHoldBarHiddenPath } from '@/ui/seats/hold-bar-path';
 import type { SerializedHeldOrder } from './actions';
 
 function noHold() {
@@ -12,6 +13,9 @@ export async function loadActiveHoldForViewer(): Promise<{
   serverTime: string;
 }> {
   const hdrs = await headers();
+  if (isHoldBarHiddenPath(hdrs.get('x-rr-pathname'))) {
+    return noHold();
+  }
   const cookieHeader = hdrs.get('cookie') ?? '';
   if (!/(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/.test(cookieHeader)) {
     return noHold();

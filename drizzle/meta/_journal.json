@@ -78,6 +78,13 @@
       "when": 1798457362592,
       "tag": "0010_admin_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798500000000,
+      "tag": "0011_unify_seller_address",
+      "breakpoints": true
     }
   ]
 }

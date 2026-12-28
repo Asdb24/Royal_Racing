@@ -76,38 +76,23 @@ export function OrderStatusView({
           </div>
         </dl>
 
-        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2 border-t border-ink pt-4">
-          <span className="text-[1.1rem] font-semibold text-ink">{t('totalLabel')}</span>
-          <div className="text-right">
-            <p className="text-[1.3rem] font-semibold tabular-nums text-ink">
-              {formatMoney(order.totalMinor, order.currency, locale)}
-            </p>
-            <p className="text-sm text-muted">
-              {t('taxIncludedNote', {
-                tax: formatMoney(tax.taxMinor, order.currency, locale),
-                rate: formatTaxPercent(order.taxRateBps),
-              })}
-            </p>
-          </div>
-        </div>
-
         {order.addOns.length > 0 ? (
-          <div className="mt-4 border-t border-rule pt-4">
+          <div className="mt-5 border-t border-rule pt-4">
             <h3 className="text-base font-semibold text-ink">{t('addOnsHeading')}</h3>
-            <ul className="mt-2 space-y-1 text-base">
+            <ul className="mt-2 space-y-1.5 text-base">
               {order.addOns.map((ao) => {
                 const name =
                   locale === 'ja' ? ao.nameJa : locale === 'vi' ? ao.nameVi : ao.nameEn;
                 return (
                   <li
                     key={ao.raceDayAddOnId}
-                    className="flex flex-wrap justify-between gap-2"
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3"
                   >
-                    <span className="text-ink">
+                    <span className="min-w-0 text-ink">
                       {name} × {ao.quantity}
                       {ao.cancelledAt ? ` (${t('addOnCancelled')})` : ''}
                     </span>
-                    <span className="tabular-nums text-ink">
+                    <span className="whitespace-nowrap text-right tabular-nums text-ink">
                       {formatMoney(ao.totalMinor, order.currency, locale)}
                     </span>
                   </li>
@@ -116,6 +101,22 @@ export function OrderStatusView({
             </ul>
           </div>
         ) : null}
+
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 border-t border-ink pt-4">
+          <span className="min-w-0 text-[1.1rem] font-semibold text-ink">{t('totalLabel')}</span>
+          <span
+            data-testid="order-total-amount"
+            className="whitespace-nowrap text-right text-[1.25rem] font-semibold tabular-nums text-ink"
+          >
+            {formatMoney(order.totalMinor, order.currency, locale)}
+          </span>
+        </div>
+        <p className="mt-1 text-[max(16px,0.9rem)] text-muted">
+          {t('taxIncludedNote', {
+            tax: formatMoney(tax.taxMinor, order.currency, locale),
+            rate: formatTaxPercent(order.taxRateBps),
+          })}
+        </p>
       </section>
 
       <OrderTicketReveal

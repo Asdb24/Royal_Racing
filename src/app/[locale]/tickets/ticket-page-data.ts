@@ -11,6 +11,7 @@ export interface TicketInvoiceLink {
 }
 
 export interface EnrichedTicketItem extends UserTicketItem {
+  venueSlug: string;
   venueSurface: readonly ('turf' | 'dirt' | 'synthetic' | 'jump')[];
   venueDirection: 'left' | 'right' | 'straight';
   partialBeforeHours: number;
@@ -54,6 +55,7 @@ export async function loadTicketsPageData(userId: string): Promise<{
       .select({
         raceDayId: raceDays.id,
         refundPolicy: raceDays.refundPolicy,
+        venueSlug: venues.slug,
         surface: venues.surface,
         direction: venues.direction,
       })
@@ -74,6 +76,7 @@ export async function loadTicketsPageData(userId: string): Promise<{
       const venue = venueByDay.get(item.raceDayId);
       return {
         ...item,
+        venueSlug: venue?.venueSlug ?? '',
         venueSurface: venue?.surface ?? ['dirt'],
         venueDirection: venue?.direction ?? 'left',
         partialBeforeHours: venue?.refundPolicy.partialBeforeHours ?? 48,

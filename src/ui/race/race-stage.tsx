@@ -57,7 +57,6 @@ export function RaceStage({
   canSell = false,
 }: RaceStageProps) {
   const t = useTranslations('home');
-  const saleCopy = resolveSaleCopyKeys(canSell);
   const stageRef = useRef<HTMLElement | null>(null);
   const lensRef = useRef<HTMLDivElement | null>(null);
   const camRef = useRef<HTMLDivElement | null>(null);
@@ -71,6 +70,7 @@ export function RaceStage({
   const [hud, setHud] = useState<RaceHudSnapshot>(INITIAL_HUD);
 
   const activeDay = days[activeIndex] ?? days[0];
+  const saleCopy = resolveSaleCopyKeys(activeDay?.canSell ?? canSell);
   const activeCountry = activeDay?.country;
   const runners = useMemo(
     () => (activeCountry ? runnersByCountry[activeCountry].slice(0, 8) : []),
