@@ -35,6 +35,7 @@ export interface PlannedImport {
   existingHorseTitles: Map<string, ExistingHorseTitle> | null;
   horseTitlePlan: HorseTitlePlan | null;
   jockeyPlan: JockeyPlan | null;
+  existingHorseJockeyCount: number;
   horseJockeyPlan: HorseJockeyPlan | null;
   existingVenueEvents: ExistingVenueEvents | null;
   venueEventPlan: VenueEventPlan | null;

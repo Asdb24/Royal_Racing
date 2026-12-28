@@ -3,6 +3,7 @@ import type { Db } from '@/db/client';
 import { imports } from '@/db/schema';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
 import { executeRetirements } from './retire-exec';
+import { checkRetireThresholds, loadMainRaceByDay } from './retire-safety';
 import { buildRetireTargets } from './retire-targets';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
 
@@ -38,11 +39,29 @@ export async function runRetireTx(
   planned: PlannedImport,
   nowIso: string,
   write: boolean,
+  maxRetire?: number,
 ): Promise<ImportReport> {
+  const thresholdBlocks = checkRetireThresholds(planned, maxRetire);
+  if (thresholdBlocks.length > 0) {
+    const abortedFiles = planned.fileReports.map((rep) => ({
+      file: rep.file,
+      added: 0,
+      changed: 0,
+      missing: rep.missing,
+      retired: [],
+    }));
+    if (write) await logImports(tdb, abortedFiles, false);
+    return { files: abortedFiles, ok: false, blocked: thresholdBlocks };
+  }
+
   const targets = buildRetireTargets(planned);
+  const mainRaceByDay = await loadMainRaceByDay(
+    tdb,
+    targets.races.map((r) => r.raceDayId),
+  );
   if (write) await tdb.execute(sql`SAVEPOINT rr_retire_import`);
   await writeAllEntities(tdb, data, planned, nowIso, { skipImportsLog: true });
-  const blocked = await executeRetirements(tdb, targets);
+  const blocked = await executeRetirements(tdb, targets, mainRaceByDay);
 
   if (blocked.length > 0) {
     if (write) {

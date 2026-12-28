@@ -7,7 +7,7 @@ import { RACE_HEADERS, writeCsv } from './build-shared.mjs';
 import { NAR_NAME_EN, NAR_VENUE_JA_TO_SLUG } from './jp-mappings.mjs';
 
 const NAR_DIRT_SOURCE = 'https://www.jra.go.jp/keiba/program/2027/pdf/bangumi/kouryu.pdf';
-const GRADE_MAP = { Ⅰ: 'G1', Ⅱ: 'G2', Ⅲ: 'G3', '-': 'L' };
+const GRADE_MAP = { Ⅰ: 'G1', Ⅱ: 'G2', Ⅲ: 'G3', '-': '' };
 
 export function parseNarRow(lines, i) {
   const line = lines[i].trim();

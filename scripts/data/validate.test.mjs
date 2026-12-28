@@ -134,7 +134,11 @@ function assertValidRaceRow(r, spec, globalSlugs) {
   assert.ok(r.name_en.length > 0, `${spec.file} empty name_en: ${r.slug}`);
   assert.ok(isReal2027Date(r.on_date), `${spec.file} bad date ${r.on_date}: ${r.slug}`);
   assert.ok(['confirmed', 'tentative'].includes(r.date_status), `${spec.file} bad date_status: ${r.slug}`);
-  assert.ok(['G1', 'G2', 'G3', 'L'].includes(r.grade), `${spec.file} bad grade: ${r.slug}`);
+  const allowedGrades =
+    spec.file.endsWith('nar-dirt.csv') && r.slug === 'oguri-cap-kinen'
+      ? ['']
+      : ['G1', 'G2', 'G3', 'L'];
+  assert.ok(allowedGrades.includes(r.grade), `${spec.file} bad grade: ${r.slug}`);
   assert.ok(['', 'G1', 'G2', 'G3'].includes(r.pending_grade), `${spec.file} bad pending_grade: ${r.slug}`);
   assert.ok(RACE_SURFACE_SET.has(r.surface), `${spec.file} bad surface ${r.surface}: ${r.slug}`);
   assert.ok(['true', 'false'].includes(r.obstacle), `${spec.file} bad obstacle: ${r.slug}`);
@@ -277,7 +281,7 @@ test('grade breakdowns, AGSC 2027 reconciliation, and ABR 73670 spot-checks', ()
   assert.ok(!jraL.some((r) => r.slug === 'capital-stakes'));
 
   const nar = seasonRows.get('data/seasons/2027/nar-dirt.csv');
-  assert.deepEqual(countBy(nar, (r) => r.grade), { G1: 13, G2: 12, G3: 21, L: 1 });
+  assert.deepEqual(countBy(nar, (r) => r.grade), { G1: 13, G2: 12, G3: 21, '': 1 });
   assert.ok(nar.every((r) => r.surface === 'dirt' && r.obstacle === 'false'));
 
   const usG = seasonRows.get('data/seasons/2027/us-graded.csv');

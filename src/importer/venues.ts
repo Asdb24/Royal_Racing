@@ -112,8 +112,8 @@ async function ensureDefaultStands(
 ): Promise<{ standsByVenueId: Map<number, StandRecord[]>; venuesWithNewStands: Set<number> }> {
   const standsByVenueId = new Map<number, StandRecord[]>();
   const venuesWithNewStands = new Set<number>();
-  const gallopVenues = [...venueBySlug.values()].filter((v) => v.discipline === 'gallop');
-  if (gallopVenues.length === 0) {
+  const allVenues = [...venueBySlug.values()];
+  if (allVenues.length === 0) {
     return { standsByVenueId, venuesWithNewStands };
   }
 
@@ -126,7 +126,7 @@ async function ensureDefaultStands(
     standsByVenueId.set(s.venueId, list);
   }
 
-  const missingStands = gallopVenues.flatMap((v) =>
+  const missingStands = allVenues.flatMap((v) =>
     DEFAULT_STANDS.filter((s) => !existingKeys.has(`${v.id}|${s.code}`)).map((s) => ({
       venueId: v.id,
       code: s.code,

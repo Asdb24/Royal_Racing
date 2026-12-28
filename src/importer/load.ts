@@ -48,7 +48,9 @@ function assertUnique<T>(
 }
 
 function normalizeOptional(value: string | null): string | null {
-  return value === null ? null : normalizeSearchText(value);
+  if (value === null) return null;
+  const normalized = normalizeSearchText(value);
+  return normalized.length === 0 ? null : normalized;
 }
 
 export function normalizeRaceRows(rows: readonly ParsedCsvRow<RaceRow>[]): ParsedCsvRow<RaceRow>[] {
@@ -58,6 +60,7 @@ export function normalizeRaceRows(rows: readonly ParsedCsvRow<RaceRow>[]): Parse
       ...entry.data,
       name_en: normalizeSearchText(entry.data.name_en),
       name_ja: entry.data.name_ja === null ? null : normalizeJapaneseRaceName(entry.data.name_ja),
+      local_grade: normalizeOptional(entry.data.local_grade),
     },
   }));
 }
@@ -93,7 +96,7 @@ function loadSeasonYearFiles(seasonsRoot: string, yearName: string): LoadedSeaso
       const prev = seenRaceSlugs.get(entry.data.slug);
       if (prev !== undefined) {
         yearErrors.push(
-          `${relFile} dòng ${entry.line}: trùng slug giải "${entry.data.slug}" (đã gặp ở ${prev})`,
+          `${relFile} dòng ${entry.line}: trùng slug giải "${entry.data.slug}" trong mùa ${yearName} (đã gặp ở ${prev})`,
         );
       } else {
         seenRaceSlugs.set(entry.data.slug, `${relFile} dòng ${entry.line}`);

@@ -46,6 +46,8 @@ export interface RetireBlock {
   key: string;
   table: string;
   referencedBy: string[];
+  raceDaySlug?: string;
+  reason?: string;
 }
 
 export interface ImportReport {

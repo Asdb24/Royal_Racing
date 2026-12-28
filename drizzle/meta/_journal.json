@@ -22,6 +22,13 @@
       "when": 1798433918529,
       "tag": "0002_woozy_magneto",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798449944048,
+      "tag": "0003_aberrant_mentor",
+      "breakpoints": true
     }
   ]
 }

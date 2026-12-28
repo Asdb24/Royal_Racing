@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { and, eq, inArray, ne, or } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, stands, venues } from '@/db/schema';
@@ -37,7 +37,8 @@ async function gradesOf(
     if (filter.sourceGroup && r.sourceGroup !== filter.sourceGroup) continue;
     if (filter.obstacle !== undefined && r.obstacle !== filter.obstacle) continue;
     if (filter.country && r.country !== filter.country) continue;
-    counts[r.grade] = (counts[r.grade] ?? 0) + 1;
+    const key = r.grade ?? 'ungraded';
+    counts[key] = (counts[key] ?? 0) + 1;
   }
   return counts;
 }
@@ -81,11 +82,11 @@ beforeAll(async () => {
 }, 30_000);
 
 describe('2027 real dataset totals and idempotency', () => {
-  it('imports exact totals: 866 races, 156 venues, 506 race days, 476 stands', async () => {
-    expect((await db.select({ id: races.id }).from(races)).length).toBe(866);
+  it('imports exact totals: 1197 races, 156 venues, 760 race days, 624 stands', async () => {
+    expect((await db.select({ id: races.id }).from(races)).length).toBe(1197);
     expect((await db.select({ id: venues.id }).from(venues)).length).toBe(156);
-    expect((await db.select({ id: raceDays.id }).from(raceDays)).length).toBe(506);
-    expect((await db.select({ id: stands.id }).from(stands)).length).toBe(476);
+    expect((await db.select({ id: raceDays.id }).from(raceDays)).length).toBe(760);
+    expect((await db.select({ id: stands.id }).from(stands)).length).toBe(624);
     expect(await countByOrganiser(db, 'JRA')).toBe(10);
     expect(await countByOrganiser(db, 'NAR')).toBe(15);
     expect(await countByOrganiser(db, 'US')).toBe(131);
@@ -95,15 +96,18 @@ describe('2027 real dataset totals and idempotency', () => {
     ['jra-graded', 141],
     ['jra-listed', 62],
     ['nar-dirt', 47],
+    ['nar-local', 202],
+    ['banei', 27],
     ['us-graded', 408],
     ['us-listed', 208],
+    ['us-harness', 102],
   ])('%s has %i races', async (group, expected) => {
     expect(await countRaces(db, group)).toBe(expected);
   });
 
   it('matches country and grade breakdowns', async () => {
-    expect(await gradesOf(db, { country: 'US' })).toEqual({ G1: 92, G2: 124, G3: 192, L: 208 });
-    expect(await gradesOf(db, { country: 'JP' })).toEqual({ G1: 39, G2: 53, G3: 94, L: 64 });
+    expect(await gradesOf(db, { country: 'US' })).toEqual({ G1: 92, G2: 124, G3: 192, L: 208, ungraded: 102 });
+    expect(await gradesOf(db, { country: 'JP' })).toEqual({ G1: 39, G2: 53, G3: 94, L: 63, ungraded: 230 });
     expect(await gradesOf(db, { sourceGroup: 'jra-graded', obstacle: false })).toEqual({
       G1: 24,
       G2: 38,
@@ -115,34 +119,37 @@ describe('2027 real dataset totals and idempotency', () => {
       G2: 3,
       G3: 5,
     });
-    expect(await gradesOf(db, { sourceGroup: 'nar-dirt' })).toEqual({ G1: 13, G2: 12, G3: 21, L: 1 });
+    expect(await gradesOf(db, { sourceGroup: 'nar-dirt' })).toEqual({ G1: 13, G2: 12, G3: 21, ungraded: 1 });
   });
 });
 
 describe('2027 real dataset eligibility and idempotency', () => {
-  it('gives closed, suspended, and non-gallop venues zero on-sale race days', async () => {
-    const nonRacingVenues = await db
+  it('gives closed and suspended venues zero on-sale race days and tracks dual discipline', async () => {
+    const inactiveVenues = await db
       .select({ id: venues.id, slug: venues.slug })
       .from(venues)
-      .where(
-        or(
-          eq(venues.status, 'closed'),
-          eq(venues.status, 'suspended'),
-          ne(venues.discipline, 'gallop'),
-        ),
-      );
-    expect(nonRacingVenues.length).toBeGreaterThan(0);
+      .where(or(eq(venues.status, 'closed'), eq(venues.status, 'suspended')));
+    expect(inactiveVenues.length).toBeGreaterThan(0);
 
     const onSaleDays = await db
       .select({ id: raceDays.id })
       .from(raceDays)
       .where(
         and(
-          inArray(raceDays.venueId, nonRacingVenues.map((v) => v.id)),
+          inArray(raceDays.venueId, inactiveVenues.map((v) => v.id)),
           eq(raceDays.status, 'on_sale'),
         ),
       );
     expect(onSaleDays).toHaveLength(0);
+
+    const meadowlandsRaces = await db
+      .select({ discipline: races.discipline, venueDiscipline: venues.discipline })
+      .from(races)
+      .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+      .innerJoin(venues, eq(raceDays.venueId, venues.id))
+      .where(eq(venues.slug, 'meadowlands'));
+    expect(meadowlandsRaces).toHaveLength(54);
+    expect(meadowlandsRaces.every((r) => r.discipline === 'harness' && r.venueDiscipline === 'gallop')).toBe(true);
   });
 
   it('reports zero changes on check and re-import of real data', async () => {
@@ -212,6 +219,8 @@ describe('2027 Oguri Cap Kinen', () => {
         onDate: raceDays.onDate,
         dateStatus: races.dateStatus,
         grade: races.grade,
+        localGrade: races.localGrade,
+        discipline: races.discipline,
         surface: races.surface,
         distanceM: races.distanceM,
         obstacle: races.obstacle,
@@ -228,7 +237,9 @@ describe('2027 Oguri Cap Kinen', () => {
       venue: 'kasamatsu',
       onDate: '2027-05-27',
       dateStatus: 'confirmed',
-      grade: 'L',
+      grade: null,
+      localGrade: null,
+      discipline: 'gallop',
       surface: 'dirt',
       distanceM: 1400,
       obstacle: false,

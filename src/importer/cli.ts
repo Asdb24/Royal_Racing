@@ -28,9 +28,13 @@ function formatReport(report: ImportReport): string {
   if (report.blocked && report.blocked.length > 0) {
     lines.push('blocked references:');
     for (const b of report.blocked) {
-      lines.push(`  - ${b.file} [${b.key}] (${b.table}) referenced by ${b.referencedBy.join(', ')}`);
+      lines.push(
+        b.reason
+          ? `  - ${b.reason}`
+          : `  - ${b.file} [${b.key}] (${b.table}) referenced by ${b.referencedBy.join(', ')}`,
+      );
     }
-    lines.push('status: FAILED (retired rows are still referenced)');
+    lines.push('status: FAILED (retire blocked)');
   } else {
     lines.push(`status: ${report.ok ? 'OK' : 'FAILED (missing rows detected)'}`);
   }
@@ -63,12 +67,39 @@ async function runProjectCommand(database: Db, args: readonly string[]): Promise
   console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
 }
 
+export function parseMaxRetireArg(args: readonly string[]): number | undefined {
+  let raw: string | undefined;
+  let seen = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === '--max-retire') {
+      if (seen) throw new Error('Duplicate --max-retire flag');
+      seen = true;
+      raw = args[i + 1];
+      i++;
+    } else if (arg.startsWith('--max-retire=')) {
+      if (seen) throw new Error('Duplicate --max-retire flag');
+      seen = true;
+      raw = arg.slice('--max-retire='.length);
+    }
+  }
+  if (!seen) return undefined;
+  if (raw === undefined || !/^\d+$/.test(raw)) {
+    throw new Error('--max-retire requires a non-negative integer');
+  }
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value)) {
+    throw new Error('--max-retire value is out of safe integer range');
+  }
+  return value;
+}
+
 async function runCli(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args[0];
   if (command !== 'check' && command !== 'import' && command !== 'project') {
     throw new Error(
-      'Usage: cli.ts <check|import> [--dir <path>] [--allow-missing | --retire-missing] | project <toYear> [--from <fromYear>]',
+      'Usage: cli.ts <check|import> [--dir <path>] [--allow-missing | --retire-missing [--max-retire <n>]] | project <toYear> [--from <fromYear>]',
     );
   }
 
@@ -88,12 +119,13 @@ async function runCli(): Promise<void> {
     const dir = parseDirArg(args.slice(1));
     const allowMissing = args.includes('--allow-missing');
     const retireMissing = args.includes('--retire-missing');
+    const maxRetire = parseMaxRetireArg(args.slice(1));
     if (allowMissing && retireMissing) {
       throw new Error('Cannot combine --allow-missing and --retire-missing');
     }
     const write = command === 'import';
 
-    const report = await importAll(database, dir, { write, allowMissing, retireMissing });
+    const report = await importAll(database, dir, { write, allowMissing, retireMissing, maxRetire });
     console.log(formatReport(report));
     if (!report.ok) {
       process.exitCode = 1;

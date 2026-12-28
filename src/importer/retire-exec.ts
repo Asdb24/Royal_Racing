@@ -16,16 +16,17 @@ import {
   findReferencingSourcesForPairs,
   findReferencingSourcesViaChild,
   loadIncomingForeignKeys,
-  type ForeignKeyEdge,
 } from './fk-refs';
 import { reconcileDepartedRaceDays } from './race-day-reconcile';
+import {
+  buildRaceBlock,
+  findDayExternalRefs,
+  findEmptyDayIds,
+  type FkContext,
+  type MainRaceMeta,
+} from './retire-safety';
 import type { RetireItem, RetireRaceItem, RetireTargets } from './retire-targets';
 import type { RetireBlock } from './types';
-
-interface FkContext {
-  currentSchema: string;
-  edges: ForeignKeyEdge[];
-}
 
 function mergeIdRefs(target: Map<number, Set<string>>, additions: ReadonlyMap<number, string[]>): void {
   for (const [id, refs] of additions) {
@@ -123,66 +124,34 @@ async function retireById(
   }
 }
 
-async function findEmptyDayIds(
-  tx: Db,
-  items: readonly RetireRaceItem[],
-): Promise<number[]> {
-  const missingCountByDay = new Map<number, number>();
-  for (const item of items) {
-    missingCountByDay.set(item.raceDayId, (missingCountByDay.get(item.raceDayId) ?? 0) + 1);
-  }
-  const dayIds = [...missingCountByDay.keys()];
-  const totalByDay = new Map<number, number>();
-  for (const batch of chunks(dayIds)) {
-    const res = await tx.execute(sql`
-      SELECT race_day_id::int AS day_id, count(*)::int AS cnt
-      FROM races WHERE race_day_id IN (${sql.join(batch.map((id) => sql`${id}::int`), sql`, `)})
-      GROUP BY race_day_id
-    `);
-    for (const row of (res as unknown as { rows: Array<{ day_id: number; cnt: number }> }).rows) {
-      totalByDay.set(row.day_id, row.cnt);
-    }
-  }
-  return dayIds.filter((id) => totalByDay.get(id) === missingCountByDay.get(id));
-}
-
 async function retireRaces(
   tx: Db,
   fk: FkContext,
   items: readonly RetireRaceItem[],
+  mainRaceByDay: ReadonlyMap<number, MainRaceMeta>,
   blocked: RetireBlock[],
 ): Promise<void> {
   if (items.length === 0) return;
   const raceRefs = await findReferencingSourcesById(tx, fk.edges, fk.currentSchema, 'races', items.map((i) => i.id));
-  const emptyDayIds = await findEmptyDayIds(tx, items);
-  const emptyDayRefs = new Map<number, Set<string>>();
-  if (emptyDayIds.length > 0) {
-    mergeIdRefs(
-      emptyDayRefs,
-      await findReferencingSourcesById(tx, fk.edges, fk.currentSchema, 'race_days', emptyDayIds, new Set(['races', 'race_day_stands'])),
-    );
-    mergeIdRefs(
-      emptyDayRefs,
-      await findReferencingSourcesViaChild(tx, fk.edges, fk.currentSchema, 'race_day_stands', 'race_day_id', emptyDayIds),
-    );
-  }
+  const emptyDayIds = new Set(await findEmptyDayIds(tx, items));
+  const guardedDayIds = [...new Set(
+    items.filter((i) => emptyDayIds.has(i.raceDayId) || mainRaceByDay.get(i.raceDayId)?.mainRaceId === i.id).map((i) => i.raceDayId),
+  )];
+  const dayRefs = await findDayExternalRefs(tx, fk, guardedDayIds);
 
   const unblocked: RetireRaceItem[] = [];
   for (const item of items) {
-    const combined = new Set<string>([...(raceRefs.get(item.id) ?? []), ...(emptyDayRefs.get(item.raceDayId) ?? [])]);
-    if (combined.size > 0) {
-      blocked.push({ file: item.file, key: item.key, table: 'races', referencedBy: [...combined].sort() });
-    } else {
-      unblocked.push(item);
-    }
+    const mainMeta = mainRaceByDay.get(item.raceDayId);
+    const guardDay = emptyDayIds.has(item.raceDayId) || mainMeta?.mainRaceId === item.id;
+    const block = buildRaceBlock(item, raceRefs.get(item.id) ?? [], guardDay ? dayRefs.get(item.raceDayId) : undefined, mainMeta);
+    if (block) blocked.push(block);
+    else unblocked.push(item);
   }
   for (const batch of chunks(unblocked.map((i) => i.id))) {
     await tx.delete(races).where(inArray(races.id, batch));
   }
   await reconcileDepartedRaceDays(tx, new Set(unblocked.map((i) => i.raceDayId)));
-
-  const candidateSeriesIds = [...new Set(unblocked.map((i) => i.seriesId))];
-  await cleanupEmptyRaceSeries(tx, fk, candidateSeriesIds, unblocked, blocked);
+  await cleanupEmptyRaceSeries(tx, fk, [...new Set(unblocked.map((i) => i.seriesId))], unblocked, blocked);
 }
 
 async function cleanupEmptyRaceSeries(
@@ -218,7 +187,11 @@ async function cleanupEmptyRaceSeries(
   }
 }
 
-export async function executeRetirements(tx: Db, targets: RetireTargets): Promise<RetireBlock[]> {
+export async function executeRetirements(
+  tx: Db,
+  targets: RetireTargets,
+  mainRaceByDay: ReadonlyMap<number, MainRaceMeta>,
+): Promise<RetireBlock[]> {
   const fk = await loadIncomingForeignKeys(tx);
   const blocked: RetireBlock[] = [];
 
@@ -234,7 +207,7 @@ export async function executeRetirements(tx: Db, targets: RetireTargets): Promis
     { excludeInternal: new Set(['venue_event_horses']), children: [{ table: 'venue_event_horses', parentCol: 'event_id' }] },
     blocked,
   );
-  await retireRaces(tx, fk, targets.races, blocked);
+  await retireRaces(tx, fk, targets.races, mainRaceByDay, blocked);
   await retireById(
     tx, fk, 'jockeys', targets.jockeys,
     async (ids) => { await tx.delete(jockeys).where(inArray(jockeys.id, ids)); },

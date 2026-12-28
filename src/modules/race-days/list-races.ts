@@ -1,8 +1,8 @@
-import { and, asc, eq, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { normalizeSearchText } from '@/db/text';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
-import { escapeLikePattern, type RaceWhen, type SeasonFilters } from './filters';
+import { escapeLikePattern, type Discipline, type RaceWhen, type SeasonFilters } from './filters';
 import { gradeRankSql, type RaceListItem, type RaceListResult } from './types';
 
 const PAGE_SIZE = 24;
@@ -23,7 +23,9 @@ function buildRaceConditions(filters: SeasonFilters, nowIso: string): SQL[] {
   if (region.length > 0) {
     conditions.push(sql`lower(${venues.region}) = lower(${region})`);
   }
-  if (filters.grade) {
+  if (filters.grade === 'ungraded') {
+    conditions.push(isNull(races.grade));
+  } else if (filters.grade) {
     conditions.push(eq(races.grade, filters.grade));
   }
   if (filters.surface) {
@@ -73,6 +75,8 @@ async function fetchClampedRacePage(db: Db, whereClause: SQL | undefined, reques
         raceDayDateStatus: sql<'confirmed' | 'tentative'>`${raceDays.dateStatus}`.as('race_day_date_status'),
         status: raceDays.status,
         grade: races.grade,
+        localGrade: races.localGrade,
+        discipline: sql<Discipline>`${races.discipline}`.as('race_discipline'),
         pendingGrade: races.pendingGrade,
         surface: races.surface,
         distanceM: races.distanceM,
@@ -120,6 +124,8 @@ function toRaceListItems(
     raceDayDateStatus: row.raceDayDateStatus,
     status: row.status,
     grade: row.grade,
+    localGrade: row.localGrade,
+    discipline: row.discipline,
     pendingGrade: row.pendingGrade,
     surface: row.surface,
     distanceM: row.distanceM,

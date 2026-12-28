@@ -30,6 +30,9 @@ export const sourceGroupEnum = pgEnum('source_group', [
   'nar-dirt',
   'us-graded',
   'us-listed',
+  'nar-local',
+  'banei',
+  'us-harness',
 ]);
 export const standCodeEnum = pgEnum('stand_code', ['bend', 'main', 'finish', 'standing']);
 export const standKindEnum = pgEnum('stand_kind', ['reserved', 'general']);

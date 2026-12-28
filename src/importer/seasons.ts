@@ -11,7 +11,7 @@ import {
 import { chunks, sqlLocalTimestamp } from './batch';
 import type { ParsedCsvRow } from './csv';
 import { reconcileDepartedRaceDays } from './race-day-reconcile';
-import type { RaceRow } from './rows';
+import { DISCIPLINE_BY_SOURCE_GROUP, type RaceRow } from './rows';
 import {
   aggregateRaceDays,
   seedRaceDayStands,
@@ -53,6 +53,8 @@ const RACE_UPDATE_SET = {
   startsAt: sql`excluded.starts_at`,
   dateStatus: sql`excluded.date_status`,
   grade: sql`excluded.grade`,
+  localGrade: sql`excluded.local_grade`,
+  discipline: sql`excluded.discipline`,
   obstacle: sql`excluded.obstacle`,
   distanceM: sql`excluded.distance_m`,
   surface: sql`excluded.surface`,
@@ -180,6 +182,8 @@ function toRaceValues(
     startsAt: r.start_local === null ? null : sqlLocalTimestamp(r.on_date, r.start_local, v.timezone),
     dateStatus: r.date_status,
     grade: r.grade,
+    localGrade: r.local_grade,
+    discipline: DISCIPLINE_BY_SOURCE_GROUP[fp.sourceGroup],
     obstacle: r.obstacle,
     distanceM: r.distance_m,
     surface: r.surface,
