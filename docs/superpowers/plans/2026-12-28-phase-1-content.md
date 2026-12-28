@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Web có đủ 25 trường đua và 248 giải Nhật năm 2027 trong PostgreSQL, trang chủ có cuộc đua chuyển động, cùng các trang mùa giải, ngày đua, trường đua, ngựa và nài.
+**Goal:** Web có đủ 25 trường đua và 249 giải Nhật năm 2027 trong PostgreSQL, trang chủ có cuộc đua chuyển động, cùng các trang mùa giải, ngày đua, trường đua, ngựa và nài.
 
 **Architecture:** Dữ liệu gốc là CSV trong `data/`, vào database qua một lệnh nhập chạy lại được. `modules/catalog` và `modules/race-days` chỉ đọc. Mô phỏng cuộc đua gồm phần tính thuần (`engine`) và phần vẽ canvas (`draw`), nối nhau bằng một component.
 
@@ -13,12 +13,14 @@
 ## Global Constraints
 
 - Mọi ràng buộc của giai đoạn 0 vẫn áp dụng.
-- Số lượng phải khớp: **25** trường đua Nhật; **141** giải JRA phân hạng, **61** giải JRA Listed (62 trừ Capital Stakes), **46** giải đường cát địa phương. Tổng **248**.
+- Số lượng phải khớp: **25** trường đua Nhật; **141** giải JRA phân hạng, **62** giải JRA Listed (Capital Stakes nằm bảng riêng, đã tính ở nhóm phân hạng), **46** giải đường cát địa phương. Tổng **249**.
 - Chỉ lấy dữ kiện: tên, ngày, nơi, cự ly, mặt sân, hạng. Không chép bài viết, ảnh, logo. Đoạn kể lịch sử tự viết.
 - Sự kiện lịch sử không có nguồn thì database từ chối.
-- Ngày chưa công bố hiện chữ "dự kiến" (vi), "provisional" (en).
-- Hiện giờ địa phương trường đua và giờ Việt Nam.
-- Cuộc đua ghi rõ: "Mô phỏng giữa các nhà vô địch nhiều thời" / "Simulation between champions of different eras".
+- Ba ngôn ngữ `en` (mặc định), `ja`, `vi`. Tên riêng theo mục 6 bản thiết kế.
+- Ngày chưa công bố hiện chữ "provisional" (en), "予定" (ja), "dự kiến" (vi).
+- Hiện giờ địa phương trường đua, kèm giờ New York (en), Tokyo (ja) hoặc Việt Nam (vi); trùng thì hiện một.
+- Chuyển động theo mục 6 bản thiết kế: cảnh mở đầu ở Task 9, bộ lọc ở Task 10, dòng thời gian và bay từ thẻ vào chi tiết ở Task 10 và 11. Mỗi phần có test cho giảm chuyển động và cho bấm trong lúc đang chuyển.
+- Cuộc đua ghi rõ: "Simulation between champions of different eras" / "時代を超えた名馬たちによるシミュレーション" / "Mô phỏng giữa các nhà vô địch nhiều thời".
 - Giá là số demo: US $45, $120, $280; JP ¥4,000, ¥12,000, ¥30,000 cho Khán đài Khúc cua, Khán đài chính, Khán đài Đích; vé đứng $25 và ¥2,000.
 - Trang đọc database gọi `await connection()` từ `next/server` để không bị dựng lúc build.
 
@@ -65,7 +67,7 @@ src/app/[locale]/{page,season,race-days/[slug],venues,venues/[slug],horses,horse
 | Bảng | Cột |
 |---|---|
 | `venues` | slug, nameEn, nameJa?, country (`US`/`JP`), region, timezone, lat, lng, surface (`dirt`/`turf`/`both`), direction (`left`/`right`/`straight`), discipline (`gallop`/`harness`/`banei`), organiser (`JRA`/`NAR`/`US`), status (`active`/`seasonal`/`suspended`/`closed`), circumferenceM?, sourceUrl |
-| `venue_events` | venueId, year, onDate?, kind (`founding`/`record`/`victory`/`shock`/`building`), titleVi, titleEn, bodyVi, bodyEn, featured, sourceUrl; duy nhất (venueId, year, titleEn) |
+| `venue_events` | venueId, year, onDate?, kind (`founding`/`record`/`victory`/`shock`/`building`), titleEn, titleJa, titleVi, bodyEn, bodyJa, bodyVi, featured, sourceUrl; duy nhất (venueId, year, titleEn) |
 | `venue_event_horses` | eventId, horseId |
 | `race_series` | slug, nameEn, nameJa? |
 | `race_days` | slug, venueId, onDate (`date`), firstRaceAt (`timestamptz`), timeEstimated, status (`draft`/`on_sale`/`closed`/`finished`/`cancelled`), dateStatus (`confirmed`/`tentative`); duy nhất (venueId, onDate) |
@@ -74,7 +76,7 @@ src/app/[locale]/{page,season,race-days/[slug],venues,venues/[slug],horses,horse
 | `race_day_stands` | raceDayId, standId, priceMinor, currency (`USD`/`JPY`); duy nhất (raceDayId, standId) |
 | `horses` | slug, name, nameJa?, country, foaledYear, sex (`horse`/`mare`/`gelding`), starts, wins, active, legend, silkPattern, silkColorA, silkColorB, sourceUrl |
 | `horse_titles` | horseId, titleEn, year; duy nhất cả ba |
-| `jockeys` | slug, name, nameJa?, country, noteVi, noteEn, sourceUrl |
+| `jockeys` | slug, name, nameJa?, country, noteEn, noteJa, noteVi, sourceUrl |
 | `horse_jockeys` | horseId, jockeyId |
 | `imports` | startedAt, file, added, changed, missing, ok |
 
@@ -105,7 +107,7 @@ it('một trường đua một ngày chỉ có một ngày đua', async () => { 
 **Interfaces:**
 - Produces:
   - `formatRaceDate(onDate: string, locale: Locale): string`, đầu vào `YYYY-MM-DD`, không đổi theo múi giờ người xem
-  - `formatStart(at: Date, timezone: string, locale: Locale): { local: string; vietnam: string }`, dạng 24 giờ, kèm ngày nếu khác ngày địa phương
+  - `formatStart(at: Date, timezone: string, locale: Locale): { local: string; viewer: string | null }`, `viewer` theo ngôn ngữ, `null` khi trùng giờ địa phương, dạng 24 giờ, kèm ngày nếu khác ngày địa phương
   - `sameIsoWeekday(onDate: string, toYear: number): string`
   - `formatMoney(minor: number, currency: 'USD' | 'JPY', locale: Locale): string`
 
@@ -113,12 +115,15 @@ it('một trường đua một ngày chỉ có một ngày đua', async () => { 
 
 ```ts
 expect(formatRaceDate('2027-05-30', 'vi')).toBe('Chủ nhật, 30/05/2027');
-expect(formatRaceDate('2027-05-30', 'en')).toBe('Sunday, 30 May 2027');
+expect(formatRaceDate('2027-05-30', 'en')).toBe('Sunday, May 30, 2027');
+expect(formatRaceDate('2027-05-30', 'ja')).toBe('2027年5月30日(日)');
+expect(formatStart(new Date('2027-05-30T06:40:00Z'), 'Asia/Tokyo', 'ja')).toEqual({ local: '15:40', viewer: null });
+expect(formatStart(new Date('2027-05-30T06:40:00Z'), 'Asia/Tokyo', 'en')).toEqual({ local: '15:40', viewer: '02:40' });
 // 18:57 ở Louisville là 05:57 hôm sau ở Việt Nam
 expect(formatStart(new Date('2027-05-01T22:57:00Z'), 'America/Kentucky/Louisville', 'vi'))
-  .toEqual({ local: '18:57', vietnam: '05:57, 02/05' });
+  .toEqual({ local: '18:57', viewer: '05:57, 02/05' });
 expect(formatStart(new Date('2027-05-30T06:40:00Z'), 'Asia/Tokyo', 'vi'))
-  .toEqual({ local: '15:40', vietnam: '13:40' });
+  .toEqual({ local: '15:40', viewer: '13:40' });
 expect(sameIsoWeekday('2027-05-01', 2028)).toBe('2028-04-29');
 expect(sameIsoWeekday('2027-12-26', 2028)).toBe('2028-12-24');
 expect(formatMoney(12000, 'USD', 'en')).toBe('$120');
@@ -127,7 +132,7 @@ expect(formatMoney(12000, 'JPY', 'vi')).toBe('¥12,000');
 ```
 
 - [ ] **Step 2: Chạy với hai múi giờ** `TZ=America/Los_Angeles npx vitest run src/lib` và `TZ=Asia/Tokyo npx vitest run src/lib`. Expected: FAIL.
-- [ ] **Step 3: Cài đặt** bằng `Intl.DateTimeFormat`. Tuần 53 mà năm sau không có thì dùng tuần 52. Tiền dùng dấu `,` phần nghìn ở cả hai ngôn ngữ, bỏ phần lẻ khi bằng 0.
+- [ ] **Step 3: Cài đặt** bằng `Intl.DateTimeFormat`. Tuần 53 mà năm sau không có thì dùng tuần 52. Tiền dùng dấu `,` phần nghìn ở cả ba ngôn ngữ, bỏ phần lẻ khi bằng 0.
 - [ ] **Step 4: Chạy lại hai lệnh.** Expected: PASS cả hai.
 - [ ] **Step 5: Commit** `feat: format race dates across timezones`
 
@@ -208,7 +213,7 @@ it('đủ 25 trường đua Nhật', async () => {
   expect(await countVenues(db, { organiser: 'JRA' })).toBe(10);
   expect(await countVenues(db, { organiser: 'NAR' })).toBe(15);
 });
-it.each([['jra-graded', 141], ['jra-listed', 61], ['nar-dirt', 46]])('%s có %i giải', async (g, n) => {
+it.each([['jra-graded', 141], ['jra-listed', 62], ['nar-dirt', 46]])('%s có %i giải', async (g, n) => {
   expect(await countRaces(db, g)).toBe(n);
 });
 it('giải phẳng JRA đúng từng hạng', async () => {
@@ -247,7 +252,7 @@ it('không dùng trùng ngày trong tuần sai', async () => { expect(await week
 
 - [ ] **Step 7: `us-featured.csv`**: Kentucky Derby (G1, dirt, 2012m, 18:57, [nguồn](https://www.kentuckyderby.com/tickets/2027/)) và Belmont Stakes (G1, dirt, 2414m, [nguồn](https://www.nyra.com/belmont/news/nyra-announces-2027-racing-schedule/)). `sourceGroup = us-graded`.
 
-- [ ] **Step 8: Chạy** `npm test -- data && npm run data:import`. Expected: PASS; báo cáo thêm 250 giải; chạy lại thì thêm 0, sửa 0.
+- [ ] **Step 8: Chạy** `npm test -- data && npm run data:import`. Expected: PASS; báo cáo thêm 251 giải; chạy lại thì thêm 0, sửa 0.
 
 - [ ] **Step 9: Đối chiếu tay** 10 giải lấy ngẫu nhiên với trang nguồn, ghi kết quả vào mô tả commit.
 
@@ -276,13 +281,13 @@ it('trường đua chính có từ 8 sự kiện', async () => {
   for (const slug of [...JRA_SLUGS, 'churchill-downs', 'belmont-park']) expect(await countEvents(db, slug), slug).toBeGreaterThanOrEqual(8);
 });
 it('trường đua nào cũng có sự kiện thành lập', async () => { expect(await venuesWithoutFounding(db)).toEqual([]); });
-it('đủ hai ngôn ngữ, mỗi đoạn 2 đến 4 câu', async () => { expect(await badBodies(db)).toEqual([]); });
+it('đủ ba ngôn ngữ, mỗi đoạn 2 đến 4 câu', async () => { expect(await badBodies(db)).toEqual([]); });
 it('ngày sự kiện nằm đúng năm', async () => { expect(await eventsWithWrongYear(db)).toEqual([]); });
 ```
 
 - [ ] **Step 2: Chạy.** Expected: FAIL.
 - [ ] **Step 3: Ngựa và nài.** 16 ngựa và 10 nài từ dòng 163 đến 166 của bản mẫu `docs/superpowers/specs/2026-12-28-royal-racing-mockup.html`. Những số này viết từ trí nhớ: mở nguồn cho **từng dòng** trước khi ghi, ưu tiên trang chính thức. Dữ liệu cũ thuộc Mỹ hoặc Nhật (`git show v1-coursework:server.js`) chỉ thêm khi có nguồn.
-- [ ] **Step 4: Sự kiện lịch sử.** Bắt đầu từ bảng ở mục 5.3 bản thiết kế. Với mỗi sự kiện: mở trang nguồn, xác nhận năm và con số, tự viết đoạn kể hai ngôn ngữ, giọng trung tính. Không tìm được nguồn thì bỏ, không hạ con số của test; nếu một trường đua không đủ 8 thì báo lại chủ repo.
+- [ ] **Step 4: Sự kiện lịch sử.** Bắt đầu từ bảng ở mục 5.3 bản thiết kế. Với mỗi sự kiện: mở trang nguồn, xác nhận năm và con số, tự viết đoạn kể ba ngôn ngữ, giọng trung tính. Không tìm được nguồn thì bỏ, không hạ con số của test; nếu một trường đua không đủ 8 thì báo lại chủ repo.
 - [ ] **Step 5: Kiểm tra nguồn còn mở được**
 
 Run: `npm run data:links` (script nhỏ trong `scripts/data/check-links.ts`, tối đa 4 yêu cầu cùng lúc)
@@ -521,7 +526,7 @@ test('lọc và sắp xếp ngựa', async ({ page }) => { await page.goto('/hor
 - Create: `e2e/quality.spec.ts`
 - Modify: `.github/workflows/ci.yml`, `README.md`, `compose.yaml`
 
-- [ ] **Step 1: Test chung** cho 9 trang, hai ngôn ngữ, ở 360, 768 và 1440px: không kéo ngang, axe không lỗi, không lỗi console, không chuỗi khoá dịch bị lộ. Danh sách: `/`, `/season`, `/race-days/tokyo-2027-05-30`, `/venues`, `/venues/tokyo`, `/horses`, `/horses/deep-impact`, `/jockeys`, `/jockeys/yutaka-take`.
+- [ ] **Step 1: Test chung** cho 9 trang, ba ngôn ngữ, ở 360, 768 và 1440px: không kéo ngang, axe không lỗi, không lỗi console, không chuỗi khoá dịch bị lộ. Danh sách: `/`, `/season`, `/race-days/tokyo-2027-05-30`, `/venues`, `/venues/tokyo`, `/horses`, `/horses/deep-impact`, `/jockeys`, `/jockeys/yutaka-take`.
 
 - [ ] **Step 2: Tốc độ.** Trên bản build, giả lập 4G bằng CDP (1,6 Mbps, độ trễ 150ms), nội dung lớn nhất của trang chủ hiện trong **2500ms**, lấy trung vị 5 lần. Test này chạy riêng, không song song với test khác.
 
@@ -531,7 +536,7 @@ test('lọc và sắp xếp ngựa', async ({ page }) => { await page.goto('/hor
 
 Run: `npm run typecheck && npm run lint && npm test && npm run e2e`
 Expected: tất cả thoát 0.
-Run: `docker compose down && docker compose up -d --build --wait && curl -fsS localhost:3000/en/venues/tokyo | grep -c 1933`
+Run: `docker compose down && docker compose up -d --build --wait && curl -fsS localhost:3000/ja/venues/tokyo | grep -c 1933`
 Expected: từ 1 trở lên.
 
 - [ ] **Step 5: README**: cách nhập dữ liệu, cách thêm mùa mới, bảng nguồn.

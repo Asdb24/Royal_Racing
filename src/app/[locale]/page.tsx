@@ -1,81 +1,86 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { buttonClasses } from '@/ui/button';
-import { Logo } from '@/ui/logo';
-
-const CORE_SECTIONS = [
-  { href: '/season', titleKey: 'seasonTitle', descKey: 'seasonDesc' },
-  { href: '/horses', titleKey: 'horsesTitle', descKey: 'horsesDesc' },
-  { href: '/jockeys', titleKey: 'jockeysTitle', descKey: 'jockeysDesc' },
-  { href: '/venues', titleKey: 'venuesTitle', descKey: 'venuesDesc' },
-] as const;
+import { PageTransition } from '@/ui/page-transition';
+import { TrackHeroArt } from '@/ui/track-hero';
 
 export default async function HomePage() {
   const t = await getTranslations('home');
 
   return (
-    <>
-      <section className="border-b border-line bg-white">
-        <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-5 sm:py-16 md:px-6 lg:px-10 lg:py-20">
-          <div className="max-w-[65ch]">
-            <div className="mb-6 flex flex-wrap items-center gap-4">
-              <Logo size={48} decorative className="shrink-0" />
-              <span className="inline-block border-l-4 border-turf pl-3 text-base font-bold text-ink">
-                {t('eyebrow')}
-              </span>
-            </div>
-            <h1 className="text-4xl font-bold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl">
-              {t('title')}
-            </h1>
-            <p className="mt-4 text-lg leading-[1.6] text-ink sm:text-xl">
-              {t('subtitle')}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/season" className={buttonClasses('primary')}>
-                {t('primaryCta')}
-              </Link>
-              <Link href="/venues" className={buttonClasses('quiet')}>
-                {t('secondaryCta')}
-              </Link>
+    <PageTransition>
+      <div className="mx-auto w-[min(1240px,100%-36px)] min-[900px]:w-[min(1240px,100%-48px)]">
+        <section className="relative mt-8 flex flex-col-reverse gap-8 min-[900px]:mt-10 min-[900px]:block">
+          <div className="-mx-[18px] flex h-[250px] items-end justify-end overflow-hidden min-[900px]:mx-0 min-[900px]:block min-[900px]:h-auto">
+            <div className="relative w-[880px] max-w-none shrink-0 translate-x-[40px] min-[900px]:w-full min-[900px]:translate-x-0">
+              <TrackHeroArt />
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-10 sm:px-5 sm:py-14 md:px-6 lg:px-10">
-        <div className="max-w-[65ch]">
-          <h2 className="text-2xl font-bold leading-[1.2] tracking-[-0.01em] text-ink">
-            {t('sectionsHeading')}
-          </h2>
-          <p className="mt-2 text-base leading-[1.6] text-ink">
-            {t('demoNote')}
-          </p>
-        </div>
-
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          {CORE_SECTIONS.map((section) => (
-            <Link
-              key={section.href}
-              href={section.href}
-              className="group flex min-h-[44px] flex-col justify-between rounded-[12px] border border-line bg-white p-6 transition-colors hover:border-ink"
+          <div className="flex flex-col items-start text-left min-[900px]:absolute min-[900px]:inset-x-[21%] min-[900px]:top-[25%] min-[900px]:bottom-[27%] min-[900px]:items-center min-[900px]:justify-center min-[900px]:text-center">
+            <h1
+              tabIndex={-1}
+              className="text-[clamp(2.4rem,5vw,4.1rem)] font-semibold text-ink"
             >
-              <div>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-xl font-bold text-ink underline-offset-4 group-hover:underline">
-                    {t(`sections.${section.titleKey}`)}
-                  </h3>
-                  <span className="border border-line bg-page px-2.5 py-0.5 text-sm font-medium text-ink">
-                    {t('statusLabel')}
-                  </span>
-                </div>
-                <p className="mt-3 text-base leading-[1.6] text-ink">
-                  {t(`sections.${section.descKey}`)}
-                </p>
-              </div>
+              {t('heroTitle')}
+            </h1>
+            <p className="rr-prose mt-3.5 mb-6 text-[1.1rem] leading-[1.55] text-ink">
+              {t('heroSubtitle')}
+            </p>
+            <a href="#how-to-buy" className={`${buttonClasses('primary')} w-full min-[900px]:w-auto`}>
+              {t('heroCta')}
+            </a>
+          </div>
+        </section>
+
+        <p className="rr-prose mt-6 text-muted">
+          {t('demoNote')}
+        </p>
+
+        <section
+          id="how-to-buy"
+          aria-labelledby="how-to-buy-heading"
+          className="pt-20 min-[900px]:pt-28"
+        >
+          <h2
+            id="how-to-buy-heading"
+            className="text-[clamp(2rem,3.6vw,3rem)] font-semibold text-ink"
+          >
+            {t('howTitle')}
+          </h2>
+
+          <ol className="mt-10 grid list-none grid-cols-1 gap-10 p-0 min-[900px]:grid-cols-3 min-[900px]:gap-12">
+            {[
+              { number: '1', title: t('s1'), body: t('s1b') },
+              { number: '2', title: t('s2'), body: t('s2b') },
+              { number: '3', title: t('s3'), body: t('s3b') },
+            ].map((step) => (
+              <li key={step.number}>
+                <span
+                  aria-hidden="true"
+                  className="mb-4 block text-[3.4rem] leading-none font-medium tracking-[-0.04em] text-ink tabular-nums"
+                >
+                  {step.number}
+                </span>
+                <h3 className="mb-2 text-[1.3rem] font-semibold text-ink">
+                  {step.title}
+                </h3>
+                <p className="max-w-[36ch] text-muted">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+
+          <p className="mt-10">
+            <Link
+              href="/glossary"
+              transitionTypes={['nav-forward']}
+              className={buttonClasses('quiet')}
+            >
+              {t('glossaryLink')}
             </Link>
-          ))}
-        </div>
-      </section>
-    </>
+          </p>
+        </section>
+      </div>
+    </PageTransition>
   );
 }

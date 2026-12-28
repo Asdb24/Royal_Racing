@@ -1,50 +1,41 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const viewports = [320, 360, 768, 1024, 1200, 1440] as const;
+const viewports = [320, 360, 768, 1024, 1200, 1280, 1440] as const;
+
+async function assertNoHeaderOverlap(page: import('@playwright/test').Page) {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBe(true);
+  const boxes = await page
+    .getByRole('banner')
+    .getByRole('link')
+    .evaluateAll((els) =>
+      els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()),
+    );
+  for (const [i, a] of boxes.entries()) {
+    for (const b of boxes.slice(i + 1)) {
+      expect(
+        a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,
+      ).toBe(true);
+    }
+  }
+}
 
 for (const width of viewports) {
   test(`menu không đè nhau ở ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-    ).toBe(true);
-    const boxes = await page
-      .getByRole('banner')
-      .getByRole('link')
-      .evaluateAll((els) =>
-        els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()),
-      );
-    for (const [i, a] of boxes.entries()) {
-      for (const b of boxes.slice(i + 1)) {
-        expect(
-          a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,
-        ).toBe(true);
-      }
-    }
+    await assertNoHeaderOverlap(page);
   });
 }
 
-test('menu tiếng Nhật và tiếng Việt không đè nhau ở 1200px', async ({ page }) => {
+test('menu tiếng Nhật và tiếng Việt không đè nhau ở 1024px đến 1280px', async ({ page }) => {
   for (const path of ['/ja', '/vi']) {
-    await page.setViewportSize({ width: 1200, height: 800 });
-    await page.goto(path);
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-    ).toBe(true);
-    const boxes = await page
-      .getByRole('banner')
-      .getByRole('link')
-      .evaluateAll((els) =>
-        els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().toJSON()),
-      );
-    for (const [i, a] of boxes.entries()) {
-      for (const b of boxes.slice(i + 1)) {
-        expect(
-          a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,
-        ).toBe(true);
-      }
+    for (const width of [1024, 1200, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await assertNoHeaderOverlap(page);
     }
   }
 });
@@ -80,15 +71,15 @@ test('mọi trang ghi rõ là demo', async ({ page }) => {
   const cases = [
     {
       path: '/',
-      text: 'No real tickets are sold. Not affiliated with any race organiser',
+      text: 'no real tickets are sold, and it is not affiliated with any race organiser',
     },
     {
       path: '/ja',
-      text: '実際の指定席・入場券の販売は行っておらず、各主催者とは一切関係ありません',
+      text: '実際のチケットは販売していません。各競馬主催者とは一切関係ありません',
     },
     {
       path: '/vi',
-      text: 'Không bán vé thật, không liên kết với ban tổ chức',
+      text: 'không bán vé thật và không liên kết với bất kỳ ban tổ chức nào',
     },
   ];
 
@@ -98,33 +89,59 @@ test('mọi trang ghi rõ là demo', async ({ page }) => {
   }
 });
 
-test('không lỗi tiếp cận WCAG 2.2 AAA trên cả 3 ngôn ngữ', async ({ page }) => {
-  for (const path of ['/', '/ja', '/vi', '/vi/abc']) {
+test('không lỗi tiếp cận WCAG 2.2 AAA và best-practice trên cả 3 ngôn ngữ', async ({ page }) => {
+  const paths = [
+    '/',
+    '/ja',
+    '/vi',
+    '/glossary',
+    '/ja/glossary',
+    '/vi/glossary',
+    '/accessibility',
+    '/ja/accessibility',
+    '/vi/accessibility',
+    '/help',
+    '/ja/help',
+    '/vi/help',
+    '/vi/abc',
+  ];
+
+  for (const path of paths) {
     await page.goto(path);
     const result = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'wcag2aaa'])
+      .withTags([
+        'wcag2a',
+        'wcag2aa',
+        'wcag2aaa',
+        'wcag21a',
+        'wcag21aa',
+        'wcag22aa',
+        'best-practice',
+      ])
       .analyze();
-    expect(result.violations).toEqual([]);
+    expect(result.violations, `Axe violations on ${path}`).toEqual([]);
   }
 });
 
 test('mọi liên kết và nút hiển thị đạt tối thiểu 44x44px (WCAG 2.5.5)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  const smallTargets = await page
-    .locator('header a, main a, main button')
-    .evaluateAll((els) =>
-      els
-        .filter((el) => el.checkVisibility())
-        .map((el) => {
-          const rect = el.getBoundingClientRect();
-          return {
-            text: el.textContent?.trim() ?? '',
-            width: Math.round(rect.width),
-            height: Math.round(rect.height),
-          };
-        })
-        .filter((item) => item.width < 44 || item.height < 44),
-    );
-  expect(smallTargets).toEqual([]);
+  for (const path of ['/', '/glossary', '/accessibility', '/help']) {
+    await page.goto(path);
+    const smallTargets = await page
+      .locator('header a, main a, main button, footer a, footer label')
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.checkVisibility())
+          .map((el) => {
+            const rect = el.getBoundingClientRect();
+            return {
+              text: el.textContent?.trim() ?? '',
+              width: Math.round(rect.width),
+              height: Math.round(rect.height),
+            };
+          })
+          .filter((item) => item.width < 44 || item.height < 44),
+      );
+    expect(smallTargets, `Small targets on ${path}`).toEqual([]);
+  }
 });
