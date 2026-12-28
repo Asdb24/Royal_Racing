@@ -237,7 +237,7 @@ it('mốc giờ trôi qua giữa lúc xem và lúc bấm: AMOUNT_CHANGED, chưa 
 it('huỷ xong ghế trống ngay và người khác mua được', ...);
 it('vé của người khác: NOT_FOUND', ...);
 it('huỷ ngày đua có 200 đơn, dừng giữa chừng rồi chạy lại: mỗi đơn hoàn đúng một lần', ...);
-it('đơn đã huỷ 1 vé hoàn 50%, ban tổ chức huỷ ngày đua: hoàn nốt phần còn lại, tổng đúng 100%', ...);
+it('khách đã tự huỷ 1 vé nhận 50%, sau đó ban tổ chức huỷ ngày đua: vé còn hiệu lực và dịch vụ kèm hoàn 100%, vé đã tự huỷ không hoàn thêm', ...);
 it('refund.failed: trạng thái failed, admin thấy được, chạy lại dùng khoá mới', ...);
 expect(ticketCalendar(derbyTicket, 'ja')).toContain('DTSTART:20270501T150000Z');
 ```
