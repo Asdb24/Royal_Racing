@@ -52,6 +52,12 @@
       "finish": "Right at the winning post",
       "standing": "Stand anywhere along the rail"
     },
+    "courseScene": {
+      "sceneLabel": "Stand overview on the track",
+      "heading": "Four ways to watch the race",
+      "overviewNote": "Scroll to walk along the rail and compare each stand with live prices.",
+      "courseLabel": "Top-down diagram of {venue} showing the four viewing stands"
+    },
     "historyTitle": "<venueSpan>{venue}</venueSpan> since {year}",
     "historyLead": "Every racecourse has its own history, from its first race day to now.",
     "historyReadAll": "Read the full history"

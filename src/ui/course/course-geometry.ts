@@ -76,12 +76,33 @@ export function buildOvalRingPath(radius: number): string {
 
 export function resolveCourseSurfaces(
   surfaces: readonly CourseSurface[],
+  outerToInner?: readonly CourseSurface[],
 ): CourseSurface[] {
   const unique = new Set<CourseSurface>(surfaces);
   if (unique.size === 0) return ['dirt'];
 
-  const order: readonly CourseSurface[] = ['turf', 'synthetic', 'dirt', 'jump'];
-  return order.filter((item) => unique.has(item));
+  const hasJump = unique.has('jump');
+  unique.delete('jump');
+
+  if (outerToInner && outerToInner.length > 0) {
+    const ordered: CourseSurface[] = [];
+    for (const item of outerToInner) {
+      if (item !== 'jump' && unique.has(item)) {
+        ordered.push(item);
+        unique.delete(item);
+      }
+    }
+    for (const remaining of unique) {
+      ordered.push(remaining);
+    }
+    if (hasJump) ordered.push('jump');
+    return ordered;
+  }
+
+  const defaultOrder: readonly CourseSurface[] = ['turf', 'synthetic', 'dirt'];
+  const ordered = defaultOrder.filter((item) => unique.has(item));
+  if (hasJump) ordered.push('jump');
+  return ordered;
 }
 
 export function surfaceFillVar(surface: CourseSurface): string {

@@ -4,6 +4,7 @@ import { buttonClasses } from '@/ui/button';
 import { Course } from '@/ui/course';
 import { EmptyState } from '@/ui/empty-state';
 import { GradeTag } from '@/ui/grade-tag';
+import { Reveal } from '@/ui/motion';
 import { ProperName } from '@/ui/proper-name';
 import { TentativeTag } from '@/ui/tentative-tag';
 import type { StageDayView } from './home-types';
@@ -43,6 +44,9 @@ export async function FeaturedDaysSection({
       aria-labelledby="featured-race-days-heading"
       className="pt-20 min-[900px]:pt-28"
     >
+      <Reveal variant="draw" className="mb-8 border-t border-rule">
+        <span className="block" />
+      </Reveal>
       <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
         <h2
           id="featured-race-days-heading"
@@ -82,15 +86,15 @@ export async function FeaturedDaysSection({
           action={{ href: '/', label: t('clearCountryFilter') }}
         />
       ) : (
-        <ul className="list-none border-b border-rule p-0">
+        <Reveal as="ul" variant="rise" stagger className="list-none border-b border-rule p-0">
           {days.map((day) => (
             <li key={day.raceSlug} className="border-t border-rule">
               <Link
                 href={`/race-days/${day.raceDaySlug}`}
                 transitionTypes={['nav-forward']}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-6 text-ink no-underline hover:bg-mist/40 min-[900px]:grid-cols-[264px_132px_1fr_auto] min-[900px]:gap-8"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-6 text-ink no-underline hover:bg-mist/40 min-[900px]:grid-cols-[minmax(0,220px)_112px_minmax(0,1fr)_auto] min-[900px]:gap-6 min-[1100px]:grid-cols-[minmax(0,264px)_132px_minmax(0,1fr)_auto] min-[1100px]:gap-8"
               >
-                <div className="leading-[1.35] text-muted">
+                <div className="min-w-0 leading-[1.35] text-muted">
                   <strong className="block text-[1.1rem] font-semibold text-ink tabular-nums min-[900px]:text-[1.2rem]">
                     {day.dateText}
                   </strong>
@@ -104,12 +108,12 @@ export async function FeaturedDaysSection({
                   ) : null}
                   {day.isTentative ? (
                     <span className="mt-1.5 mr-1.5 inline-block">
-                      <TentativeTag kind="date" className="!text-[max(16px,0.9rem)]" />
+                      <TentativeTag kind="date" />
                     </span>
                   ) : null}
                   {day.timeEstimated ? (
                     <span className="mt-1.5 inline-block">
-                      <TentativeTag kind="time" className="!text-[max(16px,0.9rem)]" />
+                      <TentativeTag kind="time" />
                     </span>
                   ) : null}
                 </div>
@@ -121,19 +125,18 @@ export async function FeaturedDaysSection({
                     size="mini"
                     decorative
                     transitionSlug={day.venueSlug}
-                    className="w-[84px] min-[900px]:w-[120px]"
+                    className="w-[84px] min-[900px]:w-[112px] min-[1100px]:w-[120px]"
                   />
                 </div>
 
-                <div className="col-span-2 min-[900px]:col-span-1">
+                <div className="col-span-2 min-w-0 min-[900px]:col-span-1">
                   <h3 className="text-[1.4rem] font-semibold text-ink min-[900px]:text-[1.6rem]">
                     <span className="mr-2 inline-block align-middle">
-                      <GradeTag grade={day.grade} className="[&>span]:!text-[max(16px,0.9rem)]" />
+                      <GradeTag grade={day.grade} />
                     </span>
                     <ProperName
                       nameEn={day.raceNameEn}
                       nameJa={day.raceNameJa}
-                      className="[&>span:nth-child(2)]:!text-[max(16px,0.9rem)]"
                     />
                   </h3>
                   <p className="mt-1.5 text-muted">
@@ -155,7 +158,7 @@ export async function FeaturedDaysSection({
               </Link>
             </li>
           ))}
-        </ul>
+        </Reveal>
       )}
 
       <p className="mt-7">

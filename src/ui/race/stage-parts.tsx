@@ -30,7 +30,7 @@ export const FeaturedRaceSwitcher = memo(function FeaturedRaceSwitcher({
     <div
       role="group"
       aria-label={label}
-      className="-mx-[18px] mb-2 flex flex-nowrap gap-1.5 overflow-x-auto px-[18px] py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:mx-0 min-[900px]:mb-3 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-0"
+      className="-mx-[18px] mb-2 flex flex-nowrap gap-1.5 overflow-x-auto px-[18px] py-2 [mask-image:linear-gradient(to_right,black_0,black_92%,transparent_100%)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-[900px]:mx-0 min-[900px]:mb-3 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:px-0 min-[900px]:py-0 min-[900px]:[mask-image:none]"
     >
       {days.map((day, idx) => {
         const selected = idx === activeIndex;
