@@ -15,5 +15,15 @@ services:
       timeout: 2s
       retries: 15
 
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgres://royal:royal@db:5432/royal
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata: {}
