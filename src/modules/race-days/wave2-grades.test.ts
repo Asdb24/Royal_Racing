@@ -8,6 +8,7 @@ import { raceDays, raceDayStands, raceSeries, races } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { importAll } from '@/importer/plan';
 import { VENUES_HEADER, writeFixtureFile } from '@/importer/test-fixtures';
+import { getVenue } from '@/modules/catalog';
 import {
   getRaceDay,
   listFeaturedRaceDays,
@@ -107,6 +108,15 @@ describe('parseSeasonFilters ungraded grade and discipline options', () => {
 
 describe('nullable grade ordering and filtering', () => {
   const now = new Date('2027-01-01T00:00:00Z');
+
+  it('names the headline race of a racecourse whose races carry no G or L grade', async () => {
+    const obihiro = await getVenue(db, 'obihiro', { now });
+    expect(obihiro?.upcomingRaceDays[0]?.headlineRace).toMatchObject({ nameEn: 'Banei Kinen', grade: null, localGrade: 'BG1' });
+    const meadowlands = await getVenue(db, 'meadowlands', { now });
+    expect(meadowlands?.upcomingRaceDays[0]?.headlineRace).toMatchObject({ nameEn: 'Meadowlands Pace', grade: null, localGrade: null });
+    const tokyo = await getVenue(db, 'tokyo', { now });
+    expect(tokyo?.upcomingRaceDays[0]?.headlineRace).toMatchObject({ nameEn: 'Race G1', grade: 'G1' });
+  });
 
   it('includes null-grade races by default, filters ungraded and discipline, and excludes nulls for L', async () => {
     const all = await listRaces(db, { page: 1 }, { now });
