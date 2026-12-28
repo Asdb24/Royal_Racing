@@ -1,64 +1,95 @@
 # Royal Racing
 
-Web bán vé xem đua ngựa Mỹ và Nhật Bản. Đây là bản demo portfolio: không bán vé thật, không liên kết với ban tổ chức.
+Horse racing ticketing web application covering major US and Japanese race days. This is a portfolio demo: no real tickets are sold, payments run in test mode only, and the project is not affiliated with any race organiser.
 
-Đang được làm lại từ đầu. Bản môn học cũ nằm ở thẻ `v1-coursework`.
+The application is being rebuilt from scratch. The archived coursework version is tagged `v1-coursework`.
 
-- [Bản thiết kế](docs/superpowers/specs/2026-12-28-royal-racing-rebuild-design.md)
-- [Lộ trình triển khai](docs/superpowers/plans/2026-12-28-royal-racing-roadmap.md)
+- [Design specification](docs/superpowers/specs/2026-12-28-royal-racing-rebuild-design.md)
+- [Implementation roadmap](docs/superpowers/plans/2026-12-28-royal-racing-roadmap.md)
 
-## Chạy bằng Docker
+## Quick start with Docker
 
-Cần Docker Desktop đang chạy.
+Requires Docker Engine / Docker Compose.
 
 ```bash
 docker compose up -d --build --wait
 ```
 
-Mở ứng dụng tại `http://localhost:3000`. Kiểm tra tình trạng tại `http://localhost:3000/api/health`.
+Open `http://localhost:3000` (Japanese at `/ja`, Vietnamese at `/vi`; the app never auto-redirects based on browser language). Health check: `http://localhost:3000/api/health`.
 
-Lưu ý: khi chạy trực tiếp bản standalone (`node .next/standalone/server.js`) ngoài Docker, cần đặt `HOSTNAME=0.0.0.0` (hoặc dùng `node scripts/start-standalone.mjs`). Nếu đặt `HOSTNAME=127.0.0.1`, Next.js 16 standalone + `next-intl` có thể tạo vòng lặp redirect trên đường dẫn mặc định `/`.
-
-Dừng dịch vụ:
+Stop services:
 
 ```bash
 docker compose stop
 ```
 
-## Chạy để phát triển
+## Local development
 
-Yêu cầu Node.js >= 24 (khuyên dùng Node 26) và Docker Desktop.
+Requires Node.js >= 24 (Node 26 recommended) and PostgreSQL (provided via Docker on port **5433** to avoid colliding with a host server on 5432).
 
-1. Cài gói:
+1. Install dependencies:
 
    ```bash
    npm ci
    ```
 
-2. Sao chép `.env.example` thành `.env.local` (PostgreSQL của dự án mở ở cổng **5433** để tránh đụng cổng 5432 trên máy):
+2. Create `.env.local` from `.env.example` and adjust values if needed:
 
    ```bash
    cp .env.example .env.local
    ```
 
-3. Khởi động database và chạy dev server:
+3. Start PostgreSQL and run the development server:
 
    ```bash
    docker compose up -d --wait db
    npm run dev
    ```
 
-   Trang tiếng Anh mặc định ở `http://localhost:3000`, tiếng Nhật ở `http://localhost:3000/ja`, tiếng Việt ở `http://localhost:3000/vi`. Ứng dụng không tự đổi ngôn ngữ theo trình duyệt.
+When running the Next.js standalone bundle directly (`node .next/standalone/server.js`) outside Docker, set `HOSTNAME=0.0.0.0` (or run `node scripts/start-standalone.mjs`). Using `HOSTNAME=127.0.0.1` can trigger a redirect loop on `/` with `next-intl`.
 
-## Kiểm tra
+On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
 
-- `npm run typecheck` — kiểm tra kiểu TypeScript (`tsc --noEmit`)
-- `npm run lint` — kiểm tra quy tắc ESLint và ranh giới module
-- `npm test` — chạy unit test với Vitest
-- `npm run build` — build production (chạy được khi không có `.env` và không có database)
-- `npm run e2e` — chạy kiểm thử trình duyệt và tiếp cận với Playwright (cổng 3100, cần `DATABASE_URL`)
-- `npm run ci` — chạy toàn bộ CI trên máy (`typecheck`, `lint`, `test` song song; sau đó `build` không biến môi trường; sau đó khởi động PostgreSQL trong Docker và chạy `e2e`)
+## Environment variables
 
-Trên Windows PowerShell, nếu `npm.ps1` bị chặn thì dùng `npm.cmd` và `npx.cmd`.
+Both variables are validated at runtime in `src/env.ts` on server startup. If either is missing or invalid, the server logs the variable name and exits with code `1`. `npm run build` succeeds without these variables set.
 
-Workflow `.github/workflows/ci.yml` chỉ kích hoạt thủ công (`workflow_dispatch`) và gọi cùng `npm run ci`.
+| Variable | Required | Description | Example |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | Yes | PostgreSQL connection URL (`postgres://` or `postgresql://`). | `postgres://royal:royal@localhost:5433/royal` |
+| `SITE_URL` | Yes | Public origin (`http://` or `https://`, no query or hash) used at runtime for canonical and `hreflang` URLs. | `http://localhost:3000` |
+
+## Checks and local CI
+
+- `npm run typecheck` — TypeScript strict type checking (`tsc --noEmit`).
+- `npm run lint` — ESLint checks, module boundaries, and file/function length limits.
+- `npm test` — Unit tests with Vitest.
+- `npm run build` — Production standalone build (runs cleanly without `.env` or a database).
+- `npm run e2e` — Playwright end-to-end, motion, security-header, and WCAG 2.2 AAA checks (port 3100).
+- `npm run ci` — Runs the full local pipeline (`typecheck`, `lint`, and `test` in parallel; `build` without `DATABASE_URL` or `SITE_URL`; PostgreSQL in Docker; then `e2e`) and prints a summary table with timings.
+
+The GitHub Actions workflow `.github/workflows/ci.yml` is manual-only (`workflow_dispatch`) and delegates to `npm run ci`.
+
+## Directory structure
+
+```text
+.
+├── docs/                  Design specifications and phase plans
+├── e2e/                   Playwright suites split by topic (layout, i18n, motion, AAA, security, shell)
+├── messages/              Locale catalogs (en.json, ja.json, vi.json)
+├── scripts/               Local CI runner and standalone startup wrapper
+└── src/
+    ├── app/               Next.js App Router pages, root layout, fonts, API health route, split CSS
+    ├── db/                Drizzle database client, schema, and health check
+    ├── i18n/              next-intl routing, navigation, metadata, and kanji ruby parser
+    ├── security/          CSP and HTTP security header builders
+    ├── ui/                Shared layout, navigation, display preference, logo, and transition components
+    ├── env.ts             Runtime environment validation
+    ├── instrumentation.ts Server startup hook
+    ├── proxy.ts           Locale routing, /en 308 redirect, per-request CSP nonce, internal headers
+    └── startup.ts         Fail-fast startup validation helper
+```
+
+## Credits
+
+Built with assistance from **Claude** and **Gemini**.

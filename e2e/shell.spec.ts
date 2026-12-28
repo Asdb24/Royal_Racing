@@ -128,7 +128,7 @@ test('mọi liên kết và nút hiển thị đạt tối thiểu 44x44px (WCAG
   for (const path of ['/', '/glossary', '/accessibility', '/help']) {
     await page.goto(path);
     const smallTargets = await page
-      .locator('header a, main a, main button, footer a, footer label')
+      .locator('header a:not(.sr-only), header summary, main a, main button, footer a, footer label')
       .evaluateAll((els) =>
         els
           .filter((el) => el.checkVisibility())
