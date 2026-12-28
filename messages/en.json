@@ -1,11 +1,46 @@
 {
   "metadata": {
     "title": "Royal Racing",
-    "description": "US and Japan horse racing ticket booking web app (portfolio demo)."
+    "description": "Ticket booking for major US and Japan horse racing events (portfolio demo)."
+  },
+  "nav": {
+    "skipToContent": "Skip to main content",
+    "brand": "Royal Racing",
+    "mainAria": "Main navigation",
+    "mobileMenu": "Menu",
+    "season": "Season",
+    "horses": "Horses",
+    "jockeys": "Jockeys",
+    "venues": "Venues",
+    "switchToEn": "English",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "Portfolio demo. No real tickets are sold. Not affiliated with any race organiser."
+  },
+  "notFound": {
+    "heading": "Page not found",
+    "description": "The page you requested does not exist or is not open yet in this foundation build.",
+    "backHome": "Back to home"
   },
   "home": {
+    "eyebrow": "US & Japan",
     "title": "Royal Racing",
-    "subtitle": "Foundation scaffold for US and Japan horse racing ticket booking.",
-    "demoNotice": "Portfolio demo. No real tickets are sold. Not affiliated with any race organiser."
+    "subtitle": "Foundation build for browsing and booking tickets to major US and Japan horse races.",
+    "primaryCta": "Explore season",
+    "secondaryCta": "Explore venues",
+    "sectionsHeading": "Core sections",
+    "demoNote": "This foundation build does not sell tickets or display race listings and prices yet.",
+    "statusLabel": "Coming next",
+    "sections": {
+      "seasonTitle": "Season",
+      "seasonDesc": "Major US and Japan race days with grandstand and seat selection.",
+      "horsesTitle": "Horses",
+      "horsesDesc": "Profiles of notable racehorses with illustrated silks.",
+      "jockeysTitle": "Jockeys",
+      "jockeysDesc": "Jockey profiles and notable race achievements.",
+      "venuesTitle": "Venues",
+      "venuesDesc": "History, track surfaces, and layouts of host racecourses."
+    }
   }
 }

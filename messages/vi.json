@@ -1,11 +1,46 @@
 {
   "metadata": {
     "title": "Royal Racing",
-    "description": "Web bán vé xem đua ngựa Mỹ và Nhật Bản (bản demo portfolio)."
+    "description": "Đặt vé xem các giải đua ngựa lớn tại Mỹ và Nhật Bản (bản demo portfolio)."
+  },
+  "nav": {
+    "skipToContent": "Bỏ qua menu",
+    "brand": "Royal Racing",
+    "mainAria": "Điều hướng chính",
+    "mobileMenu": "Menu",
+    "season": "Mùa giải",
+    "horses": "Ngựa",
+    "jockeys": "Nài ngựa",
+    "venues": "Trường đua",
+    "switchToEn": "English",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "Bản demo portfolio. Không bán vé thật, không liên kết với ban tổ chức."
+  },
+  "notFound": {
+    "heading": "Không tìm thấy trang",
+    "description": "Trang bạn tìm không tồn tại hoặc chưa mở trong bản nền móng này.",
+    "backHome": "Về trang chủ"
   },
   "home": {
+    "eyebrow": "Mỹ & Nhật Bản",
     "title": "Royal Racing",
-    "subtitle": "Khung nền móng cho web bán vé xem đua ngựa Mỹ và Nhật Bản.",
-    "demoNotice": "Bản demo portfolio. Không bán vé thật, không liên kết với ban tổ chức."
+    "subtitle": "Khung nền móng cho ứng dụng xem lịch và đặt vé các giải đua ngựa lớn tại Mỹ và Nhật Bản.",
+    "primaryCta": "Xem mùa giải",
+    "secondaryCta": "Xem trường đua",
+    "sectionsHeading": "Các mục chính",
+    "demoNote": "Bản nền móng chưa mở bán vé và chưa hiển thị danh sách giải đua hay giá vé.",
+    "statusLabel": "Sắp mở",
+    "sections": {
+      "seasonTitle": "Mùa giải",
+      "seasonDesc": "Lịch các ngày đua lớn tại Mỹ và Nhật Bản, chọn khán đài và ghế.",
+      "horsesTitle": "Ngựa",
+      "horsesDesc": "Hồ sơ các chiến mã nổi bật cùng áo nài minh hoạ.",
+      "jockeysTitle": "Nài ngựa",
+      "jockeysDesc": "Thông tin nài ngựa và các giải đấu tiêu biểu.",
+      "venuesTitle": "Trường đua",
+      "venuesDesc": "Lịch sử, mặt sân và sơ đồ các trường đua."
+    }
   }
 }
