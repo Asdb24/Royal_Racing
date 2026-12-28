@@ -24,6 +24,20 @@
       "US": "アメリカ",
       "JP": "日本"
     },
+    "grades": {
+      "ungraded": "地方・その他のレース"
+    },
+    "disciplines": {
+      "gallop": "平地・障害",
+      "harness": "ハーネス競走",
+      "banei": "ばんえい競馬"
+    },
+    "disciplineGuide": {
+      "heading": "レース形式の違い",
+      "gallop": "騎手が馬に乗って走る一般的な平地・障害レースです。",
+      "harness": "馬が2輪車をひき、速歩で競うレースです。",
+      "banei": "ばん馬が重いそりをひき、2つの障害がある直線200mを進みます。"
+    },
     "surfaces": {
       "turf": "芝",
       "dirt": "ダート",
@@ -38,6 +52,7 @@
       "region": "州・都道府県",
       "month": "開催月",
       "grade": "格付け",
+      "discipline": "レース形式",
       "surface": "馬場",
       "search": "レース名で検索",
       "searchButton": "検索",
@@ -48,6 +63,7 @@
       "chipRegion": "地域：{value}",
       "chipMonth": "開催月：{value}",
       "chipGrade": "格付け：{value}",
+      "chipDiscipline": "レース形式：{value}",
       "chipSurface": "馬場：{value}",
       "chipSearch": "検索：{value}"
     },

@@ -6,6 +6,7 @@ import { formatMoney } from '@/lib/money';
 import { regionName } from '@/lib/region-name';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import type { RaceDayDetail } from '@/modules/race-days';
+import { DisciplineTag } from '@/ui/discipline-tag';
 import { ProperName } from '@/ui/proper-name';
 import { TentativeTag } from '@/ui/tentative-tag';
 import { pickHeadlineRace } from './order-races';
@@ -56,6 +57,9 @@ export function RaceDayHero({ day, now }: RaceDayHeroProps) {
 
       <div className="mt-3 min-w-0">
         <div className="flex flex-wrap items-center gap-2">
+          {headlineRace && headlineRace.discipline !== 'gallop' ? (
+            <DisciplineTag discipline={headlineRace.discipline} />
+          ) : null}
           {day.dateStatus === 'tentative' ? <TentativeTag kind="date" /> : null}
           {allTentative ? (
             <span className="text-[0.92rem] font-medium text-muted">

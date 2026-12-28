@@ -79,7 +79,7 @@
       },
       "standsRegion": "Các khán đài dọc đoạn về đích",
       "finishLine": "Vạch đích",
-      "straightTrackNote": "Đường đua thẳng kéo xe qua hai dốc nhỏ"
+      "straightTrackNote": "Đường cát thẳng 200 m có hai dốc của đua Ban'ei"
     },
     "grade": {
       "G1": "G1",
@@ -90,6 +90,11 @@
       "pending": "Chờ duyệt {grade}",
       "ariaLabel": "Hạng {grade}",
       "jumpAriaLabel": "Giải nhảy rào hạng {grade}"
+    },
+    "discipline": {
+      "harness": "Đua xe ngựa",
+      "banei": "Ban'ei",
+      "ariaLabel": "Hình thức đua: {discipline}"
     },
     "tentative": {
       "date": "Dự kiến",

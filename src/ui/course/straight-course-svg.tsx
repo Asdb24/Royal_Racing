@@ -37,6 +37,8 @@ export function StraightCourseSvg({
       className="block h-auto w-full"
     >
       <rect x="160" y="218" width="880" height="84" fill={surfaceFillVar(primarySurface)} />
+      <rect x="430" y="218" width="16" height="84" fill="var(--color-ink)" fillOpacity="0.12" />
+      <rect x="680" y="218" width="26" height="84" fill="var(--color-ink)" fillOpacity="0.12" />
       <line x1="160" y1="218" x2="1040" y2="218" stroke="var(--color-ink)" strokeWidth="2.4" />
       <line x1="160" y1="302" x2="1040" y2="302" stroke="var(--color-ink)" strokeWidth="2.4" />
       <line x1="196" y1="208" x2="196" y2="312" stroke="var(--color-ink)" strokeWidth="3.2" />

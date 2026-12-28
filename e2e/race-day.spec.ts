@@ -135,3 +135,45 @@ test('[en] Churchill Downs Derby Day passes round-2 rules, axe AAA, and captures
   expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-churchill-en-1440.png'), fullPage: true });
 });
+
+test('Obihiro, Meadowlands, and Kasamatsu race days render labels, track diagrams, and pass axe AAA', async ({ page }) => {
+  test.setTimeout(120_000);
+  mkdirSync(SHOT_DIR, { recursive: true });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/race-days/obihiro-2027-01-02');
+  await expect(page.getByText('BG1').first()).toBeVisible();
+  await expect(page.getByText("Ban'ei").first()).toBeVisible();
+  await expect(page.getByText("200 m straight Ban'ei course with two hills")).toBeVisible();
+  await expect(page.getByText('Track length')).toBeVisible();
+  await assertMinFontSize16(page, 'obihiro-1440');
+  expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-obihiro-1440.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-obihiro-390.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/race-days/meadowlands-2027-07-03');
+  await expect(page.getByText('Harness').first()).toBeVisible();
+  await expect(page.getByText(/^Grade /)).toHaveCount(0);
+  await assertMinFontSize16(page, 'meadowlands-1440');
+  expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-meadowlands-1440.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-meadowlands-390.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/race-days/kasamatsu-2027-05-27');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Oguri Cap Kinen');
+  await expect(page.getByText(/^Grade /)).toHaveCount(0);
+  await expect(page.getByText('Harness')).toHaveCount(0);
+  await expect(page.getByText("Ban'ei")).toHaveCount(0);
+  await assertMinFontSize16(page, 'kasamatsu-1440');
+  expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-kasamatsu-1440.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-kasamatsu-390.png'), fullPage: true });
+});

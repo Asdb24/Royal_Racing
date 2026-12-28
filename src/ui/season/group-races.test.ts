@@ -22,6 +22,8 @@ function sampleRace(overrides: Partial<RaceListItem>): RaceListItem {
     raceDayDateStatus: 'confirmed',
     status: 'on_sale',
     grade: 'G1',
+    localGrade: null,
+    discipline: 'gallop',
     pendingGrade: null,
     surface: 'turf',
     distanceM: 2400,

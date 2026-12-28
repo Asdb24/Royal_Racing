@@ -12,6 +12,8 @@ function race(overrides: Partial<RaceDayDetail['races'][number]>): RaceDayDetail
     startsAt: null,
     dateStatus: 'tentative',
     grade: 'G2',
+    localGrade: null,
+    discipline: 'gallop',
     pendingGrade: null,
     surface: 'dirt',
     distanceM: 1609,
@@ -50,5 +52,21 @@ describe('orderRaceDayProgram', () => {
 
   it('handles empty race arrays safely', () => {
     expect(orderRaceDayProgram([])).toEqual({ headline: undefined, supporting: [] });
+  });
+
+  it('orders ungraded races strictly after G1-L and handles all-ungraded days deterministically', () => {
+    const mixed = orderRaceDayProgram([
+      race({ id: 1, slug: 'local-only', grade: null, localGrade: 'BG1', distanceM: 200 }),
+      race({ id: 2, slug: 'listed-race', grade: 'L', distanceM: 1800 }),
+    ]);
+    expect(mixed.headline?.slug).toBe('listed-race');
+    expect(mixed.supporting.map((r) => r.slug)).toEqual(['local-only']);
+
+    const allLocal = orderRaceDayProgram([
+      race({ id: 10, slug: 'z-race', grade: null, localGrade: null, distanceM: 1609 }),
+      race({ id: 11, slug: 'a-race', grade: null, localGrade: null, distanceM: 1609 }),
+    ]);
+    expect(allLocal.headline?.slug).toBe('a-race');
+    expect(allLocal.supporting.map((r) => r.slug)).toEqual(['z-race']);
   });
 });

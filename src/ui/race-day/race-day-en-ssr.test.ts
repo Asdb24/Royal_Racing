@@ -110,4 +110,22 @@ describe('Race Day English SSR integration', () => {
     const html = renderEn(createElement(RaceDayStands, { day: closedDay }));
     expect(html).toContain('this racecourse is closed');
   });
+
+  it('renders Obihiro (Ban\'ei 200m straight), Meadowlands (Harness, no empty grade), and Kasamatsu (no empty badges)', async () => {
+    const obihiroHtml = await renderDayEn('obihiro-2027-01-02');
+    expect(obihiroHtml).toContain('BG1');
+    expect(obihiroHtml).toContain('Ban&#x27;ei');
+    expect(obihiroHtml).toContain('200 m straight Ban&#x27;ei course with two hills');
+    expect(obihiroHtml).toContain('Track length');
+    expect(obihiroHtml).not.toContain('Track circumference');
+
+    const meadowlandsHtml = await renderDayEn('meadowlands-2027-07-03');
+    expect(meadowlandsHtml).toContain('Harness');
+    expect(meadowlandsHtml).not.toContain('Grade ');
+
+    const kasamatsuHtml = await renderDayEn('kasamatsu-2027-05-27');
+    expect(kasamatsuHtml).toContain('Oguri Cap Kinen');
+    expect(kasamatsuHtml).not.toContain('Grade ');
+    expect(kasamatsuHtml).not.toContain('Racing type:');
+  });
 });

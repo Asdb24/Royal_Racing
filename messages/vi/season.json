@@ -24,6 +24,20 @@
       "US": "Mỹ",
       "JP": "Nhật Bản"
     },
+    "grades": {
+      "ungraded": "Giải địa phương"
+    },
+    "disciplines": {
+      "gallop": "Đua phi",
+      "harness": "Đua xe ngựa",
+      "banei": "Đua kéo xe Ban'ei"
+    },
+    "disciplineGuide": {
+      "heading": "Các hình thức đua",
+      "gallop": "Nài cưỡi trên lưng ngựa chạy nước đại trên sân phẳng hoặc nhảy rào.",
+      "harness": "Ngựa chạy nước kiệu kéo xe hai bánh nhẹ có người điều khiển.",
+      "banei": "Ngựa kéo nặng kéo xe trượt tạ trên đường cát thẳng 200 m có hai dốc."
+    },
     "surfaces": {
       "turf": "Sân cỏ",
       "dirt": "Sân cát",
@@ -38,6 +52,7 @@
       "region": "Bang hoặc tỉnh",
       "month": "Tháng",
       "grade": "Hạng giải",
+      "discipline": "Hình thức đua",
       "surface": "Mặt sân",
       "search": "Tìm tên giải",
       "searchButton": "Tìm",
@@ -48,6 +63,7 @@
       "chipRegion": "Khu vực: {value}",
       "chipMonth": "Tháng: {value}",
       "chipGrade": "Hạng: {value}",
+      "chipDiscipline": "Hình thức đua: {value}",
       "chipSurface": "Mặt sân: {value}",
       "chipSearch": "Từ khoá: {value}"
     },

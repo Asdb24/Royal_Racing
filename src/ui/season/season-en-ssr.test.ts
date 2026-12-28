@@ -9,8 +9,8 @@ import { createTestDb } from '@/db/testing';
 import { importAll } from '@/importer/plan';
 import { listVenues } from '@/modules/catalog';
 import { listRaces } from '@/modules/race-days';
-import { queryFilteredVenueCounts } from '@/lib/season-data';
-import { SeasonActiveSummary, SeasonFilters, SeasonMap, SeasonRaceList } from './index';
+import { queryBiggestRaceDays, queryFilteredVenueCounts } from '@/lib/season-data';
+import { SeasonActiveSummary, SeasonFilters, SeasonHighlights, SeasonMap, SeasonRaceList } from './index';
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode; [k: string]: unknown }) =>
@@ -54,8 +54,13 @@ describe('Season page English SSR integration', () => {
       createElement(SeasonMap, { venues: mapVenues, params: { season: 2027, page: 1 } }),
       createElement(SeasonRaceList, { items: races.items, venuesBySlug, params: { season: 2027, page: 1 } }),
     ));
-    expect(html).toContain('Showing 1–24 of 865 races');
+    expect(html).toContain('Showing 1–24 of 1197 races');
     expect(html).toContain('Remove filter: Country: Japan');
+    expect(html).toContain('value="ungraded"');
+    expect(html).toContain('Local races');
+    expect(html).toContain('name="discipline"');
+    expect(html).toContain('Harness racing');
+    expect(html).toContain('Ban&#x27;ei draft racing');
     expect(html).toContain('United States racecourse map');
     expect(html).toContain('Japan racecourse map');
     expect(html).not.toContain('>Alaska<');
@@ -66,6 +71,36 @@ describe('Season page English SSR integration', () => {
     expect(html).not.toMatch(/<details[^>]*\bopen\b[^>]*>[\s\S]*Find by map/);
     expect(html).toContain('aria-label="View race day');
     expect(html).not.toMatch(/\b(?:common|season)\.[a-zA-Z0-9_]+\b/);
+  });
+});
+
+describe('Season race list discipline labels, ungraded display, and highlights locale', () => {
+  it('renders BG1 + Ban\'ei, Harness without empty grade, Kasamatsu without badges, and no JA in highlights', async () => {
+    const now = new Date('2027-01-01T00:00:00Z');
+    const [allVenues, baneiRes, harnessRes, kasamatsuRes, biggest] = await Promise.all([
+      listVenues(db),
+      listRaces(db, { discipline: 'banei', page: 1 }, { now }),
+      listRaces(db, { discipline: 'harness', page: 1 }, { now }),
+      listRaces(db, { q: 'Oguri Cap Kinen', page: 1 }, { now }),
+      queryBiggestRaceDays(db, 2027, { now, limit: 5 }),
+    ]);
+    const venuesBySlug = Object.fromEntries(allVenues.map((v) => [v.slug, v]));
+
+    const baneiHtml = renderEn(createElement(SeasonRaceList, { items: baneiRes.items.slice(0, 1), venuesBySlug, params: { season: 2027, discipline: 'banei', page: 1 } }));
+    expect(baneiHtml).toContain('BG1');
+    expect(baneiHtml).toContain('Ban&#x27;ei');
+
+    const harnessHtml = renderEn(createElement(SeasonRaceList, { items: harnessRes.items.slice(0, 1), venuesBySlug, params: { season: 2027, discipline: 'harness', page: 1 } }));
+    expect(harnessHtml).toContain('Harness');
+    expect(harnessHtml).not.toContain('Grade ');
+
+    const kasHtml = renderEn(createElement(SeasonRaceList, { items: kasamatsuRes.items, venuesBySlug, params: { season: 2027, page: 1 } }));
+    expect(kasHtml).toContain('Oguri Cap Kinen');
+    expect(kasHtml).not.toContain('Grade ');
+    expect(kasHtml).not.toContain('Racing type:');
+
+    const hiHtml = renderEn(createElement(SeasonHighlights, { items: biggest }));
+    expect(hiHtml).not.toMatch(/[\u3040-\u30FF\u4E00-\u9FFF]/);
   });
 });
 

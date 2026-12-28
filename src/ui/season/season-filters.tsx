@@ -12,6 +12,7 @@ import {
   type SeasonQueryParams,
 } from '@/lib/season-params';
 import { Button, buttonClasses } from '@/ui/button';
+import { SeasonDisciplineGuide } from './season-discipline-guide';
 import { SeasonFormEnhancer } from './season-form-enhancer';
 import { SeasonResponsiveDetails } from './season-responsive-details';
 
@@ -170,9 +171,23 @@ export function SeasonFilters({ params, activeSeason, regions }: SeasonFiltersPr
                   { value: 'G2', label: 'G2' },
                   { value: 'G3', label: 'G3' },
                   { value: 'L', label: listedLabel },
+                  { value: 'ungraded', label: t('grades.ungraded') },
                 ]}
               />
             </div>
+            <FilterSelectField
+              id={`${idPrefix}-discipline`}
+              name="discipline"
+              label={t('filters.discipline')}
+              value={params.discipline}
+              allLabel={tFilter('all')}
+              options={[
+                { value: 'gallop', label: t('disciplines.gallop') },
+                { value: 'harness', label: t('disciplines.harness') },
+                { value: 'banei', label: t('disciplines.banei') },
+              ]}
+            />
+            <SeasonDisciplineGuide />
             <FilterSelectField
               id={`${idPrefix}-surface`}
               name="surface"

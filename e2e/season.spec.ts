@@ -91,6 +91,10 @@ test('separates 2027 and 2028 seasons, toggles Upcoming vs All dates, and shows 
   await expect(page.getByRole('heading', { name: 'Các ngày đua lớn nhất' })).toBeVisible();
   const highlights = page.locator('section[aria-labelledby="biggest-race-days-heading"]').getByRole('link');
   expect(await highlights.count()).toBe(5);
+  const highlightText = await page.locator('section[aria-labelledby="biggest-race-days-heading"]').innerText();
+  expect(highlightText).not.toMatch(/[\u3040-\u30FF\u4E00-\u9FFF]/);
+  expect(highlightText).toMatch(/Mỹ/);
+  expect(highlightText).toMatch(/Nhật Bản/);
 
   // First race day visible at 1440x900 without scrolling
   const firstCta = page.getByRole('link', { name: /^Xem ngày đua/ }).first();
@@ -137,6 +141,26 @@ test('mobile keeps map and filters collapsed while first race day appears quickl
   await page.getByRole('button', { name: 'Lọc' }).click();
   await expect(page).toHaveURL(/country=JP/);
   await expect(page.locator('details').filter({ hasText: 'Bộ lọc (3)' }).first()).toBeVisible();
+});
+
+test('Local races grade filter and discipline filter work without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.goto('/season');
+  await page.getByLabel('Grade').selectOption('ungraded');
+  await page.getByRole('button', { name: 'Apply filters' }).click();
+  await expect(page).toHaveURL(/grade=ungraded/);
+  await expect(page.getByText('Grade: Local races').first()).toBeVisible();
+
+  await page.goto('/vi/season');
+  await page.getByLabel('Hình thức đua').selectOption('banei');
+  await page.getByRole('button', { name: 'Lọc' }).click();
+  await expect(page).toHaveURL(/discipline=banei/);
+  await expect(page.locator('section[aria-labelledby="season-list-heading"]').getByText("Ban'ei").first()).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="season-list-heading"]').getByText('BG1').first()).toBeVisible();
+  await context.close();
 });
 
 test('filters, pagination, and disclosures work without JavaScript', async ({ browser }) => {
@@ -220,4 +244,21 @@ test('[en] season page, empty search, and screenshots pass axe AAA and round-2 r
   await expect(page.getByRole('heading', { name: 'No matching races' })).toBeVisible();
   await assertMinFontSize16(page, 'season-en-empty');
   await page.screenshot({ path: path.join(SHOT_DIR, 'season-en-empty-1440.png'), fullPage: true });
+});
+
+test('[en] discipline filter screenshots (gallop, harness, banei) at 1440 and 390 pass axe AAA', async ({ page }) => {
+  test.setTimeout(120_000);
+  mkdirSync(SHOT_DIR, { recursive: true });
+  for (const discipline of ['gallop', 'harness', 'banei'] as const) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect((await page.goto(`/season?discipline=${discipline}`))?.status()).toBe(200);
+    await assertNoOverflow(page, 1440, `season-${discipline}-1440`);
+    await assertMinFontSize16(page, `season-${discipline}-1440`);
+    expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations).toEqual([]);
+    await page.screenshot({ path: path.join(SHOT_DIR, `season-${discipline}-1440.png`), fullPage: true });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertNoOverflow(page, 390, `season-${discipline}-390`);
+    await page.screenshot({ path: path.join(SHOT_DIR, `season-${discipline}-390.png`), fullPage: true });
+  }
 });

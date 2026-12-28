@@ -50,7 +50,7 @@ export function CourseStandFootprints({
             data-selected={isSelected ? 'true' : 'false'}
             data-active={isActive ? 'true' : 'false'}
           >
-            {(isSelected || isActive) ? (
+            {isSelected || isActive ? (
               <polygon
                 points={`${cx - 8},${y - 3} ${cx + 8},${y - 3} ${cx},${y - 14}`}
                 fill="var(--color-ink)"
@@ -76,7 +76,7 @@ export function CourseStandFootprints({
                 strokeLinejoin="round"
               />
             ) : null}
-            {isActive && !isSelected ? (
+            {isActive ? (
               <rect
                 x={fp.x - 4}
                 y={y - 4}
@@ -85,14 +85,14 @@ export function CourseStandFootprints({
                 rx="6"
                 fill="none"
                 stroke="var(--color-ink)"
-                strokeWidth="2"
+                strokeWidth="2.5"
                 strokeDasharray="6 4"
               />
             ) : null}
           </g>
         );
 
-  const transform = mirrored ? 'translate(1200 0) scale(-1 1)' : undefined;
+        const transform = mirrored ? 'translate(1200 0) scale(-1 1)' : undefined;
         if (!href && !onStandSelect && !onStandHover) {
           return (
             <g key={fp.code} aria-hidden="true" transform={transform}>
@@ -107,7 +107,7 @@ export function CourseStandFootprints({
               href={href ?? `#stand-${fp.code}`}
               aria-label={label}
               aria-current={isSelected ? 'true' : undefined}
-              className="cursor-pointer outline-none"
+              className="cursor-pointer focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
               onMouseEnter={() => onStandHover?.(fp.code)}
               onMouseLeave={() => onStandHover?.(null)}
               onFocus={() => onStandHover?.(fp.code)}

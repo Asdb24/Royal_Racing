@@ -1,4 +1,4 @@
-import type { Country, Grade, SeasonFilters, Surface } from '@/modules/race-days';
+import type { Country, Discipline, GradeFilter, SeasonFilters, Surface } from '@/modules/race-days';
 
 export class CacheSkipError extends Error {
   constructor() {
@@ -7,10 +7,30 @@ export class CacheSkipError extends Error {
   }
 }
 
-const VALID_COUNTRIES = new Set<string>(['US', 'JP']);
-const VALID_GRADES = new Set<string>(['G1', 'G2', 'G3', 'L']);
-const VALID_SURFACES = new Set<string>(['dirt', 'turf', 'synthetic', 'jump']);
-const VALID_HORSE_SORTS = new Set<string>(['name', 'wins', 'year']);
+const COUNTRY_LOOKUP: Record<string, Country> = { US: 'US', JP: 'JP' };
+const GRADE_FILTER_LOOKUP: Record<string, GradeFilter> = {
+  G1: 'G1',
+  G2: 'G2',
+  G3: 'G3',
+  L: 'L',
+  UNGRADED: 'ungraded',
+};
+const DISCIPLINE_LOOKUP: Record<string, Discipline> = {
+  gallop: 'gallop',
+  harness: 'harness',
+  banei: 'banei',
+};
+const SURFACE_LOOKUP: Record<string, Surface> = {
+  dirt: 'dirt',
+  turf: 'turf',
+  synthetic: 'synthetic',
+  jump: 'jump',
+};
+const VALID_HORSE_SORTS: Record<string, 'name' | 'wins' | 'year'> = {
+  name: 'name',
+  wins: 'wins',
+  year: 'year',
+};
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SLUG_LENGTH = 120;
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F-\u009F]/g;
@@ -37,13 +57,31 @@ export function normalizeSlug(raw: string): string | null {
 export function normalizeCountry(raw?: string): Country | undefined {
   if (!raw) return undefined;
   const cleaned = raw.replace(CONTROL_CHARS_RE, '').trim().toUpperCase();
-  return VALID_COUNTRIES.has(cleaned) ? (cleaned as Country) : undefined;
+  return Object.hasOwn(COUNTRY_LOOKUP, cleaned) ? COUNTRY_LOOKUP[cleaned] : undefined;
+}
+
+export function normalizeGradeFilter(raw?: string): GradeFilter | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.replace(CONTROL_CHARS_RE, '').trim().toUpperCase();
+  return Object.hasOwn(GRADE_FILTER_LOOKUP, cleaned) ? GRADE_FILTER_LOOKUP[cleaned] : undefined;
+}
+
+export function normalizeDiscipline(raw?: string): Discipline | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.replace(CONTROL_CHARS_RE, '').trim().toLowerCase();
+  return Object.hasOwn(DISCIPLINE_LOOKUP, cleaned) ? DISCIPLINE_LOOKUP[cleaned] : undefined;
+}
+
+export function normalizeSurface(raw?: string): Surface | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.replace(CONTROL_CHARS_RE, '').trim().toLowerCase();
+  return Object.hasOwn(SURFACE_LOOKUP, cleaned) ? SURFACE_LOOKUP[cleaned] : undefined;
 }
 
 export function normalizeHorseSort(raw?: string): 'name' | 'wins' | 'year' {
   if (!raw) return 'name';
   const cleaned = raw.replace(CONTROL_CHARS_RE, '').trim().toLowerCase();
-  return VALID_HORSE_SORTS.has(cleaned) ? (cleaned as 'name' | 'wins' | 'year') : 'name';
+  return Object.hasOwn(VALID_HORSE_SORTS, cleaned) ? VALID_HORSE_SORTS[cleaned]! : 'name';
 }
 
 export interface NormalizedSeasonCacheInput {
@@ -52,7 +90,8 @@ export interface NormalizedSeasonCacheInput {
   country?: Country;
   regionRaw?: string;
   month?: number;
-  grade?: Grade;
+  grade?: GradeFilter;
+  discipline?: Discipline;
   surface?: Surface;
   requestedPage: number;
 }
@@ -74,12 +113,9 @@ export function normalizeSeasonFiltersForCache(
     month = filters.month;
   }
 
-  const gradeRaw = filters.grade?.replace(CONTROL_CHARS_RE, '').trim().toUpperCase();
-  const grade = gradeRaw && VALID_GRADES.has(gradeRaw) ? (gradeRaw as Grade) : undefined;
-
-  const surfaceRaw = filters.surface?.replace(CONTROL_CHARS_RE, '').trim().toLowerCase();
-  const surface =
-    surfaceRaw && VALID_SURFACES.has(surfaceRaw) ? (surfaceRaw as Surface) : undefined;
+  const grade = normalizeGradeFilter(filters.grade);
+  const discipline = normalizeDiscipline(filters.discipline);
+  const surface = normalizeSurface(filters.surface);
 
   const requestedPage =
     typeof filters.page === 'number' && Number.isSafeInteger(filters.page) && filters.page >= 1
@@ -93,6 +129,7 @@ export function normalizeSeasonFiltersForCache(
     regionRaw,
     month,
     grade,
+    discipline,
     surface,
     requestedPage,
   };
@@ -108,6 +145,7 @@ export function toFiniteRaceFilters(
   if (canonicalRegion) result.region = canonicalRegion;
   if (normalized.month !== undefined) result.month = normalized.month;
   if (normalized.grade) result.grade = normalized.grade;
+  if (normalized.discipline) result.discipline = normalized.discipline;
   if (normalized.surface) result.surface = normalized.surface;
   return result;
 }
