@@ -70,10 +70,12 @@ export function MobileMenu({
   items,
   menuLabel,
   mainAria,
+  account,
 }: {
   items: NavItem[];
   menuLabel: string;
   mainAria: string;
+  account: React.ReactNode;
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
@@ -150,6 +152,7 @@ export function MobileMenu({
             );
           })}
         </nav>
+        <div className="mt-3 border-t border-rule pt-3">{account}</div>
       </div>
     </details>
   );
