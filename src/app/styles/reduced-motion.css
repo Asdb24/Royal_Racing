@@ -1,0 +1,77 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-property: opacity !important;
+    transition-duration: 160ms !important;
+    transform: none !important;
+    translate: none !important;
+  }
+
+  .rr-track-rail,
+  .rr-logo-rail {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-name: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transform: none !important;
+    translate: none !important;
+  }
+
+  ::view-transition-old(.nav-forward),
+  ::view-transition-old(.nav-back),
+  ::view-transition-old(.locale-switch) {
+    animation: 120ms linear both rr-fade-out !important;
+  }
+
+  ::view-transition-new(.nav-forward),
+  ::view-transition-new(.nav-back),
+  ::view-transition-new(.locale-switch) {
+    animation: 160ms linear both rr-fade-in !important;
+  }
+}
+
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  scroll-behavior: auto !important;
+  transition-property: opacity !important;
+  transition-duration: 160ms !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+html[data-motion='off'] .rr-track-rail,
+html[data-motion='off'] .rr-logo-rail {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}
+
+html[data-motion='off']::view-transition-group(*),
+html[data-motion='off']::view-transition-old(*),
+html[data-motion='off']::view-transition-new(*) {
+  animation-name: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+html[data-motion='off']::view-transition-old(.nav-forward),
+html[data-motion='off']::view-transition-old(.nav-back),
+html[data-motion='off']::view-transition-old(.locale-switch) {
+  animation: 120ms linear both rr-fade-out !important;
+}
+
+html[data-motion='off']::view-transition-new(.nav-forward),
+html[data-motion='off']::view-transition-new(.nav-back),
+html[data-motion='off']::view-transition-new(.locale-switch) {
+  animation: 160ms linear both rr-fade-in !important;
+}

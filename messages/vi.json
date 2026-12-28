@@ -1,0 +1,151 @@
+{
+  "metadata": {
+    "title": "Royal Racing",
+    "description": "Đặt vé đơn giản, minh bạch cho các ngày đua ngựa lớn tại Mỹ và Nhật Bản (bản demo portfolio)."
+  },
+  "nav": {
+    "skipToContent": "Đến nội dung chính",
+    "brand": "Royal Racing",
+    "mainAria": "Điều hướng chính",
+    "languageAria": "Ngôn ngữ",
+    "mobileMenu": "Menu",
+    "home": "Trang chủ",
+    "glossary": "Thuật ngữ",
+    "accessibility": "Hỗ trợ tiếp cận",
+    "help": "Trợ giúp",
+    "switchToEn": "English",
+    "switchToJa": "日本語",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "Royal Racing là dự án portfolio, không bán vé thật và không liên kết với bất kỳ ban tổ chức nào. Thanh toán chỉ chạy ở chế độ thử nghiệm.",
+    "linksAria": "Liên kết hữu ích",
+    "howToBuy": "Cách mua vé",
+    "glossary": "Thuật ngữ",
+    "accessibility": "Hỗ trợ tiếp cận",
+    "help": "Trợ giúp"
+  },
+  "prefs": {
+    "heading": "Tuỳ chọn hiển thị",
+    "textSize": "Cỡ chữ",
+    "normal": "Vừa",
+    "large": "Lớn",
+    "largest": "Rất lớn",
+    "otherOptions": "Tương phản và chuyển động",
+    "contrast": "Tương phản mạnh",
+    "nomotion": "Tắt chuyển động"
+  },
+  "announcer": {
+    "navigatedTo": "Đã mở trang {page}"
+  },
+  "notFound": {
+    "metaTitle": "Không tìm thấy trang — Royal Racing",
+    "metaDescription": "Không tìm thấy trang bạn đang tìm trên Royal Racing.",
+    "heading": "Không tìm thấy trang",
+    "description": "Trang này không tồn tại. Bạn có thể quay về trang chủ hoặc mở trang trợ giúp.",
+    "backHome": "Trang chủ",
+    "helpLink": "Trợ giúp"
+  },
+  "home": {
+    "heroTitle": "Royal Racing",
+    "heroSubtitle": "Đặt chỗ đơn giản, minh bạch cho các ngày đua ngựa lớn tại Mỹ và Nhật Bản.",
+    "heroCta": "Cách mua vé",
+    "demoNote": "Bản demo portfolio. Chưa mở bán vé thật.",
+    "howTitle": "Cách mua vé",
+    "s1": "Chọn ngày đua",
+    "s1b": "Mỗi ngày đua đều ghi rõ thời gian, trường đua và giá vé.",
+    "s2": "Chọn ghế",
+    "s2b": "Xem trước góc nhìn từ từng ghế rồi mới chọn. Ghế được giữ 10 phút và có thể gia hạn.",
+    "s3": "Xem lại và trả tiền",
+    "s3b": "Bạn thấy toàn bộ đơn hàng trước khi thanh toán. Vé và hoá đơn được gửi qua email.",
+    "glossaryLink": "Thuật ngữ"
+  },
+  "glossary": {
+    "metaTitle": "Giải thích từ đua ngựa — Royal Racing",
+    "metaDescription": "Giải nghĩa ngắn gọn các từ đua ngựa và chọn vé thường gặp.",
+    "heading": "Giải thích từ đua ngựa",
+    "intro": "Các từ thường gặp khi xem lịch đua và chọn khán đài, giải thích ngắn gọn, dễ hiểu.",
+    "backHome": "Trang chủ",
+    "items": {
+      "furlong": {
+        "term": "Furlong",
+        "note": "201 m",
+        "definition": "Đơn vị đo cự ly bằng một phần tám dặm, khoảng 201 m. Các giải ở Mỹ thường tính bằng furlong, ví dụ 10 furlong khoảng 2.012 m."
+      },
+      "graded": {
+        "term": "Giải hạng G1, G2, G3",
+        "note": "G1 – G3",
+        "definition": "Nhóm giải lớn được xếp hạng chính thức. G1 là cấp cao nhất của mùa giải, tiếp đến là G2 và G3."
+      },
+      "listed": {
+        "term": "Giải Listed",
+        "note": "L",
+        "definition": "Giải thưởng lớn đứng ngay dưới hạng G3, thường là bước đệm để ngựa lên thi đấu ở các giải hạng G1–G3."
+      },
+      "handicap": {
+        "term": "Handicap (đua chấp tạ)",
+        "note": "Trọng lượng mang thêm",
+        "definition": "Thể thức đua mà ngựa mạnh hơn phải mang thêm tạ, giúp các ngựa có cơ hội thắng công bằng hơn."
+      },
+      "surfaces": {
+        "term": "Sân cỏ và sân cát",
+        "note": "Mặt đường đua",
+        "definition": "Sân cỏ phổ biến ở các giải lớn tại Nhật Bản. Sân cát là mặt đường đua tiêu chuẩn ở phần lớn trường đua Mỹ."
+      },
+      "direction": {
+        "term": "Chạy ngược và thuận chiều kim đồng hồ",
+        "note": "Hướng chạy",
+        "definition": "Phần lớn trường đua Mỹ và trường đua Tokyo chạy ngược chiều kim đồng hồ. Nakayama, Kyoto và Hanshin chạy thuận chiều."
+      },
+      "seating": {
+        "term": "Khán đài ghế số và vé đứng",
+        "note": "Loại vé",
+        "definition": "Khán đài ghế số có sẵn một chỗ ngồi đánh số riêng cho cả ngày đua. Vé đứng cho phép đứng xem dọc đường rào, không có chỗ riêng."
+      },
+      "draw": {
+        "term": "Ô xuất phát",
+        "note": "Số cổng",
+        "definition": "Vị trí ô xuất phát của từng ngựa trước khi chạy. Số nhỏ nằm gần đường rào trong hơn."
+      },
+      "photoFinish": {
+        "term": "Ảnh đích (Photo finish)",
+        "note": "Xét ảnh đích",
+        "definition": "Khi các ngựa cán đích quá sát, khó phân định bằng mắt thường, ban trọng tài xem ảnh chụp ngay vạch đích để chốt thứ hạng."
+      }
+    }
+  },
+  "accessibility": {
+    "metaTitle": "Hỗ trợ tiếp cận — Royal Racing",
+    "metaDescription": "Mục tiêu WCAG 2.2 mức AAA, các hạng mục đã kiểm tra và những giới hạn hiện tại.",
+    "heading": "Hỗ trợ tiếp cận",
+    "intro": "Royal Racing hướng tới chuẩn WCAG 2.2 mức AAA để ai cũng có thể đọc thông tin, dùng bàn phím hoặc trình đọc màn hình và tự đặt ghế dễ dàng.",
+    "verifiedHeading": "Các điểm đã đáp ứng",
+    "verified1": "Độ tương phản chữ đạt từ 7:1 trở lên trên nền giấy mặc định và chế độ tương phản mạnh. Viền ô nhập và khung chọn (focus) đạt từ 3:1 trở lên.",
+    "verified2": "Cỡ chữ gốc là 18 px, độ dài dòng tối đa 80 ký tự Latin (40 ký tự tiếng Nhật). Mọi nút và liên kết đều có kích thước tối thiểu 44 × 44 px.",
+    "verified3": "Toàn bộ thao tác đều dùng được bằng bàn phím với khung chọn (focus) nét liền 3 px và liên kết chuyển thẳng tới nội dung chính.",
+    "verified4": "Khi chuyển trang, tiêu điểm (focus) tự chuyển tới tiêu đề mới để trình đọc màn hình đọc tên trang.",
+    "verified5": "Bảng tuỳ chọn ở chân trang cho phép phóng to chữ, bật tương phản mạnh hoặc tắt chuyển động. Lựa chọn được lưu bằng cookie nên khi tải lại trang không bị chớp đổi giao diện.",
+    "limitsHeading": "Ngoại lệ và giới hạn hiện tại",
+    "limit1": "Ghế được giữ trong 10 phút để tránh bị giữ chỗ quá lâu. Đây là ngoại lệ đã biết của tiêu chí WCAG 2.2.3 (Không giới hạn thời gian). Hệ thống báo khi còn 2 phút và cho phép gia hạn thêm 10 phút, tối đa hai lần.",
+    "limit2": "Hiện chúng tôi mới kiểm tra tự động bằng axe-core và Chromium. Chúng tôi chỉ công bố đạt chuẩn AAA đầy đủ sau khi có người khuyết tật kiểm thử thực tế với NVDA hoặc VoiceOver.",
+    "backHome": "Trang chủ"
+  },
+  "help": {
+    "metaTitle": "Trợ giúp — Royal Racing",
+    "metaDescription": "Hướng dẫn ngắn cho người lần đầu truy cập, tuỳ chọn hiển thị và cách dùng bàn phím.",
+    "heading": "Trợ giúp",
+    "intro": "Mục Trợ giúp luôn nằm ở cùng một vị trí trên mọi trang để bạn dễ tìm lại bất cứ lúc nào.",
+    "stepsHeading": "Quy trình mua vé",
+    "stepsBody": "Khi lịch mùa giải mở, bạn chọn ngày đua rồi xem trước góc nhìn từ từng ghế. Sau khi chọn chỗ, bạn xem lại toàn bộ đơn hàng trước khi thanh toán. Ghế được giữ 10 phút và có thể gia hạn.",
+    "displayHeading": "Chỉnh hiển thị cho dễ đọc",
+    "displayBody": "Kéo xuống chân trang để chọn cỡ chữ, bật tương phản mạnh hoặc tắt chuyển động. Trình duyệt sẽ tự lưu lựa chọn này cho các lần xem sau.",
+    "keyboardHeading": "Bàn phím và đổi ngôn ngữ",
+    "keyboardBody": "Dùng phím Tab để di chuyển giữa các liên kết và nút, Enter hoặc Space để chọn, và phím mũi tên khi ở trong nhóm tuỳ chọn. Bạn có thể đổi giữa tiếng Anh, tiếng Nhật và tiếng Việt trên thanh đầu trang mà vẫn giữ nguyên trang hiện tại.",
+    "demoHeading": "Về bản demo này",
+    "demoBody": "Royal Racing là dự án portfolio và không bán vé thật. Thanh toán chỉ chạy ở chế độ thử nghiệm.",
+    "linksHeading": "Hướng dẫn thêm",
+    "glossaryLink": "Thuật ngữ",
+    "accessibilityLink": "Hỗ trợ tiếp cận",
+    "backHome": "Trang chủ"
+  }
+}

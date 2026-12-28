@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.env*
+docs
+e2e
+playwright-report
+test-results
+test-results-*
+*.tsbuildinfo
+.superpowers
