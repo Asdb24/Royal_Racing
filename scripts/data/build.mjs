@@ -420,7 +420,7 @@ function buildNarDirt() {
 }
 
 // === 5. Build data/seasons/2027/us-graded.csv (408) & us-listed.csv (208) ===
-function buildUsRaces() {
+function buildUsRaces(reservedJpSlugs) {
   const agsc = JSON.parse(fs.readFileSync(path.resolve('scripts/data/raw/us/agsc-2027.json'), 'utf8'));
   const agscById = new Map(agsc.races.map((r) => [r.id, r]));
   const jaData = JSON.parse(fs.readFileSync(path.resolve('scripts/data/raw/us/us-ja-names.json'), 'utf8'));
@@ -493,10 +493,14 @@ function buildUsRaces() {
 
   const slugCounts = new Map();
   for (const r of allRaces) slugCounts.set(r.slug_base, (slugCounts.get(r.slug_base) || 0) + 1);
-  const usedSlugs = new Set();
+  const usedSlugs = new Set(reservedJpSlugs);
   for (const r of allRaces) {
     let slug = r.slug_base;
-    if (slugCounts.get(r.slug_base) > 1 && slug !== 'kentucky-derby' && slug !== 'belmont-stakes') {
+    if (
+      (slugCounts.get(r.slug_base) > 1 || reservedJpSlugs.has(r.slug_base)) &&
+      slug !== 'kentucky-derby' &&
+      slug !== 'belmont-stakes'
+    ) {
       slug = `${r.slug_base}-${r.venue_slug}`;
     }
     let n = 2;
@@ -524,7 +528,8 @@ const venues = buildVenues();
 const jraGraded = buildJraGraded();
 const { rows: jraListed, tentativeMeta: jraTent } = buildJraListed(jraCalendar);
 const narDirt = buildNarDirt();
-const { graded: usGraded, listed: usListed, outliers: usOutliers } = buildUsRaces();
+const reservedJpSlugs = new Set([...jraGraded, ...jraListed, ...narDirt].map((r) => r.slug));
+const { graded: usGraded, listed: usListed, outliers: usOutliers } = buildUsRaces(reservedJpSlugs);
 
 const count = (rows, fn) => rows.reduce((acc, r) => ((acc[fn(r)] = (acc[fn(r)] || 0) + 1), acc), {});
 
