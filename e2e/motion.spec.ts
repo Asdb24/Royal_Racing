@@ -28,9 +28,18 @@ async function installViewTransitionSpy(page: import('@playwright/test').Page): 
   });
 }
 
+/** A click before hydration is a plain page load, which has no view transition to observe. */
+async function waitForHydration(page: import('@playwright/test').Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const link = document.querySelector('header a[hreflang]');
+    return link !== null && Object.keys(link).some((key) => key.startsWith('__reactProps'));
+  });
+}
+
 test('locale switch invokes document.startViewTransition with crossfade and preserves scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto('/glossary');
+  await waitForHydration(page);
 
   await installViewTransitionSpy(page);
   const maxScroll = await page.evaluate(
@@ -72,8 +81,9 @@ test('locale switch invokes document.startViewTransition with crossfade and pres
 
 test('track hero and logo rails never jump strokeDashoffset from 0 up to 1', async ({ page }) => {
   await page.addInitScript(() => {
-    const win = window as unknown as { __rrRailSamples: number[][] };
+    const win = window as unknown as { __rrRailSamples: number[][]; __rrRailDone: boolean };
     win.__rrRailSamples = [];
+    win.__rrRailDone = false;
     let count = 0;
     const sample = () => {
       const rails = Array.from(document.querySelectorAll('.rr-track-rail, .rr-logo-rail'));
@@ -84,12 +94,13 @@ test('track hero and logo rails never jump strokeDashoffset from 0 up to 1', asy
       }
       count += 1;
       if (count < 45) requestAnimationFrame(sample);
+      else win.__rrRailDone = true;
     };
     requestAnimationFrame(sample);
   });
 
   await page.goto('/');
-  await page.waitForTimeout(500);
+  await page.waitForFunction(() => (window as unknown as { __rrRailDone: boolean }).__rrRailDone);
 
   const samples = await page.evaluate(
     () => (window as unknown as { __rrRailSamples: number[][] }).__rrRailSamples,
