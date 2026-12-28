@@ -5,6 +5,7 @@ import pg from 'pg';
 import type { Db } from '@/db/client';
 import * as schema from '@/db/schema';
 import { env } from '@/env';
+import { projectSeason } from '@/modules/race-days';
 import { importAll, type ImportReport } from './plan';
 
 function formatReport(report: ImportReport): string {
@@ -31,13 +32,11 @@ function parseDirArg(args: readonly string[]): string {
 async function runCli(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args[0];
-  if (command !== 'check' && command !== 'import') {
-    throw new Error('Usage: cli.ts <check|import> [--dir <path>] [--allow-missing]');
+  if (command !== 'check' && command !== 'import' && command !== 'project') {
+    throw new Error(
+      'Usage: cli.ts <check|import> [--dir <path>] [--allow-missing] | project <toYear> [--from <fromYear>]',
+    );
   }
-
-  const dir = parseDirArg(args.slice(1));
-  const allowMissing = args.includes('--allow-missing');
-  const write = command === 'import';
 
   const pool = new pg.Pool({
     connectionString: env().DATABASE_URL,
@@ -46,6 +45,27 @@ async function runCli(): Promise<void> {
 
   try {
     const database = drizzle(pool, { schema, casing: 'snake_case' }) as unknown as Db;
+
+    if (command === 'project') {
+      const toRaw = args[1];
+      const toYear = toRaw !== undefined && /^\d{4}$/.test(toRaw) ? Number(toRaw) : NaN;
+      if (!Number.isInteger(toYear)) {
+        throw new Error('Usage: cli.ts project <toYear> [--from <fromYear>]');
+      }
+      const fromIdx = args.indexOf('--from');
+      const fromYear =
+        fromIdx !== -1 && args[fromIdx + 1] !== undefined
+          ? Number(args[fromIdx + 1])
+          : toYear - 1;
+      const result = await projectSeason(database, fromYear, toYear);
+      console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
+      return;
+    }
+
+    const dir = parseDirArg(args.slice(1));
+    const allowMissing = args.includes('--allow-missing');
+    const write = command === 'import';
+
     const report = await importAll(database, dir, { write, allowMissing });
     console.log(formatReport(report));
     if (!report.ok) {
