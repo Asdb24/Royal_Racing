@@ -5,6 +5,7 @@ import { buildPageMetadata } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { buttonClasses } from '@/ui/button';
+import { Reveal } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
 
 export async function generateMetadata({
@@ -48,16 +49,19 @@ export default async function AccessibilityPage() {
             <h2 id="verified-heading" className="text-[1.5rem] font-semibold text-ink">
               {t('verifiedHeading')}
             </h2>
-            <ul className="mt-5 list-disc space-y-3 pl-6 text-ink">
+            <Reveal as="ul" variant="rise" stagger immediate className="mt-5 list-disc space-y-3 pl-6 text-ink">
               <li>{t('verified1')}</li>
               <li>{t('verified2')}</li>
               <li>{t('verified3')}</li>
               <li>{t('verified4')}</li>
               <li>{t('verified5')}</li>
-            </ul>
+            </Reveal>
           </section>
 
-          <section aria-labelledby="limits-heading" className="mt-12 border-t border-rule pt-8">
+          <Reveal variant="draw" className="mt-12 border-t border-rule">
+            <span className="block" />
+          </Reveal>
+          <Reveal as="section" variant="rise" aria-labelledby="limits-heading" className="pt-8">
             <h2 id="limits-heading" className="text-[1.5rem] font-semibold text-ink">
               {t('limitsHeading')}
             </h2>
@@ -65,7 +69,7 @@ export default async function AccessibilityPage() {
               <li>{t('limit1')}</li>
               <li>{t('limit2')}</li>
             </ul>
-          </section>
+          </Reveal>
 
           <p className="mt-12">
             <Link

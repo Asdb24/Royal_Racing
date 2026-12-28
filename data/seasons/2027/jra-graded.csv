@@ -1,0 +1,142 @@
+slug,name_en,name_ja,venue_slug,on_date,date_status,grade,pending_grade,surface,distance_m,obstacle,start_local,source_url
+nakayama-kimpai,Nakayama Kimpai,中山金杯,nakayama,2027-01-04,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyoto-kimpai,Kyoto Kimpai,京都金杯,kyoto,2027-01-04,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fairy-stakes,Fairy Stakes,フェアリーS,nakayama,2027-01-10,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+shinzan-kinen,Shinzan Kinen,シンザン記念,kyoto,2027-01-11,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+keisei-hai,Keisei Hai,京成杯,nakayama,2027-01-17,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+nikkei-shinshun-hai,Nikkei Shinshun Hai,日経新春杯,kyoto,2027-01-17,confirmed,G2,,turf,2400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kokura-himba-stakes,Kokura Himba Stakes,小倉牝馬S,kokura,2027-01-23,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+american-jockey-club-cup,American Jockey Club Cup,アメリカJCC,nakayama,2027-01-24,confirmed,G2,,turf,2200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+procyon-stakes,Procyon Stakes,プロキオンS,kyoto,2027-01-24,confirmed,G2,,dirt,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+negishi-stakes,Negishi Stakes,根岸S,tokyo,2027-01-31,confirmed,G3,G2,dirt,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+silk-road-stakes,Silk Road Stakes,シルクロードS,kyoto,2027-01-31,confirmed,G3,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tokyo-shimbun-hai,Tokyo Shimbun Hai,東京新聞杯,tokyo,2027-02-07,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kisaragi-sho,Kisaragi Sho,きさらぎ賞,kyoto,2027-02-07,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+queen-cup,Queen Cup,クイーンC,tokyo,2027-02-13,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kokura-jump-stakes,Kokura Jump Stakes,小倉ジャンプS,kokura,2027-02-13,confirmed,G3,,jump,3390,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyodo-news-hai,Kyodo News Hai (Tokinominoru Kinen),共同通信杯（トキノミノル記念）,tokyo,2027-02-14,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyoto-kinen,Kyoto Kinen,京都記念,kyoto,2027-02-14,confirmed,G2,,turf,2200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+diamond-stakes,Diamond Stakes,ダイヤモンドS,tokyo,2027-02-20,confirmed,G3,,turf,3400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hankyu-hai,Hankyu Hai,阪急杯,hanshin,2027-02-20,confirmed,G3,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+february-stakes,February Stakes,フェブラリーS,tokyo,2027-02-21,confirmed,G1,,dirt,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kokura-daishoten,Kokura Daishoten,小倉大賞典,kokura,2027-02-21,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+ocean-stakes,Ocean Stakes,オーシャンS,nakayama,2027-02-27,confirmed,G3,G2,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+nakayama-kinen,Nakayama Kinen,中山記念,nakayama,2027-02-28,confirmed,G2,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tulip-sho,Tulip Sho,チューリップ賞,hanshin,2027-02-28,confirmed,G2,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fillies-revue,Fillies' Revue,フィリーズレビュー,hanshin,2027-03-06,confirmed,G2,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+yayoi-sho,Yayoi Sho Deep Impact Kinen,弥生賞ディープインパクト記念,nakayama,2027-03-07,confirmed,G2,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+nakayama-himba-stakes,Nakayama Himba Stakes,中山牝馬S,nakayama,2027-03-08,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hanshin-spring-jump,Hanshin Spring Jump,阪神スプリングジャンプ,hanshin,2027-03-13,confirmed,G2,,jump,3900,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+spring-stakes,Spring Stakes,スプリングS,nakayama,2027-03-14,confirmed,G2,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kinko-sho,Kinko Sho,金鯱賞,chukyo,2027-03-14,confirmed,G2,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+falcon-stakes,Falcon Stakes,ファルコンS,chukyo,2027-03-20,confirmed,G3,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+flower-cup,Flower Cup,フラワーC,nakayama,2027-03-21,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hanshin-daishoten,Hanshin Daishoten,阪神大賞典,hanshin,2027-03-21,confirmed,G2,,turf,3000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+aichi-hai,Aichi Hai,愛知杯,chukyo,2027-03-22,confirmed,G3,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+nikkei-sho,Nikkei Sho,日経賞,nakayama,2027-03-27,confirmed,G2,,turf,2500,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+mainichi-hai,Mainichi Hai,毎日杯,hanshin,2027-03-27,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+march-stakes,March Stakes,マーチS,nakayama,2027-03-28,confirmed,G3,,dirt,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+takamatsunomiya-kinen,Takamatsunomiya Kinen,高松宮記念,chukyo,2027-03-28,confirmed,G1,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+lord-derby-challenge-trophy,Lord Derby Challenge Trophy,ダービー卿チャレンジT,nakayama,2027-04-03,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+churchill-downs-cup,Churchill Downs Cup,チャーチルダウンズC,hanshin,2027-04-03,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+osaka-hai,Osaka Hai,大阪杯,hanshin,2027-04-04,confirmed,G1,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+new-zealand-trophy,New Zealand Trophy,ニュージーランドT,nakayama,2027-04-10,confirmed,G2,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hanshin-himba-stakes,Hanshin Himba Stakes,阪神牝馬S,hanshin,2027-04-10,confirmed,G2,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+oka-sho,Oka Sho (Japanese 1000 Guineas),桜花賞,hanshin,2027-04-11,confirmed,G1,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+nakayama-grand-jump,Nakayama Grand Jump,中山グランドジャンプ,nakayama,2027-04-17,confirmed,G1,,jump,4260,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+antares-stakes,Antares Stakes,アンタレスS,hanshin,2027-04-17,confirmed,G3,,dirt,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+satsuki-sho,Satsuki Sho (Japanese 2000 Guineas),皐月賞,nakayama,2027-04-18,confirmed,G1,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fukushima-himba-stakes,Fukushima Himba Stakes,福島牝馬S,fukushima,2027-04-18,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+aoba-sho,Aoba Sho,青葉賞,tokyo,2027-04-24,confirmed,G2,,turf,2400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+flora-stakes,Flora Stakes,フローラS,tokyo,2027-04-25,confirmed,G2,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+yomiuri-milers-cup,Yomiuri Milers Cup,読売マイラーズカップ,hanshin,2027-04-25,confirmed,G2,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+keio-hai-spring-cup,Keio Hai Spring Cup,京王杯スプリングC,tokyo,2027-05-01,confirmed,G2,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+unicorn-stakes,Unicorn Stakes,ユニコーンS,kyoto,2027-05-01,confirmed,G3,,dirt,1900,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tenno-sho-spring,Tenno Sho (Spring),天皇賞（春）,kyoto,2027-05-02,confirmed,G1,,turf,3200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+epsom-cup,Epsom Cup,エプソムC,tokyo,2027-05-08,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyoto-shimbun-hai,Kyoto Shimbun Hai,京都新聞杯,kyoto,2027-05-08,confirmed,G2,,turf,2200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+nhk-mile-cup,NHK Mile Cup,NHKマイルC,tokyo,2027-05-09,confirmed,G1,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyoto-jump-stakes,Kyoto Jump Stakes,京都ジャンプS,kyoto,2027-05-15,confirmed,G3,,jump,3170,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+niigata-daishoten,Niigata Daishoten,新潟大賞典,niigata,2027-05-15,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+victoria-mile,Victoria Mile,ヴィクトリアマイル,tokyo,2027-05-16,confirmed,G1,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+heian-stakes,Heian Stakes,平安S,kyoto,2027-05-22,confirmed,G3,,dirt,1900,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+yushun-himba,Yushun Himba (Japanese Oaks),優駿牝馬（オークス）,tokyo,2027-05-23,confirmed,G1,,turf,2400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+aoi-stakes,Aoi Stakes,葵S,kyoto,2027-05-29,confirmed,G3,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tokyo-yushun,Tokyo Yushun (Japanese Derby),東京優駿（日本ダービー）,tokyo,2027-05-30,confirmed,G1,,turf,2400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+meguro-kinen,Meguro Kinen,目黒記念,tokyo,2027-05-30,confirmed,G2,,turf,2500,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hakodate-sprint-stakes,Hakodate Sprint Stakes,函館スプリントS,hakodate,2027-06-05,confirmed,G3,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+yasuda-kinen,Yasuda Kinen,安田記念,tokyo,2027-06-06,confirmed,G1,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tokyo-jump-stakes,Tokyo Jump Stakes,東京ジャンプS,tokyo,2027-06-12,confirmed,G3,,jump,3110,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+takarazuka-kinen,Takarazuka Kinen,宝塚記念,hanshin,2027-06-13,confirmed,G1,,turf,2200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fuchu-himba-stakes,Fuchu Himba Stakes,府中牝馬S,tokyo,2027-06-20,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+shirasagi-stakes,Shirasagi Stakes,しらさぎS,hanshin,2027-06-20,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+radio-nikkei-sho,Radio Nikkei Sho,ラジオNIKKEI賞,fukushima,2027-06-27,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hakodate-kinen,Hakodate Kinen,函館記念,hakodate,2027-06-27,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fukushima-jump-stakes,Fukushima Jump Stakes,福島ジャンプS,fukushima,2027-07-03,confirmed,G3,,jump,3350,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kitakyushu-kinen,Kitakyushu Kinen,北九州記念,kokura,2027-07-04,confirmed,G3,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tanabata-sho,Tanabata Sho,七夕賞,fukushima,2027-07-11,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kokura-kinen,Kokura Kinen,小倉記念,kokura,2027-07-18,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+queen-stakes,Queen Stakes,クイーンS,sapporo,2027-07-18,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+sekiya-kinen,Sekiya Kinen,関屋記念,niigata,2027-07-25,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tokai-stakes,Tokai Stakes,東海S,chukyo,2027-07-25,confirmed,G3,,dirt,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+ibis-summer-dash,Ibis Summer Dash,アイビスサマーダッシュ,niigata,2027-08-01,confirmed,G3,,turf,1000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+elm-stakes,Elm Stakes,エルムS,hakodate,2027-08-01,confirmed,G3,,dirt,1700,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hakodate-nisai-stakes,Hakodate Nisai Stakes,函館2歳S,hakodate,2027-08-07,confirmed,G3,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+leopard-stakes,Leopard Stakes,レパードS,niigata,2027-08-08,confirmed,G3,,dirt,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+cbc-sho,CBC Sho,CBC賞,chukyo,2027-08-08,confirmed,G3,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+chukyo-kinen,Chukyo Kinen,中京記念,chukyo,2027-08-15,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+sapporo-kinen,Sapporo Kinen,札幌記念,sapporo,2027-08-15,confirmed,G2,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+niigata-nisai-stakes,Niigata Nisai Stakes,新潟2歳S,niigata,2027-08-22,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+keeneland-cup,Keeneland Cup,キーンランドC,sapporo,2027-08-22,confirmed,G3,G2,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+niigata-kinen,Niigata Kinen,新潟記念,niigata,2027-08-29,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+chukyo-nisai-stakes,Chukyo Nisai Stakes,中京2歳S,chukyo,2027-08-29,confirmed,G3,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+keisei-hai-autumn-handicap,Keisei Hai Autumn Handicap,京成杯オータムH,nakayama,2027-09-04,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+sapporo-nisai-stakes,Sapporo Nisai Stakes,札幌2歳S,sapporo,2027-09-04,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+shion-stakes,Shion Stakes,紫苑S,nakayama,2027-09-05,confirmed,G2,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+centaur-stakes,Centaur Stakes,セントウルS,hanshin,2027-09-05,confirmed,G2,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+challenge-cup,Challenge Cup,チャレンジC,hanshin,2027-09-11,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+st-lite-kinen,St. Lite Kinen,セントライト記念,nakayama,2027-09-12,confirmed,G2,,turf,2200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+rose-stakes,Rose Stakes,ローズS,hanshin,2027-09-12,confirmed,G2,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hanshin-jump-stakes,Hanshin Jump Stakes,阪神ジャンプS,hanshin,2027-09-18,confirmed,G3,,jump,3140,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+all-comers,All Comers,オールカマー,nakayama,2027-09-19,confirmed,G2,,turf,2200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kobe-shimbun-hai,Kobe Shimbun Hai,神戸新聞杯,hanshin,2027-09-20,confirmed,G2,,turf,2400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+sirius-stakes,Sirius Stakes,シリウスS,hanshin,2027-09-25,confirmed,G3,,dirt,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+sprinters-stakes,Sprinters Stakes,スプリンターズS,nakayama,2027-09-26,confirmed,G1,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+mainichi-okan,Mainichi Okan,毎日王冠,tokyo,2027-10-03,confirmed,G2,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyoto-daishoten,Kyoto Daishoten,京都大賞典,kyoto,2027-10-03,confirmed,G2,,turf,2400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tokyo-high-jump,Tokyo High-Jump,東京ハイジャンプ,tokyo,2027-10-09,confirmed,G2,,jump,3110,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+saudi-arabia-royal-cup,Saudi Arabia Royal Cup,サウジアラビアロイヤルC,tokyo,2027-10-09,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+ireland-trophy,Ireland Trophy,アイルランドT,tokyo,2027-10-10,confirmed,G2,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+swan-stakes,Swan Stakes,スワンS,kyoto,2027-10-11,confirmed,G2,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fuji-stakes,Fuji Stakes,富士S,tokyo,2027-10-16,confirmed,G2,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+shuka-sho,Shuka Sho,秋華賞,kyoto,2027-10-17,confirmed,G1,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+artemis-stakes,Artemis Stakes,アルテミスS,tokyo,2027-10-23,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kikuka-sho,Kikuka Sho (Japanese St. Leger),菊花賞,kyoto,2027-10-24,confirmed,G1,,turf,3000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fantasy-stakes,Fantasy Stakes,ファンタジーS,kyoto,2027-10-30,confirmed,G3,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tenno-sho-autumn,Tenno Sho (Autumn),天皇賞（秋）,tokyo,2027-10-31,confirmed,G1,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+keio-hai-nisai-stakes,Keio Hai Nisai Stakes,京王杯2歳S,tokyo,2027-11-06,confirmed,G2,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyoto-high-jump,Kyoto High-Jump,京都ハイジャンプ,kyoto,2027-11-06,confirmed,G2,,jump,3930,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+copa-republica-argentina,Copa Republica Argentina,アルゼンチン共和国杯,tokyo,2027-11-07,confirmed,G2,,turf,2500,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+miyako-stakes,Miyako Stakes,みやこS,kyoto,2027-11-07,confirmed,G3,G2,dirt,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+musashino-stakes,Musashino Stakes,武蔵野S,tokyo,2027-11-13,confirmed,G3,G2,dirt,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+daily-hai-nisai-stakes,Daily Hai Nisai Stakes,デイリー杯2歳S,kyoto,2027-11-13,confirmed,G2,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+queen-elizabeth-ii-cup,Queen Elizabeth II Cup,エリザベス女王杯,kyoto,2027-11-14,confirmed,G1,,turf,2200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+tokyo-sports-hai-nisai-stakes,Tokyo Sports Hai Nisai Stakes,東京スポーツ杯2歳ステークス（東スポ杯）,tokyo,2027-11-20,confirmed,G2,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+fukushima-kinen,Fukushima Kinen,福島記念,fukushima,2027-11-20,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+mile-championship,Mile Championship,マイルチャンピオンシップ,kyoto,2027-11-21,confirmed,G1,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+kyoto-nisai-stakes,Radio Nikkei Hai Kyoto Nisai Stakes,ラジオNIKKEI杯京都2歳ステークス,kyoto,2027-11-27,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+japan-cup,Japan Cup,ジャパンC,tokyo,2027-11-28,confirmed,G1,,turf,2400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+keihan-hai,Keihan Hai,京阪杯,kyoto,2027-11-28,confirmed,G3,,turf,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+capital-stakes,Capital Stakes,キャピタルS,tokyo,2027-11-29,confirmed,L,G3,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+stayers-stakes,Stayers Stakes,ステイヤーズS,nakayama,2027-12-04,confirmed,G2,,turf,3600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+naruo-kinen,Naruo Kinen,鳴尾記念,hanshin,2027-12-04,confirmed,G3,,turf,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+champions-cup,Champions Cup,チャンピオンズC,chukyo,2027-12-05,confirmed,G1,,dirt,1800,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+chunichi-shimbun-hai,Chunichi Shimbun Hai,中日新聞杯,chukyo,2027-12-11,confirmed,G3,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+capella-stakes,Capella Stakes,カペラS,nakayama,2027-12-12,confirmed,G3,,dirt,1200,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hanshin-juvenile-fillies,Hanshin Juvenile Fillies,阪神ジュベナイルF,hanshin,2027-12-12,confirmed,G1,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+turquoise-stakes,Turquoise Stakes,ターコイズS,nakayama,2027-12-18,confirmed,G3,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+asahi-hai-futurity-stakes,Asahi Hai Futurity Stakes,朝日杯フューチュリティS,hanshin,2027-12-19,confirmed,G1,,turf,1600,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+nakayama-daishogai,Nakayama Daishogai,中山大障害,nakayama,2027-12-25,confirmed,G1,,jump,4100,true,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hanshin-cup,Hanshin Cup,阪神C,hanshin,2027-12-25,confirmed,G2,,turf,1400,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+arima-kinen,Arima Kinen (The Grand Prix),有馬記念,nakayama,2027-12-26,confirmed,G1,,turf,2500,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html
+hopeful-stakes,Hopeful Stakes,ホープフルS,nakayama,2027-12-28,confirmed,G1,,turf,2000,false,,https://jra.jp/datafile/seiseki/replay/2027/jyusyo.html

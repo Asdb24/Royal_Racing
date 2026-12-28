@@ -1,0 +1,126 @@
+{
+  "courses": {
+    "metaTitle": "Racecourses | Royal Racing",
+    "metaDescription": "Explore major horse racing venues in the United States and Japan with sourced histories.",
+    "detailMetaTitle": "{name} | Racecourses | Royal Racing",
+    "detailMetaDescription": "Track specifications, upcoming race days, and sourced history timeline for {name}.",
+    "heading": "Racecourses",
+    "intro": "Browse racecourses in Japan and the United States with track diagrams, clear specifications, and sourced timelines.",
+    "backToList": "All racecourses",
+    "resultsCount": "Showing {from} to {to} of {total} racecourses",
+    "resultsCountEmpty": "0 racecourses match your filters",
+    "filters": {
+      "heading": "Filter racecourses",
+      "toggle": "Filters",
+      "toggleCount": "Filters ({count})",
+      "country": "Country",
+      "region": "State or prefecture",
+      "status": "Status",
+      "surface": "Surface",
+      "search": "Search by name",
+      "searchPlaceholder": "e.g. Tokyo, Churchill, Obihiro"
+    },
+    "sortLabel": "Sort by",
+    "sort": {
+      "upcoming": "Upcoming race days",
+      "name": "Name"
+    },
+    "countries": {
+      "US": "United States",
+      "JP": "Japan"
+    },
+    "surfaces": {
+      "dirt": "Dirt",
+      "turf": "Turf",
+      "synthetic": "Synthetic"
+    },
+    "directions": {
+      "left": "Left-handed (counter-clockwise)",
+      "right": "Right-handed (clockwise)",
+      "straight": "Straight course"
+    },
+    "disciplines": {
+      "gallop": "Flat and jump racing",
+      "harness": "Harness racing",
+      "banei": "Ban'ei draft racing"
+    },
+    "disciplineNotes": {
+      "gallop": "Thoroughbred racing run on ovals with turf, dirt, or synthetic tracks.",
+      "harness": "Horses pull a two-wheeled sulky at a trot or pace on a dirt oval. This diagram shows direction and surface; harness fixtures are planned for a later data release.",
+      "banei": "Unique to Obihiro: draft horses pull heavy iron sleds up a straight 200-meter dirt track with two hills."
+    },
+    "status": {
+      "active": "Active",
+      "seasonal": "Seasonal",
+      "suspended": "Suspended",
+      "closed": "Closed"
+    },
+    "statusDescriptions": {
+      "active": "Holds regular racing meetings during the year.",
+      "seasonal": "Operates during specific fair or seasonal meets.",
+      "suspended": "Live racing is currently paused.",
+      "closed": "This racecourse has closed permanently. Its historical timeline remains available to read."
+    },
+    "closedNoticeTitle": "This racecourse is closed",
+    "closedNoticeBody": "Live racing no longer takes place here. You can still explore its track details and full history below.",
+    "closedListNote": "History available",
+    "nextRaceDate": "Next race day: {date}",
+    "upcomingRaceCount": "{count, plural, one {# upcoming graded race} other {# upcoming graded races}}",
+    "noUpcomingShort": "No upcoming race days",
+    "andOtherRaces": "{count, plural, one {and # other race} other {and # other races}}",
+    "priceFrom": "From {price}",
+    "upcomingSeeAll": "See all {count} race days",
+    "raceDayCancelled": "Cancelled",
+    "specsHeading": "Track specifications",
+    "directionLabel": "Direction",
+    "surfaceLabel": "Surface",
+    "circumferenceLabel": "Circumference",
+    "courseLengthLabel": "Course length",
+    "organiserLabel": "Organiser",
+    "organisers": {
+      "JRA": "Japan Racing Association (JRA)",
+      "NAR": "National Association of Racing (NAR, regional Japan)",
+      "US": "U.S. racing operators"
+    },
+    "disciplineLabel": "Racing format",
+    "statusLabel": "Status",
+    "sourceLabel": "Venue source",
+    "upcomingHeading": "Upcoming race days",
+    "upcomingClosedBody": "No upcoming race days because this racecourse is closed.",
+    "upcomingEmptyBody": "No upcoming graded race days are scheduled at this venue right now.",
+    "upcomingViewDay": "View race day",
+    "timelineHeading": "History timeline",
+    "historyIncomplete": "History is still being expanded with verified sources.",
+    "historyNoneYet": "No verified historical events have been added for this racecourse yet. History is still being expanded with verified sources.",
+    "filterAll": "All events",
+    "filterTimelineLabel": "Filter timeline by event type",
+    "eventKinds": {
+      "founding": "Founding",
+      "record": "Record",
+      "victory": "Victory",
+      "shock": "Turning point",
+      "building": "Building"
+    },
+    "featuredLabel": "Key milestone",
+    "readFullStory": "Read full story",
+    "relatedHorses": "Related horses",
+    "silkTimelineNote": "Racing silks shown beside related horses are illustrative diagrams, not official registered colors.",
+    "decadeIndexLabel": "Jump to decade",
+    "decadeFormat": "{decade}s",
+    "timelineEmptyFilterTitle": "No events in this category",
+    "timelineEmptyFilterBody": "Try viewing all events to read the full timeline for this racecourse.",
+    "emptyTitle": "No matching racecourses",
+    "emptyBody": "No racecourses match your current filters. Clear filters to browse all venues.",
+    "notFoundTitle": "Racecourse not found",
+    "standsHeading": "The stands",
+    "standsIntro": "Each stand lights up its place on the course diagram.",
+    "foundedLabel": "Founded",
+    "foundedYear": "{year}",
+    "capacityLabel": "Places in the stands",
+    "capacityTotal": "{count}",
+    "yearBarLabel": "Jump to a year in the timeline",
+    "yearBarCurrent": "Viewing",
+    "yearBarShock": "turning point",
+    "unknown": "Not listed"
+  }
+}

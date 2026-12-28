@@ -1,0 +1,64 @@
+.rr-catalog-filter-summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.rr-catalog-filter-summary::-webkit-details-marker {
+  display: none;
+}
+
+.rr-catalog-filter-summary::before {
+  content: '+';
+  display: inline-flex;
+  width: 1.1rem;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.rr-catalog-filter-details[open] > .rr-catalog-filter-summary::before {
+  content: '−';
+}
+
+.rr-catalog-filter-fields {
+  margin-top: 12px;
+}
+
+@media (min-width: 768px) {
+  .rr-catalog-filter-summary {
+    display: none;
+  }
+
+  .rr-catalog-filter-details {
+    display: block;
+  }
+
+  .rr-catalog-filter-details::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+
+  .rr-catalog-filter-fields {
+    margin-top: 14px;
+  }
+}
+
+.rr-upcoming-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.rr-upcoming-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rr-upcoming-details > summary::before {
+  content: '+';
+  display: inline-flex;
+  width: 1.15rem;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.rr-upcoming-details[open] > summary::before {
+  content: '−';
+}

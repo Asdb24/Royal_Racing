@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/base.css";
+@import "./styles/header.css";
+@import "./styles/header-popover.css";
+@import "./styles/motion.css";
+@import "./styles/motion-scenes.css";
 @import "./styles/transitions.css";
 @import "./styles/reduced-motion.css";

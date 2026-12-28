@@ -1,0 +1,126 @@
+{
+  "courses": {
+    "metaTitle": "競馬場 | Royal Racing",
+    "metaDescription": "日本とアメリカの主要競馬場と、出典付きの歩みを紹介します。",
+    "detailMetaTitle": "{name} | 競馬場 | Royal Racing",
+    "detailMetaDescription": "{name}のコース概要、今後の開催予定、出典付きの年表をご覧いただけます。",
+    "heading": "競馬場",
+    "intro": "日本とアメリカの競馬場について、コース図・基本情報・出典付きの年表をご覧いただけます。",
+    "backToList": "競馬場一覧に戻る",
+    "resultsCount": "{total}件中 {from}〜{to}件を表示",
+    "resultsCountEmpty": "条件に合う競馬場は0件です",
+    "filters": {
+      "heading": "競馬場を絞り込む",
+      "toggle": "絞り込み",
+      "toggleCount": "絞り込み（{count}）",
+      "country": "国",
+      "region": "州・都道府県",
+      "status": "開催状況",
+      "surface": "馬場",
+      "search": "名前で検索",
+      "searchPlaceholder": "例：東京、チャーチル、帯広"
+    },
+    "sortLabel": "並べ替え",
+    "sort": {
+      "upcoming": "開催予定が近い順",
+      "name": "名前順"
+    },
+    "countries": {
+      "US": "アメリカ",
+      "JP": "日本"
+    },
+    "surfaces": {
+      "dirt": "ダート",
+      "turf": "芝",
+      "synthetic": "オールウェザー"
+    },
+    "directions": {
+      "left": "左回り（反時計回り）",
+      "right": "右回り（時計回り）",
+      "straight": "直線コース"
+    },
+    "disciplines": {
+      "gallop": "平地・障害競走",
+      "harness": "繋駕速歩競走（ハーネス）",
+      "banei": "ばんえい競馬"
+    },
+    "disciplineNotes": {
+      "gallop": "芝・ダート・オールウェザーの周回コースで行う一般的な競馬です。",
+      "harness": "騎手が二輪車（サルキー）に乗り、速歩や側対歩で競うレースです。図は回り方向と馬場を示しています。ハーネス競走の開催日程は今後の追加を予定しています。",
+      "banei": "帯広ならではの競技です。重たいそりを曳いた馬が、2つの障害がある直線200mのダートコースを進みます。"
+    },
+    "status": {
+      "active": "開催中",
+      "seasonal": "季節開催",
+      "suspended": "休止中",
+      "closed": "廃止"
+    },
+    "statusDescriptions": {
+      "active": "年間を通じて定期的に開催が行われています。",
+      "seasonal": "特定の季節やフェアの期間に開催されます。",
+      "suspended": "現在、生レースの開催を休止しています。",
+      "closed": "すでに廃止された競馬場です。これまでの歴史年表は引き続きご覧いただけます。"
+    },
+    "closedNoticeTitle": "この競馬場は廃止されています",
+    "closedNoticeBody": "現在レースは開催されていませんが、コース情報と歴史年表をご覧いただけます。",
+    "closedListNote": "歴史を閲覧できます",
+    "nextRaceDate": "次回開催: {date}",
+    "upcomingRaceCount": "今後の重賞 {count}レース",
+    "noUpcomingShort": "開催予定なし",
+    "andOtherRaces": "ほか{count}レース",
+    "priceFrom": "{price}から",
+    "upcomingSeeAll": "全{count}開催日を見る",
+    "raceDayCancelled": "開催中止",
+    "specsHeading": "コース概要",
+    "directionLabel": "回り",
+    "surfaceLabel": "馬場",
+    "circumferenceLabel": "1周距離",
+    "courseLengthLabel": "コース長",
+    "organiserLabel": "主催",
+    "organisers": {
+      "JRA": "日本中央競馬会（JRA）",
+      "NAR": "地方競馬全国協会（NAR）",
+      "US": "米国各主催者"
+    },
+    "disciplineLabel": "競技形式",
+    "statusLabel": "開催状況",
+    "sourceLabel": "情報源",
+    "upcomingHeading": "今後の開催",
+    "upcomingClosedBody": "廃止された競馬場のため、今後の開催予定はありません。",
+    "upcomingEmptyBody": "現在、この競馬場で予定されている重賞開催はありません。",
+    "upcomingViewDay": "開催日を見る",
+    "timelineHeading": "年表",
+    "historyIncomplete": "確認済みの出典をもとに、歴史を順次追記しています。",
+    "historyNoneYet": "この競馬場の確認済み年表はまだ登録されていません。出典を確認しながら順次追記しています。",
+    "filterAll": "すべての出来事",
+    "filterTimelineLabel": "出来事の種類で絞り込む",
+    "eventKinds": {
+      "founding": "開設",
+      "record": "記録",
+      "victory": "名勝負",
+      "shock": "転機",
+      "building": "施設"
+    },
+    "featuredLabel": "主な出来事",
+    "readFullStory": "詳しい内容を読む",
+    "relatedHorses": "関連する競走馬",
+    "silkTimelineNote": "関連馬の横に表示される勝負服はイメージ図であり、実際の登録勝負服とは異なります。",
+    "decadeIndexLabel": "年代から探す",
+    "decadeFormat": "{decade}年代",
+    "timelineEmptyFilterTitle": "この種類の出来事はありません",
+    "timelineEmptyFilterBody": "「すべての出来事」に戻して年表全体をご覧ください。",
+    "emptyTitle": "該当する競馬場がありません",
+    "emptyBody": "条件に合う競馬場が見つかりませんでした。条件をリセットして一覧をご覧ください。",
+    "notFoundTitle": "競馬場が見つかりません",
+    "standsHeading": "スタンド",
+    "standsIntro": "各スタンドの位置がコース図に表示されます。",
+    "foundedLabel": "開設年",
+    "foundedYear": "{year}年",
+    "capacityLabel": "観覧エリアの定員",
+    "capacityTotal": "{count}名",
+    "yearBarLabel": "年表の年へ移動",
+    "yearBarCurrent": "表示中",
+    "yearBarShock": "転機",
+    "unknown": "未記載"
+  }
+}

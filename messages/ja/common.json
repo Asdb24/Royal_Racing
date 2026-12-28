@@ -1,0 +1,198 @@
+{
+  "metadata": {
+    "title": "Royal Racing",
+    "description": "アメリカと日本の主要レースの観戦チケット予約サイトです（ポートフォリオ用デモ）。"
+  },
+  "nav": {
+    "skipToContent": "本文へ移動",
+    "brand": "Royal Racing",
+    "mainAria": "メインメニュー",
+    "languageAria": "表示言語",
+    "languageCode": "日本語",
+    "languageButton": "表示言語：日本語",
+    "mobileMenu": "メニュー",
+    "home": "トップ",
+    "raceDays": "開催日程",
+    "racecourses": "競馬場",
+    "horses": "競走馬",
+    "jockeys": "騎手",
+    "glossary": "用語解説",
+    "accessibility": "アクセシビリティ",
+    "help": "ヘルプ",
+    "switchToEn": "English",
+    "switchToJa": "日本語",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "Royal Racingはポートフォリオ用のデモサイトです。決済はテストモードのみで、実際のチケットは販売していません。各競馬主催者とは一切関係ありません。",
+    "linksAria": "ご案内",
+    "howToBuy": "購入方法",
+    "glossary": "用語解説",
+    "accessibility": "アクセシビリティ",
+    "help": "ヘルプ"
+  },
+  "prefs": {
+    "heading": "表示設定",
+    "textSize": "文字の大きさ",
+    "normal": "標準",
+    "large": "大",
+    "largest": "特大",
+    "otherOptions": "コントラストと動き",
+    "contrast": "高コントラスト",
+    "nomotion": "動きを止める"
+  },
+  "announcer": {
+    "navigatedTo": "{page}を表示しました"
+  },
+  "notFound": {
+    "metaTitle": "ページが見つかりません | Royal Racing",
+    "metaDescription": "Royal Racingでお探しのページが見つかりませんでした。",
+    "heading": "ページが見つかりません",
+    "description": "指定されたページが見つかりませんでした。トップページへお戻りいただくか、ヘルプをご覧ください。",
+    "backSeason": "シーズン日程を見る",
+    "backHome": "トップ",
+    "helpLink": "ヘルプ"
+  },
+  "common": {
+    "silk": {
+      "illustrative": "勝負服イメージ",
+      "altWithHorse": "{name}の勝負服イメージ",
+      "altWithPattern": "勝負服イメージ：{pattern}",
+      "patterns": {
+        "chevron": "山形模様",
+        "hoop": "輪模様",
+        "diamond": "菱模様",
+        "spot": "水玉模様"
+      }
+    },
+    "course": {
+      "label": "コース図：{surface}、{direction}",
+      "surfaces": {
+        "dirt": "ダート",
+        "turf": "芝",
+        "synthetic": "オールウェザー",
+        "jump": "障害"
+      },
+      "directions": {
+        "left": "左回り（反時計回り）",
+        "right": "右回り（時計回り）",
+        "straight": "直線コース"
+      },
+      "stands": {
+        "bend": "コーナースタンド",
+        "main": "メインスタンド",
+        "finish": "ゴールスタンド",
+        "standing": "立ち見エリア"
+      },
+      "straightStands": {
+        "bend": "第1障害側スタンド",
+        "main": "第2障害・メインスタンド",
+        "finish": "ゴールスタンド",
+        "standing": "コース沿い立ち見"
+      },
+      "standsRegion": "ホームストレッチ沿いのスタンド",
+      "finishLine": "ゴール板",
+      "straightTrackNote": "2つの障害を越える直線200mのばんえいコース"
+    },
+    "grade": {
+      "G1": "G1",
+      "G2": "G2",
+      "G3": "G3",
+      "L": "L",
+      "jumpPrefix": "J・{grade}",
+      "pending": "{grade}申請中",
+      "ariaLabel": "格付け {grade}",
+      "jumpAriaLabel": "障害重賞 {grade}"
+    },
+    "discipline": {
+      "harness": "ハーネス",
+      "banei": "ばんえい",
+      "ariaLabel": "レース形式：{discipline}"
+    },
+    "tentative": {
+      "date": "予定",
+      "time": "発走予定"
+    },
+    "term": {
+      "explain": "{term}の意味を表示",
+      "close": "閉じる",
+      "readGlossary": "用語解説で詳しく見る",
+      "terms": {
+        "g1": {
+          "label": "G1",
+          "short": "競馬でいちばんレベルの高いレースです。そのシーズンを代表する強い馬が集まります。"
+        },
+        "g2": {
+          "label": "G2",
+          "short": "G1のすぐ下のクラスです。大きな本番前のステップとして走る馬も多いレースです。"
+        },
+        "g3": {
+          "label": "G3",
+          "short": "トップレベルのレースの入り口です。これから伸びる馬が実力を試す舞台になります。"
+        },
+        "listed": {
+          "label": "リステッド",
+          "short": "G1・G2・G3のすぐ下に位置する、賞金や注目度が高い大切なレースです。"
+        },
+        "furlong": {
+          "label": "ハロン",
+          "short": "レースの距離を表す単位で、1ハロンは約201メートル（1/8マイル）です。"
+        },
+        "turf": {
+          "label": "芝",
+          "short": "天然の芝生の上を走るコースです。軽やかなスピードが出やすいのが特徴です。"
+        },
+        "dirt": {
+          "label": "ダート",
+          "short": "固めた砂や土の上を走るコースです。アメリカや日本の地方競馬でよく使われます。"
+        },
+        "jump": {
+          "label": "障害",
+          "short": "平地を走るだけでなく、コースに置かれた生垣やハードルを跳び越えながら走るレースです。"
+        },
+        "handicap": {
+          "label": "ハンデ戦",
+          "short": "どの馬にも勝つチャンスがあるように、強い馬ほど少し重いおもりをつけて走るレースです。"
+        },
+        "direction": {
+          "label": "回り方向",
+          "short": "馬がコースを回る向きです。左回りは反時計回り、右回りは時計回りに進みます。"
+        },
+        "seating": {
+          "label": "指定席",
+          "short": "その開催日を通して自分の番号の席が確保されます。立ち歩いても席を失いません。"
+        },
+        "draw": {
+          "label": "枠順",
+          "short": "スタート時にどのゲートから出るかを表す番号です。数字が小さいほど内側になります。"
+        },
+        "photoFinish": {
+          "label": "写真判定",
+          "short": "肉眼で見分けがつかないほど僅差のゴールを、ゴール線上のカメラ写真で判定する方法です。"
+        }
+      }
+    },
+    "pagination": {
+      "nav": "ページ切り替え",
+      "previous": "前へ",
+      "next": "次へ",
+      "page": "{page}ページ",
+      "status": "{page} / {pages}ページ"
+    },
+    "filter": {
+      "heading": "絞り込み",
+      "apply": "絞り込む",
+      "reset": "条件をリセット",
+      "all": "すべて"
+    },
+    "source": {
+      "label": "出典",
+      "opensNewTab": "（新しいタブで開きます）"
+    },
+    "states": {
+      "retry": "もう一度試す",
+      "loadErrorTitle": "データを読み込めませんでした",
+      "loadErrorBody": "現在サーバーに接続できません。少し時間をおいてお試しください。"
+    }
+  }
+}

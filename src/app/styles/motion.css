@@ -1,0 +1,268 @@
+/* CSS-first scroll-driven motion system.
+ * Default state is ALWAYS fully visible so no-JS, print, Ctrl+F, #hash,
+ * focus, and back-navigation can never lose content.
+ */
+
+@keyframes rr-reveal-rise {
+  0% {
+    opacity: 0.25;
+    transform: translateY(24px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rr-reveal-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rr-rail-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rr-reveal-draw-path {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rr-reveal-settle {
+  0% {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rr-split-line-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes rr-parallax-drift {
+  from {
+    transform: translateY(calc(var(--rr-parallax-offset, 24px) * -1));
+  }
+  to {
+    transform: translateY(var(--rr-parallax-offset, 24px));
+  }
+}
+
+@keyframes rr-dot-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.rr-split-line-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.rr-split-line-mask[data-space='1'] {
+  margin-inline-end: 0.26em;
+}
+
+.rr-split-line {
+  display: inline-block;
+}
+
+.rr-draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* Primary path: native CSS view() timeline (requires data-motion-ready so JS-off stays opacity: 1) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'] {
+      animation: rr-reveal-rise cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > * {
+      animation: rr-reveal-rise cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(1) {
+      animation-range: entry 0% cover 20%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(2) {
+      animation-range: entry 3% cover 23%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(3) {
+      animation-range: entry 6% cover 26%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(4) {
+      animation-range: entry 9% cover 29%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(5) {
+      animation-range: entry 12% cover 32%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] > :nth-child(n + 6) {
+      animation-range: entry 15% cover 35%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='rise'][data-rr-stagger='1'] {
+      animation: none;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='draw']:not(:has(.rr-draw-path)) {
+      transform-origin: left center;
+      animation: rr-reveal-draw cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='draw'] .rr-draw-path {
+      animation: rr-reveal-draw-path cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-reveal='settle'] {
+      animation: rr-reveal-settle cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-split='1'] .rr-split-line {
+      animation: rr-split-line-rise cubic-bezier(.22, 1, .36, 1) none;
+      animation-timeline: view();
+      animation-range:
+        entry calc(var(--rr-line-index, 0) * 4%)
+        cover calc(22% + var(--rr-line-index, 0) * 4%);
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) [data-rr-parallax='1'] {
+      animation: rr-parallax-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-history-rail-path {
+      transform-origin: top center;
+      transform-box: view-box;
+      animation: rr-rail-draw-y linear both;
+      animation-timeline: view();
+      animation-range: entry 8% cover 65%;
+    }
+
+    html[data-motion-ready='1']:not([data-motion='off']) .rr-history-dot {
+      transform-origin: center;
+      animation: rr-dot-pop cubic-bezier(.22, 1, .36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+
+  /* Fallback path: only active when JS sets data-motion-io="1" (browsers without view()) */
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal='rise']:not([data-rr-visible='1']) {
+    opacity: 0.25;
+    transform: translateY(24px);
+  }
+
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal='settle']:not([data-rr-visible='1']) {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal='draw']:not([data-rr-visible='1']) {
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  html[data-motion-io='1']:not([data-motion='off']) [data-rr-reveal] {
+    transition:
+      opacity 420ms var(--ease-rail),
+      transform 420ms var(--ease-rail);
+  }
+}
+
+/* Guaranteed visibility for focus, #hash targets, and printing */
+[data-rr-reveal]:focus-within,
+[data-rr-reveal]:target,
+[data-rr-reveal]:has(:target),
+:target [data-rr-reveal],
+[data-rr-split]:focus-within,
+[data-rr-split]:target {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+[data-rr-reveal]:focus-within .rr-draw-path,
+[data-rr-reveal]:target .rr-draw-path {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}
+
+[data-rr-reveal]:focus-within > *,
+[data-rr-reveal]:target > *,
+[data-rr-split]:focus-within .rr-split-line,
+[data-rr-split]:target .rr-split-line,
+:target [data-rr-split] .rr-split-line {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media print {
+  [data-rr-reveal],
+  [data-rr-reveal] > *,
+  [data-rr-split] .rr-split-line,
+  [data-rr-parallax],
+  .rr-draw-path,
+  .rr-track-rail,
+  .rr-logo-rail,
+  .rr-history-rail-path,
+  .rr-history-dot {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

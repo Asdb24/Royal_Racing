@@ -11,6 +11,7 @@ import {
   getLastCommittedRoute,
   readPathScroll,
   savePathScroll,
+  scrollPageTo,
   setLastCommittedRoute,
   type LocaleSwitchIntent,
 } from '@/ui/scroll-memory';
@@ -37,7 +38,7 @@ function resolvePageLabel(target: HTMLElement | null, heading: HTMLElement | nul
     const sectionText = labelledBy ? document.getElementById(labelledBy)?.textContent?.trim() : '';
     if (sectionText) return sectionText;
   }
-  return heading?.textContent?.trim() || document.title.split('—')[0]?.trim() || document.title.trim();
+  return heading?.textContent?.trim() || document.title.split('|')[0]?.trim() || document.title.trim();
 }
 
 function currentScrollKey(): string {
@@ -47,18 +48,16 @@ function currentScrollKey(): string {
 function restoreScrollPosition(kind: NavKind, localeIntent: LocaleSwitchIntent | null): void {
   if (kind === 'locale') {
     const top = computeLocaleScrollTop(localeIntent);
-    if (top > 0) window.scrollTo({ top, behavior: 'instant' });
+    if (top > 0) scrollPageTo(top);
     return;
   }
   if (kind === 'history') {
     const savedY = readPathScroll(currentScrollKey());
-    if (savedY !== null && Math.abs(window.scrollY - savedY) > 1) {
-      window.scrollTo({ top: savedY, behavior: 'instant' });
-    }
+    if (savedY !== null) scrollPageTo(savedY);
     return;
   }
   if (kind === 'route') {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollPageTo(0);
   }
 }
 
@@ -92,12 +91,32 @@ function determineTarget(
 
 function useScrollTracker(isRestoringRef: React.MutableRefObject<boolean>): void {
   useEffect(() => {
+    let timer = 0;
+    const flush = () => {
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = 0;
+      }
+      if (!isRestoringRef.current) {
+        savePathScroll(currentScrollKey(), window.scrollY);
+      }
+    };
     const onScroll = () => {
-      if (isRestoringRef.current) return;
-      savePathScroll(currentScrollKey(), window.scrollY);
+      if (isRestoringRef.current || timer) return;
+      timer = window.setTimeout(flush, 120);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      flush();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [isRestoringRef]);
 }
 

@@ -1,0 +1,198 @@
+{
+  "metadata": {
+    "title": "Royal Racing",
+    "description": "Straightforward ticketing for major horse racing days in the United States and Japan. Portfolio demo."
+  },
+  "nav": {
+    "skipToContent": "Skip to content",
+    "brand": "Royal Racing",
+    "mainAria": "Main navigation",
+    "languageAria": "Language",
+    "languageCode": "EN",
+    "languageButton": "Language: English, EN",
+    "mobileMenu": "Menu",
+    "home": "Home",
+    "raceDays": "Race days",
+    "racecourses": "Racecourses",
+    "horses": "Horses",
+    "jockeys": "Jockeys",
+    "glossary": "Glossary",
+    "accessibility": "Accessibility",
+    "help": "Help",
+    "switchToEn": "English",
+    "switchToJa": "日本語",
+    "switchToVi": "Tiếng Việt"
+  },
+  "footer": {
+    "disclaimer": "Royal Racing is a portfolio project. Payments run in test mode, no real tickets are sold, and it is not affiliated with any race organiser.",
+    "linksAria": "Helpful links",
+    "howToBuy": "How to buy",
+    "glossary": "Glossary",
+    "accessibility": "Accessibility",
+    "help": "Help"
+  },
+  "prefs": {
+    "heading": "Display options",
+    "textSize": "Text size",
+    "normal": "Normal",
+    "large": "Large",
+    "largest": "Largest",
+    "otherOptions": "Contrast and motion",
+    "contrast": "High contrast",
+    "nomotion": "Stop motion"
+  },
+  "announcer": {
+    "navigatedTo": "Loaded {page}"
+  },
+  "notFound": {
+    "metaTitle": "Page not found | Royal Racing",
+    "metaDescription": "The requested page could not be found on Royal Racing.",
+    "heading": "Page not found",
+    "description": "We could not find that address. Return to the home page or open the help page.",
+    "backSeason": "Browse season schedule",
+    "backHome": "Home",
+    "helpLink": "Help"
+  },
+  "common": {
+    "silk": {
+      "illustrative": "Illustrative racing silks",
+      "altWithHorse": "Illustrative racing silks for {name}",
+      "altWithPattern": "Illustrative racing silks: {pattern}",
+      "patterns": {
+        "chevron": "Chevron pattern",
+        "hoop": "Hoop pattern",
+        "diamond": "Diamond pattern",
+        "spot": "Spot pattern"
+      }
+    },
+    "course": {
+      "label": "Course diagram: {surface}, {direction}",
+      "surfaces": {
+        "dirt": "dirt",
+        "turf": "turf",
+        "synthetic": "synthetic",
+        "jump": "jump"
+      },
+      "directions": {
+        "left": "left-handed (counter-clockwise)",
+        "right": "right-handed (clockwise)",
+        "straight": "straight course"
+      },
+      "stands": {
+        "bend": "Bend stand",
+        "main": "Main stand",
+        "finish": "Finish stand",
+        "standing": "Standing"
+      },
+      "straightStands": {
+        "bend": "First hill stand",
+        "main": "Second hill stand",
+        "finish": "Finish stand",
+        "standing": "Railside walk"
+      },
+      "standsRegion": "Stands along the homestretch",
+      "finishLine": "Finish line",
+      "straightTrackNote": "200 m straight Ban'ei course with two hills"
+    },
+    "grade": {
+      "G1": "G1",
+      "G2": "G2",
+      "G3": "G3",
+      "L": "L",
+      "jumpPrefix": "J·{grade}",
+      "pending": "Pending {grade}",
+      "ariaLabel": "Grade {grade}",
+      "jumpAriaLabel": "Jump grade {grade}"
+    },
+    "discipline": {
+      "harness": "Harness",
+      "banei": "Ban'ei",
+      "ariaLabel": "Racing type: {discipline}"
+    },
+    "tentative": {
+      "date": "Provisional",
+      "time": "Estimated time"
+    },
+    "term": {
+      "explain": "Explain {term}",
+      "close": "Close",
+      "readGlossary": "Read in glossary",
+      "terms": {
+        "g1": {
+          "label": "G1",
+          "short": "The highest level of horse racing, featuring the very best horses of the season."
+        },
+        "g2": {
+          "label": "G2",
+          "short": "A major race one step below G1, often where horses prepare for the biggest finals."
+        },
+        "g3": {
+          "label": "G3",
+          "short": "The entry level of top-tier races, where rising horses test themselves against stronger rivals."
+        },
+        "listed": {
+          "label": "Listed",
+          "short": "A notable race with good prize money, placed just below the three top tiers (G1, G2, and G3)."
+        },
+        "furlong": {
+          "label": "furlong",
+          "short": "A traditional unit of race distance equal to one-eighth of a mile, or about 201 metres."
+        },
+        "turf": {
+          "label": "turf",
+          "short": "A race run on natural grass. It tends to reward quick acceleration and smooth stride."
+        },
+        "dirt": {
+          "label": "dirt",
+          "short": "A race run on packed sandy soil, common in the United States and regional tracks in Japan."
+        },
+        "jump": {
+          "label": "jump",
+          "short": "A race where horses leap over fences or hedges along the course, not just run on flat ground."
+        },
+        "handicap": {
+          "label": "handicap",
+          "short": "A race where stronger horses carry slightly more weight so every runner has a fairer chance to win."
+        },
+        "direction": {
+          "label": "turn direction",
+          "short": "Which way horses run around the oval. Left-handed means counter-clockwise; right-handed means clockwise."
+        },
+        "seating": {
+          "label": "reserved seating",
+          "short": "A seat with your own number saved for the entire race day, so you do not lose your spot."
+        },
+        "draw": {
+          "label": "post position",
+          "short": "Which starting stall a horse leaves from. Lower numbers start closer to the inside rail."
+        },
+        "photoFinish": {
+          "label": "photo finish",
+          "short": "A special finish-line camera image used by judges to decide who crossed first in a very close race."
+        }
+      }
+    },
+    "pagination": {
+      "nav": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}",
+      "status": "Page {page} of {pages}"
+    },
+    "filter": {
+      "heading": "Filters",
+      "apply": "Apply filters",
+      "reset": "Clear filters",
+      "all": "All"
+    },
+    "source": {
+      "label": "Source",
+      "opensNewTab": "(opens in a new tab)"
+    },
+    "states": {
+      "retry": "Try again",
+      "loadErrorTitle": "Could not load data",
+      "loadErrorBody": "The service could not be reached right now. Wait a moment and try again."
+    }
+  }
+}

@@ -1,0 +1,5156 @@
+{
+  "generated_at": "2026-12-28T04:47:39.738Z",
+  "source": "en.wikipedia.org langlinks=ja + ja.wikipedia.org US category completeness cross-check (Category:アメリカ合衆国の競馬場 & Category:アメリカ合衆国の競馬の競走)",
+  "venues": {
+    "fairmount-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Fairmount_Park_Racetrack",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "hawthorne": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hawthorne_Race_Course",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "horseshoe-indianapolis": {
+      "enwiki": "https://en.wikipedia.org/wiki/Horseshoe_Indianapolis",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "harrahs-hoosier-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hoosier_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "prairie-meadows": {
+      "enwiki": "https://en.wikipedia.org/wiki/Prairie_Meadows",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "canterbury-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Canterbury_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "running-aces": {
+      "enwiki": "https://en.wikipedia.org/wiki/Running_Aces_Casino_%26_Racetrack",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "harrahs-columbus": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "fonner-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Fonner_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "horsemens-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Horsemen's_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "legacy-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "lake-mac": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "atokad-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Atokad_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "north-dakota-horse-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/North_Dakota_Horse_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "chippewa-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "belterra-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Belterra_Park_Gaming_%26_Entertainment_Center",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "mahoning-valley": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Gaming_at_Mahoning_Valley_Race_Course",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "thistledown": {
+      "enwiki": "https://en.wikipedia.org/wiki/Jack_Thistledown_Racino",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "northfield-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Northfield_Park_Racino",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "dayton-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Gaming_at_Dayton_Raceway",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "miami-valley-gaming": {
+      "enwiki": "https://en.wikipedia.org/wiki/Miami_Valley_Gaming",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "scioto-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Eldorado_Gaming_Scioto_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "delaware-county-fairgrounds": {
+      "enwiki": "https://en.wikipedia.org/wiki/Delaware_County_Fairgrounds_racetrack",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "arlington-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Arlington_Park",
+      "ja_title": "アーリントンパーク競馬場",
+      "name_ja": "アーリントンパーク競馬場",
+      "verified": true
+    },
+    "illinois-state-fairgrounds": {
+      "enwiki": "https://en.wikipedia.org/wiki/Illinois_State_Fairgrounds_Racetrack",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "du-quoin-state-fairgrounds": {
+      "enwiki": "https://en.wikipedia.org/wiki/DuQuoin_State_Fairgrounds_Racetrack",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "northville-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "barry-expo-center": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "eureka-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Eureka_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "stanley-county-fairgrounds": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "delaware-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Delaware_Park_(casino)",
+      "ja_title": "デラウェアパーク競馬場",
+      "name_ja": "デラウェアパーク競馬場",
+      "verified": true
+    },
+    "ballys-dover": {
+      "enwiki": "https://en.wikipedia.org/wiki/Bally's_Dover",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "harrington-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Harrington_Raceway_%26_Casino",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "bangor-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Casino_Hotel_%26_Raceway_Bangor",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "first-tracks-cumberland": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "scarborough-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Scarborough_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "laurel-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Laurel_Park_(race_track)",
+      "ja_title": "ローレルパーク競馬場",
+      "name_ja": "ローレルパーク競馬場",
+      "verified": true
+    },
+    "timonium": {
+      "enwiki": "https://en.wikipedia.org/wiki/Maryland_State_Fair",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "pimlico": {
+      "enwiki": "https://en.wikipedia.org/wiki/Pimlico_Race_Course",
+      "ja_title": "ピムリコ競馬場",
+      "name_ja": "ピムリコ競馬場",
+      "verified": true
+    },
+    "ocean-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Ocean_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "rosecroft-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Rosecroft_Raceway",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "plainridge-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Plainridge_Park_Casino",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "suffolk-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Suffolk_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "meadowlands": {
+      "enwiki": "https://en.wikipedia.org/wiki/Meadowlands_Racetrack",
+      "ja_title": "メドウランズ競馬場",
+      "name_ja": "メドウランズ競馬場",
+      "verified": true
+    },
+    "monmouth-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Monmouth_Park_Racetrack",
+      "ja_title": "モンマスパーク競馬場",
+      "name_ja": "モンマスパーク競馬場",
+      "verified": true
+    },
+    "freehold-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Freehold_Raceway",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "aqueduct": {
+      "enwiki": "https://en.wikipedia.org/wiki/Aqueduct_Racetrack",
+      "ja_title": "アケダクト競馬場",
+      "name_ja": "アケダクト競馬場",
+      "verified": true
+    },
+    "belmont-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Belmont_Park",
+      "ja_title": "ベルモントパーク競馬場",
+      "name_ja": "ベルモントパーク競馬場",
+      "verified": true
+    },
+    "finger-lakes": {
+      "enwiki": "https://en.wikipedia.org/wiki/Finger_Lakes_Gaming_and_Race_Track",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "saratoga": {
+      "enwiki": "https://en.wikipedia.org/wiki/Saratoga_Race_Course",
+      "ja_title": "サラトガ競馬場",
+      "name_ja": "サラトガ競馬場",
+      "verified": true
+    },
+    "batavia-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Batavia_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "buffalo-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Erie_County_Fair",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "goshen-historic-track": {
+      "enwiki": "https://en.wikipedia.org/wiki/Historic_Track",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "monticello-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Monticello_Raceway",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "saratoga-casino-hotel": {
+      "enwiki": "https://en.wikipedia.org/wiki/Saratoga_Casino_Hotel",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "tioga-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Tioga_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "vernon-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Vernon_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "yonkers-raceway": {
+      "enwiki": "https://en.wikipedia.org/wiki/Yonkers_Raceway_%26_Empire_City_Casino",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "parx": {
+      "enwiki": "https://en.wikipedia.org/wiki/Parx_Casino_and_Racing",
+      "ja_title": "パークスレーシング競馬場",
+      "name_ja": "パークスレーシング競馬場",
+      "verified": true
+    },
+    "penn-national": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Casino_at_Penn_National_Race_Course",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "presque-isle-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Presque_Isle_Downs_%26_Casino",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "harrahs-philadelphia": {
+      "enwiki": "https://en.wikipedia.org/wiki/Harrah's_Philadelphia",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "meadows": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Casino_at_The_Meadows",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "mohegan-pennsylvania": {
+      "enwiki": "https://en.wikipedia.org/wiki/Mohegan_Pennsylvania",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "colonial-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Colonial_Downs",
+      "ja_title": "コロニアルダウンズ競馬場",
+      "name_ja": "コロニアルダウンズ競馬場",
+      "verified": true
+    },
+    "shenandoah-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Shenandoah_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "charles-town": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Casino_at_Charles_Town_Races",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "mountaineer": {
+      "enwiki": "https://en.wikipedia.org/wiki/Mountaineer_Casino_Resort",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "oaklawn-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Oaklawn_Racing_Casino_Resort",
+      "ja_title": "オークローンパーク競馬場",
+      "name_ja": "オークローンパーク競馬場",
+      "verified": true
+    },
+    "gulfstream-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Gulfstream_Park",
+      "ja_title": "ガルフストリームパーク競馬場",
+      "name_ja": "ガルフストリームパーク競馬場",
+      "verified": true
+    },
+    "tampa-bay-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Tampa_Bay_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "pocatello-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "jerome-county-fair": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "cassia-county-fair": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "eastern-idaho-state-fair": {
+      "enwiki": "https://en.wikipedia.org/wiki/Eastern_Idaho_State_Fair",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "oneida-county-fair": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "churchill-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Churchill_Downs",
+      "ja_title": "チャーチルダウンズ競馬場",
+      "name_ja": "チャーチルダウンズ競馬場",
+      "verified": true
+    },
+    "ellis-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Ellis_Park_Race_Course",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "keeneland": {
+      "enwiki": "https://en.wikipedia.org/wiki/Keeneland",
+      "ja_title": "キーンランド競馬場",
+      "name_ja": "キーンランド競馬場",
+      "verified": true
+    },
+    "kentucky-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Downs",
+      "ja_title": "ケンタッキーダウンズ競馬場",
+      "name_ja": "ケンタッキーダウンズ競馬場",
+      "verified": true
+    },
+    "turfway-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Turfway_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "delta-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Delta_Downs",
+      "ja_title": "デルタダウンズ競馬場",
+      "name_ja": "デルタダウンズ競馬場",
+      "verified": true
+    },
+    "evangeline-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Evangeline_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "fair-grounds": {
+      "enwiki": "https://en.wikipedia.org/wiki/Fair_Grounds_Race_Course",
+      "ja_title": "フェアグラウンズ競馬場",
+      "name_ja": "フェアグラウンズ競馬場",
+      "verified": true
+    },
+    "louisiana-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Louisiana_Downs",
+      "ja_title": "ルイジアナダウンズ競馬場",
+      "name_ja": "ルイジアナダウンズ競馬場",
+      "verified": true
+    },
+    "the-red-mile": {
+      "enwiki": "https://en.wikipedia.org/wiki/The_Red_Mile",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "oak-grove": {
+      "enwiki": "https://en.wikipedia.org/wiki/Oak_Grove",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "cumberland-run": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "sandy-ridge": {
+      "enwiki": "https://en.wikipedia.org/wiki/Sandy_Ridge",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "calder": {
+      "enwiki": "https://en.wikipedia.org/wiki/Calder_Casino",
+      "ja_title": "コールダー競馬場",
+      "name_ja": "コールダー競馬場",
+      "verified": true
+    },
+    "pompano-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Harrah's_Pompano_Beach",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "hialeah-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Hialeah_Park_Race_Track",
+      "ja_title": "ハイアリアパーク競馬場",
+      "name_ja": "ハイアリアパーク競馬場",
+      "verified": true
+    },
+    "turf-paradise": {
+      "enwiki": "https://en.wikipedia.org/wiki/Turf_Paradise_Race_Course",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "rillito-park": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "arizona-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Arizona_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "arapahoe-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Arapahoe_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "albuquerque-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/The_Downs_at_Albuquerque",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "ruidoso-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Ruidoso_Downs_Race_Track",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "sunland-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Sunland_Park_Racetrack_%26_Casino",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "sunray-park": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "zia-park": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "fair-meadows": {
+      "enwiki": "https://en.wikipedia.org/wiki/Fair_Meadows_Race_Track",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "remington-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Remington_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "will-rogers-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Will_Rogers_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "lone-star-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Lone_Star_Park",
+      "ja_title": "ローンスターパーク競馬場",
+      "name_ja": "ローンスターパーク競馬場",
+      "verified": true
+    },
+    "retama-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Retama_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "sam-houston-race-park": {
+      "enwiki": "https://en.wikipedia.org/wiki/Sam_Houston_Race_Park",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "gillespie-county-fairgrounds": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "wyoming-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "sweetwater-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "energy-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "eastern-montana-fairgrounds": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "elko-county-fairgrounds": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "white-pine-county-fairgrounds": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "weber-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "del-mar": {
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_racetrack",
+      "ja_title": "デルマー競馬場",
+      "name_ja": "デルマー競馬場",
+      "verified": true
+    },
+    "los-alamitos": {
+      "enwiki": "https://en.wikipedia.org/wiki/Los_Alamitos_Race_Course",
+      "ja_title": "ロスアラミトス競馬場",
+      "name_ja": "ロスアラミトス競馬場",
+      "verified": true
+    },
+    "santa-anita": {
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Anita_Park",
+      "ja_title": "サンタアニタパーク競馬場",
+      "name_ja": "サンタアニタパーク競馬場",
+      "verified": true
+    },
+    "grants-pass-downs": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "eastern-oregon-livestock-show": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "crooked-river-roundup": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "tillamook-county-fair": {
+      "enwiki": "https://en.wikipedia.org/wiki/Tillamook_County_Fair",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "emerald-downs": {
+      "enwiki": "https://en.wikipedia.org/wiki/Emerald_Downs",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "golden-gate-fields": {
+      "enwiki": "https://en.wikipedia.org/wiki/Golden_Gate_Fields",
+      "ja_title": "ゴールデンゲートフィールズ競馬場",
+      "name_ja": "ゴールデンゲートフィールズ競馬場",
+      "verified": true
+    },
+    "cal-expo": {
+      "enwiki": "https://en.wikipedia.org/wiki/California_Exposition",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "pleasanton-fairgrounds": {
+      "enwiki": "https://en.wikipedia.org/wiki/Pleasanton_Fairgrounds_Racetrack",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "big-fresno-fair": {
+      "enwiki": "https://en.wikipedia.org/wiki/The_Big_Fresno_Fair",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "sonoma-county-fair": {
+      "enwiki": "https://en.wikipedia.org/wiki/Sonoma_County_Fairgrounds",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "humboldt-county-fair": {
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "portland-meadows": {
+      "enwiki": "https://en.wikipedia.org/wiki/Portland_Meadows",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "montana-expopark": {
+      "enwiki": "https://en.wikipedia.org/wiki/Montana_ExpoPark",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    }
+  },
+  "races": {
+    "1": {
+      "name_en": "Breeders' Cup Juvenile",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Juvenile",
+      "ja_title": "ブリーダーズカップ・ジュヴェナイル",
+      "name_ja": "ブリーダーズカップ・ジュヴェナイル",
+      "verified": true
+    },
+    "2": {
+      "name_en": "Breeders' Futurity Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Futurity_Stakes",
+      "ja_title": "ブリーダーズフューチュリティステークス",
+      "name_ja": "ブリーダーズフューチュリティステークス",
+      "verified": true
+    },
+    "3": {
+      "name_en": "Champagne Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Champagne_Stakes_(United_States)",
+      "ja_title": "シャンペンステークス (アメリカ合衆国)",
+      "name_ja": "シャンペンステークス",
+      "verified": true
+    },
+    "4": {
+      "name_en": "Hopeful Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hopeful_Stakes",
+      "ja_title": "ホープフルステークス (アメリカ合衆国)",
+      "name_ja": "ホープフルステークス",
+      "verified": true
+    },
+    "5": {
+      "name_en": "American Pharoah Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/American_Pharoah_Stakes",
+      "ja_title": "アメリカンファラオステークス",
+      "name_ja": "アメリカンファラオステークス",
+      "verified": true
+    },
+    "6": {
+      "name_en": "Del Mar Futurity",
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_Futurity",
+      "ja_title": "デルマーフューチュリティステークス",
+      "name_ja": "デルマーフューチュリティステークス",
+      "verified": true
+    },
+    "7": {
+      "name_en": "Breeders' Cup Juvenile Turf",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Juvenile_Turf",
+      "ja_title": "ブリーダーズカップ・ジュヴェナイルターフ",
+      "name_ja": "ブリーダーズカップ・ジュヴェナイルターフ",
+      "verified": true
+    },
+    "8": {
+      "name_en": "Breeders' Cup Juvenile Turf Sprint",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Juvenile_Turf_Sprint",
+      "ja_title": "ブリーダーズカップ・ジュヴェナイルターフスプリント",
+      "name_ja": "ブリーダーズカップ・ジュヴェナイルターフスプリント",
+      "verified": true
+    },
+    "9": {
+      "name_en": "Travers Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Travers_Stakes",
+      "ja_title": "トラヴァーズステークス",
+      "name_ja": "トラヴァーズステークス",
+      "verified": true
+    },
+    "10": {
+      "name_en": "Kentucky Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Derby",
+      "ja_title": "ケンタッキーダービー",
+      "name_ja": "ケンタッキーダービー",
+      "verified": true
+    },
+    "11": {
+      "name_en": "Belmont Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Belmont_Stakes",
+      "ja_title": "ベルモントステークス",
+      "name_ja": "ベルモントステークス",
+      "verified": true
+    },
+    "12": {
+      "name_en": "Preakness Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Preakness_Stakes",
+      "ja_title": "プリークネスステークス",
+      "name_ja": "プリークネスステークス",
+      "verified": true
+    },
+    "13": {
+      "name_en": "Haskell Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Haskell_Stakes",
+      "ja_title": "ハスケルステークス",
+      "name_ja": "ハスケルステークス",
+      "verified": true
+    },
+    "14": {
+      "name_en": "Pennsylvania Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Pennsylvania_Derby",
+      "ja_title": "ペンシルベニアダービー",
+      "name_ja": "ペンシルベニアダービー",
+      "verified": true
+    },
+    "15": {
+      "name_en": "Florida Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Florida_Derby",
+      "ja_title": "フロリダダービー",
+      "name_ja": "フロリダダービー",
+      "verified": true
+    },
+    "16": {
+      "name_en": "Santa Anita Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Anita_Derby",
+      "ja_title": "サンタアニタダービー",
+      "name_ja": "サンタアニタダービー",
+      "verified": true
+    },
+    "17": {
+      "name_en": "Arkansas Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Arkansas_Derby",
+      "ja_title": "アーカンソーダービー",
+      "name_ja": "アーカンソーダービー",
+      "verified": true
+    },
+    "18": {
+      "name_en": "Blue Grass Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Blue_Grass_Stakes",
+      "ja_title": "ブルーグラスステークス",
+      "name_ja": "ブルーグラスステークス",
+      "verified": true
+    },
+    "19": {
+      "name_en": "Saratoga Derby Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Saratoga_Derby_Stakes",
+      "ja_title": "サラトガダービー",
+      "name_ja": "サラトガダービー",
+      "verified": true
+    },
+    "20": {
+      "name_en": "Belmont Derby Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Belmont_Derby",
+      "ja_title": "ベルモントダービーインビテーショナルステークス",
+      "name_ja": "ベルモントダービーインビテーショナルステークス",
+      "verified": true
+    },
+    "21": {
+      "name_en": "American Turf Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/American_Turf_Stakes",
+      "ja_title": "アメリカンターフステークス",
+      "name_ja": "アメリカンターフステークス",
+      "verified": true
+    },
+    "22": {
+      "name_en": "Hollywood Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Derby",
+      "ja_title": "ハリウッドダービー",
+      "name_ja": "ハリウッドダービー",
+      "verified": true
+    },
+    "23": {
+      "name_en": "H. Allen Jerkens Memorial Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/H._Allen_Jerkens_Memorial_Stakes",
+      "ja_title": "H・アレン・ジャーケンスメモリアルステークス",
+      "name_ja": "H・アレン・ジャーケンスメモリアルステークス",
+      "verified": true
+    },
+    "24": {
+      "name_en": "Woody Stephens Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Woody_Stephens_Stakes",
+      "ja_title": "ウッディスティーヴンスステークス",
+      "name_ja": "ウッディスティーヴンスステークス",
+      "verified": true
+    },
+    "25": {
+      "name_en": "Malibu Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Malibu_Stakes",
+      "ja_title": "マリブステークス",
+      "name_ja": "マリブステークス",
+      "verified": true
+    },
+    "26": {
+      "name_en": "Breeders' Cup Juvenile Fillies",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Juvenile_Fillies",
+      "ja_title": "ブリーダーズカップ・ジュヴェナイルフィリーズ",
+      "name_ja": "ブリーダーズカップ・ジュヴェナイルフィリーズ",
+      "verified": true
+    },
+    "27": {
+      "name_en": "Spinaway Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Spinaway_Stakes",
+      "ja_title": "スピナウェイステークス",
+      "name_ja": "スピナウェイステークス",
+      "verified": true
+    },
+    "28": {
+      "name_en": "Alcibiades Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Alcibiades_Stakes",
+      "ja_title": "アルシバイアディーズステークス",
+      "name_ja": "アルシバイアディーズステークス",
+      "verified": true
+    },
+    "29": {
+      "name_en": "Del Mar Debutante Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_Debutante_Stakes",
+      "ja_title": "デルマーデビュータントステークス",
+      "name_ja": "デルマーデビュータントステークス",
+      "verified": true
+    },
+    "30": {
+      "name_en": "Frizette Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Frizette_Stakes",
+      "ja_title": "フリゼットステークス",
+      "name_ja": "フリゼットステークス",
+      "verified": true
+    },
+    "31": {
+      "name_en": "Breeders' Cup Juvenile Fillies Turf",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Juvenile_Fillies_Turf",
+      "ja_title": "ブリーダーズカップ・ジュヴェナイルフィリーズターフ",
+      "name_ja": "ブリーダーズカップ・ジュヴェナイルフィリーズターフ",
+      "verified": true
+    },
+    "32": {
+      "name_en": "Kentucky Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Oaks",
+      "ja_title": "ケンタッキーオークス",
+      "name_ja": "ケンタッキーオークス",
+      "verified": true
+    },
+    "33": {
+      "name_en": "Coaching Club American Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Coaching_Club_American_Oaks",
+      "ja_title": "コーチングクラブアメリカンオークス",
+      "name_ja": "コーチングクラブアメリカンオークス",
+      "verified": true
+    },
+    "34": {
+      "name_en": "Alabama Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Alabama_Stakes",
+      "ja_title": "アラバマステークス",
+      "name_ja": "アラバマステークス",
+      "verified": true
+    },
+    "35": {
+      "name_en": "Cotillion Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Cotillion_Handicap",
+      "ja_title": "コティリオンステークス",
+      "name_ja": "コティリオンステークス",
+      "verified": true
+    },
+    "36": {
+      "name_en": "Ashland Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ashland_Stakes",
+      "ja_title": "アッシュランドステークス",
+      "name_ja": "アッシュランドステークス",
+      "verified": true
+    },
+    "37": {
+      "name_en": "Acorn Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Acorn_Stakes",
+      "ja_title": "エイコーンステークス",
+      "name_ja": "エイコーンステークス",
+      "verified": true
+    },
+    "38": {
+      "name_en": "Queen Elizabeth II Challenge Cup Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Queen_Elizabeth_II_Challenge_Cup_Stakes",
+      "ja_title": "クイーンエリザベス2世チャレンジカップステークス",
+      "name_ja": "クイーンエリザベス2世チャレンジカップステークス",
+      "verified": true
+    },
+    "39": {
+      "name_en": "Belmont Oaks Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Belmont_Oaks",
+      "ja_title": "ベルモントオークスインビテーショナルステークス",
+      "name_ja": "ベルモントオークスインビテーショナルステークス",
+      "verified": true
+    },
+    "40": {
+      "name_en": "Del Mar Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_Oaks",
+      "ja_title": "デルマーオークス",
+      "name_ja": "デルマーオークス",
+      "verified": true
+    },
+    "41": {
+      "name_en": "American Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/American_Oaks",
+      "ja_title": "アメリカンオークスステークス",
+      "name_ja": "アメリカンオークスステークス",
+      "verified": true
+    },
+    "42": {
+      "name_en": "Test Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Test_Stakes",
+      "ja_title": "テストステークス",
+      "name_ja": "テストステークス",
+      "verified": true
+    },
+    "43": {
+      "name_en": "La Brea Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/La_Brea_Stakes",
+      "ja_title": "ラブレアステークス",
+      "name_ja": "ラブレアステークス",
+      "verified": true
+    },
+    "44": {
+      "name_en": "Breeders' Cup Distaff",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Distaff",
+      "ja_title": "ブリーダーズカップ・ディスタフ",
+      "name_ja": "ブリーダーズカップ・ディスタフ",
+      "verified": true
+    },
+    "45": {
+      "name_en": "Spinster Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Spinster_Stakes",
+      "ja_title": "スピンスターステークス",
+      "name_ja": "スピンスターステークス",
+      "verified": true
+    },
+    "46": {
+      "name_en": "Ogden Phipps Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ogden_Phipps_Stakes",
+      "ja_title": "オグデンフィップスステークス",
+      "name_ja": "オグデンフィップスステークス",
+      "verified": true
+    },
+    "47": {
+      "name_en": "Personal Ensign Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Personal_Ensign_Stakes",
+      "ja_title": "パーソナルエンスンステークス",
+      "name_ja": "パーソナルエンスンステークス",
+      "verified": true
+    },
+    "48": {
+      "name_en": "Clement L. Hirsch Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Clement_L._Hirsch_Stakes",
+      "ja_title": "クレメント・L・ハーシュステークス",
+      "name_ja": "クレメント・L・ハーシュステークス",
+      "verified": true
+    },
+    "49": {
+      "name_en": "La Troienne Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/La_Troienne_Stakes",
+      "ja_title": "ラトロワンヌステークス",
+      "name_ja": "ラトロワンヌステークス",
+      "verified": true
+    },
+    "50": {
+      "name_en": "Beholder Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Beholder_Mile_Stakes",
+      "ja_title": "ビホルダーマイルステークス",
+      "name_ja": "ビホルダーマイルステークス",
+      "verified": true
+    },
+    "51": {
+      "name_en": "Apple Blossom Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Apple_Blossom_Handicap",
+      "ja_title": "アップルブロッサムハンデキャップ",
+      "name_ja": "アップルブロッサムハンデキャップ",
+      "verified": true
+    },
+    "52": {
+      "name_en": "Diana Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Diana_Stakes",
+      "ja_title": "ダイアナステークス",
+      "name_ja": "ダイアナステークス",
+      "verified": true
+    },
+    "53": {
+      "name_en": "First Lady Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/First_Lady_Stakes",
+      "ja_title": "ファーストレディステークス",
+      "name_ja": "ファーストレディステークス",
+      "verified": true
+    },
+    "54": {
+      "name_en": "Jenny Wiley Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Jenny_Wiley_Stakes",
+      "ja_title": "ジェニーワイリーステークス",
+      "name_ja": "ジェニーワイリーステークス",
+      "verified": true
+    },
+    "55": {
+      "name_en": "Just a Game Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Just_a_Game_Stakes",
+      "ja_title": "ジャストアゲームステークス",
+      "name_ja": "ジャストアゲームステークス",
+      "verified": true
+    },
+    "56": {
+      "name_en": "Matriarch Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Matriarch_Stakes",
+      "ja_title": "メートリアークステークス",
+      "name_ja": "メートリアークステークス",
+      "verified": true
+    },
+    "57": {
+      "name_en": "Gamely Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gamely_Stakes",
+      "ja_title": "ゲイムリーステークス",
+      "name_ja": "ゲイムリーステークス",
+      "verified": true
+    },
+    "58": {
+      "name_en": "Breeders' Cup Filly & Mare Turf",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Filly_%26_Mare_Turf",
+      "ja_title": "ブリーダーズカップ・フィリー&メアターフ",
+      "name_ja": "ブリーダーズカップ・フィリー&メアターフ",
+      "verified": true
+    },
+    "59": {
+      "name_en": "New York Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/New_York_Stakes",
+      "ja_title": "ニューヨークステークス",
+      "name_ja": "ニューヨークステークス",
+      "verified": true
+    },
+    "60": {
+      "name_en": "Derby City Distaff Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Derby_City_Distaff_Stakes",
+      "ja_title": "ダービーシティディスタフステークス",
+      "name_ja": "ダービーシティディスタフステークス",
+      "verified": true
+    },
+    "61": {
+      "name_en": "Breeders' Cup Filly & Mare Sprint",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Filly_%26_Mare_Sprint",
+      "ja_title": "ブリーダーズカップ・フィリー&メアスプリント",
+      "name_ja": "ブリーダーズカップ・フィリー&メアスプリント",
+      "verified": true
+    },
+    "62": {
+      "name_en": "Ballerina Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ballerina_Handicap",
+      "ja_title": "バレリーナステークス",
+      "name_ja": "バレリーナステークス",
+      "verified": true
+    },
+    "63": {
+      "name_en": "Madison Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Madison_Stakes",
+      "ja_title": "マディソンステークス",
+      "name_ja": "マディソンステークス",
+      "verified": true
+    },
+    "64": {
+      "name_en": "Kentucky Downs Ladies Turf Sprint Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Downs_Ladies_Sprint_Stakes",
+      "ja_title": "レディースターフスプリントステークス",
+      "name_ja": "レディースターフスプリントステークス",
+      "verified": true
+    },
+    "65": {
+      "name_en": "Whitney Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Whitney_Stakes",
+      "ja_title": "ホイットニーステークス",
+      "name_ja": "ホイットニーステークス",
+      "verified": true
+    },
+    "66": {
+      "name_en": "Metropolitan Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Metropolitan_Handicap",
+      "ja_title": "メトロポリタンハンデキャップ (アメリカ合衆国)",
+      "name_ja": "メトロポリタンハンデキャップ",
+      "verified": true
+    },
+    "67": {
+      "name_en": "Stephen Foster Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Stephen_Foster_Stakes",
+      "ja_title": "スティーブンフォスターハンデキャップ",
+      "name_ja": "スティーブンフォスターハンデキャップ",
+      "verified": true
+    },
+    "68": {
+      "name_en": "Breeders' Cup Dirt Mile",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Dirt_Mile",
+      "ja_title": "ブリーダーズカップ・ダートマイル",
+      "name_ja": "ブリーダーズカップ・ダートマイル",
+      "verified": true
+    },
+    "69": {
+      "name_en": "Pegasus World Cup Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pegasus_World_Cup_Invitational_Stakes",
+      "ja_title": "ペガサスワールドカップ",
+      "name_ja": "ペガサスワールドカップ",
+      "verified": true
+    },
+    "70": {
+      "name_en": "Goodwood Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Goodwood_Stakes",
+      "ja_title": "グッドウッドステークス",
+      "name_ja": "グッドウッドステークス",
+      "verified": true
+    },
+    "71": {
+      "name_en": "Breeders' Cup Classic",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Classic",
+      "ja_title": "ブリーダーズカップ・クラシック",
+      "name_ja": "ブリーダーズカップ・クラシック",
+      "verified": true
+    },
+    "72": {
+      "name_en": "Jockey Club Gold Cup",
+      "enwiki": "https://en.wikipedia.org/wiki/Jockey_Club_Gold_Cup",
+      "ja_title": "ジョッキークラブゴールドカップ",
+      "name_ja": "ジョッキークラブゴールドカップ",
+      "verified": true
+    },
+    "73": {
+      "name_en": "Pacific Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pacific_Classic_Stakes",
+      "ja_title": "パシフィッククラシックステークス",
+      "name_ja": "パシフィッククラシックステークス",
+      "verified": true
+    },
+    "74": {
+      "name_en": "Santa Anita Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Anita_Handicap",
+      "ja_title": "サンタアニタハンデキャップ",
+      "name_ja": "サンタアニタハンデキャップ",
+      "verified": true
+    },
+    "75": {
+      "name_en": "Breeders' Cup Mile",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Mile",
+      "ja_title": "ブリーダーズカップ・マイル",
+      "name_ja": "ブリーダーズカップ・マイル",
+      "verified": true
+    },
+    "76": {
+      "name_en": "Turf Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Coolmore_Turf_Mile_Stakes",
+      "ja_title": "キーンランドターフマイルステークス",
+      "name_ja": "キーンランドターフマイルステークス",
+      "verified": true
+    },
+    "77": {
+      "name_en": "Maker's Mark Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Maker's_Mark_Mile_Stakes",
+      "ja_title": "メーカーズマークマイルステークス",
+      "name_ja": "メーカーズマークマイルステークス",
+      "verified": true
+    },
+    "78": {
+      "name_en": "Turf Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Turf_Classic_Stakes",
+      "ja_title": "オールドフォレスター・ターフクラシックステークス",
+      "name_ja": "オールドフォレスター・ターフクラシックステークス",
+      "verified": true
+    },
+    "79": {
+      "name_en": "Shoemaker Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Shoemaker_Mile_Stakes",
+      "ja_title": "シューメイカーマイルステークス",
+      "name_ja": "シューメイカーマイルステークス",
+      "verified": true
+    },
+    "80": {
+      "name_en": "Pegasus World Cup Turf Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pegasus_World_Cup_Turf_Invitational",
+      "ja_title": "ペガサスワールドカップターフ",
+      "name_ja": "ペガサスワールドカップターフ",
+      "verified": true
+    },
+    "81": {
+      "name_en": "Fourstardave Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fourstardave_Stakes",
+      "ja_title": "フォースターデイヴハンデキャップ",
+      "name_ja": "フォースターデイヴハンデキャップ",
+      "verified": true
+    },
+    "82": {
+      "name_en": "Breeders' Cup Turf",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Turf",
+      "ja_title": "ブリーダーズカップ・ターフ",
+      "name_ja": "ブリーダーズカップ・ターフ",
+      "verified": true
+    },
+    "83": {
+      "name_en": "Joe Hirsch Turf Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Joe_Hirsch_Turf_Classic_Stakes",
+      "ja_title": "ジョーハーシュ・ターフクラシックステークス",
+      "name_ja": "ジョーハーシュ・ターフクラシックステークス",
+      "verified": true
+    },
+    "84": {
+      "name_en": "Manhattan Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Manhattan_Stakes",
+      "ja_title": "マンハッタンステークス",
+      "name_ja": "マンハッタンステークス",
+      "verified": true
+    },
+    "85": {
+      "name_en": "Christophe Clement Turf Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Christophe_Clement_Turf_Stakes",
+      "ja_title": "ソードダンサーステークス",
+      "name_ja": "ソードダンサーステークス",
+      "verified": true
+    },
+    "86": {
+      "name_en": "Arlington Million Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Arlington_Million",
+      "ja_title": "アーリントンミリオンステークス",
+      "name_ja": "アーリントンミリオンステークス",
+      "verified": true
+    },
+    "87": {
+      "name_en": "Breeders' Cup Sprint",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Sprint",
+      "ja_title": "ブリーダーズカップ・スプリント",
+      "name_ja": "ブリーダーズカップ・スプリント",
+      "verified": true
+    },
+    "88": {
+      "name_en": "Churchill Downs Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Churchill_Downs_Stakes",
+      "ja_title": "チャーチルダウンズステークス",
+      "name_ja": "チャーチルダウンズステークス",
+      "verified": true
+    },
+    "89": {
+      "name_en": "Forego Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Forego_Stakes",
+      "ja_title": "フォアゴーステークス",
+      "name_ja": "フォアゴーステークス",
+      "verified": true
+    },
+    "90": {
+      "name_en": "Bing Crosby Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bing_Crosby_Stakes",
+      "ja_title": "ビングクロスビーステークス",
+      "name_ja": "ビングクロスビーステークス",
+      "verified": true
+    },
+    "91": {
+      "name_en": "Breeders' Cup Turf Sprint",
+      "enwiki": "https://en.wikipedia.org/wiki/Breeders'_Cup_Turf_Sprint",
+      "ja_title": "ブリーダーズカップ・ターフスプリント",
+      "name_ja": "ブリーダーズカップ・ターフスプリント",
+      "verified": true
+    },
+    "92": {
+      "name_en": "Jaipur Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Jaipur_Stakes",
+      "ja_title": "ジャイプールインビテーショナルステークス",
+      "name_ja": "ジャイプールインビテーショナルステークス",
+      "verified": true
+    },
+    "93": {
+      "name_en": "Kentucky Jockey Club Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Jockey_Club_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "94": {
+      "name_en": "Los Alamitos Futurity",
+      "enwiki": "https://en.wikipedia.org/wiki/Los_Alamitos_Futurity",
+      "ja_title": "ロスアラミトスフューチュリティ",
+      "name_ja": "ロスアラミトスフューチュリティ",
+      "verified": true
+    },
+    "95": {
+      "name_en": "Remsen Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Remsen_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "96": {
+      "name_en": "Saratoga Special Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Saratoga_Special_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "97": {
+      "name_en": "Bourbon Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bourbon_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "98": {
+      "name_en": "Pilgrim Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pilgrim_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "99": {
+      "name_en": "Jim Dandy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Jim_Dandy_Stakes",
+      "ja_title": "ジムダンディステークス",
+      "name_ja": "ジムダンディステークス",
+      "verified": true
+    },
+    "100": {
+      "name_en": "Risen Star Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Risen_Star_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "101": {
+      "name_en": "Fountain of Youth Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fountain_of_Youth_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "102": {
+      "name_en": "Louisiana Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Louisiana_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "103": {
+      "name_en": "Wood Memorial Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Wood_Memorial_Stakes",
+      "ja_title": "ウッドメモリアルステークス",
+      "name_ja": "ウッドメモリアルステークス",
+      "verified": true
+    },
+    "104": {
+      "name_en": "Pat Day Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pat_Day_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "105": {
+      "name_en": "Rebel Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Rebel_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "106": {
+      "name_en": "San Felipe Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Felipe_Stakes",
+      "ja_title": "サンフェリペステークス",
+      "name_ja": "サンフェリペステークス",
+      "verified": true
+    },
+    "107": {
+      "name_en": "Tampa Bay Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Tampa_Bay_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "108": {
+      "name_en": "Jockey Club Derby Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Jockey_Club_Derby_Invitational_Stakes",
+      "ja_title": "ジョッキークラブダービー",
+      "name_ja": "ジョッキークラブダービー",
+      "verified": true
+    },
+    "109": {
+      "name_en": "Bryan Station Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bryan_Station_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "110": {
+      "name_en": "National Museum of Racing Hall of Fame Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/National_Museum_of_Racing_Hall_of_Fame_Stakes",
+      "ja_title": "アメリカ競馬名誉の殿堂博物館ステークス",
+      "name_ja": "アメリカ競馬名誉の殿堂博物館ステークス",
+      "verified": true
+    },
+    "111": {
+      "name_en": "Mathis Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mathis_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "112": {
+      "name_en": "Twilight Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Twilight_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "113": {
+      "name_en": "Nashville Derby Invitational Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "114": {
+      "name_en": "Jeff Ruby Steaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Jeff_Ruby_Steaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "115": {
+      "name_en": "Amsterdam Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Amsterdam_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "116": {
+      "name_en": "Franklin-Simpson Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Franklin-Simpson_Stakes",
+      "ja_title": "フランクリンシンプソンステークス",
+      "name_ja": "フランクリンシンプソンステークス",
+      "verified": true
+    },
+    "117": {
+      "name_en": "Perryville Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Perryville_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "118": {
+      "name_en": "Starlet Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Starlet_Stakes",
+      "ja_title": "スターレットステークス",
+      "name_ja": "スターレットステークス",
+      "verified": true
+    },
+    "119": {
+      "name_en": "Golden Rod Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Golden_Rod_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "120": {
+      "name_en": "Oak Leaf Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Oak_Leaf_Stakes",
+      "ja_title": "シャンデリアステークス",
+      "name_ja": "シャンデリアステークス",
+      "verified": true
+    },
+    "121": {
+      "name_en": "Demoiselle Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Demoiselle_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "122": {
+      "name_en": "Miss Grillo Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Miss_Grillo_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "123": {
+      "name_en": "Jessamine Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Jessamine_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "124": {
+      "name_en": "Fair Grounds Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Fair_Grounds_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "125": {
+      "name_en": "Mother Goose Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mother_Goose_Stakes",
+      "ja_title": "マザーグースステークス",
+      "name_ja": "マザーグースステークス",
+      "verified": true
+    },
+    "126": {
+      "name_en": "Rachel Alexandra Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Rachel_Alexandra_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "127": {
+      "name_en": "Davona Dale Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Davona_Dale_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "128": {
+      "name_en": "Santa Anita Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Anita_Oaks",
+      "ja_title": "サンタアニタオークス",
+      "name_ja": "サンタアニタオークス",
+      "verified": true
+    },
+    "129": {
+      "name_en": "Gulfstream Park Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Gulfstream_Park_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "130": {
+      "name_en": "Fantasy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fantasy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "131": {
+      "name_en": "Edgewood Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Edgewood_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "132": {
+      "name_en": "Saratoga Oaks Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Saratoga_Oaks",
+      "ja_title": "サラトガオークス",
+      "name_ja": "サラトガオークス",
+      "verified": true
+    },
+    "133": {
+      "name_en": "Appalachian Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Appalachian_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "134": {
+      "name_en": "San Clemente Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Clemente_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "135": {
+      "name_en": "Lake Placid Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Lake_Placid_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "136": {
+      "name_en": "Valley View Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Valley_View_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "137": {
+      "name_en": "Mrs. Revere Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mrs._Revere_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "138": {
+      "name_en": "Raven Run Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Raven_Run_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "139": {
+      "name_en": "Eight Belles Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Eight_Belles_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "140": {
+      "name_en": "Music City Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Music_City_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "141": {
+      "name_en": "Azeri Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Azeri_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "142": {
+      "name_en": "Fleur de Lis Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fleur_de_Lis_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "143": {
+      "name_en": "Shuvee Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Shuvee_Stakes",
+      "ja_title": "シュヴィーハンデキャップ",
+      "name_ja": "シュヴィーハンデキャップ",
+      "verified": true
+    },
+    "144": {
+      "name_en": "Molly Pitcher Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Molly_Pitcher_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "145": {
+      "name_en": "Shawnee Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Shawnee_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "146": {
+      "name_en": "Zenyatta Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Zenyatta_Stakes",
+      "ja_title": "ゼニヤッタステークス",
+      "name_ja": "ゼニヤッタステークス",
+      "verified": true
+    },
+    "147": {
+      "name_en": "Santa Margarita Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Margarita_Stakes",
+      "ja_title": "サンタマルガリータインビテーショナルハンデキャップ",
+      "name_ja": "サンタマルガリータインビテーショナルハンデキャップ",
+      "verified": true
+    },
+    "148": {
+      "name_en": "Doubledogdare Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Doubledogdare_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "149": {
+      "name_en": "Locust Grove Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Locust_Grove_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "150": {
+      "name_en": "Ruffian Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ruffian_Stakes",
+      "ja_title": "ラフィアンステークス",
+      "name_ja": "ラフィアンステークス",
+      "verified": true
+    },
+    "151": {
+      "name_en": "Beldame Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Beldame_Stakes",
+      "ja_title": "ベルデイムステークス",
+      "name_ja": "ベルデイムステークス",
+      "verified": true
+    },
+    "152": {
+      "name_en": "Churchill Distaff Turf Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Churchill_Distaff_Turf_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "153": {
+      "name_en": "Ballston Spa Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ballston_Spa_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "154": {
+      "name_en": "Pegasus World Cup Filly and Mare Turf Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pegasus_World_Cup_Filly_and_Mare_Turf_Invitational",
+      "ja_title": "ペガサスワールドカップフィリー&メアターフ",
+      "name_ja": "ペガサスワールドカップフィリー&メアターフ",
+      "verified": true
+    },
+    "155": {
+      "name_en": "John C. Mabee Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/John_C._Mabee_Stakes",
+      "ja_title": "ジョン・C・マビーハンデキャップ",
+      "name_ja": "ジョン・C・マビーハンデキャップ",
+      "verified": true
+    },
+    "156": {
+      "name_en": "Hillsborough Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hillsborough_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "157": {
+      "name_en": "Kentucky Downs Ladies Turf Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Downs_Ladies_Turf_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "158": {
+      "name_en": "Modesty Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Modesty_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "159": {
+      "name_en": "Flower Bowl Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Flower_Bowl_Stakes",
+      "ja_title": "フラワーボウルステークス",
+      "name_ja": "フラワーボウルステークス",
+      "verified": true
+    },
+    "160": {
+      "name_en": "Glens Falls Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Glens_Falls_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "161": {
+      "name_en": "Beverly D. Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Beverly_D._Stakes",
+      "ja_title": "ビヴァリーD・ステークス",
+      "name_ja": "ビヴァリーD・ステークス",
+      "verified": true
+    },
+    "162": {
+      "name_en": "Rodeo Drive Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Rodeo_Drive_Stakes",
+      "ja_title": "ロデオドライブステークス",
+      "name_ja": "ロデオドライブステークス",
+      "verified": true
+    },
+    "163": {
+      "name_en": "Chicago Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Chicago_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "164": {
+      "name_en": "Thoroughbred Club of America Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Thoroughbred_Club_of_America_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "165": {
+      "name_en": "Bed o' Roses Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bed_O'_Roses_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "166": {
+      "name_en": "Great Lady M. Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Great_Lady_M._Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "167": {
+      "name_en": "Gallant Bloom Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gallant_Bloom_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "168": {
+      "name_en": "D. Wayne Lukas Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/D._Wayne_Lukas_Stakes",
+      "ja_title": "サンタモニカステークス",
+      "name_ja": "サンタモニカステークス",
+      "verified": true
+    },
+    "169": {
+      "name_en": "Honorable Miss Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Honorable_Miss_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "170": {
+      "name_en": "Inside Information Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Inside_Information_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "171": {
+      "name_en": "Intercontinental Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Intercontinental_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "172": {
+      "name_en": "Caress Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Caress_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "173": {
+      "name_en": "Franklin Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Franklin_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "174": {
+      "name_en": "Giant's Causeway Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Giant's_Causeway_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "175": {
+      "name_en": "Unbridled Sidney Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Unbridled_Sidney_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "176": {
+      "name_en": "Alysheba Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Alysheba_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "177": {
+      "name_en": "Woodward Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Woodward_Stakes",
+      "ja_title": "ウッドワードステークス",
+      "name_ja": "ウッドワードステークス",
+      "verified": true
+    },
+    "178": {
+      "name_en": "Oaklawn Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Oaklawn_Handicap",
+      "ja_title": "オークローンハンデキャップ",
+      "name_ja": "オークローンハンデキャップ",
+      "verified": true
+    },
+    "179": {
+      "name_en": "Lukas Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Lukas_Classic_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "180": {
+      "name_en": "Cigar Mile Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Cigar_Mile_Stakes",
+      "ja_title": "シガーマイルハンデキャップ",
+      "name_ja": "シガーマイルハンデキャップ",
+      "verified": true
+    },
+    "181": {
+      "name_en": "Clark Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Clark_Stakes",
+      "ja_title": "クラークステークス",
+      "name_ja": "クラークステークス",
+      "verified": true
+    },
+    "182": {
+      "name_en": "San Diego Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Diego_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "183": {
+      "name_en": "Laffit Pincay Jr. Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Laffit_Pincay_Jr._Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "184": {
+      "name_en": "Charles Town Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Charles_Town_Classic",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "185": {
+      "name_en": "New Orleans Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/New_Orleans_Classic_Stakes",
+      "ja_title": "ニューオリンズハンデキャップ",
+      "name_ja": "ニューオリンズハンデキャップ",
+      "verified": true
+    },
+    "186": {
+      "name_en": "Suburban Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Suburban_Stakes",
+      "ja_title": "サバーバンハンデキャップ",
+      "name_ja": "サバーバンハンデキャップ",
+      "verified": true
+    },
+    "187": {
+      "name_en": "Brooklyn Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Brooklyn_Stakes",
+      "ja_title": "ブルックリンハンデキャップ",
+      "name_ja": "ブルックリンハンデキャップ",
+      "verified": true
+    },
+    "188": {
+      "name_en": "Hollywood Gold Cup Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Gold_Cup_Stakes",
+      "ja_title": "ハリウッドゴールドカップステークス",
+      "name_ja": "ハリウッドゴールドカップステークス",
+      "verified": true
+    },
+    "189": {
+      "name_en": "Frank E. Kilroe Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Frank_E._Kilroe_Mile",
+      "ja_title": "フランク・E・キルローマイルハンデキャップ",
+      "name_ja": "フランク・E・キルローマイルハンデキャップ",
+      "verified": true
+    },
+    "190": {
+      "name_en": "Del Mar Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "191": {
+      "name_en": "Eddie Read Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Eddie_Read_Stakes",
+      "ja_title": "エディーリードステークス",
+      "name_ja": "エディーリードステークス",
+      "verified": true
+    },
+    "192": {
+      "name_en": "Wise Dan Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Wise_Dan_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "193": {
+      "name_en": "Seabiscuit Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Seabiscuit_Handicap",
+      "ja_title": "シービスケットハンデキャップ",
+      "name_ja": "シービスケットハンデキャップ",
+      "verified": true
+    },
+    "194": {
+      "name_en": "Muniz Memorial Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Muniz_Memorial_Classic_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "195": {
+      "name_en": "City of Hope Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/City_of_Hope_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "196": {
+      "name_en": "Kentucky Turf Cup Invitational Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "197": {
+      "name_en": "Del Mar Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "198": {
+      "name_en": "Elkhorn Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Elkhorn_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "199": {
+      "name_en": "Man o' War Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Man_o'_War_Stakes",
+      "ja_title": "マンノウォーステークス",
+      "name_ja": "マンノウォーステークス",
+      "verified": true
+    },
+    "200": {
+      "name_en": "John Henry Turf Championship Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/John_Henry_Turf_Championship_Stakes",
+      "ja_title": "ジョンヘンリーターフチャンピオンシップステークス",
+      "name_ja": "ジョンヘンリーターフチャンピオンシップステークス",
+      "verified": true
+    },
+    "201": {
+      "name_en": "Charles Whittingham Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Charles_Whittingham_Stakes",
+      "ja_title": "チャールズウィッティンガムステークス",
+      "name_ja": "チャールズウィッティンガムステークス",
+      "verified": true
+    },
+    "202": {
+      "name_en": "United Nations Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/United_Nations_Stakes",
+      "ja_title": "ユナイテッドネイションズステークス",
+      "name_ja": "ユナイテッドネイションズステークス",
+      "verified": true
+    },
+    "203": {
+      "name_en": "Red Smith Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Red_Smith_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "204": {
+      "name_en": "Sycamore Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sycamore_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "205": {
+      "name_en": "Alfred G. Vanderbilt Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Alfred_G._Vanderbilt_Handicap",
+      "ja_title": "アルフレッド・G・ヴァンダービルトハンデキャップ",
+      "name_ja": "アルフレッド・G・ヴァンダービルトハンデキャップ",
+      "verified": true
+    },
+    "206": {
+      "name_en": "Pat O'Brien Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pat_O'Brien_Stakes",
+      "ja_title": "パットオブライエンハンデキャップ",
+      "name_ja": "パットオブライエンハンデキャップ",
+      "verified": true
+    },
+    "207": {
+      "name_en": "Santa Anita Sprint Championship Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Anita_Sprint_Championship",
+      "ja_title": "サンタアニタスプリントチャンピオンシップステークス",
+      "name_ja": "サンタアニタスプリントチャンピオンシップステークス",
+      "verified": true
+    },
+    "208": {
+      "name_en": "Phoenix Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Phoenix_Stakes_(United_States)",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "209": {
+      "name_en": "True North Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/True_North_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "210": {
+      "name_en": "Twin Spires Turf Sprint Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Twin_Spires_Turf_Sprint_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "211": {
+      "name_en": "Shakertown Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Shakertown_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "212": {
+      "name_en": "Woodford Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Woodford_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "213": {
+      "name_en": "Troy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Troy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "214": {
+      "name_en": "Green Flash Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Green_Flash_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "215": {
+      "name_en": "Kentucky Downs Turf Sprint Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Downs_Turf_Sprint_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "216": {
+      "name_en": "Eddie D Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Eddie_D_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "217": {
+      "name_en": "Iroquois Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Iroquois_Stakes_(Churchill_Downs)",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "218": {
+      "name_en": "Street Sense Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Street_Sense_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "219": {
+      "name_en": "Best Pal Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Best_Pal_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "220": {
+      "name_en": "Sanford Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sanford_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "221": {
+      "name_en": "Indian Summer Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Indian_Summer_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "222": {
+      "name_en": "Cecil B. DeMille Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Cecil_B._DeMille_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "223": {
+      "name_en": "With Anticipation Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/With_Anticipation_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "224": {
+      "name_en": "Del Mar Juvenile Turf Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_Juvenile_Turf_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "225": {
+      "name_en": "Futurity Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Belmont_Futurity_Stakes",
+      "ja_title": "フューチュリティステークス (アメリカ合衆国)",
+      "name_ja": "フューチュリティステークス",
+      "verified": true
+    },
+    "226": {
+      "name_en": "Zuma Beach Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Zuma_Beach_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "227": {
+      "name_en": "Thoroughbred Aftercare Alliance Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Thoroughbred_Aftercare_Alliance_Stakes",
+      "ja_title": "サラブレッドアフターケアアライアンスステークス",
+      "name_ja": "サラブレッドアフターケアアライアンスステークス",
+      "verified": true
+    },
+    "228": {
+      "name_en": "Ohio Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Ohio_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "229": {
+      "name_en": "Matt Winn Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Matt_Winn_Stakes",
+      "ja_title": "マットウィンステークス",
+      "name_ja": "マットウィンステークス",
+      "verified": true
+    },
+    "230": {
+      "name_en": "Lecomte Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Lecomte_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "231": {
+      "name_en": "Southwest Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Southwest_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "232": {
+      "name_en": "West Virginia Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/West_Virginia_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "233": {
+      "name_en": "Indiana Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Indiana_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "234": {
+      "name_en": "Holy Bull Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Holy_Bull_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "235": {
+      "name_en": "Peter Pan Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Peter_Pan_Stakes",
+      "ja_title": "ピーターパンステークス",
+      "name_ja": "ピーターパンステークス",
+      "verified": true
+    },
+    "236": {
+      "name_en": "Oklahoma Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Oklahoma_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "237": {
+      "name_en": "Robert B. Lewis Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Robert_B._Lewis_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "238": {
+      "name_en": "Lexington Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Lexington_Stakes_(Keeneland)",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "239": {
+      "name_en": "Gotham Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gotham_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "240": {
+      "name_en": "Del Mar Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Del_Mar_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "241": {
+      "name_en": "Secretariat Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Secretariat_Stakes",
+      "ja_title": "セクレタリアトステークス",
+      "name_ja": "セクレタリアトステークス",
+      "verified": true
+    },
+    "242": {
+      "name_en": "Pennine Ridge Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pennine_Ridge_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "243": {
+      "name_en": "Transylvania Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Transylvania_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "244": {
+      "name_en": "Manila Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Manila_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "245": {
+      "name_en": "Old Dominion Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Old_Dominion_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "246": {
+      "name_en": "Commonwealth Turf Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Commonwealth_Turf_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "247": {
+      "name_en": "Hill Prince Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hill_Prince_Stakes",
+      "ja_title": "ヒルプリンスステークス",
+      "name_ja": "ヒルプリンスステークス",
+      "verified": true
+    },
+    "248": {
+      "name_en": "Penn Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Penn_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "249": {
+      "name_en": "Gun Runner Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gun_Runner_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "250": {
+      "name_en": "Gallant Bob Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gallant_Bob_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "251": {
+      "name_en": "San Vicente Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Vicente_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "252": {
+      "name_en": "Maxfield Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Maxfield_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "253": {
+      "name_en": "Mahony Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mahony_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "254": {
+      "name_en": "Quick Call Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Quick_Call_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "255": {
+      "name_en": "Pocahontas Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pocahontas_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "256": {
+      "name_en": "Adirondack Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Adirondack_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "257": {
+      "name_en": "Sorrento Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sorrento_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "258": {
+      "name_en": "Matron Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Matron_Stakes_(NYRA)",
+      "ja_title": "メイトロンステークス (アメリカ合衆国)",
+      "name_ja": "メイトロンステークス",
+      "verified": true
+    },
+    "259": {
+      "name_en": "Jimmy Durante Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Jimmy_Durante_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "260": {
+      "name_en": "Surfer Girl Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Surfer_Girl_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "261": {
+      "name_en": "George E. Mitchell Black-Eyed Susan Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/George_E._Mitchell_Black-Eyed_Susan_Stakes",
+      "ja_title": "ブラックアイドスーザンステークス",
+      "name_ja": "ブラックアイドスーザンステークス",
+      "verified": true
+    },
+    "262": {
+      "name_en": "Honeybee Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Honeybee_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "263": {
+      "name_en": "Comely Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Comely_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "264": {
+      "name_en": "Monmouth Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Monmouth_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "265": {
+      "name_en": "Summertime Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Summertime_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "266": {
+      "name_en": "Gazelle Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gazelle_Stakes",
+      "ja_title": "ガゼルステークス",
+      "name_ja": "ガゼルステークス",
+      "verified": true
+    },
+    "267": {
+      "name_en": "Indiana Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Indiana_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "268": {
+      "name_en": "Santa Ysabel Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Ysabel_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "269": {
+      "name_en": "Torrey Pines Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Torrey_Pines_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "270": {
+      "name_en": "Wonder Again Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Wonder_Again_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "271": {
+      "name_en": "Jockey Club Oaks Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Jockey_Club_Oaks_Invitational_Stakes",
+      "ja_title": "ジョッキークラブオークス",
+      "name_ja": "ジョッキークラブオークス",
+      "verified": true
+    },
+    "272": {
+      "name_en": "Herecomesthebride Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Herecomesthebride_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "273": {
+      "name_en": "Regret Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Regret_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "274": {
+      "name_en": "Dueling Grounds Oaks Invitational Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "275": {
+      "name_en": "Pebbles Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pebbles_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "276": {
+      "name_en": "Sands Point Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sands_Point_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "277": {
+      "name_en": "Florida Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Florida_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "278": {
+      "name_en": "Winter Memories Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Winter_Memories_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "279": {
+      "name_en": "Lake George Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Lake_George_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "280": {
+      "name_en": "Autumn Miss Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Autumn_Miss_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "281": {
+      "name_en": "Charles Town Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Charles_Town_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "282": {
+      "name_en": "Beaumont Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Beaumont_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "283": {
+      "name_en": "Limestone Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Limestone_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "284": {
+      "name_en": "Victory Ride Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Victory_Ride_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "285": {
+      "name_en": "Mamzelle Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mamzelle_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "286": {
+      "name_en": "Dogwood Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Dogwood_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "287": {
+      "name_en": "Prioress Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Prioress_Stakes",
+      "ja_title": "プライオレスステークス",
+      "name_ja": "プライオレスステークス",
+      "verified": true
+    },
+    "288": {
+      "name_en": "Coronation Cup Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Coronation_Cup_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "289": {
+      "name_en": "Forward Gal Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Forward_Gal_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "290": {
+      "name_en": "Soaring Softly Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Soaring_Softly_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "291": {
+      "name_en": "Senorita Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Senorita_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "292": {
+      "name_en": "John C. Harris Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/John_C._Harris_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "293": {
+      "name_en": "Miss Preakness Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Miss_Preakness_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "294": {
+      "name_en": "Glen Cove Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Glen_Cove_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "295": {
+      "name_en": "Falls City Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Falls_City_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "296": {
+      "name_en": "Bayakoa Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "297": {
+      "name_en": "Bayakoa Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "298": {
+      "name_en": "Royal Delta Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Royal_Delta_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "299": {
+      "name_en": "Chilukki Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Chilukki_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "300": {
+      "name_en": "Houston Ladies Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Houston_Ladies_Classic_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "301": {
+      "name_en": "Santa Maria Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Maria_Stakes",
+      "ja_title": "サンタマリアハンデキャップ",
+      "name_ja": "サンタマリアハンデキャップ",
+      "verified": true
+    },
+    "302": {
+      "name_en": "Delaware Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Delaware_Handicap",
+      "ja_title": "デラウェアハンデキャップ",
+      "name_ja": "デラウェアハンデキャップ",
+      "verified": true
+    },
+    "303": {
+      "name_en": "La Canada Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/La_Ca%C3%B1ada_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "304": {
+      "name_en": "Buena Vista Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Buena_Vista_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "305": {
+      "name_en": "Yellow Ribbon Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "306": {
+      "name_en": "Matchmaker Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Matchmaker_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "307": {
+      "name_en": "Honey Fox Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Honey_Fox_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "308": {
+      "name_en": "Eatontown Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Eatontown_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "309": {
+      "name_en": "Beaugay Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Beaugay_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "310": {
+      "name_en": "Goldikova Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Goldikova_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "311": {
+      "name_en": "Mint Julep Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mint_Julep_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "312": {
+      "name_en": "Megahertz Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Megahertz_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "313": {
+      "name_en": "Endeavour Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Endeavour_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "314": {
+      "name_en": "Royal Heroine Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Royal_Heroine_Stakes",
+      "ja_title": "ロイヤルヒロインマイルステークス",
+      "name_ja": "ロイヤルヒロインマイルステークス",
+      "verified": true
+    },
+    "315": {
+      "name_en": "Robert J. Frankel Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Robert_J._Frankel_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "316": {
+      "name_en": "Gallorette Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gallorette_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "317": {
+      "name_en": "Orchid Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Orchid_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "318": {
+      "name_en": "The Very One Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/The_Very_One_Stakes_(Gulfstream_Park)",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "319": {
+      "name_en": "Waya Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Waya_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "320": {
+      "name_en": "Sheepshead Bay Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sheepshead_Bay_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "321": {
+      "name_en": "Long Island Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Long_Island_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "322": {
+      "name_en": "Christophe Clement Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Christophe_Clement_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "323": {
+      "name_en": "Dowager Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Dowager_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "324": {
+      "name_en": "Bewitch Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bewitch_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "325": {
+      "name_en": "Santa Ana Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Ana_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "326": {
+      "name_en": "Kentucky Downs Ladies Marathon Invitational Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "327": {
+      "name_en": "Robert G. Dick Memorial Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Robert_G._Dick_Memorial_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "328": {
+      "name_en": "Winning Colors Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Winning_Colors_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "329": {
+      "name_en": "Vagrancy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Vagrancy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "330": {
+      "name_en": "Rancho Bernardo Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "331": {
+      "name_en": "Chillingworth Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Chillingworth_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "332": {
+      "name_en": "Princess Rooney Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Princess_Rooney_Stakes",
+      "ja_title": "プリンセスルーニーステークス",
+      "name_ja": "プリンセスルーニーステークス",
+      "verified": true
+    },
+    "333": {
+      "name_en": "Hurricane Bertie Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hurricane_Bertie_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "334": {
+      "name_en": "Las Flores Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Las_Flores_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "335": {
+      "name_en": "Distaff Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Distaff_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "336": {
+      "name_en": "Matron Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "337": {
+      "name_en": "Presque Isle Downs Masters Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Presque_Isle_Downs_Masters_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "338": {
+      "name_en": "Monrovia Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Monrovia_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "339": {
+      "name_en": "Las Cienegas Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Las_Cienegas_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "340": {
+      "name_en": "San Pasqual Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Pasqual_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "341": {
+      "name_en": "Blame Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Blame_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "342": {
+      "name_en": "Louisiana Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Louisiana_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "343": {
+      "name_en": "Razorback Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Razorback_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "344": {
+      "name_en": "Gulfstream Park Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gulfstream_Park_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "345": {
+      "name_en": "Hanshin Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hanshin_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "346": {
+      "name_en": "Ack Ack Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ack_Ack_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "347": {
+      "name_en": "Native Diver Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Native_Diver_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "348": {
+      "name_en": "Westchester Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Westchester_Stakes_(NYRA)",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "349": {
+      "name_en": "Fayette Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fayette_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "350": {
+      "name_en": "Mineshaft Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mineshaft_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "351": {
+      "name_en": "Fred W. Hooper Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fred_W._Hooper_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "352": {
+      "name_en": "Essex Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Essex_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "353": {
+      "name_en": "Oaklawn Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Oaklawn_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "354": {
+      "name_en": "Harlan's Holiday Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Harlan's_Holiday_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "355": {
+      "name_en": "Ghostzapper Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ghostzapper_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "356": {
+      "name_en": "Philip H. Iselin Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Philip_H._Iselin_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "357": {
+      "name_en": "Challenger Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Challenger_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "358": {
+      "name_en": "Prairie Meadows Cornhusker Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Prairie_Meadows_Cornhusker_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "359": {
+      "name_en": "Forty Niner Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Forty_Niner_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "360": {
+      "name_en": "Monmouth Cup Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Monmouth_Cup_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "361": {
+      "name_en": "Salvator Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Salvator_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "362": {
+      "name_en": "Steve Sexton Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Steve_Sexton_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "363": {
+      "name_en": "Ben Ali Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Ben_Ali_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "364": {
+      "name_en": "Pimlico Special Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pimlico_Special",
+      "ja_title": "ピムリコスペシャル",
+      "name_ja": "ピムリコスペシャル",
+      "verified": true
+    },
+    "365": {
+      "name_en": "Poker Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Poker_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "366": {
+      "name_en": "Mint Millions Invitational Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mint_Millions_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "367": {
+      "name_en": "San Gabriel Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Gabriel_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "368": {
+      "name_en": "Kelso Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Kelso_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "369": {
+      "name_en": "American Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/American_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "370": {
+      "name_en": "Arlington Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Arlington_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "371": {
+      "name_en": "River City Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/River_City_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "372": {
+      "name_en": "Dinner Party Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Dinner_Party_Stakes",
+      "ja_title": "ディキシーステークス",
+      "name_ja": "ディキシーステークス",
+      "verified": true
+    },
+    "373": {
+      "name_en": "Fair Grounds Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fair_Grounds_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "374": {
+      "name_en": "Kentucky Cup Classic Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Kentucky_Cup_Classic_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "375": {
+      "name_en": "Fort Marcy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fort_Marcy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "376": {
+      "name_en": "Thunder Road Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Thunder_Road_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "377": {
+      "name_en": "Fort Lauderdale Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Fort_Lauderdale_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "378": {
+      "name_en": "Canadian Turf Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Canadian_Turf_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "379": {
+      "name_en": "Opening Verse Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Opening_Verse_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "380": {
+      "name_en": "Hollywood Turf Cup Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hollywood_Turf_Cup_Stakes",
+      "ja_title": "ハリウッドターフカップステークス",
+      "name_ja": "ハリウッドターフカップステークス",
+      "verified": true
+    },
+    "381": {
+      "name_en": "Bowling Green Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bowling_Green_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "382": {
+      "name_en": "Mac Diarmida Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mac_Diarmida_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "383": {
+      "name_en": "Belmont Gold Cup Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Belmont_Gold_Cup_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "384": {
+      "name_en": "San Luis Rey Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Luis_Rey_Stakes",
+      "ja_title": "サンルイレイハンデキャップ",
+      "name_ja": "サンルイレイハンデキャップ",
+      "verified": true
+    },
+    "385": {
+      "name_en": "San Marcos Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Marcos_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "386": {
+      "name_en": "Pan American Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pan_American_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "387": {
+      "name_en": "William L. McKnight Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "388": {
+      "name_en": "Louisville Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Louisville_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "389": {
+      "name_en": "San Juan Capistrano Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Juan_Capistrano_Stakes",
+      "ja_title": "サンフアンカピストラーノインビテーショナルハンデキャップ",
+      "name_ja": "サンフアンカピストラーノインビテーショナルハンデキャップ",
+      "verified": true
+    },
+    "390": {
+      "name_en": "Carter Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Carter_Handicap",
+      "ja_title": "カーターハンデキャップ",
+      "name_ja": "カーターハンデキャップ",
+      "verified": true
+    },
+    "391": {
+      "name_en": "Aristides Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Aristides_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "392": {
+      "name_en": "Vosburgh Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Vosburgh_Stakes",
+      "ja_title": "ヴォスバーグステークス",
+      "name_ja": "ヴォスバーグステークス",
+      "verified": true
+    },
+    "393": {
+      "name_en": "Bango Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "394": {
+      "name_en": "Commonwealth Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Commonwealth_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "395": {
+      "name_en": "Count Fleet Sprint Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Count_Fleet_Sprint_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "396": {
+      "name_en": "Triple Bend Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Triple_Bend_Stakes",
+      "ja_title": "トリプルベンドインビテーショナルハンデキャップ",
+      "name_ja": "トリプルベンドインビテーショナルハンデキャップ",
+      "verified": true
+    },
+    "397": {
+      "name_en": "San Carlos Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Carlos_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "398": {
+      "name_en": "Whitmore Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Whitmore_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "399": {
+      "name_en": "John A. Nerud Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/John_A._Nerud_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "400": {
+      "name_en": "Elite Power Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Elite_Power_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "401": {
+      "name_en": "Mr. Prospector Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Mr._Prospector_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "402": {
+      "name_en": "Tom Fool Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Tom_Fool_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "403": {
+      "name_en": "Joe Hernandez Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Joe_Hernandez_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "404": {
+      "name_en": "San Simeon Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/San_Simeon_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "405": {
+      "name_en": "Daytona Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Daytona_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "406": {
+      "name_en": "Belmont Turf Sprint Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Belmont_Turf_Sprint_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "407": {
+      "name_en": "Turf Monster Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Turf_Monster_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "408": {
+      "name_en": "Harvey Pack Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "409": {
+      "name_en": "Bob Hope Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bob_Hope_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "410": {
+      "name_en": "Gun Runner Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gun_Runner_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "411": {
+      "name_en": "Tremont Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Tremont_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "412": {
+      "name_en": "Nashua Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Nashua_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "413": {
+      "name_en": "Remington Springboard Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Remington_Springboard_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "414": {
+      "name_en": "Bashford Manor Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bashford_Manor_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "415": {
+      "name_en": "Eddie Logan Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Eddie_Logan_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "416": {
+      "name_en": "Central Park Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "417": {
+      "name_en": "Kentucky Downs Juvenile Sprint Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "418": {
+      "name_en": "Pulpit Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "419": {
+      "name_en": "Kentucky Downs Juvenile Mile Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "420": {
+      "name_en": "Speakeasy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Speakeasy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "421": {
+      "name_en": "Curlin Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "422": {
+      "name_en": "Sam F. Davis Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sam_F._Davis_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "423": {
+      "name_en": "Shared Belief Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Shared_Belief_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "424": {
+      "name_en": "Iowa Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Iowa_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "425": {
+      "name_en": "Smarty Jones Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "426": {
+      "name_en": "Dwyer Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Dwyer_Stakes",
+      "ja_title": "ドワイヤーステークス",
+      "name_ja": "ドワイヤーステークス",
+      "verified": true
+    },
+    "427": {
+      "name_en": "Affirmed Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Affirmed_Stakes_(LATC)",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "428": {
+      "name_en": "Mucho Macho Man Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "429": {
+      "name_en": "Withers Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Withers_Stakes",
+      "ja_title": "ウィザーズステークス",
+      "name_ja": "ウィザーズステークス",
+      "verified": true
+    },
+    "430": {
+      "name_en": "Sunland Park Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Sunland_Park_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "431": {
+      "name_en": "Zia Park Derby",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "432": {
+      "name_en": "Los Alamitos Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Los_Alamitos_Derby",
+      "ja_title": "ロスアラミトスダービー",
+      "name_ja": "ロスアラミトスダービー",
+      "verified": true
+    },
+    "433": {
+      "name_en": "La Jolla Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/La_Jolla_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "434": {
+      "name_en": "Oceanside Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/Oceanside_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "435": {
+      "name_en": "Kitten's Joy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Kitten's_Joy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "436": {
+      "name_en": "Tropical Park Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/Tropical_Park_Derby",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "437": {
+      "name_en": "American Derby",
+      "enwiki": "https://en.wikipedia.org/wiki/American_Derby",
+      "ja_title": "アメリカンダービー",
+      "name_ja": "アメリカンダービー",
+      "verified": true
+    },
+    "438": {
+      "name_en": "Audubon Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "439": {
+      "name_en": "John Battaglia Memorial Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/John_Battaglia_Memorial_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "440": {
+      "name_en": "Dania Beach Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "441": {
+      "name_en": "Colonel Liam Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Colonel_Liam_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "442": {
+      "name_en": "Saranac Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Saranac_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "443": {
+      "name_en": "Woodchopper Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "444": {
+      "name_en": "William Walker Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "445": {
+      "name_en": "Lafayette Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Lafayette_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "446": {
+      "name_en": "Robert Hilton Memorial Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "447": {
+      "name_en": "Steel Valley Sprint Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "448": {
+      "name_en": "John Shear Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "449": {
+      "name_en": "Swale Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Swale_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "450": {
+      "name_en": "Chick Lang Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Chick_Lang_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "451": {
+      "name_en": "Bay Shore Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bay_Shore_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "452": {
+      "name_en": "Palisades Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "453": {
+      "name_en": "Baffle Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "454": {
+      "name_en": "Myrtlewood Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "455": {
+      "name_en": "Rags to Riches Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "456": {
+      "name_en": "Schuylerville Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Schuylerville_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "457": {
+      "name_en": "Tempted Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Tempted_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "458": {
+      "name_en": "Desi Arnaz Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Desi_Arnaz_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "459": {
+      "name_en": "Debutante Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "460": {
+      "name_en": "Fern Creek Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "461": {
+      "name_en": "Untapable Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "462": {
+      "name_en": "Blue Norther Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Blue_Norther_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "463": {
+      "name_en": "Del Mar Juvenile Fillies Turf Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "464": {
+      "name_en": "Kentucky Downs Juvenile Fillies Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "465": {
+      "name_en": "Bolton Landing Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "466": {
+      "name_en": "Chelsey Flower Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "467": {
+      "name_en": "Delaware Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Delaware_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "468": {
+      "name_en": "Las Virgenes Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Las_Virgenes_Stakes",
+      "ja_title": "ラスヴァージネスステークス",
+      "name_ja": "ラスヴァージネスステークス",
+      "verified": true
+    },
+    "469": {
+      "name_en": "Martha Washington Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Martha_Washington_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "470": {
+      "name_en": "Suncoast Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "471": {
+      "name_en": "Seneca Overnight Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "472": {
+      "name_en": "Busher Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Busher_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "473": {
+      "name_en": "Cathryn Sophia Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "474": {
+      "name_en": "Iowa Oaks",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "475": {
+      "name_en": "Remington Park Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Remington_Park_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "476": {
+      "name_en": "Monomoy Girl Overnight Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "477": {
+      "name_en": "Silverbulletday Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Silverbulletday_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "478": {
+      "name_en": "Tepin Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "479": {
+      "name_en": "Honeymoon Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Honeymoon_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "480": {
+      "name_en": "Pucker Up Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Pucker_Up_Stakes",
+      "ja_title": "パッカーアップステークス",
+      "name_ja": "パッカーアップステークス",
+      "verified": true
+    },
+    "481": {
+      "name_en": "Ginger Brew Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "482": {
+      "name_en": "Sweetest Chant Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sweetest_Chant_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "483": {
+      "name_en": "Memories of Silver Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "484": {
+      "name_en": "Providencia Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Providencia_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "485": {
+      "name_en": "Sanibel Island Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "486": {
+      "name_en": "China Doll Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "487": {
+      "name_en": "Old Dominion Oaks",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "488": {
+      "name_en": "Tropical Park Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Tropical_Park_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "489": {
+      "name_en": "Bourbonette Oaks",
+      "enwiki": "https://en.wikipedia.org/wiki/Bourbonette_Oaks",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "490": {
+      "name_en": "Hilltop Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Hilltop_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "491": {
+      "name_en": "Wild Applause Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "492": {
+      "name_en": "Galway Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "493": {
+      "name_en": "Leslie's Lady Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "494": {
+      "name_en": "Santa Ynez Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Ynez_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "495": {
+      "name_en": "Sweet Life Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sweet_Life_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "496": {
+      "name_en": "Groupie Doll Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Groupie_Doll_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "497": {
+      "name_en": "Allaire DuPont Distaff Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "498": {
+      "name_en": "Pippin Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "499": {
+      "name_en": "Rampart Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Rampart_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "500": {
+      "name_en": "Turnback the Alarm Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Turnback_the_Alarm_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "501": {
+      "name_en": "Tranquility Lake Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "502": {
+      "name_en": "Lady Jacqueline Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "503": {
+      "name_en": "Go for Wand Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Go_For_Wand_Stakes",
+      "ja_title": "ゴーフォーワンドハンデキャップ",
+      "name_ja": "ゴーフォーワンドハンデキャップ",
+      "verified": true
+    },
+    "504": {
+      "name_en": "Top Flight Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Top_Flight_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "505": {
+      "name_en": "Lady's Secret Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "506": {
+      "name_en": "Wilshire Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Wilshire_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "507": {
+      "name_en": "De La Rose Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/De_La_Rose_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "508": {
+      "name_en": "Anchorage Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "509": {
+      "name_en": "Latonia Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "510": {
+      "name_en": "Sunkissed Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "511": {
+      "name_en": "Athenia Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Athenia_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "512": {
+      "name_en": "Osunitas Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Osunitas_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "513": {
+      "name_en": "Sand Springs Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "514": {
+      "name_en": "Cardinal Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Cardinal_Stakes_(USA)",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "515": {
+      "name_en": "Plenty of Grace Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "516": {
+      "name_en": "Albert M. Stall Memorial Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "517": {
+      "name_en": "Noble Damsel Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Noble_Damsel_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "518": {
+      "name_en": "One Dreamer Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "519": {
+      "name_en": "Tom Benson Memorial Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "520": {
+      "name_en": "Suwannee River Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Suwannee_River_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "521": {
+      "name_en": "Miss Liberty Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "522": {
+      "name_en": "Red Carpet Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Red_Carpet_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "523": {
+      "name_en": "CTT and TOC Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "524": {
+      "name_en": "Via Borghese Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "525": {
+      "name_en": "Possibly Perfect Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "526": {
+      "name_en": "Santa Barbara Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Santa_Barbara_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "527": {
+      "name_en": "Keertana Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "528": {
+      "name_en": "Astra Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Astra_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "529": {
+      "name_en": "Dream Supreme Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "530": {
+      "name_en": "Open Mind Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "531": {
+      "name_en": "Roxelana Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "532": {
+      "name_en": "Skipat Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Skipat_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "533": {
+      "name_en": "Pumpkin Pie Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "534": {
+      "name_en": "Carousel Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "535": {
+      "name_en": "American Beauty Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "536": {
+      "name_en": "Barbara Fritchie Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Barbara_Fritchie_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "537": {
+      "name_en": "Sugar Swirl Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Sugar_Swirl_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "538": {
+      "name_en": "Desert Stormer Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Desert_Stormer_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "539": {
+      "name_en": "Smart and Fancy Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "540": {
+      "name_en": "Perfect Sting Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "541": {
+      "name_en": "Hummingbird Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "542": {
+      "name_en": "Mizdirection Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "543": {
+      "name_en": "License Fee Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "544": {
+      "name_en": "Senator Ken Maddy Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Senator_Ken_Maddy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "545": {
+      "name_en": "Daisycutter Handicap",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "546": {
+      "name_en": "Autumn Days Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Senator_Ken_Maddy_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "547": {
+      "name_en": "Holiday Inaugural Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Holiday_Inaugural_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "548": {
+      "name_en": "Wishing Well Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Wishing_Well_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "549": {
+      "name_en": "West Virginia Governor's Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/West_Virginia_Governor's_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "550": {
+      "name_en": "Tenacious Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "551": {
+      "name_en": "Tinsel Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "552": {
+      "name_en": "Knicks Go Overnight Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "553": {
+      "name_en": "Parx Dirt Mile Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "554": {
+      "name_en": "Fifth Season Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "555": {
+      "name_en": "Stymie Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Stymie_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "556": {
+      "name_en": "Michael G. Schaefer Memorial Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "557": {
+      "name_en": "Queens County Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Queens_County_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "558": {
+      "name_en": "Longacres Mile Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Longacres_Mile_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "559": {
+      "name_en": "Lake Ouachita Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "560": {
+      "name_en": "R.A. \"Cowboy\" Jones Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "561": {
+      "name_en": "Birdstone Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "562": {
+      "name_en": "Isaac Murphy Marathon Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "563": {
+      "name_en": "Temperence Hill Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "564": {
+      "name_en": "Greenwood Cup Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Greenwood_Cup_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "565": {
+      "name_en": "Excelsior Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Excelsior_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "566": {
+      "name_en": "Tampa Bay Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Tampa_Bay_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "567": {
+      "name_en": "Lure Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "568": {
+      "name_en": "Wickerr Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Wickerr_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "569": {
+      "name_en": "Lure Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "570": {
+      "name_en": "Monmouth Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Monmouth_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "571": {
+      "name_en": "Tapit Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "572": {
+      "name_en": "Jonathan B. Schuster Memorial Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "573": {
+      "name_en": "Green River Island Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "574": {
+      "name_en": "Prairie Bayou Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Prairie_Bayou_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "575": {
+      "name_en": "Artie Schiller Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "576": {
+      "name_en": "Bernard Baruch Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bernard_Baruch_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "577": {
+      "name_en": "Appleton Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Appleton_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "578": {
+      "name_en": "Colonel E. R. Bradley Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "579": {
+      "name_en": "Henry S. Clark Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Henry_S._Clark_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "580": {
+      "name_en": "Buddy Diliberto Memorial Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "581": {
+      "name_en": "Chorleywood Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "582": {
+      "name_en": "Kentucky Downs Preview Turf Cup Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "583": {
+      "name_en": "Knickerbocker Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Knickerbocker_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "584": {
+      "name_en": "John B. Connally Turf Cup Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "585": {
+      "name_en": "Cape Henlopen Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "586": {
+      "name_en": "H. Allen Jerkens Handicap",
+      "enwiki": "https://en.wikipedia.org/wiki/H._Allen_Jerkens_Handicap",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "587": {
+      "name_en": "Bowling Green Gold Cup Invitational Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "588": {
+      "name_en": "Bold Ruler Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Bold_Ruler_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "589": {
+      "name_en": "Maryland Sprint Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Maryland_Sprint_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "590": {
+      "name_en": "Louisville Thoroughbred Society Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "591": {
+      "name_en": "Bet On Sunshine Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "592": {
+      "name_en": "Jeff Hall Memorial Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "593": {
+      "name_en": "Palos Verdes Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Palos_Verdes_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "594": {
+      "name_en": "King Cotton Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/King_Cotton_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "595": {
+      "name_en": "Toboggan Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Toboggan_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "596": {
+      "name_en": "Pelican Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "597": {
+      "name_en": "Army Mule Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "598": {
+      "name_en": "General George Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/General_George_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "599": {
+      "name_en": "Frank J. De Francis Memorial Dash Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Frank_J._De_Francis_Memorial_Dash_Stakes",
+      "ja_title": "フランク・J・ドフランシス記念ダッシュステークス",
+      "name_ja": "フランク・J・ドフランシス記念ダッシュステークス",
+      "verified": true
+    },
+    "600": {
+      "name_en": "Gulfstream Park Sprint Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gulfstream_Park_Sprint_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "601": {
+      "name_en": "St. Matthews Overnight Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "602": {
+      "name_en": "Siren Lure Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "603": {
+      "name_en": "Mighty Beau Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "604": {
+      "name_en": "Van Clief Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "605": {
+      "name_en": "Tri-State Turf Sprint Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "606": {
+      "name_en": "Aqueduct Turf Sprint Championship Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "607": {
+      "name_en": "Elusive Quality Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Elusive_Quality_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "608": {
+      "name_en": "Janus Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "609": {
+      "name_en": "Gulfstream Park Turf Sprint Stakes",
+      "enwiki": "https://en.wikipedia.org/wiki/Gulfstream_Park_Turf_Sprint_Stakes",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "610": {
+      "name_en": "Silks Run Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "611": {
+      "name_en": "Colonel Power Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "612": {
+      "name_en": "Big Daddy Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "613": {
+      "name_en": "Jim McKay Turf Sprint Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "614": {
+      "name_en": "Clocker's Corner Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "615": {
+      "name_en": "Stormy Liberal Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    },
+    "616": {
+      "name_en": "Holiday Cheer Stakes",
+      "enwiki": "",
+      "ja_title": "",
+      "name_ja": "",
+      "verified": false
+    }
+  },
+  "rejected_false_positives": [
+    {
+      "entity_type": "race",
+      "agsc_id": 459,
+      "name_en": "Debutante Stakes",
+      "venue_slug": "churchill-downs",
+      "enwiki_candidate": "Debutante Stakes",
+      "ja_title_candidate": "デビュタントステークス",
+      "reason": "English Wikipedia page is a disambiguation page (disambiguation=true, shortdesc=\"Topics referred to by the same term\") covering Debutante Stakes races in multiple countries."
+    },
+    {
+      "entity_type": "race",
+      "agsc_id": 305,
+      "name_en": "Yellow Ribbon Stakes",
+      "venue_slug": "del-mar",
+      "enwiki_candidate": "Rodeo Drive Stakes",
+      "ja_title_candidate": "ロデオドライブステークス",
+      "reason": "Redirect points to Santa Anita Rodeo Drive Stakes (historic Yellow Ribbon, agsc_id=162), NOT Del Mar Yellow Ribbon Handicap/Stakes (agsc_id=305, renamed from Palomar Handicap)."
+    },
+    {
+      "entity_type": "race",
+      "agsc_id": 505,
+      "name_en": "Lady's Secret Stakes",
+      "venue_slug": "monmouth-park",
+      "enwiki_candidate": "Zenyatta Stakes",
+      "ja_title_candidate": "ゼニヤッタステークス",
+      "reason": "Redirect points to Santa Anita Zenyatta Stakes (agsc_id=146, formerly Lady's Secret Stakes), NOT Monmouth Park Listed Lady's Secret Stakes (agsc_id=505)."
+    },
+    {
+      "entity_type": "race",
+      "agsc_id": 336,
+      "name_en": "Matron Stakes",
+      "venue_slug": "oaklawn-park",
+      "enwiki_candidate": "Matron Stakes (NYRA)",
+      "ja_title_candidate": "メイトロンステークス (アメリカ合衆国)",
+      "reason": "Matched Belmont Park / NYRA 2YO filly Matron Stakes (agsc_id=258), NOT Oaklawn Park G3 Matron Stakes for older fillies & mares (agsc_id=336)."
+    }
+  ],
+  "stats": {
+    "total_venues": 131,
+    "venues_with_ja": 26,
+    "total_races": 616,
+    "races_with_ja": 164,
+    "rejected_count": 4,
+    "jawiki_us_tracks_category_total": 28,
+    "jawiki_us_tracks_outside_us_dataset": [
+      "ハリウッドパーク競馬場",
+      "ナラガンセットパーク競馬場"
+    ]
+  }
+}

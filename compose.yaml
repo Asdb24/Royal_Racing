@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: royal
       POSTGRES_DB: royal
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${PG_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
@@ -14,6 +14,18 @@ services:
       interval: 2s
       timeout: 2s
       retries: 15
+
+  setup:
+    build:
+      context: .
+      target: build
+    command: ["sh", "-c", "npm run db:setup"]
+    environment:
+      DATABASE_URL: postgres://royal:royal@db:5432/royal
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
 
   app:
     build: .
@@ -25,6 +37,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      setup:
+        condition: service_completed_successfully
 
 volumes:
   pgdata: {}

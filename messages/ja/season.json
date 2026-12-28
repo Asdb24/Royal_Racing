@@ -1,0 +1,113 @@
+{
+  "season": {
+    "metaTitle": "開催日程 | Royal Racing",
+    "metaDescription": "アメリカと日本の公式重賞・リステッド競走を、シーズン・国・地域・開催月・格付け・馬場で絞り込んで探せます。",
+    "heading": "開催日程",
+    "intro": "アメリカと日本の公式重賞・リステッド競走を一覧で探せます。",
+    "seasonPickerLabel": "シーズンを選ぶ",
+    "provisionalSeasonShort": "予定",
+    "provisionalSeasonNotice": "{season}年の日程は予定です。公式発表までの仮スケジュールを表示しています。",
+    "viewModeLabel": "表示範囲",
+    "viewUpcoming": "今後の開催",
+    "viewAllDates": "すべての日程",
+    "highlightsHeading": "注目の大レース日",
+    "demoPricesNote": "表示料金はデモ用の参考価格です。",
+    "highlightAria": "{race}（{venue}）、{date}、{price}",
+    "fromPrice": "{price}から",
+    "statuses": {
+      "cancelled": "開催中止",
+      "closed": "販売終了",
+      "finished": "終了",
+      "unavailable": "販売なし"
+    },
+    "countries": {
+      "US": "アメリカ",
+      "JP": "日本"
+    },
+    "grades": {
+      "ungraded": "地方・その他のレース"
+    },
+    "localGrades": {
+      "explainAria": "{grade}（地方重賞の解説）",
+      "readGlossary": "用語解説で詳しく見る",
+      "close": "閉じる",
+      "families": {
+        "bg": "帯広のばんえい競馬の重賞格付けです。BG1が最上位で、BG2・BG3と続きます。",
+        "h": "ホッカイドウ競馬（門別）の重賞格付けです。H1が最上位で、H2・H3と続きます。",
+        "m": "岩手競馬（盛岡・水沢）の重賞格付けです。M1が最上位で、M2・M3と続きます。",
+        "s": "南関東競馬の重賞格付けです。SIが最上位で、SII・SIIIと続きます。",
+        "sp": "東海地区（名古屋・笠松）の重賞格付けです。SPIが最上位で、SPIIと続きます。",
+        "jusho": "地方競馬（NAR）の各主催者が設ける重賞競走の格付けです。",
+        "other": "各地域の主催者が定める地方独自の格付けです。"
+      }
+    },
+    "disciplines": {
+      "gallop": "平地・障害",
+      "harness": "ハーネス競走",
+      "banei": "ばんえい競馬"
+    },
+    "disciplineGuide": {
+      "heading": "レース形式の違い",
+      "gallop": "騎手が馬に乗って走る一般的な平地・障害レースです。",
+      "harness": "馬が2輪車をひき、速歩で競うレースです。",
+      "banei": "ばん馬が重いそりをひき、2つの障害がある直線200mを進みます。"
+    },
+    "surfaces": {
+      "turf": "芝",
+      "dirt": "ダート",
+      "synthetic": "オールウェザー",
+      "jump": "障害"
+    },
+    "filters": {
+      "heading": "レースを絞り込む",
+      "toggle": "絞り込み",
+      "toggleWithCount": "絞り込み（{count}件）",
+      "country": "国",
+      "region": "州・都道府県",
+      "month": "開催月",
+      "grade": "格付け",
+      "discipline": "レース形式",
+      "surface": "馬場",
+      "search": "レース名で検索",
+      "searchButton": "検索",
+      "searchPlaceholder": "日本ダービー",
+      "activeLabel": "適用中の条件",
+      "removeChip": "条件を削除：{label}",
+      "chipCountry": "国：{value}",
+      "chipRegion": "地域：{value}",
+      "chipMonth": "開催月：{value}",
+      "chipGrade": "格付け：{value}",
+      "chipDiscipline": "レース形式：{value}",
+      "chipSurface": "馬場：{value}",
+      "chipSearch": "検索：{value}"
+    },
+    "emptyTitle": "該当するレースがありません",
+    "emptyBody": "現在の条件に合うレースは見つかりませんでした。条件をリセットするか、すべての日程をご覧ください。",
+    "clearFilters": "条件をリセット",
+    "count": "{count, plural, =0 {該当するレースはありません} other {#レース}}",
+    "showingRange": "{total}件中 {start}〜{end}件を表示",
+    "mapHeading": "競馬場マップ",
+    "listHeading": "レース一覧",
+    "openRaceDay": "開催日を見る",
+    "openRaceDayMulti": "開催日を見る（{count}）",
+    "openRaceDayAria": "{action}：{venue}、{date}",
+    "paginationLabel": "開催日程のページ切り替え",
+    "map": {
+      "heading": "競馬場マップ",
+      "findByMap": "地図から探す",
+      "sizeNote": "円の大きさは条件に合うレース数を表します。",
+      "usAria": "アメリカの競馬場マップ",
+      "jpAria": "日本の競馬場マップ",
+      "usCaption": "アメリカ",
+      "jpCaption": "日本",
+      "alaska": "アラスカ",
+      "hawaii": "ハワイ",
+      "puertoRico": "プエルトリコ",
+      "venueAria": "{name}：{count}レース。この地域で絞り込む",
+      "listHeading": "地図上の競馬場",
+      "empty": "条件に合う競馬場はありません。",
+      "countShort": "{count}レース",
+      "activeMonth": "{month}の開催場を表示中"
+    }
+  }
+}

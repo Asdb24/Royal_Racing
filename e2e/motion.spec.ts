@@ -31,8 +31,8 @@ async function installViewTransitionSpy(page: import('@playwright/test').Page): 
 /** A click before hydration is a plain page load, which has no view transition to observe. */
 async function waitForHydration(page: import('@playwright/test').Page): Promise<void> {
   await page.waitForFunction(() => {
-    const link = document.querySelector('header a[hreflang]');
-    return link !== null && Object.keys(link).some((key) => key.startsWith('__reactProps'));
+    const btn = document.querySelector('header button.rr-lang-trigger');
+    return btn !== null && Object.keys(btn).some((key) => key.startsWith('__reactProps'));
   });
 }
 
@@ -48,15 +48,37 @@ test('locale switch invokes document.startViewTransition with crossfade and pres
   expect(maxScroll).toBeGreaterThan(200);
   const startY = Math.round(maxScroll * 0.5);
   await page.evaluate((y) => window.scrollTo(0, y), startY);
+  // Nudge up briefly and wait until the smart sticky header finishes sliding into view
+  await page.waitForTimeout(80);
+  await page.evaluate((y) => window.scrollTo(0, y - 16), startY);
+  await page.waitForFunction(() => {
+    const h = document.querySelector('header.rr-site-header');
+    return h !== null && h.getAttribute('data-hidden') === 'false' && h.getBoundingClientRect().top >= -0.01;
+  });
 
   const switches = [
-    { label: '日本語', url: '/ja/glossary', lang: 'ja' },
-    { label: 'Tiếng Việt', url: '/vi/glossary', lang: 'vi' },
-    { label: 'English', url: '/glossary', lang: 'en' },
+    { trigger: 'Language: English, EN', label: '日本語', url: '/ja/glossary', lang: 'ja' },
+    { trigger: '表示言語：日本語', label: 'Tiếng Việt', url: '/vi/glossary', lang: 'vi' },
+    { trigger: 'Ngôn ngữ: Tiếng Việt, VI', label: 'English', url: '/glossary', lang: 'en' },
   ] as const;
 
   let previousCalls = 0;
   for (const step of switches) {
+    // A running view transition covers the page and takes the click.
+    await page.waitForFunction(() => !document.getAnimations().some((animation) => animation.playState === 'running' &&
+      (animation.effect as KeyframeEffect | null)?.pseudoElement?.startsWith('::view-transition')));
+    await page.evaluate(() => window.scrollBy(0, -24));
+    await page.waitForFunction(() => {
+      const h = document.querySelector('header.rr-site-header');
+      return h !== null && h.getAttribute('data-hidden') === 'false' && h.getBoundingClientRect().top >= -0.01;
+    });
+    const trigger = page.getByRole('banner').getByRole('button', { name: step.trigger });
+    await expect(trigger).toBeVisible();
+    await page.waitForTimeout(160);
+    const box = await trigger.boundingBox();
+    expect(box, `trigger visible for ${step.lang}`).not.toBeNull();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await page
       .getByRole('banner')
       .getByRole('link', { name: step.label })
@@ -75,7 +97,7 @@ test('locale switch invokes document.startViewTransition with crossfade and pres
     expect(stats.anims.some((n) => n === 'rr-fade-in' || n === 'rr-fade-out')).toBe(true);
     expect(stats.anims.some((n) => n === 'rr-slide-in' || n === 'rr-slide-out')).toBe(false);
     expect(stats.anims.some((n) => n.startsWith('ERROR:'))).toBe(false);
-    expect(Math.abs(stats.scrollY - startY), `scroll preserved near ${startY} after ${step.lang}`).toBeLessThan(220);
+    expect(Math.abs(stats.scrollY - startY), `scroll preserved near ${startY} after ${step.lang} (got ${stats.scrollY})`).toBeLessThan(220);
   }
 });
 
@@ -137,20 +159,24 @@ test('rails are fully drawn when JS is disabled or reduced motion is preferred',
   await rmCtx.close();
 });
 
-test('clicking 5 menu items rapidly during transitions lands on the 5th page', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('clicking 5 links rapidly during transitions lands on the 5th page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1200 });
   await page.goto('/');
-  const nav = page.getByRole('banner').getByRole('navigation', { name: 'Main navigation' });
+  // Uses live routes on this branch (Glossary & Accessibility live in footer; /season, /venues, /horses, /jockeys wait for merge)
+  const footer = page.getByRole('contentinfo');
+  const header = page.getByRole('banner');
   const sequence = [
-    { name: 'Glossary', path: '/glossary' },
-    { name: 'Accessibility', path: '/accessibility' },
-    { name: 'Help', path: '/help' },
-    { name: 'Home', path: '/' },
-    { name: 'Accessibility', path: '/accessibility' },
+    { container: footer, name: 'Glossary' },
+    { container: footer, name: 'Accessibility' },
+    { container: header, name: 'Help' },
+    { container: header, name: 'Royal Racing' },
+    { container: footer, name: 'Accessibility' },
   ] as const;
 
   for (const step of sequence) {
-    await nav.getByRole('link', { name: step.name }).click({ force: true });
+    await step.container
+      .getByRole('link', { name: step.name })
+      .evaluate((el) => (el as HTMLAnchorElement).click());
     await page.waitForTimeout(40);
   }
   await expect(page).toHaveURL('/accessibility');
@@ -181,7 +207,7 @@ test('CLS stays below 0.02 and reduced motion disables running transform animati
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('banner').getByRole('link', { name: 'Glossary' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Glossary' }).click();
   await expect(page).toHaveURL('/glossary');
   const runningTransforms = await page.evaluate(() =>
     document.getAnimations().filter((anim) => {
