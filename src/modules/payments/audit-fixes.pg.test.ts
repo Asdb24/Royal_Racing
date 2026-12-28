@@ -165,7 +165,10 @@ describe('audit fixes round 2: superseded mismatch, int4 bound, and race day iso
     });
 
     const cancelRes = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'weather' });
-    expect(cancelRes).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 1, refundedMinor: 30000 } });
+    expect(cancelRes).toEqual({ ok: true, value: {
+        expiredOrders: 0, refundedOrders: 1, refundedMinor: 30000, remainingPendingOrders: 0, remainingPaidOrders: 1,
+      },
+    });
     expect((await db.select().from(orders).where(eq(orders.id, h2.value.orderId)))[0]?.status).toBe('refunded');
   });
 
