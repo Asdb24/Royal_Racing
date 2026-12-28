@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('Nakayama timeline is chronological with at least 8 events and decade index', async ({ page }) => {
+test('Nakayama timeline is chronological with at least 8 events and sticky year bar', async ({ page }) => {
   await page.goto('/venues/nakayama');
   const years = await page.getByTestId('event-year').allInnerTexts();
   const parsed = years.map(Number);
   expect(parsed).toEqual([...parsed].sort((a, b) => a - b));
   expect(parsed.length).toBeGreaterThanOrEqual(8);
-  await expect(page.getByRole('navigation', { name: 'Jump to decade' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Timeline year jump bar' })).toBeVisible();
+  await expect(page.locator('.rr-timeline-decades')).toHaveCount(0);
 });
 
 test('Belmont Park gives every event a source link and supports kind filtering', async ({ page }) => {
