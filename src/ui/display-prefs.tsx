@@ -19,8 +19,13 @@ function applyPrefsToDocument(prefs: DisplayPrefsValue): void {
   if (prefs.contrast === 'high') root.dataset.contrast = 'high';
   else delete root.dataset.contrast;
 
-  if (prefs.motion === 'off') root.dataset.motion = 'off';
-  else delete root.dataset.motion;
+  if (prefs.motion === 'off') {
+    root.dataset.motion = 'off';
+    delete root.dataset.logoDraw;
+    delete root.dataset.trackDraw;
+  } else {
+    delete root.dataset.motion;
+  }
 }
 
 function persistCookie(prefs: DisplayPrefsValue): void {

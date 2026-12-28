@@ -4,7 +4,7 @@ import { useRef, type KeyboardEvent } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 
 export interface NavItem {
-  href: '/' | '/glossary' | '/accessibility' | '/help';
+  href: '/season' | '/venues' | '/horses' | '/jockeys' | '/help';
   label: string;
   order: number;
 }
@@ -18,7 +18,6 @@ function getTransitionTypes(
 }
 
 function isRouteActive(currentPath: string, href: string): boolean {
-  if (href === '/') return currentPath === '/';
   return currentPath === href || currentPath.startsWith(`${href}/`);
 }
 
@@ -70,12 +69,10 @@ export function MobileMenu({
   items,
   menuLabel,
   mainAria,
-  localeSwitch,
 }: {
   items: NavItem[];
   menuLabel: string;
   mainAria: string;
-  localeSwitch: React.ReactNode;
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
@@ -107,13 +104,13 @@ export function MobileMenu({
     >
       <summary
         ref={summaryRef}
-        className="ml-auto inline-flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center rounded-[6px] border border-ink bg-transparent px-[18px] text-base font-medium whitespace-nowrap text-ink hover:bg-mist group-open:bg-ink group-open:text-paper group-open:hover:bg-turf group-open:hover:text-paper [&::-webkit-details-marker]:hidden"
+        className="rr-mobile-summary inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer list-none items-center justify-center rounded-[6px] border border-ink bg-transparent px-2.5 text-[0.9rem] font-medium whitespace-nowrap text-ink hover:bg-mist group-open:bg-ink group-open:text-paper group-open:hover:bg-turf group-open:hover:text-paper min-[480px]:px-[18px] min-[480px]:text-base [&::-webkit-details-marker]:hidden"
       >
         {menuLabel}
       </summary>
 
-      <div className="w-full border-t border-rule bg-paper pt-3 pb-2">
-        <nav aria-label={mainAria} className="flex flex-col gap-1 border-b border-rule pb-3">
+      <div className="w-full border-t border-rule pt-3 pb-2">
+        <nav aria-label={mainAria} className="flex flex-col gap-1">
           {items.map((item) => {
             const active = isRouteActive(pathname, item.href);
             return (
@@ -130,7 +127,6 @@ export function MobileMenu({
             );
           })}
         </nav>
-        {localeSwitch}
       </div>
     </details>
   );

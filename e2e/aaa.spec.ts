@@ -66,7 +66,7 @@ test('mobile Menu button aligns flush with primary CTA at 390px and passes axe A
   expect(transitionProp).not.toContain('background-color');
   expect(transitionProp).not.toContain('color');
 
-  await page.getByRole('banner').getByRole('link', { name: '用語解説' }).focus();
+  await page.getByRole('banner').getByRole('link', { name: 'ヘルプ' }).focus();
   await page.keyboard.press('Escape');
   await expect(page.locator('header details')).not.toHaveAttribute('open', '');
   await expect(summary).toBeFocused();

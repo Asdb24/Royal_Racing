@@ -64,18 +64,22 @@ test('language switcher marks current locale and works without JavaScript', asyn
   const page = await context.newPage();
 
   await page.goto('/glossary?term=g1');
-  const langGroup = page.getByRole('banner').getByRole('group', { name: 'Language' });
+  const banner = page.getByRole('banner');
+  await banner.getByRole('button', { name: 'Language: English, EN' }).click();
+  const langGroup = banner.getByRole('group', { name: 'Language' });
   await expect(langGroup.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'page');
 
   await langGroup.getByRole('link', { name: '日本語' }).click();
   await expect(page).toHaveURL('/ja/glossary?term=g1');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
 
-  await page.getByRole('banner').getByRole('link', { name: 'Tiếng Việt' }).click();
+  await banner.getByRole('button', { name: '表示言語：日本語' }).click();
+  await banner.getByRole('link', { name: 'Tiếng Việt' }).click();
   await expect(page).toHaveURL('/vi/glossary?term=g1');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
 
-  await page.getByRole('banner').getByRole('link', { name: 'English' }).click();
+  await banner.getByRole('button', { name: 'Ngôn ngữ: Tiếng Việt, VI' }).click();
+  await banner.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL('/glossary?term=g1');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
