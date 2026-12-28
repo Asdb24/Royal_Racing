@@ -6,3 +6,4 @@ export {
   registerAuthBackground,
   type GetViewerOptions,
 } from './runtime';
+export { safeNext } from './safe-next';

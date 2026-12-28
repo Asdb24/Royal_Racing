@@ -1,3 +1,4 @@
+import type enAccount from '../../messages/en/account.json';
 import type enCommon from '../../messages/en/common.json';
 import type enCourses from '../../messages/en/courses.json';
 import type enHelp from '../../messages/en/help.json';
@@ -10,6 +11,7 @@ import type { Locale } from './routing';
 
 export const MESSAGE_GROUPS = [
   'common',
+  'account',
   'home',
   'season',
   'race-day',
@@ -22,6 +24,7 @@ export const MESSAGE_GROUPS = [
 export type MessageGroup = (typeof MESSAGE_GROUPS)[number];
 
 export type AppMessages = typeof enCommon &
+  typeof enAccount &
   typeof enHome &
   typeof enSeason &
   typeof enRaceDay &
