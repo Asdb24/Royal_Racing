@@ -41,6 +41,12 @@ export const seats = pgTable(
   ],
 );
 
+export interface OrderBilling {
+  companyName?: string;
+  address?: string;
+  taxId?: string;
+}
+
 export const orders = pgTable(
   'orders',
   {
@@ -53,6 +59,9 @@ export const orders = pgTable(
     status: orderStatusEnum().notNull(),
     currency: currencyEnum().notNull(),
     totalMinor: integer().notNull(),
+    addOnsMinor: integer().notNull().default(0),
+    taxRateBps: integer().notNull().default(600),
+    billing: jsonb().$type<OrderBilling | null>(),
     locale: localeEnum().notNull(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     extensions: integer().notNull().default(0),
@@ -70,6 +79,9 @@ export const orders = pgTable(
     ),
     check('orders_pending_requires_user', sql`${table.status} <> 'pending' OR ${table.userId} IS NOT NULL`),
     check('orders_total_non_negative', sql`${table.totalMinor} >= 0`),
+    check('orders_add_ons_non_negative', sql`${table.addOnsMinor} >= 0`),
+    check('orders_total_covers_add_ons', sql`${table.totalMinor} >= ${table.addOnsMinor}`),
+    check('orders_tax_rate_range', sql`${table.taxRateBps} BETWEEN 0 AND 100000`),
     check('orders_extensions_non_negative', sql`${table.extensions} >= 0`),
   ],
 );

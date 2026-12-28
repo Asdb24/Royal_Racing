@@ -48,3 +48,33 @@ export const orderStatusEnum = pgEnum('order_status', [
   'refunded',
 ]);
 export const seatClaimStateEnum = pgEnum('seat_claim_state', ['held', 'sold']);
+export const paymentGatewayEnum = pgEnum('payment_gateway', ['stripe', 'simulator']);
+export const paymentStatusEnum = pgEnum('payment_status', [
+  'open',
+  'succeeded',
+  'declined',
+  'expired',
+]);
+export const refundReasonEnum = pgEnum('refund_reason', [
+  'customer',
+  'admin',
+  'race_day_cancelled',
+  'late_payment',
+  'amount_mismatch',
+]);
+export const refundStatusEnum = pgEnum('refund_status', [
+  'queued',
+  'sent',
+  'succeeded',
+  'failed',
+]);
+export const ticketStatusEnum = pgEnum('ticket_status', ['valid', 'used', 'cancelled']);
+export const addOnKindEnum = pgEnum('add_on_kind', ['parking', 'meal', 'shuttle']);
+export const invoiceKindEnum = pgEnum('invoice_kind', ['invoice', 'adjustment']);
+export const outboxKindEnum = pgEnum('outbox_kind', [
+  'order_paid_mail',
+  'late_refund_mail',
+  'ticket_cancelled_mail',
+  'send_refund',
+  'expire_payment',
+]);

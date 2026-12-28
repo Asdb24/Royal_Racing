@@ -6,10 +6,20 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { parseEnv } from './env';
 
 const SCRIPT_PATH = path.resolve(import.meta.dirname, '../scripts/setup-env.mjs');
+const SECRET_KEYS = [
+  'AUTH_SECRET',
+  'TICKET_SECRET',
+  'PAYMENT_SIMULATOR_SECRET',
+  'JOBS_SECRET',
+] as const;
+
 const EXAMPLE_TEMPLATE = [
   'DATABASE_URL=postgres://royal:royal@localhost:5433/royal',
   'SITE_URL=http://localhost:3000',
   'AUTH_SECRET=',
+  'TICKET_SECRET=',
+  'PAYMENT_SIMULATOR_SECRET=',
+  'JOBS_SECRET=',
   'SMTP_URL=smtp://127.0.0.1:1025',
   'MAIL_FROM=Royal Racing <noreply@royal-racing.example>',
   '# TRUSTED_PROXIES=127.0.0.1',
@@ -44,23 +54,31 @@ afterEach(() => {
 });
 
 describe('scripts/setup-env.mjs', () => {
-  it('creates .env with a unique random AUTH_SECRET without printing it', () => {
+  it('creates .env with four distinct random secrets without printing them', () => {
     const dirA = makeTempProject();
     const runA = spawnSync(process.execPath, [SCRIPT_PATH], { cwd: dirA, encoding: 'utf8' });
     expect(runA.status).toBe(0);
-    const contentA = fs.readFileSync(path.join(dirA, '.env'), 'utf8');
-    const varsA = parseDotEnv(contentA);
-    expect(varsA.AUTH_SECRET).toBeDefined();
-    expect(varsA.AUTH_SECRET!.length).toBeGreaterThanOrEqual(32);
-    expect(parseEnv(varsA).AUTH_SECRET).toBe(varsA.AUTH_SECRET);
-    expect(runA.stdout).not.toContain(varsA.AUTH_SECRET!);
-    expect(runA.stderr).not.toContain(varsA.AUTH_SECRET!);
+    const varsA = parseDotEnv(fs.readFileSync(path.join(dirA, '.env'), 'utf8'));
+    const parsedA = parseEnv(varsA);
+    const seenA = new Set<string>();
+    for (const key of SECRET_KEYS) {
+      const value = varsA[key];
+      expect(value).toBeDefined();
+      expect(value!.length).toBeGreaterThanOrEqual(32);
+      expect(parsedA[key]).toBe(value);
+      expect(seenA.has(value!)).toBe(false);
+      seenA.add(value!);
+      expect(runA.stdout).not.toContain(value!);
+      expect(runA.stderr).not.toContain(value!);
+    }
 
     const dirB = makeTempProject();
     const runB = spawnSync(process.execPath, [SCRIPT_PATH], { cwd: dirB, encoding: 'utf8' });
     expect(runB.status).toBe(0);
     const varsB = parseDotEnv(fs.readFileSync(path.join(dirB, '.env'), 'utf8'));
-    expect(varsB.AUTH_SECRET).not.toBe(varsA.AUTH_SECRET);
+    for (const key of SECRET_KEYS) {
+      expect(varsB[key]).not.toBe(varsA[key]);
+    }
   });
 
   it('does not overwrite an existing .env file', () => {

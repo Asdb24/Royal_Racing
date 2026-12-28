@@ -1,8 +1,21 @@
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { orderItems, orders } from '@/db/schema';
+import { orderItems, orders, settings } from '@/db/schema';
 import { generateOrderCode } from './order-code';
 import type { Currency, HeldOrder, HeldOrderItem, HoldError, Locale } from './types';
+
+async function readTaxRateBps(tx: Db, currency: Currency): Promise<number> {
+  const key = currency === 'JPY' ? 'tax_rate_jp_bps' : 'tax_rate_us_bps';
+  const fallback = currency === 'JPY' ? 1000 : 600;
+  const [row] = await tx
+    .select({ value: settings.value })
+    .from(settings)
+    .where(eq(settings.key, key));
+  if (typeof row?.value === 'number' && Number.isInteger(row.value) && row.value >= 0 && row.value <= 100_000) {
+    return row.value;
+  }
+  return fallback;
+}
 
 export class RollbackError<E> extends Error {
   readonly payload: E;
@@ -58,6 +71,7 @@ async function claimOrderSeats(tx: Db, orderId: number, input: PersistHoldInput)
 
 export async function persistHoldOrder(tx: Db, input: PersistHoldInput): Promise<HeldOrder> {
   const totalMinor = input.items.reduce((sum, item) => sum + item.priceMinor, 0);
+  const taxRateBps = await readTaxRateBps(tx, input.currency);
   const code = generateOrderCode();
   const [order] = await tx
     .insert(orders)
@@ -68,6 +82,8 @@ export async function persistHoldOrder(tx: Db, input: PersistHoldInput): Promise
       status: 'pending',
       currency: input.currency,
       totalMinor,
+      addOnsMinor: 0,
+      taxRateBps,
       locale: input.locale,
       expiresAt: input.expiresAt,
       extensions: 0,

@@ -131,7 +131,7 @@ async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder
     raceDayId: input.raceDayId,
     locale: input.locale,
     now,
-    expiresAt: new Date(now.getTime() + limits.holdMinutes * 60_000),
+    expiresAt: new Date(Math.min(now.getTime() + limits.holdMinutes * 60_000, lockedDay!.firstRaceAt.getTime())),
     currency,
     items,
   });
