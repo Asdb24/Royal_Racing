@@ -42,7 +42,7 @@ export function FormErrorSummary({
         </svg>
         <span>{title}</span>
       </p>
-      <ul className="mt-2 list-disc pl-5 text-sm text-ink">
+      <ul className="mt-2 list-disc pl-5 text-[0.9rem] text-ink">
         {errors.map((err, idx) => (
           <li key={`${err.fieldId ?? 'form'}-${idx}`}>
             {err.fieldId ? (
@@ -72,7 +72,7 @@ export function FormStatusBanner({ message }: { message?: string }) {
       aria-atomic="true"
       className={
         message
-          ? 'rounded-[6px] border border-ink bg-surface px-4 py-3 text-sm font-medium text-ink'
+          ? 'rounded-[6px] border border-ink bg-surface px-4 py-3 text-[0.9rem] font-medium text-ink'
           : 'sr-only'
       }
     >
