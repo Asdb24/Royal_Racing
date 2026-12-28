@@ -47,6 +47,37 @@ describe('resolveRaceDayDateStatus', () => {
   });
 });
 
+describe('race_days.date_status on an existing database', () => {
+  it('repairs a stale status on days whose races did not change', async () => {
+    writeFixtureFile(
+      dir,
+      'venues.csv',
+      [
+        VENUES_HEADER,
+        'nakayama,Nakayama,中山競馬場,JP,Chiba,Asia/Tokyo,35.725,139.962,dirt;turf,right,gallop,JRA,active,1840,https://jra.jp/nakayama',
+      ].join('\n') + '\n',
+    );
+    writeFixtureFile(
+      dir,
+      'seasons/2027/jra-graded.csv',
+      [
+        RACES_HEADER,
+        'conf-1,Confirmed 1,確定1,nakayama,2027-01-04,confirmed,G3,,turf,2000,false,15:00,https://jra.jp/1',
+        'tent-1,Tentative 1,予定1,nakayama,2027-01-04,tentative,L,,turf,1600,false,13:00,https://jra.jp/3',
+        'tent-2,Tentative 2,予定2,nakayama,2027-01-05,tentative,L,,turf,1600,false,13:00,https://jra.jp/4',
+      ].join('\n') + '\n',
+    );
+    await importAll(db, dir, { write: true });
+    await db.update(raceDays).set({ dateStatus: 'tentative' }).where(eq(raceDays.slug, 'nakayama-2027-01-04'));
+    await db.update(raceDays).set({ dateStatus: 'confirmed' }).where(eq(raceDays.slug, 'nakayama-2027-01-05'));
+
+    await importAll(db, dir, { write: true });
+
+    expect((await getDay('nakayama-2027-01-04'))?.dateStatus).toBe('confirmed');
+    expect((await getDay('nakayama-2027-01-05'))?.dateStatus).toBe('tentative');
+  });
+});
+
 describe('race_days.date_status transitions on import and reconcile', () => {
   it('keeps mixed days confirmed, preserves per-race status, and reverts when last confirmed leaves', async () => {
     writeFixtureFile(
