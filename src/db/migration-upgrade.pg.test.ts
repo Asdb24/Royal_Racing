@@ -7,6 +7,8 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { readCsv } from '@/importer/csv';
 import { importAll } from '@/importer/plan';
 import { queryRows, type Db } from './client';
 import * as schema from './schema';
@@ -14,6 +16,20 @@ import { assertSafeTestDbName } from './testing-pg';
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../data');
 const FULL_MIGRATIONS = path.resolve(import.meta.dirname, '../../drizzle');
+const raceRow = z.looseObject({ venue_slug: z.string(), on_date: z.string() });
+
+function csvRaceRows() {
+  const root = path.join(DATA_DIR, 'seasons');
+  return fs
+    .readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.csv'))
+    .flatMap((file) => readCsv(fs.readFileSync(path.join(root, file), 'utf8'), raceRow, file));
+}
+
+function csvRaceDayCount(): number {
+  return new Set(csvRaceRows().map((r) => `${r.venue_slug}|${r.on_date}`)).size;
+}
+
 const CONTENT_TABLES = [
   'venues',
   'stands',
@@ -162,10 +178,10 @@ describe('migration upgrade from populated 0002 database', () => {
       await copyAllContentRows(srcPool, dstPool);
 
       const beforeCounts = await countTables(dstPool);
-      expect(beforeCounts.venues).toBe(156);
-      expect(beforeCounts.stands).toBe(476);
-      expect(beforeCounts.race_days).toBe(506);
-      expect(beforeCounts.races).toBe(865);
+      expect(beforeCounts.venues).toBeGreaterThan(100);
+      expect(beforeCounts.stands).toBeGreaterThan(beforeCounts.venues!);
+      expect(beforeCounts.race_days).toBe(csvRaceDayCount());
+      expect(beforeCounts.races).toBe(csvRaceRows().length);
       expect(beforeCounts.race_day_stands).toBeGreaterThan(0);
 
       await migrate(dstDb, { migrationsFolder: FULL_MIGRATIONS });

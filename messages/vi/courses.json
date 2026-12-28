@@ -1,0 +1,29 @@
+{
+  "courses": {
+    "metaTitle": "Trường đua — Royal Racing",
+    "metaDescription": "Khám phá các trường đua tại Nhật Bản và Mỹ kèm dòng thời gian có nguồn.",
+    "heading": "Trường đua",
+    "intro": "Xem thông tin đường đua và dòng thời gian lịch sử có nguồn dẫn của từng trường đua.",
+    "timelineHeading": "Dòng thời gian lịch sử",
+    "historyIncomplete": "Lịch sử đang được bổ sung thêm nguồn đã kiểm chứng.",
+    "filterAll": "Tất cả sự kiện",
+    "eventKinds": {
+      "founding": "Thành lập",
+      "record": "Kỷ lục",
+      "victory": "Chiến thắng",
+      "shock": "Chấn động",
+      "building": "Xây dựng"
+    },
+    "upcomingHeading": "Ngày đua sắp tới",
+    "status": {
+      "active": "Đang hoạt động",
+      "seasonal": "Theo mùa",
+      "suspended": "Tạm đóng",
+      "closed": "Đã đóng"
+    },
+    "directionLabel": "Chiều chạy",
+    "surfaceLabel": "Mặt sân",
+    "circumferenceLabel": "Chu vi",
+    "organiserLabel": "Đơn vị tổ chức"
+  }
+}

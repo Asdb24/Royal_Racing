@@ -1153,7 +1153,7 @@
             "id",
             "venue_id"
           ],
-          "onDelete": "restrict",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         },
         "race_day_stands_stand_venue_fk": {

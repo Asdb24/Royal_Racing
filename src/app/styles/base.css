@@ -158,3 +158,27 @@ html[data-track-draw='1'] .rr-track-rail {
 html[data-logo-draw='1'] .rr-logo-rail {
   animation: rr-rail-draw 0.9s var(--ease-rail) 1 backwards;
 }
+
+.rr-term-popover {
+  margin: auto;
+  max-inline-size: min(36ch, calc(100vw - 32px));
+  border: 1.5px solid var(--color-ink);
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.rr-term-popover::backdrop {
+  background-color: rgb(13 51 35 / 0.16);
+}
+
+@media (forced-colors: active) {
+  .rr-term-popover {
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+}

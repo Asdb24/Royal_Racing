@@ -173,16 +173,16 @@ export async function upsertRaceDays(
   }
 
   for (const batch of chunks(dayEntries)) {
-    const returned = await tx
+      const returned = await tx
       .insert(raceDays)
       .values(batch.map(([, agg]) => buildRaceDayValues(agg)))
       .onConflictDoUpdate({
         target: [raceDays.venueId, raceDays.onDate],
         set: {
-          firstRaceAt: sql`excluded.first_race_at`,
+          firstRaceAt: sql`CASE WHEN ${raceDays.timeEstimated} THEN excluded.first_race_at ELSE ${raceDays.firstRaceAt} END`,
           dateStatus: sql`excluded.date_status`,
         },
-        setWhere: sql`(${raceDays.firstRaceAt}, ${raceDays.dateStatus}) IS DISTINCT FROM (excluded.first_race_at, excluded.date_status)`,
+        setWhere: sql`(${raceDays.timeEstimated} AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR ${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`,
       })
       .returning({
         id: raceDays.id,
@@ -237,34 +237,5 @@ export async function seedRaceDayStands(
 
   for (const batch of chunks(values)) {
     await tx.insert(raceDayStands).values(batch).onConflictDoNothing();
-  }
-}
-
-export async function cleanupEmptyTentativeDays(
-  tx: Db,
-  oldRaceDayIds: ReadonlySet<number>,
-): Promise<void> {
-  if (oldRaceDayIds.size === 0) return;
-
-  for (const batch of chunks([...oldRaceDayIds])) {
-    const rows = await queryRows<{ id: number }>(
-      tx,
-      sql`
-        SELECT id
-        FROM race_days
-        WHERE id IN (${sql.join(batch.map((id) => sql`${id}::int`), sql`, `)})
-          AND date_status = 'tentative'
-          AND NOT EXISTS (SELECT 1 FROM races WHERE races.race_day_id = race_days.id)
-          AND NOT EXISTS (SELECT 1 FROM orders WHERE orders.race_day_id = race_days.id)
-          AND NOT EXISTS (SELECT 1 FROM seat_claims WHERE seat_claims.race_day_id = race_days.id)
-        ORDER BY id
-        FOR UPDATE
-      `,
-    );
-    const ids = rows.map((r) => Number(r.id));
-    if (ids.length === 0) continue;
-    const idList = sql.join(ids.map((id) => sql`${id}::int`), sql`, `);
-    await tx.execute(sql`DELETE FROM race_day_stands WHERE race_day_id IN (${idList})`);
-    await tx.execute(sql`DELETE FROM race_days WHERE id IN (${idList})`);
   }
 }

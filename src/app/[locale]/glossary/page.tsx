@@ -12,6 +12,7 @@ const ITEM_KEYS = [
   'furlong',
   'graded',
   'listed',
+  'jump',
   'handicap',
   'surfaces',
   'direction',
@@ -88,7 +89,8 @@ export default async function GlossaryPage() {
           {ITEM_KEYS.map((key) => (
             <div
               key={key}
-              className="grid grid-cols-1 gap-2 border-t border-rule py-6 min-[900px]:grid-cols-[minmax(0,320px)_1fr] min-[900px]:gap-10"
+              id={key}
+              className="grid scroll-mt-6 grid-cols-1 gap-2 border-t border-rule py-6 min-[900px]:grid-cols-[minmax(0,320px)_1fr] min-[900px]:gap-10"
             >
               <dt className="text-[1.2rem] font-semibold text-ink">
                 <GlossaryTermText term={t(`items.${key}.term`)} isJapanese={isJapanese} />

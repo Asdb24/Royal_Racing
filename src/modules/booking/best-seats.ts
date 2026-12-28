@@ -1,8 +1,9 @@
 import { and, eq, lte, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { raceDayStands, stands } from '@/db/schema';
-import { getStandSeats } from './availability';
+import { raceDays, raceDayStands, stands } from '@/db/schema';
+import { computeSalesStatus, getStandSeats } from './availability';
 import { RESERVED_SEATS_PER_ROW } from './layout';
+import { getLimits } from './limits';
 import type { StandCode, StandSeat } from './types';
 
 export interface FindBestSeatsInput {
@@ -169,6 +170,19 @@ export function pickBestSeatCluster(
   return best ? best.seatIds : null;
 }
 
+async function readSaleClock(db: Db, raceDayId: number): Promise<{ asOf: Date; open: boolean }> {
+  const [day] = await db
+    .select({ status: raceDays.status, firstRaceAt: raceDays.firstRaceAt })
+    .from(raceDays)
+    .where(eq(raceDays.id, raceDayId));
+  const clockRows = await queryRows<{ now: Date | string }>(db, sql`SELECT clock_timestamp() AS now`);
+  const asOf = new Date(clockRows[0]!.now);
+  if (!day || day.status === 'draft') return { asOf, open: false };
+  const { salesCloseMinutes } = await getLimits(db);
+  const status = computeSalesStatus(day.status, day.firstRaceAt, asOf, salesCloseMinutes);
+  return { asOf, open: status === 'on_sale' };
+}
+
 export async function findBestSeats(
   db: Db,
   input: FindBestSeatsInput,
@@ -176,6 +190,9 @@ export async function findBestSeats(
   if (!Number.isInteger(input.count) || input.count <= 0) {
     return null;
   }
+
+  const { asOf, open } = await readSaleClock(db, input.raceDayId);
+  if (!open) return null;
 
   const conditions = [
     eq(raceDayStands.raceDayId, input.raceDayId),
@@ -201,12 +218,6 @@ export async function findBestSeats(
     if (a.priceMinor !== b.priceMinor) return b.priceMinor - a.priceMinor;
     return STAND_RANK[b.code] - STAND_RANK[a.code];
   });
-
-  const clockRows = await queryRows<{ now: Date | string }>(
-    db,
-    sql`SELECT clock_timestamp() AS now`,
-  );
-  const asOf = new Date(clockRows[0]!.now);
 
   for (const stand of candidateStands) {
     const standSeats = await getStandSeats(db, {

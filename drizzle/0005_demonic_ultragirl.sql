@@ -15,7 +15,7 @@ ALTER TABLE "race_day_stands" ALTER COLUMN "venue_id" SET NOT NULL;--> statement
 ALTER TABLE "stands" ADD CONSTRAINT "stands_id_venue_unique" UNIQUE("id","venue_id");--> statement-breakpoint
 ALTER TABLE "venues" ADD CONSTRAINT "venues_id_currency_unique" UNIQUE("id","currency");--> statement-breakpoint
 ALTER TABLE "race_days" ADD CONSTRAINT "race_days_id_venue_unique" UNIQUE("id","venue_id");--> statement-breakpoint
-ALTER TABLE "race_day_stands" ADD CONSTRAINT "race_day_stands_race_day_venue_fk" FOREIGN KEY ("race_day_id","venue_id") REFERENCES "public"."race_days"("id","venue_id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "race_day_stands" ADD CONSTRAINT "race_day_stands_race_day_venue_fk" FOREIGN KEY ("race_day_id","venue_id") REFERENCES "public"."race_days"("id","venue_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "race_day_stands" ADD CONSTRAINT "race_day_stands_stand_venue_fk" FOREIGN KEY ("stand_id","venue_id") REFERENCES "public"."stands"("id","venue_id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "race_day_stands" ADD CONSTRAINT "race_day_stands_venue_currency_fk" FOREIGN KEY ("venue_id","currency") REFERENCES "public"."venues"("id","currency") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stands" ADD CONSTRAINT "stands_track_view_non_empty" CHECK (btrim("stands"."track_view") <> '');--> statement-breakpoint

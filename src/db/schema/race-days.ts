@@ -116,7 +116,7 @@ export const raceDayStands = pgTable(
       name: 'race_day_stands_race_day_venue_fk',
       columns: [table.raceDayId, table.venueId],
       foreignColumns: [raceDays.id, raceDays.venueId],
-    }).onDelete('restrict'),
+    }).onDelete('cascade'),
     foreignKey({
       name: 'race_day_stands_stand_venue_fk',
       columns: [table.standId, table.venueId],

@@ -1,0 +1,17 @@
+{
+  "raceDay": {
+    "metaTitle": "Ngày đua — Royal Racing",
+    "metaDescription": "Giờ chạy, chương trình, khán đài và giá vé tham khảo của ngày đua.",
+    "backToSeason": "Về mùa giải",
+    "scheduleHeading": "Chương trình đua",
+    "standsHeading": "Khán đài và giá vé",
+    "firstRace": "Cuộc đầu tiên",
+    "estimatedTime": "Giờ dự kiến",
+    "localTime": "Giờ trường đua",
+    "viewerTime": "Giờ Việt Nam",
+    "salesNote": "Chức năng chọn ghế và thanh toán sẽ mở ở bản tiếp theo.",
+    "gradeLabel": "Hạng",
+    "distanceLabel": "Cự ly",
+    "surfaceLabel": "Mặt sân"
+  }
+}

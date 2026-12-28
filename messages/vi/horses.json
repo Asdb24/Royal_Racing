@@ -1,0 +1,29 @@
+{
+  "horses": {
+    "metaTitle": "Ngựa đua — Royal Racing",
+    "metaDescription": "Các nhà vô địch và ngựa đua nổi bật tại Mỹ và Nhật Bản.",
+    "heading": "Ngựa đua",
+    "intro": "Lọc ngựa theo quốc gia hoặc nhóm huyền thoại, sắp xếp theo tên, số thắng hoặc năm sinh.",
+    "legendsOnly": "Chỉ huyền thoại",
+    "sortLabel": "Sắp xếp",
+    "sort": {
+      "name": "Theo tên",
+      "wins": "Nhiều trận thắng",
+      "year": "Năm sinh"
+    },
+    "recordLabel": "Thành tích",
+    "foaledLabel": "Năm sinh",
+    "sex": {
+      "horse": "Ngựa đực",
+      "mare": "Ngựa cái",
+      "gelding": "Ngựa thiến"
+    },
+    "activeStatus": "Còn thi đấu",
+    "retiredStatus": "Đã giải nghệ",
+    "titlesHeading": "Danh hiệu lớn",
+    "jockeysHeading": "Nài ngựa gắn liền",
+    "historyHeading": "Dấu ấn lịch sử",
+    "recordAsOf": "Tính đến {date}",
+    "silkCaption": "Áo nài minh hoạ"
+  }
+}

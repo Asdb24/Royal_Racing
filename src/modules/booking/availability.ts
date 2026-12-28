@@ -128,7 +128,7 @@ export async function getAvailability(
   }));
 }
 
-function computeSalesStatus(
+export function computeSalesStatus(
   status: 'on_sale' | 'closed' | 'cancelled' | 'finished',
   firstRaceAt: Date,
   asOf: Date,
