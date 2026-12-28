@@ -26,6 +26,13 @@ export interface MapBounds {
 
 export const JAPAN_MAP_SIZE = { width: 460, height: 460 } as const;
 export const US_MAP_SIZE = { width: 640, height: 420 } as const;
+export const US_CONTIGUOUS_MAP_HEIGHT = 315;
+
+export interface ActiveUsInsets {
+  alaska: boolean;
+  hawaii: boolean;
+  puertoRico: boolean;
+}
 
 export const US_INSET_BOXES = {
   alaska: { x: 18, y: 292, width: 152, height: 112 },
@@ -132,6 +139,19 @@ export function projectUsAlbers(lat: number, lng: number): ProjectedPoint | null
     x: round1(US_MAP_SIZE.width / 2 + pt.ax * scale),
     y: round1(162 - pt.ay * scale),
   };
+}
+
+export function detectActiveUsInsets(
+  venues: readonly { lat: number; lng: number }[],
+): ActiveUsInsets {
+  const active: ActiveUsInsets = { alaska: false, hawaii: false, puertoRico: false };
+  for (const venue of venues) {
+    const pt = projectUsAlbers(venue.lat, venue.lng);
+    if (pt?.inset === 'alaska') active.alaska = true;
+    if (pt?.inset === 'hawaii') active.hawaii = true;
+    if (pt?.inset === 'puerto-rico') active.puertoRico = true;
+  }
+  return active;
 }
 
 export function buildSvgPathFromRings(

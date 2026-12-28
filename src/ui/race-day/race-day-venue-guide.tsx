@@ -1,7 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { formatNumber } from '@/lib/numbers';
+import { formatDistance } from '@/lib/distance';
+import { formatTimeZoneDisplay } from '@/lib/timezone-display';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { buttonClasses } from '@/ui/button';
 import { ProperName } from '@/ui/proper-name';
@@ -13,12 +14,12 @@ export interface RaceDayVenueGuideProps {
 
 export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
   const t = useTranslations('raceDay');
-  const tCourse = useTranslations('common.course');
   const locale = useLocale() as Locale;
 
   const surfaceText = day.venue.surface
-    .map((s) => tCourse(`surfaces.${s}`))
+    .map((s) => t(`surfaces.${s}`))
     .join(locale === 'ja' ? '・' : ', ');
+  const timeZoneText = formatTimeZoneDisplay(day.firstRaceAt, day.venue.timezone, locale);
 
   return (
     <section aria-labelledby="venue-guide-heading" className="mt-14 border-t border-rule pt-10">
@@ -29,8 +30,8 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
       <div className="mt-5 grid grid-cols-1 gap-6 min-[768px]:grid-cols-[minmax(0,1fr)_auto] min-[768px]:items-start">
         <dl className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2">
           <div className="border-t border-rule pt-3">
-            <dt className="text-sm text-muted">{t('summaryWhere')}</dt>
-            <dd className="mt-1 font-semibold text-ink">
+            <dt className="text-[0.92rem] text-muted">{t('summaryWhere')}</dt>
+            <dd className="mt-1 text-base font-semibold text-ink [&_[lang='ja']]:text-[0.92rem]">
               <ProperName
                 nameEn={day.venue.nameEn}
                 nameJa={day.venue.nameJa}
@@ -40,36 +41,36 @@ export function RaceDayVenueGuide({ day }: RaceDayVenueGuideProps) {
           </div>
 
           <div className="border-t border-rule pt-3">
-            <dt className="text-sm text-muted">{t('venueOrganiser')}</dt>
-            <dd lang={locale !== 'en' ? 'en' : undefined} className="mt-1 font-semibold text-ink">{day.venue.organiser}</dd>
+            <dt className="text-[0.92rem] text-muted">{t('venueOrganiser')}</dt>
+            <dd className="mt-1 text-base font-semibold text-ink">
+              {t(`organisers.${day.venue.organiser}`)}
+            </dd>
           </div>
 
           <div className="border-t border-rule pt-3">
-            <dt className="text-sm text-muted">{t('surfaceLabel')}</dt>
-            <dd className="mt-1 font-semibold text-ink">{surfaceText}</dd>
+            <dt className="text-[0.92rem] text-muted">{t('surfaceLabel')}</dt>
+            <dd className="mt-1 text-base font-semibold text-ink">{surfaceText}</dd>
           </div>
 
           <div className="border-t border-rule pt-3">
-            <dt className="text-sm text-muted">{t('venueDirection')}</dt>
-            <dd className="mt-1 font-semibold text-ink">
-              <Term term="direction">{tCourse(`directions.${day.venue.direction}`)}</Term>
+            <dt className="text-[0.92rem] text-muted">{t('venueDirection')}</dt>
+            <dd className="mt-1 text-base font-semibold text-ink">
+              <Term term="direction">{t(`directions.${day.venue.direction}`)}</Term>
             </dd>
           </div>
 
           {day.venue.circumferenceM ? (
             <div className="border-t border-rule pt-3">
-              <dt className="text-sm text-muted">{t('venueCircumference')}</dt>
-              <dd className="mt-1 font-semibold text-ink tabular-nums">
-                {locale === 'ja'
-                  ? `${formatNumber(day.venue.circumferenceM, locale)}m`
-                  : `${formatNumber(day.venue.circumferenceM, locale)} m`}
+              <dt className="text-[0.92rem] text-muted">{t('venueCircumference')}</dt>
+              <dd className="mt-1 text-base font-semibold text-ink tabular-nums">
+                {formatDistance(day.venue.circumferenceM, locale, { country: day.venue.country })}
               </dd>
             </div>
           ) : null}
 
           <div className="border-t border-rule pt-3">
-            <dt className="text-sm text-muted">{t('venueTimezone')}</dt>
-            <dd lang={locale !== 'en' ? 'en' : undefined} className="mt-1 break-all font-semibold text-ink">{day.venue.timezone}</dd>
+            <dt className="text-[0.92rem] text-muted">{t('venueTimezone')}</dt>
+            <dd className="mt-1 text-base font-semibold text-ink">{timeZoneText}</dd>
           </div>
         </dl>
 

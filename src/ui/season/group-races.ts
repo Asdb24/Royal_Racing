@@ -9,6 +9,7 @@ export interface GroupedRaceDay {
   country: 'US' | 'JP';
   region: string;
   timezone: string;
+  status: RaceListItem['status'];
   hasTentative: boolean;
   allTentative: boolean;
   races: RaceListItem[];
@@ -47,6 +48,7 @@ export function groupRacesByMonthAndDay(
         country: race.country,
         region: race.region,
         timezone: race.timezone,
+        status: race.status,
         hasTentative: false,
         allTentative: true,
         races: [],
