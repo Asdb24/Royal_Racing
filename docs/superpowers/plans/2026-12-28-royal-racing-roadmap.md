@@ -8,7 +8,7 @@ Bản thiết kế gồm nhiều phần độc lập, nên mỗi giai đoạn c�
 
 | # | Giai đoạn | Plan | Cần trước | Xong khi |
 |---|---|---|---|---|
-| 0 | Nền móng | [phase-0-foundation](2026-12-28-phase-0-foundation.md) | | Trang vỏ hai ngôn ngữ chạy bằng Docker, CI xanh |
+| 0 | Nền móng | [phase-0-foundation](2026-12-28-phase-0-foundation.md) | | Trang vỏ ba ngôn ngữ chạy bằng Docker, CI xanh |
 | 1 | Nội dung và dữ liệu Nhật | [phase-1-content](2026-12-28-phase-1-content.md) | 0 | 25 trường đua, 248 giải Nhật, cuộc đua chạy trên trang chủ |
 | 2 | Dữ liệu Mỹ | viết sau giai đoạn 1 | 1 | 616 giải Mỹ, danh sách trường đua đã lọc, test đếm xanh |
 | 3 | Tài khoản và giữ ghế | [phase-3-accounts-and-seats](2026-12-28-phase-3-accounts-and-seats.md) | 1 | 50 yêu cầu cùng một ghế, đúng một thành công |
@@ -52,6 +52,8 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 - **Thời gian:** cột `timestamptz`; hạn giữ ghế và giờ đóng bán so với `now()` của database.
 - **Tiền:** số nguyên theo đơn vị nhỏ nhất, kèm `currency`.
 - **Test database:** PGlite cho truy vấn và ràng buộc. Từ giai đoạn 3, mọi test có nhiều kết nối cùng lúc chạy trên **PostgreSQL thật**, vì PGlite chỉ có một kết nối.
+- **Ngôn ngữ:** `en` mặc định, không tiền tố; `ja` ở `/ja`; `vi` ở `/vi`. `type Locale = 'en' | 'ja' | 'vi'`, `localeDetection: false`. Mọi nơi trong các plan ghi hai ngôn ngữ đều là ba. Dữ liệu có cột `…En`, `…Ja`, `…Vi`.
+- **Chuyển động:** theo mục 6 bản thiết kế. Token `--motion-fast: 160ms`, `--motion-base: 320ms`, `--motion-page: 480ms`, `--ease-rail: cubic-bezier(.22, 1, .36, 1)` trong `globals.css`. Trang chi tiết và thẻ dùng chung tên `<ViewTransition>`: `course-<slug>`, `silk-<slug>`.
 - **Tài khoản:** không viết sẵn tài khoản hay mật khẩu nào trong code, dữ liệu mẫu, README hay image. Khách tự đăng ký. Quản trị đầu tiên là một tài khoản đăng ký bình thường, được nâng quyền bằng lệnh chạy trên máy chủ (`npm run admin:grant -- <email>`, giai đoạn 5). Tài khoản dùng thử ở giai đoạn 6 không có mật khẩu. Test tự tạo tài khoản ngẫu nhiên.
 - **Thứ tự khoá trong giao dịch:** `users` → `orders` → `seats` theo `id` → `seat_claims`. Không đảo.
 - **Nhánh:** mỗi giai đoạn một nhánh và một pull request vào `rebuild`. Chủ repo đã đồng ý push và mở pull request; gộp thì để chủ repo quyết.
@@ -66,7 +68,7 @@ Các tên dưới đây chốt sớm để plan sau không đặt lệch nhau.
 | 3 | `findBestSeats(db, { raceDayId, count, maxPriceMinor })` |
 | 4 | `settlePayment(db, event)`: một đường duy nhất cho Stripe và cổng giả lập, chạy lại không đổi kết quả |
 | 4 | `quoteRefund(ticket, firstRaceAt, now, policy)`: hàm thuần, trả số tiền |
-| 4 | `issueInvoice(db, orderId)`, `issueAdjustment(db, refundId)`, `renderInvoicePdf(invoice, locale)` |
+| 4 | `issueInvoice(db, orderId)`, `issueAdjustment(db, refundId)`, `renderInvoicePdf(invoice, locale)`, với `locale` là ngôn ngữ web đang dùng lúc tải |
 | 5 | `checkIn(db, { code, raceDayId, gate, staffId })`, kết quả: `ADMITTED`, `ALREADY_USED`, `WRONG_DAY`, `INVALID` |
 
 ## Phải kiểm tra khi viết plan từng giai đoạn

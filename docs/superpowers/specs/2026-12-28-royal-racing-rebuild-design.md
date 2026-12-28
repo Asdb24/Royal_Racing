@@ -64,7 +64,7 @@ Chọn cách đầu vì với portfolio, sản phẩm hoàn chỉnh có giá tr�
 - Mỗi ngày đua thuộc một trường đua, có giá theo từng khán đài. Khán đài là loại **ghế đánh số** hoặc **vé đứng** (có sức chứa, không chọn chỗ). Tiền tệ theo quốc gia: USD hoặc JPY.
 - Trạng thái ngày đua: `draft` → `on_sale` → `closed` → `finished`, hoặc `cancelled` từ mọi trạng thái trước `finished`.
 - Tự ngừng bán 60 phút trước cuộc đua đầu tiên, tính bằng giờ của máy chủ database, không phụ thuộc tác vụ nền.
-- Giờ lưu kèm múi giờ trường đua. Giao diện hiện giờ địa phương và giờ Việt Nam.
+- Giờ lưu kèm múi giờ trường đua. Giao diện luôn hiện giờ địa phương, kèm giờ quen thuộc theo ngôn ngữ: Anh là giờ New York, Nhật là giờ Tokyo, Việt là giờ Việt Nam. Trùng giờ địa phương thì chỉ hiện một.
 - Mỗi giải ghi ngày là `confirmed` hoặc `tentative`. Ngày dự kiến luôn hiện chữ "dự kiến".
 
 ### 4.3 Giữ ghế
@@ -157,7 +157,7 @@ Quy tắc:
 - Lập một lần khi đơn đã trả tiền. Nội dung được chụp lại, sau này đổi giá hay tên giải thì hoá đơn cũ không đổi.
 - Hoàn tiền không sửa hoá đơn mà lập **phiếu điều chỉnh** trỏ về hoá đơn gốc.
 - Số hoá đơn không trùng, không nhảy số. Khi demo làm mới, hoá đơn cũ bị xoá và số chạy lại từ đầu.
-- Tiếng Việt hoặc Anh theo lúc mua. Phông chữ hiện được cả tiếng Nhật.
+- **Ngôn ngữ của file theo ngôn ngữ web đang dùng lúc tải:** đang xem tiếng Anh thì file tiếng Anh, tiếng Nhật thì file tiếng Nhật, tiếng Việt thì file tiếng Việt. Số hoá đơn và mọi con số giống hệt nhau. Bản gửi kèm email theo ngôn ngữ lúc mua. Bản chụp lưu tên giải và trường đua bằng tiếng Anh và tiếng Nhật, nên tải bằng ngôn ngữ nào về sau cũng không đổi nội dung.
 - Giá bán **đã gồm thuế**: tổng các dòng bằng tổng tiền thu, phần thuế được tách ra để hiển thị. Thuế suất cấu hình theo quốc gia và chụp vào đơn. Đây là số demo; file luôn ghi **"DEMO, không có giá trị thuế"** và không in mã số đăng ký thuế giả.
 
 ## 5. Nội dung
@@ -254,7 +254,35 @@ Hướng đã chọn: **Đường đua nhìn từ trên cao**, ghép góc nhìn 
 
 - **Màu:** cỏ `#24704A`, chữ `#0D3323`, nền `#EDF4F8`, vàng chọn `#FFC93C`, cát `#B08257`, đỏ đích `#E5383B`. Các màu này khai báo một nơi.
 - **Chữ:** Familjen Grotesk, có đủ dấu tiếng Việt, tải kèm ứng dụng.
-- **Ngôn ngữ:** Việt mặc định, Anh. Đổi ngôn ngữ giữ nguyên trang đang xem.
+- **Chữ tiếng Nhật:** Zen Kaku Gothic New, chỉ tải khi xem tiếng Nhật.
+- **Ngôn ngữ:** **Anh là chính** (địa chỉ không có tiền tố), Nhật ở `/ja`, Việt ở `/vi`. Đổi ngôn ngữ giữ nguyên trang đang xem. Web không tự đổi ngôn ngữ theo máy; địa chỉ quyết định. Ba bản được viết riêng cho người đọc của từng tiếng, không dịch từng chữ. Tiếng Nhật dùng thể です・ます và thuật ngữ đua ngựa đúng của JRA.
+- **Tên riêng:** bản Nhật hiện tên Nhật của giải, trường đua, ngựa, nài nếu có, không có thì dùng tên Anh. Bản Anh và Việt hiện tên Anh, kèm tên Nhật cỡ nhỏ.
+
+### Chuyển động
+
+Cảm giác cần đạt: khán đài hạng nhất, không phải trò chơi. Chuyển động chậm rãi, ít, chính xác, và luôn nói lên điều gì đó: vật này là vật kia, đang đi tới hay quay lại, điều gì vừa đổi.
+
+**Một nét chung:** đường rào trắng của trường đua. Nó tự vẽ ra khi mở trang chủ, chạy dọc dòng thời gian lịch sử, và thành vòng đếm ngược lúc giữ ghế.
+
+| Lúc | Chuyển động |
+|---|---|
+| Mở trang chủ | Đường rào trắng vẽ một vòng quanh đường đua, ngựa vào chuồng, cuộc đua bắt đầu. Khoảng 1,6 giây, chỉ một lần mỗi lượt vào web. Chữ và nút đọc, bấm được ngay từ khung hình đầu |
+| Từ danh sách vào chi tiết | Hình đường đua hoặc áo nài ở thẻ bay thành hình lớn ở đầu trang chi tiết. Quay lại thì ngược lại |
+| Đổi bộ lọc mùa giải | Các dòng trượt về chỗ mới, dòng bị loại mờ đi; điểm trên bản đồ to nhỏ theo số giải |
+| Dòng thời gian trường đua | Đường rào vẽ dần theo cuộn trang, mốc sáng lên khi tới |
+| Chọn ghế | Ghế nhún nhẹ khi chọn; góc nhìn lướt từ ghế cũ sang ghế mới như đang đổi chỗ ngồi; tổng tiền chạy số |
+| Giữ ghế | Vòng rào đếm ngược quanh thời gian còn lại, phút cuối đổi màu |
+| Thanh toán xong | Tấm vé trượt ra khỏi khe, mã QR hiện sau cùng. Một lần duy nhất |
+| Mở hộp, menu, báo lỗi | Từ đúng nút vừa bấm, dưới 200ms |
+
+Quy tắc:
+- Thời lượng 160ms (phản hồi), 320ms (đổi trạng thái), 480ms (chuyển trang); riêng cảnh mở đầu và tấm vé được dài hơn. Nhịp chung `cubic-bezier(.22, 1, .36, 1)`. Khai báo một nơi trong `globals.css`.
+- Chỉ chuyển động `transform`, `opacity`, `clip-path` và nét vẽ SVG ngắn. Không làm xô lệch bố cục.
+- Không bao giờ chặn thao tác: bấm được trong lúc đang chuyển, cuộn trang không bị chiếm quyền.
+- Không dùng: mọi khối đều trượt lên khi cuộn, thẻ nào cũng nảy khi rê chuột, nền chuyển màu, hạt lấp lánh, con trỏ tự chế, tiếng động.
+- Máy bật giảm chuyển động: bỏ mọi dịch chuyển, chỉ còn mờ dần dưới 160ms. Trình duyệt không hỗ trợ thì đổi ngay, chức năng y nguyên.
+- Dùng `<ViewTransition>` của React 19.3 và CSS trước; không thêm thư viện chuyển động nếu hai thứ đó làm được.
+- Đo được: trên máy bị làm chậm 4 lần, thao tác phản hồi dưới 200ms, dưới 5% khung hình vượt 33ms, độ xô lệch bố cục (CLS) dưới 0,02.
 
 ### Trang
 
@@ -275,7 +303,7 @@ Hướng đã chọn: **Đường đua nhìn từ trên cao**, ghép góc nhìn 
 ### Cuộc đua trên trang chủ
 
 - 8 ngựa chạy hơn một vòng, khoảng 30 giây: xuất phát từ chuồng, vượt nhau, bám rào trong, bung sức đoạn cuối, quay chậm lúc cán đích, bảng thứ hạng đổi theo.
-- Kết quả ngẫu nhiên và công bằng: không số nào có lợi thế cố định. Bản mẫu thử 160 lượt cho 15–25 lần thắng mỗi ngựa.
+- Kết quả ngẫu nhiên và công bằng: không số áo và **không ô xuất phát nào** có lợi thế. Bản mẫu chỉ công bằng theo số áo; ô số 1 của nó thắng 66% trong 2.000 cuộc thử, nên bộ tính thật đã sửa lại phần chạy cua và vượt.
 - Mặt sân, chiều chạy và cự ly lấy từ dữ liệu trường đua, nên trường đua nào cũng có đường đua riêng. Bản đầu dùng hình bầu dục chung, chưa vẽ đúng từng khúc cua. Obihiro (đường thẳng) và đua xe ngựa dùng hình tĩnh.
 - Mỹ dùng màu khăn yên theo số, Nhật dùng màu mũ theo ô xuất phát.
 - Ghi rõ là mô phỏng giữa các nhà vô địch nhiều thời.
@@ -328,7 +356,7 @@ src/
 |---|---|
 | `users`, `sessions`, ... | Do Better Auth quản lý, thêm `role` |
 | `venues`, `stands`, `seats` | `venues` có quốc gia, múi giờ, mặt sân, chiều chạy, trạng thái. Vé đứng cũng là hàng trong `seats`, nên chỉ có một cơ chế giữ chỗ |
-| `venue_events` | `source_url` bắt buộc; nội dung có cột tiếng Việt và tiếng Anh |
+| `venue_events` | `source_url` bắt buộc; nội dung có cột tiếng Anh, Nhật và Việt |
 | `race_series`, `race_days`, `races` | `race_series` là giải qua các năm; `races` có hạng, cự ly, trạng thái ngày, nguồn |
 | `imports` | Mỗi lần nhập: file, số thêm, sửa, lỗi |
 | `race_day_stands` | Giá và tiền tệ, **nguồn giá duy nhất** |
@@ -401,8 +429,10 @@ Email, hoá đơn và hoàn tiền ghi vào `outbox` trong cùng giao dịch v�
 - **Quy trình nâng cao:** hai người mua cùng vé trên chợ; quét vé đang đăng bán bị từ chối; danh sách chờ hết hạn chuyển đúng người; cùng hạt giống cho cùng kết quả thăm; gói thiếu ghế một ngày thì không giữ ngày nào.
 - **Hoá đơn:** tổng các dòng bằng tiền đã thu, tiền trước thuế cộng thuế bằng tổng, với USD và JPY; số không trùng khi 50 đơn trả tiền cùng lúc; mở PDF kiểm tra logo, tên, dấu tiếng Việt và chữ Nhật.
 - **Dữ liệu:** đủ số trường đua và giải theo mục 5.1; nhập hai lần không tạo trùng; mọi sự kiện lịch sử có nguồn.
-- **Trên trình duyệt:** mua vé → QR → soát vé → quét lại; huỷ và hoàn tiền; admin đổi giá; chạy ở khổ máy tính và 390px, tiếng Việt và tiếng Anh.
+- **Trên trình duyệt:** mua vé → QR → soát vé → quét lại; huỷ và hoàn tiền; admin đổi giá; chạy ở khổ máy tính và 390px, cả ba ngôn ngữ.
 - **Mô phỏng đua:** cùng hạt giống cho cùng kết quả; qua nhiều lượt không ngựa nào áp đảo.
+- **Ngôn ngữ:** ba file dịch cùng bộ khoá, không còn chữ của tiếng khác lẫn vào; tải một hoá đơn bằng ba ngôn ngữ cho cùng số hoá đơn và cùng con số.
+- **Chuyển động:** đo theo mức ở mục 6; bật giảm chuyển động thì không còn dịch chuyển nào; bấm liên tiếp trong lúc chuyển trang không mất lượt bấm.
 - **Tiếp cận:** kiểm tra tự động trên các trang chính, mua được vé chỉ bằng bàn phím.
 - **Tốc độ:** nội dung chính của trang chủ hiện trong 2,5 giây trên mạng 4G giả lập; phần mô phỏng tải sau.
 

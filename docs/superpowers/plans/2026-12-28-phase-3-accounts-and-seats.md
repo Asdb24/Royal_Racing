@@ -25,6 +25,7 @@
 - Thứ tự khoá, dùng cho **mọi** giai đoạn sau: `users` → `orders` → `seats` theo `id` tăng dần → `seat_claims`. Giao dịch nào không cần bậc nào thì bỏ qua bậc đó, không đảo thứ tự.
 - Giờ so sánh là `clock_timestamp()` đọc **một lần sau khi đã khoá xong**, không phải giờ của Node và không phải `now()` (giờ mở giao dịch, sai khi phải chờ khoá).
 - Ghế: đã bán, đang giữ, đang chọn khác nhau cả hình lẫn màu. Ô bấm tối thiểu 24px. Dùng được từ 360px và chỉ bằng bàn phím.
+- Chuyển động theo mục 6 bản thiết kế: ghế nhún khi chọn, góc nhìn lướt giữa hai ghế, vòng rào đếm ngược, tổng tiền chạy số. Trình đọc màn hình nghe số cuối, không nghe từng bước.
 - Không lộ một email đã có tài khoản hay chưa.
 
 ## Review Focus
@@ -85,7 +86,7 @@ it('drop xoá đúng database của mình', async () => { const name = await dbN
 
 **Interfaces:**
 - Produces:
-  - bảng `users` (kèm `role`: `customer`/`gate`/`admin`, và `locale`: `vi`/`en`), `sessions`, `accounts`, `verifications`, `rate_limits`; khoá chính `text`; mọi mốc giờ `timestamptz`
+  - bảng `users` (kèm `role`: `customer`/`gate`/`admin`, và `locale`: `en`/`ja`/`vi`), `sessions`, `accounts`, `verifications`, `rate_limits`; khoá chính `text`; mọi mốc giờ `timestamptz`
   - `createAuth(deps: { db: Db; mailer: Mailer; background: (work: Promise<void>) => void })`; `app` truyền `after` của Next vào `background`
   - `getViewer(db, headers): Promise<Viewer | null>`, `Viewer = { id: string; name: string; email: string; emailVerified: boolean; role: Role; locale: Locale }`
   - `requireRole(viewer, ...roles): Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>`
@@ -106,7 +107,7 @@ it('tên có thẻ HTML được thoát trong thư', () => { expect(verifyMail('
 
 - [ ] **Step 2: Chạy.** Expected: FAIL.
 - [ ] **Step 3: Cài đặt** với `requireEmailVerification`, `sendOnSignUp`, `autoSignInAfterVerification`, `minPasswordLength: 10`, `revokeSessionsOnPasswordReset`, `telemetry: { enabled: false }`, `rateLimit.storage: 'database'`. Chỉ đọc `x-forwarded-for` khi có `TRUSTED_PROXIES`. Đăng nhập giới hạn thêm theo email. Compose thêm Mailpit, cổng web 8025, chỉ mở trên `127.0.0.1`.
-- [ ] **Step 4: Chạy.** Expected: PASS. Mở Mailpit xem thư tiếng Việt và tiếng Anh.
+- [ ] **Step 4: Chạy.** Expected: PASS. Mở Mailpit xem thư bằng cả ba ngôn ngữ.
 - [ ] **Step 5: Commit** `feat: add accounts with email verification`
 
 ---
@@ -115,7 +116,7 @@ it('tên có thẻ HTML được thoát trong thư', () => { expect(verifyMail('
 
 **Files:**
 - Create: `src/app/[locale]/(account)/**`, `src/modules/identity/safe-next.ts`, `src/ui/{field,form-error}.tsx`
-- Modify: `src/ui/site-header.tsx`, `messages/{vi,en}.json`
+- Modify: `src/ui/site-header.tsx`, `messages/{en,ja,vi}.json`
 - Test: `src/modules/identity/safe-next.test.ts`, `e2e/account.spec.ts`
 
 **Interfaces:**
@@ -125,9 +126,9 @@ it('tên có thẻ HTML được thoát trong thư', () => { expect(verifyMail('
 
 ```ts
 it.each(['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'javascript:alert(1)', '', undefined, ['/a', '/b']])('%j về trang chủ', (v) => expect(safeNext(v)).toBe('/'));
-it('giữ đường dẫn nội bộ', () => expect(safeNext('/en/race-days/x?stand=main#stand-main')).toBe('/en/race-days/x?stand=main#stand-main'));
+it('giữ đường dẫn nội bộ', () => expect(safeNext('/ja/race-days/x?stand=main#stand-main')).toBe('/ja/race-days/x?stand=main#stand-main'));
 ```
-E2e: đăng ký → mở thư trong Mailpit qua API → bấm liên kết → đã đăng nhập và quay lại đúng trang ngày đua; mật khẩu 9 ký tự báo lỗi ngay ở ô đó và focus vào ô; đăng xuất; quên và đặt lại mật khẩu; xoá tài khoản phải nhập mật khẩu; axe sạch ở 390px và 1440px, cả hai ngôn ngữ.
+E2e: đăng ký → mở thư trong Mailpit qua API → bấm liên kết → đã đăng nhập và quay lại đúng trang ngày đua; mật khẩu 9 ký tự báo lỗi ngay ở ô đó và focus vào ô; đăng xuất; quên và đặt lại mật khẩu; xoá tài khoản phải nhập mật khẩu; axe sạch ở 390px và 1440px, cả ba ngôn ngữ.
 
 - [ ] **Step 2: Chạy.** Expected: FAIL.
 - [ ] **Step 3: Cài đặt.** Nhãn luôn hiện, đúng `autocomplete`, lỗi nối bằng `aria-describedby`, dữ liệu đã gõ không mất khi lỗi, có nút gửi lại thư xác minh. Trang đăng ký ghi rõ đây là bản demo.
@@ -270,7 +271,7 @@ expect(JSON.stringify(await getJson(url))).not.toMatch(/userId|orderId|email/);
 
 **Files:**
 - Create: `src/app/[locale]/race-days/[slug]/{actions.ts,seats/**}`, `src/ui/seats/{seat-map,seat-list,hold-bar}.tsx`
-- Modify: `src/app/[locale]/race-days/[slug]/page.tsx`, `messages/{vi,en}.json`
+- Modify: `src/app/[locale]/race-days/[slug]/page.tsx`, `messages/{en,ja,vi}.json`
 - Test: `src/ui/seats/hold-bar.test.tsx`, `e2e/seats.spec.ts`
 
 **Interfaces:**
@@ -323,5 +324,5 @@ E2e: lọc giá, mái che, thấy đích, còn chỗ, chỗ xe lăn; bộ lọc 
 - [ ] `docker compose up --build --wait` rồi đi hết luồng: đăng ký, xác minh trong Mailpit, chọn, giữ, hết giờ, chọn lại.
 - [ ] Hai trình duyệt tranh cùng một ghế: một bên giữ được, bên kia thấy đúng tên ghế đã mất.
 - [ ] Tắt database giữa chừng: trang báo lỗi tử tế, bật lại thì chạy tiếp, không cần khởi động lại ứng dụng.
-- [ ] axe sạch trên mọi trang mới, vi và en, 390px và 1440px.
+- [ ] axe sạch trên mọi trang mới, ba ngôn ngữ, 390px và 1440px.
 - [ ] Đối chiếu từng dòng Global Constraints và Review Focus với code và test.
