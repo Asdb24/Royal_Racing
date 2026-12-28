@@ -25,7 +25,7 @@ beforeAll(async () => {
   const report = await importAll(db, DATA_DIR, { write: true });
   expect(report.ok).toBe(true);
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-qfix-'));
-}, 30_000);
+});
 
 afterAll(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true });

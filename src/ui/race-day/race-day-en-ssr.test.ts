@@ -48,7 +48,7 @@ beforeAll(async () => {
   db = await createTestDb();
   const report = await importAll(db, DATA_DIR, { write: true });
   expect(report.ok).toBe(true);
-}, 30_000);
+});
 
 function renderLocale(locale: 'en' | 'ja' | 'vi', content: ReactNode): string {
   const IntlProvider = NextIntlClientProvider as ComponentType<

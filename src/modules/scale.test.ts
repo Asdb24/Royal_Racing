@@ -201,7 +201,7 @@ beforeAll(async () => {
   expect(plan.result.ok).toBe(true);
   expect(plan.result.files.every((f) => f.added === 0 && f.changed === 0)).toBe(true);
   planQueries = plan.queries;
-}, 60_000);
+});
 
 afterAll(async () => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -292,5 +292,5 @@ describe('full-scale season projection query counts', () => {
     expect(proj.result.created).toBe(865);
     expect(proj.queries).toBeGreaterThan(0);
     expect(proj.queries).toBeLessThanOrEqual(40);
-  }, 30_000);
+  });
 });

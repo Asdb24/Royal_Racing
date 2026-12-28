@@ -57,7 +57,7 @@ let db: Db;
 beforeAll(async () => {
   db = await createTestDb();
   expect((await importAll(db, DATA_DIR, { write: true })).ok).toBe(true);
-}, 30_000);
+});
 
 describe('season-display helpers', () => {
   it('shows Japanese secondary names only for JP entries on EN/VI and always for JA', () => {

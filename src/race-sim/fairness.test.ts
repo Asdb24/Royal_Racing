@@ -269,4 +269,4 @@ it('shows no CUPED gate/saddle bias (8 and 5 runners) and hits drama/duration ta
   expect(r8.in28to32Count / r8.races).toBeGreaterThanOrEqual(0.99);
   expect(r8.firstIn28to32Count / r8.races).toBeGreaterThanOrEqual(0.99);
   expect(r8.out25to45Count).toBe(0);
-}, 14000);
+});

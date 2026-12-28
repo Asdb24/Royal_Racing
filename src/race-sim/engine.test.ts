@@ -71,7 +71,7 @@ it('is fair across saddlecloths and starting gates over 400 seeds', () => {
     expect(gCount).toBeGreaterThan(20);
     expect(gCount).toBeLessThan(85);
   }
-}, 10000);
+});
 
 it('clamps large dt in gate and run phases', () => {
   const atStart = createRace(10, 8);

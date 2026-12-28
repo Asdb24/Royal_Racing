@@ -30,7 +30,7 @@ let db: Db;
 beforeAll(async () => {
   db = await createTestDb();
   expect((await importAll(db, DATA_DIR, { write: true })).ok).toBe(true);
-}, 30_000);
+});
 
 function renderEn(content: ReactNode): string {
   const IntlProvider = NextIntlClientProvider as ComponentType<Omit<ComponentProps<typeof NextIntlClientProvider>, 'children'>>;
