@@ -38,3 +38,14 @@ it('returns all required security headers', () => {
     'camera=(), microphone=(), geolocation=()',
   );
 });
+
+it('allows camera only for same origin when allowCamera is explicitly enabled', () => {
+  const headers = buildSecurityHeaders({ nonce: 'n2', isDev: false, allowCamera: true });
+  const byKey = new Map(headers.map((entry) => [entry.key, entry.value]));
+
+  expect(byKey.get('Permissions-Policy')).toBe(
+    'camera=(self), microphone=(), geolocation=()',
+  );
+  expect(byKey.get('Content-Security-Policy')).not.toContain("'unsafe-eval'");
+  expect(byKey.get('Content-Security-Policy')).not.toContain('wasm');
+});

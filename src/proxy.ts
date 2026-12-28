@@ -35,14 +35,17 @@ function applySecurityHeaders(
   nonce?: string,
   normalizedPath?: string,
 ): NextResponse {
+  const isAdmin = normalizedPath === '/admin' || normalizedPath?.startsWith('/admin/') === true;
+  const isGate = normalizedPath === '/gate' || normalizedPath?.startsWith('/gate/') === true;
   const headers = buildSecurityHeaders({
     nonce,
     isDev: process.env.NODE_ENV === 'development',
+    allowCamera: isGate,
   });
   for (const { key, value } of headers) {
     response.headers.set(key, value);
   }
-  if (normalizedPath === '/admin' || normalizedPath?.startsWith('/admin/')) {
+  if (isAdmin || isGate) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
   }
