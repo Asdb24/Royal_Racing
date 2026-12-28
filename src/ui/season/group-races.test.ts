@@ -20,6 +20,7 @@ function sampleRace(overrides: Partial<RaceListItem>): RaceListItem {
     startsAt: null,
     dateStatus: 'confirmed',
     raceDayDateStatus: 'confirmed',
+    status: 'on_sale',
     grade: 'G1',
     pendingGrade: null,
     surface: 'turf',
