@@ -18,7 +18,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --import ./scripts/ts-loader.mjs src/db/migrate.ts",
     "data:check": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts check",
-    "data:import": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts import"
+    "data:import": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts import",
+    "data:project": "node --import ./scripts/ts-loader.mjs src/importer/cli.ts project"
   },
   "dependencies": {
     "csv-parse": "7.0.3",
