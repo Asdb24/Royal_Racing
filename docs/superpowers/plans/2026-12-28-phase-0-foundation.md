@@ -14,7 +14,7 @@
 
 - Phiên bản đúng như bảng trong lộ trình. TypeScript **dưới 6.1**. Cài bằng `npm i --save-exact`.
 - Ngôn ngữ: `en` mặc định (không tiền tố), `ja` ở `/ja`, `vi` ở `/vi`, không tự đổi theo máy. Đổi ngôn ngữ giữ nguyên trang đang xem. **Đổi ngày 2026-12-28, sau khi Task 2 đến 5 đã bắt đầu:** các ví dụ bên dưới còn viết theo `vi` mặc định và `/en`; khi khác nhau thì dòng này đúng.
-- Màu: turf `#24704A`, ink `#0D3323`, page `#EDF4F8`, line `#B9CFD9`, pick `#FFC93C`, dirt `#B08257`, finish `#E5383B`. Chữ: Familjen Grotesk, có dấu tiếng Việt.
+- Màu: theo bảng "Màu" trong lộ trình (đổi ngày 2026-12-28; class `bg-page`, `border-line`, `bg-pick` trong ví dụ bên dưới không còn dùng). Chữ: Familjen Grotesk, có dấu tiếng Việt.
 - Chân mọi trang (vi): "Bản demo portfolio. Không bán vé thật, không liên kết với ban tổ chức." (en): "Portfolio demo. No real tickets are sold. Not affiliated with any race organiser." (ja): "ポートフォリオ用のデモです。実際のチケットは販売していません。主催者とは関係ありません。"
 - Không viết chuỗi hiển thị trong component; mọi chuỗi nằm ở `messages/{en,ja,vi}.json`.
 - `next build` phải chạy được **khi không có database và không có biến môi trường**.

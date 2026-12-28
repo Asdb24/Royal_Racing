@@ -70,7 +70,7 @@ Chọn cách đầu vì với portfolio, sản phẩm hoàn chỉnh có giá tr�
 ### 4.3 Giữ ghế
 
 - Phải đăng nhập và đã xác minh email mới giữ được ghế.
-- Bấm "Giữ ghế" tạo một đơn hàng `pending`, giữ tất cả ghế đã chọn trong **10 phút**, hoặc không giữ ghế nào nếu có ghế đã bị lấy. Khi đó giao diện chỉ rõ ghế nào vừa mất.
+- Bấm "Giữ ghế" tạo một đơn hàng `pending`, giữ tất cả ghế đã chọn trong **10 phút** (gia hạn được 2 lần, mỗi lần 10 phút), hoặc không giữ ghế nào nếu có ghế đã bị lấy. Khi đó giao diện chỉ rõ ghế nào vừa mất.
 - Tối đa **6 vé** mỗi tài khoản cho một ngày đua, tính cả vé hợp lệ và ghế đang giữ.
 - Mỗi tài khoản có tối đa một đơn `pending`. Chọn lại ghế sẽ thay đơn cũ. **[đề xuất]**
 - Giá được chụp vào đơn lúc giữ ghế. Admin đổi giá chỉ ảnh hưởng đơn mới.
@@ -252,11 +252,26 @@ Chân mọi trang và trang thanh toán ghi: "Bản demo portfolio. Không bán 
 
 Hướng đã chọn: **Đường đua nhìn từ trên cao**, ghép góc nhìn từ ghế và áo nài vẽ bằng code.
 
-- **Màu:** cỏ `#24704A`, chữ `#0D3323`, nền `#EDF4F8`, vàng chọn `#FFC93C`, cát `#B08257`, đỏ đích `#E5383B`. Các màu này khai báo một nơi.
+- **Tinh thần:** tối giản, như một ấn phẩm in một màu mực trên giấy trắng ngà. **Màu sắc chỉ thuộc về ngựa và nài:** áo nài, khăn yên, mũ và mặt đường đua là thứ duy nhất có nhiều màu, nên chúng luôn nổi bật.
+- **Màu:** giấy `#FAFAF7`, mặt thẻ `#FFFFFF`, giấy đậm `#EFF2EC`; mực xanh `#14553A`, mực đậm cho chữ `#0D3323`, chữ phụ `#3F5249`; viền ô nhập `#6F8077`, đường kẻ trang trí `#D8DED8`. Mực thứ hai là đỏ đích `#9E1B1E`, chỉ dùng cho vạch đích, lỗi và phút cuối đếm ngược. Mọi màu chữ đạt từ 7:1 trên cả ba nền giấy. Màu cỏ và cát của cảnh đua chỉ nằm trong cảnh đua. Khai báo một nơi.
+- **Bố cục:** nhiều khoảng trống, một việc chính trên mỗi màn hình, đường kẻ mảnh thay cho hộp và bóng đổ, góc bo 4 đến 8px, không gradient, không kính mờ, không chữ in hoa giãn cách, không ảnh giữ chỗ.
 - **Chữ:** Familjen Grotesk, có đủ dấu tiếng Việt, tải kèm ứng dụng.
 - **Chữ tiếng Nhật:** Zen Kaku Gothic New, chỉ tải khi xem tiếng Nhật.
 - **Ngôn ngữ:** **Anh là chính** (địa chỉ không có tiền tố), Nhật ở `/ja`, Việt ở `/vi`. Đổi ngôn ngữ giữ nguyên trang đang xem. Web không tự đổi ngôn ngữ theo máy; địa chỉ quyết định. Ba bản được viết riêng cho người đọc của từng tiếng, không dịch từng chữ. Tiếng Nhật dùng thể です・ます và thuật ngữ đua ngựa đúng của JRA.
 - **Tên riêng:** bản Nhật hiện tên Nhật của giải, trường đua, ngựa, nài nếu có, không có thì dùng tên Anh. Bản Anh và Việt hiện tên Anh, kèm tên Nhật cỡ nhỏ.
+
+### Ai cũng dùng được
+
+Mục tiêu là **WCAG 2.2 mức AAA** cho mọi tiêu chí áp dụng được. Người lần đầu mua vé và người dùng trình đọc màn hình, chỉ dùng bàn phím, nhìn kém, tay run hay khó đọc đều phải tự mua được vé.
+
+- **Nhìn:** chữ từ 7:1, thành phần và vòng focus từ 3:1; cỡ chữ gốc 18px, dòng cao từ 1.5, dòng dài tối đa 80 ký tự (40 chữ Nhật), không căn đều hai bên; phóng 400% không kéo ngang. Không dùng màu làm dấu hiệu duy nhất.
+- **Bấm:** mọi ô bấm từ 44 × 44px. Ô ghế trên sơ đồ nhỏ hơn được khi danh sách ghế ngay cạnh có nút 44px cho cùng ghế đó. Thao tác kéo nào cũng có nút thay thế.
+- **Bàn phím và trình đọc:** làm được mọi việc; vòng focus đặc 2px trở lên, không bị che; chuyển trang thì đưa focus và đọc tên trang mới; thứ tự tiêu đề đúng.
+- **Dễ hiểu:** mỗi bước một câu hỏi, câu ngắn, từ thường ngày. Từ chuyên môn (furlong, G1, Listed, handicap) có giải thích ngay tại chỗ và trang thuật ngữ. Đoạn lịch sử có một câu tóm tắt dễ đọc. Tên riêng tiếng Nhật khó đọc có furigana ở bản Nhật. Trang "Cách mua vé" ba bước. Mục trợ giúp nằm cùng một chỗ ở mọi trang.
+- **Không bị thúc ép:** còn 2 phút thì báo và cho bấm **thêm 10 phút, tối đa 2 lần** (con số nằm trong `settings`). Làm mới ghế tự động có nút tạm dừng. Đăng nhập lại không mất ghế hay chữ đã gõ. Không tự mở hộp, không tự chuyển trang.
+- **Tránh sai:** luôn có bước xem lại trước khi trả tiền, huỷ vé, chuyển vé, xoá tài khoản. Lỗi nói rõ sai gì và sửa thế nào. Đăng nhập dán được mật khẩu, dùng được trình quản lý mật khẩu, không câu đố.
+- **Tuỳ chọn hiển thị** ở chân mọi trang: cỡ chữ, tương phản mạnh, tắt chuyển động. Web nhớ lựa chọn; tôn trọng cài đặt của máy.
+- **Nói thật:** trang "Hỗ trợ tiếp cận" ghi rõ đã kiểm tra gì, chỗ nào chưa đạt AAA và vì sao. Giữ ghế có hạn giờ là ngoại lệ đã biết của tiêu chí 2.2.3. Chỉ nhận "đạt AAA" khi đã được người khuyết tật dùng thử.
 
 ### Chuyển động
 
@@ -433,7 +448,7 @@ Email, hoá đơn và hoàn tiền ghi vào `outbox` trong cùng giao dịch v�
 - **Mô phỏng đua:** cùng hạt giống cho cùng kết quả; qua nhiều lượt không ngựa nào áp đảo.
 - **Ngôn ngữ:** ba file dịch cùng bộ khoá, không còn chữ của tiếng khác lẫn vào; tải một hoá đơn bằng ba ngôn ngữ cho cùng số hoá đơn và cùng con số.
 - **Chuyển động:** đo theo mức ở mục 6; bật giảm chuyển động thì không còn dịch chuyển nào; bấm liên tiếp trong lúc chuyển trang không mất lượt bấm.
-- **Tiếp cận:** kiểm tra tự động trên các trang chính, mua được vé chỉ bằng bàn phím.
+- **Tiếp cận:** axe với cả nhóm luật AAA trên mọi trang và mọi trạng thái (lỗi, đang tải, hộp mở); mua được vé chỉ bằng bàn phím; đi hết luồng mua bằng cây tiếp cận như trình đọc màn hình; phóng 400%; chế độ tương phản cao của Windows; đo mọi ô bấm từ 44px. Một phần là kiểm tra bằng tay, ghi kết quả vào báo cáo.
 - **Tốc độ:** nội dung chính của trang chủ hiện trong 2,5 giây trên mạng 4G giả lập; phần mô phỏng tải sau.
 
 ## 10. Thứ tự làm

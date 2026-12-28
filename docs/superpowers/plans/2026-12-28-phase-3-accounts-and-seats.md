@@ -18,7 +18,7 @@
 ## Global Constraints
 
 - Mọi ràng buộc của giai đoạn 0 và 1 vẫn áp dụng.
-- Giữ ghế **10 phút**; tối đa **6 vé** mỗi tài khoản mỗi ngày đua; ngừng bán **60 phút** trước cuộc đua đầu. Ba số này đọc từ bảng `settings`.
+- Giữ ghế **10 phút**, gia hạn được **2 lần**, mỗi lần 10 phút; tối đa **6 vé** mỗi tài khoản mỗi ngày đua; ngừng bán **60 phút** trước cuộc đua đầu. Các số này đọc từ bảng `settings`.
 - Giữ được tất cả ghế đã chọn, hoặc không giữ ghế nào. Giữ hỏng thì đơn cũ còn nguyên.
 - Mỗi tài khoản có tối đa một đơn `pending`.
 - Phải đăng nhập và đã xác minh email mới giữ được ghế. Quyền kiểm tra trong `modules`.
@@ -147,18 +147,18 @@ E2e: đăng ký → mở thư trong Mailpit qua API → bấm liên kết → đ
 **Interfaces:**
 - Produces:
   - `buildStandSeats(stand: { kind; capacity }): SeatSpec[]`, `SeatSpec = { block: 1|2; row: string; number: number; type: 'standard'|'wheelchair'|'companion' }`
-  - `getLimits(db): Promise<{ holdMinutes: number; ticketsPerDay: number; salesCloseMinutes: number }>`
+  - `getLimits(db): Promise<{ holdMinutes: number; ticketsPerDay: number; salesCloseMinutes: number; holdExtensions: number }>`
 - Bảng:
 
 | Bảng | Cột |
 |---|---|
 | `seats` | standId, block, row, number, type; duy nhất (standId, row, number) |
-| `orders` | code (`RR` + 8 ký tự, không có 0 O 1 I), userId? (xoá người dùng thì thành null), raceDayId, status (`pending`/`paid`/`expired`/`cancelled`/`partially_refunded`/`refunded`), currency, totalMinor, locale, expiresAt, createdAt |
+| `orders` | code (`RR` + 8 ký tự, không có 0 O 1 I), userId? (xoá người dùng thì thành null), raceDayId, status (`pending`/`paid`/`expired`/`cancelled`/`partially_refunded`/`refunded`), currency, totalMinor, locale, expiresAt, extensions, createdAt |
 | `order_items` | orderId, seatId, standId, priceMinor, currency; duy nhất (orderId, seatId) |
 | `seat_claims` | khoá chính (raceDayId, seatId), userId, orderId, state (`held`/`sold`), expiresAt? |
 | `settings` | key (khoá chính), value (`jsonb`), updatedAt |
 
-  Ràng buộc: chỉ mục duy nhất `orders(userId) where status = 'pending'`; `pending` thì phải có `userId`; `state = 'held'` khi và chỉ khi có `expiresAt`; `totalMinor >= 0`. `settings` có sẵn 10, 6, 60 từ migration.
+  Ràng buộc: chỉ mục duy nhất `orders(userId) where status = 'pending'`; `pending` thì phải có `userId`; `state = 'held'` khi và chỉ khi có `expiresAt`; `totalMinor >= 0`. `settings` có sẵn 10, 6, 60, 2 từ migration.
 
 - Khán đài 180 chỗ: hàng A đến J, mỗi hàng 18 ghế, khối 1 là ghế 1 đến 9, khối 2 là 10 đến 18. Hàng A có 2 chỗ xe lăn (ghế 1 và 18), mỗi chỗ kèm một ghế người đi cùng (2 và 17). Vé đứng: hàng `S`, số 1 đến 200.
 
@@ -191,7 +191,7 @@ await expect(insertClaim({ state: 'sold', expiresAt: soon })).rejects.toThrow();
   - `holdSeats(db, { userId, raceDayId, seatIds, locale })`, `holdGeneral(db, { userId, raceDayId, standId, count, locale })`, đều trả `Result<HeldOrder, HoldError>`
   - `HeldOrder = { orderId: number; code: string; expiresAt: Date; totalMinor: number; currency: Currency; items: { seatId: number; standCode: StandCode; row: string; number: number; priceMinor: number }[] }`
   - `HoldError = { code: 'SEATS_TAKEN'; seatIds: number[] } | { code: 'LIMIT_EXCEEDED'; limit: number; have: number } | { code: 'SALES_CLOSED' | 'EMAIL_NOT_VERIFIED' | 'INVALID_SELECTION' | 'SOLD_OUT' | 'TOO_MANY_REQUESTS' }`
-  - `getActiveOrder(db, userId): Promise<HeldOrder | null>`, `releaseOrder(db, { userId, orderId }): Promise<Result<void, 'NOT_FOUND'>>`
+  - `getActiveOrder(db, userId): Promise<HeldOrder | null>`, `releaseOrder(db, { userId, orderId }): Promise<Result<void, 'NOT_FOUND'>>`, `extendHold(db, { userId, orderId }): Promise<Result<HeldOrder, 'NOT_FOUND' | 'EXPIRED' | 'NO_EXTENSIONS_LEFT'>>`
 
 - [ ] **Step 1: Test thất bại**, trên PostgreSQL thật, mỗi yêu cầu một kết nối:
 
@@ -210,7 +210,9 @@ it('vé đứng còn 10, 50 người mỗi người 1: đúng 10 người đư�
 it('vé đứng còn 5, hai người mỗi người 3 cùng lúc: đúng một người được', ...);
 it('đổi giá sau khi giữ không đổi tiền của đơn', ...);
 it('hạn giữ lấy theo giờ database dù giờ Node sai', async () => { vi.setSystemTime('2001-01-01'); ... });
-it('không nhả được đơn của người khác', ...);
+it('không nhả hay gia hạn được đơn của người khác', ...);
+it('gia hạn cộng 10 phút vào hạn cũ cho đơn và mọi ghế, lần thứ ba bị từ chối, 20 yêu cầu cùng lúc chỉ tính 2 lần', ...);
+it('đơn vừa hết hạn thì không gia hạn được, kể cả khi ghế chưa ai lấy', ...);
 it('xoá tài khoản đang giữ ghế thì ghế trống ngay', ...);
 it('tạo quá 20 đơn trong một phút bị TOO_MANY_REQUESTS', ...);
 ```
@@ -284,6 +286,7 @@ expect(JSON.stringify(await getJson(url))).not.toMatch(/userId|orderId|email/);
   - Chưa đăng nhập: bấm giữ thì sang đăng nhập rồi quay lại, ghế đã chọn vẫn còn.
   - Chọn ghế thứ 7: báo giới hạn, không cho chọn.
   - Đưa `expires_at` về quá khứ: trong 10 giây hiện "Hết giờ giữ ghế" và nút chọn lại.
+  - Còn 2 phút: báo bằng chữ và trình đọc màn hình, có nút "Thêm 10 phút"; làm mới tự động có nút tạm dừng.
   - Chỉ dùng bàn phím: phím mũi tên đi giữa ghế, Space chọn, Enter giữ; trình đọc nghe được "Khán đài Đích, hàng E, ghế 8, 280 đô la, còn trống".
   - Chọn được bằng danh sách chữ mà không cần sơ đồ.
   - 360px: không tràn ngang trang, ô ghế từ 24px; phóng to từng khối.

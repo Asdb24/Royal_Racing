@@ -53,6 +53,8 @@ npm 12 chặn script cài đặt mặc định. Build đã chạy được mà k
 - **Tiền:** số nguyên theo đơn vị nhỏ nhất, kèm `currency`.
 - **Test database:** PGlite cho truy vấn và ràng buộc. Từ giai đoạn 3, mọi test có nhiều kết nối cùng lúc chạy trên **PostgreSQL thật**, vì PGlite chỉ có một kết nối.
 - **Ngôn ngữ:** `en` mặc định, không tiền tố; `ja` ở `/ja`; `vi` ở `/vi`. `type Locale = 'en' | 'ja' | 'vi'`, `localeDetection: false`. Mọi nơi trong các plan ghi hai ngôn ngữ đều là ba. Dữ liệu có cột `…En`, `…Ja`, `…Vi`.
+- **Màu:** `paper #FAFAF7`, `surface #FFFFFF`, `mist #EFF2EC`, `turf #14553A`, `ink #0D3323`, `muted #3F5249`, `field #6F8077`, `rule #D8DED8`, `finish #9E1B1E`. Thay cho mọi mã màu cũ ghi trong các plan.
+- **Tiếp cận:** WCAG 2.2 AAA theo mục 6 bản thiết kế. Mọi chỗ trong plan ghi ô bấm 24px thì hiểu là 44px, trừ ô trên sơ đồ ghế có danh sách thay thế. axe chạy với thẻ `wcag2a, wcag2aa, wcag2aaa, wcag21a, wcag21aa, wcag22aa, best-practice`.
 - **Chuyển động:** theo mục 6 bản thiết kế. Token `--motion-fast: 160ms`, `--motion-base: 320ms`, `--motion-page: 480ms`, `--ease-rail: cubic-bezier(.22, 1, .36, 1)` trong `globals.css`. Trang chi tiết và thẻ dùng chung tên `<ViewTransition>`: `course-<slug>`, `silk-<slug>`.
 - **Tài khoản:** không viết sẵn tài khoản hay mật khẩu nào trong code, dữ liệu mẫu, README hay image. Khách tự đăng ký. Quản trị đầu tiên là một tài khoản đăng ký bình thường, được nâng quyền bằng lệnh chạy trên máy chủ (`npm run admin:grant -- <email>`, giai đoạn 5). Tài khoản dùng thử ở giai đoạn 6 không có mật khẩu. Test tự tạo tài khoản ngẫu nhiên.
 - **Thứ tự khoá trong giao dịch:** `users` → `orders` → `seats` theo `id` → `seat_claims`. Không đảo.
