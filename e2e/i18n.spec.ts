@@ -125,14 +125,33 @@ test('Japanese glossary puts ruby furigana only on kanji compounds', async ({ pa
   expect(dtTexts.some((text) => text.includes('ハロン'))).toBe(true);
 });
 
-test('404 routes render localized document title', async ({ page }) => {
+test('404 routes render localized document title without canonical or hreflang', async ({ page, request }) => {
   for (const [path, title] of [
     ['/abc', 'Page not found — Royal Racing'],
     ['/ja/abc', 'ページが見つかりません — Royal Racing'],
     ['/vi/abc', 'Không tìm thấy trang — Royal Racing'],
   ] as const) {
+    const raw = await request.get(path);
+    expect(raw.status(), `raw status for ${path}`).toBe(404);
+    const html = await raw.text();
+    expect(html, `canonical leaked in SSR HTML for ${path}`).not.toMatch(/<link[^>]*rel="canonical"/i);
+    expect(html, `hreflang leaked in SSR HTML for ${path}`).not.toMatch(/<link[^>]*hreflang=/i);
+
     const res = await page.goto(path);
     expect(res?.status()).toBe(404);
     await expect(page).toHaveTitle(title);
+    expect(await page.locator('link[rel="canonical"]').count()).toBe(0);
+    expect(await page.locator('link[rel="alternate"][hreflang]').count()).toBe(0);
+  }
+});
+
+test('responses do not set NEXT_LOCALE cookie', async ({ request }) => {
+  for (const path of ['/', '/ja', '/vi', '/glossary', '/ja/glossary'] as const) {
+    const res = await request.get(path);
+    const setCookies = res.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie');
+    expect(
+      setCookies.some((h) => h.value.includes('NEXT_LOCALE=')),
+      `unexpected NEXT_LOCALE Set-Cookie on ${path}`,
+    ).toBe(false);
   }
 });

@@ -5,6 +5,7 @@ import { buildSecurityHeaders } from './src/security/headers';
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  skipTrailingSlashRedirect: true,
   async headers() {
     return [
       {

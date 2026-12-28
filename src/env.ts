@@ -18,6 +18,7 @@ function isSiteUrl(value: string): boolean {
     return (
       httpProtocols.has(parsed.protocol) &&
       parsed.hostname.length > 0 &&
+      parsed.pathname.replace(/\/+$/, '') === '' &&
       parsed.username.length === 0 &&
       parsed.password.length === 0 &&
       parsed.search.length === 0 &&
@@ -38,7 +39,7 @@ const envSchema = z.object({
     .string({ error: 'SITE_URL is required' })
     .trim()
     .min(1, 'SITE_URL is required')
-    .refine(isSiteUrl, 'SITE_URL must be a valid http:// or https:// URL without credentials, query, or hash')
+    .refine(isSiteUrl, 'SITE_URL must be a valid http:// or https:// origin without path, credentials, query, or hash')
     .transform((value) => value.replace(/\/+$/, '')),
 });
 

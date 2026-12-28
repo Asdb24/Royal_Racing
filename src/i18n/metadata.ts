@@ -3,8 +3,6 @@ import { env } from '@/env';
 import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
 
-export { localizedPath };
-
 export function buildPageMetadata({
   locale,
   pathname,

@@ -36,7 +36,13 @@ it('rejects non-http SITE_URL protocols', () => {
   );
 });
 
-it('rejects SITE_URL with embedded credentials, query string, or hash fragment', () => {
+it('rejects SITE_URL with subpath, embedded credentials, query string, or hash fragment', () => {
+  expect(() =>
+    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: 'http://localhost:3150/subpath' }),
+  ).toThrow(/SITE_URL/);
+  expect(() =>
+    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: 'https://royal.example/a/b/' }),
+  ).toThrow(/SITE_URL/);
   expect(() =>
     parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: 'https://user:pass@royal.example' }),
   ).toThrow(/SITE_URL/);
