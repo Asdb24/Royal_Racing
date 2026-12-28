@@ -17,11 +17,18 @@ function runStep(name, command, args, env) {
     const start = performance.now();
     let output = '';
 
-    const child = spawn(command, args, {
-      env,
-      shell: isWin && command.endsWith('.cmd'),
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const useShell = isWin && command.endsWith('.cmd');
+    const child = useShell
+      ? spawn([command, ...args].join(' '), {
+          env,
+          shell: true,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        })
+      : spawn(command, args, {
+          env,
+          shell: false,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
 
     child.stdout.on('data', (chunk) => {
       output += chunk.toString();

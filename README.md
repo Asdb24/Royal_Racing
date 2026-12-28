@@ -17,6 +17,8 @@ docker compose up -d --build --wait
 
 Mở ứng dụng tại `http://localhost:3000`. Kiểm tra tình trạng tại `http://localhost:3000/api/health`.
 
+Lưu ý: khi chạy trực tiếp bản standalone (`node .next/standalone/server.js`) ngoài Docker, cần đặt `HOSTNAME=0.0.0.0` (hoặc dùng `node scripts/start-standalone.mjs`). Nếu đặt `HOSTNAME=127.0.0.1`, Next.js 16 standalone + `next-intl` có thể tạo vòng lặp redirect trên đường dẫn mặc định `/`.
+
 Dừng dịch vụ:
 
 ```bash

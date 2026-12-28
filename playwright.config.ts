@@ -14,8 +14,8 @@ export default defineConfig({
   webServer: {
     command:
       process.platform === 'win32'
-        ? 'npm.cmd run build && npm.cmd run start -- -p 3100'
-        : 'npm run build && npm run start -- -p 3100',
+        ? 'npm.cmd run build && node scripts/start-standalone.mjs'
+        : 'npm run build && node scripts/start-standalone.mjs',
     url: 'http://127.0.0.1:3100',
     reuseExistingServer: false,
     timeout: 120_000,

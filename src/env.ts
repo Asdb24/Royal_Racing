@@ -14,6 +14,7 @@ function isPostgresUrl(value: string): boolean {
 const envSchema = z.object({
   DATABASE_URL: z
     .string({ error: 'DATABASE_URL is required' })
+    .trim()
     .min(1, 'DATABASE_URL is required')
     .refine(isPostgresUrl, 'DATABASE_URL must be a valid postgres:// or postgresql:// URL'),
 });

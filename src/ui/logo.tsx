@@ -1,14 +1,16 @@
-export interface LogoProps {
+type LogoAccessibilityProps =
+  | { decorative: true; title?: never }
+  | { decorative?: false; title: string };
+
+export type LogoProps = {
   size?: number;
-  title?: string;
   onDark?: boolean;
-  decorative?: boolean;
   className?: string;
-}
+} & LogoAccessibilityProps;
 
 export function Logo({
   size = 32,
-  title = 'Royal Racing',
+  title,
   onDark = false,
   decorative = false,
   className,
@@ -27,20 +29,20 @@ export function Logo({
     >
       {decorative ? null : <title>{title}</title>}
       {onDark ? (
-        <rect x="2" y="2" width="60" height="38" rx="19" fill="#FFFFFF" />
+        <rect x="2" y="2" width="60" height="38" rx="19" fill="white" />
       ) : null}
-      <rect x="4" y="4" width="56" height="34" rx="17" fill="#24704A" />
+      <rect x="4" y="4" width="56" height="34" rx="17" fill="var(--color-turf)" />
       <rect
         x="11"
         y="11"
         width="42"
         height="20"
         rx="10"
-        fill="#FFC93C"
-        stroke="#FFFFFF"
+        fill="var(--color-pick)"
+        stroke="white"
         strokeWidth="2.5"
       />
-      <rect x="39" y="2" width="4" height="10" rx="1" fill="#E5383B" />
+      <rect x="39" y="2" width="4" height="10" rx="1" fill="var(--color-finish)" />
     </svg>
   );
 }

@@ -31,7 +31,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ['src/**/*.{ts,tsx}'],
+    files: ['**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}'],
     ignores: ['src/modules/**'],
     rules: {
       'no-restricted-imports': [

@@ -18,7 +18,7 @@ export default async function HomePage() {
         className="text-white"
         style={{
           background:
-            'repeating-linear-gradient(90deg, #24704A 0 64px, #2A7A52 64px 128px)',
+            'repeating-linear-gradient(90deg, var(--color-turf) 0 64px, var(--color-turf-stripe) 64px 128px)',
         }}
       >
         <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-5 sm:py-16 md:px-6 lg:px-10 lg:py-20">
@@ -44,7 +44,7 @@ export default async function HomePage() {
               </Link>
               <Link
                 href="/venues"
-                className="inline-flex items-center justify-center rounded-[10px] px-[18px] py-[11px] font-bold text-white shadow-[inset_0_0_0_2px_#FFFFFF] transition-colors hover:bg-white hover:text-ink"
+                className="inline-flex items-center justify-center rounded-[10px] px-[18px] py-[11px] font-bold text-white ring-2 ring-inset ring-white transition-colors hover:bg-white hover:text-ink"
               >
                 {t('secondaryCta')}
               </Link>

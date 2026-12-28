@@ -17,3 +17,8 @@ it('chấp nhận địa chỉ postgres hợp lệ', () => {
 it('từ chối giao thức không phải postgres', () => {
   expect(() => parseEnv({ DATABASE_URL: 'http://localhost:5433/royal' })).toThrow(/DATABASE_URL/);
 });
+
+it('cắt khoảng trắng thừa quanh DATABASE_URL', () => {
+  const url = 'postgres://royal:royal@localhost:5433/royal';
+  expect(parseEnv({ DATABASE_URL: `  ${url}  ` })).toEqual({ DATABASE_URL: url });
+});
