@@ -1,34 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
-const STORAGE_KEY = 'rr_track_drawn';
+import { useEffect } from 'react';
+import { TRACK_DRAWN_KEY } from '@/ui/storage-keys';
 
 function ring(r: number): string {
   return `M330 ${273 + r}H870A${r} ${r} 0 0 0 870 ${273 - r}H330A${r} ${r} 0 0 0 330 ${273 + r}Z`;
 }
 
+function finishTrackDraw(): void {
+  delete document.documentElement.dataset.trackDraw;
+  try {
+    window.sessionStorage.setItem(TRACK_DRAWN_KEY, '1');
+  } catch {
+    // sessionStorage may be unavailable
+  }
+}
+
 export function TrackHeroArt() {
-  const [animate, setAnimate] = useState(false);
-
   useEffect(() => {
-    const reduced =
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      document.documentElement.dataset.motion === 'off';
-    if (reduced) return;
-
-    try {
-      if (window.sessionStorage.getItem(STORAGE_KEY) === '1') return;
-      window.sessionStorage.setItem(STORAGE_KEY, '1');
-    } catch {
-      return;
-    }
-
-    const frame = window.requestAnimationFrame(() => setAnimate(true));
-    return () => window.cancelAnimationFrame(frame);
+    return () => finishTrackDraw();
   }, []);
-
-  const railClass = animate ? 'rr-rail-draw' : undefined;
 
   return (
     <svg
@@ -43,7 +34,8 @@ export function TrackHeroArt() {
         stroke="var(--color-ink)"
         strokeWidth="1.6"
         pathLength={1}
-        className={railClass}
+        onAnimationEnd={finishTrackDraw}
+        className="rr-track-rail"
       />
       <path
         d={ring(224)}
@@ -51,7 +43,7 @@ export function TrackHeroArt() {
         stroke="var(--color-ink)"
         strokeWidth="1.6"
         pathLength={1}
-        className={railClass}
+        className="rr-track-rail"
       />
       <path
         d={ring(145)}
@@ -59,7 +51,7 @@ export function TrackHeroArt() {
         stroke="var(--color-ink)"
         strokeWidth="0.8"
         pathLength={1}
-        className={railClass}
+        className="rr-track-rail"
       />
       <path
         d={ring(229)}
@@ -67,7 +59,7 @@ export function TrackHeroArt() {
         stroke="var(--color-ink)"
         strokeWidth="0.8"
         pathLength={1}
-        className={railClass}
+        className="rr-track-rail"
       />
       <path d="M840 413V497" stroke="var(--color-finish)" strokeWidth="4" />
       <path d="M840 413V386" stroke="var(--color-ink)" strokeWidth="2" />

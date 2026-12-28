@@ -39,6 +39,7 @@ export default async function HomePage() {
 
         <section
           id="how-to-buy"
+          tabIndex={-1}
           aria-labelledby="how-to-buy-heading"
           className="pt-20 min-[900px]:pt-28"
         >

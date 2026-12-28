@@ -47,10 +47,7 @@ export function HeaderNav({
   const currentOrder = currentItem?.order ?? -1;
 
   return (
-    <nav
-      aria-label={mainAria}
-      className="hidden min-[900px]:mr-auto min-[900px]:flex min-[900px]:items-center min-[900px]:gap-x-5 lg:gap-x-7"
-    >
+    <nav aria-label={mainAria} className="rr-desktop-nav">
       {items.map((item) => {
         const active = isRouteActive(pathname, item.href);
         return (
@@ -106,16 +103,16 @@ export function MobileMenu({
     <details
       ref={detailsRef}
       onKeyDown={handleKeyDown}
-      className="group contents min-[900px]:hidden"
+      className="rr-mobile-menu group"
     >
       <summary
         ref={summaryRef}
-        className="ml-auto inline-flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center rounded-[6px] border border-ink bg-transparent px-[18px] text-base font-medium whitespace-nowrap text-ink transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--ease-rail)] hover:bg-mist group-open:bg-ink group-open:text-paper group-open:hover:bg-turf group-open:hover:text-paper min-[900px]:hidden [&::-webkit-details-marker]:hidden"
+        className="ml-auto inline-flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center rounded-[6px] border border-ink bg-transparent px-[18px] text-base font-medium whitespace-nowrap text-ink hover:bg-mist group-open:bg-ink group-open:text-paper group-open:hover:bg-turf group-open:hover:text-paper [&::-webkit-details-marker]:hidden"
       >
         {menuLabel}
       </summary>
 
-      <div className="w-full border-t border-rule bg-paper pt-3 pb-2 min-[900px]:hidden">
+      <div className="w-full border-t border-rule bg-paper pt-3 pb-2">
         <nav aria-label={mainAria} className="flex flex-col gap-1 border-b border-rule pb-3">
           {items.map((item) => {
             const active = isRouteActive(pathname, item.href);

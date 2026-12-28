@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { parseRubySegments } from '@/i18n/ruby';
 import { buttonClasses } from '@/ui/button';
 import { PageTransition } from '@/ui/page-transition';
 
@@ -38,11 +39,37 @@ export async function generateMetadata({
   });
 }
 
+function GlossaryTermText({ term, isJapanese }: { term: string; isJapanese: boolean }) {
+  if (!isJapanese) {
+    return <span>{term}</span>;
+  }
+
+  return (
+    <>
+      {parseRubySegments(term).map((segment, index) =>
+        segment.kind === 'ruby' ? (
+          <ruby key={`${segment.base}-${index}`} className="[ruby-align:center]">
+            {segment.base}
+            <rp>（</rp>
+            <rt className="text-[0.7rem] font-normal tracking-normal text-muted">
+              {segment.reading}
+            </rt>
+            <rp>）</rp>
+          </ruby>
+        ) : (
+          <span key={`${segment.text}-${index}`}>{segment.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 export default async function GlossaryPage() {
   const [locale, t] = await Promise.all([
     getLocale(),
     getTranslations('glossary'),
   ]);
+  const isJapanese = locale === 'ja';
 
   return (
     <PageTransition>
@@ -58,39 +85,20 @@ export default async function GlossaryPage() {
         </div>
 
         <dl className="mt-12 border-b border-rule">
-          {ITEM_KEYS.map((key) => {
-            const term = t(`items.${key}.term`);
-            const note = t(`items.${key}.note`);
-            const definition = t(`items.${key}.definition`);
-
-            return (
-              <div
-                key={key}
-                className="grid grid-cols-1 gap-2 border-t border-rule py-6 min-[900px]:grid-cols-[minmax(0,320px)_1fr] min-[900px]:gap-10"
-              >
-                <dt className="text-[1.2rem] font-semibold text-ink">
-                  {locale === 'ja' ? (
-                    <ruby className="[ruby-align:center]">
-                      {term}
-                      <rp>（</rp>
-                      <rt className="text-[0.7rem] font-normal tracking-normal text-muted">
-                        {note}
-                      </rt>
-                      <rp>）</rp>
-                    </ruby>
-                  ) : (
-                    <>
-                      <span>{term}</span>
-                      <span className="mt-0.5 block text-sm font-normal text-muted">
-                        {note}
-                      </span>
-                    </>
-                  )}
-                </dt>
-                <dd className="rr-prose text-ink">{definition}</dd>
-              </div>
-            );
-          })}
+          {ITEM_KEYS.map((key) => (
+            <div
+              key={key}
+              className="grid grid-cols-1 gap-2 border-t border-rule py-6 min-[900px]:grid-cols-[minmax(0,320px)_1fr] min-[900px]:gap-10"
+            >
+              <dt className="text-[1.2rem] font-semibold text-ink">
+                <GlossaryTermText term={t(`items.${key}.term`)} isJapanese={isJapanese} />
+                <span className="mt-0.5 block text-sm font-normal text-muted">
+                  {t(`items.${key}.note`)}
+                </span>
+              </dt>
+              <dd className="rr-prose text-ink">{t(`items.${key}.definition`)}</dd>
+            </div>
+          ))}
         </dl>
 
         <p className="mt-10">

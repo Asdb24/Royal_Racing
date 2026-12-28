@@ -5,9 +5,11 @@ import { Suspense, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
+import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
+import { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG } from '@/ui/storage-keys';
 
-export const LOCALE_SWITCH_FLAG = 'rr_locale_switch';
+export { LOCALE_SCROLL_KEY, LOCALE_SWITCH_FLAG };
 
 function subscribeHash(callback: () => void): () => void {
   window.addEventListener('hashchange', callback);
@@ -28,23 +30,35 @@ function buildLocaleHref(
   query: string,
   hash: string,
 ): string {
-  const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-  const localizedPath =
-    targetLocale === routing.defaultLocale
-      ? normalizedPath
-      : `/${targetLocale}${normalizedPath === '/' ? '' : normalizedPath}`;
-  return `${localizedPath}${query ? `?${query}` : ''}${hash}`;
+  const path = localizedPath(targetLocale, pathname);
+  return `${path}${query ? `?${query}` : ''}${hash}`;
 }
 
-function markLocaleSwitch(): void {
+function markLocaleSwitch(event: React.MouseEvent<HTMLAnchorElement>): void {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
   try {
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = maxScroll > 0 ? window.scrollY / maxScroll : 0;
     window.sessionStorage.setItem(LOCALE_SWITCH_FLAG, '1');
+    window.sessionStorage.setItem(
+      LOCALE_SCROLL_KEY,
+      JSON.stringify({ scrollY: window.scrollY, ratio }),
+    );
   } catch {
     // sessionStorage may be unavailable in restricted contexts
   }
 }
 
-const labelKeys: Record<Locale, 'switchToEn' | 'switchToJa' | 'switchToVi'> = {
+const LOCALE_LABEL_KEY: Record<Locale, 'switchToEn' | 'switchToJa' | 'switchToVi'> = {
   en: 'switchToEn',
   ja: 'switchToJa',
   vi: 'switchToVi',
@@ -101,6 +115,7 @@ function LocaleSwitchList({
             href={buildLocaleHref(targetLocale, pathname, query, hash)}
             hrefLang={targetLocale}
             lang={targetLocale}
+            scroll={false}
             aria-current={isCurrent ? 'page' : undefined}
             transitionTypes={isCurrent ? undefined : ['locale-switch']}
             onClick={isCurrent ? undefined : markLocaleSwitch}
@@ -133,12 +148,11 @@ function LocaleSwitchClient({
     getHashSnapshot,
     getHashServerSnapshot,
   );
-  const query = searchParams.toString();
 
   return (
     <LocaleSwitchList
       pathname={pathname}
-      query={query}
+      query={searchParams.toString()}
       hash={hash}
       currentLocale={currentLocale}
       labels={labels}
@@ -161,11 +175,9 @@ export function LocaleSwitch({
   const clientPathname = usePathname();
   const pathname = clientPathname || initialPathname;
   const t = useTranslations('nav');
-  const labels: Record<Locale, string> = {
-    en: t(labelKeys.en),
-    ja: t(labelKeys.ja),
-    vi: t(labelKeys.vi),
-  };
+  const labels = Object.fromEntries(
+    routing.locales.map((code) => [code, t(LOCALE_LABEL_KEY[code])]),
+  ) as Record<Locale, string>;
   const ariaLabel = t('languageAria');
 
   return (

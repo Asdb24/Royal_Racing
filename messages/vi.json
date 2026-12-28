@@ -21,7 +21,7 @@
     "disclaimer": "Royal Racing là dự án portfolio, không bán vé thật và không liên kết với bất kỳ ban tổ chức nào. Thanh toán chỉ chạy ở chế độ thử nghiệm.",
     "linksAria": "Liên kết hữu ích",
     "howToBuy": "Cách mua vé",
-    "glossary": "Giải thích từ đua ngựa",
+    "glossary": "Thuật ngữ",
     "accessibility": "Hỗ trợ tiếp cận",
     "help": "Trợ giúp"
   },
@@ -43,8 +43,8 @@
     "metaDescription": "Không tìm thấy trang bạn đang tìm trên Royal Racing.",
     "heading": "Không tìm thấy trang",
     "description": "Trang này không tồn tại. Bạn có thể quay về trang chủ hoặc mở trang trợ giúp.",
-    "backHome": "Về trang chủ",
-    "helpLink": "Mở trợ giúp"
+    "backHome": "Trang chủ",
+    "helpLink": "Trợ giúp"
   },
   "home": {
     "heroTitle": "Royal Racing",
@@ -58,14 +58,14 @@
     "s2b": "Xem trước góc nhìn từ từng ghế rồi mới chọn. Ghế được giữ 10 phút và có thể gia hạn.",
     "s3": "Xem lại và trả tiền",
     "s3b": "Bạn thấy toàn bộ đơn hàng trước khi thanh toán. Vé và hoá đơn được gửi qua email.",
-    "glossaryLink": "Giải thích từ đua ngựa"
+    "glossaryLink": "Thuật ngữ"
   },
   "glossary": {
     "metaTitle": "Giải thích từ đua ngựa — Royal Racing",
     "metaDescription": "Giải nghĩa ngắn gọn các từ đua ngựa và chọn vé thường gặp.",
     "heading": "Giải thích từ đua ngựa",
     "intro": "Các từ thường gặp khi xem lịch đua và chọn khán đài, giải thích ngắn gọn, dễ hiểu.",
-    "backHome": "Về trang chủ",
+    "backHome": "Trang chủ",
     "items": {
       "furlong": {
         "term": "Furlong",
@@ -128,7 +128,7 @@
     "limitsHeading": "Ngoại lệ và giới hạn hiện tại",
     "limit1": "Ghế được giữ trong 10 phút để tránh bị giữ chỗ quá lâu. Đây là ngoại lệ đã biết của tiêu chí WCAG 2.2.3 (Không giới hạn thời gian). Hệ thống báo khi còn 2 phút và cho phép gia hạn thêm 10 phút, tối đa hai lần.",
     "limit2": "Hiện chúng tôi mới kiểm tra tự động bằng axe-core và Chromium. Chúng tôi chỉ công bố đạt chuẩn AAA đầy đủ sau khi có người khuyết tật kiểm thử thực tế với NVDA hoặc VoiceOver.",
-    "backHome": "Về trang chủ"
+    "backHome": "Trang chủ"
   },
   "help": {
     "metaTitle": "Trợ giúp — Royal Racing",
@@ -144,8 +144,8 @@
     "demoHeading": "Về bản demo này",
     "demoBody": "Royal Racing là dự án portfolio và không bán vé thật. Thanh toán chỉ chạy ở chế độ thử nghiệm.",
     "linksHeading": "Hướng dẫn thêm",
-    "glossaryLink": "Giải thích từ đua ngựa",
+    "glossaryLink": "Thuật ngữ",
     "accessibilityLink": "Hỗ trợ tiếp cận",
-    "backHome": "Về trang chủ"
+    "backHome": "Trang chủ"
   }
 }

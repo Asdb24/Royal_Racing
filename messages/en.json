@@ -21,7 +21,7 @@
     "disclaimer": "Royal Racing is a portfolio project. Payments run in test mode, no real tickets are sold, and it is not affiliated with any race organiser.",
     "linksAria": "Helpful links",
     "howToBuy": "How to buy",
-    "glossary": "Racing words explained",
+    "glossary": "Glossary",
     "accessibility": "Accessibility",
     "help": "Help"
   },
@@ -43,13 +43,13 @@
     "metaDescription": "The requested page could not be found on Royal Racing.",
     "heading": "Page not found",
     "description": "We could not find that address. Return to the home page or open the help page.",
-    "backHome": "Back to home",
-    "helpLink": "Open help"
+    "backHome": "Home",
+    "helpLink": "Help"
   },
   "home": {
     "heroTitle": "Royal Racing",
     "heroSubtitle": "Clear seat booking for major race days in the United States and Japan.",
-    "heroCta": "How to buy a ticket",
+    "heroCta": "How to buy",
     "demoNote": "Portfolio demo. Ticket sales are not open yet.",
     "howTitle": "How to buy a ticket",
     "s1": "Pick a race day",
@@ -58,14 +58,14 @@
     "s2b": "See the track from each seat before you choose. We hold your seats for 10 minutes, and you can ask for more time.",
     "s3": "Check and pay",
     "s3b": "You see the full order before you pay. Your tickets and invoice arrive by email.",
-    "glossaryLink": "Racing words explained"
+    "glossaryLink": "Glossary"
   },
   "glossary": {
     "metaTitle": "Racing words explained — Royal Racing",
     "metaDescription": "Plain-language guide to common horse racing and ticketing terms.",
     "heading": "Racing words explained",
     "intro": "Short, plain explanations of the terms you will see across race days and stands.",
-    "backHome": "Back to home",
+    "backHome": "Home",
     "items": {
       "furlong": {
         "term": "Furlong",
@@ -128,7 +128,7 @@
     "limitsHeading": "Known exceptions and honest limits",
     "limit1": "Seat holds use a 10-minute timer to prevent seats being locked indefinitely. That is a known exception to WCAG 2.2.3 (No Timing). A warning appears with 2 minutes left, and you can extend the hold by 10 minutes twice.",
     "limit2": "We only run automated axe-core and Chromium keyboard audits right now. Real usability testing with disabled visitors and screen readers such as NVDA and VoiceOver is still required before claiming full AAA conformance.",
-    "backHome": "Back to home"
+    "backHome": "Home"
   },
   "help": {
     "metaTitle": "Help — Royal Racing",
@@ -144,8 +144,8 @@
     "demoHeading": "About this demo",
     "demoBody": "Royal Racing is a portfolio project. No real tickets are sold and payments run in test mode only.",
     "linksHeading": "More guides",
-    "glossaryLink": "Racing words explained",
+    "glossaryLink": "Glossary",
     "accessibilityLink": "Accessibility",
-    "backHome": "Back to home"
+    "backHome": "Home"
   }
 }

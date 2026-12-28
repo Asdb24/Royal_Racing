@@ -5,7 +5,7 @@ import { HeaderNav, MobileMenu, type NavItem } from '@/ui/header-nav';
 import { LocaleSwitch } from '@/ui/locale-switch';
 import { Logo } from '@/ui/logo';
 
-export async function SiteHeader() {
+export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
   const [t, headerList] = await Promise.all([
     getTranslations('nav'),
     headers(),
@@ -23,38 +23,46 @@ export async function SiteHeader() {
 
   return (
     <header className="relative border-b border-rule bg-paper text-ink">
-      <div className="mx-auto flex min-h-[84px] w-[min(1240px,100%-36px)] flex-wrap items-center gap-x-3 gap-y-2 py-3 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:flex-nowrap min-[900px]:gap-x-5 lg:gap-x-8">
-        <Link
-          href="/"
-          transitionTypes={['nav-back']}
-          className="inline-flex min-h-[44px] min-w-0 shrink items-center gap-2.5 text-[1.2rem] font-semibold tracking-[-0.01em] text-ink no-underline min-[360px]:shrink-0 min-[360px]:whitespace-nowrap"
-        >
-          <Logo size={27} decorative className="shrink-0" />
-          <span>{t('brand')}</span>
-        </Link>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-6 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:items-center focus:rounded-[6px] focus:bg-ink focus:px-5 focus:py-3 focus:font-medium focus:text-paper focus:outline-3 focus:outline-offset-3 focus:outline-ink"
+      >
+        {skipLabel}
+      </a>
+      <div className="rr-header-shell">
+        <div className="rr-header-bar">
+          <Link
+            href="/"
+            transitionTypes={['nav-back']}
+            className="rr-header-logo inline-flex min-h-[44px] min-w-0 shrink items-center gap-2.5 text-[1.2rem] font-semibold tracking-[-0.01em] text-ink no-underline min-[360px]:shrink-0 min-[360px]:whitespace-nowrap"
+          >
+            <Logo size={27} decorative className="shrink-0" />
+            <span>{t('brand')}</span>
+          </Link>
 
-        <HeaderNav items={items} mainAria={t('mainAria')} />
+          <HeaderNav items={items} mainAria={t('mainAria')} />
 
-        <div className="hidden min-[900px]:flex min-[900px]:shrink-0 min-[900px]:items-center">
-          <LocaleSwitch
-            variant="header"
-            initialPathname={initialPathname}
-            initialSearch={initialSearch}
-          />
-        </div>
-
-        <MobileMenu
-          items={items}
-          menuLabel={t('mobileMenu')}
-          mainAria={t('mainAria')}
-          localeSwitch={
+          <div className="rr-desktop-lang">
             <LocaleSwitch
-              variant="drawer"
+              variant="header"
               initialPathname={initialPathname}
               initialSearch={initialSearch}
             />
-          }
-        />
+          </div>
+
+          <MobileMenu
+            items={items}
+            menuLabel={t('mobileMenu')}
+            mainAria={t('mainAria')}
+            localeSwitch={
+              <LocaleSwitch
+                variant="drawer"
+                initialPathname={initialPathname}
+                initialSearch={initialSearch}
+              />
+            }
+          />
+        </div>
       </div>
     </header>
   );
