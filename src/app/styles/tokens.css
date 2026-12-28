@@ -17,6 +17,8 @@
   --motion-page: 480ms;
   --ease-rail: cubic-bezier(.22, 1, .36, 1);
   --rr-track-dirt: #E3D3BD;
+  --rr-track-turf: #C6DBBD;
+  --rr-track-synthetic: #D3DBD6;
   font-size: 112.5%;
   view-transition-name: none;
 }
@@ -40,4 +42,6 @@ html[data-contrast='high'] {
   --color-rule: #000000;
   --color-finish: #8B0000;
   --rr-track-dirt: #FFFFFF;
+  --rr-track-turf: #FFFFFF;
+  --rr-track-synthetic: #FFFFFF;
 }

@@ -7,6 +7,7 @@ import { zenKakuGothicNew } from '@/app/fonts';
 import { routing } from '@/i18n/routing';
 import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
 import { LocaleDocumentSync } from '@/ui/locale-document-sync';
+import { MotionRuntime } from '@/ui/motion';
 import { RouteAnnouncer } from '@/ui/route-announcer';
 import { SiteFooter } from '@/ui/site-footer';
 import { SiteHeader } from '@/ui/site-header';
@@ -48,12 +49,13 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider>
       <LocaleDocumentSync locale={locale} jaFontClass={zenKakuGothicNew.variable} />
+      <MotionRuntime />
       <ViewTransition
         enter={{ 'locale-switch': 'locale-switch', default: 'none' }}
         exit={{ 'locale-switch': 'locale-switch', default: 'none' }}
         default="none"
       >
-        <div className="flex min-h-screen flex-col">
+        <div className={`flex min-h-screen flex-col ${zenKakuGothicNew.variable}`}>
           <SiteHeader skipLabel={tNav('skipToContent')} />
           <RouteAnnouncer />
           <main id="main" tabIndex={-1} className="flex-1">

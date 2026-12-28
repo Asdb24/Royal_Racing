@@ -1,11 +1,21 @@
-import { expect, it } from 'vitest';
-import en from '../../messages/en.json';
-import ja from '../../messages/ja.json';
-import vi from '../../messages/vi.json';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { createTranslator } from 'next-intl';
+import { describe, expect, it } from 'vitest';
+import {
+  MESSAGE_GROUPS,
+  loadLocaleGroupMessages,
+  loadMessages,
+  type AppMessages,
+  type MessageGroup,
+} from './messages';
 
 type MessageRecord = Record<string, unknown>;
 
-const CATALOGS = { en, ja, vi } as const;
+function readGroupSync(locale: 'en' | 'ja' | 'vi', group: MessageGroup): MessageRecord {
+  const filePath = path.resolve(process.cwd(), 'messages', locale, `${group}.json`);
+  return JSON.parse(readFileSync(filePath, 'utf8')) as MessageRecord;
+}
 
 function flatten(obj: MessageRecord, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {};
@@ -31,93 +41,119 @@ function placeholders(text: string): string[] {
   return [...found].sort();
 }
 
-const flatByLocale = {
-  en: flatten(en),
-  ja: flatten(ja),
-  vi: flatten(vi),
-} as const;
-
 const japaneseScriptRe = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/;
 const vietnameseSpecificRe =
   /[ăâđêôơưĂÂĐÊÔƠƯáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵÁÀẢÃẠẤẦẨẪẬẮẰẲẴẶÉÈẺẼẸẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌỐỒỔỖỘỚỜỞỠỢÚÙỦŨỤỨỪỬỮỰÝỲỶỸỴ]/;
 const kanjiOnlyRe = /^[\u4E00-\u9FFF\u3005]+$/;
 const hiraganaOnlyRe = /^[\u3040-\u309F\u30FC]+$/;
+const bannedPatterns = [/foundation build/i, /coming next/i, /土台/, /準備中/, /nền móng/i, /sắp mở/i];
 
-it('has the exact same keys across all three languages', () => {
-  const expected = Object.keys(flatByLocale.en).sort();
-  expect(Object.keys(flatByLocale.ja).sort()).toEqual(expected);
-  expect(Object.keys(flatByLocale.vi).sort()).toEqual(expected);
-});
+const groupsByLocale = {
+  en: Object.fromEntries(MESSAGE_GROUPS.map((g) => [g, readGroupSync('en', g)])) as Record<
+    MessageGroup,
+    MessageRecord
+  >,
+  ja: Object.fromEntries(MESSAGE_GROUPS.map((g) => [g, readGroupSync('ja', g)])) as Record<
+    MessageGroup,
+    MessageRecord
+  >,
+  vi: Object.fromEntries(MESSAGE_GROUPS.map((g) => [g, readGroupSync('vi', g)])) as Record<
+    MessageGroup,
+    MessageRecord
+  >,
+};
 
-it('has the exact same placeholder variables per key', () => {
-  for (const key of Object.keys(flatByLocale.en)) {
-    const enVars = placeholders(flatByLocale.en[key]!);
-    expect(placeholders(flatByLocale.ja[key] ?? ''), `ja placeholders for ${key}`).toEqual(enVars);
-    expect(placeholders(flatByLocale.vi[key] ?? ''), `vi placeholders for ${key}`).toEqual(enVars);
-  }
-});
+function registerGroupTests(group: MessageGroup): void {
+  const flatEn = flatten(groupsByLocale.en[group]);
+  const flatJa = flatten(groupsByLocale.ja[group]);
+  const flatVi = flatten(groupsByLocale.vi[group]);
 
-it('contains no empty or whitespace-only strings', () => {
-  for (const [locale, flat] of Object.entries(flatByLocale)) {
-    for (const [key, value] of Object.entries(flat)) {
-      expect(value.trim().length, `${locale}.${key}`).toBeGreaterThan(0);
-    }
-  }
-});
+  describe(`group: ${group}`, () => {
+    it('has the exact same keys across all three languages', () => {
+      const expected = Object.keys(flatEn).sort();
+      expect(Object.keys(flatJa).sort()).toEqual(expected);
+      expect(Object.keys(flatVi).sort()).toEqual(expected);
+    });
 
-it('contains no Japanese script in en or vi (except nav.switchToJa)', () => {
-  for (const locale of ['en', 'vi'] as const) {
-    for (const [key, value] of Object.entries(flatByLocale[locale])) {
-      if (key === 'nav.switchToJa') continue;
-      expect(japaneseScriptRe.test(value), `${locale}.${key}: "${value}"`).toBe(false);
-    }
-  }
-});
+    it('has the exact same placeholder variables per key', () => {
+      for (const key of Object.keys(flatEn)) {
+        const enVars = placeholders(flatEn[key]!);
+        expect(placeholders(flatJa[key] ?? ''), `ja placeholders for ${group}.${key}`).toEqual(enVars);
+        expect(placeholders(flatVi[key] ?? ''), `vi placeholders for ${group}.${key}`).toEqual(enVars);
+      }
+    });
 
-it('contains no Vietnamese diacritics in en or ja (except nav.switchToVi)', () => {
-  for (const locale of ['en', 'ja'] as const) {
-    for (const [key, value] of Object.entries(flatByLocale[locale])) {
-      if (key === 'nav.switchToVi') continue;
-      expect(vietnameseSpecificRe.test(value), `${locale}.${key}: "${value}"`).toBe(false);
-    }
-  }
-});
+    it('contains no empty strings, cross-script leaks, or build jargon', () => {
+      for (const [locale, flat] of [
+        ['en', flatEn],
+        ['ja', flatJa],
+        ['vi', flatVi],
+      ] as const) {
+        for (const [key, value] of Object.entries(flat)) {
+          expect(value.trim().length, `${locale}/${group}.${key}`).toBeGreaterThan(0);
+          if (locale !== 'ja' && key !== 'nav.switchToJa') {
+            expect(japaneseScriptRe.test(value), `${locale}/${group}.${key}: "${value}"`).toBe(false);
+          }
+          if (locale !== 'vi' && key !== 'nav.switchToVi') {
+            expect(vietnameseSpecificRe.test(value), `${locale}/${group}.${key}: "${value}"`).toBe(false);
+          }
+          for (const pattern of bannedPatterns) {
+            expect(pattern.test(value), `${locale}/${group}.${key} matched ${pattern}`).toBe(false);
+          }
+        }
+      }
+    });
+  });
+}
 
-it('contains no internal build jargon exposed to users', () => {
-  const bannedPatterns = [/foundation build/i, /coming next/i, /土台/, /準備中/, /nền móng/i, /sắp mở/i];
-  for (const [locale, flat] of Object.entries(flatByLocale)) {
-    for (const [key, value] of Object.entries(flat)) {
-      for (const pattern of bannedPatterns) {
-        expect(pattern.test(value), `${locale}.${key} matched ${pattern}`).toBe(false);
+it('defines no duplicate top-level namespaces across groups', () => {
+  for (const locale of ['en', 'ja', 'vi'] as const) {
+    const seen = new Map<string, MessageGroup>();
+    for (const group of MESSAGE_GROUPS) {
+      for (const ns of Object.keys(groupsByLocale[locale][group])) {
+        expect(seen.has(ns), `duplicate namespace "${ns}" in ${locale}/${group} and ${seen.get(ns)}`).toBe(false);
+        seen.set(ns, group);
       }
     }
   }
 });
 
-it('uses identical labels for identical link destinations across all locales (WCAG 3.2.4)', () => {
-  for (const [locale, catalog] of Object.entries(CATALOGS)) {
+for (const group of MESSAGE_GROUPS) {
+  registerGroupTests(group);
+}
+
+it('loads and merges all 8 groups through the single loader', async () => {
+  const [grouped, merged] = await Promise.all([
+    loadLocaleGroupMessages('en'),
+    loadMessages('en'),
+  ]);
+  expect(Object.keys(grouped).sort()).toEqual([...MESSAGE_GROUPS].sort());
+  expect(merged.nav.home).toBe('Home');
+  expect(merged.common.source.label).toBe('Source');
+  expect(merged.season.heading).toBe('Season calendar');
+  expect(merged.glossary.items.jump.note).toBe('J·G1 to J·G3');
+});
+
+it('uses identical labels for identical link destinations across all locales (WCAG 3.2.4)', async () => {
+  for (const locale of ['en', 'ja', 'vi'] as const) {
+    const catalog = await loadMessages(locale);
     expect(catalog.footer.glossary, `${locale} footer.glossary`).toBe(catalog.nav.glossary);
     expect(catalog.home.glossaryLink, `${locale} home.glossaryLink`).toBe(catalog.nav.glossary);
     expect(catalog.help.glossaryLink, `${locale} help.glossaryLink`).toBe(catalog.nav.glossary);
-    expect(catalog.footer.accessibility, `${locale} footer.accessibility`).toBe(
-      catalog.nav.accessibility,
-    );
-    expect(catalog.help.accessibilityLink, `${locale} help.accessibilityLink`).toBe(
-      catalog.nav.accessibility,
-    );
+    expect(catalog.footer.accessibility, `${locale} footer.accessibility`).toBe(catalog.nav.accessibility);
+    expect(catalog.help.accessibilityLink, `${locale} help.accessibilityLink`).toBe(catalog.nav.accessibility);
     expect(catalog.footer.help, `${locale} footer.help`).toBe(catalog.nav.help);
     expect(catalog.notFound.helpLink, `${locale} notFound.helpLink`).toBe(catalog.nav.help);
     expect(catalog.home.heroCta, `${locale} home.heroCta`).toBe(catalog.footer.howToBuy);
     expect(catalog.glossary.backHome, `${locale} glossary.backHome`).toBe(catalog.nav.home);
-    expect(catalog.accessibility.backHome, `${locale} accessibility.backHome`).toBe(
-      catalog.nav.home,
-    );
+    expect(catalog.accessibility.backHome, `${locale} accessibility.backHome`).toBe(catalog.nav.home);
     expect(catalog.help.backHome, `${locale} help.backHome`).toBe(catalog.nav.home);
     expect(catalog.notFound.backHome, `${locale} notFound.backHome`).toBe(catalog.nav.home);
   }
 });
 
-it('places furigana only on kanji compounds in Japanese glossary terms', () => {
+it('places furigana only on kanji compounds in Japanese glossary terms', async () => {
+  const ja = await loadMessages('ja');
   const rubyPattern = /\[([^\]|]+)\|([^\]]+)\]/g;
   for (const [key, item] of Object.entries(ja.glossary.items)) {
     const matches = [...item.term.matchAll(rubyPattern)];
@@ -128,9 +164,32 @@ it('places furigana only on kanji compounds in Japanese glossary terms', () => {
       const base = match[1] ?? '';
       const reading = match[2] ?? '';
       expect(kanjiOnlyRe.test(base), `base "${base}" in ja.glossary.items.${key}`).toBe(true);
-      expect(hiraganaOnlyRe.test(reading), `reading "${reading}" in ja.glossary.items.${key}`).toBe(
-        true,
-      );
+      expect(hiraganaOnlyRe.test(reading), `reading "${reading}" in ja.glossary.items.${key}`).toBe(true);
     }
   }
+});
+
+it('enforces typed message keys via next-intl AppConfig', async () => {
+  const messages: AppMessages = await loadMessages('en');
+  const t = createTranslator({ locale: 'en', messages, namespace: 'common.source' });
+  expect(t('label')).toBe('Source');
+  // @ts-expect-error invalid message key must fail type checking
+  expect(() => t('doesNotExist')).not.toBeUndefined();
+});
+
+it('contains no em-dash or en-dash characters in any message value (L1)', () => {
+  for (const locale of ['en', 'ja', 'vi'] as const) {
+    for (const group of MESSAGE_GROUPS) {
+      const flat = flatten(groupsByLocale[locale][group]);
+      for (const [key, value] of Object.entries(flat)) {
+        expect(value, `${locale}/${group}.${key}`).not.toMatch(/[\u2013\u2014]/);
+      }
+    }
+  }
+});
+
+it('defines notFound.backSeason across all three locales (M10)', () => {
+  expect((groupsByLocale.en.common.notFound as Record<string, string>).backSeason).toBe('Browse season schedule');
+  expect((groupsByLocale.ja.common.notFound as Record<string, string>).backSeason).toBe('シーズン日程を見る');
+  expect((groupsByLocale.vi.common.notFound as Record<string, string>).backSeason).toBe('Xem lịch đua mùa giải');
 });

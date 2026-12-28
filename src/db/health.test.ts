@@ -1,11 +1,20 @@
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
-import { expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { Db } from './client';
 import { checkDatabase } from './health';
 
+let client: PGlite;
+
+beforeAll(async () => {
+  client = new PGlite();
+  await client.waitReady;
+});
+
+afterAll(() => client.close());
+
 it('trả true khi database trả lời', async () => {
-  expect(await checkDatabase(drizzle(new PGlite()) as unknown as Db)).toBe(true);
+  expect(await checkDatabase(drizzle(client) as unknown as Db)).toBe(true);
 });
 
 it('trả false thay vì treo', async () => {

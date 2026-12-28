@@ -1,0 +1,203 @@
+slug,name_en,name_ja,venue_slug,on_date,date_status,grade,pending_grade,local_grade,surface,distance_m,obstacle,start_local,source_url
+kawasaki-milers,Kawasaki Milers,川崎マイラーズ,kawasaki,2027-01-02,confirmed,,,SIII,dirt,1600,false,,https://www.kawasaki-keiba.jp/race/graded_race/single.html
+shinshun-sho,Shinshun Sho,新春賞,sonoda,2027-01-02,confirmed,,,重賞I,dirt,1870,false,,https://www.sonoda-himeji.jp/race/grade/
+nagoya-kinen,Nagoya Kinen,名古屋記念,nagoya,2027-01-05,confirmed,,,SPI,dirt,1700,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+new-year-cup,New Year Cup,ニューイヤーカップ,urawa,2027-01-06,tentative,,,SIII,dirt,1500,false,,https://www.urawa-keiba.jp/race/graded_race/
+saga-wakakoma-sho,Saga Wakakoma Sho,佐賀若駒賞,saga,2027-01-07,confirmed,,,重賞,dirt,1750,false,,https://www.sagakeiba.net/raceinfo/grade/
+shinshun-pegasus-cup,Shinshun Pegasus Cup,新春ペガサスカップ,nagoya,2027-01-14,confirmed,,,SPII,dirt,1700,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+kounotori-sho,Kounotori Sho,コウノトリ賞,sonoda,2027-01-14,tentative,,,重賞I,dirt,1870,false,,https://www.sonoda-himeji.jp/race/grade/?p=4
+gold-sprint-saga,Gold Sprint,ゴールドスプリント,saga,2027-01-16,confirmed,,,重賞,dirt,1300,false,,https://www.sagakeiba.net/raceinfo/grade/
+hochi-grand-prix-cup,Hochi Grand Prix Cup,報知グランプリカップ,funabashi,2027-01-21,tentative,,,SIII,dirt,1800,false,,https://www.f-keiba.com/race/dirtgrade/
+hyogo-queen-selection,Hyogo Queen Selection,兵庫クイーンセレクション,himeji,2027-01-21,tentative,,,重賞II,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+hanafubuki-sho,Hanafubuki Sho,花吹雪賞,saga,2027-01-24,confirmed,,,重賞,dirt,1800,false,,https://www.sagakeiba.net/raceinfo/grade/
+umemizuki-hai,Umemizuki Hai,梅見月杯,nagoya,2027-01-28,confirmed,,,SPI,dirt,1500,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+hyogo-winter-cup,Hyogo Winter Cup,兵庫ウインターカップ,himeji,2027-02-10,tentative,,,重賞I,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+hyogo-youth-cup,Hyogo Youth Cup,兵庫ユースカップ,himeji,2027-02-18,tentative,,,重賞II,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+jungfrau-sho,Jungfrau Sho,ユングフラウ賞,urawa,2027-02-24,tentative,,,SII,dirt,1400,false,,https://www.urawa-keiba.jp/race/graded_race/
+hyogo-wakakoma-sho,Hyogo Wakakoma Sho,兵庫若駒賞,himeji,2027-02-25,tentative,,,重賞I,dirt,1800,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+spring-cup-nagoya,Spring Cup,スプリングカップ,nagoya,2027-02-25,confirmed,,,SPI,dirt,1700,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+tanpopo-sho,Tanpopo Sho,たんぽぽ賞,saga,2027-02-25,confirmed,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+hien-sho,Hien Sho,飛燕賞,saga,2027-03-07,confirmed,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+spring-cup-mizusawa,Spring Cup,スプリングカップ,mizusawa,2027-03-08,confirmed,,,M2,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+next-star-higashinihon,Next Star Higashinihon,ネクストスター東日本,funabashi,2027-03-11,tentative,,,SIII,dirt,1200,false,,https://www.f-keiba.com/race/dirtgrade/
+shirasagi-sho-himeji,Shirasagi Sho,白鷺賞,himeji,2027-03-11,tentative,,,重賞I,dirt,2000,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+wakakusa-sho-donko-kinen,Wakakusa Sho Donko Kinen,若草賞土古記念,nagoya,2027-03-11,confirmed,,,SPI,dirt,1500,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+komagata-sho,Komagata Sho,駒形賞,mizusawa,2027-03-14,confirmed,,,M3,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+kyushu-crown,Kyushu Crown,九州クラウン,saga,2027-03-14,confirmed,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+oka-sho-urawa,Oka Sho,桜花賞,urawa,2027-03-17,tentative,,,SI,dirt,1500,false,,https://www.urawa-keiba.jp/race/graded_race/
+kanazawa-kaimaku-kinen,Kanazawa Keiba Kaimaku Kinen,金沢競馬開幕記念,kanazawa,2027-03-18,confirmed,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+ayame-sho,Ayame Sho,あやめ賞,mizusawa,2027-03-22,confirmed,,,M2,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+next-star-nakanihon,Next Star Nakanihon,ネクストスター中日本,nagoya,2027-03-25,confirmed,,,重賞,dirt,1400,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+oyama-gobo-sho,Oyama Gobo Sho,尾山御坊賞,kanazawa,2027-03-28,confirmed,,,重賞,dirt,1700,false,,https://www.kanazawakeiba.com/race/page-35300/
+hakurei-sho,Hakurei Sho,白嶺賞,mizusawa,2027-03-28,confirmed,,,M3,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+hagakure-daishoten,Hagakure Daishoten,はがくれ大賞典,saga,2027-03-28,confirmed,,,重賞,dirt,2000,false,,https://www.sagakeiba.net/raceinfo/grade/
+keiseihai-grand-milers,Keiseihai Grand Milers,京成盃グランドマイラーズ,funabashi,2027-03-30,tentative,,,SI,dirt,1600,false,,https://www.f-keiba.com/race/dirtgrade/
+kikusui-sho,Kikusui Sho,菊水賞,sonoda,2027-04-01,tentative,,,重賞I,dirt,1700,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+next-star-kitanihon,Next Star Kitanihon,ネクストスター北日本,mizusawa,2027-04-04,tentative,,,M1,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+le-printemps-sho,Le Printemps Sho,ル・プランタン賞,saga,2027-04-04,tentative,,,重賞,dirt,1800,false,,https://www.sagakeiba.net/raceinfo/grade/
+tokai-oka-sho,Tokai Oka Sho,東海桜花賞,nagoya,2027-04-06,tentative,,,SPI,dirt,2100,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+tokai-queen-cup,Tokai Queen Cup,東海クイーンカップ,nagoya,2027-04-08,tentative,,,SPI,dirt,1700,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+saga-gabai-sprint,Saga Gabai Sprint,佐賀がばいスプリント,saga,2027-04-11,tentative,,,重賞,dirt,1300,false,,https://www.sagakeiba.net/raceinfo/grade/
+akamatsu-hai,Akamatsu Hai,赤松杯,mizusawa,2027-04-13,tentative,,,M2,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+nishinihon-classic,Nishinihon Classic,西日本クラシック,sonoda,2027-04-15,tentative,,,重賞I,dirt,1870,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+notokirishima-sho,Notokirishima Sho,ノトキリシマ賞,kanazawa,2027-04-18,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+rusuhai-hidaka-sho,Rusuhai Hidaka Sho,留守杯日高賞,mizusawa,2027-04-18,tentative,,,M1,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+saga-joka-sprint,Saga Joka Sprint,佐賀城下スプリント,saga,2027-04-18,tentative,,,重賞,dirt,1300,false,,https://www.sagakeiba.net/raceinfo/grade/
+kanazawa-spring-cup,Kanazawa Spring Cup,金沢スプリングカップ,kanazawa,2027-04-20,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+shirasagi-sho-urawa,Shirasagi Sho,しらさぎ賞,urawa,2027-04-21,tentative,,,SIII,dirt,1400,false,,https://www.urawa-keiba.jp/race/graded_race/
+etoile-sho,Etoile Sho,エトワール賞,monbetsu,2027-04-22,tentative,,,H3,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+saga-venus-cup,Saga Venus Cup,佐賀ヴィーナスカップ,saga,2027-04-25,tentative,,,重賞,dirt,1750,false,,https://www.sagakeiba.net/raceinfo/grade/
+kurikoma-sho,Kurikoma Sho,栗駒賞,mizusawa,2027-04-27,tentative,,,M3,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+hokuto-hai,Hokuto Hai,北斗盃,monbetsu,2027-04-29,tentative,,,H3,dirt,1600,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+toshiie-hai,Toshiie Hai,利家盃,kanazawa,2027-05-02,tentative,,,重賞,dirt,2000,false,,https://www.kanazawakeiba.com/race/page-35300/
+saga-satsuki-sho,Saga Satsuki Sho,佐賀皐月賞,saga,2027-05-02,tentative,,,重賞,dirt,1800,false,,https://www.sagakeiba.net/raceinfo/grade/
+hyogo-daishoten,Hyogo Daishoten,兵庫大賞典,sonoda,2027-05-03,tentative,,,重賞I,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+diamond-cup,Diamond Cup,ダイヤモンドカップ,morioka,2027-05-04,tentative,,,M1,dirt,1800,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+shuntei-sho,Shuntei Sho,駿蹄賞,nagoya,2027-05-04,tentative,,,SPI,dirt,2000,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+hyogo-yushun,Hyogo Yushun,兵庫優駿,sonoda,2027-05-04,tentative,,,重賞I,dirt,1870,false,,https://www.sonoda-himeji.jp/race/grade/?p=3
+tokyo-wan-cup,Tokyo Wan Cup,東京湾カップ,funabashi,2027-05-05,tentative,,,SII,dirt,1700,false,,https://www.f-keiba.com/race/dirtgrade/
+cosmo-bulk-kinen,Cosmo Bulk Kinen,コスモバルク記念,monbetsu,2027-05-05,tentative,,,H2,dirt,1800,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+kitanippon-shimbun-hai,Kitanippon Shimbun Hai,北日本新聞杯,kanazawa,2027-05-09,tentative,,,重賞,dirt,1700,false,,https://www.kanazawakeiba.com/race/page-35300/
+cyanmore-kinen,Cyanmore Kinen,シアンモア記念,morioka,2027-05-09,tentative,,,M1,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+saga-spring-cup,Saga Spring Cup,佐賀スプリングカップ,saga,2027-05-09,tentative,,,重賞,dirt,1800,false,,https://www.sagakeiba.net/raceinfo/grade/
+fraulein-sprint,Fraulein Sprint,フロイラインスプリント,monbetsu,2027-05-13,tentative,,,H3,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+nojigiku-sho,Nojigiku Sho,のじぎく賞,sonoda,2027-05-13,tentative,,,重賞I,dirt,1700,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+omatsu-no-kata-sho,Omatsu no Kata Sho,お松の方賞,kanazawa,2027-05-16,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+ihatov-mile,Ihatov Mile,イーハトーブマイル,morioka,2027-05-16,tentative,,,M3,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+saga-kasasagi-sprint,Saga Kasasagi Sprint,佐賀かささぎスプリント,saga,2027-05-16,tentative,,,重賞,dirt,1300,false,,https://www.sagakeiba.net/raceinfo/grade/
+asunaro-sho,Asunaro Sho,あすなろ賞,morioka,2027-05-23,tentative,,,M3,dirt,1800,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+platinum-cup-urawa,Platinum Cup,プラチナカップ,urawa,2027-05-26,tentative,,,SIII,dirt,1400,false,,https://www.urawa-keiba.jp/race/graded_race/
+hidakaso-cup,Hidakaso Cup,ヒダカソウカップ,monbetsu,2027-05-27,tentative,,,H3,dirt,1600,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+hyakumangoku-sho,Hyakumangoku Sho,百万石賞,kanazawa,2027-05-30,tentative,,,重賞,dirt,2100,false,,https://www.kanazawakeiba.com/race/page-35300/
+tohoku-yushun,Tohoku Yushun,東北優駿,mizusawa,2027-05-30,tentative,,,M1,dirt,2000,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+kyushu-yushun-eijo-sho,Kyushu Yushun Eijo Sho,九州優駿栄城賞,saga,2027-05-30,tentative,,,重賞,dirt,2000,false,,https://www.sagakeiba.net/raceinfo/grade/
+wakashio-sprint,Wakashio Sprint,若潮スプリント,funabashi,2027-06-03,tentative,,,SIII,dirt,1200,false,,https://www.f-keiba.com/race/dirtgrade/
+grand-chariot-monbetsu-sprint,Grand Chariot Monbetsu Sprint,グランシャリオ門別スプリント,monbetsu,2027-06-03,tentative,,,H3,dirt,1000,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+tokai-yushun,Tokai Yushun,東海優駿,nagoya,2027-06-03,tentative,,,SPI,dirt,2100,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+rokko-hai,Rokko Hai,六甲盃,sonoda,2027-06-03,tentative,,,重賞I,dirt,1870,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+hayachine-sho,Hayachine Sho,早池峰賞,mizusawa,2027-06-06,tentative,,,M2,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+saga-okan-sho,Saga Okan Sho,佐賀王冠賞,saga,2027-06-06,tentative,,,重賞,dirt,2000,false,,https://www.sagakeiba.net/raceinfo/grade/
+ishikawa-yushun,Ishikawa Yushun,石川優駿,kanazawa,2027-06-08,tentative,,,重賞,dirt,2000,false,,https://www.kanazawakeiba.com/race/page-35300/
+hokkai-yushun,Hokkai Yushun,北海優駿,monbetsu,2027-06-10,tentative,,,H1,dirt,2000,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+nihonkai-sprint,Nihonkai Sprint,日本海スプリント,kanazawa,2027-06-13,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+winner-cup,Winner Cup,ウイナーカップ,mizusawa,2027-06-13,tentative,,,M3,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+eikan-sho,Eikan Sho,栄冠賞,monbetsu,2027-06-16,tentative,,,H2,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+akarenga-kinen,Akarenga Kinen,赤レンガ記念,monbetsu,2027-06-17,tentative,,,H3,dirt,2000,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+triton-soha,Triton Soha,トリトン争覇,nagoya,2027-06-17,tentative,,,SPII,dirt,1500,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+sonoda-fc-sprint,Sonoda FC Sprint,園田FCスプリント,sonoda,2027-06-17,tentative,,,重賞II,dirt,820,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+ichijo-kinen-michinoku-daishoten,Ichijo Kinen Michinoku Daishoten,一條記念みちのく大賞典,mizusawa,2027-06-20,tentative,,,M1,dirt,2000,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+yoshinogari-kinen,Yoshinogari Kinen,吉野ヶ里記念,saga,2027-06-20,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+fraulein-cup,Fraulein Cup,フロイラインカップ,monbetsu,2027-06-24,tentative,,,H3,dirt,1700,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+kanazawa-summer-cup,Kanazawa Summer Cup,金沢サマーカップ,kanazawa,2027-06-27,tentative,,,重賞,dirt,1700,false,,https://www.kanazawakeiba.com/race/page-35300/
+sapphire-sho,Sapphire Sho,サファイア賞,morioka,2027-06-27,tentative,,,M3,turf,1700,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+hayate-sprint,Hayate Sprint,ハヤテスプリント,morioka,2027-06-29,tentative,,,M2,dirt,1200,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+kenrokuen-sprint,Kenrokuen Sprint,兼六園スプリント,kanazawa,2027-07-04,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+sekirei-sho,Sekirei Sho,せきれい賞,morioka,2027-07-04,tentative,,,M2,turf,2400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+saga-youth-sprint,Saga Youth Sprint,佐賀ユーススプリント,saga,2027-07-04,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+ganju-sho,Ganju Sho,岩鷲賞,morioka,2027-07-06,tentative,,,M2,dirt,1200,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+seiun-sho,Seiun Sho,星雲賞,monbetsu,2027-07-08,tentative,,,H3,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+hyogo-summer-queen-sho,Hyogo Summer Queen Sho,兵庫サマークイーン賞,sonoda,2027-07-09,tentative,,,重賞I,dirt,1700,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+kaga-yuzen-sho,Kaga Yuzen Sho,加賀友禅賞,kanazawa,2027-07-11,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+yamabiko-sho,Yamabiko Sho,やまびこ賞,morioka,2027-07-11,tentative,,,M2,dirt,1800,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+north-queen-cup,North Queen Cup,ノースクイーンカップ,monbetsu,2027-07-15,tentative,,,H2,dirt,1800,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+kirishima-sho,Kirishima Sho,霧島賞,saga,2027-07-15,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+kanazawa-castle-nezumitamon-sho,Kanazawa Castle Nezumitamon Sho,金沢城鼠多門賞,kanazawa,2027-07-18,tentative,,,重賞,dirt,1900,false,,https://www.kanazawakeiba.com/race/page-35300/
+ishigaki-milers,Ishigaki Milers,いしがきマイラーズ,morioka,2027-07-18,tentative,,,M3,turf,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+lily-cup,Lily Cup,リリーカップ,monbetsu,2027-07-21,tentative,,,H3,dirt,1000,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+okan-sho,Okan Sho,王冠賞,monbetsu,2027-07-22,tentative,,,H2,dirt,1800,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+noto-fukko-kinen-hyakumangoku-kagayaki-nighter-sho,Noto Fukko Kinen Hyakumangoku Kagayaki Nighter Sho,能登復興祈念 百万石かがやきナイター賞,kanazawa,2027-07-25,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+wakaayu-sho,Wakaayu Sho,若鮎賞,morioka,2027-07-25,tentative,,,M3,turf,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+opal-cup-morioka,Opal Cup,オパールカップ,morioka,2027-07-27,tentative,,,M2,turf,1700,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+meiko-hai,Meiko Hai,名港盃,nagoya,2027-07-27,tentative,,,SPI,dirt,1700,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+asahidake-sho,Asahidake Sho,旭岳賞,monbetsu,2027-07-28,tentative,,,H3,dirt,1600,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+polaris-summer-sprint,Polaris Summer Sprint,ポラリスサマースプリント,monbetsu,2027-07-29,tentative,,,H3,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+fairy-cup-morioka,Fairy Cup,フェアリーカップ,morioka,2027-08-01,tentative,,,M3,dirt,1800,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+narashino-kiratto-sprint,Narashino Kiratto Sprint,習志野きらっとスプリント,funabashi,2027-08-05,tentative,,,SII,dirt,1000,false,,https://www.f-keiba.com/race/dirtgrade/
+sapporo-classic-cup,Sapporo Classic Cup,サッポロクラシックカップ,monbetsu,2027-08-05,tentative,,,H3,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+himawari-sho,Himawari Sho,ひまわり賞,morioka,2027-08-08,tentative,,,M1,dirt,1800,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+yomiuri-ladies-hai,Yomiuri Ladies Hai,読売レディス杯,kanazawa,2027-08-10,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+rookies-summer-cup,Rookies Summer Cup,ルーキーズサマーカップ,urawa,2027-08-10,tentative,,,SIII,dirt,1400,false,,https://www.urawa-keiba.jp/race/graded_race/
+settsu-hai,Settsu Hai,摂津盃,sonoda,2027-08-13,tentative,,,重賞I,dirt,1700,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+iwate-ken-chijihai-oro-cup,Iwate-ken Chijihai ORO Cup,岩手県知事杯OROカップ,morioka,2027-08-17,tentative,,,M1,turf,1700,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+fleur-cup,Fleur Cup,フルールカップ,monbetsu,2027-08-18,tentative,,,H3,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+breeders-gold-junior-cup,Breeders' Gold Junior Cup,ブリーダーズゴールドジュニアカップ,monbetsu,2027-08-19,tentative,,,H2,dirt,1700,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+bay-sprint,Bay Sprint,ベイスプリント,nagoya,2027-08-19,tentative,,,SPII,dirt,920,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+junior-grand-prix-morioka,Junior Grand Prix,ジュニアグランプリ,morioka,2027-08-22,tentative,,,M1,turf,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+kyushu-championship,Kyushu Championship,九州チャンピオンシップ,saga,2027-08-22,tentative,,,重賞,dirt,1750,false,,https://www.sagakeiba.net/raceinfo/grade/
+inuwashi-sho,Inuwashi Sho,イヌワシ賞,kanazawa,2027-08-24,tentative,,,重賞,dirt,2000,false,,https://www.kanazawakeiba.com/race/page-35300/
+furioso-legend-cup,Furioso Legend Cup,フリオーソレジェンドカップ,funabashi,2027-08-25,tentative,,,SIII,dirt,1800,false,,https://www.f-keiba.com/race/dirtgrade/
+beautiful-dreamer-cup,Beautiful Dreamer Cup,ビューチフルドリーマーカップ,morioka,2027-08-29,tentative,,,M1,dirt,2000,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+akizakura-sho,Akizakura Sho,秋桜賞,nagoya,2027-09-02,tentative,,,SPI,dirt,1700,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+ishikawa-tv-hai,Ishikawa TV Hai,石川テレビ杯,kanazawa,2027-09-05,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+beginners-cup,Beginners Cup,ビギナーズカップ,mizusawa,2027-09-05,tentative,,,M3,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+kyushu-junior-champion,Kyushu Junior Champion,九州ジュニアチャンピオン,saga,2027-09-05,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+thoroughbred-daishoten,Thoroughbred Daishoten,サラブレッド大賞典,kanazawa,2027-09-12,tentative,,,重賞,dirt,2000,false,,https://www.kanazawakeiba.com/race/page-35300/
+seiran-sho,Seiran Sho,青藍賞,mizusawa,2027-09-12,tentative,,,M2,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+floral-cup,Floral Cup,フローラルカップ,monbetsu,2027-09-16,tentative,,,H3,dirt,1600,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+aki-no-kura,Aki no Kura,秋の鞍,nagoya,2027-09-16,tentative,,,SPI,dirt,1500,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+sonoda-princess-cup,Sonoda Princess Cup,園田プリンセスカップ,sonoda,2027-09-16,tentative,,,重賞II,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+kanazawa-tsuzumimon-sho,Kanazawa Tsuzumimon Sho,金沢鼓門賞,kanazawa,2027-09-20,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+autumn-tiara,Autumn Tiara,オータムティアラ,mizusawa,2027-09-20,tentative,,,M1,dirt,1900,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+upopoi-autumn-sprint,Upopoi Autumn Sprint,ウポポイオータムスプリント,monbetsu,2027-09-21,tentative,,,H2,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+mizuho-sho,Mizuho Sho,瑞穂賞,monbetsu,2027-09-22,tentative,,,H2,dirt,1800,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+hyogo-juvenile-cup,Hyogo Juvenile Cup,兵庫ジュベナイルカップ,sonoda,2027-09-22,tentative,,,重賞II,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+sonoda-challenge-cup,Sonoda Challenge Cup,園田チャレンジカップ,sonoda,2027-09-24,tentative,,,重賞II,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+venus-sprint,Venus Sprint,ヴィーナススプリント,mizusawa,2027-09-26,tentative,,,M3,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+lotus-crown-sho,Lotus Crown Sho,ロータスクラウン賞,saga,2027-09-26,tentative,,,重賞,dirt,1860,false,,https://www.sagakeiba.net/raceinfo/grade/
+sunrise-cup,Sunrise Cup,サンライズカップ,monbetsu,2027-09-29,tentative,,,H1,dirt,1800,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+next-star-monbetsu,Next Star Monbetsu,ネクストスター門別,monbetsu,2027-09-30,tentative,,,H1,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+himeyama-kikka-sho,Himeyama Kikka Sho,姫山菊花賞,sonoda,2027-09-30,tentative,,,重賞I,dirt,1700,false,,https://www.sonoda-himeji.jp/race/grade/?p=2
+kanazawa-cinderella-cup,Kanazawa Cinderella Cup,金沢シンデレラカップ,kanazawa,2027-10-03,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+wakakoma-sho,Wakakoma Sho,若駒賞,morioka,2027-10-03,tentative,,,M2,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+kanazawa-queen-sho,Kanazawa Queen Sho,金沢クイーン賞,kanazawa,2027-10-05,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+grand-chariot-queens,Grand Chariot Queens,グランシャリオクイーンズ,monbetsu,2027-10-07,tentative,,,H3,dirt,1700,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+topaz-cup,Topaz Cup,トパーズカップ,morioka,2027-10-11,tentative,,,M2,dirt,1800,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+next-star-saga,Next Star Saga,ネクストスター佐賀,saga,2027-10-11,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+gold-soha,Gold Soha,ゴールド争覇,nagoya,2027-10-14,tentative,,,SPI,dirt,1500,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+sonoda-autumn-trophy,Sonoda Autumn Trophy,園田オータムトロフィー,sonoda,2027-10-14,tentative,,,重賞I,dirt,1700,false,,https://www.sonoda-himeji.jp/race/grade/
+kanazawa-sprint-cup,Kanazawa Sprint Cup,金沢スプリントカップ,kanazawa,2027-10-17,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+next-star-morioka,Next Star Morioka,ネクストスター盛岡,morioka,2027-10-17,tentative,,,M1,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+saga-autumn-sprint,Saga Autumn Sprint,佐賀オータムスプリント,saga,2027-10-17,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+next-star-kanazawa,Next Star Kanazawa,ネクストスター金沢,kanazawa,2027-10-19,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+saitama-eikan,Saitama Eikan,埼玉栄冠,urawa,2027-10-20,tentative,,,SIII,dirt,2000,false,,https://www.urawa-keiba.jp/race/graded_race/
+blossom-cup,Blossom Cup,ブロッサムカップ,monbetsu,2027-10-21,tentative,,,H2,dirt,1700,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+hyogo-gold-cup,Hyogo Gold Cup,兵庫ゴールドカップ,sonoda,2027-10-22,tentative,,,重賞I,dirt,1230,false,,https://www.sonoda-himeji.jp/race/grade/
+kizuna-cup,Kizuna Cup,絆カップ,morioka,2027-10-24,tentative,,,M2,dirt,1200,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+next-star-nagoya,Next Star Nagoya,ネクストスター名古屋,nagoya,2027-10-28,tentative,,,重賞,dirt,1500,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+next-star-sonoda,Next Star Sonoda,ネクストスター園田,sonoda,2027-10-28,tentative,,,重賞I,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/
+hyogo-queen-cup,Hyogo Queen Cup,兵庫クイーンカップ,sonoda,2027-10-29,tentative,,,重賞II,dirt,1870,false,,https://www.sonoda-himeji.jp/race/grade/
+princess-cup-morioka,Princess Cup,プリンセスカップ,morioka,2027-10-31,tentative,,,M1,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+kyushu-daishoten,Kyushu Daishoten,九州大賞典,saga,2027-10-31,tentative,,,重賞,dirt,2500,false,,https://www.sagakeiba.net/raceinfo/grade/
+kagayaki-sprint,Kagayaki Sprint,かがやきスプリント,kanazawa,2027-11-02,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+hokkaido-nisai-sprint,Hokkaido Nisai Sprint,北海道2歳スプリント,monbetsu,2027-11-02,tentative,,,H1,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+heiwa-sho,Heiwa Sho,平和賞,funabashi,2027-11-03,tentative,,,SIII,dirt,1600,false,,https://www.f-keiba.com/race/dirtgrade/
+doei-sprint,Doei Sprint,道営スプリント,monbetsu,2027-11-03,tentative,,,H1,dirt,1200,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+kusunoki-sho,Kusunoki Sho,楠賞,sonoda,2027-11-03,tentative,,,重賞I,dirt,1400,false,,https://www.sonoda-himeji.jp/race/grade/
+doei-kinen,Doei Kinen,道営記念,monbetsu,2027-11-04,tentative,,,H1,dirt,2000,false,,https://www.hokkaidokeiba.net/racedata/g_race/
+suzuran-sho-morioka,Suzuran Sho,すずらん賞,morioka,2027-11-07,tentative,,,M3,dirt,1800,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+capella-sho-saga,Capella Sho,カペラ賞,saga,2027-11-07,tentative,,,重賞,dirt,1750,false,,https://www.sagakeiba.net/raceinfo/grade/
+tokai-kikka-sho,Tokai Kikka Sho,東海菊花賞,nagoya,2027-11-11,tentative,,,SPI,dirt,2000,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+hokkoku-okan,Hokkoku Okan,北國王冠,kanazawa,2027-11-14,tentative,,,重賞,dirt,2600,false,,https://www.kanazawakeiba.com/race/page-35300/
+nambu-koma-sho,Nambu Koma Sho,南部駒賞,mizusawa,2027-11-14,tentative,,,M1,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+winter-champion,Winter Champion,ウインターチャンピオン,saga,2027-11-14,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+kanazawa-young-champion,Kanazawa Young Champion,金沢ヤングチャンピオン,kanazawa,2027-11-16,tentative,,,重賞,dirt,1700,false,,https://www.kanazawakeiba.com/race/page-35300/
+mro-kinsho,MRO Kinsho,MRO金賞,kanazawa,2027-11-22,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+tokei-nisei-kinen,Tokei Nisei Kinen,トウケイニセイ記念,mizusawa,2027-11-22,tentative,,,M2,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+gold-wing-sho,Gold Wing Sho,ゴールドウィング賞,nagoya,2027-11-25,tentative,,,SPI,dirt,1700,false,,https://www.nagoyakeiba.com/info/program/gradedrace/index.html
+southern-star-sprint,Southern Star Sprint,サザンスタースプリント,urawa,2027-11-25,tentative,,,SIII,dirt,1400,false,,https://www.urawa-keiba.jp/race/graded_race/
+kotoji-sho,Kotoji Sho,徽軫賞,kanazawa,2027-11-28,tentative,,,重賞,dirt,1400,false,,https://www.kanazawakeiba.com/race/page-35300/
+kangiku-sho,Kangiku Sho,寒菊賞,mizusawa,2027-11-28,tentative,,,M3,dirt,1400,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+tosu-daisho,Tosu Daisho,鳥栖大賞,saga,2027-11-28,tentative,,,重賞,dirt,2000,false,,https://www.sagakeiba.net/raceinfo/grade/
+fomalhaut-sho,Fomalhaut Sho,フォーマルハウト賞,saga,2027-12-05,tentative,,,重賞,dirt,1400,false,,https://www.sagakeiba.net/raceinfo/grade/
+kitakamigawa-daishoten,Kitakamigawa Daishoten,北上川大賞典,mizusawa,2027-12-07,tentative,,,M2,dirt,2500,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+funabashi-kinen,Funabashi Kinen,船橋記念,funabashi,2027-12-08,tentative,,,SIII,dirt,1000,false,,https://www.f-keiba.com/race/dirtgrade/
+sonoda-kinpai,Sonoda Kinpai,園田金盃,sonoda,2027-12-08,tentative,,,重賞I,dirt,1870,false,,https://www.sonoda-himeji.jp/race/grade/
+chunichi-hai,Chunichi Hai,中日杯,kanazawa,2027-12-12,tentative,,,重賞,dirt,2000,false,,https://www.kanazawakeiba.com/race/page-35300/
+kyushusan-grand-prix,Kyushusan Grand Prix,九州産グランプリ,saga,2027-12-12,tentative,,,重賞,dirt,1800,false,,https://www.sagakeiba.net/raceinfo/grade/
+saga-nisai-yushun,Saga Nisai Yushun,佐賀2歳優駿,saga,2027-12-19,tentative,,,重賞,dirt,1800,false,,https://www.sagakeiba.net/raceinfo/grade/
+gold-cup-urawa,Gold Cup,ゴールドカップ,urawa,2027-12-22,tentative,,,SI,dirt,1400,false,,https://www.urawa-keiba.jp/race/graded_race/
+kanazawa-fan-select-cup,Kanazawa Fan Select Cup,金沢ファンセレクトカップ,kanazawa,2027-12-26,tentative,,,重賞,dirt,1500,false,,https://www.kanazawakeiba.com/race/page-35300/
+kimpai-mizusawa,Kimpai,金杯,mizusawa,2027-12-26,tentative,,,M2,dirt,1600,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+nakashima-kinen,Nakashima Kinen,中島記念,saga,2027-12-26,tentative,,,重賞,dirt,1800,false,,https://www.sagakeiba.net/raceinfo/grade/
+toka-sho,Toka Sho,桐花賞,mizusawa,2027-12-30,tentative,,,M1,dirt,2000,false,,https://www.iwatekeiba.or.jp/race/pattern-race/
+sonoda-junior-cup,Sonoda Junior Cup,園田ジュニアカップ,sonoda,2027-12-30,tentative,,,重賞I,dirt,1700,false,,https://www.sonoda-himeji.jp/race/grade/

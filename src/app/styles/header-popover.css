@@ -1,0 +1,99 @@
+/* Globe trigger and native language popover anchored to trigger. */
+
+.rr-lang-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rr-lang-trigger {
+  anchor-name: --rr-lang-anchor;
+  transition:
+    background-color var(--motion-fast) var(--ease-rail),
+    border-color var(--motion-fast) var(--ease-rail),
+    transform 100ms ease-out;
+}
+
+.rr-lang-trigger:active {
+  transform: scale(0.95);
+}
+
+.rr-lang-globe {
+  transform: rotate(0deg);
+  transition: transform 200ms var(--ease-rail);
+}
+
+.rr-lang-trigger[aria-expanded='true'] .rr-lang-globe,
+.rr-lang-wrap:has(.rr-lang-popover:popover-open) .rr-lang-globe {
+  transform: rotate(15deg);
+}
+
+.rr-lang-popover {
+  margin: 0;
+  padding: 0;
+  position: fixed;
+  top: 78px;
+  right: 8px;
+  left: auto;
+  min-width: 184px;
+  max-width: calc(100vw - 16px);
+  border: 1px solid var(--color-ink);
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 4px 18px rgb(13 51 35 / 0.1);
+  transform-origin: top right;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.95);
+  transition:
+    opacity 130ms var(--ease-rail),
+    transform 130ms var(--ease-rail),
+    overlay 130ms allow-discrete,
+    display 130ms allow-discrete;
+}
+
+@supports (anchor-name: --rr-lang-anchor) {
+  .rr-lang-popover {
+    position-anchor: --rr-lang-anchor;
+    top: calc(anchor(bottom) + 10px);
+    right: max(8px, anchor(right));
+    left: auto;
+    position-try-fallbacks: flip-inline, flip-block;
+  }
+}
+
+.rr-lang-popover:popover-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-duration: 200ms;
+}
+
+@starting-style {
+  .rr-lang-popover:popover-open {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.95);
+  }
+}
+
+.rr-lang-popover::backdrop {
+  background: transparent;
+}
+
+@media (prefers-contrast: more) {
+  .rr-lang-popover {
+    box-shadow: none;
+  }
+}
+
+html[data-contrast='high'] .rr-lang-popover {
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .rr-lang-popover {
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+}

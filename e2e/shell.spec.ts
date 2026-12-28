@@ -42,12 +42,15 @@ test('menu tiếng Nhật và tiếng Việt không đè nhau ở 1024px đến 
 
 test('đổi ngôn ngữ giữ trang, tham số và hash cho cả 3 ngôn ngữ', async ({ page }) => {
   await page.goto('/missing?country=JP#section');
+  await page.getByRole('banner').getByRole('button', { name: 'Language: English, EN' }).click();
   await page.getByRole('link', { name: '日本語' }).click();
   await expect(page).toHaveURL('/ja/missing?country=JP#section');
 
+  await page.getByRole('banner').getByRole('button', { name: '表示言語：日本語' }).click();
   await page.getByRole('link', { name: 'Tiếng Việt' }).click();
   await expect(page).toHaveURL('/vi/missing?country=JP#section');
 
+  await page.getByRole('banner').getByRole('button', { name: 'Ngôn ngữ: Tiếng Việt, VI' }).click();
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL('/missing?country=JP#section');
 });
@@ -128,7 +131,7 @@ test('mọi liên kết và nút hiển thị đạt tối thiểu 44x44px (WCAG
   for (const path of ['/', '/glossary', '/accessibility', '/help']) {
     await page.goto(path);
     const smallTargets = await page
-      .locator('header a:not(.sr-only), header summary, main a, main button, footer a, footer label')
+      .locator('header a:not(.sr-only), header button, header summary, main a, main button, footer a, footer label')
       .evaluateAll((els) =>
         els
           .filter((el) => el.checkVisibility())

@@ -6,12 +6,14 @@ import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { parseRubySegments } from '@/i18n/ruby';
 import { buttonClasses } from '@/ui/button';
+import { Reveal } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
 
 const ITEM_KEYS = [
   'furlong',
   'graded',
   'listed',
+  'jump',
   'handicap',
   'surfaces',
   'direction',
@@ -85,19 +87,22 @@ export default async function GlossaryPage() {
         </div>
 
         <dl className="mt-12 border-b border-rule">
-          {ITEM_KEYS.map((key) => (
-            <div
+          {ITEM_KEYS.map((key, index) => (
+            <Reveal
               key={key}
-              className="grid grid-cols-1 gap-2 border-t border-rule py-6 min-[900px]:grid-cols-[minmax(0,320px)_1fr] min-[900px]:gap-10"
+              id={key}
+              variant="rise"
+              immediate={index < 4}
+              className="grid scroll-mt-6 grid-cols-1 gap-2 border-t border-rule py-6 min-[900px]:grid-cols-[minmax(0,320px)_1fr] min-[900px]:gap-10"
             >
               <dt className="text-[1.2rem] font-semibold text-ink">
                 <GlossaryTermText term={t(`items.${key}.term`)} isJapanese={isJapanese} />
-                <span className="mt-0.5 block text-sm font-normal text-muted">
+                <span className="mt-0.5 block text-[0.92rem] font-normal text-muted">
                   {t(`items.${key}.note`)}
                 </span>
               </dt>
               <dd className="rr-prose text-ink">{t(`items.${key}.definition`)}</dd>
-            </div>
+            </Reveal>
           ))}
         </dl>
 

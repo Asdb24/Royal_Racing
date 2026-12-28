@@ -1,0 +1,119 @@
+{
+  "raceDay": {
+    "metaTitle": "Ngày đua | Royal Racing",
+    "metaDescription": "Lịch các giải đua, giờ chạy, khán đài và giá vé tham khảo của ngày đua.",
+    "backToSeason": "Về mùa giải",
+    "countries": {
+      "US": "Mỹ",
+      "JP": "Nhật Bản"
+    },
+    "organisers": {
+      "JRA": "Hiệp hội Đua ngựa Nhật Bản (JRA)",
+      "NAR": "Hiệp hội Đua ngựa Địa phương Nhật Bản (NAR)",
+      "US": "Ban tổ chức đua ngựa Mỹ"
+    },
+    "surfaces": {
+      "turf": "Sân cỏ",
+      "dirt": "Sân cát",
+      "synthetic": "Sân tổng hợp",
+      "jump": "Nhảy rào"
+    },
+    "directions": {
+      "left": "Ngược chiều kim đồng hồ",
+      "right": "Thuận chiều kim đồng hồ",
+      "straight": "Đường thẳng"
+    },
+    "summaryWhere": "Ở đâu",
+    "summaryWhen": "Khi nào",
+    "summaryCountdown": "Còn bao lâu",
+    "summaryFrom": "Giá từ",
+    "countdownToday": "Diễn ra hôm nay",
+    "countdownTomorrow": "Ngày mai",
+    "countdownDays": "Còn {count} ngày",
+    "countdownPast": "Đã qua {count} ngày",
+    "fromPrice": "Từ {price} (demo)",
+    "notOnSaleShort": "Không mở bán",
+    "allProvisionalNote": "Tất cả giải trong ngày này đều đang ở lịch dự kiến, chờ ban tổ chức xác nhận.",
+    "raceCountSummary": "Có {count} giải chính cùng dùng chung vé của ngày đua này.",
+    "scheduleHeading": "Chương trình từng giải",
+    "scheduleIntro": "Giải chính nằm trên đầu; các giải khác xếp theo giờ chạy (chưa có giờ thì theo hạng). Bấm vào nút giải thích bên cạnh thuật ngữ để xem nghĩa ngắn gọn.",
+    "mainRaceLabel": "Giải chính",
+    "supportingRacesHeading": "Các giải khác trong ngày",
+    "colRace": "Giải đua",
+    "colPostTime": "Giờ chạy",
+    "standsHeading": "Khán đài và giá",
+    "standPickerHint": "Chọn khán đài hoặc khối trên sơ đồ để xem vị trí và góc nhìn.",
+    "standsListAria": "Chọn khán đài",
+    "standSelected": "Đang chọn",
+    "firstRace": "Cuộc đầu tiên",
+    "estimatedTime": "Giờ dự kiến",
+    "localTime": "Giờ trường đua",
+    "viewerTime": "Giờ Việt Nam",
+    "postTimeTba": "Chưa có giờ",
+    "notOnSaleReasons": {
+      "coming_soon": "Vé trực tuyến cho ngày đua này chưa mở bán. Mức giá bên dưới là giá tham khảo demo.",
+      "on_sale": "Giá bên dưới là giá tham khảo demo. Thanh toán chỉ chạy ở chế độ thử.",
+      "venue_closed": "Trường đua này đã đóng cửa nên không mở bán vé.",
+      "venue_suspended": "Trường đua đang tạm ngừng hoạt động nên không mở bán vé.",
+      "no_stands": "Chưa có thông tin chỗ ngồi cho ngày đua này.",
+      "day_cancelled": "Ngày đua đã bị huỷ nên không mở bán vé.",
+      "day_closed": "Đã ngừng bán vé cho ngày đua này.",
+      "day_finished": "Ngày đua này đã kết thúc.",
+      "day_draft": "Ngày đua này chưa đến lịch mở bán."
+    },
+    "standReserved": "Ghế đánh số",
+    "standGeneral": "Khu vé đứng",
+    "standCapacityReserved": "{count} ghế",
+    "standCapacityGeneral": "{count} chỗ",
+    "coveredYes": "Có mái che",
+    "coveredNo": "Ngoài trời",
+    "viewDescriptions": {
+      "bend": "Nhìn rõ đoàn ngựa rời khỏi khúc cua cuối",
+      "main": "Quan sát bao quát toàn bộ đường đua",
+      "finish": "Ngay trước vạch đích của cuộc đua",
+      "rail": "Đứng dọc đường rào gần đoạn về đích"
+    },
+    "straightViewDescriptions": {
+      "bend": "Gần cổng xuất phát và dốc cát đầu tiên của đường thẳng 200 m",
+      "main": "Nhìn trực diện đoạn leo dốc cát thứ hai cao và gắt nhất",
+      "finish": "Ngay sát vạch đích 200 m nơi xe kéo vượt qua",
+      "rail": "Đi bộ song song cùng ngựa kéo dọc hàng rào thẳng"
+    },
+    "harnessViewDescriptions": {
+      "bend": "Góc nhìn rộng khi đàn ngựa kéo xe hai bánh tăng tốc khỏi khúc cua cuối",
+      "main": "Bao quát đường đua và xe cổng xuất phát di động",
+      "finish": "Ngay trước vạch đích để xem màn bứt tốc sít sao của các xe sulky",
+      "rail": "Đứng sát hàng rào khi ngựa nước kiệu kéo xe lao về đích"
+    },
+    "localGrades": {
+      "explainAria": "{grade}: Giải thích hạng địa phương",
+      "readGlossary": "Xem trong trang thuật ngữ",
+      "close": "Đóng",
+      "families": {
+        "bg": "Hạng giải đua ngựa kéo xe tại Obihiro. BG1 cao nhất, giảm dần tới BG3.",
+        "h": "Hạng giải địa phương Hokkaido (Monbetsu). H1 cao nhất, giảm dần tới H3.",
+        "m": "Hạng giải địa phương Iwate (Morioka và Mizusawa). M1 cao nhất, giảm dần tới M3.",
+        "s": "Hạng giải địa phương vùng Nam Kanto. SI cao nhất, giảm dần tới SIII.",
+        "sp": "Hạng giải Super Prestige vùng Tokai. SPI cao nhất, tiếp theo là SPII.",
+        "jusho": "Giải phân hạng khu vực do ban tổ chức đua ngựa địa phương Nhật (NAR) quy định.",
+        "other": "Hạng giải địa phương do ban tổ chức trường đua khu vực quy định."
+      }
+    },
+    "disciplineNotes": {
+      "harness": "Ngựa chạy nước kiệu kéo xe hai bánh nhẹ có người điều khiển.",
+      "banei": "Ngựa kéo nặng kéo xe trượt tạ trên đường cát thẳng 200 m có hai dốc."
+    },
+    "gradeLabel": "Hạng",
+    "distanceLabel": "Cự ly",
+    "surfaceLabel": "Mặt sân",
+    "venueGuideHeading": "Thông tin trường đua",
+    "venueOrganiser": "Đơn vị tổ chức",
+    "venueDirection": "Chiều chạy",
+    "venueCourseLayout": "Kiểu đường đua",
+    "venueRacingType": "Hình thức đua",
+    "venueCircumference": "Chu vi đường đua",
+    "venueTrackLength": "Chiều dài đường đua",
+    "venueTimezone": "Múi giờ",
+    "openVenuePage": "Xem trang trường đua và lịch sử"
+  }
+}

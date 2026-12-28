@@ -1,0 +1,156 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import pg from 'pg';
+import type { Db } from '@/db/client';
+import { getRootErrorMessage } from '@/db/error';
+import * as schema from '@/db/schema';
+import { databaseEnv } from '@/env';
+import { projectSeason } from '@/modules/race-days';
+import { importAll, type ImportReport } from './plan';
+import { notifyCacheRevalidation } from './revalidate';
+
+function formatReport(report: ImportReport): string {
+  if (report.files.length === 0) {
+    return 'No CSV files found to import.';
+  }
+  const lines = report.files.map((f) => {
+    const missingText =
+      f.missing.length > 0 ? ` missing=${f.missing.length} [${f.missing.join(', ')}]` : ' missing=0';
+    const retiredText =
+      f.retired !== undefined
+        ? f.retired.length > 0
+          ? ` retired=${f.retired.length} [${f.retired.join(', ')}]`
+          : ' retired=0'
+        : '';
+    return `${f.file}: added=${f.added} changed=${f.changed}${missingText}${retiredText}`;
+  });
+  if (report.blocked && report.blocked.length > 0) {
+    lines.push('blocked references:');
+    for (const b of report.blocked) {
+      lines.push(
+        b.reason
+          ? `  - ${b.reason}`
+          : `  - ${b.file} [${b.key}] (${b.table}) referenced by ${b.referencedBy.join(', ')}`,
+      );
+    }
+    lines.push('status: FAILED (retire blocked)');
+  } else {
+    lines.push(`status: ${report.ok ? 'OK' : 'FAILED (missing rows detected)'}`);
+  }
+  return lines.join('\n');
+}
+
+function parseDirArg(args: readonly string[]): string {
+  const idx = args.indexOf('--dir');
+  if (idx !== -1 && args[idx + 1]) {
+    return path.resolve(args[idx + 1]!);
+  }
+  return path.resolve('data');
+}
+
+async function runProjectCommand(database: Db, args: readonly string[]): Promise<void> {
+  const toRaw = args[1];
+  const toYear = toRaw !== undefined && /^\d{4}$/.test(toRaw) ? Number(toRaw) : NaN;
+  if (!Number.isInteger(toYear)) {
+    throw new Error('Usage: cli.ts project <toYear> [--from <fromYear>]');
+  }
+  const fromIdx = args.indexOf('--from');
+  const fromYear =
+    fromIdx !== -1 && args[fromIdx + 1] !== undefined
+      ? Number(args[fromIdx + 1])
+      : toYear - 1;
+  const result = await projectSeason(database, fromYear, toYear);
+  for (const warning of result.warnings) {
+    console.warn(warning);
+  }
+  console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
+}
+
+export function parseMaxRetireArg(args: readonly string[]): number | undefined {
+  let raw: string | undefined;
+  let seen = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === '--max-retire') {
+      if (seen) throw new Error('Duplicate --max-retire flag');
+      seen = true;
+      raw = args[i + 1];
+      i++;
+    } else if (arg.startsWith('--max-retire=')) {
+      if (seen) throw new Error('Duplicate --max-retire flag');
+      seen = true;
+      raw = arg.slice('--max-retire='.length);
+    }
+  }
+  if (!seen) return undefined;
+  if (raw === undefined || !/^\d+$/.test(raw)) {
+    throw new Error('--max-retire requires a non-negative integer');
+  }
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value)) {
+    throw new Error('--max-retire value is out of safe integer range');
+  }
+  return value;
+}
+
+async function runCli(): Promise<void> {
+  const args = process.argv.slice(2);
+  const command = args[0];
+  if (command !== 'check' && command !== 'import' && command !== 'project') {
+    throw new Error(
+      'Usage: cli.ts <check|import> [--dir <path>] [--allow-missing | --retire-missing [--max-retire <n>]] | project <toYear> [--from <fromYear>]',
+    );
+  }
+
+  const pool = new pg.Pool({
+    connectionString: databaseEnv().DATABASE_URL,
+    connectionTimeoutMillis: 5000,
+  });
+
+  try {
+    const database = drizzle(pool, { schema, casing: 'snake_case' }) as unknown as Db;
+
+    if (command === 'project') {
+      await runProjectCommand(database, args);
+      return;
+    }
+
+    const dir = parseDirArg(args.slice(1));
+    const allowMissing = args.includes('--allow-missing');
+    const retireMissing = args.includes('--retire-missing');
+    const maxRetire = parseMaxRetireArg(args.slice(1));
+    if (allowMissing && retireMissing) {
+      throw new Error('Cannot combine --allow-missing and --retire-missing');
+    }
+    const write = command === 'import';
+
+    const report = await importAll(database, dir, { write, allowMissing, retireMissing, maxRetire });
+    console.log(formatReport(report));
+    if (!report.ok) {
+      process.exitCode = 1;
+    } else if (write) {
+      const reval = await notifyCacheRevalidation(report.files);
+      if (reval.status === 'revalidated') {
+        console.log(`cache revalidated: ${reval.tags.join(', ')}`);
+      } else if (reval.status === 'unreachable') {
+        console.log(`cache revalidation skipped (server unreachable): ${reval.message}`);
+      } else if (reval.status === 'failed') {
+        console.warn(`cache revalidation failed: HTTP ${reval.httpStatus}`);
+      }
+    }
+  } finally {
+    await pool.end();
+  }
+}
+
+const isMain =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isMain) {
+  runCli().catch((err: unknown) => {
+    console.error(getRootErrorMessage(err));
+    process.exitCode = 1;
+  });
+}
