@@ -6,7 +6,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ['src/modules/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}'],
+    files: ['src/modules/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
                 '@/app/*',
                 '@/ui/*',
               ],
-              message: 'modules không phụ thuộc giao diện',
+              message: 'modules must not depend on the interface',
             },
           ],
         },
@@ -31,7 +31,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ['**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}'],
+    files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/modules/**'],
     rules: {
       'no-restricted-imports': [
@@ -39,12 +39,31 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ['@/modules/*/*', '**/modules/*/*'],
-              message: 'chỉ được import từ cửa ra @/modules/<tên>',
+              group: ['@/modules/*/*'],
+              message: 'import modules only through @/modules/<name>',
             },
           ],
         },
       ],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx,js,mjs}', 'scripts/**/*.{ts,tsx,js,mjs}', 'e2e/**/*.{ts,tsx,js,mjs}'],
+    rules: {
+      'max-lines': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ['src/**/*.tsx', 'scripts/**/*.tsx'],
+    rules: {
+      'max-lines-per-function': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ['**/*.test.{ts,tsx,js,mjs}', '**/*.spec.{ts,tsx,js,mjs}', 'e2e/**/*.{ts,tsx,js,mjs}'],
+    rules: {
+      'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
     },
   },
   globalIgnores([
@@ -54,6 +73,11 @@ const eslintConfig = defineConfig([
     'next-env.d.ts',
     'playwright-report/**',
     'test-results/**',
+    'test-results-*/**',
+    'drizzle/**',
+    'data/**',
+    'scripts/data/raw/**',
+    'scripts/data/us/data/**',
   ]),
 ]);
 

@@ -17,7 +17,19 @@ if (existsSync(publicSrc)) {
   cpSync(publicSrc, publicDest, { recursive: true });
 }
 
+function resolveDefaultPort() {
+  if (process.env.SITE_URL) {
+    try {
+      const parsed = new URL(process.env.SITE_URL);
+      if (parsed.port) return parsed.port;
+    } catch {
+      // Fall back to default port when SITE_URL is invalid
+    }
+  }
+  return '3100';
+}
+
 process.env.HOSTNAME = '0.0.0.0';
-process.env.PORT = process.env.PORT || '3100';
+process.env.PORT = process.env.PORT || resolveDefaultPort();
 
 await import(pathToFileURL(path.join(standaloneDir, 'server.js')).href);
