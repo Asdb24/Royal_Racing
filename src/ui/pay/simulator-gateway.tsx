@@ -1,0 +1,135 @@
+'use client';
+
+import { useActionState } from 'react';
+import { useTranslations } from 'next-intl';
+import { INITIAL_SIMULATOR_STATE } from '@/app/[locale]/pay/simulator/[ref]/action-types';
+import { simulateOutcomeAction } from '@/app/[locale]/pay/simulator/[ref]/actions';
+import type { SimulatorSessionData } from '@/app/[locale]/pay/simulator/[ref]/simulator-data';
+import { Link } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { formatMoney } from '@/lib/money';
+import { buttonClasses } from '@/ui/button';
+import styles from './simulator.module.css';
+
+export interface SimulatorGatewayProps {
+  session: SimulatorSessionData;
+  locale: Locale;
+}
+
+function SimulatorOutcomeButtons({
+  locale,
+  gatewayRef,
+  isPending,
+  formAction,
+}: {
+  locale: Locale;
+  gatewayRef: string;
+  isPending: boolean;
+  formAction: (payload: FormData) => void;
+}) {
+  const t = useTranslations('orders.simulator');
+  return (
+    <form action={formAction} className="space-y-3">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="gatewayRef" value={gatewayRef} />
+
+      <fieldset disabled={isPending} className="space-y-3">
+        <legend className="mb-2 text-base font-semibold text-ink">
+          {t('chooseOutcomeLegend')}
+        </legend>
+
+        <button
+          type="submit"
+          name="outcome"
+          value="succeeded"
+          className={`${styles.outcomeButton} ${styles.outcomeButtonPrimary}`}
+        >
+          <span className="text-[1.05rem] font-semibold">{t('outcomeSucceeded')}</span>
+          <span className="mt-1 text-sm opacity-95">{t('outcomeSucceededDesc')}</span>
+        </button>
+
+        <button
+          type="submit"
+          name="outcome"
+          value="declined"
+          className={`${styles.outcomeButton} ${styles.outcomeButtonDanger}`}
+        >
+          <span className="text-[1.05rem] font-semibold">{t('outcomeDeclined')}</span>
+          <span className="mt-1 text-sm text-ink">{t('outcomeDeclinedDesc')}</span>
+        </button>
+
+        <button type="submit" name="outcome" value="close" className={styles.outcomeButton}>
+          <span className="text-[1.05rem] font-semibold">{t('outcomeClose')}</span>
+          <span className="mt-1 text-sm text-muted">{t('outcomeCloseDesc')}</span>
+        </button>
+
+        <button type="submit" name="outcome" value="late" className={styles.outcomeButton}>
+          <span className="text-[1.05rem] font-semibold">{t('outcomeLate')}</span>
+          <span className="mt-1 text-sm text-muted">{t('outcomeLateDesc')}</span>
+        </button>
+      </fieldset>
+    </form>
+  );
+}
+
+export function SimulatorGateway({ session, locale }: SimulatorGatewayProps) {
+  const t = useTranslations('orders.simulator');
+  const tOrders = useTranslations('orders');
+  const [state, formAction, isPending] = useActionState(
+    simulateOutcomeAction,
+    INITIAL_SIMULATOR_STATE,
+  );
+  const amountText = formatMoney(session.amountMinor, session.currency, locale);
+  const isOpen = session.paymentStatus === 'open';
+
+  return (
+    <div className={`${styles.shell} py-8 min-[900px]:py-14`}>
+      <div className="mx-auto w-[min(760px,100%-32px)]">
+        <div className={styles.card}>
+          <div className={`${styles.topbar} flex flex-wrap items-center justify-between gap-2 px-5 py-3`}>
+            <p className="font-mono text-base font-semibold tracking-tight">{t('processorName')}</p>
+            <span className="rounded-[4px] border border-paper px-2.5 py-0.5 text-sm font-medium">{t('externalBadge')}</span>
+          </div>
+
+          <div className="space-y-6 p-6 min-[640px]:p-8">
+            <div>
+              <h1 tabIndex={-1} className="text-[clamp(1.75rem,3.5vw,2.35rem)] font-semibold text-ink">{t('heading')}</h1>
+              <p className="mt-2 text-base text-muted">{t('separateNotice')}</p>
+              <p className="mt-2 font-medium text-ink">{t('noRealCardNotice')}</p>
+            </div>
+
+            <dl className="grid grid-cols-1 gap-4 rounded-[6px] border border-rule bg-paper p-4 min-[640px]:grid-cols-2">
+              <div><dt className="text-sm text-muted">{t('merchantLabel')}</dt><dd className="font-semibold text-ink">{t('merchantValue')}</dd></div>
+              <div><dt className="text-sm text-muted">{t('amountLabel')}</dt><dd className="text-[1.4rem] font-semibold tabular-nums text-ink">{amountText}</dd></div>
+              <div><dt className="text-sm text-muted">{t('orderLabel')}</dt><dd className="font-mono text-base text-ink">{session.orderCode}</dd></div>
+              <div><dt className="text-sm text-muted">{t('refLabel')}</dt><dd className="break-all font-mono text-sm text-ink">{session.gatewayRef}</dd></div>
+              <div className="min-[640px]:col-span-2"><dt className="text-sm text-muted">{t('cardPreviewLabel')}</dt><dd className="font-mono text-base text-ink">{t('cardPreviewValue')}</dd></div>
+            </dl>
+
+            {state.status === 'error' && state.message ? (
+              <div role="alert" className="rounded-[6px] border-2 border-finish bg-surface p-4 text-base font-medium text-finish">{state.message}</div>
+            ) : null}
+
+            {!isOpen ? (
+              <div className="space-y-4 rounded-[6px] border border-ink bg-paper p-5">
+                <h2 className="text-[1.25rem] font-semibold text-ink">{t('closedHeading')}</h2>
+                <p className="text-base text-muted">{t('closedBody', { status: tOrders(`paymentStatus.${session.paymentStatus}`) })}</p>
+                <div className="flex flex-wrap gap-3">
+                  <Link href={`/orders/${session.orderCode}`} className={buttonClasses('primary')}>{t('returnToOrder')}</Link>
+                  <Link href={`/checkout/${session.orderCode}`} className={buttonClasses('quiet')}>{t('returnToCheckout')}</Link>
+                </div>
+              </div>
+            ) : (
+              <SimulatorOutcomeButtons
+                locale={locale}
+                gatewayRef={session.gatewayRef}
+                isPending={isPending}
+                formAction={formAction}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

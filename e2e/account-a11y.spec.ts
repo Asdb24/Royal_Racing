@@ -1,12 +1,7 @@
 import crypto from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import {
-  extractActionUrl,
-  startSmtpCatcher,
-  waitForMail,
-  type SmtpCatcher,
-} from './account-smtp';
+import { extractActionUrl, waitForMail } from './support/mailbox';
 
 const AXE_TAGS = [
   'wcag2a',
@@ -17,16 +12,6 @@ const AXE_TAGS = [
   'wcag22aa',
   'best-practice',
 ] as const;
-
-let smtp: SmtpCatcher;
-
-test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
-});
 
 for (const prefix of ['', '/ja', '/vi'] as const) {
   const label = prefix === '' ? '[en]' : prefix;
@@ -69,7 +54,7 @@ async function signUpAndOpenAccount(page: import('@playwright/test').Page): Prom
   await page.locator('#signup-password').fill(password);
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/vi\/verify\?sent=1/);
-  await page.goto(extractActionUrl(await waitForMail(smtp.apiUrl, email, 'verify-email'), 'verify-email'));
+  await page.goto(extractActionUrl(await waitForMail(email, 'verify-email'), 'verify-email'));
   await page.goto('/vi/account');
 }
 
@@ -125,7 +110,7 @@ test('keyboard-only flow from sign-up through delete account completes without m
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL(/\/vi\/verify\?sent=1/);
-  await page.goto(extractActionUrl(await waitForMail(smtp.apiUrl, email, 'verify-email'), 'verify-email'));
+  await page.goto(extractActionUrl(await waitForMail(email, 'verify-email'), 'verify-email'));
   await page.goto('/vi/account');
 
   await page.locator('#delete-password').focus();

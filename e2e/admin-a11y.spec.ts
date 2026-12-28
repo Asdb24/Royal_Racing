@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { startSmtpCatcher, type SmtpCatcher } from './account-smtp';
 import { grantAdminCli, randomAccount, signUpVerifyAndSignIn } from './admin-helpers';
 
 const AXE_TAGS = [
@@ -16,19 +15,12 @@ const AXE_TAGS = [
 ] as const;
 
 const SCREENSHOT_DIR = process.env.ADMIN_SCREENSHOT_DIR || '';
-let smtp: SmtpCatcher;
-
 test.describe.configure({ timeout: 180_000 });
 
 test.beforeAll(async () => {
-  smtp = await startSmtpCatcher(10259, 10260);
   if (SCREENSHOT_DIR) {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   }
-});
-
-test.afterAll(async () => {
-  await smtp?.close();
 });
 
 async function assertMinFontAndTargets(page: Page, contextLabel: string): Promise<void> {
@@ -76,7 +68,7 @@ test('admin pages pass axe AAA, >=16px text, >=44px targets, and no overflow acr
   page,
 }) => {
   const adminAccount = randomAccount('a11y');
-  await signUpVerifyAndSignIn(page, smtp.apiUrl, adminAccount);
+  await signUpVerifyAndSignIn(page, adminAccount);
   grantAdminCli(adminAccount.email);
 
   await page.goto('/admin/race-days');

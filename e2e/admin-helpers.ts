@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { extractActionUrl, waitForMail } from './account-smtp';
+import { extractActionUrl, waitForMail } from './support/mailbox';
 
 export const ADMIN_DB_URL =
   process.env.DATABASE_URL || 'postgres://royal:royal@127.0.0.1:5434/rr_admin';
@@ -18,7 +18,6 @@ export function randomAccount(prefix = 'adm') {
 
 export async function signUpVerifyAndSignIn(
   page: Page,
-  smtpApiUrl: string,
   account: { name: string; email: string; password: string },
   prefix = '',
 ): Promise<void> {
@@ -28,7 +27,7 @@ export async function signUpVerifyAndSignIn(
   await page.locator('#signup-password').fill(account.password);
   await page.locator('form button[type="submit"]').click();
   await expect(page).toHaveURL(/\/verify\?sent=1/);
-  const mail = await waitForMail(smtpApiUrl, account.email, 'verify-email');
+  const mail = await waitForMail(account.email, 'verify-email');
   const url = extractActionUrl(mail, 'verify-email');
   await page.goto(url);
   await expect(page.getByRole('banner')).toBeVisible();

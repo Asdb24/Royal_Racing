@@ -2,11 +2,7 @@ import crypto from 'node:crypto';
 import type { BrowserContext, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import pg from 'pg';
-
-export const FLOW_DB_URL =
-  process.env.DATABASE_URL || 'postgres://royal:royal@127.0.0.1:5434/rr_flow';
-
-export const SITE_URL = process.env.SITE_URL || 'http://localhost:3140';
+import { SITE_URL, disposableDatabaseUrl } from './support/environment';
 
 export const AXE_TAGS = [
   'wcag2a',
@@ -18,16 +14,8 @@ export const AXE_TAGS = [
   'best-practice',
 ] as const;
 
-export function assertFlowDb(): void {
-  const name = new URL(FLOW_DB_URL).pathname.replace(/^\//, '');
-  if (name !== 'rr_flow' && !name.startsWith('rr_test_')) {
-    throw new Error(`Refusing to modify non-flow database: ${name}`);
-  }
-}
-
 export async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
-  assertFlowDb();
-  const client = new pg.Client({ connectionString: FLOW_DB_URL });
+  const client = new pg.Client({ connectionString: disposableDatabaseUrl() });
   await client.connect();
   try {
     return await fn(client);

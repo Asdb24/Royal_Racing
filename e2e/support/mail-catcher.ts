@@ -58,12 +58,6 @@ function extractAddress(command: string): string {
   return (match?.[1] ?? command.replace(/^(MAIL FROM|RCPT TO):/i, '')).trim();
 }
 
-export interface SmtpCatcher {
-  smtpPort: number;
-  apiUrl: string;
-  close(): Promise<void>;
-}
-
 function handleSmtpCommand(
   socket: net.Socket,
   line: string,
@@ -137,7 +131,8 @@ function attachSmtpConnection(
   });
 }
 
-export async function startSmtpCatcher(smtpPort = 10259, apiPort = 10260): Promise<SmtpCatcher> {
+/** Receives every mail the site sends during a run and lists it over HTTP. */
+export async function startMailCatcher(smtpPort: number, apiPort: number): Promise<() => Promise<void>> {
   const messages: CapturedMail[] = [];
   let nextId = 1;
   const smtpServer = net.createServer((socket) => {
@@ -146,11 +141,6 @@ export async function startSmtpCatcher(smtpPort = 10259, apiPort = 10260): Promi
 
   const apiServer = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
-    if (req.method === 'DELETE' && req.url === '/messages') {
-      messages.length = 0;
-      res.end(JSON.stringify({ ok: true }));
-      return;
-    }
     if (req.method === 'GET' && req.url?.startsWith('/messages')) {
       res.end(JSON.stringify(messages));
       return;
@@ -164,48 +154,10 @@ export async function startSmtpCatcher(smtpPort = 10259, apiPort = 10260): Promi
     new Promise<void>((resolve) => apiServer.listen(apiPort, '127.0.0.1', resolve)),
   ]);
 
-  return {
-    smtpPort,
-    apiUrl: `http://127.0.0.1:${apiPort}`,
-    async close() {
-      await Promise.all([
-        new Promise<void>((resolve) => smtpServer.close(() => resolve())),
-        new Promise<void>((resolve) => apiServer.close(() => resolve())),
-      ]);
-    },
+  return async () => {
+    await Promise.all([
+      new Promise<void>((resolve) => smtpServer.close(() => resolve())),
+      new Promise<void>((resolve) => apiServer.close(() => resolve())),
+    ]);
   };
-}
-
-export async function waitForMail(
-  apiUrl: string,
-  toEmail: string,
-  marker: string,
-  timeoutMs = 10_000,
-): Promise<CapturedMail> {
-  const target = toEmail.trim().toLowerCase();
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    const res = await fetch(`${apiUrl}/messages`);
-    const list = (await res.json()) as CapturedMail[];
-    const match = [...list]
-      .reverse()
-      .find(
-        (m) =>
-          m.to.some((addr) => addr.toLowerCase() === target) &&
-          m.decoded.includes(marker),
-      );
-    if (match) return match;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error(`Timed out waiting for mail to ${toEmail} containing "${marker}"`);
-}
-
-export function extractActionUrl(mail: CapturedMail, marker: string): string {
-  const escaped = marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`https?://[^\\s"'<>]*${escaped}[^\\s"'<>]*`);
-  const match = mail.decoded.match(re);
-  if (!match?.[0]) {
-    throw new Error(`No URL containing "${marker}" found in mail to ${mail.to.join(',')}`);
-  }
-  return match[0].replace(/&amp;/g, '&');
 }
