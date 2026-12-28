@@ -1,0 +1,36 @@
+import { sql } from 'drizzle-orm';
+import { check, index, integer, pgTable, primaryKey, text } from 'drizzle-orm/pg-core';
+import { countryEnum } from './enums';
+import { horses } from './horses';
+
+export const jockeys = pgTable(
+  'jockeys',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    slug: text().notNull().unique(),
+    name: text().notNull(),
+    nameJa: text(),
+    country: countryEnum().notNull(),
+    noteEn: text().notNull(),
+    noteJa: text().notNull(),
+    noteVi: text().notNull(),
+    sourceUrl: text().notNull(),
+  },
+  (table) => [check('jockeys_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`)],
+);
+
+export const horseJockeys = pgTable(
+  'horse_jockeys',
+  {
+    horseId: integer()
+      .notNull()
+      .references(() => horses.id, { onDelete: 'cascade' }),
+    jockeyId: integer()
+      .notNull()
+      .references(() => jockeys.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.horseId, table.jockeyId] }),
+    index('horse_jockeys_jockey_idx').on(table.jockeyId),
+  ],
+);

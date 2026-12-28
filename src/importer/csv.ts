@@ -11,78 +11,90 @@ interface RecordScanResult {
   unclosedQuoteLine: number | null;
 }
 
+interface ScanState {
+  starts: number[];
+  line: number;
+  atRecordStart: boolean;
+  atFieldStart: boolean;
+  inQuotes: boolean;
+  quoteOpenLine: number | null;
+}
+
+function advanceNewline(text: string, index: number, ch: string, state: ScanState): number {
+  if (ch === '\r' && text[index + 1] === '\n') {
+    state.line++;
+    return index + 1;
+  }
+  state.line++;
+  return index;
+}
+
+function stepScan(text: string, index: number, state: ScanState): number {
+  const ch = text[index]!;
+
+  if (state.atRecordStart) {
+    if (ch === '\r' || ch === '\n') {
+      return advanceNewline(text, index, ch, state);
+    }
+    state.starts.push(state.line);
+    state.atRecordStart = false;
+    state.atFieldStart = true;
+  }
+
+  if (state.inQuotes) {
+    if (ch === '"') {
+      if (text[index + 1] === '"') {
+        return index + 1;
+      }
+      state.inQuotes = false;
+      state.quoteOpenLine = null;
+    } else if (ch === '\r' || ch === '\n') {
+      return advanceNewline(text, index, ch, state);
+    }
+    return index;
+  }
+
+  if (ch === '"' && state.atFieldStart) {
+    state.inQuotes = true;
+    state.quoteOpenLine = state.line;
+    state.atFieldStart = false;
+  } else if (ch === ',') {
+    state.atFieldStart = true;
+  } else if (ch === '\r' || ch === '\n') {
+    const nextIdx = advanceNewline(text, index, ch, state);
+    state.atRecordStart = true;
+    state.atFieldStart = true;
+    return nextIdx;
+  } else {
+    state.atFieldStart = false;
+  }
+  return index;
+}
+
 /**
  * Scans raw CSV text (without mutating line endings) to determine the 1-based
  * physical starting line number of every non-empty RFC 4180 record, plus the
  * starting line of an unclosed quote if any.
- * Handles UTF-8 BOM, LF, CRLF, CR, and mixed line endings both between records
- * and inside quoted fields.
  */
 function scanRecordLines(text: string): RecordScanResult {
   const start = text.charCodeAt(0) === 0xfeff ? 1 : 0;
-  const starts: number[] = [];
-  let line = 1;
-  let atRecordStart = true;
-  let atFieldStart = true;
-  let inQuotes = false;
-  let quoteOpenLine: number | null = null;
+  const state: ScanState = {
+    starts: [],
+    line: 1,
+    atRecordStart: true,
+    atFieldStart: true,
+    inQuotes: false,
+    quoteOpenLine: null,
+  };
 
   for (let i = start; i < text.length; i++) {
-    const ch = text[i]!;
-
-    if (atRecordStart) {
-      if (ch === '\r') {
-        if (text[i + 1] === '\n') i++;
-        line++;
-        continue;
-      }
-      if (ch === '\n') {
-        line++;
-        continue;
-      }
-      starts.push(line);
-      atRecordStart = false;
-      atFieldStart = true;
-    }
-
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          i++;
-        } else {
-          inQuotes = false;
-          quoteOpenLine = null;
-        }
-      } else if (ch === '\r') {
-        if (text[i + 1] === '\n') i++;
-        line++;
-      } else if (ch === '\n') {
-        line++;
-      }
-      continue;
-    }
-
-    if (ch === '"' && atFieldStart) {
-      inQuotes = true;
-      quoteOpenLine = line;
-      atFieldStart = false;
-    } else if (ch === ',') {
-      atFieldStart = true;
-    } else if (ch === '\r') {
-      if (text[i + 1] === '\n') i++;
-      line++;
-      atRecordStart = true;
-      atFieldStart = true;
-    } else if (ch === '\n') {
-      line++;
-      atRecordStart = true;
-      atFieldStart = true;
-    } else {
-      atFieldStart = false;
-    }
+    i = stepScan(text, i, state);
   }
 
-  return { starts, unclosedQuoteLine: inQuotes ? quoteOpenLine : null };
+  return {
+    starts: state.starts,
+    unclosedQuoteLine: state.inQuotes ? state.quoteOpenLine : null,
+  };
 }
 
 function formatIssue(issue: z.core.$ZodIssue): string {
@@ -90,14 +102,9 @@ function formatIssue(issue: z.core.$ZodIssue): string {
   return `${pathText}${issue.message}`;
 }
 
-export function readCsvWithLines<T>(
-  text: string,
-  rowSchema: z.ZodType<T>,
-  file: string,
-): ParsedCsvRow<T>[] {
-  let parsed: string[][];
+function parseRawRecords(text: string, file: string): string[][] {
   try {
-    parsed = parse(text, {
+    return parse(text, {
       bom: true,
       columns: false,
       record_delimiter: ['\r\n', '\n', '\r'],
@@ -115,20 +122,9 @@ export function readCsvWithLines<T>(
     const sanitized = message.replace(/\s+at line \d+/i, '');
     throw new Error(`${file}: lỗi cú pháp CSV (${sanitized})`);
   }
+}
 
-  if (parsed.length === 0) {
-    return [];
-  }
-
-  const { starts: recordStartLines } = scanRecordLines(text);
-  if (recordStartLines.length !== parsed.length) {
-    throw new Error(
-      `${file}: không khớp số bản ghi khi tính số dòng (${recordStartLines.length} != ${parsed.length})`,
-    );
-  }
-
-  const headers = parsed[0]!;
-  const headerLineNo = recordStartLines[0] ?? 1;
+function validateHeaders(headers: readonly string[], headerLineNo: number, file: string): void {
   const headerErrors: string[] = [];
   const seenHeaders = new Set<string>();
 
@@ -146,7 +142,15 @@ export function readCsvWithLines<T>(
   if (headerErrors.length > 0) {
     throw new Error(headerErrors.join('\n'));
   }
+}
 
+function parseValidatedRows<T>(
+  parsed: readonly string[][],
+  recordStartLines: readonly number[],
+  headers: readonly string[],
+  rowSchema: z.ZodType<T>,
+  file: string,
+): ParsedCsvRow<T>[] {
   const errors: string[] = [];
   const rows: ParsedCsvRow<T>[] = [];
 
@@ -181,6 +185,28 @@ export function readCsvWithLines<T>(
   }
 
   return rows;
+}
+
+export function readCsvWithLines<T>(
+  text: string,
+  rowSchema: z.ZodType<T>,
+  file: string,
+): ParsedCsvRow<T>[] {
+  const parsed = parseRawRecords(text, file);
+  if (parsed.length === 0) {
+    return [];
+  }
+
+  const { starts: recordStartLines } = scanRecordLines(text);
+  if (recordStartLines.length !== parsed.length) {
+    throw new Error(
+      `${file}: không khớp số bản ghi khi tính số dòng (${recordStartLines.length} != ${parsed.length})`,
+    );
+  }
+
+  const headers = parsed[0]!;
+  validateHeaders(headers, recordStartLines[0] ?? 1, file);
+  return parseValidatedRows(parsed, recordStartLines, headers, rowSchema, file);
 }
 
 export function readCsv<T>(text: string, rowSchema: z.ZodType<T>, file: string): T[] {

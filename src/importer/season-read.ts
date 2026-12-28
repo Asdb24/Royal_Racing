@@ -1,0 +1,191 @@
+import { eq, sql } from 'drizzle-orm';
+import type { Db } from '@/db/client';
+import { raceDays, raceSeries, races, venues } from '@/db/schema';
+import { chunks } from './batch';
+import type { RaceRow } from './rows';
+import type { LoadedSeasonFile } from './types';
+
+export interface ExistingRace {
+  seriesSlug: string;
+  nameEn: string;
+  nameJa: string | null;
+  season: number;
+  raceDayId: number;
+  venueSlug: string;
+  onDate: string;
+  startsAt: Date | null;
+  dateStatus: 'confirmed' | 'tentative';
+  grade: 'G1' | 'G2' | 'G3' | 'L';
+  obstacle: boolean;
+  distanceM: number;
+  surface: 'dirt' | 'turf' | 'synthetic' | 'jump';
+  pendingGrade: 'G1' | 'G2' | 'G3' | null;
+  sourceGroup: 'jra-graded' | 'jra-listed' | 'nar-dirt' | 'us-graded' | 'us-listed';
+  sourceUrl: string;
+}
+
+export interface ExistingSeries {
+  id: number;
+  slug: string;
+  nameEn: string;
+  nameJa: string | null;
+}
+
+export interface ExistingSeasons {
+  races: ExistingRace[];
+  raceByKey: Map<string, ExistingRace>;
+  seriesBySlug: Map<string, ExistingSeries>;
+  dayIdByKey: Map<string, number>;
+}
+
+export async function readSeasons(db: Db): Promise<ExistingSeasons> {
+  const existingRaces = await db
+    .select({
+      seriesSlug: raceSeries.slug,
+      nameEn: raceSeries.nameEn,
+      nameJa: raceSeries.nameJa,
+      season: races.season,
+      raceDayId: races.raceDayId,
+      venueSlug: venues.slug,
+      onDate: raceDays.onDate,
+      startsAt: races.startsAt,
+      dateStatus: races.dateStatus,
+      grade: races.grade,
+      obstacle: races.obstacle,
+      distanceM: races.distanceM,
+      surface: races.surface,
+      pendingGrade: races.pendingGrade,
+      sourceGroup: races.sourceGroup,
+      sourceUrl: races.sourceUrl,
+    })
+    .from(races)
+    .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
+    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+    .innerJoin(venues, eq(raceDays.venueId, venues.id));
+
+  const existingSeries = await db.select().from(raceSeries);
+  const raceByKey = new Map<string, ExistingRace>();
+  const dayIdByKey = new Map<string, number>();
+  for (const r of existingRaces) {
+    raceByKey.set(`${r.seriesSlug}|${r.season}`, r);
+    dayIdByKey.set(`${r.venueSlug}|${r.onDate}`, r.raceDayId);
+  }
+
+  const seriesBySlug = new Map<string, ExistingSeries>();
+  for (const s of existingSeries) {
+    seriesBySlug.set(s.slug, s);
+  }
+
+  return { races: existingRaces, raceByKey, seriesBySlug, dayIdByKey };
+}
+
+export function validateSeasonRefs(
+  seasonFiles: readonly LoadedSeasonFile[],
+  availableVenueSlugs: ReadonlySet<string>,
+): string[] {
+  const errors: string[] = [];
+  for (const sf of seasonFiles) {
+    for (const row of sf.rows) {
+      if (!availableVenueSlugs.has(row.data.venue_slug)) {
+        errors.push(
+          `${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`,
+        );
+      }
+    }
+  }
+  return errors;
+}
+
+export async function checkStartsAtChanges(
+  db: Db,
+  seasonFiles: readonly LoadedSeasonFile[],
+  existing: ExistingSeasons,
+  venueTimezoneBySlug: ReadonlyMap<string, string>,
+): Promise<Map<string, boolean>> {
+  const checks: Array<{
+    key: string;
+    onDate: string;
+    startLocal: string;
+    timezone: string;
+    curIso: string;
+  }> = [];
+
+  for (const sf of seasonFiles) {
+    for (const { data: r } of sf.rows) {
+      const key = `${r.slug}|${sf.season}`;
+      const cur = existing.raceByKey.get(key);
+      if (!cur || r.start_local === null || cur.startsAt === null) continue;
+      checks.push({
+        key,
+        onDate: r.on_date,
+        startLocal: r.start_local,
+        timezone: venueTimezoneBySlug.get(r.venue_slug)!,
+        curIso: cur.startsAt.toISOString(),
+      });
+    }
+  }
+
+  const changedByKey = new Map<string, boolean>();
+  for (const batch of chunks(checks)) {
+    const valueTuples = batch.map(
+      (c) =>
+        sql`(${c.key}::text, ${c.onDate}::text, ${c.startLocal}::text, ${c.timezone}::text, ${c.curIso}::text)`,
+    );
+    const res = await db.execute(sql`
+      SELECT v.k,
+             ((v.on_date::date + v.start_local::time) AT TIME ZONE v.tz IS DISTINCT FROM v.cur_ts::timestamptz) AS changed
+      FROM (VALUES ${sql.join(valueTuples, sql`, `)}) AS v(k, on_date, start_local, tz, cur_ts)
+    `);
+    const rows = (res as unknown as { rows: Array<{ k: string; changed: boolean }> }).rows;
+    for (const row of rows) {
+      changedByKey.set(row.k, row.changed === true);
+    }
+  }
+  return changedByKey;
+}
+
+export function isRaceFieldChanged(
+  cur: ExistingRace,
+  r: RaceRow,
+  sourceGroup: LoadedSeasonFile['sourceGroup'],
+  startsChanged: boolean,
+): boolean {
+  return (
+    cur.venueSlug !== r.venue_slug ||
+    cur.onDate !== r.on_date ||
+    startsChanged ||
+    cur.dateStatus !== r.date_status ||
+    cur.grade !== r.grade ||
+    cur.obstacle !== r.obstacle ||
+    cur.distanceM !== r.distance_m ||
+    cur.surface !== r.surface ||
+    cur.pendingGrade !== r.pending_grade ||
+    cur.sourceGroup !== sourceGroup ||
+    cur.sourceUrl !== r.source_url
+  );
+}
+
+export function computeMissingByGroup(
+  seasonFiles: readonly LoadedSeasonFile[],
+  existing: ExistingSeasons,
+): Map<string, string[]> {
+  const incomingByGroup = new Map<string, Set<string>>();
+  for (const sf of seasonFiles) {
+    const groupKey = `${sf.season}:${sf.sourceGroup}`;
+    const set = incomingByGroup.get(groupKey) ?? new Set<string>();
+    for (const r of sf.rows) set.add(r.data.slug);
+    incomingByGroup.set(groupKey, set);
+  }
+
+  const missingByGroup = new Map<string, string[]>();
+  for (const [groupKey, incoming] of incomingByGroup) {
+    const [seasonStr, sourceGroup] = groupKey.split(':');
+    const season = Number(seasonStr);
+    const missing = existing.races
+      .filter((r) => r.season === season && r.sourceGroup === sourceGroup && !incoming.has(r.seriesSlug))
+      .map((r) => r.seriesSlug)
+      .sort();
+    missingByGroup.set(groupKey, missing);
+  }
+  return missingByGroup;
+}

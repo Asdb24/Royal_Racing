@@ -84,6 +84,150 @@ for (const rows of seasonRows.values()) {
   for (const r of rows) allRaces.set(r.slug, r);
 }
 
+function countBy(arr, fn) {
+  const acc = {};
+  for (const item of arr) {
+    const key = fn(item);
+    acc[key] = (acc[key] || 0) + 1;
+  }
+  return acc;
+}
+
+function assertValidVenue(v, seen, orgCounts) {
+  assert.match(v.slug, SLUG_RE, `Invalid venue slug: ${v.slug}`);
+  assert.ok(!v.slug.includes('racecourse'), `Slug must not contain 'racecourse': ${v.slug}`);
+  assert.ok(!seen.has(v.slug), `Duplicate venue slug: ${v.slug}`);
+  seen.add(v.slug);
+
+  assert.ok(v.name_en.length > 0, `Empty name_en: ${v.slug}`);
+  assert.ok(['JP', 'US'].includes(v.country), `Bad country: ${v.slug}`);
+  assert.ok(v.region.length > 0, `Empty region: ${v.slug}`);
+  assert.ok(isValidTz(v.timezone), `Invalid timezone ${v.timezone} for ${v.slug}`);
+  assert.ok(['JRA', 'NAR', 'US'].includes(v.organiser), `Bad organiser: ${v.slug}`);
+  orgCounts[v.organiser]++;
+
+  assert.notEqual(v.surface, 'both', `Legacy 'both' surface forbidden: ${v.slug}`);
+  assert.match(v.surface, VENUE_SURFACE_RE, `Invalid canonical surface '${v.surface}' for ${v.slug}`);
+  assert.ok(['left', 'right', 'straight'].includes(v.direction), `Bad direction: ${v.slug}`);
+  assert.ok(['gallop', 'harness', 'banei'].includes(v.discipline), `Bad discipline: ${v.slug}`);
+  assert.ok(['active', 'seasonal', 'suspended', 'closed'].includes(v.status), `Bad status: ${v.slug}`);
+
+  const lat = Number(v.lat);
+  const lng = Number(v.lng);
+  assert.ok(Number.isFinite(lat) && Number.isFinite(lng), `Invalid coords for ${v.slug}`);
+  if (v.circumference_m !== '') {
+    const c = Number(v.circumference_m);
+    assert.ok(Number.isInteger(c) && c > 0, `Bad circumference_m for ${v.slug}`);
+  }
+  assert.match(v.source_url, /^https?:\/\/\S+$/, `Bad source_url for ${v.slug}`);
+  assert.ok(!BLOCKED_OR_DEAD_URL_RE.test(v.source_url), `Blocked/dead URL for ${v.slug}: ${v.source_url}`);
+}
+
+function assertValidRaceRow(r, spec, globalSlugs) {
+  assert.match(r.slug, SLUG_RE, `${spec.file} bad slug: ${r.slug}`);
+  assert.ok(!globalSlugs.has(r.slug), `Duplicate race slug ${r.slug} in ${spec.file} and ${globalSlugs.get(r.slug)}`);
+  globalSlugs.set(r.slug, spec.file);
+
+  assert.ok(r.name_en.length > 0, `${spec.file} empty name_en: ${r.slug}`);
+  assert.ok(isReal2027Date(r.on_date), `${spec.file} bad date ${r.on_date}: ${r.slug}`);
+  assert.ok(['confirmed', 'tentative'].includes(r.date_status), `${spec.file} bad date_status: ${r.slug}`);
+  assert.ok(['G1', 'G2', 'G3', 'L'].includes(r.grade), `${spec.file} bad grade: ${r.slug}`);
+  assert.ok(['', 'G1', 'G2', 'G3'].includes(r.pending_grade), `${spec.file} bad pending_grade: ${r.slug}`);
+  assert.ok(RACE_SURFACE_SET.has(r.surface), `${spec.file} bad surface ${r.surface}: ${r.slug}`);
+  assert.ok(['true', 'false'].includes(r.obstacle), `${spec.file} bad obstacle: ${r.slug}`);
+  assert.equal(r.obstacle === 'true', r.surface === 'jump', `${spec.file} obstacle/surface mismatch: ${r.slug}`);
+
+  const dist = Number(r.distance_m);
+  assert.ok(Number.isInteger(dist) && dist >= 800 && dist <= 5000, `${spec.file} bad distance_m: ${r.slug}`);
+  if (r.start_local !== '') {
+    assert.match(r.start_local, /^(?:[01]\d|2[0-3]):[0-5]\d$/, `${spec.file} bad start_local: ${r.slug}`);
+  }
+  assert.match(r.source_url, /^https?:\/\/\S+$/, `${spec.file} bad source_url: ${r.slug}`);
+  assert.ok(!BLOCKED_OR_DEAD_URL_RE.test(r.source_url), `${spec.file} blocked/dead URL for ${r.slug}: ${r.source_url}`);
+
+  const venue = venueMap.get(r.venue_slug);
+  assert.ok(venue, `${spec.file} unknown venue_slug ${r.venue_slug} for ${r.slug}`);
+  assert.equal(venue.organiser, spec.organiser, `${spec.file} organiser mismatch for ${r.slug}`);
+  assert.notEqual(venue.status, 'closed', `${spec.file} race ${r.slug} on CLOSED venue ${r.venue_slug}`);
+  assert.notEqual(venue.status, 'suspended', `${spec.file} race ${r.slug} on SUSPENDED venue ${r.venue_slug}`);
+  assert.equal(venue.discipline, 'gallop', `${spec.file} race ${r.slug} on non-gallop (${venue.discipline}) venue ${r.venue_slug}`);
+
+  if (r.surface !== 'jump') {
+    const venueSurfaces = venue.surface.split(';');
+    assert.ok(
+      venueSurfaces.includes(r.surface),
+      `${spec.file} race ${r.slug} surface '${r.surface}' missing from venue ${r.venue_slug} surfaces '${venue.surface}'`,
+    );
+  }
+  if (spec.organiser === 'US') {
+    assert.notEqual(r.on_date, '2027-12-25', `US race ${r.slug} must not fall on Christmas Day 2027-12-25`);
+  }
+}
+
+function loadJraTentativeBaseDates() {
+  const jraBaseDates = new Map();
+  const lines = fs.readFileSync(path.resolve('scripts/data/raw/jp/jra-listed-2027.txt'), 'utf8').split(/\r?\n/);
+  let ageGroup = '2yo';
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.includes('リステッド格付申請中') || line.includes('ＧⅢ昇格申請中')) break;
+    if (/^２\s+/.test(line.trim())) ageGroup = '2yo';
+    else if (/^ジュニアカップ/.test(line.trim())) ageGroup = '3yo';
+    else if (/^淀短距離ステークス/.test(line.trim())) ageGroup = '3up';
+    const m = /^(.+?)\s+(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+(\d{1,2})月(\d{1,2})日\s+\d+節\s+([\d,]+)\s+(芝|ダ)/.exec(line.trim());
+    if (!m) continue;
+    let nameField = m[1].trim().replace(/^(?:２|３|歳|（４）|以|上)\s+/, '').trim();
+    if (nameField === '' || nameField === '（４）') {
+      let nextIdx = i + 1;
+      while (nextIdx < lines.length && lines[nextIdx].trim() === '') nextIdx++;
+      nameField = /^(?:歳\s+)?(\S+)$/.exec((lines[nextIdx] ?? '').trim())[1];
+    }
+    if (ageGroup === '2yo' || Number(m[3]) >= 6) {
+      const slug = toSlug(LISTED_NAME_EN[nameField]);
+      jraBaseDates.set(slug, `2026-${String(Number(m[3])).padStart(2, '0')}-${String(Number(m[4])).padStart(2, '0')}`);
+    }
+  }
+  return jraBaseDates;
+}
+
+function loadUsTentativeBaseDates() {
+  const agsc = JSON.parse(fs.readFileSync(path.resolve('scripts/data/raw/us/agsc-2027.json'), 'utf8'));
+  const agscById = new Map(agsc.races.map((x) => [x.id, x]));
+  const rawUs = [];
+  for (const g of ['ny', 'ca', 'ky', 'south', 'east-midwest']) {
+    for (const r of JSON.parse(fs.readFileSync(path.resolve(`scripts/data/us/data/races-${g}.json`), 'utf8'))) {
+      rawUs.push(r);
+    }
+  }
+  const baseSlugs = rawUs.map((r) => {
+    const b = agscById.get(r.agsc_id);
+    if (b.raw_name.includes('KENTUCKY DERBY')) return 'kentucky-derby';
+    if (b.raw_name === 'BELMONT S.') return 'belmont-stakes';
+    return r.slug ? r.slug.trim() : toSlug(r.name_en);
+  });
+  const reservedJpSlugs = new Set([
+    ...seasonRows.get('data/seasons/2027/jra-graded.csv'),
+    ...seasonRows.get('data/seasons/2027/jra-listed.csv'),
+    ...seasonRows.get('data/seasons/2027/nar-dirt.csv'),
+  ].map((r) => r.slug));
+  const slugCounts = countBy(baseSlugs, (s) => s);
+  const used = new Set(reservedJpSlugs);
+  const usBaseById = new Map();
+  for (let i = 0; i < rawUs.length; i++) {
+    const r = rawUs[i];
+    let slug = baseSlugs[i];
+    if ((slugCounts[slug] > 1 || reservedJpSlugs.has(slug)) && slug !== 'kentucky-derby' && slug !== 'belmont-stakes') {
+      slug = `${slug}-${r.venue_slug}`;
+    }
+    const orig = slug;
+    let n = 2;
+    while (used.has(slug)) slug = `${orig}-${n++}`;
+    used.add(slug);
+    usBaseById.set(slug, r.date_2026);
+  }
+  return usBaseById;
+}
+
 test('legacy duplicate CSV files are removed', () => {
   assert.equal(fs.existsSync(path.resolve('data/venues-us.csv')), false, 'data/venues-us.csv must be deleted');
   assert.equal(fs.existsSync(path.resolve('data/seasons/2027/us-featured.csv')), false, 'us-featured.csv must be deleted');
@@ -95,33 +239,7 @@ test('data/venues.csv contract, counts, canonical surfaces, and uniqueness', () 
   const orgCounts = { JRA: 0, NAR: 0, US: 0 };
 
   for (const v of venues) {
-    assert.match(v.slug, SLUG_RE, `Invalid venue slug: ${v.slug}`);
-    assert.ok(!v.slug.includes('racecourse'), `Slug must not contain 'racecourse': ${v.slug}`);
-    assert.ok(!seen.has(v.slug), `Duplicate venue slug: ${v.slug}`);
-    seen.add(v.slug);
-
-    assert.ok(v.name_en.length > 0, `Empty name_en: ${v.slug}`);
-    assert.ok(['JP', 'US'].includes(v.country), `Bad country: ${v.slug}`);
-    assert.ok(v.region.length > 0, `Empty region: ${v.slug}`);
-    assert.ok(isValidTz(v.timezone), `Invalid timezone ${v.timezone} for ${v.slug}`);
-    assert.ok(['JRA', 'NAR', 'US'].includes(v.organiser), `Bad organiser: ${v.slug}`);
-    orgCounts[v.organiser]++;
-
-    assert.notEqual(v.surface, 'both', `Legacy 'both' surface forbidden: ${v.slug}`);
-    assert.match(v.surface, VENUE_SURFACE_RE, `Invalid canonical surface '${v.surface}' for ${v.slug}`);
-    assert.ok(['left', 'right', 'straight'].includes(v.direction), `Bad direction: ${v.slug}`);
-    assert.ok(['gallop', 'harness', 'banei'].includes(v.discipline), `Bad discipline: ${v.slug}`);
-    assert.ok(['active', 'seasonal', 'suspended', 'closed'].includes(v.status), `Bad status: ${v.slug}`);
-
-    const lat = Number(v.lat);
-    const lng = Number(v.lng);
-    assert.ok(Number.isFinite(lat) && Number.isFinite(lng), `Invalid coords for ${v.slug}`);
-    if (v.circumference_m !== '') {
-      const c = Number(v.circumference_m);
-      assert.ok(Number.isInteger(c) && c > 0, `Bad circumference_m for ${v.slug}`);
-    }
-    assert.match(v.source_url, /^https?:\/\/\S+$/, `Bad source_url for ${v.slug}`);
-    assert.ok(!BLOCKED_OR_DEAD_URL_RE.test(v.source_url), `Blocked/dead URL for ${v.slug}: ${v.source_url}`);
+    assertValidVenue(v, seen, orgCounts);
   }
 
   assert.deepEqual(orgCounts, { JRA: 10, NAR: 15, US: 131 });
@@ -140,54 +258,14 @@ test('all 5 season CSVs match counts, foreign keys, surfaces, and active gallop 
   for (const spec of SEASON_SPECS) {
     const rows = seasonRows.get(spec.file);
     assert.equal(rows.length, spec.count, `${spec.file} expected ${spec.count}, got ${rows.length}`);
-
     for (const r of rows) {
-      assert.match(r.slug, SLUG_RE, `${spec.file} bad slug: ${r.slug}`);
-      assert.ok(!globalSlugs.has(r.slug), `Duplicate race slug ${r.slug} in ${spec.file} and ${globalSlugs.get(r.slug)}`);
-      globalSlugs.set(r.slug, spec.file);
-
-      assert.ok(r.name_en.length > 0, `${spec.file} empty name_en: ${r.slug}`);
-      assert.ok(isReal2027Date(r.on_date), `${spec.file} bad date ${r.on_date}: ${r.slug}`);
-      assert.ok(['confirmed', 'tentative'].includes(r.date_status), `${spec.file} bad date_status: ${r.slug}`);
-      assert.ok(['G1', 'G2', 'G3', 'L'].includes(r.grade), `${spec.file} bad grade: ${r.slug}`);
-      assert.ok(['', 'G1', 'G2', 'G3'].includes(r.pending_grade), `${spec.file} bad pending_grade: ${r.slug}`);
-      assert.ok(RACE_SURFACE_SET.has(r.surface), `${spec.file} bad surface ${r.surface}: ${r.slug}`);
-      assert.ok(['true', 'false'].includes(r.obstacle), `${spec.file} bad obstacle: ${r.slug}`);
-      assert.equal(r.obstacle === 'true', r.surface === 'jump', `${spec.file} obstacle/surface mismatch: ${r.slug}`);
-
-      const dist = Number(r.distance_m);
-      assert.ok(Number.isInteger(dist) && dist >= 800 && dist <= 5000, `${spec.file} bad distance_m: ${r.slug}`);
-      if (r.start_local !== '') {
-        assert.match(r.start_local, /^(?:[01]\d|2[0-3]):[0-5]\d$/, `${spec.file} bad start_local: ${r.slug}`);
-      }
-      assert.match(r.source_url, /^https?:\/\/\S+$/, `${spec.file} bad source_url: ${r.slug}`);
-      assert.ok(!BLOCKED_OR_DEAD_URL_RE.test(r.source_url), `${spec.file} blocked/dead URL for ${r.slug}: ${r.source_url}`);
-
-      const venue = venueMap.get(r.venue_slug);
-      assert.ok(venue, `${spec.file} unknown venue_slug ${r.venue_slug} for ${r.slug}`);
-      assert.equal(venue.organiser, spec.organiser, `${spec.file} organiser mismatch for ${r.slug}`);
-      assert.notEqual(venue.status, 'closed', `${spec.file} race ${r.slug} on CLOSED venue ${r.venue_slug}`);
-      assert.notEqual(venue.status, 'suspended', `${spec.file} race ${r.slug} on SUSPENDED venue ${r.venue_slug}`);
-      assert.equal(venue.discipline, 'gallop', `${spec.file} race ${r.slug} on non-gallop (${venue.discipline}) venue ${r.venue_slug}`);
-
-      if (r.surface !== 'jump') {
-        const venueSurfaces = venue.surface.split(';');
-        assert.ok(
-          venueSurfaces.includes(r.surface),
-          `${spec.file} race ${r.slug} surface '${r.surface}' missing from venue ${r.venue_slug} surfaces '${venue.surface}'`,
-        );
-      }
-
-      if (spec.organiser === 'US') {
-        assert.notEqual(r.on_date, '2027-12-25', `US race ${r.slug} must not fall on Christmas Day 2027-12-25`);
-      }
+      assertValidRaceRow(r, spec, globalSlugs);
     }
   }
 });
 
 test('grade breakdowns, AGSC 2027 reconciliation, and ABR 73670 spot-checks', () => {
   const jraG = seasonRows.get('data/seasons/2027/jra-graded.csv');
-  const countBy = (arr, fn) => arr.reduce((a, r) => ((a[fn(r)] = (a[fn(r)] || 0) + 1), a), {});
   assert.deepEqual(countBy(jraG.filter((r) => r.obstacle === 'false'), (r) => r.grade), { G1: 24, G2: 38, G3: 68, L: 1 });
   assert.deepEqual(countBy(jraG.filter((r) => r.obstacle === 'true'), (r) => r.grade), { G1: 2, G2: 3, G3: 5 });
 
@@ -261,31 +339,7 @@ test('anchor races and JP 2027 JRA official calendar match', () => {
 
 test('tentative date regression: all tentative races within (2027 - baseYear)*364 ± 7 days unless documented', () => {
   const seenExceptions = new Set();
-
-  // 1. JRA Listed tentative (base dates from raw jra-listed-2027.txt)
-  const jraBaseDates = new Map();
-  const lines = fs.readFileSync(path.resolve('scripts/data/raw/jp/jra-listed-2027.txt'), 'utf8').split(/\r?\n/);
-  let ageGroup = '2yo';
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line.includes('リステッド格付申請中') || line.includes('ＧⅢ昇格申請中')) break;
-    if (/^２\s+/.test(line.trim())) ageGroup = '2yo';
-    else if (/^ジュニアカップ/.test(line.trim())) ageGroup = '3yo';
-    else if (/^淀短距離ステークス/.test(line.trim())) ageGroup = '3up';
-    const m = /^(.+?)\s+(札幌|函館|福島|新潟|東京|中山|中京|京都|阪神|小倉)\s+(\d{1,2})月(\d{1,2})日\s+\d+節\s+([\d,]+)\s+(芝|ダ)/.exec(line.trim());
-    if (!m) continue;
-    let nameField = m[1].trim().replace(/^(?:２|３|歳|（４）|以|上)\s+/, '').trim();
-    if (nameField === '' || nameField === '（４）') {
-      let nextIdx = i + 1;
-      while (nextIdx < lines.length && lines[nextIdx].trim() === '') nextIdx++;
-      nameField = /^(?:歳\s+)?(\S+)$/.exec((lines[nextIdx] ?? '').trim())[1];
-    }
-    const isSummerAutumn2026 = ageGroup === '2yo' || Number(m[3]) >= 6;
-    if (isSummerAutumn2026) {
-      const slug = toSlug(LISTED_NAME_EN[nameField]);
-      jraBaseDates.set(slug, `2026-${String(Number(m[3])).padStart(2, '0')}-${String(Number(m[4])).padStart(2, '0')}`);
-    }
-  }
+  const jraBaseDates = loadJraTentativeBaseDates();
 
   for (const r of seasonRows.get('data/seasons/2027/jra-listed.csv').filter((x) => x.date_status === 'tentative')) {
     const base = jraBaseDates.get(r.slug);
@@ -298,40 +352,7 @@ test('tentative date regression: all tentative races within (2027 - baseYear)*36
     }
   }
 
-  // 2. US Graded & Listed tentative (base dates from scripts/data/us/data/races-*.json)
-  const usBaseById = new Map();
-  const agsc = JSON.parse(fs.readFileSync(path.resolve('scripts/data/raw/us/agsc-2027.json'), 'utf8'));
-  const agscById = new Map(agsc.races.map((x) => [x.id, x]));
-  const rawUs = [];
-  for (const g of ['ny', 'ca', 'ky', 'south', 'east-midwest']) {
-    for (const r of JSON.parse(fs.readFileSync(path.resolve(`scripts/data/us/data/races-${g}.json`), 'utf8'))) {
-      rawUs.push(r);
-    }
-  }
-  const baseSlugs = rawUs.map((r) => {
-    const b = agscById.get(r.agsc_id);
-    return b.raw_name.includes('KENTUCKY DERBY') ? 'kentucky-derby' : b.raw_name === 'BELMONT S.' ? 'belmont-stakes' : (r.slug ? r.slug.trim() : toSlug(r.name_en));
-  });
-  const reservedJpSlugs = new Set([
-    ...seasonRows.get('data/seasons/2027/jra-graded.csv'),
-    ...seasonRows.get('data/seasons/2027/jra-listed.csv'),
-    ...seasonRows.get('data/seasons/2027/nar-dirt.csv'),
-  ].map((r) => r.slug));
-  const slugCounts = baseSlugs.reduce((a, s) => ((a[s] = (a[s] || 0) + 1), a), {});
-  const used = new Set(reservedJpSlugs);
-  for (let i = 0; i < rawUs.length; i++) {
-    const r = rawUs[i];
-    let slug = baseSlugs[i];
-    if ((slugCounts[slug] > 1 || reservedJpSlugs.has(slug)) && slug !== 'kentucky-derby' && slug !== 'belmont-stakes') {
-      slug = `${slug}-${r.venue_slug}`;
-    }
-    const orig = slug;
-    let n = 2;
-    while (used.has(slug)) slug = `${orig}-${n++}`;
-    used.add(slug);
-    usBaseById.set(slug, r.date_2026);
-  }
-
+  const usBaseById = loadUsTentativeBaseDates();
   for (const file of ['data/seasons/2027/us-graded.csv', 'data/seasons/2027/us-listed.csv']) {
     for (const r of seasonRows.get(file).filter((x) => x.date_status === 'tentative')) {
       const base = usBaseById.get(r.slug);
@@ -347,7 +368,6 @@ test('tentative date regression: all tentative races within (2027 - baseYear)*36
     }
   }
 
-  // Assert no stale exception entries
   for (const key of Object.keys(TENTATIVE_DATE_EXCEPTIONS)) {
     assert.ok(seenExceptions.has(key), `Stale exception entry in TENTATIVE_DATE_EXCEPTIONS: ${key}`);
   }
