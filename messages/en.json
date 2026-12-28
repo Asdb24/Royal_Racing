@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "title": "Royal Racing",
+    "description": "US and Japan horse racing ticket booking web app (portfolio demo)."
+  },
+  "home": {
+    "title": "Royal Racing",
+    "subtitle": "Foundation scaffold for US and Japan horse racing ticket booking.",
+    "demoNotice": "Portfolio demo. No real tickets are sold. Not affiliated with any race organiser."
+  }
+}
