@@ -6,6 +6,10 @@ const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
 
+export const VENUE_SURFACES = ['dirt', 'turf', 'synthetic'] as const;
+export type VenueSurface = (typeof VENUE_SURFACES)[number];
+const VENUE_SURFACE_SET = new Set<string>(VENUE_SURFACES);
+
 function isValidCalendarDate(value: string): boolean {
   const match = DATE_RE.exec(value);
   if (!match) return false;
@@ -54,7 +58,7 @@ const dateSchema = z
 const optionalDateSchema = z
   .string()
   .transform((v) => v.trim())
-  .refine((v) => v === '' || isValidCalendarDate(v), 'on_date phải trống hoặc có dạng YYYY-MM-DD hợp lệ')
+  .refine((v) => v === '' || isValidCalendarDate(v), 'phải trống hoặc có dạng YYYY-MM-DD hợp lệ')
   .transform((v) => (v === '' ? null : v));
 
 const boolSchema = z.enum(['true', 'false']).transform((v) => v === 'true');
@@ -87,6 +91,39 @@ const optionalTimeSchema = z
   .refine((v) => v === '' || TIME_RE.test(v), 'start_local phải trống hoặc có dạng HH:MM')
   .transform((v) => (v === '' ? null : v));
 
+const venueSurfaceSchema = z
+  .string()
+  .transform((raw, ctx): VenueSurface[] => {
+    if (raw.length === 0) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'surface không được để trống (dùng dirt|turf|synthetic, cách nhau bằng ";")',
+      });
+      return z.NEVER;
+    }
+    const parts = raw.split(';');
+    const seen = new Set<VenueSurface>();
+    for (const part of parts) {
+      if (!VENUE_SURFACE_SET.has(part)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `surface chứa giá trị không hợp lệ "${part}" (chỉ nhận dirt, turf, synthetic cách nhau bằng ";")`,
+        });
+        return z.NEVER;
+      }
+      const surface = part as VenueSurface;
+      if (seen.has(surface)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `surface bị trùng "${surface}"`,
+        });
+        return z.NEVER;
+      }
+      seen.add(surface);
+    }
+    return VENUE_SURFACES.filter((s) => seen.has(s));
+  });
+
 export const venueRowSchema = z
   .object({
     slug: slugSchema,
@@ -97,7 +134,7 @@ export const venueRowSchema = z
     timezone: z.string().refine(isValidTimezone, 'timezone IANA không hợp lệ'),
     lat: finiteNumber('lat', -90, 90),
     lng: finiteNumber('lng', -180, 180),
-    surface: z.enum(['dirt', 'turf', 'both']),
+    surface: venueSurfaceSchema,
     direction: z.enum(['left', 'right', 'straight']),
     discipline: z.enum(['gallop', 'harness', 'banei']),
     organiser: z.enum(['JRA', 'NAR', 'US']),
@@ -121,7 +158,7 @@ export const raceRowSchema = z
     pending_grade: z
       .enum(['', 'G1', 'G2', 'G3'])
       .transform((v) => (v === '' ? null : v)),
-    surface: z.enum(['dirt', 'turf', 'jump']),
+    surface: z.enum(['dirt', 'turf', 'synthetic', 'jump']),
     distance_m: integerInRange('distance_m', 1, 10000),
     obstacle: boolSchema,
     start_local: optionalTimeSchema,
@@ -141,6 +178,7 @@ export const horseRowSchema = z
     sex: z.enum(['horse', 'mare', 'gelding']),
     starts: integerInRange('starts', 0, 1000),
     wins: integerInRange('wins', 0, 1000),
+    record_as_of: optionalDateSchema,
     active: boolSchema,
     legend: boolSchema,
     silk_pattern: z.enum(['chevron', 'hoop', 'diamond', 'spot']),
@@ -152,6 +190,10 @@ export const horseRowSchema = z
   .refine((r) => r.wins <= r.starts, {
     path: ['wins'],
     message: 'wins không được lớn hơn starts',
+  })
+  .refine((r) => !r.active || r.record_as_of !== null, {
+    path: ['record_as_of'],
+    message: 'record_as_of bắt buộc khi active=true',
   });
 
 export type HorseRow = z.infer<typeof horseRowSchema>;
@@ -160,6 +202,8 @@ export const horseTitleRowSchema = z
   .object({
     horse_slug: slugSchema,
     title_en: nonEmptyText,
+    title_ja: nonEmptyText,
+    title_vi: nonEmptyText,
     year: integerInRange('year', 1700, 2100),
   })
   .strict();
@@ -199,6 +243,9 @@ export const venueEventRowSchema = z
     title_en: nonEmptyText,
     title_ja: nonEmptyText,
     title_vi: nonEmptyText,
+    summary_en: nonEmptyText,
+    summary_ja: nonEmptyText,
+    summary_vi: nonEmptyText,
     body_en: nonEmptyText,
     body_ja: nonEmptyText,
     body_vi: nonEmptyText,
@@ -225,11 +272,13 @@ export const venueEventRowSchema = z
 
 export type VenueEventRow = z.infer<typeof venueEventRowSchema>;
 
+export const VENUE_EVENT_FILENAMES = ['venue-events.csv', 'venue-events-us.csv'] as const;
+export type VenueEventFilename = (typeof VENUE_EVENT_FILENAMES)[number];
+
 export const SOURCE_GROUP_BY_FILENAME = {
   'jra-graded.csv': 'jra-graded',
   'jra-listed.csv': 'jra-listed',
   'nar-dirt.csv': 'nar-dirt',
-  'us-featured.csv': 'us-graded',
   'us-graded.csv': 'us-graded',
   'us-listed.csv': 'us-listed',
 } as const;

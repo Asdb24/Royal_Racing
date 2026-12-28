@@ -15,7 +15,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 export const countryEnum = pgEnum('country', ['US', 'JP']);
-export const venueSurfaceEnum = pgEnum('venue_surface', ['dirt', 'turf', 'both']);
+export const venueSurfaceEnum = pgEnum('venue_surface', ['dirt', 'turf', 'synthetic']);
 export const directionEnum = pgEnum('direction', ['left', 'right', 'straight']);
 export const disciplineEnum = pgEnum('discipline', ['gallop', 'harness', 'banei']);
 export const organiserEnum = pgEnum('organiser', ['JRA', 'NAR', 'US']);
@@ -37,7 +37,7 @@ export const raceDayStatusEnum = pgEnum('race_day_status', [
 export const dateStatusEnum = pgEnum('date_status', ['confirmed', 'tentative']);
 export const gradeEnum = pgEnum('grade', ['G1', 'G2', 'G3', 'L']);
 export const pendingGradeEnum = pgEnum('pending_grade', ['G1', 'G2', 'G3']);
-export const raceSurfaceEnum = pgEnum('race_surface', ['dirt', 'turf', 'jump']);
+export const raceSurfaceEnum = pgEnum('race_surface', ['dirt', 'turf', 'synthetic', 'jump']);
 export const sourceGroupEnum = pgEnum('source_group', [
   'jra-graded',
   'jra-listed',
@@ -63,7 +63,7 @@ export const venues = pgTable(
     timezone: text().notNull(),
     lat: doublePrecision().notNull(),
     lng: doublePrecision().notNull(),
-    surface: venueSurfaceEnum().notNull(),
+    surface: venueSurfaceEnum('surface').array().notNull(),
     direction: directionEnum().notNull(),
     discipline: disciplineEnum().notNull(),
     organiser: organiserEnum().notNull(),
@@ -72,7 +72,9 @@ export const venues = pgTable(
     sourceUrl: text().notNull(),
   },
   (table) => [
+    index('venues_country_idx').on(table.country),
     check('venues_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
+    check('venues_surface_non_empty', sql`cardinality(${table.surface}) > 0`),
     check(
       'venues_circumference_positive',
       sql`${table.circumferenceM} IS NULL OR ${table.circumferenceM} > 0`,
@@ -92,6 +94,7 @@ export const horses = pgTable(
     sex: horseSexEnum().notNull(),
     starts: integer().notNull(),
     wins: integer().notNull(),
+    recordAsOf: date(),
     active: boolean().notNull(),
     legend: boolean().notNull(),
     silkPattern: silkPatternEnum().notNull(),
@@ -104,6 +107,10 @@ export const horses = pgTable(
     check(
       'horses_record_valid',
       sql`${table.starts} >= 0 AND ${table.wins} >= 0 AND ${table.wins} <= ${table.starts}`,
+    ),
+    check(
+      'horses_record_as_of_active',
+      sql`NOT ${table.active} OR ${table.recordAsOf} IS NOT NULL`,
     ),
   ],
 );
@@ -121,6 +128,9 @@ export const venueEvents = pgTable(
     titleEn: text().notNull(),
     titleJa: text().notNull(),
     titleVi: text().notNull(),
+    summaryEn: text().notNull(),
+    summaryJa: text().notNull(),
+    summaryVi: text().notNull(),
     bodyEn: text().notNull(),
     bodyJa: text().notNull(),
     bodyVi: text().notNull(),
@@ -148,7 +158,10 @@ export const venueEventHorses = pgTable(
       .notNull()
       .references(() => horses.id, { onDelete: 'cascade' }),
   },
-  (table) => [primaryKey({ columns: [table.eventId, table.horseId] })],
+  (table) => [
+    primaryKey({ columns: [table.eventId, table.horseId] }),
+    index('venue_event_horses_horse_idx').on(table.horseId),
+  ],
 );
 
 export const raceSeries = pgTable('race_series', {
@@ -205,6 +218,7 @@ export const races = pgTable(
     index('races_race_day_idx').on(table.raceDayId),
     index('races_season_source_group_idx').on(table.season, table.sourceGroup),
     index('races_season_grade_idx').on(table.season, table.grade),
+    index('races_surface_idx').on(table.surface),
     check('races_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
     check('races_distance_positive', sql`${table.distanceM} > 0`),
   ],
@@ -257,6 +271,8 @@ export const horseTitles = pgTable(
       .notNull()
       .references(() => horses.id, { onDelete: 'cascade' }),
     titleEn: text().notNull(),
+    titleJa: text().notNull(),
+    titleVi: text().notNull(),
     year: integer().notNull(),
   },
   (table) => [
@@ -295,7 +311,10 @@ export const horseJockeys = pgTable(
       .notNull()
       .references(() => jockeys.id, { onDelete: 'cascade' }),
   },
-  (table) => [primaryKey({ columns: [table.horseId, table.jockeyId] })],
+  (table) => [
+    primaryKey({ columns: [table.horseId, table.jockeyId] }),
+    index('horse_jockeys_jockey_idx').on(table.jockeyId),
+  ],
 );
 
 export const imports = pgTable('imports', {

@@ -24,17 +24,25 @@ import type {
   JockeyRow,
   RaceRow,
   SourceGroup,
+  VenueEventFilename,
   VenueEventRow,
   VenueRow,
+  VenueSurface,
 } from './rows';
 
 export const IMPORTER_LOCK_KEY = 728391045;
+const BATCH_SIZE = 250;
 
 export interface LoadedSeasonFile {
   file: string;
   season: number;
   sourceGroup: SourceGroup;
   rows: ParsedCsvRow<RaceRow>[];
+}
+
+export interface LoadedVenueEventFile {
+  file: VenueEventFilename;
+  rows: ParsedCsvRow<VenueEventRow>[];
 }
 
 export interface LoadedImportData {
@@ -44,7 +52,7 @@ export interface LoadedImportData {
   horseTitles: ParsedCsvRow<HorseTitleRow>[] | null;
   jockeys: ParsedCsvRow<JockeyRow>[] | null;
   horseJockeys: ParsedCsvRow<HorseJockeyRow>[] | null;
-  venueEvents: ParsedCsvRow<VenueEventRow>[] | null;
+  venueEventFiles: LoadedVenueEventFile[];
 }
 
 export interface FileImportReport {
@@ -80,6 +88,19 @@ const DEMO_PRICES: Record<
   },
 };
 
+function chunks<T>(items: readonly T[], size = BATCH_SIZE): T[][] {
+  const result: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    result.push(items.slice(i, i + size));
+  }
+  return result;
+}
+
+function sameSurfaceArray(a: readonly VenueSurface[], b: readonly VenueSurface[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((v, i) => v === b[i]);
+}
+
 export function defaultOpeningTime(country: 'US' | 'JP'): string {
   return country === 'JP' ? '10:00' : '11:00';
 }
@@ -102,12 +123,15 @@ async function computeMissingAndValidateRefs(
   tx: Db,
   data: LoadedImportData,
 ): Promise<{ fileReports: FileImportReport[]; hasMissing: boolean }> {
-  const existingVenues = await tx.select({ id: venues.id, slug: venues.slug }).from(venues);
+  const existingVenues = await tx
+    .select({ id: venues.id, slug: venues.slug, country: venues.country })
+    .from(venues);
   const existingVenueSlugs = new Set(existingVenues.map((v) => v.slug));
-  const availableVenueSlugs = new Set(existingVenueSlugs);
+  const venueCountryBySlug = new Map(existingVenues.map((v) => [v.slug, v.country]));
   if (data.venues) {
-    for (const row of data.venues) availableVenueSlugs.add(row.data.slug);
+    for (const row of data.venues) venueCountryBySlug.set(row.data.slug, row.data.country);
   }
+  const availableVenueSlugs = new Set(venueCountryBySlug.keys());
 
   const existingHorses = await tx.select({ id: horses.id, slug: horses.slug }).from(horses);
   const existingHorseSlugs = new Set(existingHorses.map((h) => h.slug));
@@ -160,17 +184,23 @@ async function computeMissingAndValidateRefs(
     }
   }
 
-  if (data.venueEvents) {
-    for (const row of data.venueEvents) {
-      if (!availableVenueSlugs.has(row.data.venue_slug)) {
+  for (const ef of data.venueEventFiles) {
+    const expectedCountry = ef.file === 'venue-events-us.csv' ? 'US' : 'JP';
+    for (const row of ef.rows) {
+      const venueCountry = venueCountryBySlug.get(row.data.venue_slug);
+      if (!venueCountry) {
         refErrors.push(
-          `venue-events.csv dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`,
+          `${ef.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`,
+        );
+      } else if (venueCountry !== expectedCountry) {
+        refErrors.push(
+          `${ef.file} dòng ${row.line}: trường đua "${row.data.venue_slug}" thuộc ${venueCountry}, cần ${expectedCountry}`,
         );
       }
       for (const horseSlug of row.data.horse_slugs) {
         if (!availableHorseSlugs.has(horseSlug)) {
           refErrors.push(
-            `venue-events.csv dòng ${row.line}: horse_slug "${horseSlug}" không tồn tại`,
+            `${ef.file} dòng ${row.line}: horse_slug "${horseSlug}" không tồn tại`,
           );
         }
       }
@@ -264,30 +294,40 @@ async function computeMissingAndValidateRefs(
     fileReports.push({ file: 'horse-jockeys.csv', added: 0, changed: 0, missing });
   }
 
-  if (data.venueEvents) {
+  if (data.venueEventFiles.length > 0) {
     const existingEvents = await tx
       .select({
         venueSlug: venues.slug,
+        country: venues.country,
         year: venueEvents.year,
         titleEn: venueEvents.titleEn,
       })
       .from(venueEvents)
       .innerJoin(venues, eq(venueEvents.venueId, venues.id));
-    const incoming = new Set(
-      data.venueEvents.map((r) => `${r.data.venue_slug}|${r.data.year}|${r.data.title_en}`),
-    );
-    const missing = existingEvents
-      .map((e) => `${e.venueSlug}|${e.year}|${e.titleEn}`)
-      .filter((k) => !incoming.has(k))
-      .sort();
-    fileReports.push({ file: 'venue-events.csv', added: 0, changed: 0, missing });
+
+    for (const ef of data.venueEventFiles) {
+      const expectedCountry = ef.file === 'venue-events-us.csv' ? 'US' : 'JP';
+      const fileIncoming = new Set(
+        ef.rows.map((r) => `${r.data.venue_slug}|${r.data.year}|${r.data.title_en}`),
+      );
+      const missing = existingEvents
+        .filter((e) => e.country === expectedCountry)
+        .map((e) => `${e.venueSlug}|${e.year}|${e.titleEn}`)
+        .filter((k) => !fileIncoming.has(k))
+        .sort();
+      fileReports.push({ file: ef.file, added: 0, changed: 0, missing });
+    }
   }
 
   const hasMissing = fileReports.some((f) => f.missing.length > 0);
   return { fileReports, hasMissing };
 }
 
-export async function planImport(db: Db, data: LoadedImportData, allowMissing: boolean): Promise<ImportReport> {
+export async function planImport(
+  db: Db,
+  data: LoadedImportData,
+  allowMissing: boolean,
+): Promise<ImportReport> {
   const { fileReports, hasMissing } = await computeMissingAndValidateRefs(db, data);
   const reportByFile = new Map(fileReports.map((f) => [f.file, f]));
 
@@ -307,7 +347,7 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
         cur.timezone !== r.timezone ||
         cur.lat !== r.lat ||
         cur.lng !== r.lng ||
-        cur.surface !== r.surface ||
+        !sameSurfaceArray(cur.surface, r.surface) ||
         cur.direction !== r.direction ||
         cur.discipline !== r.discipline ||
         cur.organiser !== r.organiser ||
@@ -361,26 +401,63 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
 
     const raceByKey = new Map(existingRaces.map((r) => [`${r.seriesSlug}|${r.season}`, r]));
 
+    // Collect timestamp comparisons so we run them in batched SQL queries instead of N+1
+    const startsChecks: Array<{
+      key: string;
+      onDate: string;
+      startLocal: string;
+      timezone: string;
+      curIso: string;
+    }> = [];
+
+    for (const sf of data.seasonFiles) {
+      for (const { data: r } of sf.rows) {
+        const key = `${r.slug}|${sf.season}`;
+        const cur = raceByKey.get(key);
+        if (!cur || r.start_local === null || cur.startsAt === null) continue;
+        startsChecks.push({
+          key,
+          onDate: r.on_date,
+          startLocal: r.start_local,
+          timezone: venueMeta.get(r.venue_slug)!.timezone,
+          curIso: cur.startsAt.toISOString(),
+        });
+      }
+    }
+
+    const startsChangedByKey = new Map<string, boolean>();
+    for (const batch of chunks(startsChecks)) {
+      const valueTuples = batch.map(
+        (c) =>
+          sql`(${c.key}::text, ${c.onDate}::text, ${c.startLocal}::text, ${c.timezone}::text, ${c.curIso}::text)`,
+      );
+      const res = await db.execute(sql`
+        SELECT v.k,
+               ((v.on_date::date + v.start_local::time) AT TIME ZONE v.tz IS DISTINCT FROM v.cur_ts::timestamptz) AS changed
+        FROM (VALUES ${sql.join(valueTuples, sql`, `)}) AS v(k, on_date, start_local, tz, cur_ts)
+      `);
+      const rows = (res as unknown as { rows: Array<{ k: string; changed: boolean }> }).rows;
+      for (const row of rows) {
+        startsChangedByKey.set(row.k, row.changed === true);
+      }
+    }
+
     for (const sf of data.seasonFiles) {
       const rep = reportByFile.get(sf.file)!;
       for (const { data: r } of sf.rows) {
-        const cur = raceByKey.get(`${r.slug}|${sf.season}`);
+        const key = `${r.slug}|${sf.season}`;
+        const cur = raceByKey.get(key);
         if (!cur) {
           rep.added++;
           continue;
         }
-        const tz = venueMeta.get(r.venue_slug)!.timezone;
         let startsChanged = false;
         if (r.start_local === null) {
           startsChanged = cur.startsAt !== null;
         } else if (cur.startsAt === null) {
           startsChanged = true;
         } else {
-          const check = await db.execute(
-            sql`SELECT (${sqlLocalTimestamp(r.on_date, r.start_local, tz)} IS DISTINCT FROM ${cur.startsAt.toISOString()}::timestamptz) AS changed`,
-          );
-          const first = (check as unknown as { rows: Array<{ changed: boolean }> }).rows[0];
-          startsChanged = first?.changed === true;
+          startsChanged = startsChangedByKey.get(key) === true;
         }
 
         if (
@@ -420,6 +497,7 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
         cur.sex !== r.sex ||
         cur.starts !== r.starts ||
         cur.wins !== r.wins ||
+        cur.recordAsOf !== r.record_as_of ||
         cur.active !== r.active ||
         cur.legend !== r.legend ||
         cur.silkPattern !== r.silk_pattern ||
@@ -437,15 +515,20 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
       .select({
         horseSlug: horses.slug,
         titleEn: horseTitles.titleEn,
+        titleJa: horseTitles.titleJa,
+        titleVi: horseTitles.titleVi,
         year: horseTitles.year,
       })
       .from(horseTitles)
       .innerJoin(horses, eq(horseTitles.horseId, horses.id));
-    const keys = new Set(existing.map((t) => `${t.horseSlug}|${t.titleEn}|${t.year}`));
+    const byKey = new Map(existing.map((t) => [`${t.horseSlug}|${t.titleEn}|${t.year}`, t]));
     const rep = reportByFile.get('horse-titles.csv')!;
     for (const { data: r } of data.horseTitles) {
-      if (!keys.has(`${r.horse_slug}|${r.title_en}|${r.year}`)) {
+      const cur = byKey.get(`${r.horse_slug}|${r.title_en}|${r.year}`);
+      if (!cur) {
         rep.added++;
+      } else if (cur.titleJa !== r.title_ja || cur.titleVi !== r.title_vi) {
+        rep.changed++;
       }
     }
   }
@@ -487,7 +570,7 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
     }
   }
 
-  if (data.venueEvents) {
+  if (data.venueEventFiles.length > 0) {
     const existing = await db
       .select({
         event: venueEvents,
@@ -512,28 +595,34 @@ export async function planImport(db: Db, data: LoadedImportData, allowMissing: b
     const byKey = new Map(
       existing.map((e) => [`${e.venueSlug}|${e.event.year}|${e.event.titleEn}`, e.event]),
     );
-    const rep = reportByFile.get('venue-events.csv')!;
-    for (const { data: r } of data.venueEvents) {
-      const cur = byKey.get(`${r.venue_slug}|${r.year}|${r.title_en}`);
-      if (!cur) {
-        rep.added++;
-        continue;
-      }
-      const existingHorsesSorted = (linksByEvent.get(cur.id) ?? []).slice().sort().join(';');
-      const incomingHorsesSorted = [...new Set(r.horse_slugs)].sort().join(';');
-      if (
-        cur.onDate !== r.on_date ||
-        cur.kind !== r.kind ||
-        cur.titleJa !== r.title_ja ||
-        cur.titleVi !== r.title_vi ||
-        cur.bodyEn !== r.body_en ||
-        cur.bodyJa !== r.body_ja ||
-        cur.bodyVi !== r.body_vi ||
-        cur.featured !== r.featured ||
-        cur.sourceUrl !== r.source_url ||
-        existingHorsesSorted !== incomingHorsesSorted
-      ) {
-        rep.changed++;
+
+    for (const ef of data.venueEventFiles) {
+      const rep = reportByFile.get(ef.file)!;
+      for (const { data: r } of ef.rows) {
+        const cur = byKey.get(`${r.venue_slug}|${r.year}|${r.title_en}`);
+        if (!cur) {
+          rep.added++;
+          continue;
+        }
+        const existingHorsesSorted = (linksByEvent.get(cur.id) ?? []).slice().sort().join(';');
+        const incomingHorsesSorted = [...new Set(r.horse_slugs)].sort().join(';');
+        if (
+          cur.onDate !== r.on_date ||
+          cur.kind !== r.kind ||
+          cur.titleJa !== r.title_ja ||
+          cur.titleVi !== r.title_vi ||
+          cur.summaryEn !== r.summary_en ||
+          cur.summaryJa !== r.summary_ja ||
+          cur.summaryVi !== r.summary_vi ||
+          cur.bodyEn !== r.body_en ||
+          cur.bodyJa !== r.body_ja ||
+          cur.bodyVi !== r.body_vi ||
+          cur.featured !== r.featured ||
+          cur.sourceUrl !== r.source_url ||
+          existingHorsesSorted !== incomingHorsesSorted
+        ) {
+          rep.changed++;
+        }
       }
     }
   }
@@ -557,41 +646,45 @@ export async function applyImport(
     const reportByFile = new Map(fileReports.map((f) => [f.file, f]));
 
     if (hasMissing && !allowMissing) {
-      for (const rep of fileReports) {
-        await tdb.insert(imports).values({
-          file: rep.file,
-          added: 0,
-          changed: 0,
-          missing: rep.missing.length,
-          ok: rep.missing.length === 0,
-        });
+      if (fileReports.length > 0) {
+        await tdb.insert(imports).values(
+          fileReports.map((rep) => ({
+            file: rep.file,
+            added: 0,
+            changed: 0,
+            missing: rep.missing.length,
+            ok: rep.missing.length === 0,
+          })),
+        );
       }
       return { files: fileReports, ok: false };
     }
 
-    // 1. Venues + default stands for gallop venues
-    if (data.venues) {
+    // 1. Venues (batched upsert)
+    if (data.venues && data.venues.length > 0) {
       const rep = reportByFile.get('venues.csv')!;
-      for (const { data: r } of data.venues) {
-        const rows = await tdb
+      for (const batch of chunks(data.venues)) {
+        const returned = await tdb
           .insert(venues)
-          .values({
-            slug: r.slug,
-            nameEn: r.name_en,
-            nameJa: r.name_ja,
-            country: r.country,
-            region: r.region,
-            timezone: r.timezone,
-            lat: r.lat,
-            lng: r.lng,
-            surface: r.surface,
-            direction: r.direction,
-            discipline: r.discipline,
-            organiser: r.organiser,
-            status: r.status,
-            circumferenceM: r.circumference_m,
-            sourceUrl: r.source_url,
-          })
+          .values(
+            batch.map(({ data: r }) => ({
+              slug: r.slug,
+              nameEn: r.name_en,
+              nameJa: r.name_ja,
+              country: r.country,
+              region: r.region,
+              timezone: r.timezone,
+              lat: r.lat,
+              lng: r.lng,
+              surface: r.surface,
+              direction: r.direction,
+              discipline: r.discipline,
+              organiser: r.organiser,
+              status: r.status,
+              circumferenceM: r.circumference_m,
+              sourceUrl: r.source_url,
+            })),
+          )
           .onConflictDoUpdate({
             target: venues.slug,
             set: {
@@ -644,12 +737,9 @@ export async function applyImport(
           })
           .returning({ inserted: sql<boolean>`(xmax = 0)` });
 
-        if (rows.length > 0) {
-          if (rows[0]!.inserted) {
-            rep.added++;
-          } else {
-            rep.changed++;
-          }
+        for (const row of returned) {
+          if (row.inserted) rep.added++;
+          else rep.changed++;
         }
       }
     }
@@ -657,7 +747,7 @@ export async function applyImport(
     const allVenues = await tdb.select().from(venues);
     const venueBySlug = new Map(allVenues.map((v) => [v.slug, v]));
 
-    // Ensure every gallop venue has the 4 standard stands
+    // Ensure every gallop venue has the 4 standard stands (batched)
     const gallopVenues = allVenues.filter((v) => v.discipline === 'gallop');
     if (gallopVenues.length > 0) {
       const standValues = gallopVenues.flatMap((v) =>
@@ -670,10 +760,12 @@ export async function applyImport(
           trackView: s.trackView,
         })),
       );
-      await tdb.insert(stands).values(standValues).onConflictDoNothing();
+      for (const batch of chunks(standValues)) {
+        await tdb.insert(stands).values(batch).onConflictDoNothing();
+      }
     }
 
-    // 2. Seasons, race_series, race_days, race_day_stands, races
+    // 2. Seasons, race_series, race_days, race_day_stands, races (all batched)
     if (data.seasonFiles.length > 0) {
       const allStands = await tdb.select().from(stands);
       const standsByVenueId = new Map<number, typeof allStands>();
@@ -724,7 +816,6 @@ export async function applyImport(
           earliestExistingStartsAt: Date | null;
         }
       >();
-
       const touchedDayKeys = new Set<string>();
 
       for (const sf of data.seasonFiles) {
@@ -756,11 +847,8 @@ export async function applyImport(
         }
       }
 
-      // Include untouched existing races sharing any touched (venueId, onDate)
       for (const er of existingRacesFull) {
-        if (incomingRaceKeys.has(`${er.seriesSlug}|${er.season}`)) {
-          continue;
-        }
+        if (incomingRaceKeys.has(`${er.seriesSlug}|${er.season}`)) continue;
         const key = `${er.venueId}|${er.onDate}`;
         if (!touchedDayKeys.has(key)) continue;
         const agg = dayAgg.get(key)!;
@@ -776,37 +864,38 @@ export async function applyImport(
         }
       }
 
-      // Upsert race_days (NEVER updating status on conflict) and ensure demo prices (onConflictDoNothing)
-      const raceDayIdByKey = new Map<string, number>();
-      for (const [key, agg] of dayAgg) {
-        const defaultTime = defaultOpeningTime(agg.country);
-        const candidates = [sqlLocalTimestamp(agg.onDate, defaultTime, agg.timezone)];
-        if (agg.earliestIncomingStartLocal !== null) {
-          candidates.push(
-            sqlLocalTimestamp(agg.onDate, agg.earliestIncomingStartLocal, agg.timezone),
-          );
-        }
-        if (agg.earliestExistingStartsAt !== null) {
-          candidates.push(sql`${agg.earliestExistingStartsAt.toISOString()}::timestamptz`);
-        }
-        const firstRaceAtExpr =
-          candidates.length === 1
-            ? candidates[0]!
-            : sql`LEAST(${sql.join(candidates, sql`, `)})`;
-        const dateStatus = agg.tentative ? 'tentative' : 'confirmed';
-        const slug = `${agg.venueSlug}-${agg.onDate}`;
-
+      // Batched race_days upsert (NEVER updating status on conflict)
+      const dayEntries = [...dayAgg.entries()];
+      for (const batch of chunks(dayEntries)) {
         await tdb
           .insert(raceDays)
-          .values({
-            slug,
-            venueId: agg.venueId,
-            onDate: agg.onDate,
-            firstRaceAt: firstRaceAtExpr,
-            timeEstimated: true,
-            status: 'on_sale',
-            dateStatus,
-          })
+          .values(
+            batch.map(([, agg]) => {
+              const defaultTime = defaultOpeningTime(agg.country);
+              const candidates = [sqlLocalTimestamp(agg.onDate, defaultTime, agg.timezone)];
+              if (agg.earliestIncomingStartLocal !== null) {
+                candidates.push(
+                  sqlLocalTimestamp(agg.onDate, agg.earliestIncomingStartLocal, agg.timezone),
+                );
+              }
+              if (agg.earliestExistingStartsAt !== null) {
+                candidates.push(sql`${agg.earliestExistingStartsAt.toISOString()}::timestamptz`);
+              }
+              const firstRaceAtExpr =
+                candidates.length === 1
+                  ? candidates[0]!
+                  : sql`LEAST(${sql.join(candidates, sql`, `)})`;
+              return {
+                slug: `${agg.venueSlug}-${agg.onDate}`,
+                venueId: agg.venueId,
+                onDate: agg.onDate,
+                firstRaceAt: firstRaceAtExpr,
+                timeEstimated: true,
+                status: 'on_sale' as const,
+                dateStatus: agg.tentative ? ('tentative' as const) : ('confirmed' as const),
+              };
+            }),
+          )
           .onConflictDoUpdate({
             target: [raceDays.venueId, raceDays.onDate],
             set: {
@@ -821,103 +910,150 @@ export async function applyImport(
               excluded.date_status
             )`,
           });
+      }
 
-        const [dayRow] = await tdb
-          .select({ id: raceDays.id })
+      // Fetch IDs for touched race days in batched SELECTs
+      const raceDayIdByKey = new Map<string, number>();
+      const daySlugs = dayEntries.map(([, agg]) => `${agg.venueSlug}-${agg.onDate}`);
+      for (const batch of chunks(daySlugs)) {
+        const rows = await tdb
+          .select({ id: raceDays.id, venueId: raceDays.venueId, onDate: raceDays.onDate })
           .from(raceDays)
-          .where(and(eq(raceDays.venueId, agg.venueId), eq(raceDays.onDate, agg.onDate)));
-        const dayId = dayRow!.id;
-        raceDayIdByKey.set(key, dayId);
+          .where(inArray(raceDays.slug, batch));
+        for (const row of rows) {
+          raceDayIdByKey.set(`${row.venueId}|${row.onDate}`, row.id);
+        }
+      }
 
+      // Batched demo prices (onConflictDoNothing — never overwrites admin-edited prices)
+      const dayStandValues: Array<{
+        raceDayId: number;
+        standId: number;
+        priceMinor: number;
+        currency: 'USD' | 'JPY';
+      }> = [];
+      for (const [key, agg] of dayEntries) {
+        const dayId = raceDayIdByKey.get(key)!;
         const venueStands = standsByVenueId.get(agg.venueId) ?? [];
-        if (venueStands.length > 0) {
-          const pricing = DEMO_PRICES[agg.country];
-          await tdb
-            .insert(raceDayStands)
-            .values(
-              venueStands.map((s) => ({
-                raceDayId: dayId,
-                standId: s.id,
-                priceMinor: pricing.prices[s.code],
-                currency: pricing.currency,
-              })),
-            )
-            .onConflictDoNothing();
+        const pricing = DEMO_PRICES[agg.country];
+        for (const s of venueStands) {
+          dayStandValues.push({
+            raceDayId: dayId,
+            standId: s.id,
+            priceMinor: pricing.prices[s.code],
+            currency: pricing.currency,
+          });
+        }
+      }
+      for (const batch of chunks(dayStandValues)) {
+        await tdb.insert(raceDayStands).values(batch).onConflictDoNothing();
+      }
+
+      // Deduplicate race_series across season files and capture prior names for accurate per-file diffing
+      const uniqueSeries = new Map<string, { slug: string; nameEn: string; nameJa: string | null }>();
+      for (const sf of data.seasonFiles) {
+        for (const { data: r } of sf.rows) {
+          uniqueSeries.set(r.slug, {
+            slug: r.slug,
+            nameEn: r.name_en,
+            nameJa: r.name_ja,
+          });
+        }
+      }
+
+      const seriesIdBySlug = new Map<string, number>();
+      const prevSeriesBySlug = new Map<string, { nameEn: string; nameJa: string | null }>();
+      const seriesList = [...uniqueSeries.values()];
+      for (const batch of chunks(seriesList.map((s) => s.slug))) {
+        const existingSeries = await tdb
+          .select({
+            id: raceSeries.id,
+            slug: raceSeries.slug,
+            nameEn: raceSeries.nameEn,
+            nameJa: raceSeries.nameJa,
+          })
+          .from(raceSeries)
+          .where(inArray(raceSeries.slug, batch));
+        for (const row of existingSeries) {
+          seriesIdBySlug.set(row.slug, row.id);
+          prevSeriesBySlug.set(row.slug, { nameEn: row.nameEn, nameJa: row.nameJa });
+        }
+      }
+
+      for (const batch of chunks(seriesList)) {
+        const returned = await tdb
+          .insert(raceSeries)
+          .values(batch)
+          .onConflictDoUpdate({
+            target: raceSeries.slug,
+            set: {
+              nameEn: sql`excluded.name_en`,
+              nameJa: sql`excluded.name_ja`,
+            },
+            setWhere: sql`(
+              ${raceSeries.nameEn},
+              ${raceSeries.nameJa}
+            ) IS DISTINCT FROM (
+              excluded.name_en,
+              excluded.name_ja
+            )`,
+          })
+          .returning({
+            id: raceSeries.id,
+            slug: raceSeries.slug,
+          });
+        for (const row of returned) {
+          seriesIdBySlug.set(row.slug, row.id);
         }
       }
 
       // Track old race days that might become empty if a race moved dates/venues
       const oldRaceDayIdsToCheck = new Set<number>();
 
-      // Upsert race_series & races per season file
+      // Batched races upsert per season file
       for (const sf of data.seasonFiles) {
         const rep = reportByFile.get(sf.file)!;
+        const seriesById = new Map<number, { nameEn: string; nameJa: string | null; slug: string }>();
         for (const { data: r } of sf.rows) {
           const v = venueBySlug.get(r.venue_slug)!;
           const raceDayId = raceDayIdByKey.get(`${v.id}|${r.on_date}`)!;
-
-          const seriesRes = await tdb
-            .insert(raceSeries)
-            .values({
-              slug: r.slug,
-              nameEn: r.name_en,
-              nameJa: r.name_ja,
-            })
-            .onConflictDoUpdate({
-              target: raceSeries.slug,
-              set: {
-                nameEn: sql`excluded.name_en`,
-                nameJa: sql`excluded.name_ja`,
-              },
-              setWhere: sql`(
-                ${raceSeries.nameEn},
-                ${raceSeries.nameJa}
-              ) IS DISTINCT FROM (
-                excluded.name_en,
-                excluded.name_ja
-              )`,
-            })
-            .returning({ id: raceSeries.id, inserted: sql<boolean>`(xmax = 0)` });
-
-          let seriesId: number;
-          let seriesChanged = false;
-          if (seriesRes.length > 0) {
-            seriesId = seriesRes[0]!.id;
-            seriesChanged = !seriesRes[0]!.inserted;
-          } else {
-            const [existingSeries] = await tdb
-              .select({ id: raceSeries.id })
-              .from(raceSeries)
-              .where(eq(raceSeries.slug, r.slug));
-            seriesId = existingSeries!.id;
-          }
-
+          const seriesId = seriesIdBySlug.get(r.slug)!;
+          seriesById.set(seriesId, { slug: r.slug, nameEn: r.name_en, nameJa: r.name_ja });
           const existingRace = existingRaceByKey.get(`${r.slug}|${sf.season}`);
           if (existingRace && existingRace.raceDayId !== raceDayId) {
             oldRaceDayIdsToCheck.add(existingRace.raceDayId);
           }
+        }
 
-          const startsAtValue =
-            r.start_local === null
-              ? null
-              : sqlLocalTimestamp(r.on_date, r.start_local, v.timezone);
-
-          const raceRes = await tdb
+        const returnedSeriesIds = new Set<number>();
+        for (const batch of chunks(sf.rows)) {
+          const returned = await tdb
             .insert(races)
-            .values({
-              seriesId,
-              raceDayId,
-              season: sf.season,
-              startsAt: startsAtValue,
-              dateStatus: r.date_status,
-              grade: r.grade,
-              obstacle: r.obstacle,
-              distanceM: r.distance_m,
-              surface: r.surface,
-              pendingGrade: r.pending_grade,
-              sourceGroup: sf.sourceGroup,
-              sourceUrl: r.source_url,
-            })
+            .values(
+              batch.map(({ data: r }) => {
+                const v = venueBySlug.get(r.venue_slug)!;
+                const raceDayId = raceDayIdByKey.get(`${v.id}|${r.on_date}`)!;
+                const seriesId = seriesIdBySlug.get(r.slug)!;
+                const startsAtValue =
+                  r.start_local === null
+                    ? null
+                    : sqlLocalTimestamp(r.on_date, r.start_local, v.timezone);
+                return {
+                  seriesId,
+                  raceDayId,
+                  season: sf.season,
+                  startsAt: startsAtValue,
+                  dateStatus: r.date_status,
+                  grade: r.grade,
+                  obstacle: r.obstacle,
+                  distanceM: r.distance_m,
+                  surface: r.surface,
+                  pendingGrade: r.pending_grade,
+                  sourceGroup: sf.sourceGroup,
+                  sourceUrl: r.source_url,
+                };
+              }),
+            )
             .onConflictDoUpdate({
               target: [races.seriesId, races.season],
               set: {
@@ -956,57 +1092,66 @@ export async function applyImport(
                 excluded.source_url
               )`,
             })
-            .returning({ inserted: sql<boolean>`(xmax = 0)` });
+            .returning({
+              seriesId: races.seriesId,
+              inserted: sql<boolean>`(xmax = 0)`,
+            });
 
-          if (raceRes.length > 0) {
-            if (raceRes[0]!.inserted) {
-              rep.added++;
-            } else {
-              rep.changed++;
-            }
-          } else if (seriesChanged) {
+          for (const row of returned) {
+            returnedSeriesIds.add(row.seriesId);
+            if (row.inserted) rep.added++;
+            else rep.changed++;
+          }
+        }
+
+        // Count series-only updates only for files whose own name differs from prior DB row
+        for (const [seriesId, info] of seriesById) {
+          if (returnedSeriesIds.has(seriesId)) continue;
+          const prev = prevSeriesBySlug.get(info.slug);
+          if (prev && (prev.nameEn !== info.nameEn || prev.nameJa !== info.nameJa)) {
             rep.changed++;
           }
         }
       }
 
       // Clean up empty tentative race days left behind when races moved to a new official date
-      for (const oldDayId of oldRaceDayIdsToCheck) {
-        const remaining = await tdb
-          .select({ id: races.id })
-          .from(races)
-          .where(eq(races.raceDayId, oldDayId))
-          .limit(1);
-        if (remaining.length === 0) {
-          await tdb
-            .delete(raceDays)
-            .where(and(eq(raceDays.id, oldDayId), eq(raceDays.dateStatus, 'tentative')));
+      if (oldRaceDayIdsToCheck.size > 0) {
+        for (const batch of chunks([...oldRaceDayIdsToCheck])) {
+          await tdb.execute(sql`
+            DELETE FROM race_days
+            WHERE id IN (${sql.join(batch.map((id) => sql`${id}::int`), sql`, `)})
+              AND date_status = 'tentative'
+              AND NOT EXISTS (SELECT 1 FROM races WHERE races.race_day_id = race_days.id)
+          `);
         }
       }
     }
 
-    // 3. Horses
-    if (data.horses) {
+    // 3. Horses (batched upsert)
+    if (data.horses && data.horses.length > 0) {
       const rep = reportByFile.get('horses.csv')!;
-      for (const { data: r } of data.horses) {
-        const rows = await tdb
+      for (const batch of chunks(data.horses)) {
+        const returned = await tdb
           .insert(horses)
-          .values({
-            slug: r.slug,
-            name: r.name,
-            nameJa: r.name_ja,
-            country: r.country,
-            foaledYear: r.foaled_year,
-            sex: r.sex,
-            starts: r.starts,
-            wins: r.wins,
-            active: r.active,
-            legend: r.legend,
-            silkPattern: r.silk_pattern,
-            silkColorA: r.silk_color_a,
-            silkColorB: r.silk_color_b,
-            sourceUrl: r.source_url,
-          })
+          .values(
+            batch.map(({ data: r }) => ({
+              slug: r.slug,
+              name: r.name,
+              nameJa: r.name_ja,
+              country: r.country,
+              foaledYear: r.foaled_year,
+              sex: r.sex,
+              starts: r.starts,
+              wins: r.wins,
+              recordAsOf: r.record_as_of,
+              active: r.active,
+              legend: r.legend,
+              silkPattern: r.silk_pattern,
+              silkColorA: r.silk_color_a,
+              silkColorB: r.silk_color_b,
+              sourceUrl: r.source_url,
+            })),
+          )
           .onConflictDoUpdate({
             target: horses.slug,
             set: {
@@ -1017,6 +1162,7 @@ export async function applyImport(
               sex: sql`excluded.sex`,
               starts: sql`excluded.starts`,
               wins: sql`excluded.wins`,
+              recordAsOf: sql`excluded.record_as_of`,
               active: sql`excluded.active`,
               legend: sql`excluded.legend`,
               silkPattern: sql`excluded.silk_pattern`,
@@ -1032,6 +1178,7 @@ export async function applyImport(
               ${horses.sex},
               ${horses.starts},
               ${horses.wins},
+              ${horses.recordAsOf},
               ${horses.active},
               ${horses.legend},
               ${horses.silkPattern},
@@ -1046,6 +1193,7 @@ export async function applyImport(
               excluded.sex,
               excluded.starts,
               excluded.wins,
+              excluded.record_as_of,
               excluded.active,
               excluded.legend,
               excluded.silk_pattern,
@@ -1056,49 +1204,79 @@ export async function applyImport(
           })
           .returning({ inserted: sql<boolean>`(xmax = 0)` });
 
-        if (rows.length > 0) {
-          if (rows[0]!.inserted) rep.added++;
+        for (const row of returned) {
+          if (row.inserted) rep.added++;
           else rep.changed++;
         }
       }
     }
 
-    const allHorses = await tdb.select({ id: horses.id, slug: horses.slug }).from(horses);
-    const horseIdBySlug = new Map(allHorses.map((h) => [h.slug, h.id]));
+    const needHorses =
+      (data.horseTitles && data.horseTitles.length > 0) ||
+      (data.horseJockeys && data.horseJockeys.length > 0) ||
+      data.venueEventFiles.length > 0;
+    const horseIdBySlug = new Map<string, number>();
+    if (needHorses) {
+      const allHorses = await tdb.select({ id: horses.id, slug: horses.slug }).from(horses);
+      for (const h of allHorses) horseIdBySlug.set(h.slug, h.id);
+    }
 
-    // 4. Horse titles
-    if (data.horseTitles) {
+    // 4. Horse titles (batched upsert)
+    if (data.horseTitles && data.horseTitles.length > 0) {
       const rep = reportByFile.get('horse-titles.csv')!;
-      for (const { data: r } of data.horseTitles) {
-        const inserted = await tdb
+      for (const batch of chunks(data.horseTitles)) {
+        const returned = await tdb
           .insert(horseTitles)
-          .values({
-            horseId: horseIdBySlug.get(r.horse_slug)!,
-            titleEn: r.title_en,
-            year: r.year,
+          .values(
+            batch.map(({ data: r }) => ({
+              horseId: horseIdBySlug.get(r.horse_slug)!,
+              titleEn: r.title_en,
+              titleJa: r.title_ja,
+              titleVi: r.title_vi,
+              year: r.year,
+            })),
+          )
+          .onConflictDoUpdate({
+            target: [horseTitles.horseId, horseTitles.titleEn, horseTitles.year],
+            set: {
+              titleJa: sql`excluded.title_ja`,
+              titleVi: sql`excluded.title_vi`,
+            },
+            setWhere: sql`(
+              ${horseTitles.titleJa},
+              ${horseTitles.titleVi}
+            ) IS DISTINCT FROM (
+              excluded.title_ja,
+              excluded.title_vi
+            )`,
           })
-          .onConflictDoNothing()
-          .returning({ id: horseTitles.id });
-        if (inserted.length > 0) rep.added++;
+          .returning({ inserted: sql<boolean>`(xmax = 0)` });
+
+        for (const row of returned) {
+          if (row.inserted) rep.added++;
+          else rep.changed++;
+        }
       }
     }
 
-    // 5. Jockeys
-    if (data.jockeys) {
+    // 5. Jockeys (batched upsert)
+    if (data.jockeys && data.jockeys.length > 0) {
       const rep = reportByFile.get('jockeys.csv')!;
-      for (const { data: r } of data.jockeys) {
-        const rows = await tdb
+      for (const batch of chunks(data.jockeys)) {
+        const returned = await tdb
           .insert(jockeys)
-          .values({
-            slug: r.slug,
-            name: r.name,
-            nameJa: r.name_ja,
-            country: r.country,
-            noteEn: r.note_en,
-            noteJa: r.note_ja,
-            noteVi: r.note_vi,
-            sourceUrl: r.source_url,
-          })
+          .values(
+            batch.map(({ data: r }) => ({
+              slug: r.slug,
+              name: r.name,
+              nameJa: r.name_ja,
+              country: r.country,
+              noteEn: r.note_en,
+              noteJa: r.note_ja,
+              noteVi: r.note_vi,
+              sourceUrl: r.source_url,
+            })),
+          )
           .onConflictDoUpdate({
             target: jockeys.slug,
             set: {
@@ -1130,158 +1308,234 @@ export async function applyImport(
           })
           .returning({ inserted: sql<boolean>`(xmax = 0)` });
 
-        if (rows.length > 0) {
-          if (rows[0]!.inserted) rep.added++;
+        for (const row of returned) {
+          if (row.inserted) rep.added++;
           else rep.changed++;
         }
       }
     }
 
-    const allJockeys = await tdb.select({ id: jockeys.id, slug: jockeys.slug }).from(jockeys);
-    const jockeyIdBySlug = new Map(allJockeys.map((j) => [j.slug, j.id]));
-
-    // 6. Horse-Jockey links
-    if (data.horseJockeys) {
+    // 6. Horse-Jockey links (batched insert)
+    if (data.horseJockeys && data.horseJockeys.length > 0) {
+      const allJockeys = await tdb.select({ id: jockeys.id, slug: jockeys.slug }).from(jockeys);
+      const jockeyIdBySlug = new Map(allJockeys.map((j) => [j.slug, j.id]));
       const rep = reportByFile.get('horse-jockeys.csv')!;
-      for (const { data: r } of data.horseJockeys) {
+      for (const batch of chunks(data.horseJockeys)) {
         const inserted = await tdb
           .insert(horseJockeys)
-          .values({
-            horseId: horseIdBySlug.get(r.horse_slug)!,
-            jockeyId: jockeyIdBySlug.get(r.jockey_slug)!,
-          })
+          .values(
+            batch.map(({ data: r }) => ({
+              horseId: horseIdBySlug.get(r.horse_slug)!,
+              jockeyId: jockeyIdBySlug.get(r.jockey_slug)!,
+            })),
+          )
           .onConflictDoNothing()
           .returning({ horseId: horseJockeys.horseId });
-        if (inserted.length > 0) rep.added++;
+        rep.added += inserted.length;
       }
     }
 
-    // 7. Venue events + horse links
-    if (data.venueEvents) {
-      const rep = reportByFile.get('venue-events.csv')!;
-      for (const { data: r } of data.venueEvents) {
-        const venueId = venueBySlug.get(r.venue_slug)!.id;
-        const rows = await tdb
-          .insert(venueEvents)
-          .values({
-            venueId,
-            year: r.year,
-            onDate: r.on_date,
-            kind: r.kind,
-            titleEn: r.title_en,
-            titleJa: r.title_ja,
-            titleVi: r.title_vi,
-            bodyEn: r.body_en,
-            bodyJa: r.body_ja,
-            bodyVi: r.body_vi,
-            featured: r.featured,
-            sourceUrl: r.source_url,
-          })
-          .onConflictDoUpdate({
-            target: [venueEvents.venueId, venueEvents.year, venueEvents.titleEn],
-            set: {
-              onDate: sql`excluded.on_date`,
-              kind: sql`excluded.kind`,
-              titleJa: sql`excluded.title_ja`,
-              titleVi: sql`excluded.title_vi`,
-              bodyEn: sql`excluded.body_en`,
-              bodyJa: sql`excluded.body_ja`,
-              bodyVi: sql`excluded.body_vi`,
-              featured: sql`excluded.featured`,
-              sourceUrl: sql`excluded.source_url`,
-            },
-            setWhere: sql`(
-              ${venueEvents.onDate},
-              ${venueEvents.kind},
-              ${venueEvents.titleJa},
-              ${venueEvents.titleVi},
-              ${venueEvents.bodyEn},
-              ${venueEvents.bodyJa},
-              ${venueEvents.bodyVi},
-              ${venueEvents.featured},
-              ${venueEvents.sourceUrl}
-            ) IS DISTINCT FROM (
-              excluded.on_date,
-              excluded.kind,
-              excluded.title_ja,
-              excluded.title_vi,
-              excluded.body_en,
-              excluded.body_ja,
-              excluded.body_vi,
-              excluded.featured,
-              excluded.source_url
-            )`,
-          })
-          .returning({ id: venueEvents.id, inserted: sql<boolean>`(xmax = 0)` });
+    // 7. Venue events + horse links (batched per file)
+    if (data.venueEventFiles.length > 0) {
+      const touchedVenueIds = new Set<number>();
+      for (const ef of data.venueEventFiles) {
+        for (const { data: r } of ef.rows) {
+          touchedVenueIds.add(venueBySlug.get(r.venue_slug)!.id);
+        }
+      }
 
-        let eventId: number;
-        let eventInserted = false;
-        let eventChanged = false;
-        if (rows.length > 0) {
-          eventId = rows[0]!.id;
-          eventInserted = rows[0]!.inserted;
-          eventChanged = !rows[0]!.inserted;
-        } else {
-          const [existingEvent] = await tdb
-            .select({ id: venueEvents.id })
+      const eventIdByKey = new Map<string, number>();
+      const touchedEventIds = new Set<number>();
+      const countedEvents = new Set<number>();
+      const eventFileById = new Map<number, FileImportReport>();
+
+      for (const ef of data.venueEventFiles) {
+        const rep = reportByFile.get(ef.file)!;
+        for (const batch of chunks(ef.rows)) {
+          const returned = await tdb
+            .insert(venueEvents)
+            .values(
+              batch.map(({ data: r }) => ({
+                venueId: venueBySlug.get(r.venue_slug)!.id,
+                year: r.year,
+                onDate: r.on_date,
+                kind: r.kind,
+                titleEn: r.title_en,
+                titleJa: r.title_ja,
+                titleVi: r.title_vi,
+                summaryEn: r.summary_en,
+                summaryJa: r.summary_ja,
+                summaryVi: r.summary_vi,
+                bodyEn: r.body_en,
+                bodyJa: r.body_ja,
+                bodyVi: r.body_vi,
+                featured: r.featured,
+                sourceUrl: r.source_url,
+              })),
+            )
+            .onConflictDoUpdate({
+              target: [venueEvents.venueId, venueEvents.year, venueEvents.titleEn],
+              set: {
+                onDate: sql`excluded.on_date`,
+                kind: sql`excluded.kind`,
+                titleJa: sql`excluded.title_ja`,
+                titleVi: sql`excluded.title_vi`,
+                summaryEn: sql`excluded.summary_en`,
+                summaryJa: sql`excluded.summary_ja`,
+                summaryVi: sql`excluded.summary_vi`,
+                bodyEn: sql`excluded.body_en`,
+                bodyJa: sql`excluded.body_ja`,
+                bodyVi: sql`excluded.body_vi`,
+                featured: sql`excluded.featured`,
+                sourceUrl: sql`excluded.source_url`,
+              },
+              setWhere: sql`(
+                ${venueEvents.onDate},
+                ${venueEvents.kind},
+                ${venueEvents.titleJa},
+                ${venueEvents.titleVi},
+                ${venueEvents.summaryEn},
+                ${venueEvents.summaryJa},
+                ${venueEvents.summaryVi},
+                ${venueEvents.bodyEn},
+                ${venueEvents.bodyJa},
+                ${venueEvents.bodyVi},
+                ${venueEvents.featured},
+                ${venueEvents.sourceUrl}
+              ) IS DISTINCT FROM (
+                excluded.on_date,
+                excluded.kind,
+                excluded.title_ja,
+                excluded.title_vi,
+                excluded.summary_en,
+                excluded.summary_ja,
+                excluded.summary_vi,
+                excluded.body_en,
+                excluded.body_ja,
+                excluded.body_vi,
+                excluded.featured,
+                excluded.source_url
+              )`,
+            })
+            .returning({
+              id: venueEvents.id,
+              venueId: venueEvents.venueId,
+              year: venueEvents.year,
+              titleEn: venueEvents.titleEn,
+              inserted: sql<boolean>`(xmax = 0)`,
+            });
+
+          for (const row of returned) {
+            eventIdByKey.set(`${row.venueId}|${row.year}|${row.titleEn}`, row.id);
+            countedEvents.add(row.id);
+            if (row.inserted) rep.added++;
+            else rep.changed++;
+          }
+        }
+      }
+
+      // Fetch any unchanged event IDs in one batched SELECT per chunk of venue IDs
+      const venueIdsList = [...touchedVenueIds];
+      const needLookup = data.venueEventFiles.some((ef) =>
+        ef.rows.some(
+          ({ data: r }) =>
+            !eventIdByKey.has(`${venueBySlug.get(r.venue_slug)!.id}|${r.year}|${r.title_en}`),
+        ),
+      );
+      if (needLookup && venueIdsList.length > 0) {
+        for (const batch of chunks(venueIdsList)) {
+          const rows = await tdb
+            .select({
+              id: venueEvents.id,
+              venueId: venueEvents.venueId,
+              year: venueEvents.year,
+              titleEn: venueEvents.titleEn,
+            })
             .from(venueEvents)
-            .where(
-              and(
-                eq(venueEvents.venueId, venueId),
-                eq(venueEvents.year, r.year),
-                eq(venueEvents.titleEn, r.title_en),
-              ),
-            );
-          eventId = existingEvent!.id;
+            .where(inArray(venueEvents.venueId, batch));
+          for (const row of rows) {
+            eventIdByKey.set(`${row.venueId}|${row.year}|${row.titleEn}`, row.id);
+          }
         }
+      }
 
-        const desiredHorseIds = [...new Set(r.horse_slugs.map((s) => horseIdBySlug.get(s)!))];
-        const existingLinks = await tdb
-          .select({ horseId: venueEventHorses.horseId })
+      const desiredByEvent = new Map<number, Set<number>>();
+      for (const ef of data.venueEventFiles) {
+        const rep = reportByFile.get(ef.file)!;
+        for (const { data: r } of ef.rows) {
+          const venueId = venueBySlug.get(r.venue_slug)!.id;
+          const eventId = eventIdByKey.get(`${venueId}|${r.year}|${r.title_en}`)!;
+          touchedEventIds.add(eventId);
+          eventFileById.set(eventId, rep);
+          desiredByEvent.set(
+            eventId,
+            new Set(r.horse_slugs.map((slug) => horseIdBySlug.get(slug)!)),
+          );
+        }
+      }
+
+      const existingLinksByEvent = new Map<number, Set<number>>();
+      for (const batch of chunks([...touchedEventIds])) {
+        const rows = await tdb
+          .select({ eventId: venueEventHorses.eventId, horseId: venueEventHorses.horseId })
           .from(venueEventHorses)
-          .where(eq(venueEventHorses.eventId, eventId));
-        const existingSet = new Set(existingLinks.map((l) => l.horseId));
-        const desiredSet = new Set(desiredHorseIds);
-
-        const toAdd = desiredHorseIds.filter((id) => !existingSet.has(id));
-        const toRemove = existingLinks
-          .map((l) => l.horseId)
-          .filter((id) => !desiredSet.has(id));
-
-        if (toAdd.length > 0) {
-          await tdb
-            .insert(venueEventHorses)
-            .values(toAdd.map((horseId) => ({ eventId, horseId })))
-            .onConflictDoNothing();
+          .where(inArray(venueEventHorses.eventId, batch));
+        for (const row of rows) {
+          const set = existingLinksByEvent.get(row.eventId) ?? new Set<number>();
+          set.add(row.horseId);
+          existingLinksByEvent.set(row.eventId, set);
         }
-        if (toRemove.length > 0) {
-          await tdb
-            .delete(venueEventHorses)
-            .where(
-              and(
-                eq(venueEventHorses.eventId, eventId),
-                inArray(venueEventHorses.horseId, toRemove),
-              ),
-            );
-        }
+      }
 
-        if (eventInserted) {
-          rep.added++;
-        } else if (eventChanged || toAdd.length > 0 || toRemove.length > 0) {
-          rep.changed++;
+      const toAdd: Array<{ eventId: number; horseId: number }> = [];
+      const toRemove: Array<{ eventId: number; horseId: number }> = [];
+      const eventsWithLinkChanges = new Set<number>();
+
+      for (const eventId of touchedEventIds) {
+        const desired = desiredByEvent.get(eventId)!;
+        const existing = existingLinksByEvent.get(eventId) ?? new Set<number>();
+        for (const horseId of desired) {
+          if (!existing.has(horseId)) {
+            toAdd.push({ eventId, horseId });
+            eventsWithLinkChanges.add(eventId);
+          }
+        }
+        for (const horseId of existing) {
+          if (!desired.has(horseId)) {
+            toRemove.push({ eventId, horseId });
+            eventsWithLinkChanges.add(eventId);
+          }
+        }
+      }
+
+      for (const batch of chunks(toAdd)) {
+        await tdb.insert(venueEventHorses).values(batch).onConflictDoNothing();
+      }
+      for (const batch of chunks(toRemove)) {
+        const pairs = batch.map((p) => sql`(${p.eventId}::int, ${p.horseId}::int)`);
+        await tdb.execute(
+          sql`DELETE FROM venue_event_horses WHERE (event_id, horse_id) IN (${sql.join(pairs, sql`, `)})`,
+        );
+      }
+
+      for (const eventId of eventsWithLinkChanges) {
+        if (!countedEvents.has(eventId)) {
+          eventFileById.get(eventId)!.changed++;
         }
       }
     }
 
-    // 8. Record import logs
-    for (const rep of fileReports) {
-      await tdb.insert(imports).values({
-        file: rep.file,
-        added: rep.added,
-        changed: rep.changed,
-        missing: rep.missing.length,
-        ok: true,
-      });
+    // 8. Record import logs (batched)
+    if (fileReports.length > 0) {
+      await tdb.insert(imports).values(
+        fileReports.map((rep) => ({
+          file: rep.file,
+          added: rep.added,
+          changed: rep.changed,
+          missing: rep.missing.length,
+          ok: true,
+        })),
+      );
     }
 
     return { files: fileReports, ok: true };

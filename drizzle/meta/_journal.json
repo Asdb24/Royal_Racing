@@ -15,6 +15,13 @@
       "when": 1798432716938,
       "tag": "0001_smooth_marvel_zombies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798433918529,
+      "tag": "0002_woozy_magneto",
+      "breakpoints": true
     }
   ]
 }

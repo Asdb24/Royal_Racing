@@ -1,6 +1,6 @@
 export type Country = 'US' | 'JP';
 export type Grade = 'G1' | 'G2' | 'G3' | 'L';
-export type Surface = 'dirt' | 'turf' | 'jump';
+export type Surface = 'dirt' | 'turf' | 'synthetic' | 'jump';
 
 export interface SeasonFilters {
   country?: Country;
@@ -14,7 +14,7 @@ export interface SeasonFilters {
 
 const VALID_COUNTRIES = new Set<string>(['US', 'JP']);
 const VALID_GRADES = new Set<string>(['G1', 'G2', 'G3', 'L']);
-const VALID_SURFACES = new Set<string>(['dirt', 'turf', 'jump']);
+const VALID_SURFACES = new Set<string>(['dirt', 'turf', 'synthetic', 'jump']);
 
 function firstString(value: string | string[] | undefined): string | undefined {
   if (Array.isArray(value)) {

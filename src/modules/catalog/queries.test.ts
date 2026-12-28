@@ -33,8 +33,8 @@ describe('catalog queries', () => {
       'venues.csv',
       [
         'slug,name_en,name_ja,country,region,timezone,lat,lng,surface,direction,discipline,organiser,status,circumference_m,source_url',
-        'nakayama,Nakayama Racecourse,中山競馬場,JP,Chiba,Asia/Tokyo,35.72556,139.9625,both,right,gallop,JRA,active,1840,https://japanracing.jp/nakayama',
-        'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,both,left,gallop,US,active,1609,https://www.kentuckyderby.com',
+        'nakayama,Nakayama Racecourse,中山競馬場,JP,Chiba,Asia/Tokyo,35.72556,139.9625,dirt;turf,right,gallop,JRA,active,1840,https://japanracing.jp/nakayama',
+        'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
       ].join('\n') + '\n',
     );
     writeFile(
@@ -49,19 +49,19 @@ describe('catalog queries', () => {
       dir,
       'horses.csv',
       [
-        'slug,name,name_ja,country,foaled_year,sex,starts,wins,active,legend,silk_pattern,silk_color_a,silk_color_b,source_url',
-        'deep-impact,Deep Impact,ディープインパクト,JP,2002,horse,14,12,false,true,diamond,#1d4ed8,#facc15,https://en.wikipedia.org/wiki/Deep_Impact_(horse)',
-        'orfevre,Orfevre,オルフェーヴル,JP,2008,horse,21,12,false,true,chevron,#b91c1c,#facc15,https://en.wikipedia.org/wiki/Orfevre',
-        'secretariat,Secretariat,,US,1970,horse,21,16,false,true,hoop,#1d4ed8,#ffffff,https://en.wikipedia.org/wiki/Secretariat_(horse)',
-        'young-star,Young Star,,JP,2024,mare,4,3,true,false,spot,#065f46,#ffffff,https://example.com/young-star',
+        'slug,name,name_ja,country,foaled_year,sex,starts,wins,record_as_of,active,legend,silk_pattern,silk_color_a,silk_color_b,source_url',
+        'deep-impact,Deep Impact,ディープインパクト,JP,2002,horse,14,12,,false,true,diamond,#1d4ed8,#facc15,https://en.wikipedia.org/wiki/Deep_Impact_(horse)',
+        'orfevre,Orfevre,オルフェーヴル,JP,2008,horse,21,12,,false,true,chevron,#b91c1c,#facc15,https://en.wikipedia.org/wiki/Orfevre',
+        'secretariat,Secretariat,,US,1970,horse,21,16,,false,true,hoop,#1d4ed8,#ffffff,https://en.wikipedia.org/wiki/Secretariat_(horse)',
+        'young-star,Young Star,,JP,2024,mare,4,3,2026-12-01,true,false,spot,#065f46,#ffffff,https://example.com/young-star',
       ].join('\n') + '\n',
     );
     writeFile(
       dir,
       'horse-titles.csv',
       [
-        'horse_slug,title_en,year',
-        'deep-impact,Japanese Triple Crown,2005',
+        'horse_slug,title_en,title_ja,title_vi,year',
+        'deep-impact,Japanese Triple Crown,中央競馬クラシック三冠,Tam quan Nhật Bản,2005',
       ].join('\n') + '\n',
     );
     writeFile(
@@ -86,10 +86,10 @@ describe('catalog queries', () => {
       dir,
       'venue-events.csv',
       [
-        'venue_slug,year,on_date,kind,title_en,title_ja,title_vi,body_en,body_ja,body_vi,featured,horse_slugs,source_url',
-        'nakayama,2006,2006-12-24,victory,"Deep Impact finale","有馬記念ラストラン","Trận chia tay","Won the Arima Kinen.","有馬記念を勝利。","Thắng Arima Kinen.",true,deep-impact,https://en.wikipedia.org/wiki/Nakayama_Racecourse',
-        'nakayama,1907,,founding,"Matsudo precursor","前身創設","Tiền thân","Founded in Matsudo.","松戸に創設。","Thành lập tại Matsudo.",true,,https://en.wikipedia.org/wiki/Nakayama_Racecourse',
-        'nakayama,1956,,founding,"First Grand Prix","第1回中山グランプリ","Giải đầu tiên","First running.","初回開催。","Kỳ đầu tiên.",false,,https://en.wikipedia.org/wiki/Nakayama_Racecourse',
+        'venue_slug,year,on_date,kind,title_en,title_ja,title_vi,summary_en,summary_ja,summary_vi,body_en,body_ja,body_vi,featured,horse_slugs,source_url',
+        'nakayama,2006,2006-12-24,victory,"Deep Impact finale","有馬記念ラストラン","Trận chia tay","Won the 2006 Arima Kinen finale.","2006年の有馬記念を勝利しました。","Thắng chung kết Arima Kinen 2006.","Won the Arima Kinen.","有馬記念を勝利。","Thắng Arima Kinen.",true,deep-impact,https://en.wikipedia.org/wiki/Nakayama_Racecourse',
+        'nakayama,1907,,founding,"Matsudo precursor","前身創設","Tiền thân","Founded in Matsudo in 1907.","1907年に松戸に創設されました。","Thành lập tại Matsudo năm 1907.","Founded in Matsudo.","松戸に創設。","Thành lập tại Matsudo.",true,,https://en.wikipedia.org/wiki/Nakayama_Racecourse',
+        'nakayama,1956,,founding,"First Grand Prix","第1回中山グランプリ","Giải đầu tiên","First Grand Prix ran in 1956.","1956年に初回が開催されました。","Kỳ đầu tiên diễn ra năm 1956.","First running.","初回開催。","Kỳ đầu tiên.",false,,https://en.wikipedia.org/wiki/Nakayama_Racecourse',
       ].join('\n') + '\n',
     );
 
@@ -107,6 +107,7 @@ describe('catalog queries', () => {
     const jp = await listVenues(db, { country: 'JP' });
     expect(jp).toHaveLength(1);
     expect(jp[0]!.slug).toBe('nakayama');
+    expect(jp[0]!.surface).toEqual(['dirt', 'turf']);
     expect(jp[0]!.raceCount).toBe(1);
   });
 
@@ -142,9 +143,17 @@ describe('catalog queries', () => {
   it('gets horse details with titles, jockeys, and events, or null when missing', async () => {
     expect(await getHorse(db, 'khong-co')).toBeNull();
     const horse = await getHorse(db, 'deep-impact');
-    expect(horse!.titles).toHaveLength(1);
+    expect(horse!.titles).toEqual([
+      {
+        titleEn: 'Japanese Triple Crown',
+        titleJa: '中央競馬クラシック三冠',
+        titleVi: 'Tam quan Nhật Bản',
+        year: 2005,
+      },
+    ]);
     expect(horse!.jockeys.map((j) => j.slug)).toEqual(['yutaka-take']);
     expect(horse!.events.map((e) => e.year)).toEqual([2006]);
+    expect(horse!.events[0]!.summaryEn).toBe('Won the 2006 Arima Kinen finale.');
   });
 
   it('lists and gets jockeys with horses and escaped search', async () => {

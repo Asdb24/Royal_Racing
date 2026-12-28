@@ -9,10 +9,12 @@ import {
   type ImportReport,
   type LoadedImportData,
   type LoadedSeasonFile,
+  type LoadedVenueEventFile,
 } from './apply';
 import { readCsvWithLines, type ParsedCsvRow } from './csv';
 import {
   SOURCE_GROUP_BY_FILENAME,
+  VENUE_EVENT_FILENAMES,
   horseJockeyRowSchema,
   horseRowSchema,
   horseTitleRowSchema,
@@ -56,7 +58,8 @@ function assertUnique<T>(
 
 export function loadImportDir(dir: string): LoadedImportData {
   const venuesText = readOptionalFile(path.join(dir, 'venues.csv'));
-  const venues = venuesText === null ? null : readCsvWithLines(venuesText, venueRowSchema, 'venues.csv');
+  const venues =
+    venuesText === null ? null : readCsvWithLines(venuesText, venueRowSchema, 'venues.csv');
   if (venues) {
     assertUnique(venues, 'venues.csv', (r) => r.slug, 'slug');
   }
@@ -73,6 +76,12 @@ export function loadImportDir(dir: string): LoadedImportData {
     for (const yearName of yearDirs) {
       const season = Number(yearName);
       const yearDir = path.join(seasonsRoot, yearName);
+      if (fs.existsSync(path.join(yearDir, 'us-featured.csv'))) {
+        throw new Error(
+          `seasons/${yearName}/us-featured.csv: định dạng cũ đã bỏ; dùng us-graded.csv và us-listed.csv`,
+        );
+      }
+
       const seenRaceSlugs = new Map<string, string>();
       const yearErrors: string[] = [];
 
@@ -117,7 +126,8 @@ export function loadImportDir(dir: string): LoadedImportData {
   }
 
   const horsesText = readOptionalFile(path.join(dir, 'horses.csv'));
-  const horses = horsesText === null ? null : readCsvWithLines(horsesText, horseRowSchema, 'horses.csv');
+  const horses =
+    horsesText === null ? null : readCsvWithLines(horsesText, horseRowSchema, 'horses.csv');
   if (horses) {
     assertUnique(horses, 'horses.csv', (r) => r.slug, 'slug');
   }
@@ -157,18 +167,27 @@ export function loadImportDir(dir: string): LoadedImportData {
     );
   }
 
-  const venueEventsText = readOptionalFile(path.join(dir, 'venue-events.csv'));
-  const venueEvents =
-    venueEventsText === null
-      ? null
-      : readCsvWithLines(venueEventsText, venueEventRowSchema, 'venue-events.csv');
-  if (venueEvents) {
-    assertUnique(
-      venueEvents,
-      'venue-events.csv',
-      (r) => `${r.venue_slug}|${r.year}|${r.title_en}`,
-      'sự kiện',
-    );
+  const venueEventFiles: LoadedVenueEventFile[] = [];
+  const seenEvents = new Map<string, string>();
+  const eventDupErrors: string[] = [];
+
+  for (const filename of VENUE_EVENT_FILENAMES) {
+    const text = readOptionalFile(path.join(dir, filename));
+    if (text === null) continue;
+    const rows = readCsvWithLines(text, venueEventRowSchema, filename);
+    for (const entry of rows) {
+      const key = `${entry.data.venue_slug}|${entry.data.year}|${entry.data.title_en}`;
+      const prev = seenEvents.get(key);
+      if (prev !== undefined) {
+        eventDupErrors.push(`${filename} dòng ${entry.line}: trùng sự kiện "${key}" (đã gặp ở ${prev})`);
+      } else {
+        seenEvents.set(key, `${filename} dòng ${entry.line}`);
+      }
+    }
+    venueEventFiles.push({ file: filename, rows });
+  }
+  if (eventDupErrors.length > 0) {
+    throw new Error(eventDupErrors.join('\n'));
   }
 
   return {
@@ -178,7 +197,7 @@ export function loadImportDir(dir: string): LoadedImportData {
     horseTitles,
     jockeys,
     horseJockeys,
-    venueEvents,
+    venueEventFiles,
   };
 }
 
