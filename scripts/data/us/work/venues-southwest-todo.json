@@ -1,0 +1,257 @@
+[
+  {
+    "discipline": "gallop",
+    "state": "Arizona",
+    "wiki_title": "Turf Paradise Race Course",
+    "name": "Turf Paradise",
+    "raw_line": "[[Turf Paradise Race Course|Turf Paradise]], [[Phoenix, Arizona|Phoenix]]",
+    "note": "Turf Paradise, Phoenix",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Turf Paradise Race Course",
+      "url": "https://en.wikipedia.org/wiki/Turf_Paradise_Race_Course",
+      "lat": 33.6348,
+      "lng": -112.0925,
+      "wikibase_item": "Q7854863",
+      "extract": ""
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Colorado",
+    "wiki_title": "Arapahoe Park",
+    "name": "Arapahoe Park",
+    "raw_line": "[[Arapahoe Park]], [[Aurora, Colorado|Aurora]]",
+    "note": "Arapahoe Park, Aurora",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Arapahoe Park",
+      "url": "https://en.wikipedia.org/wiki/Arapahoe_Park",
+      "lat": 39.62944444,
+      "lng": -104.68583333,
+      "wikibase_item": "Q4784202",
+      "extract": "Bally's Arapahoe Park is a horse-racing track in Arapahoe County, Colorado on the outskirts of Aurora, owned and operated by Bally's Corporation. Located at 26000 East Quincy Avenue, Arapahoe Park hosts Thoroughbred, Quarter Horse, Paint Horse and Arabian horse racing. The racing season generally begins in mid-May and continues through the late spring into the summer, wrapping up in mid-August. The track is home to the Mile High Futurity and the Mile High Derby, both quarter horse stakes races with final purses of over $100,000. For Thoroughbreds, the meet's marque race is the Gold Rush Futurity, a 2 year old stakes race going six furlongs for $100,000 in purse monies. Arapahoe Park also hosts..."
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "New Mexico",
+    "wiki_title": "Albuquerque Downs",
+    "name": "Albuquerque Downs",
+    "raw_line": "[[Albuquerque Downs]], [[Albuquerque, New Mexico|Albuquerque]]",
+    "note": "Albuquerque Downs, Albuquerque",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "New Mexico",
+    "wiki_title": "Ruidoso Downs (track)",
+    "name": "Ruidoso Downs",
+    "raw_line": "[[Ruidoso Downs (track)|Ruidoso Downs]], [[Ruidoso Downs, New Mexico|Ruidoso Downs]] (permanently closed due to floods)",
+    "note": "Ruidoso Downs, Ruidoso Downs (permanently closed due to floods)",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Ruidoso Downs Race Track",
+      "url": "https://en.wikipedia.org/wiki/Ruidoso_Downs_Race_Track",
+      "lat": 33.3317,
+      "lng": -105.608,
+      "wikibase_item": "Q7378740",
+      "extract": "",
+      "redirected_from": "Ruidoso Downs (track)",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "New Mexico",
+    "wiki_title": "Sunland Park Racetrack & Casino",
+    "name": "Sunland Park",
+    "raw_line": "[[Sunland Park Racetrack & Casino|Sunland Park]], [[Sunland Park, New Mexico|Sunland Park]]",
+    "note": "Sunland Park, Sunland Park",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Sunland Park Racetrack & Casino",
+      "url": "https://en.wikipedia.org/wiki/Sunland_Park_Racetrack_%26_Casino",
+      "lat": 31.8064,
+      "lng": -106.559,
+      "wikibase_item": "Q7640473",
+      "extract": "",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "New Mexico",
+    "wiki_title": "SunRay Park",
+    "name": "SunRay Park",
+    "raw_line": "[[SunRay Park]], [[Farmington, New Mexico|Farmington]]",
+    "note": "SunRay Park, Farmington",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "New Mexico",
+    "wiki_title": "Zia Park",
+    "name": "Zia Park",
+    "raw_line": "[[Zia Park]], [[Hobbs, New Mexico|Hobbs]]",
+    "note": "Zia Park, Hobbs",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "Oklahoma",
+    "wiki_title": "Fair Meadows Race Track",
+    "name": "Fair Meadows Race Track",
+    "raw_line": "[[Fair Meadows Race Track]], [[Tulsa, Oklahoma|Tulsa]]",
+    "note": "Fair Meadows Race Track, Tulsa",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Fair Meadows Race Track",
+      "url": "https://en.wikipedia.org/wiki/Fair_Meadows_Race_Track",
+      "lat": 36.137,
+      "lng": -95.9242,
+      "wikibase_item": "Q5429859",
+      "extract": "Fair Meadows Race Track is a large race track and betting center located in Tulsa, Oklahoma. The track features live horse races Thursday through Sunday from early June to late July at its facility at Expo Square Pavilion in the Tulsa State Fairgrounds. While the Expo Square is known for the annual Chili Bowl Midget Nationals & Tulsa Shootout races in the Expo Center, the Fair Meadows Race Track has hosted some motorsports events as well. It hosted 2 USAC Silver Crown Champ Car Series events in 2003 & 2004 on the mile.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Oklahoma",
+    "wiki_title": "Remington Park",
+    "name": "Remington Park",
+    "raw_line": "[[Remington Park]], [[Oklahoma City]]",
+    "note": "Remington Park, Oklahoma City",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Remington Park",
+      "url": "https://en.wikipedia.org/wiki/Remington_Park",
+      "lat": 35.5283,
+      "lng": -97.4686,
+      "wikibase_item": "Q7311878",
+      "extract": "Remington Park is a horse racing track and casino located in Oklahoma City, Oklahoma. Built in 1988 by Edward J. DeBartolo Sr., it was the first world-class pari-mutuel track in Oklahoma. Since 2010, Global Gaming RP has owned and operated the racing facility.",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Oklahoma",
+    "wiki_title": "Will Rogers Downs",
+    "name": "Will Rogers Downs",
+    "raw_line": "[[Will Rogers Downs]], [[Claremore, Oklahoma|Claremore]]",
+    "note": "Will Rogers Downs, Claremore",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Will Rogers Downs",
+      "url": "https://en.wikipedia.org/wiki/Will_Rogers_Downs",
+      "lat": 36.3111,
+      "lng": -95.5325,
+      "wikibase_item": "Q8003049",
+      "extract": "",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Texas",
+    "wiki_title": "Lone Star Park",
+    "name": "Lone Star Park",
+    "raw_line": "[[Lone Star Park]], [[Grand Prairie, Texas|Grand Prairie]]",
+    "note": "Lone Star Park, Grand Prairie",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Lone Star Park",
+      "url": "https://en.wikipedia.org/wiki/Lone_Star_Park",
+      "lat": 32.77361111,
+      "lng": -96.98638889,
+      "wikibase_item": "Q11351145",
+      "extract": "Lone Star Park is a horse racing track and entertainment destination located 1⁄2 mile north of Interstate 30 on Belt Line Road in Grand Prairie, Texas, United States. It has two live racing seasons every year; the spring Thoroughbred season generally runs from early April through mid-July, and the Fall Meeting of Champions generally runs from early September through mid-November."
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Texas",
+    "wiki_title": "Retama Park",
+    "name": "Retama Park",
+    "raw_line": "[[Retama Park]], [[Selma, Texas|Selma]]",
+    "note": "Retama Park, Selma",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Retama Park",
+      "url": "https://en.wikipedia.org/wiki/Retama_Park",
+      "lat": 29.585,
+      "lng": -98.315,
+      "wikibase_item": "Q29470750",
+      "extract": "",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Texas",
+    "wiki_title": "Sam Houston Race Park",
+    "name": "Sam Houston Race Park",
+    "raw_line": "[[Sam Houston Race Park]], [[Houston]]",
+    "note": "Sam Houston Race Park, Houston",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Sam Houston Race Park",
+      "url": "https://en.wikipedia.org/wiki/Sam_Houston_Race_Park",
+      "lat": 29.9304,
+      "lng": -95.5287,
+      "wikibase_item": "Q7407646",
+      "extract": "",
+      "coords_source": "wikidata-P625"
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Texas",
+    "wiki_title": "",
+    "name": "Gillespie County Fairgrounds, Fredericksburg",
+    "raw_line": "Gillespie County Fairgrounds, Fredericksburg",
+    "note": "Gillespie County Fairgrounds, Fredericksburg",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "Wyoming",
+    "wiki_title": "Wyoming Downs",
+    "name": "Wyoming Downs",
+    "raw_line": "[[Wyoming Downs]], [[Evanston, Wyoming|Evanston]]",
+    "note": "Wyoming Downs, Evanston",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  },
+  {
+    "discipline": "gallop",
+    "state": "Wyoming",
+    "wiki_title": "Rock Springs, Wyoming",
+    "name": "Rock Springs",
+    "raw_line": "Sweetwater Downs, [[Rock Springs, Wyoming|Rock Springs]]",
+    "note": "Sweetwater Downs, Rock Springs",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": {
+      "title": "Rock Springs, Wyoming",
+      "url": "https://en.wikipedia.org/wiki/Rock_Springs,_Wyoming",
+      "lat": 41.62416667,
+      "lng": -109.22222222,
+      "wikibase_item": "Q378071",
+      "extract": ""
+    }
+  },
+  {
+    "discipline": "gallop",
+    "state": "Wyoming",
+    "wiki_title": "Energy Downs",
+    "name": "Energy Downs",
+    "raw_line": "[[Energy Downs]], [[Gillette, Wyoming|Gillette]]",
+    "note": "Energy Downs, Gillette",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_horse_racing_venues",
+    "wiki_info": null
+  }
+]
