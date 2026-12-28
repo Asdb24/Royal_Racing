@@ -89,14 +89,7 @@ export async function readSeasons(db: Db): Promise<ExistingSeasons> {
 
 export interface VenueRefMeta {
   status: 'active' | 'seasonal' | 'suspended' | 'closed';
-  discipline: 'gallop' | 'harness' | 'banei';
-}
-
-const DUAL_HARNESS_GALLOP_VENUES = new Set(['meadowlands']);
-
-function isVenueDisciplineAllowed(venueSlug: string, actual: Discipline, expected: Discipline): boolean {
-  if (actual === expected) return true;
-  return expected === 'harness' && actual === 'gallop' && DUAL_HARNESS_GALLOP_VENUES.has(venueSlug);
+  disciplines: readonly Discipline[];
 }
 
 export function validateSeasonRefs(
@@ -120,8 +113,8 @@ export function validateSeasonRefs(
         errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`);
       } else if (meta.status === 'closed' || meta.status === 'suspended') {
         errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" đang ${meta.status}`);
-      } else if (!isVenueDisciplineAllowed(row.data.venue_slug, meta.discipline, expected)) {
-        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" có hình thức ${meta.discipline}, cần ${expected}`);
+      } else if (!meta.disciplines.includes(expected)) {
+        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" có hình thức ${meta.disciplines.join(';')}, cần ${expected}`);
       }
     }
   }

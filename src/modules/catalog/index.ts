@@ -4,6 +4,7 @@ export {
   getVenue,
   listVenues,
   type VenueDetail,
+  type VenueDiscipline,
   type VenueEventHorseLink,
   type VenueEventItem,
   type VenueListItem,

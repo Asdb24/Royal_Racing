@@ -64,8 +64,40 @@ afterAll(async () => {
   await pool.end();
 });
 
+async function assertDualVenues(database: Db): Promise<void> {
+  const meadowlandsRaces = await database
+    .select({
+      discipline: races.discipline,
+      venueDiscipline: venues.discipline,
+      venueDisciplines: venues.disciplines,
+    })
+    .from(races)
+    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+    .innerJoin(venues, eq(raceDays.venueId, venues.id))
+    .where(eq(venues.slug, 'meadowlands'));
+  expect(meadowlandsRaces).toHaveLength(54);
+  expect(
+    meadowlandsRaces.every(
+      (r) =>
+        r.discipline === 'harness' &&
+        r.venueDiscipline === 'gallop' &&
+        r.venueDisciplines.join(';') === 'gallop;harness',
+    ),
+  ).toBe(true);
+
+  const dualVenues = await database
+    .select({ slug: venues.slug, discipline: venues.discipline, disciplines: venues.disciplines })
+    .from(venues)
+    .where(sql`cardinality(${venues.disciplines}) > 1`);
+  expect(dualVenues.sort((a, b) => a.slug.localeCompare(b.slug))).toEqual([
+    { slug: 'cal-expo', discipline: 'gallop', disciplines: ['gallop', 'harness'] },
+    { slug: 'hawthorne', discipline: 'gallop', disciplines: ['gallop', 'harness'] },
+    { slug: 'meadowlands', discipline: 'gallop', disciplines: ['gallop', 'harness'] },
+  ]);
+}
+
 describe('item 1 & 2 & 3: real 2027 wave 2 dataset on PostgreSQL', () => {
-  it('imports 1197 races with Oguri Cap Kinen once, Meadowlands dual discipline, and stands/prices', async () => {
+  it('imports 1197 races with Oguri Cap Kinen once, dual-discipline venues, and stands/prices', async () => {
     const first = await importAll(db, DATA_DIR, { write: true });
     expect(first.ok).toBe(true);
     const second = await importAll(db, DATA_DIR, { write: true });
@@ -100,14 +132,7 @@ describe('item 1 & 2 & 3: real 2027 wave 2 dataset on PostgreSQL', () => {
       },
     ]);
 
-    const meadowlandsRaces = await db
-      .select({ discipline: races.discipline, venueDiscipline: venues.discipline })
-      .from(races)
-      .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
-      .innerJoin(venues, eq(raceDays.venueId, venues.id))
-      .where(eq(venues.slug, 'meadowlands'));
-    expect(meadowlandsRaces).toHaveLength(54);
-    expect(meadowlandsRaces.every((r) => r.discipline === 'harness' && r.venueDiscipline === 'gallop')).toBe(true);
+    await assertDualVenues(db);
 
     const ungraded = await listRaces(db, { grade: 'ungraded', page: 1 }, { now: new Date('2027-01-01T00:00:00Z') });
     expect(ungraded.total).toBe(332);

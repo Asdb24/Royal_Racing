@@ -1,5 +1,5 @@
 {
-  "id": "6e21067e-f56b-4686-bca1-29b014c9cac4",
+  "id": "fc9bf69b-4651-4b9e-9966-7ecf1ac46e0b",
   "prevId": "e2b723e5-049d-4178-aaba-84d17be949e0",
   "version": "7",
   "dialect": "postgresql",
@@ -198,12 +198,23 @@
           "primaryKey": false,
           "notNull": true
         },
+        "disciplines": {
+          "name": "disciplines",
+          "type": "discipline[]",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
         "discipline": {
           "name": "discipline",
           "type": "discipline",
           "typeSchema": "public",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "generated": {
+            "as": "\"disciplines\"[1]",
+            "type": "stored"
+          }
         },
         "organiser": {
           "name": "organiser",
@@ -269,6 +280,10 @@
         "venues_surface_non_empty": {
           "name": "venues_surface_non_empty",
           "value": "cardinality(\"venues\".\"surface\") > 0"
+        },
+        "venues_disciplines_valid": {
+          "name": "venues_disciplines_valid",
+          "value": "cardinality(\"venues\".\"disciplines\") > 0 AND array_position(\"venues\".\"disciplines\", NULL) IS NULL AND cardinality(\"venues\".\"disciplines\") <= 3 AND (cardinality(\"venues\".\"disciplines\") < 2 OR \"venues\".\"disciplines\"[1] <> \"venues\".\"disciplines\"[2]) AND (cardinality(\"venues\".\"disciplines\") < 3 OR (\"venues\".\"disciplines\"[1] <> \"venues\".\"disciplines\"[3] AND \"venues\".\"disciplines\"[2] <> \"venues\".\"disciplines\"[3]))"
         },
         "venues_circumference_positive": {
           "name": "venues_circumference_positive",

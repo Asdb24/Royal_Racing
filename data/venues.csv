@@ -29,7 +29,7 @@ rillito-park,Rillito Park,,US,Arizona,America/Phoenix,32.28972,-110.95667,dirt,l
 turf-paradise,Turf Paradise,,US,Arizona,America/Phoenix,33.63480,-112.09250,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Turf_Paradise_Race_Course
 oaklawn-park,Oaklawn Park,オークローンパーク競馬場,US,Arkansas,America/Chicago,34.48390,-93.05920,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Oaklawn_Racing_Casino_Resort
 big-fresno-fair,The Big Fresno Fair,,US,California,America/Los_Angeles,36.73139,-119.74980,dirt,left,gallop,US,suspended,1609,https://en.wikipedia.org/wiki/The_Big_Fresno_Fair
-cal-expo,Cal Expo,,US,California,America/Los_Angeles,38.59324,-121.43412,dirt,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/California_Exposition
+cal-expo,Cal Expo,,US,California,America/Los_Angeles,38.59324,-121.43412,dirt,left,gallop;harness,US,closed,1609,https://en.wikipedia.org/wiki/California_Exposition
 del-mar,Del Mar Racetrack,デルマー競馬場,US,California,America/Los_Angeles,32.97610,-117.26200,dirt;turf,left,gallop,US,seasonal,1609,https://en.wikipedia.org/wiki/Del_Mar_Fairgrounds
 golden-gate-fields,Golden Gate Fields,ゴールデンゲートフィールズ競馬場,US,California,America/Los_Angeles,37.88500,-122.31111,turf;synthetic,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Golden_Gate_Fields
 humboldt-county-fair,Humboldt County Fairgrounds,,US,California,America/Los_Angeles,40.58590,-124.26340,dirt,left,gallop,US,suspended,805,https://www.humboldtcountyfair.org
@@ -54,7 +54,7 @@ pocatello-downs,Pocatello Downs,,US,Idaho,America/Boise,42.92340,-112.43480,dirt
 arlington-park,Arlington Park,アーリントンパーク競馬場,US,Illinois,America/Chicago,42.09092,-88.01022,turf;synthetic,left,gallop,US,closed,1811,https://en.wikipedia.org/wiki/Arlington_Park
 du-quoin-state-fairgrounds,Du Quoin State Fairgrounds Racetrack,,US,Illinois,America/Chicago,37.98278,-89.22306,dirt,left,harness,US,seasonal,1609,https://en.wikipedia.org/wiki/DuQuoin_State_Fairgrounds_Racetrack
 fairmount-park,Fairmount Park Casino and Racing,,US,Illinois,America/Chicago,38.66310,-90.03560,dirt,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Fairmount_Park_Racetrack
-hawthorne,Hawthorne Race Course,,US,Illinois,America/Chicago,41.82700,-87.74400,dirt;turf,left,gallop,US,closed,1609,https://en.wikipedia.org/wiki/Hawthorne_Race_Course
+hawthorne,Hawthorne Race Course,,US,Illinois,America/Chicago,41.82700,-87.74400,dirt;turf,left,gallop;harness,US,closed,1609,https://en.wikipedia.org/wiki/Hawthorne_Race_Course
 illinois-state-fairgrounds,Illinois State Fairgrounds Racetrack,,US,Illinois,America/Chicago,39.83806,-89.63889,dirt,left,harness,US,seasonal,1609,https://en.wikipedia.org/wiki/Illinois_State_Fairgrounds_Racetrack
 harrahs-hoosier-park,Harrah's Hoosier Park,,US,Indiana,America/Indiana/Indianapolis,40.07222,-85.63889,dirt,left,harness,US,active,1408,https://en.wikipedia.org/wiki/Hoosier_Park
 horseshoe-indianapolis,Horseshoe Indianapolis,,US,Indiana,America/Indiana/Indianapolis,39.58862,-85.82563,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Horseshoe_Indianapolis
@@ -98,7 +98,7 @@ legacy-downs,Legacy Downs,,US,Nebraska,America/Chicago,40.72650,-96.71800,dirt,l
 elko-county-fairgrounds,Elko County Fairgrounds,,US,Nevada,America/Los_Angeles,40.84353,-115.76118,dirt,left,gallop,US,seasonal,805,https://elkocountyfair.com/
 white-pine-county-fairgrounds,White Pine County Fairgrounds,,US,Nevada,America/Los_Angeles,39.26922,-114.85268,dirt,left,gallop,US,seasonal,805,https://www.whitepinecounty.net/
 freehold-raceway,Freehold Raceway,,US,New Jersey,America/New_York,40.25500,-74.28762,dirt,left,harness,US,closed,805,https://en.wikipedia.org/wiki/Freehold_Raceway
-meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.81750,-74.07250,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Meadowlands_Racetrack
+meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.81750,-74.07250,dirt;turf,left,gallop;harness,US,active,1609,https://en.wikipedia.org/wiki/Meadowlands_Racetrack
 monmouth-park,Monmouth Park,モンマスパーク競馬場,US,New Jersey,America/New_York,40.30968,-74.01449,dirt;turf,left,gallop,US,active,1609,https://en.wikipedia.org/wiki/Monmouth_Park_Racetrack
 albuquerque-downs,The Downs at Albuquerque,,US,New Mexico,America/Denver,35.08060,-106.57230,dirt,left,gallop,US,active,1609,https://www.exponm.com/
 ruidoso-downs,Ruidoso Downs,,US,New Mexico,America/Denver,33.33170,-105.60800,dirt,left,gallop,US,suspended,,https://en.wikipedia.org/wiki/Ruidoso_Downs_Race_Track

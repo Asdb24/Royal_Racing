@@ -21,7 +21,7 @@ export async function seedSchemaBase(db: Db): Promise<SeededSchemaIds> {
       lng: 139.485,
       surface: ['dirt', 'turf'],
       direction: 'left',
-      discipline: 'gallop',
+      disciplines: ['gallop'],
       organiser: 'JRA',
       status: 'active',
       circumferenceM: 2083,

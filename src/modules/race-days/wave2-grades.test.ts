@@ -27,7 +27,7 @@ function seedGradeFixtures(dir: string): void {
       VENUES_HEADER,
       'tokyo,Tokyo Racecourse,東京競馬場,JP,Tokyo,Asia/Tokyo,35.6625,139.485,dirt;turf,left,gallop,JRA,active,2083,https://japanracing.jp/tokyo',
       'obihiro,Obihiro Racecourse,帯広競馬場,JP,Hokkaido,Asia/Tokyo,42.922,143.164,dirt,straight,banei,NAR,active,200,https://www.banei-keiba.or.jp',
-      'meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.8175,-74.0725,dirt;turf,left,gallop,US,active,1609,https://playmeadowlands.com',
+      'meadowlands,Meadowlands Racetrack,メドウランズ競馬場,US,New Jersey,America/New_York,40.8175,-74.0725,dirt;turf,left,gallop;harness,US,active,1609,https://playmeadowlands.com',
     ].join('\n') + '\n',
   );
   writeFixtureFile(

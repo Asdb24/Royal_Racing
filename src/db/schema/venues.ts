@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 import {
   boolean,
   check,
@@ -34,7 +34,10 @@ export const venues = pgTable(
     lng: doublePrecision().notNull(),
     surface: venueSurfaceEnum('surface').array().notNull(),
     direction: directionEnum().notNull(),
-    discipline: disciplineEnum().notNull(),
+    disciplines: disciplineEnum('disciplines').array().notNull(),
+    discipline: disciplineEnum('discipline')
+      .notNull()
+      .generatedAlwaysAs((): SQL => sql`"disciplines"[1]`),
     organiser: organiserEnum().notNull(),
     status: venueStatusEnum().notNull(),
     circumferenceM: integer(),
@@ -44,6 +47,10 @@ export const venues = pgTable(
     index('venues_country_idx').on(table.country),
     check('venues_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
     check('venues_surface_non_empty', sql`cardinality(${table.surface}) > 0`),
+    check(
+      'venues_disciplines_valid',
+      sql`cardinality(${table.disciplines}) > 0 AND array_position(${table.disciplines}, NULL) IS NULL AND cardinality(${table.disciplines}) <= 3 AND (cardinality(${table.disciplines}) < 2 OR ${table.disciplines}[1] <> ${table.disciplines}[2]) AND (cardinality(${table.disciplines}) < 3 OR (${table.disciplines}[1] <> ${table.disciplines}[3] AND ${table.disciplines}[2] <> ${table.disciplines}[3]))`,
+    ),
     check(
       'venues_circumference_positive',
       sql`${table.circumferenceM} IS NULL OR ${table.circumferenceM} > 0`,

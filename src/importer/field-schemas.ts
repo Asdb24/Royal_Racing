@@ -10,6 +10,10 @@ export const VENUE_SURFACES = ['dirt', 'turf', 'synthetic'] as const;
 export type VenueSurface = (typeof VENUE_SURFACES)[number];
 const VENUE_SURFACE_SET = new Set<string>(VENUE_SURFACES);
 
+export const VENUE_DISCIPLINES = ['gallop', 'harness', 'banei'] as const;
+export type VenueDiscipline = (typeof VENUE_DISCIPLINES)[number];
+const VENUE_DISCIPLINE_SET = new Set<string>(VENUE_DISCIPLINES);
+
 function isValidCalendarDate(value: string): boolean {
   const match = DATE_RE.exec(value);
   if (!match) return false;
@@ -120,4 +124,33 @@ export const venueSurfaceSchema = z.string().transform((raw, ctx): VenueSurface[
     seen.add(surface);
   }
   return VENUE_SURFACES.filter((s) => seen.has(s));
+});
+
+export const venueDisciplineSchema = z.string().transform((raw, ctx): VenueDiscipline[] => {
+  if (raw.length === 0) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'discipline không được để trống (dùng gallop|harness|banei, cách nhau bằng ";")',
+    });
+    return z.NEVER;
+  }
+  const seen = new Set<VenueDiscipline>();
+  const ordered: VenueDiscipline[] = [];
+  for (const part of raw.split(';')) {
+    if (!VENUE_DISCIPLINE_SET.has(part)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `discipline chứa giá trị không hợp lệ "${part}" (chỉ nhận gallop, harness, banei cách nhau bằng ";")`,
+      });
+      return z.NEVER;
+    }
+    const discipline = part as VenueDiscipline;
+    if (seen.has(discipline)) {
+      ctx.addIssue({ code: 'custom', message: `discipline bị trùng "${discipline}"` });
+      return z.NEVER;
+    }
+    seen.add(discipline);
+    ordered.push(discipline);
+  }
+  return ordered;
 });

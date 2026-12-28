@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   HEX_COLOR_RE,
   SLUG_RE,
+  VENUE_DISCIPLINES,
   VENUE_SURFACES,
   boolSchema,
   dateSchema,
@@ -15,11 +16,13 @@ import {
   optionalTimeSchema,
   slugSchema,
   timezoneSchema,
+  venueDisciplineSchema,
   venueSurfaceSchema,
+  type VenueDiscipline,
   type VenueSurface,
 } from './field-schemas';
 
-export { VENUE_SURFACES, type VenueSurface };
+export { VENUE_DISCIPLINES, VENUE_SURFACES, type VenueDiscipline, type VenueSurface };
 
 export const venueRowSchema = z
   .object({
@@ -33,7 +36,7 @@ export const venueRowSchema = z
     lng: finiteNumber('lng', -180, 180),
     surface: venueSurfaceSchema,
     direction: z.enum(['left', 'right', 'straight']),
-    discipline: z.enum(['gallop', 'harness', 'banei']),
+    discipline: venueDisciplineSchema,
     organiser: z.enum(['JRA', 'NAR', 'US']),
     status: z.enum(['active', 'seasonal', 'suspended', 'closed']),
     circumference_m: optionalPositiveInt('circumference_m'),
@@ -198,7 +201,7 @@ export const SOURCE_GROUP_BY_FILENAME = {
 } as const;
 
 export type SourceGroup = (typeof SOURCE_GROUP_BY_FILENAME)[keyof typeof SOURCE_GROUP_BY_FILENAME];
-export type Discipline = 'gallop' | 'harness' | 'banei';
+export type Discipline = VenueDiscipline;
 
 export const DISCIPLINE_BY_SOURCE_GROUP: Record<SourceGroup, Discipline> = {
   'jra-graded': 'gallop',
