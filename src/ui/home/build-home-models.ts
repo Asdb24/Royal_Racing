@@ -13,6 +13,12 @@ import type {
   StandCode,
 } from './home-types';
 
+// Verified from venue layout (data/venues.csv lacks a surface_order column):
+// Churchill Downs: 1-mile outer dirt oval, 7-furlong inner turf course (https://en.wikipedia.org/wiki/Churchill_Downs)
+const SOURCED_SURFACE_ORDER: Partial<Record<string, readonly ('dirt' | 'turf' | 'synthetic')[]>> = {
+  'churchill-downs': ['dirt', 'turf'],
+};
+
 export interface HomeStandLabels {
   names: Record<StandCode, string>;
   details: Record<StandCode, string>;
@@ -135,6 +141,7 @@ export function buildHistorySpotlight(
     venuePrimaryLang: proper.primaryLang,
     sinceYear: founding.year,
     surfaces: venue.surface,
+    surfaceOrder: SOURCED_SURFACE_ORDER[venue.slug] ? [...SOURCED_SURFACE_ORDER[venue.slug]!] : undefined,
     direction: venue.direction,
     events,
   };

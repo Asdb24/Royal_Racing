@@ -67,6 +67,7 @@ export interface HomeHistorySpotlightView {
   venuePrimaryLang: 'en' | 'ja';
   sinceYear: number;
   surfaces: Array<'dirt' | 'turf' | 'synthetic'>;
+  surfaceOrder?: Array<'dirt' | 'turf' | 'synthetic'>;
   direction: 'left' | 'right' | 'straight';
   events: HomeHistoryEventView[];
 }
