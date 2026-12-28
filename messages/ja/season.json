@@ -1,23 +1,63 @@
 {
   "season": {
     "metaTitle": "開催日程 — Royal Racing",
-    "metaDescription": "アメリカと日本の重賞・リステッド競走を一覧で探せます。",
+    "metaDescription": "アメリカと日本の公式重賞・リステッド競走を、国・地域・開催月・格付け・馬場で絞り込んで探せます。",
     "heading": "開催日程",
-    "intro": "国、地域、開催月、格付け、馬場で公式の重賞・リステッド競走を絞り込めます。",
+    "intro": "アメリカと日本の重賞・リステッド競走を一覧で探せます。国、地域、開催月、格付け、馬場、レース名で絞り込めます。",
+    "countries": {
+      "US": "アメリカ",
+      "JP": "日本"
+    },
+    "surfaces": {
+      "turf": "芝",
+      "dirt": "ダート",
+      "synthetic": "オールウェザー",
+      "jump": "障害"
+    },
     "filters": {
+      "heading": "レースを絞り込む",
       "country": "国",
-      "region": "地域",
+      "region": "州・都道府県",
       "month": "開催月",
       "grade": "格付け",
       "surface": "馬場",
       "search": "レース名で検索",
-      "searchPlaceholder": "例：日本ダービー"
+      "searchPlaceholder": "日本ダービー",
+      "activeLabel": "適用中の条件",
+      "removeChip": "条件を削除：{label}",
+      "chipCountry": "国：{value}",
+      "chipRegion": "地域：{value}",
+      "chipMonth": "開催月：{value}",
+      "chipGrade": "格付け：{value}",
+      "chipSurface": "馬場：{value}",
+      "chipSearch": "検索：{value}"
     },
     "emptyTitle": "該当するレースがありません",
-    "emptyBody": "指定した条件に合うレースは見つかりませんでした。条件をリセットして全体をご覧ください。",
+    "emptyBody": "現在の条件に合うレースは見つかりませんでした。条件をリセットするか、シーズン全体をご覧ください。",
     "clearFilters": "条件をリセット",
-    "count": "{count}レース",
+    "viewFullSeason": "シーズン全体を見る",
+    "viewUpcoming": "今後の開催のみ",
+    "count": "{count, plural, =0 {該当するレースはありません} other {#レース}}",
+    "showingRange": "{total}件中 {start}〜{end}件を表示",
     "mapHeading": "競馬場マップ",
-    "listHeading": "レース一覧"
+    "listHeading": "レース一覧",
+    "openRaceDay": "開催日と料金を見る",
+    "openRaceDayMulti": "開催日を見る（全{count}レース）",
+    "paginationLabel": "開催日程のページ切り替え",
+    "map": {
+      "heading": "競馬場マップ",
+      "sizeNote": "円の大きさは条件に合うレース数を表します。",
+      "usAria": "アメリカの競馬場マップ",
+      "jpAria": "日本の競馬場マップ",
+      "usCaption": "アメリカ（アラスカ、ハワイ、プエルトリコは別枠）",
+      "jpCaption": "日本",
+      "alaska": "アラスカ",
+      "hawaii": "ハワイ",
+      "puertoRico": "プエルトリコ",
+      "venueAria": "{name}：{count}レース。この地域で絞り込む",
+      "listHeading": "地図上の競馬場",
+      "empty": "条件に合う競馬場はありません。",
+      "countShort": "{count}レース"
+    }
   }
 }

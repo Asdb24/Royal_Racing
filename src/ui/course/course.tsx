@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import {
   BASE_OVAL_RADIUS,
   buildOvalRingPath,
+  COURSE_JUMP_MARKERS,
   resolveCourseSurfaces,
   standFootprintSegments,
   surfaceFillVar,
@@ -132,9 +133,15 @@ function OvalCourseSvg({
         ) : null}
         {hasJump && showDetails ? (
           <g stroke="var(--color-ink)" strokeWidth="3.2" strokeLinecap="round">
-            <line x1="500" y1="74" x2="500" y2="108" />
-            <line x1="680" y1="74" x2="680" y2="108" />
-            <line x1="590" y1="438" x2="590" y2="472" />
+            {COURSE_JUMP_MARKERS.map((marker) => (
+              <line
+                key={`${marker.x}-${marker.y1}`}
+                x1={marker.x}
+                y1={marker.y1}
+                x2={marker.x}
+                y2={marker.y2}
+              />
+            ))}
           </g>
         ) : null}
         {/* Direction chevron on the homestretch */}

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  daysUntilRaceDay,
+  formatMonthHeading,
   formatRaceDate,
   formatShortDate,
   formatStart,
@@ -120,6 +122,32 @@ describe('formatStart DST', () => {
       local: '13:00',
       viewer: '16:00',
     });
+    // Indiana (America/Indiana/Indianapolis observes DST like Eastern Time)
+    expect(formatStart(new Date('2027-07-10T15:00:00Z'), 'America/Indiana/Indianapolis', 'en')).toEqual({
+      local: '11:00',
+      viewer: null,
+    });
+    expect(formatStart(new Date('2027-07-10T15:00:00Z'), 'America/Indiana/Indianapolis', 'vi')).toEqual({
+      local: '11:00',
+      viewer: '22:00',
+    });
+  });
+});
+
+describe('formatMonthHeading', () => {
+  it('formats YYYY-MM headings across all three locales', () => {
+    expect(formatMonthHeading('2027-05', 'en')).toBe('May 2027');
+    expect(formatMonthHeading('2027-05', 'ja')).toBe('2027年5月');
+    expect(formatMonthHeading('2027-05', 'vi')).toBe('Tháng 5, 2027');
+  });
+});
+
+describe('daysUntilRaceDay', () => {
+  it('computes calendar days in the venue timezone across DST', () => {
+    expect(daysUntilRaceDay('2027-03-15', 'America/New_York', new Date('2027-03-14T06:00:00Z'))).toBe(1);
+    expect(daysUntilRaceDay('2027-05-01', 'America/Kentucky/Louisville', new Date('2027-05-01T15:00:00Z'))).toBe(0);
+    expect(daysUntilRaceDay('2027-05-01', 'America/Kentucky/Louisville', new Date('2027-05-03T15:00:00Z'))).toBe(-2);
+    expect(daysUntilRaceDay('2027-05-30', 'Asia/Tokyo', new Date('2027-05-29T16:00:00Z'))).toBe(0);
   });
 });
 

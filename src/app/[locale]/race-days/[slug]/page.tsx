@@ -1,0 +1,81 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { buildPageMetadata } from '@/i18n/metadata';
+import { routing } from '@/i18n/routing';
+import { formatRaceDate } from '@/lib/dates';
+import { getCachedRaceDay } from '@/lib/page-data';
+import { PageTransition } from '@/ui/page-transition';
+import {
+  pickHeadlineRace,
+  RaceDayHero,
+  RaceDaySchedule,
+  RaceDayStands,
+  RaceDayVenueGuide,
+} from '@/ui/race-day';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const resolvedLocale = hasLocale(routing.locales, locale)
+    ? locale
+    : routing.defaultLocale;
+  const [t, day] = await Promise.all([
+    getTranslations({ locale: resolvedLocale, namespace: 'raceDay' }),
+    getCachedRaceDay(slug),
+  ]);
+
+  if (!day) {
+    notFound();
+  }
+
+  const venueName =
+    resolvedLocale === 'ja' && day.venue.nameJa ? day.venue.nameJa : day.venue.nameEn;
+  const headline = pickHeadlineRace(day.races);
+  const raceTitle = headline
+    ? resolvedLocale === 'ja' && headline.nameJa
+      ? headline.nameJa
+      : headline.nameEn
+    : venueName;
+  const title = `${raceTitle} — ${venueName} | Royal Racing`;
+  const description = `${formatRaceDate(day.onDate, resolvedLocale)} · ${venueName}. ${t('metaDescription')}`;
+
+  return {
+    ...buildPageMetadata({
+      locale: resolvedLocale,
+      pathname: `/race-days/${day.slug}`,
+      title,
+      description,
+    }),
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function RaceDayPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { slug } = await params;
+  const day = await getCachedRaceDay(slug);
+  if (!day) {
+    notFound();
+  }
+
+  const now = new Date();
+
+  return (
+    <PageTransition>
+      <div className="mx-auto w-[min(1240px,100%-36px)] py-8 min-[900px]:w-[min(1240px,100%-48px)] min-[900px]:py-12">
+        <RaceDayHero day={day} now={now} />
+        <RaceDayStands day={day} />
+        <RaceDaySchedule day={day} />
+        <RaceDayVenueGuide day={day} />
+      </div>
+    </PageTransition>
+  );
+}

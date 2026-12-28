@@ -1,17 +1,74 @@
 {
   "raceDay": {
     "metaTitle": "開催日詳細 — Royal Racing",
-    "metaDescription": "開催日の発走予定時刻、レース一覧、スタンドと参考料金です。",
+    "metaDescription": "開催日の発走予定時刻、レース番組、スタンドと参考料金のご案内です。",
     "backToSeason": "開催日程に戻る",
+    "countries": {
+      "US": "アメリカ",
+      "JP": "日本"
+    },
+    "surfaces": {
+      "turf": "芝",
+      "dirt": "ダート",
+      "synthetic": "オールウェザー",
+      "jump": "障害"
+    },
+    "summaryWhere": "場所",
+    "summaryWhen": "日時",
+    "summaryCountdown": "開催まで",
+    "summaryFrom": "料金",
+    "countdownToday": "本日開催",
+    "countdownTomorrow": "明日開催",
+    "countdownDays": "あと{count}日",
+    "countdownPast": "{count}日前に終了",
+    "fromPrice": "{price}から（デモ）",
+    "notOnSaleShort": "販売なし",
+    "allProvisionalNote": "この日のレース日程はすべて予定です。公式発表後に確定します。",
+    "raceCountSummary": "この日は{count}つの主要レースが同じチケットに含まれます。",
     "scheduleHeading": "レース番組",
+    "scheduleIntro": "この日に予定されている各レースです。点線のついた「？」を押すと用語の意味がわかります。",
     "standsHeading": "スタンドと料金",
     "firstRace": "第1レース",
     "estimatedTime": "発走予定",
     "localTime": "現地時間",
     "viewerTime": "日本時間",
-    "salesNote": "座席選択と決済機能は今後の更新で公開します。",
+    "postTimeTba": "発走時刻は未定です",
+    "salesNote": "アカウント機能ができ次第、販売を開始します。下記の料金はデモ用の参考価格です。",
+    "notOnSaleReasons": {
+      "phase3_accounts": "アカウント機能ができ次第、販売を開始します。",
+      "venue_closed": "この競馬場は閉場しているため、チケットは販売していません。",
+      "venue_suspended": "現在この競馬場は開催を休止しているため、チケットは販売していません。",
+      "no_stands": "この開催日の席情報はまだ整っていません。",
+      "day_cancelled": "この開催日は中止となったため、チケットは販売していません。",
+      "day_closed": "この開催日の販売は終了しました。",
+      "day_finished": "この開催日はすでに終了しています。",
+      "day_draft": "この開催日はまだ販売開始前です。"
+    },
+    "standReserved": "指定席",
+    "standGeneral": "立ち見エリア",
+    "standTypeLabel": "席の種類",
+    "standCapacityLabel": "定員",
+    "standCapacityReserved": "{count}席",
+    "standCapacityGeneral": "{count}名",
+    "standRoofLabel": "屋根",
+    "coveredYes": "あり",
+    "coveredNo": "なし（屋外）",
+    "standViewLabel": "見え方",
+    "viewDescriptions": {
+      "bend": "最終コーナーを回る馬群がよく見えます",
+      "main": "コース全体を見渡せる正面のエリアです",
+      "finish": "ゴール板のすぐ正面から観戦できます",
+      "rail": "直線コースのラチ沿いで間近に観戦できます"
+    },
+    "standPriceDemoNote": "デモ用の参考価格です。",
     "gradeLabel": "格付け",
     "distanceLabel": "距離",
-    "surfaceLabel": "馬場"
+    "surfaceLabel": "馬場",
+    "venueGuideHeading": "競馬場のご案内",
+    "venueOrganiser": "主催",
+    "venueDirection": "回り方向",
+    "venueCircumference": "1周距離",
+    "venueTimezone": "タイムゾーン",
+    "openVenuePage": "競馬場ガイドと歴史を見る"
   }
 }
