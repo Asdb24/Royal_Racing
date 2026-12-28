@@ -1,7 +1,7 @@
 # Royal Racing: thiết kế bản làm lại
 
-Ngày: 2026-12-28. Trạng thái: chờ duyệt.
-Bản mẫu giao diện: [2026-12-28-royal-racing-mockup.html](2026-12-28-royal-racing-mockup.html) (mở bằng trình duyệt; mới vẽ 4 trường đua). Mẫu hoá đơn: [2026-12-28-invoice-sample.pdf](2026-12-28-invoice-sample.pdf).
+Ngày: 2026-12-28. Trạng thái: đã duyệt.
+Bản mẫu giao diện đang dùng: [2026-12-28-one-ink-mockup.html](2026-12-28-one-ink-mockup.html) (mở bằng trình duyệt; có trang chủ và trang chọn ghế, đủ ba ngôn ngữ, điện thoại và máy tính). Bản đầu [2026-12-28-royal-racing-mockup.html](2026-12-28-royal-racing-mockup.html) dùng màu cũ, chỉ còn để tham khảo trang quản trị và soát vé. Mẫu hoá đơn: [2026-12-28-invoice-sample.pdf](2026-12-28-invoice-sample.pdf).
 
 Mục đánh dấu **[đề xuất]** là lựa chọn của người viết, chưa được hỏi riêng. Các mục còn lại đã thống nhất trong lúc thảo luận.
 
