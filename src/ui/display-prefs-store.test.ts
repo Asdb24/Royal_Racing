@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 class MockBroadcastChannel {
   static instances: MockBroadcastChannel[] = [];
+  static deferDelivery = false;
+  static pendingDeliveries: Array<() => void> = [];
   readonly name: string;
   onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
   posted: unknown[] = [];
+  closed = false;
 
   constructor(name: string) {
     this.name = name;
@@ -14,50 +17,60 @@ class MockBroadcastChannel {
   postMessage(data: unknown): void {
     this.posted.push(data);
     for (const peer of MockBroadcastChannel.instances) {
-      if (peer !== this && peer.name === this.name) {
-        peer.onmessage?.({ data } as MessageEvent<unknown>);
+      if (peer !== this && peer.name === this.name && !peer.closed) {
+        const deliver = () => {
+          if (!peer.closed) peer.onmessage?.({ data } as MessageEvent<unknown>);
+        };
+        if (MockBroadcastChannel.deferDelivery) {
+          MockBroadcastChannel.pendingDeliveries.push(deliver);
+        } else {
+          deliver();
+        }
       }
     }
   }
 
+  static flush(): void {
+    const batch = MockBroadcastChannel.pendingDeliveries.splice(0);
+    for (const fn of batch) fn();
+  }
+
   close(): void {
-    // no-op
+    this.closed = true;
   }
 }
 
+let mutationCallback: (() => void) | null = null;
 const dataset: Record<string, string | undefined> = {};
 const storageMap = new Map<string, string>();
 const windowListeners = new Map<string, Set<EventListener>>();
 const docListeners = new Map<string, Set<EventListener>>();
+let cookieValue = '';
+let blockCookieWrites = false;
 
-function setupDomMocks() {
-  vi.resetModules();
-  MockBroadcastChannel.instances = [];
-  for (const key of Object.keys(dataset)) delete dataset[key];
-  storageMap.clear();
-  windowListeners.clear();
-  docListeners.clear();
-
-  vi.stubGlobal('BroadcastChannel', MockBroadcastChannel);
-  vi.stubGlobal('MutationObserver', class {
-    observe() {}
-    disconnect() {}
-  });
-  vi.stubGlobal('localStorage', {
-    getItem: (k: string) => storageMap.get(k) ?? null,
-    setItem: (k: string, v: string) => { storageMap.set(k, v); },
-    removeItem: (k: string) => { storageMap.delete(k); },
-  });
-  vi.stubGlobal('document', {
+function createDomEnv(targetDataset: Record<string, string | undefined>) {
+  return {
     documentElement: {
-      dataset: new Proxy(dataset, {
+      dataset: new Proxy(targetDataset, {
+        set(target, prop: string, val: string) {
+          target[prop] = val;
+          mutationCallback?.();
+          return true;
+        },
         deleteProperty(target, prop: string) {
           delete target[prop];
+          mutationCallback?.();
           return true;
         },
       }),
     },
-    cookie: '',
+    get cookie() {
+      return cookieValue;
+    },
+    set cookie(next: string) {
+      if (blockCookieWrites) return;
+      cookieValue = next.split(';', 1)[0] ?? '';
+    },
     visibilityState: 'visible',
     addEventListener: (type: string, fn: EventListener) => {
       if (!docListeners.has(type)) docListeners.set(type, new Set());
@@ -66,7 +79,38 @@ function setupDomMocks() {
     removeEventListener: (type: string, fn: EventListener) => {
       docListeners.get(type)?.delete(fn);
     },
+  };
+}
+
+function setupDomMocks() {
+  vi.resetModules();
+  MockBroadcastChannel.instances = [];
+  MockBroadcastChannel.deferDelivery = false;
+  MockBroadcastChannel.pendingDeliveries = [];
+  mutationCallback = null;
+  cookieValue = '';
+  blockCookieWrites = false;
+  for (const key of Object.keys(dataset)) delete dataset[key];
+  storageMap.clear();
+  windowListeners.clear();
+  docListeners.clear();
+
+  vi.stubGlobal('BroadcastChannel', MockBroadcastChannel);
+  vi.stubGlobal('MutationObserver', class {
+    constructor(cb: () => void) {
+      mutationCallback = cb;
+    }
+    observe() {}
+    disconnect() {
+      mutationCallback = null;
+    }
   });
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => storageMap.get(k) ?? null,
+    setItem: (k: string, v: string) => { storageMap.set(k, v); },
+    removeItem: (k: string) => { storageMap.delete(k); },
+  });
+  vi.stubGlobal('document', createDomEnv(dataset));
   vi.stubGlobal('window', {
     location: { protocol: 'http:' },
     addEventListener: (type: string, fn: EventListener) => {
@@ -96,31 +140,103 @@ describe('display-prefs-store atomic merge (H8)', () => {
   });
 });
 
-describe('display-prefs-store cross-tab sync (H8)', () => {
+describe('display-prefs-store cross-tab sync (H8 / C10 / C16 / C18)', () => {
   beforeEach(setupDomMocks);
   afterEach(() => vi.unstubAllGlobals());
 
-  it('posts BroadcastChannel lazily and mirrors to localStorage for storage-event sync', async () => {
+  it('closes temporary BroadcastChannel when 0 subscribers and uses distinct storage nonces (C16)', async () => {
     const store = await import('./display-prefs-store');
     store.updateDisplayPrefs({ motion: 'off' });
-
+    const firstPayload = storageMap.get('rr_display_prefs_sync');
     expect(MockBroadcastChannel.instances.length).toBeGreaterThanOrEqual(1);
-    expect(MockBroadcastChannel.instances[0]?.posted.at(-1)).toEqual({
-      size: 'normal',
-      contrast: 'default',
-      motion: 'off',
+    expect(MockBroadcastChannel.instances[0]?.closed).toBe(true);
+    expect(MockBroadcastChannel.instances[0]?.posted.at(-1)).toMatchObject({
+      v: 2,
+      patch: { motion: 'off' },
     });
-    expect(storageMap.get('rr_display_prefs_sync')).toBeTruthy();
 
+    store.updateDisplayPrefs({ motion: 'off' });
+    const secondPayload = storageMap.get('rr_display_prefs_sync');
+    expect(secondPayload).toBeTruthy();
+    expect(secondPayload).not.toBe(firstPayload);
+  });
+
+  it('accepts legacy full-snapshot storage events and notifies raw subscriber once per change (C18)', async () => {
+    const store = await import('./display-prefs-store');
     const notified = vi.fn();
     const unsub = store.subscribeDisplayPrefs(notified);
+
+    store.updateDisplayPrefs({ motion: 'off' });
+    expect(notified).toHaveBeenCalledTimes(1);
+
+    notified.mockClear();
     const payload = JSON.stringify({ size: 'large', contrast: 'high', motion: 'off' });
     for (const listener of windowListeners.get('storage') ?? []) {
       listener({ key: 'rr_display_prefs_sync', newValue: payload } as unknown as Event);
     }
 
     expect(dataset).toEqual({ size: 'large', contrast: 'high', motion: 'off' });
-    expect(notified).toHaveBeenCalled();
+    expect(notified).toHaveBeenCalledTimes(1);
+    unsub();
+  });
+});
+
+describe('display-prefs-store concurrent tabs and blocked cookies (C10 / C11)', () => {
+  beforeEach(setupDomMocks);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('preserves both fields when two tabs edit different preferences concurrently (C10)', async () => {
+    MockBroadcastChannel.deferDelivery = true;
+    const dsA: Record<string, string | undefined> = {};
+    const dsB: Record<string, string | undefined> = {};
+
+    vi.stubGlobal('document', createDomEnv(dsA));
+    const storeA = await import('./display-prefs-store');
+    const unsubA = storeA.subscribeDisplayPrefs(() => {});
+
+    vi.resetModules();
+    vi.stubGlobal('document', createDomEnv(dsB));
+    const storeB = await import('./display-prefs-store');
+    const unsubB = storeB.subscribeDisplayPrefs(() => {});
+
+    vi.stubGlobal('document', createDomEnv(dsA));
+    storeA.updateDisplayPrefs({ size: 'large' });
+    vi.stubGlobal('document', createDomEnv(dsB));
+    storeB.updateDisplayPrefs({ contrast: 'high' });
+
+    // Deliver A's message to B, then B's message to A
+    const [deliverToB, deliverToA] = MockBroadcastChannel.pendingDeliveries.splice(0);
+    vi.stubGlobal('document', createDomEnv(dsB));
+    deliverToB?.();
+    vi.stubGlobal('document', createDomEnv(dsA));
+    deliverToA?.();
+
+    expect(dsA).toEqual({ size: 'large', contrast: 'high' });
+    expect(dsB).toEqual({ size: 'large', contrast: 'high' });
+    expect(decodeURIComponent(cookieValue)).toContain('size=large');
+    expect(decodeURIComponent(cookieValue)).toContain('contrast=high');
+    // Refocusing Tab A after merge must NOT revert size back to normal
+    vi.stubGlobal('document', createDomEnv(dsA));
+    for (const fn of windowListeners.get('focus') ?? []) fn({} as Event);
+    expect(dsA).toEqual({ size: 'large', contrast: 'high' });
+    unsubA();
+    unsubB();
+  });
+
+  it('does not revert newer in-memory state on focus when cookie writes are blocked (C11)', async () => {
+    cookieValue = 'rr_prefs=size%3Dnormal%26contrast%3Ddefault%26motion%3Ddefault';
+    blockCookieWrites = true;
+    const store = await import('./display-prefs-store');
+    const unsub = store.subscribeDisplayPrefs(() => {});
+
+    store.updateDisplayPrefs({ contrast: 'high' });
+    expect(dataset.contrast).toBe('high');
+
+    for (const fn of windowListeners.get('focus') ?? []) fn({} as Event);
+    for (const fn of windowListeners.get('pageshow') ?? []) fn({} as Event);
+    for (const fn of docListeners.get('visibilitychange') ?? []) fn({} as Event);
+
+    expect(dataset.contrast).toBe('high');
     unsub();
   });
 });
