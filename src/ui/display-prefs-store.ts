@@ -28,6 +28,7 @@ const cookieSync = createCookieSyncState();
 let cachedSnapshot: DisplayPrefs = { ...DEFAULT_DISPLAY_PREFS };
 let lastNotifiedSnapshot: DisplayPrefs | null = null;
 let localSeq = 0;
+let latestStampTs = 0;
 let localStamps: Partial<Record<PrefKey, FieldStamp>> = {};
 let isApplying = false;
 let observer: MutationObserver | null = null;
@@ -61,6 +62,8 @@ function applyPrefsToDocument(prefs: DisplayPrefs): void {
     if (prefs.motion === 'off') root.dataset.motion = 'off';
     else delete root.dataset.motion;
   } finally {
+    // The observer would otherwise report our own change after this returns.
+    observer?.takeRecords();
     isApplying = false;
   }
 }
@@ -130,6 +133,7 @@ function applyIncomingMessage(data: unknown): void {
   for (const key of PREF_KEYS) {
     const stamp = parsed.message.stamps[key];
     if (!stamp || !Object.hasOwn(parsed.message.patch, key)) continue;
+    latestStampTs = Math.max(latestStampTs, stamp.ts);
     if (compareFieldStamp(stamp, nextStamps[key]) <= 0) continue;
     if (key === 'size' && parsed.message.patch.size !== undefined) next.size = parsed.message.patch.size;
     if (key === 'contrast' && parsed.message.patch.contrast !== undefined) next.contrast = parsed.message.patch.contrast;
@@ -137,7 +141,11 @@ function applyIncomingMessage(data: unknown): void {
     nextStamps[key] = stamp;
     appliedAny = true;
   }
-  if (!appliedAny) return;
+  if (!appliedAny) {
+    // The losing tab may still have written the shared cookie last: put our value back.
+    cookieSync.reconcileAfterMerge(readPrefsFromDom());
+    return;
+  }
   localStamps = nextStamps;
   applyPrefsToDocument(next);
   cookieSync.reconcileAfterMerge(next);
@@ -192,9 +200,10 @@ function stopExternalSync(): void {
 }
 
 function commitPatch(patch: Partial<DisplayPrefs>, next: DisplayPrefs): void {
-  const now = Date.now();
+  // Never earlier than a change already seen, even when the computer's clock moves back.
+  latestStampTs = Math.max(Date.now(), latestStampTs + 1);
   localSeq += 1;
-  const stamp: FieldStamp = { ts: now, seq: localSeq, tab: TAB_ID };
+  const stamp: FieldStamp = { ts: latestStampTs, seq: localSeq, tab: TAB_ID };
   const stamps: Partial<Record<PrefKey, FieldStamp>> = {};
   for (const key of PREF_KEYS) {
     if (Object.hasOwn(patch, key)) {

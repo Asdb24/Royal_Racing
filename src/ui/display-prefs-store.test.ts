@@ -41,6 +41,7 @@ class MockBroadcastChannel {
 }
 
 let mutationCallback: (() => void) | null = null;
+let mutationQueued = false;
 const dataset: Record<string, string | undefined> = {};
 const storageMap = new Map<string, string>();
 const windowListeners = new Map<string, Set<EventListener>>();
@@ -98,11 +99,24 @@ function setupDomMocks() {
   vi.stubGlobal('BroadcastChannel', MockBroadcastChannel);
   vi.stubGlobal('MutationObserver', class {
     constructor(cb: () => void) {
-      mutationCallback = cb;
+      mutationCallback = () => {
+        if (mutationQueued) return;
+        mutationQueued = true;
+        queueMicrotask(() => {
+          if (!mutationQueued) return;
+          mutationQueued = false;
+          cb();
+        });
+      };
     }
     observe() {}
     disconnect() {
       mutationCallback = null;
+    }
+    // Like the browser: reports in a microtask unless the records are taken first.
+    takeRecords() {
+      mutationQueued = false;
+      return [];
     }
   });
   vi.stubGlobal('localStorage', {
@@ -237,6 +251,61 @@ describe('display-prefs-store concurrent tabs and blocked cookies (C10 / C11)', 
     for (const fn of docListeners.get('visibilitychange') ?? []) fn({} as Event);
 
     expect(dataset.contrast).toBe('high');
+    unsub();
+  });
+});
+
+function receive(message: unknown): void {
+  for (const listener of windowListeners.get('storage') ?? []) {
+    listener({ key: 'rr_display_prefs_sync', newValue: JSON.stringify(message) } as unknown as Event);
+  }
+}
+
+const motionFrom = (ts: number, tab: string) => ({
+  v: 2,
+  patch: { motion: 'off' },
+  stamps: { motion: { ts, seq: 1, tab } },
+  nonce: 1,
+});
+
+describe('display-prefs-store ordering between tabs (UI-1 / UI-5 / UI-6)', () => {
+  beforeEach(setupDomMocks);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('stamps a new change after one it has seen, even when the clock moved back (UI-1)', async () => {
+    const store = await import('./display-prefs-store');
+    const unsub = store.subscribeDisplayPrefs(() => {});
+    const ahead = Date.now() + 3_600_000;
+    receive(motionFrom(ahead, 'other'));
+    expect(dataset.motion).toBe('off');
+
+    store.updateDisplayPrefs({ motion: 'default' });
+    const sent = JSON.parse(storageMap.get('rr_display_prefs_sync')!) as { stamps: { motion: { ts: number } } };
+    expect(sent.stamps.motion.ts).toBeGreaterThan(ahead);
+    unsub();
+  });
+
+  it('puts the winning value back when the losing tab wrote the cookie last (UI-5)', async () => {
+    const store = await import('./display-prefs-store');
+    const unsub = store.subscribeDisplayPrefs(() => {});
+    store.updateDisplayPrefs({ motion: 'default' });
+
+    cookieValue = `rr_prefs=${encodeURIComponent('size=normal&contrast=default&motion=off')}`;
+    receive(motionFrom(1, 'other'));
+    expect(decodeURIComponent(cookieValue)).toContain('motion=default');
+    for (const fn of windowListeners.get('focus') ?? []) fn({} as Event);
+    expect(dataset.motion).toBeUndefined();
+    unsub();
+  });
+
+  it('reports a change once although the observer runs later (UI-6)', async () => {
+    const store = await import('./display-prefs-store');
+    const notified = vi.fn();
+    const unsub = store.subscribeDisplayPrefs(notified);
+    store.updateDisplayPrefs({ motion: 'off' });
+    await Promise.resolve();
+    expect(notified).toHaveBeenCalledTimes(1);
+    expect(mutationQueued).toBe(false);
     unsub();
   });
 });
