@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import type { LoadedImportData } from '@/importer/types';
 import { getDatasetMeta, type ImportDatasetType } from './datasets';
 
 export function sha256Hex(text: string): string {
@@ -12,7 +13,13 @@ async function queryDigestPart(db: Db, label: string, query: ReturnType<typeof s
   return `${label}:${rows[0]?.h ?? 'empty'}`;
 }
 
-async function seasonDigestParts(db: Db, sourceGroup: string, season: number): Promise<string[]> {
+async function seasonDigestParts(
+  db: Db,
+  sourceGroup: string,
+  season: number,
+  data: LoadedImportData,
+): Promise<string[]> {
+  const fileVenues = [...new Set(data.seasonFiles.flatMap((file) => file.rows.map((row) => row.data.venue_slug)))];
   return [
     await queryDigestPart(db, 'races', sql`
       SELECT md5(COALESCE(string_agg(concat_ws('|', r.id, rs.slug, rs.name_en, COALESCE(rs.name_ja, ''), rd.id, v.slug, rd.on_date, r.date_status, COALESCE(r.grade::text, ''), COALESCE(r.pending_grade::text, ''), COALESCE(r.local_grade, ''), r.surface, r.distance_m, r.obstacle, COALESCE(r.starts_at::text, ''), r.source_url), E'\n' ORDER BY r.id), '')) AS h
@@ -21,19 +28,26 @@ async function seasonDigestParts(db: Db, sourceGroup: string, season: number): P
     `),
     await queryDigestPart(db, 'venues_ref', sql`
       SELECT md5(COALESCE(string_agg(concat_ws('|', id, slug, timezone, status, array_to_string(disciplines, ';'), version), E'\n' ORDER BY id), '')) AS h FROM venues
+      WHERE slug = ANY(${sql.param(fileVenues)}::text[])
+        OR id IN (
+          SELECT rd.venue_id FROM races r JOIN race_days rd ON rd.id = r.race_day_id
+          WHERE r.season = ${season} AND r.source_group = ${sourceGroup}::source_group
+        )
     `),
   ];
 }
 
+/** Everything the preview of this file was worked out from. Edits elsewhere do not make it out of date. */
 export async function computeDatasetStateHash(
   db: Db,
   type: ImportDatasetType,
-  season?: number,
+  season: number | undefined,
+  data: LoadedImportData,
 ): Promise<string> {
   const meta = getDatasetMeta(type);
   const parts: string[] = [`type:${type}`, `season:${season ?? ''}`];
   if (meta.requiresSeason && meta.sourceGroup && season !== undefined) {
-    parts.push(...(await seasonDigestParts(db, meta.sourceGroup, season)));
+    parts.push(...(await seasonDigestParts(db, meta.sourceGroup, season, data)));
   } else if (type === 'venues') {
     parts.push(await queryDigestPart(db, 'venues', sql`
       SELECT md5(COALESCE(string_agg(concat_ws('|', id, slug, name_en, COALESCE(name_ja, ''), country, region, timezone, lat, lng, array_to_string(surface, ';'), direction, array_to_string(disciplines, ';'), organiser, status, COALESCE(circumference_m::text, ''), source_url, version, COALESCE(edited_by_admin_at::text, '')), E'\n' ORDER BY id), '')) AS h FROM venues

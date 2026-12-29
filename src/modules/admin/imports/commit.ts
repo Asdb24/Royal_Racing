@@ -77,11 +77,10 @@ async function runImportReportInTx(
   missingCount: number,
 ) {
   const season = preview.season ?? undefined;
-  const currentStateHash = await computeDatasetStateHash(tdb, preview.datasetType, season);
-  if (currentStateHash !== preview.db_state_hash) throw new ImportCommitRollback('DATA_CHANGED_SINCE_PREVIEW');
-
   const parsed = parseCsvUploadBytes(Buffer.from(preview.csv_content, 'utf8'), preview.datasetType, season);
   if (!parsed.ok) throw new ImportCommitRollback({ code: 'IMPORT_FAILED', issues: parsed.errors });
+  const currentStateHash = await computeDatasetStateHash(tdb, preview.datasetType, season, parsed.data);
+  if (currentStateHash !== preview.db_state_hash) throw new ImportCommitRollback('DATA_CHANGED_SINCE_PREVIEW');
 
   let report;
   try {

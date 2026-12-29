@@ -66,6 +66,8 @@ async function checkImportErrorsForLocale(page: Page, loc: 'en' | 'ja' | 'vi') {
     await page.locator('#import-season').fill(s.season);
     await page.locator('#import-file').setInputFiles({ name: s.name, mimeType: 'text/csv', buffer: Buffer.from(s.csv, 'utf8') });
     await page.locator('main form button[type="submit"]').first().click();
+    // The browser clears the chosen file when the answer arrives. The errors of the last file stay until then.
+    await expect(page.locator('#import-file')).toHaveValue('');
     const errBox = page.locator('#import-errors-heading').locator('..');
     await expect(errBox).toBeVisible();
     await expect(page.locator('#import-dataset')).toHaveValue(s.dataset);
@@ -239,8 +241,13 @@ test('accept fixes: localized errors, grouped nav, clear copy, Edit labels, XSS 
     expect(dialogs, 'no JS alert dialogs from XSS payload').toEqual([]);
   } finally {
     await withDb(async (c) => {
-      await c.query(`DELETE FROM race_days WHERE slug LIKE $1`, [`${vSlug}-%`]);
-      await c.query(`DELETE FROM venues WHERE slug = $1`, [vSlug]);
+      // An import in another spec gives every racecourse stands, this one included.
+      const mine = '(SELECT id FROM venues WHERE slug = $1)';
+      await c.query(`DELETE FROM race_day_stands WHERE race_day_id IN (SELECT id FROM race_days WHERE venue_id = ${mine})`, [vSlug]);
+      await c.query(`DELETE FROM race_days WHERE venue_id = ${mine}`, [vSlug]);
+      await c.query(`DELETE FROM seats WHERE stand_id IN (SELECT id FROM stands WHERE venue_id = ${mine})`, [vSlug]);
+      await c.query(`DELETE FROM stands WHERE venue_id = ${mine}`, [vSlug]);
+      await c.query('DELETE FROM venues WHERE slug = $1', [vSlug]);
     });
   }
 });
