@@ -7,7 +7,7 @@
     "heading": "Racecourses",
     "intro": "Browse racecourses in Japan and the United States with track diagrams, clear specifications, and sourced timelines.",
     "backToList": "All racecourses",
-    "resultsCount": "Showing {from} to {to} of {total} racecourses",
+    "resultsCount": "Showing {from} to {to} of {total, plural, one {# racecourse} other {# racecourses}}",
     "resultsCountEmpty": "0 racecourses match your filters",
     "filters": {
       "heading": "Filter racecourses",

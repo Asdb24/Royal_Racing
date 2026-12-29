@@ -70,7 +70,7 @@
     "verified4": "Changing pages moves focus to the new heading and announces the page title to assistive technology.",
     "verified5": "Display options in the footer let you enlarge text, switch to high contrast, or stop motion. Preferences are saved in a cookie so pages load without flashing.",
     "limitsHeading": "Known exceptions and honest limits",
-    "limit1": "Seat holds use a 10-minute timer to prevent seats being locked indefinitely. That is a known exception to WCAG 2.2.3 (No Timing). A warning appears with 2 minutes left, and you can extend the hold by 10 minutes twice.",
+    "limit1": "Seat holds use a {minutes}-minute timer to prevent seats being locked indefinitely. That is a known exception to WCAG 2.2.3 (No Timing). A warning appears with 2 minutes left, and you can extend the hold by {minutes} minutes up to {extensions, plural, one {# time} other {# times}}.",
     "limit2": "We only run automated axe-core and Chromium keyboard audits right now. Real usability testing with disabled visitors and screen readers such as NVDA and VoiceOver is still required before claiming full AAA conformance.",
     "backHome": "Home"
   },
@@ -80,7 +80,7 @@
     "heading": "Help",
     "intro": "This link stays in the same place on every page so you can always find your way back.",
     "stepsHeading": "How booking works",
-    "stepsBody": "When race schedules open, you choose a race day, pick a stand and seat with a preview of the view, then review the full order before paying. Seats are held for 10 minutes and can be extended.",
+    "stepsBody": "When race schedules open, you choose a race day, pick a stand and seat with a preview of the view, then review the full order before paying. Seats are held for {minutes} minutes and can be extended.",
     "displayHeading": "Reading comfortably",
     "displayBody": "Scroll to the footer on any page to adjust text size, turn on high contrast, or stop motion. Your browser remembers these choices across pages.",
     "keyboardHeading": "Keyboard and language",

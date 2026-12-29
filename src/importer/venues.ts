@@ -4,9 +4,10 @@ import { stands, venues } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
 import type { VenueRow } from './rows';
+import { ensureStandSeats } from './stand-seats';
 
 export {
-  assertNoFutureOnSaleDays,
+  assertNoFutureOpenDays,
   validateVenueTransitions,
   type VenueTransitionSeasonCtx,
 } from './venue-transitions';
@@ -227,6 +228,7 @@ export async function writeVenues(
   }
 
   const standState = await ensureDefaultStands(tx, venueBySlug);
+  await ensureStandSeats(tx, standState.standsByVenueId);
   return {
     venueBySlug,
     standsByVenueId: standState.standsByVenueId,

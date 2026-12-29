@@ -1,12 +1,55 @@
 import { z } from 'zod';
+import { isValidTrustedProxy } from '@/security/trusted-proxies';
 
 const postgresProtocols = new Set(['postgres:', 'postgresql:']);
 const httpProtocols = new Set(['http:', 'https:']);
+const smtpProtocols = new Set(['smtp:', 'smtps:']);
+const PLACEHOLDER_SECRETS = new Set([
+  'dev-only-change-me-at-least-32-chars!!',
+  'replace-with-random-secret-at-least-32-chars',
+]);
 
-function isPostgresUrl(value: string): boolean {
+const REQUIRED_SECRETS = [
+  'AUTH_SECRET',
+  'TICKET_SECRET',
+  'PAYMENT_SIMULATOR_SECRET',
+  'JOBS_SECRET',
+] as const;
+
+function isPlaceholderSecret(value: string): boolean {
+  const lower = value.trim().toLowerCase();
+  return (
+    PLACEHOLDER_SECRETS.has(lower) ||
+    /^(?:dev-only-change-me|replace-with-random-secret)/.test(lower) ||
+    lower.includes('change-me')
+  );
+}
+
+function secretSchema(name: string) {
+  return z
+    .string({ error: `${name} is required` })
+    .min(32, `${name} must be at least 32 characters`)
+    .refine(
+      (value) => value.replace(/\s/g, '').length >= 32,
+      `${name} must be at least 32 non-whitespace characters`,
+    )
+    .refine((value) => !isPlaceholderSecret(value), `${name} must not use a placeholder value`);
+}
+
+function optionalTrimmedString() {
+  return z
+    .string()
+    .optional()
+    .transform((value) => {
+      const trimmed = value?.trim();
+      return trimmed && trimmed.length > 0 ? trimmed : undefined;
+    });
+}
+
+function hasProtocol(value: string, allowed: ReadonlySet<string>): boolean {
   try {
     const parsed = new URL(value);
-    return postgresProtocols.has(parsed.protocol) && parsed.hostname.length > 0;
+    return allowed.has(parsed.protocol) && parsed.hostname.length > 0;
   } catch {
     return false;
   }
@@ -34,10 +77,11 @@ const databaseEnvSchema = z.object({
     .string({ error: 'DATABASE_URL is required' })
     .trim()
     .min(1, 'DATABASE_URL is required')
-    .refine(isPostgresUrl, 'DATABASE_URL must be a valid postgres:// or postgresql:// URL'),
+    .refine(
+      (value) => hasProtocol(value, postgresProtocols),
+      'DATABASE_URL must be a valid postgres:// or postgresql:// URL',
+    ),
 });
-
-const MIN_REVALIDATE_SECRET_LENGTH = 32;
 
 function normalizeOptionalSecret(value: unknown): unknown {
   if (typeof value !== 'string') return value;
@@ -45,24 +89,94 @@ function normalizeOptionalSecret(value: unknown): unknown {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-const envSchema = databaseEnvSchema.extend({
-  SITE_URL: z
-    .string({ error: 'SITE_URL is required' })
-    .trim()
-    .min(1, 'SITE_URL is required')
-    .refine(isSiteUrl, 'SITE_URL must be a valid http:// or https:// origin without path, credentials, query, or hash')
-    .transform((value) => value.replace(/\/+$/, '')),
-  REVALIDATE_SECRET: z.preprocess(
-    normalizeOptionalSecret,
-    z
+const envSchema = databaseEnvSchema
+  .extend({
+    SITE_URL: z
+      .string({ error: 'SITE_URL is required' })
+      .trim()
+      .min(1, 'SITE_URL is required')
+      .refine(isSiteUrl, 'SITE_URL must be a valid http:// or https:// origin without path, credentials, query, or hash')
+      .transform((value) => value.replace(/\/+$/, '')),
+    AUTH_SECRET: secretSchema('AUTH_SECRET'),
+    TICKET_SECRET: secretSchema('TICKET_SECRET'),
+    PAYMENT_SIMULATOR_SECRET: secretSchema('PAYMENT_SIMULATOR_SECRET'),
+    JOBS_SECRET: secretSchema('JOBS_SECRET'),
+    STRIPE_SECRET_KEY: optionalTrimmedString().refine(
+      (value) => value === undefined || /^(?:sk|rk)_test_/.test(value),
+      'STRIPE_SECRET_KEY must be a Stripe test key (sk_test_ or rk_test_)',
+    ),
+    STRIPE_WEBHOOK_SECRET: optionalTrimmedString().refine(
+      (value) => value === undefined || value.startsWith('whsec_'),
+      'STRIPE_WEBHOOK_SECRET must start with whsec_',
+    ),
+    REVALIDATE_SECRET: z.preprocess(
+      normalizeOptionalSecret,
+      secretSchema('REVALIDATE_SECRET').optional(),
+    ),
+    SMTP_URL: z
+      .string({ error: 'SMTP_URL is required' })
+      .trim()
+      .min(1, 'SMTP_URL is required')
+      .refine(
+        (value) => hasProtocol(value, smtpProtocols),
+        'SMTP_URL must be a valid smtp:// or smtps:// URL',
+      ),
+    MAIL_FROM: z
+      .string({ error: 'MAIL_FROM is required' })
+      .trim()
+      .min(3, 'MAIL_FROM is required')
+      .refine((value) => value.includes('@'), 'MAIL_FROM must contain an email address'),
+    TRUSTED_PROXIES: z
       .string()
-      .min(
-        MIN_REVALIDATE_SECRET_LENGTH,
-        `REVALIDATE_SECRET must be at least ${MIN_REVALIDATE_SECRET_LENGTH} characters`,
-      )
-      .optional(),
-  ),
-});
+      .default('')
+      .transform((value, ctx) => {
+        const entries = value
+          .split(',')
+          .map((entry) => entry.trim())
+          .filter((entry) => entry.length > 0);
+        const invalid = entries.filter((entry) => !isValidTrustedProxy(entry));
+        if (invalid.length > 0) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `TRUSTED_PROXIES contains invalid IP or CIDR entries: ${invalid.join(', ')}`,
+          });
+          return z.NEVER;
+        }
+        return entries;
+      }),
+  })
+  .superRefine((data, ctx) => {
+    const seen = new Map<string, string>();
+    const secretKeys = [...REQUIRED_SECRETS, 'REVALIDATE_SECRET'] as const;
+    for (const key of secretKeys) {
+      const value = data[key];
+      if (!value) continue;
+      const prior = seen.get(value);
+      if (prior) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: `${key} must be distinct from ${prior}`,
+        });
+      } else {
+        seen.set(value, key);
+      }
+    }
+    if (data.STRIPE_SECRET_KEY && !data.STRIPE_WEBHOOK_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STRIPE_WEBHOOK_SECRET'],
+        message: 'STRIPE_WEBHOOK_SECRET is required when STRIPE_SECRET_KEY is set',
+      });
+    }
+    if (data.STRIPE_WEBHOOK_SECRET && !data.STRIPE_SECRET_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STRIPE_SECRET_KEY'],
+        message: 'STRIPE_SECRET_KEY is required when STRIPE_WEBHOOK_SECRET is set',
+      });
+    }
+  });
 
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
 export type Env = z.infer<typeof envSchema>;
@@ -73,10 +187,16 @@ export function readRevalidateSecret(source: EnvSource = process.env): string | 
   const raw = source.REVALIDATE_SECRET;
   if (typeof raw !== 'string') return undefined;
   const trimmed = raw.trim();
-  return trimmed.length >= MIN_REVALIDATE_SECRET_LENGTH ? trimmed : undefined;
+  if (trimmed.length === 0) return undefined;
+  const parsed = secretSchema('REVALIDATE_SECRET').safeParse(trimmed);
+  if (!parsed.success) return undefined;
+  for (const name of REQUIRED_SECRETS) {
+    if (source[name]?.trim() === parsed.data) return undefined;
+  }
+  return parsed.data;
 }
 
-function parseWith<T>(schema: z.ZodType<T>, source: EnvSource): T {
+function parseWith<Schema extends z.ZodType>(schema: Schema, source: EnvSource): z.output<Schema> {
   const result = schema.safeParse(source);
   if (!result.success) {
     const details = result.error.issues
@@ -107,7 +227,7 @@ let cachedKey: string | undefined;
 let cachedEnv: Env | undefined;
 
 export function env(): Env {
-  const key = `${process.env.DATABASE_URL ?? ''}\0${process.env.SITE_URL ?? ''}\0${process.env.REVALIDATE_SECRET ?? ''}`;
+  const key = JSON.stringify(Object.keys(envSchema.shape).map((name) => process.env[name]));
   if (!cachedEnv || cachedKey !== key) {
     cachedEnv = parseEnv(process.env);
     cachedKey = key;

@@ -1,33 +1,34 @@
-import type { Locale } from '@/i18n/routing';
-
 export type CurrencyCode = 'USD' | 'JPY';
+export type MoneyLocale = 'en' | 'ja' | 'vi';
+
+function groupDigits(digits: string, separator: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+}
 
 export function formatMoney(
   minor: number,
   currency: CurrencyCode,
-  _locale: Locale,
+  locale: MoneyLocale,
 ): string {
-  void _locale;
-  const isNegative = minor < 0;
-  const absMinor = Math.abs(minor);
-  const sign = isNegative ? '-' : '';
+  if (!Number.isSafeInteger(minor)) {
+    throw new RangeError('minor must be a safe integer');
+  }
+  const big = BigInt(minor);
+  const sign = big < 0n ? '-' : '';
+  const abs = big < 0n ? -big : big;
+  const thousandsSep = locale === 'vi' ? '.' : ',';
+  const decimalSep = locale === 'vi' ? ',' : '.';
 
   if (currency === 'JPY') {
-    const whole = Math.round(absMinor);
-    const formatted = new Intl.NumberFormat('en-US', {
-      maximumFractionDigits: 0,
-    }).format(whole);
-    return `${sign}¥${formatted}`;
+    return `${sign}¥${groupDigits(abs.toString(), thousandsSep)}`;
   }
 
-  const whole = Math.floor(absMinor / 100);
-  const cents = Math.round(absMinor % 100);
-  const formattedWhole = new Intl.NumberFormat('en-US', {
-    maximumFractionDigits: 0,
-  }).format(whole);
+  const whole = abs / 100n;
+  const cents = abs % 100n;
+  const formattedWhole = groupDigits(whole.toString(), thousandsSep);
 
-  if (cents === 0) {
+  if (cents === 0n) {
     return `${sign}$${formattedWhole}`;
   }
-  return `${sign}$${formattedWhole}.${String(cents).padStart(2, '0')}`;
+  return `${sign}$${formattedWhole}${decimalSep}${cents.toString().padStart(2, '0')}`;
 }

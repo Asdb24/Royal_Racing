@@ -16,6 +16,7 @@ import {
 } from './index';
 
 vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   Link: ({
     href,
     children,
@@ -77,8 +78,8 @@ async function renderDay(slug: string, locale: 'en' | 'ja' | 'vi' = 'en', now = 
   const content = createElement(
     'div',
     null,
-    createElement(RaceDayHero, { day: day!, now }),
-    createElement(RaceDayStands, { day: day!, now }),
+    createElement(RaceDayHero, { day: day!, now, saleContext: { now } }),
+    createElement(RaceDayStands, { day: day!, saleContext: { now } }),
     createElement(RaceDaySchedule, { day: day! }),
     createElement(RaceDayVenueGuide, { day: day! }),
   );
@@ -137,6 +138,8 @@ describe('Race Day English SSR integration', () => {
 
     const meadowlandsHtml = await renderDayEn('meadowlands-2027-07-03');
     expect(meadowlandsHtml).toContain('Harness');
+    expect(meadowlandsHtml).toContain('data-discipline="harness"');
+    expect(meadowlandsHtml).toContain('sulkies');
     expect(meadowlandsHtml).not.toContain('Grade ');
 
     const kasamatsuHtml = await renderDayEn('kasamatsu-2027-05-27');
@@ -180,7 +183,7 @@ describe('Race Day wave-2 special disciplines and closed pricing', () => {
   it('hides stand prices when a race day is closed or in the past', async () => {
     const day = await getRaceDay(db, 'tokyo-2027-05-30');
     const pastNow = new Date('2028-01-01T00:00:00Z');
-    const html = renderEn(createElement(RaceDayStands, { day: day!, now: pastNow }));
+    const html = renderEn(createElement(RaceDayStands, { day: day!, saleContext: { now: pastNow } }));
     expect(html).not.toContain('¥');
     expect(html).toContain('already finished');
   });

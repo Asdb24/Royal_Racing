@@ -183,6 +183,11 @@ html[data-contrast='high'] .rr-site-header {
   flex-shrink: 0;
 }
 
+/* Below the wide header the account link lives in the menu */
+.rr-header-account {
+  display: none;
+}
+
 .rr-mobile-menu {
   display: contents;
 }
@@ -221,5 +226,11 @@ html[data-contrast='high'] .rr-site-header {
 
   .rr-mobile-menu {
     display: none;
+  }
+
+  .rr-header-account {
+    display: flex;
+    order: 1;
+    margin-left: 6px;
   }
 }

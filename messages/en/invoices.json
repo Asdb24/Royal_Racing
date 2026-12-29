@@ -1,0 +1,30 @@
+{
+  "invoices": {
+    "verify": {
+      "metaTitle": "Verify invoice | Royal Racing",
+      "metaDescription": "Public verification check for a Royal Racing demo invoice or adjustment note.",
+      "heading": "Invoice verification",
+      "intro": "This record confirms the invoice number, issue date, total amount, and current payment status. Buyer name and email are never shown here.",
+      "demoNotice": "DEMO, no tax value. This is a portfolio demonstration record.",
+      "kind": {
+        "invoice": "Invoice",
+        "adjustment": "Adjustment note"
+      },
+      "fields": {
+        "number": "Document number",
+        "type": "Document type",
+        "originalNumber": "Original invoice",
+        "issuedAt": "Issued date",
+        "total": "Total amount",
+        "status": "Status"
+      },
+      "status": {
+        "paid": "Paid",
+        "partially_refunded": "Partially refunded",
+        "refunded": "Refunded"
+      },
+      "verifiedBadge": "Signature verified",
+      "backHome": "Home"
+    }
+  }
+}

@@ -4,13 +4,17 @@ import {
   boolean,
   check,
   date,
+  foreignKey,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import type { RefundPolicy } from '@/modules/tickets';
 import {
   currencyEnum,
   dateRuleEnum,
@@ -57,6 +61,10 @@ export const raceSeries = pgTable(
       'race_series_source_url_http',
       sql`${table.sourceUrl} IS NULL OR ${table.sourceUrl} ~ '^https?://'`,
     ),
+    check(
+      'race_series_text_non_empty',
+      sql`btrim(${table.slug}) <> '' AND btrim(${table.nameEn}) <> '' AND (${table.nameJa} IS NULL OR btrim(${table.nameJa}) <> '')`,
+    ),
   ],
 );
 
@@ -67,17 +75,30 @@ export const raceDays = pgTable(
     slug: text().notNull().unique(),
     venueId: integer()
       .notNull()
-      .references(() => venues.id, { onDelete: 'cascade' }),
+      .references(() => venues.id, { onDelete: 'restrict' }),
     onDate: date().notNull(),
     firstRaceAt: timestamp({ withTimezone: true }).notNull(),
     timeEstimated: boolean().notNull().default(true),
-    status: raceDayStatusEnum().notNull().default('on_sale'),
+    status: raceDayStatusEnum().notNull().default('draft'),
     dateStatus: dateStatusEnum().notNull(),
+    refundPolicy: jsonb()
+      .$type<RefundPolicy>()
+      .notNull()
+      .default(sql`'{"fullBeforeHours":168,"partialBeforeHours":48,"partialBps":5000}'::jsonb`),
+    version: integer().notNull().default(1),
   },
   (table) => [
+    unique('race_days_id_venue_unique').on(table.id, table.venueId),
     uniqueIndex('race_days_venue_date_unique').on(table.venueId, table.onDate),
     index('race_days_on_date_idx').on(table.onDate),
     index('race_days_venue_idx').on(table.venueId),
+    index('race_days_status_on_date_idx').on(table.status, table.onDate),
+    check('race_days_slug_non_empty', sql`btrim(${table.slug}) <> ''`),
+    check(
+      'race_days_refund_policy_valid',
+      sql`jsonb_typeof(${table.refundPolicy}) = 'object' AND jsonb_typeof(${table.refundPolicy}->'fullBeforeHours') = 'number' AND jsonb_typeof(${table.refundPolicy}->'partialBeforeHours') = 'number' AND jsonb_typeof(${table.refundPolicy}->'partialBps') = 'number' AND (${table.refundPolicy}->>'fullBeforeHours')::numeric >= (${table.refundPolicy}->>'partialBeforeHours')::numeric AND (${table.refundPolicy}->>'partialBeforeHours')::numeric >= 0 AND (${table.refundPolicy}->>'partialBps')::numeric BETWEEN 0 AND 10000`,
+    ),
+    check('race_days_version_positive', sql`${table.version} >= 1`),
   ],
 );
 
@@ -87,10 +108,10 @@ export const races = pgTable(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     seriesId: integer()
       .notNull()
-      .references(() => raceSeries.id, { onDelete: 'cascade' }),
+      .references(() => raceSeries.id, { onDelete: 'restrict' }),
     raceDayId: integer()
       .notNull()
-      .references(() => raceDays.id, { onDelete: 'cascade' }),
+      .references(() => raceDays.id, { onDelete: 'restrict' }),
     season: integer().notNull(),
     startsAt: timestamp({ withTimezone: true }),
     dateStatus: dateStatusEnum().notNull().default('confirmed'),
@@ -111,11 +132,15 @@ export const races = pgTable(
     index('races_season_grade_idx').on(table.season, table.grade),
     index('races_discipline_idx').on(table.discipline),
     index('races_surface_idx').on(table.surface),
-    check('races_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`),
+    check('races_source_url_http', sql`${table.sourceUrl} ~ '^https?://[^/\\s]+\\S*$'`),
     check('races_distance_positive', sql`${table.distanceM} > 0`),
     check(
       'races_local_grade_non_empty',
       sql`${table.localGrade} IS NULL OR length(btrim(${table.localGrade})) > 0`,
+    ),
+    check(
+      'races_obstacle_surface_consistency',
+      sql`${table.obstacle} = (${table.surface} = 'jump')`,
     ),
   ],
 );
@@ -124,12 +149,9 @@ export const raceDayStands = pgTable(
   'race_day_stands',
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    raceDayId: integer()
-      .notNull()
-      .references(() => raceDays.id, { onDelete: 'cascade' }),
-    standId: integer()
-      .notNull()
-      .references(() => stands.id, { onDelete: 'cascade' }),
+    raceDayId: integer().notNull(),
+    standId: integer().notNull(),
+    venueId: integer().notNull(),
     priceMinor: integer().notNull(),
     currency: currencyEnum().notNull(),
   },
@@ -137,5 +159,20 @@ export const raceDayStands = pgTable(
     uniqueIndex('race_day_stands_day_stand_unique').on(table.raceDayId, table.standId),
     index('race_day_stands_day_idx').on(table.raceDayId),
     check('race_day_stands_price_positive', sql`${table.priceMinor} > 0`),
+    foreignKey({
+      name: 'race_day_stands_race_day_venue_fk',
+      columns: [table.raceDayId, table.venueId],
+      foreignColumns: [raceDays.id, raceDays.venueId],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'race_day_stands_stand_venue_fk',
+      columns: [table.standId, table.venueId],
+      foreignColumns: [stands.id, stands.venueId],
+    }).onDelete('restrict'),
+    foreignKey({
+      name: 'race_day_stands_venue_currency_fk',
+      columns: [table.venueId, table.currency],
+      foreignColumns: [venues.id, venues.currency],
+    }).onDelete('restrict'),
   ],
 );

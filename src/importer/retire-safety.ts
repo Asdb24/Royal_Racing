@@ -177,7 +177,7 @@ export async function findDayExternalRefs(
       fk.currentSchema,
       'race_days',
       dayIds,
-      new Set(['races', 'race_day_stands']),
+      new Set(['races', 'race_day_stands', 'race_day_add_ons']),
     ),
   );
   mergeDayRefs(
@@ -187,6 +187,17 @@ export async function findDayExternalRefs(
       fk.edges,
       fk.currentSchema,
       'race_day_stands',
+      'race_day_id',
+      dayIds,
+    ),
+  );
+  mergeDayRefs(
+    refs,
+    await findReferencingSourcesViaChild(
+      tx,
+      fk.edges,
+      fk.currentSchema,
+      'race_day_add_ons',
       'race_day_id',
       dayIds,
     ),

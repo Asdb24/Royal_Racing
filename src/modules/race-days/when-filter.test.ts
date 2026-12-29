@@ -132,7 +132,9 @@ describe('listRaces when=all season boundary and pagination', () => {
       );
       expect(res.items.map((r) => r.season)).toEqual([2027, 2028]);
     } finally {
+      await db.delete(races).where(eq(races.raceDayId, day26!.id));
       await db.delete(raceDays).where(eq(raceDays.id, day26!.id));
+      await db.delete(races).where(eq(races.raceDayId, day28!.id));
       await db.delete(raceDays).where(eq(raceDays.id, day28!.id));
     }
   });

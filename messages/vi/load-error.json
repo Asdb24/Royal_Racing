@@ -1,0 +1,7 @@
+{
+  "loadError": {
+    "title": "Không tải được dữ liệu",
+    "body": "Chưa kết nối được hệ thống. Vui lòng chờ giây lát rồi thử lại.",
+    "retry": "Thử lại"
+  }
+}

@@ -47,15 +47,54 @@ function resolveLocaleFromPath(pathname: string): Locale {
   return routing.defaultLocale;
 }
 
-function applySecurityHeaders(response: NextResponse, nonce?: string): NextResponse {
+function isPrivateNoIndexPath(normalizedPath?: string): boolean {
+  if (!normalizedPath) return false;
+  return (
+    normalizedPath === '/admin' ||
+    normalizedPath.startsWith('/admin/') ||
+    normalizedPath === '/account' ||
+    normalizedPath.startsWith('/account/') ||
+    normalizedPath === '/sign-in' ||
+    normalizedPath.startsWith('/sign-in/') ||
+    normalizedPath === '/sign-up' ||
+    normalizedPath.startsWith('/sign-up/') ||
+    normalizedPath === '/verify' ||
+    normalizedPath.startsWith('/verify/') ||
+    normalizedPath === '/forgot' ||
+    normalizedPath.startsWith('/forgot/') ||
+    normalizedPath === '/reset' ||
+    normalizedPath.startsWith('/reset/') ||
+    normalizedPath === '/race-days' ||
+    normalizedPath.startsWith('/race-days/') ||
+    normalizedPath === '/checkout' ||
+    normalizedPath.startsWith('/checkout/') ||
+    normalizedPath === '/orders' ||
+    normalizedPath.startsWith('/orders/') ||
+    normalizedPath === '/pay' ||
+    normalizedPath.startsWith('/pay/') ||
+    normalizedPath === '/tickets' ||
+    normalizedPath.startsWith('/tickets/') ||
+    normalizedPath === '/invoices/verify' ||
+    normalizedPath.startsWith('/invoices/verify/')
+  );
+}
+
+function applySecurityHeaders(
+  response: NextResponse,
+  nonce?: string,
+  normalizedPath?: string,
+): NextResponse {
   const isDev = process.env.NODE_ENV === 'development';
   const isHttps = process.env.SITE_URL?.trim().toLowerCase().startsWith('https://') ?? false;
-  const headers = buildSecurityHeaders({ nonce, isDev, isHttps });
-  for (const { key, value } of headers) {
+  for (const { key, value } of buildSecurityHeaders({ nonce, isDev, isHttps })) {
     response.headers.set(key, value);
   }
   if (isDev || !isHttps) {
     response.headers.delete('Strict-Transport-Security');
+  }
+  if (isPrivateNoIndexPath(normalizedPath)) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
   }
   response.headers.delete('x-rr-pathname');
   response.headers.delete('x-rr-search');
@@ -81,7 +120,7 @@ function safeRedirect(request: NextRequest, targetPath: string, nonce: string): 
       nonce,
     );
   }
-  return applySecurityHeaders(NextResponse.redirect(target, 308), nonce);
+  return applySecurityHeaders(NextResponse.redirect(target, 308), nonce, stripLocalePrefix(targetPath));
 }
 
 export default async function proxy(request: NextRequest) {
@@ -133,15 +172,20 @@ export default async function proxy(request: NextRequest) {
         request: { headers: request.headers },
       }),
       nonce,
+      strippedPathname,
     );
   }
 
   const response = intlMiddleware(request);
   const isRedirect = response.status >= 300 && response.status < 400;
   if (!isRedirect && !response.headers.get('x-middleware-override-headers')) {
-    return applySecurityHeaders(NextResponse.next({ request: { headers: request.headers } }), nonce);
+    return applySecurityHeaders(
+      NextResponse.next({ request: { headers: request.headers } }),
+      nonce,
+      strippedPathname,
+    );
   }
-  return applySecurityHeaders(response, nonce);
+  return applySecurityHeaders(response, nonce, strippedPathname);
 }
 
 export const config = {

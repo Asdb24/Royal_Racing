@@ -11,6 +11,11 @@ import {
   listVenues,
 } from '@/modules/catalog';
 import {
+  DEFAULT_BOOKING_LIMITS,
+  getLimits,
+  type BookingLimits,
+} from '@/modules/booking';
+import {
   getRaceDay,
   listFeaturedRaceDays,
   type Country,
@@ -39,6 +44,15 @@ const DEFAULT_REVALIDATE_SECONDS = 300;
 export async function getPageDb(): Promise<Db> {
   await connection();
   return db();
+}
+
+export async function loadPublicBookingLimits(): Promise<BookingLimits> {
+  await connection();
+  try {
+    return await getLimits(db());
+  } catch {
+    return DEFAULT_BOOKING_LIMITS;
+  }
 }
 
 export function cachedPageQuery<TArgs extends readonly unknown[], TResult>(

@@ -36,6 +36,7 @@ export interface StageDayView {
   isTentative: boolean;
   timeEstimated: boolean;
   fromPriceText: string | null;
+  canSell?: boolean;
   stands: StageStandView[];
 }
 

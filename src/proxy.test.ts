@@ -68,6 +68,60 @@ describe('proxy', () => {
   });
 });
 
+describe('proxy private noindex headers', () => {
+  it('sets noindex and private no-store headers on private commerce routes in all locales', async () => {
+    const paths = [
+      '/checkout/RR23456789',
+      '/ja/checkout/RR23456789',
+      '/vi/checkout/RR23456789',
+      '/orders/RR23456789',
+      '/ja/orders/RR23456789',
+      '/vi/orders/RR23456789',
+      '/pay/simulator/sim_1_RR23456789',
+      '/ja/pay/simulator/sim_1_RR23456789',
+      '/vi/pay/simulator/sim_1_RR23456789',
+      '/tickets',
+      '/ja/tickets',
+      '/vi/tickets',
+      '/invoices/verify/sample-token',
+      '/ja/invoices/verify/sample-token',
+      '/vi/invoices/verify/sample-token',
+      '/account',
+      '/ja/account',
+      '/vi/account',
+      '/sign-in',
+      '/ja/sign-in',
+      '/vi/sign-in',
+      '/sign-up',
+      '/ja/sign-up',
+      '/vi/sign-up',
+      '/verify',
+      '/ja/verify',
+      '/vi/verify',
+      '/forgot',
+      '/ja/forgot',
+      '/vi/forgot',
+      '/reset',
+      '/ja/reset',
+      '/vi/reset',
+      '/race-days/tokyo-2027-05-30',
+      '/ja/race-days/tokyo-2027-05-30',
+      '/vi/race-days/tokyo-2027-05-30',
+    ] as const;
+
+    for (const path of paths) {
+      const response = await proxy(new NextRequest(`http://localhost:3150${path}`));
+      expect(response.headers.get('x-robots-tag'), `robots for ${path}`).toBe(
+        'noindex, nofollow',
+      );
+      expect(response.headers.get('cache-control'), `cache-control for ${path}`).toBe(
+        'private, no-store, must-revalidate',
+      );
+      expectSecurityHeaders(response);
+    }
+  });
+});
+
 describe('proxy API headers and dynamic entity existence', () => {
   it('matches /api routes and applies runtime SITE_URL-based HSTS and security headers (C23)', async () => {
     expect(config.matcher).toEqual(['/((?!_next/static|_next/image|favicon\\.ico).*)']);

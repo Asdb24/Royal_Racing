@@ -7,7 +7,10 @@ import {
   getCachedFeaturedRaceDays,
   getCachedHorses,
   getCachedVenue,
+  getPageDb,
+  loadPublicBookingLimits,
 } from '@/lib/page-data';
+import { loadCanSellBySlug } from './home-can-sell';
 import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
 import {
   FeaturedDaysSection,
@@ -47,17 +50,25 @@ export async function generateMetadata({
 }
 
 async function loadHomeData(locale: Locale) {
-  const [featuredRaw, usHorses, jpHorses, currentSeason] = await Promise.all([
+  const [featuredRaw, usHorses, jpHorses, currentSeason, limits] = await Promise.all([
     getCachedFeaturedRaceDays(),
     getCachedHorses({ country: 'US', sort: 'wins' }),
     getCachedHorses({ country: 'JP', sort: 'wins' }),
     getCachedCurrentSeasonSummary(),
+    loadPublicBookingLimits(),
   ]);
 
   const spotlightSlug = featuredRaw[0]?.venue.slug;
   const spotlightVenue = spotlightSlug ? await getCachedVenue(spotlightSlug) : null;
+  const database = featuredRaw.length > 0 ? await getPageDb() : null;
+  const canSellBySlug = database
+    ? await loadCanSellBySlug(
+        database,
+        featuredRaw.map((d) => d.raceDaySlug),
+      )
+    : {};
 
-  return { featuredRaw, usHorses, jpHorses, currentSeason, spotlightVenue, locale };
+  return { featuredRaw, usHorses, jpHorses, currentSeason, spotlightVenue, canSellBySlug, limits, locale };
 }
 
 export default async function HomePage({ params, searchParams }: HomePageProps) {
@@ -102,7 +113,7 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
       standing: tHome('standDetails.standing'),
     },
     fromPrice: (price) => tHome('fromPrice', { price }),
-  });
+  }, data.canSellBySlug);
 
   const filteredDays = countryFilter
     ? stageDays.filter((d) => d.country === countryFilter)
@@ -128,12 +139,11 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
   return (
     <PageTransition>
       <div className="mx-auto w-[min(1240px,100%-36px)] min-[900px]:w-[min(1240px,100%-48px)]">
-        {/* Wire canSell to src/ui/race-day/sale-state.ts once that branch is merged */}
         <RaceStage
           days={stageDays}
           runnersByCountry={runnersByCountry}
           initialMotionOff={prefs.motion === 'off'}
-          canSell={false}
+          canSell={stageDays[0]?.canSell ?? false}
         />
 
         {primaryDay && sceneSteps.length > 0 ? (
@@ -163,7 +173,7 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
           seasonRaceCount={data.currentSeason?.raceCount ?? 0}
         />
 
-        <HowToBuySection />
+        <HowToBuySection holdMinutes={data.limits.holdMinutes} />
 
         {spotlight ? <HistorySpotlight spotlight={spotlight} /> : null}
       </div>

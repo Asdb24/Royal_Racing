@@ -1,0 +1,7 @@
+@media print {
+  body:has([data-ticket-code]) header,
+  body:has([data-ticket-code]) footer,
+  body:has([data-ticket-code]) nav {
+    display: none !important;
+  }
+}

@@ -88,9 +88,9 @@ test('item 4: reduced motion updates winner text cleanly without freeze', async 
 
 test('item 5 & 6: season link counts current season with year, sale state copy matches without internal jargon', async ({ page }) => {
   const cases = [
-    { path: '/', seasonText: (n: string) => `See all ${n} races in 2027`, cta: 'See race day', notOpen: 'Ticket sales are not open yet.' },
-    { path: '/ja', seasonText: (n: string) => `2027年の全${n}レースを見る`, cta: '開催日を見る', notOpen: 'チケット販売はまだ始まっていません。' },
-    { path: '/vi', seasonText: (n: string) => `Xem tất cả ${n} giải năm 2027`, cta: 'Xem ngày đua', notOpen: 'Chưa mở bán vé.' },
+    { path: '/', seasonText: (n: string) => `See all ${n} races in 2027`, cta: 'Choose seats', notOpen: 'Ticket sales are not open yet.' },
+    { path: '/ja', seasonText: (n: string) => `2027年の全${n}レースを見る`, cta: '座席を選ぶ', notOpen: 'チケット販売はまだ始まっていません。' },
+    { path: '/vi', seasonText: (n: string) => `Xem tất cả ${n} giải năm 2027`, cta: 'Chọn ghế', notOpen: 'Chưa mở bán vé.' },
   ] as const;
 
   for (const tc of cases) {
@@ -107,7 +107,7 @@ test('item 5 & 6: season link counts current season with year, sale state copy m
     await expect(page.locator('main a[href$="/season"]')).toContainText(tc.seasonText(total));
     const stage = page.getByTestId('race-stage');
     await expect(stage.locator('a[href*="/race-days/"]').first()).toContainText(tc.cta);
-    await expect(stage).toContainText(tc.notOpen);
+    await expect(stage).not.toContainText(tc.notOpen);
   }
 });
 

@@ -19,6 +19,8 @@
     "glossary": "用語解説",
     "accessibility": "アクセシビリティ",
     "help": "ヘルプ",
+    "signIn": "ログイン",
+    "account": "アカウント",
     "switchToEn": "English",
     "switchToJa": "日本語",
     "switchToVi": "Tiếng Việt"
@@ -188,11 +190,6 @@
     "source": {
       "label": "出典",
       "opensNewTab": "（新しいタブで開きます）"
-    },
-    "states": {
-      "retry": "もう一度試す",
-      "loadErrorTitle": "データを読み込めませんでした",
-      "loadErrorBody": "現在サーバーに接続できません。少し時間をおいてお試しください。"
     }
   }
 }

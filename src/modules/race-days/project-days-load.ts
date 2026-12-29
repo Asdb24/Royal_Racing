@@ -8,6 +8,7 @@ export const PROJECT_BATCH_SIZE = 250;
 export type StandPriceRow = {
   raceDayId: number;
   standId: number;
+  venueId: number;
   priceMinor: number;
   currency: 'USD' | 'JPY';
 };
@@ -58,6 +59,7 @@ export async function loadPricesBySrcDay(
       .select({
         raceDayId: raceDayStands.raceDayId,
         standId: raceDayStands.standId,
+        venueId: raceDayStands.venueId,
         priceMinor: raceDayStands.priceMinor,
         currency: raceDayStands.currency,
       })

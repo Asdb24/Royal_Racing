@@ -1,6 +1,7 @@
-import { ViewTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { standNameKey } from '@/lib/stand-names';
+import { SharedElement } from '@/ui/shared-element';
 import {
   BASE_OVAL_RADIUS,
   buildOvalRingPath,
@@ -20,6 +21,7 @@ export interface CourseStandLink {
   label?: string;
   detail?: string;
   priceText?: string;
+  disabled?: boolean;
 }
 
 export interface CourseProps {
@@ -52,6 +54,7 @@ function OvalCourseSvg({
   size,
   standCodes,
   standLabels,
+  disabledStandCodes,
   activeStand,
   selectedStand,
   onStandHover,
@@ -65,6 +68,7 @@ function OvalCourseSvg({
   size: 'mini' | 'card' | 'full';
   standCodes?: readonly StandCode[];
   standLabels?: Partial<Record<StandCode, string>>;
+  disabledStandCodes?: ReadonlySet<StandCode>;
   activeStand?: StandCode | null;
   selectedStand?: StandCode | null;
   onStandHover?: (code: StandCode | null) => void;
@@ -123,6 +127,7 @@ function OvalCourseSvg({
         <CourseStandFootprints
           codes={standCodes}
           labels={standLabels}
+          disabledCodes={disabledStandCodes}
           activeStand={activeStand}
           selectedStand={selectedStand}
           onStandHover={onStandHover}
@@ -159,10 +164,10 @@ export function Course({
   const directionText = t(`directions.${direction}`);
   const accessibleLabel = label ?? t('label', { surface: surfaceText, direction: directionText });
   const standCodes = stands?.map((s) => s.code);
-  const standNames = direction === 'straight' ? 'straightStands' : 'stands';
+  const disabledStandCodes = new Set(stands?.filter((s) => s.disabled).map((s) => s.code) ?? []);
   const standLabels: Partial<Record<StandCode, string>> = {};
   for (const stand of stands ?? []) {
-    standLabels[stand.code] = stand.label ?? t(`${standNames}.${stand.code}`);
+    standLabels[stand.code] = stand.label ?? t(standNameKey(stand.code, direction));
   }
 
   const diagram =
@@ -174,6 +179,7 @@ export function Course({
         decorative={decorative}
         standCodes={standCodes}
         standLabels={standLabels}
+        disabledStandCodes={disabledStandCodes}
         activeStand={activeStand}
         selectedStand={selectedStand}
         onStandHover={onStandHover}
@@ -187,6 +193,7 @@ export function Course({
         size={size}
         standCodes={standCodes}
         standLabels={standLabels}
+        disabledStandCodes={disabledStandCodes}
         activeStand={activeStand}
         selectedStand={selectedStand}
         onStandHover={onStandHover}
@@ -198,7 +205,7 @@ export function Course({
     );
 
   const wrappedDiagram = transitionSlug ? (
-    <ViewTransition name={`course-${transitionSlug}`}>{diagram}</ViewTransition>
+    <SharedElement name={`course-${transitionSlug}`}>{diagram}</SharedElement>
   ) : (
     diagram
   );
@@ -214,7 +221,7 @@ export function Course({
           {stands.map((stand) => (
             <li key={stand.code}>
               <Link href={stand.href} className="flex h-full min-h-[64px] flex-col justify-between border-t-[6px] border-ink pt-3.5 pb-2 text-ink no-underline hover:underline">
-                <span className="text-[1.1rem] font-semibold">{stand.label ?? t(`${standNames}.${stand.code}`)}</span>
+                <span className="text-[1.1rem] font-semibold">{stand.label ?? t(standNameKey(stand.code, direction))}</span>
                 {stand.detail ? <span className="mt-1 text-base text-muted">{stand.detail}</span> : null}
                 {stand.priceText ? <span className="mt-2 font-semibold tabular-nums">{stand.priceText}</span> : null}
               </Link>

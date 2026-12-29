@@ -2,26 +2,21 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { eq, sql } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { getRootErrorMessage } from '@/db/error';
 import { runMigrations } from '@/db/migrate';
-import * as schema from '@/db/schema';
 import { imports, raceDays, raceDayStands, raceSeries, venues } from '@/db/schema';
+import { createPgTestDb, type PgTestDb } from '@/db/testing-pg';
 import {
   countAllTables,
-  requireTestDatabaseUrl,
   runImportProcess,
   seedPgFixtureDir,
 } from './pg-test-fixtures';
 import { importAll } from './plan';
 import { EVENTS_HEADER, RACES_HEADER, writeFixtureFile } from './test-fixtures';
 
-const TEST_DATABASE_URL = requireTestDatabaseUrl();
-
-let pool: pg.Pool;
+let pgDb: PgTestDb;
 let db: Db;
 const tempDirs: string[] = [];
 
@@ -33,24 +28,24 @@ function makeDir(): string {
 }
 
 beforeAll(async () => {
-  await runMigrations(TEST_DATABASE_URL);
-  await runMigrations(TEST_DATABASE_URL);
-  pool = new pg.Pool({ connectionString: TEST_DATABASE_URL, connectionTimeoutMillis: 5000 });
-  db = drizzle(pool, { schema, casing: 'snake_case' }) as unknown as Db;
+  pgDb = await createPgTestDb();
+  await runMigrations(pgDb.databaseUrl);
+  db = pgDb.db;
 });
 
 beforeEach(async () => {
   await db.execute(sql`
     TRUNCATE TABLE
       imports, venue_event_horses, venue_events, horse_jockeys, horse_titles,
-      jockeys, horses, race_day_stands, stands, races, race_days, race_series, venues
+      jockeys, horses, seat_claims, order_items, orders, seats,
+      race_day_stands, stands, races, race_days, race_series, venues
     RESTART IDENTITY CASCADE
   `);
 });
 
 afterAll(async () => {
   for (const d of tempDirs) fs.rmSync(d, { recursive: true, force: true });
-  await pool.end();
+  await pgDb.drop();
 });
 
 describe('importer idempotency and locking on real PostgreSQL', () => {
@@ -78,8 +73,8 @@ describe('importer idempotency and locking on real PostgreSQL', () => {
   it('serializes two concurrent import processes safely via advisory lock', async () => {
     const dir = makeDir();
     const [p1, p2] = await Promise.all([
-      runImportProcess(TEST_DATABASE_URL, dir),
-      runImportProcess(TEST_DATABASE_URL, dir),
+      runImportProcess(pgDb.databaseUrl, dir),
+      runImportProcess(pgDb.databaseUrl, dir),
     ]);
     expect(p1.code, `p1 stderr: ${p1.stderr}\nstdout: ${p1.stdout}`).toBe(0);
     expect(p2.code, `p2 stderr: ${p2.stderr}\nstdout: ${p2.stdout}`).toBe(0);

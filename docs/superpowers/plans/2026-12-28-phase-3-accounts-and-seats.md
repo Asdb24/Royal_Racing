@@ -22,7 +22,7 @@
 - Giữ được tất cả ghế đã chọn, hoặc không giữ ghế nào. Giữ hỏng thì đơn cũ còn nguyên.
 - Mỗi tài khoản có tối đa một đơn `pending`.
 - Phải đăng nhập và đã xác minh email mới giữ được ghế. Quyền kiểm tra trong `modules`.
-- Thứ tự khoá, dùng cho **mọi** giai đoạn sau: `users` → `orders` → `seats` theo `id` tăng dần → `seat_claims`. Giao dịch nào không cần bậc nào thì bỏ qua bậc đó, không đảo thứ tự.
+- Thứ tự khoá, dùng cho **mọi** giai đoạn sau: `race_days` theo `id` → `users` → `orders` → `seats` theo `id` tăng dần → `seat_claims`. Giao dịch nào không cần bậc nào thì bỏ qua bậc đó, không đảo thứ tự.
 - Giờ so sánh là `clock_timestamp()` đọc **một lần sau khi đã khoá xong**, không phải giờ của Node và không phải `now()` (giờ mở giao dịch, sai khi phải chờ khoá).
 - Ghế: đã bán, đang giữ, đang chọn khác nhau cả hình lẫn màu. Ô bấm tối thiểu 24px. Dùng được từ 360px và chỉ bằng bàn phím.
 - Chuyển động theo mục 6 bản thiết kế: ghế nhún khi chọn, góc nhìn lướt giữa hai ghế, vòng rào đếm ngược, tổng tiền chạy số. Trình đọc màn hình nghe số cuối, không nghe từng bước.
@@ -91,7 +91,7 @@ it('drop xoá đúng database của mình', async () => { const name = await dbN
   - `getViewer(db, headers): Promise<Viewer | null>`, `Viewer = { id: string; name: string; email: string; emailVerified: boolean; role: Role; locale: Locale }`
   - `requireRole(viewer, ...roles): Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>`
   - `type Mailer = { send(mail: { to: string; subject: string; text: string; html: string }): Promise<void> }`; `verifyMail(locale, { name, url })`, `resetMail(locale, { name, url })`
-- Biến môi trường mới, đều bắt buộc: `AUTH_SECRET` (từ 32 ký tự), `APP_URL`, `SMTP_URL`, `MAIL_FROM`. Tuỳ chọn: `TRUSTED_PROXIES`.
+- Biến môi trường mới, đều bắt buộc: `AUTH_SECRET` (từ 32 ký tự), `SITE_URL`, `SMTP_URL`, `MAIL_FROM`. Tuỳ chọn: `TRUSTED_PROXIES`.
 
 - [ ] **Step 1: Test thất bại**
 
@@ -220,17 +220,18 @@ it('tạo quá 20 đơn trong một phút bị TOO_MANY_REQUESTS', ...);
 
 - [ ] **Step 2: Chạy** `npm run test:pg`. Expected: FAIL.
 - [ ] **Step 3: Cài đặt.** Một giao dịch, đúng thứ tự:
-  1. `select … from users where id = $1 for update`; kiểm tra email.
-  2. Khoá đơn `pending` hiện có của người đó `for update`.
-  3. Khoá `seats` gồm ghế mới và ghế của đơn cũ, `order by id for no key update`.
-  4. Đọc `clock_timestamp()` một lần, dùng cho mọi so sánh bên dưới.
-  5. Kiểm tra ngày đua đang bán, chưa tới giờ đóng, mọi ghế thuộc khán đài có giá của ngày đua đó.
-  6. Xoá `seat_claims` đang giữ của đơn cũ; đơn cũ thành `expired` nếu đã quá hạn, ngược lại `cancelled`.
-  7. Đếm vé của người đó trong ngày đua; vượt giới hạn thì huỷ giao dịch.
-  8. Tạo đơn, dòng đơn (chụp giá) và chèn `seat_claims` bằng `insert … on conflict (race_day_id, seat_id) do update … where state = 'held' and expires_at <= <giờ ở bước 4> returning seat_id`.
-  9. Số ghế trả về ít hơn yêu cầu: huỷ giao dịch, trả danh sách ghế thiếu.
+  1. `select … from race_days where id = $1 for share`; nhớ trạng thái và `first_race_at`.
+  2. `select … from users where id = $1 for update`; kiểm tra email.
+  3. Khoá đơn `pending` hiện có của người đó `for update`.
+  4. Khoá `seats` gồm ghế mới và ghế của đơn cũ, `order by id for no key update`.
+  5. Đọc `clock_timestamp()` một lần, dùng cho mọi so sánh bên dưới.
+  6. Kiểm tra ngày đua đang bán, chưa tới giờ đóng, mọi ghế thuộc khán đài có giá của ngày đua đó.
+  7. Xoá `seat_claims` đang giữ của đơn cũ; đơn cũ thành `expired` nếu đã quá hạn, ngược lại `cancelled`.
+  8. Đếm vé của người đó trong ngày đua; vượt giới hạn thì huỷ giao dịch.
+  9. Tạo đơn, dòng đơn (chụp giá) và chèn `seat_claims` bằng `insert … on conflict (race_day_id, seat_id) do update … where state = 'held' and expires_at <= <giờ ở bước 5> returning seat_id`.
+  10. Số ghế trả về ít hơn yêu cầu: huỷ giao dịch, trả danh sách ghế thiếu.
 
-  `holdGeneral` thay bước 3 bằng: chọn chỗ trống `order by id limit n for no key update skip locked`. Thiếu chỗ thì đếm lại không tính khoá: thật sự hết thì `SOLD_OUT`, còn chỗ thì làm lại cả giao dịch, tối đa 5 lần, nghỉ ngẫu nhiên 10 đến 50ms.
+  `holdGeneral` thay bước 4 bằng: chọn chỗ trống `order by id limit n for no key update skip locked`. Thiếu chỗ thì đếm lại không tính khoá: thật sự hết thì `SOLD_OUT`, còn chỗ thì làm lại cả giao dịch, tối đa 5 lần, nghỉ ngẫu nhiên 10 đến 50ms.
 - [ ] **Step 4: Chạy** 5 lần. Expected: PASS cả 5.
 - [ ] **Step 5: Commit** `feat: hold seats without double booking`
 

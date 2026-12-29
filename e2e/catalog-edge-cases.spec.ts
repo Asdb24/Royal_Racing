@@ -32,7 +32,8 @@ test('Obihiro shows straight Ban-ei track diagram and 200 m course length', asyn
   await expect(page.getByText("200 m straight Ban'ei course with two hills").first()).toBeVisible();
   await expect(page.getByText('Course length')).toBeVisible();
   await expect(page.getByText('200 m', { exact: true })).toBeVisible();
-  await expect(page.locator('section[aria-labelledby="venue-upcoming-heading"]')).toContainText('Obihiro Kinen');
+  const upcoming = page.locator('section[aria-labelledby="venue-upcoming-heading"]');
+  await expect(upcoming.locator('a[href^="/race-days/obihiro-"]').first()).toBeVisible();
 });
 
 test('harness venue explains harness racing plainly', async ({ page }) => {

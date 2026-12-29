@@ -1,3 +1,4 @@
+import type { AddOnRow } from './add-ons-schema';
 import type { ParsedCsvRow } from './csv';
 import type { RaceSeriesRow } from './race-series';
 import type {
@@ -33,6 +34,7 @@ export interface LoadedImportData {
   jockeys: ParsedCsvRow<JockeyRow>[] | null;
   horseJockeys: ParsedCsvRow<HorseJockeyRow>[] | null;
   venueEventFiles: LoadedVenueEventFile[];
+  addOns?: ParsedCsvRow<AddOnRow>[] | null;
 }
 
 export interface FileImportReport {

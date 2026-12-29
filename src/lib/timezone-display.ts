@@ -65,3 +65,14 @@ export function formatTimeZoneDisplay(
   }
   return `${genericName} (${abbr})`;
 }
+
+export function formatViewerTimeWithZone(
+  at: Date,
+  locale: Locale,
+  viewerTime: string,
+): string {
+  if (locale !== 'en') return viewerTime;
+  const abbr = formatReadableTimeZoneAbbr(at, 'America/New_York', 'en');
+  if (viewerTime.includes(abbr)) return viewerTime;
+  return `${viewerTime} ${abbr}`;
+}

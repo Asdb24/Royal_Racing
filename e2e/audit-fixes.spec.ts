@@ -11,28 +11,28 @@ async function waitForDisplayPrefsHydration(page: Page): Promise<void> {
   });
 }
 
-test('H6: print media keeps stand diagram positioned and overlay contained', async ({ page }) => {
+test('printing a race day keeps the track lighting on the drawing and nothing sticky', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/race-days/churchill-downs-2027-05-01');
   await waitForMotionReady(page);
   await page.emulateMedia({ media: 'print' });
 
-  const sticky = page.locator('.rr-stand-diagram-sticky');
+  const drawing = page.locator('.rr-stand-tilt');
   const overlay = page.locator('.rr-track-overlay');
-  await expect(sticky).toBeVisible();
+  await expect(drawing).toBeVisible();
   await expect(overlay).toBeVisible();
 
-  const position = await sticky.evaluate((el) => getComputedStyle(el).position);
-  expect(position).toBe('relative');
+  const drawingBox = (await drawing.boundingBox())!;
+  const overlayBox = (await overlay.boundingBox())!;
+  expect(overlayBox.x).toBeGreaterThanOrEqual(drawingBox.x - 2);
+  expect(overlayBox.y).toBeGreaterThanOrEqual(drawingBox.y - 2);
+  expect(overlayBox.x + overlayBox.width).toBeLessThanOrEqual(drawingBox.x + drawingBox.width + 2);
+  expect(overlayBox.y + overlayBox.height).toBeLessThanOrEqual(drawingBox.y + drawingBox.height + 2);
 
-  const stickyBox = await sticky.boundingBox();
-  const overlayBox = await overlay.boundingBox();
-  expect(stickyBox).not.toBeNull();
-  expect(overlayBox).not.toBeNull();
-  expect(overlayBox!.x).toBeGreaterThanOrEqual(stickyBox!.x - 2);
-  expect(overlayBox!.y).toBeGreaterThanOrEqual(stickyBox!.y - 2);
-  expect(overlayBox!.x + overlayBox!.width).toBeLessThanOrEqual(stickyBox!.x + stickyBox!.width + 2);
-  expect(overlayBox!.y + overlayBox!.height).toBeLessThanOrEqual(stickyBox!.y + stickyBox!.height + 2);
+  const sticky = await page.locator('main *').evaluateAll((elements) =>
+    elements.filter((el) => getComputedStyle(el).position === 'sticky').map((el) => el.className),
+  );
+  expect(sticky).toEqual([]);
 });
 
 test('H7: season map hit circles do not overlap, list links meet 44px, and accessibility copy is honest', async ({ page }) => {

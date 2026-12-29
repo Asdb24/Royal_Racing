@@ -1,0 +1,83 @@
+{
+  "tickets": {
+    "metaTitle": "マイチケット | Royal Racing",
+    "metaDescription": "開催予定・過去・キャンセル済みのチケットを確認できます。QRコード表示、カレンダー登録、請求書PDFのダウンロードに対応しています。",
+    "heading": "マイチケット",
+    "intro": "入場口でQRコードをご提示いただくか、A4サイズで印刷してお使いください。開いているチケットはオフラインでも表示できます。",
+    "offlineNotice": "オフライン状態です。現在開いているチケットはそのまま表示・印刷できます。",
+    "printButton": "チケットを印刷（A4）",
+    "filterLabel": "チケットを絞り込む",
+    "tabs": {
+      "all": "すべて（{count}）",
+      "upcoming": "開催予定（{count}）",
+      "past": "過去（{count}）",
+      "cancelled": "キャンセル済み（{count}）"
+    },
+    "sections": {
+      "upcoming": "開催予定",
+      "past": "過去",
+      "cancelled": "キャンセル済み"
+    },
+    "emptyTitle": "まだチケットがありません",
+    "emptyBody": "デモ決済が確定すると、QRコード付きチケットがここに表示されます。",
+    "emptyBrowse": "開催日を見る",
+    "sectionEmpty": "この区分のチケットはありません。",
+    "stubLabel": "入場券",
+    "stubCodeLabel": "チケット番号",
+    "orderLabel": "注文番号",
+    "standLabel": "スタンド",
+    "seatLabel": "座席",
+    "generalAdmission": "立ち見エリア",
+    "localTime": "現地：{time}（{tz}）",
+    "viewerTime": "日本時間：{time}",
+    "pricePaid": "お支払い額",
+    "qrAlt": "チケット {code} のQRコード",
+    "qrCaption": "入場口でスキャン",
+    "status": {
+      "valid": "有効",
+      "used": "使用済み",
+      "cancelled": "キャンセル済み"
+    },
+    "cancelledStamp": "キャンセル済み",
+    "cancelledAt": "{date} キャンセル",
+    "usedAt": "{date} 入場済み",
+    "addToCalendar": "カレンダーに追加",
+    "downloadInvoice": "請求書 {number}",
+    "downloadAdjustment": "調整票 {number}",
+    "viewOrder": "注文詳細",
+    "cancelButton": "チケットをキャンセル",
+    "cancelUnavailableOrganiser": "開催中止のため、100%返金が自動で処理されます。",
+    "cancelUnavailableFinished": "開催終了のためキャンセルできません。",
+    "cancelUnavailableTooLate": "第1競走の発走まで{hours}時間を切っているため、キャンセルできません。",
+    "cancelUnavailableUsed": "すでに入場済みです。",
+    "cancelDialog": {
+      "title": "チケット {code} をキャンセルしますか？",
+      "seatSummary": "{race}（{stand}・{seat}）",
+      "refundAmountLabel": "返金額",
+      "refundPercentNote": "開催日の返金規定に基づき、チケット代の{percent}%を返金します。",
+      "addOnsIncluded": "残りの有効なチケットが最後の1枚となるため、オプション（{amount}）もあわせて{percent}%返金されます。",
+      "seatReleasedNote": "確定するとこの座席はすぐに解放され、このQRコードは無効になります。",
+      "confirmButton": "キャンセルして{amount}を返金する",
+      "confirmChangedButton": "新しい返金額 {amount} で確定",
+      "keepButton": "キャンセルしない",
+      "amountChangedTitle": "返金額が変わりました",
+      "amountChangedBody": "確認中に返金率の切り替わり時刻を過ぎました。新しい返金額は {amount}（{percent}%）です。このままキャンセルする場合はもう一度確定してください。",
+      "amountChangedNoRefund": "ご自身でのキャンセル期限を過ぎたため、このチケットはキャンセルできなくなりました。",
+      "successMessage": "チケット {code} をキャンセルしました。返金予定額：{amount}。",
+      "errorGeneric": "キャンセルできませんでした。ページを再読み込みしてお試しください。",
+      "errorAlreadyCancelled": "このチケットはすでにキャンセル済みです。",
+      "errorAlreadyUsed": "このチケットはすでに入場済みです。",
+      "errorTooLate": "キャンセル期限を過ぎています。",
+      "errorRaceDayCancelled": "この開催日は中止されたため、自動で100%返金されます。",
+      "errorNotFound": "チケットが見つかりません。"
+    },
+    "cancelPage": {
+      "metaTitle": "チケットのキャンセル | Royal Racing",
+      "heading": "チケット {code} のキャンセル",
+      "backToTickets": "マイチケットに戻る",
+      "venueDateLine": "{venue}・{date}",
+      "conditionsHeading": "返金条件",
+      "cannotCancelHeading": "このチケットはキャンセルできません"
+    }
+  }
+}

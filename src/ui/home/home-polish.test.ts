@@ -70,8 +70,8 @@ describe('current season summary', () => {
       },
     ]).returning();
     const [tDay, nDay] = await db.insert(raceDays).values([
-      { slug: 'tokyo-2027-05-01', venueId: tokyo!.id, onDate: '2027-05-01', firstRaceAt: new Date('2027-05-01T01:00:00Z'), dateStatus: 'confirmed' },
-      { slug: 'ny-2027-05-01', venueId: ny!.id, onDate: '2027-05-01', firstRaceAt: new Date('2027-05-01T21:00:00Z'), dateStatus: 'confirmed' },
+      { slug: 'tokyo-2027-05-01', venueId: tokyo!.id, onDate: '2027-05-01', firstRaceAt: new Date('2027-05-01T01:00:00Z'), status: 'on_sale', dateStatus: 'confirmed' },
+      { slug: 'ny-2027-05-01', venueId: ny!.id, onDate: '2027-05-01', firstRaceAt: new Date('2027-05-01T21:00:00Z'), status: 'on_sale', dateStatus: 'confirmed' },
     ]).returning();
     const [s1, s2] = await db.insert(raceSeries).values([
       { slug: 'tokyo-r', nameEn: 'Tokyo R' },
@@ -129,15 +129,15 @@ describe('M2: buildStageDays price visibility', () => {
     };
     const futureNow = new Date('2027-05-01T00:00:00Z');
     const pastNow = new Date('2027-06-01T00:00:00Z');
-    const [closedView] = buildStageDays([sampleDay], 'en', labels, futureNow);
+    const [closedView] = buildStageDays([sampleDay], 'en', labels, {}, futureNow);
     expect(closedView?.fromPriceText).toBeNull();
     expect(closedView?.stands[0]?.priceText).toBeNull();
 
-    const [pastOpenView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, pastNow);
+    const [pastOpenView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, {}, pastNow);
     expect(pastOpenView?.fromPriceText).toBeNull();
     expect(pastOpenView?.stands[0]?.priceText).toBeNull();
 
-    const [openView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, futureNow);
+    const [openView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, {}, futureNow);
     expect(openView?.fromPriceText).toBe('From ¥5,000');
     expect(openView?.stands[0]?.priceText).toBe('¥5,000');
   });

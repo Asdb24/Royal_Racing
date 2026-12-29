@@ -1,0 +1,55 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { db } from '@/db/client';
+import { routing } from '@/i18n/routing';
+import { getSettings } from '@/modules/admin';
+import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { SettingsForm } from '@/ui/admin/settings-form';
+import { buildAdminMetadata, requireAdminPage } from '../admin-page-data';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const resolved = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+  return buildAdminMetadata(resolved, '/admin/settings', 'admin.settings');
+}
+
+export default async function AdminSettingsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
+  const viewer = await requireAdminPage();
+  const result = await getSettings(db(), viewer);
+  if (!result.ok) {
+    notFound();
+  }
+
+  const t = await getTranslations({ locale, namespace: 'admin.settings' });
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-3">
+        <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">
+          {t('heading')}
+        </h1>
+        <p className="rr-prose text-base text-muted">{t('intro')}</p>
+      </header>
+
+      <ImpactNotice
+        what={t('impactWhat')}
+        who={t('impactWho')}
+        orders={t('impactOrders')}
+      />
+
+      <SettingsForm initial={result.value} />
+    </div>
+  );
+}

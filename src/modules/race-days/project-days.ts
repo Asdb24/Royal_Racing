@@ -1,7 +1,9 @@
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceDayStands } from '@/db/schema';
+import type { RefundPolicy } from '@/modules/tickets';
 import { resolveRaceDayDateStatus, type DateStatus } from './date-status';
+import { loadDefaultRefundPolicy } from './default-refund-policy';
 import {
   chunks,
   loadExistingRaceStatusesByDay,
@@ -136,7 +138,7 @@ function classifyTargetDays(
   return { activeExisting, skippedKeys, targetDayIdByKey };
 }
 
-function buildInsertRaceDayValue(meta: DayMeta) {
+function buildInsertRaceDayValue(meta: DayMeta, refundPolicy: RefundPolicy) {
   const defaultTime = meta.country === 'JP' ? '10:00' : '11:00';
   const candidates = [
     sql`(${meta.targetDate}::date + ${defaultTime}::time) AT TIME ZONE ${meta.timezone}`,
@@ -156,6 +158,7 @@ function buildInsertRaceDayValue(meta: DayMeta) {
     timeEstimated: true,
     status: 'on_sale' as const,
     dateStatus: resolveRaceDayDateStatus(['tentative']),
+    refundPolicy,
   };
 }
 
@@ -176,10 +179,11 @@ export async function upsertTargetRaceDays(
   const toInsert = dayEntries.filter(
     ([key]) => !existingByKey.has(key) && !skippedKeys.has(key),
   );
+  const refundPolicy = await loadDefaultRefundPolicy(db);
   for (const batch of chunks(toInsert)) {
     await db
       .insert(raceDays)
-      .values(batch.map(([, meta]) => buildInsertRaceDayValue(meta)))
+      .values(batch.map(([, meta]) => buildInsertRaceDayValue(meta, refundPolicy)))
       .onConflictDoNothing();
   }
 
@@ -217,6 +221,7 @@ export async function copyStandPrices(
           standValues.push({
             raceDayId: resolvedDayId,
             standId: p.standId,
+            venueId: meta.venueId,
             priceMinor: p.priceMinor,
             currency: p.currency,
           });
