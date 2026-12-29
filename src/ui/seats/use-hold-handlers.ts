@@ -5,10 +5,10 @@ import { useRouter } from '@/i18n/navigation';
 import { seatKey } from './geometry';
 import type { HoldBarOrder } from './hold-bar';
 import { mapHoldErrorText } from './hold-error-text';
+import { publishHold } from './hold-store';
 import { formatLabel, type FullSeatMessages } from './labels';
 import { launchSeatFlight } from './seat-flight';
 import type { SeatItem, SeatLocale, StandCode } from './types';
-import { broadcastHoldChange } from './use-hold-bar-sync';
 import { saveStoredSeatDraft } from './use-seat-draft';
 
 export type HoldActionResponse =
@@ -38,6 +38,7 @@ interface HandlerOpts {
   viewerState: 'guest' | 'unverified' | 'verified';
   signInBasePath: string;
   labels: FullSeatMessages;
+  standNameOf: (code: StandCode) => string;
   onHoldSeats: (input: { raceDayId: number; seatIds: number[]; locale: SeatLocale }) => Promise<HoldActionResponse>;
   onHoldGeneral: (input: { raceDayId: number; standId: number; count: number; locale: SeatLocale }) => Promise<HoldActionResponse>;
   onHoldBestSeats: (input: { raceDayId: number; count: number; maxPriceMinor?: number; standCode?: StandCode; wheelchair?: boolean; locale: SeatLocale }) => Promise<HoldActionResponse>;
@@ -57,7 +58,7 @@ async function runReservedHold(opts: HandlerOpts, onUnauth: (ids: readonly numbe
     locale: opts.locale,
   });
   if (res.ok) {
-    broadcastHoldChange(res.order, res.serverTime);
+    publishHold({ order: res.order, serverTime: res.serverTime });
     launchSeatFlight(res.order.items.map((it) => seatKey(it.row, it.number)));
     opts.setStatusMsg(formatLabel(opts.labels.booking.holdSuccess, { count: res.order.items.length }));
     void opts.refreshStand(opts.selectedStand);
@@ -80,10 +81,11 @@ async function runBestSeatsHold(
 ): Promise<BestSeatMsg | null> {
   const res = await opts.onHoldBestSeats({ raceDayId: opts.raceDayId, ...input, locale: opts.locale });
   if (res.ok) {
-    broadcastHoldChange(res.order, res.serverTime);
+    publishHold({ order: res.order, serverTime: res.serverTime });
     launchSeatFlight(res.order.items.map((it) => seatKey(it.row, it.number)));
-    const names = res.order.items.map((it) => `${it.standCode} ${seatKey(it.row, it.number)}`).join(', ');
     const target = res.order.items[0]?.standCode;
+    const seatNames = res.order.items.map((it) => seatKey(it.row, it.number)).join(', ');
+    const names = target ? `${opts.standNameOf(target)} ${seatNames}` : seatNames;
     if (target) {
       opts.setSelectedStand(target);
       opts.setSelectedIds(res.order.items.map((it) => it.seatId));
@@ -129,11 +131,14 @@ export function useHoldHandlers(opts: HandlerOpts) {
   const handleHoldStanding = useCallback(async (count: number) => {
     if (submittingRef.current || !opts.activeStandId) return;
     if (opts.viewerState === 'guest') { redirectToSignIn([]); return; }
-    submittingRef.current = true; setSubmitting(true); opts.setErrorMsg(null);
+    submittingRef.current = true; setSubmitting(true); opts.setErrorMsg(null); opts.setStatusMsg(null);
     try {
       const res = await opts.onHoldGeneral({ raceDayId: opts.raceDayId, standId: opts.activeStandId, count, locale: opts.locale });
-      if (res.ok) { broadcastHoldChange(res.order, res.serverTime); void opts.refreshStand(opts.selectedStand); }
-      else if (res.error.code === 'UNAUTHENTICATED') redirectToSignIn([]);
+      if (res.ok) {
+        publishHold({ order: res.order, serverTime: res.serverTime });
+        opts.setStatusMsg(formatLabel(opts.labels.booking.holdSuccess, { count: res.order.items.length }));
+        void opts.refreshStand(opts.selectedStand);
+      } else if (res.error.code === 'UNAUTHENTICATED') redirectToSignIn([]);
       else opts.setErrorMsg(mapHoldErrorText(res.error, [], opts.labels));
     } catch { opts.setErrorMsg(opts.labels.booking.unknownError); }
     finally { submittingRef.current = false; setSubmitting(false); }

@@ -53,6 +53,7 @@ describe('Item 2: post-hold primary button in seat booking area', () => {
     const html = renderToStaticMarkup(createElement(StandingPicker, {
       standName: 'Railside', priceMinor: 2000, currency: 'USD', freeCount: 100, maxTickets: 6,
       locale: 'en', labels: labels.booking, submitting: false, errorMessage: null,
+ statusMessage: null,
       viewerState: 'verified', verifyHref: '/verify', onHold: vi.fn(), count: 2,
       onCountChange: vi.fn(), checkoutHref: '/checkout/RRHOLD2345', checkoutLabel: labels.holdBar.checkoutAction,
     }));

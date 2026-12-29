@@ -1,30 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { HoldBarOrder } from './hold-bar';
+import { latestHold, offerHold } from './hold-store';
 
 const POLL_MS = 8_000;
 
-interface HoldSnapshot {
-  order: HoldBarOrder | null;
-  serverTime: string;
-}
+export type HoldCheck =
+  | { active: true; order: HoldBarOrder; serverTime: string }
+  /** `ranOut` is false when the order was paid for or released somewhere else. */
+  | { active: false; ranOut: boolean; serverTime: string };
 
-type HoldUpdateHandler = (order: HoldBarOrder | null, serverTime: string) => void;
-
-// Back and Forward can bring back a layout rendered before the hold changed,
-// so the newest known state has to outlive the bar.
-let latestHold: HoldSnapshot | null = null;
-
-export function broadcastHoldChange(order: HoldBarOrder | null, serverTime: string): void {
-  latestHold = { order, serverTime };
-  window.dispatchEvent(new CustomEvent('rr:hold-updated', { detail: { order, serverTime } }));
-  if (typeof BroadcastChannel !== 'undefined') {
-    const ch = new BroadcastChannel('rr-hold-sync');
-    ch.postMessage({ order, serverTime });
-    ch.close();
-  }
-}
+export type CheckActiveHold = (input: { orderId: number | null }) => Promise<HoldCheck>;
 
 export function useHoldBarOffset(visible: boolean, barRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
@@ -59,104 +46,48 @@ export function useHoldBarOffset(visible: boolean, barRef: RefObject<HTMLElement
   }, [visible, barRef]);
 }
 
-function useNewerHold(renderedAt: string, onUpdateRef: RefObject<HoldUpdateHandler>): void {
-  useEffect(() => {
-    if (latestHold && latestHold.serverTime > renderedAt) {
-      onUpdateRef.current(latestHold.order, latestHold.serverTime);
-    }
-  }, [renderedAt, onUpdateRef]);
-}
-
-function useActiveHoldPoll(
-  active: boolean,
-  onUpdateRef: RefObject<HoldUpdateHandler>,
-  onExpireRef: RefObject<(serverTime: string) => void>,
-  onCheckActiveHold?: () => Promise<
-    | { active: true; order: HoldBarOrder; serverTime: string }
-    | { active: false; serverTime: string }
-  >,
-): void {
+/** Asks the server at once and then every few seconds, because checkout or another device can change the hold. */
+export function useHoldPoll(opts: {
+  active: boolean;
+  orderId: number | null;
+  onRanOut: () => void;
+  onCheckActiveHold?: CheckActiveHold;
+}): void {
+  const { active, orderId, onRanOut, onCheckActiveHold } = opts;
   const inFlightRef = useRef(false);
-  const genRef = useRef(0);
+  const onRanOutRef = useRef(onRanOut);
 
   useEffect(() => {
-    const bump = () => { genRef.current += 1; };
-    window.addEventListener('rr:hold-updated', bump);
-    return () => window.removeEventListener('rr:hold-updated', bump);
-  }, []);
+    onRanOutRef.current = onRanOut;
+  }, [onRanOut]);
 
   useEffect(() => {
     if (!onCheckActiveHold || !active) return;
     const poll = async () => {
       if (document.hidden || inFlightRef.current) return;
       inFlightRef.current = true;
-      const myGen = genRef.current;
+      const before = latestHold();
       try {
-        const snap = await onCheckActiveHold();
-        if (myGen !== genRef.current) return;
-        if (!snap.active) onExpireRef.current(snap.serverTime);
-        else onUpdateRef.current(snap.order, snap.serverTime);
+        const check = await onCheckActiveHold({ orderId });
+        if (latestHold() !== before) return;
+        if (check.active) offerHold({ order: check.order, serverTime: check.serverTime });
+        else if (check.ranOut) onRanOutRef.current();
+        else offerHold({ order: null, serverTime: check.serverTime });
       } catch {
-        // Keep current display during transient offline state.
+        // Keep the current display while offline.
       } finally {
         inFlightRef.current = false;
       }
     };
+    void poll();
     const timer = window.setInterval(() => void poll(), POLL_MS);
-    const onVis = () => { if (!document.hidden) void poll(); };
-    document.addEventListener('visibilitychange', onVis);
+    const onVisible = () => { if (!document.hidden) void poll(); };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [onCheckActiveHold, active, onUpdateRef, onExpireRef]);
-}
-
-export function useHoldBarSync(opts: {
-  active: boolean;
-  renderedAt: string;
-  onUpdate: HoldUpdateHandler;
-  onExpire: (serverTime: string) => void;
-  onCheckActiveHold?: () => Promise<
-    | { active: true; order: HoldBarOrder; serverTime: string }
-    | { active: false; serverTime: string }
-  >;
-}): void {
-  const { active, renderedAt, onUpdate, onExpire, onCheckActiveHold } = opts;
-  const onUpdateRef = useRef(onUpdate);
-  const onExpireRef = useRef(onExpire);
-
-  useEffect(() => {
-    onUpdateRef.current = onUpdate;
-    onExpireRef.current = onExpire;
-  }, [onUpdate, onExpire]);
-
-  useNewerHold(renderedAt, onUpdateRef);
-
-  useEffect(() => {
-    const onWindowUpdate = (ev: Event) => {
-      const ce = ev as CustomEvent<HoldSnapshot>;
-      if (ce.detail) onUpdateRef.current(ce.detail.order, ce.detail.serverTime);
-    };
-    window.addEventListener('rr:hold-updated', onWindowUpdate);
-    let ch: BroadcastChannel | null = null;
-    if (typeof BroadcastChannel !== 'undefined') {
-      ch = new BroadcastChannel('rr-hold-sync');
-      ch.onmessage = (ev) => {
-        if (ev.data && typeof ev.data === 'object') {
-          const d = ev.data as HoldSnapshot;
-          latestHold = d;
-          onUpdateRef.current(d.order, d.serverTime);
-        }
-      };
-    }
-    return () => {
-      window.removeEventListener('rr:hold-updated', onWindowUpdate);
-      ch?.close();
-    };
-  }, []);
-
-  useActiveHoldPoll(active, onUpdateRef, onExpireRef, onCheckActiveHold);
+  }, [onCheckActiveHold, active, orderId]);
 }
 
 export function useBookingCheckoutFlag(active: boolean): void {
@@ -166,67 +97,4 @@ export function useBookingCheckoutFlag(active: boolean): void {
     else delete root.dataset.bookingCheckout;
     return () => { delete root.dataset.bookingCheckout; };
   }, [active]);
-}
-
-function computeServerExpiryMs(expiresAt: string, serverTime: string): number {
-  const expMs = Date.parse(expiresAt);
-  const srvMs = Date.parse(serverTime);
-  if (!Number.isFinite(expMs)) return -1;
-  return Number.isFinite(srvMs) ? expMs - srvMs : expMs - Date.now();
-}
-
-export function useSyncedHold(
-  initialOrder: HoldBarOrder | null,
-  initialServerTime: string | null,
-): HoldBarOrder | null {
-  const renderedAt = initialServerTime ?? '';
-  const [snap, setSnap] = useState<HoldSnapshot>(() =>
-    latestHold && latestHold.serverTime > renderedAt
-      ? latestHold
-      : { order: initialOrder, serverTime: renderedAt },
-  );
-  const propKey = `${initialOrder?.orderId ?? ''}|${initialOrder?.expiresAt ?? ''}|${renderedAt}`;
-  const [prevPropKey, setPrevPropKey] = useState(propKey);
-  if (propKey !== prevPropKey) {
-    setPrevPropKey(propKey);
-    if (renderedAt > snap.serverTime || (initialOrder?.orderId !== snap.order?.orderId && renderedAt >= snap.serverTime)) {
-      setSnap(latestHold && latestHold.serverTime > renderedAt ? latestHold : { order: initialOrder, serverTime: renderedAt });
-    }
-  }
-
-  useEffect(() => {
-    const onWindowUpdate = (ev: Event) => {
-      const ce = ev as CustomEvent<HoldSnapshot>;
-      if (ce.detail && (!latestHold || ce.detail.serverTime >= latestHold.serverTime)) {
-        setSnap(ce.detail);
-      }
-    };
-    window.addEventListener('rr:hold-updated', onWindowUpdate);
-    let ch: BroadcastChannel | null = null;
-    if (typeof BroadcastChannel !== 'undefined') {
-      ch = new BroadcastChannel('rr-hold-sync');
-      ch.onmessage = (ev) => {
-        if (ev.data && typeof ev.data === 'object') {
-          const d = ev.data as HoldSnapshot;
-          if (!latestHold || d.serverTime >= latestHold.serverTime) {
-            latestHold = d;
-            setSnap(d);
-          }
-        }
-      };
-    }
-    return () => {
-      window.removeEventListener('rr:hold-updated', onWindowUpdate);
-      ch?.close();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!snap.order) return;
-    const msLeft = computeServerExpiryMs(snap.order.expiresAt, snap.serverTime);
-    const timer = window.setTimeout(() => setSnap((cur) => ({ ...cur, order: null })), Math.max(0, msLeft + 250));
-    return () => window.clearTimeout(timer);
-  }, [snap.order, snap.serverTime]);
-
-  return snap.order;
 }

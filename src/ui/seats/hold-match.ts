@@ -34,8 +34,8 @@ export function resolveStandingCheckoutHref(
   return order.items.length === standingCount ? `/checkout/${order.code}` : null;
 }
 
-export function getInitialStandingHoldCount(order: HoldBarOrder | null, slug: string): number {
-  if (!order || order.raceDaySlug !== slug || order.items.length === 0) return 1;
-  if (!order.items.every((item) => item.standCode === 'standing')) return 1;
-  return order.items.length;
+/** Standing places this visitor already holds. A new hold replaces them, so they are still theirs to choose. */
+export function countStandingHeld(order: HoldBarOrder | null, slug: string): number {
+  if (!order || order.raceDaySlug !== slug) return 0;
+  return order.items.every((item) => item.standCode === 'standing') ? order.items.length : 0;
 }

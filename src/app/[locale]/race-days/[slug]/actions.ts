@@ -8,7 +8,6 @@ import { orders, raceDays } from '@/db/schema';
 import {
   extendHold,
   findBestSeats,
-  getActiveOrder,
   getLimits,
   holdGeneral,
   holdSeats,
@@ -71,10 +70,6 @@ export type ExtendActionResult =
 export type ReleaseActionResult =
   | { ok: true; serverTime: string }
   | { ok: false; error: 'UNAUTHENTICATED' | 'NOT_FOUND' | 'INVALID_INPUT' };
-
-export type ActiveHoldSnapshot =
-  | { active: true; order: SerializedHeldOrder; serverTime: string }
-  | { active: false; serverTime: string };
 
 async function readDbNow(database: ReturnType<typeof db>): Promise<string> {
   const rows = await queryRows<{ now: Date | string }>(database, sql`SELECT clock_timestamp() AS now`);
@@ -212,14 +207,4 @@ export async function releaseHoldAction(rawInput: unknown): Promise<ReleaseActio
   if (!result.ok) return { ok: false, error: result.error };
   const serverTime = await readDbNow(database);
   return { ok: true, serverTime };
-}
-
-export async function checkActiveHoldAction(): Promise<ActiveHoldSnapshot> {
-  const database = db();
-  const viewer = await getViewer(database, await headers());
-  if (!viewer) return { active: false, serverTime: await readDbNow(database) };
-  const active = await getActiveOrder(database, viewer.id);
-  if (!active) return { active: false, serverTime: await readDbNow(database) };
-  const serialized = await serializeOrder(database, active);
-  return { active: true, ...serialized };
 }

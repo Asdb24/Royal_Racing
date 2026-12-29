@@ -14,6 +14,7 @@ import { CheckoutSummary } from './checkout-summary';
 import { SectionBilling } from './section-billing';
 import { SectionReviewPay } from './section-review-pay';
 import { SectionSeatsAddOns } from './section-seats-addons';
+import { useCheckoutHoldSync } from './use-checkout-hold-sync';
 
 export interface CheckoutFormProps {
   data: CheckoutPageData;
@@ -44,6 +45,7 @@ export function CheckoutForm({ data, locale }: CheckoutFormProps) {
     () => data.order.expiresAt.getTime() <= Date.parse(data.nowIso),
   );
   const summaryRef = useRef<HTMLDivElement | null>(null);
+  useCheckoutHoldSync(data.order.code, data.order.expiresAt.toISOString(), data.nowIso);
 
   const defaultGateway: Gateway = data.gateways.includes('simulator')
     ? 'simulator'

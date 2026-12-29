@@ -112,7 +112,7 @@ export default async function RaceDayPage({
       viewerId: viewer?.id,
     }),
     getLimits(database),
-    viewer ? loadActiveHoldForViewer() : Promise.resolve({ order: null, serverTime: '' }),
+    loadActiveHoldForViewer(),
   ]);
 
   const now = availability ? new Date(availability.serverTime) : new Date();

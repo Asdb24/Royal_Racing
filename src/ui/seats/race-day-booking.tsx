@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { BestSeatsPicker } from './best-seats-picker';
 import type { HoldBarOrder } from './hold-bar';
 import { mapHoldErrorText } from './hold-error-text';
-import { getInitialStandingHoldCount, resolveReservedCheckoutHref, resolveStandingCheckoutHref } from './hold-match';
+import { countStandingHeld, resolveReservedCheckoutHref, resolveStandingCheckoutHref } from './hold-match';
 import { getSeatLabels } from './labels';
 import styles from './race-day-booking.module.css';
 import { SeatBookingWorkspace } from './seat-booking-workspace';
@@ -29,7 +29,8 @@ import {
   type AvailabilityStandDto,
 } from './use-availability-poll';
 import { useHoldHandlers, type HoldActionResponse } from './use-hold-handlers';
-import { useBookingCheckoutFlag, useSyncedHold } from './use-hold-bar-sync';
+import { useLiveHold } from './use-hold';
+import { useBookingCheckoutFlag } from './use-hold-bar-sync';
 import { useInitialSeatDraftSync, useUrlSync } from './use-seat-draft';
 
 export type { HoldActionResponse };
@@ -83,9 +84,9 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   const [compareCodes, setCompareCodes] = useState<StandCode[]>([]);
   const [filters, setFilters] = useState<StandFilterState>(EMPTY_STAND_FILTERS);
   const [standingCount, setStandingCount] = useState<number>(() =>
-    getInitialStandingHoldCount(initialHoldOrder, slug),
+    Math.max(1, countStandingHeld(initialHoldOrder, slug)),
   );
-  const syncedHold = useSyncedHold(initialHoldOrder, initialHoldServerTime);
+  const syncedHold = useLiveHold(initialHoldOrder, initialHoldServerTime);
   const [selectedIds, setSelectedIds] = useState<number[]>(() =>
     initialSeatIds.length > 0
       ? [...initialSeatIds]
@@ -146,6 +147,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   const handlers = useHoldHandlers({
     raceDayId, slug, locale, selectedStand, activeStandId: standIdByCode[activeStand.code],
     selectedIds, displaySeats, viewerState, signInBasePath, labels,
+    standNameOf: (code) => standsMeta.find((stand) => stand.code === code)?.name ?? code,
     onHoldSeats, onHoldGeneral, onHoldBestSeats,
     refreshStand: poll.refresh, setSelectedIds, setSelectedStand, setErrorMsg, setStatusMsg,
   });
@@ -218,7 +220,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
             onToggleSeat={handleToggleSeat} onActiveSeatChange={setActiveSeat}
             onHoldReserved={handlers.handleHoldReserved} onHoldStanding={handlers.handleHoldStanding}
             onTogglePause={() => poll.setPaused((p) => !p)} onRefreshNow={() => void poll.refresh(selectedStand)}
-            standingCount={standingCount} onStandingCountChange={setStandingCount}
+            standingHeld={countStandingHeld(syncedHold, slug)} standingCount={standingCount} onStandingCountChange={setStandingCount}
             reservedCheckoutHref={reservedCheckoutHref} standingCheckoutHref={standingCheckoutHref}
           />
         </>
