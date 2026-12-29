@@ -173,7 +173,12 @@ export default async function HorsesPage({
             className="mt-6"
             title={t('emptyTitle')}
             body={t('emptyBody')}
-            action={{ href: '/horses', label: t('backToList'), variant: 'quiet' }}
+            action={{
+              href: '/horses',
+              label: t('backToList'),
+              variant: 'quiet',
+              focusIntent: { kind: 'search' },
+            }}
           />
         ) : (
           <HorseList horses={paginated.items} locale={locale} />

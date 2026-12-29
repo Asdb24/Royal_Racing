@@ -36,7 +36,7 @@ export function FilterFocusLink({
           !event.shiftKey &&
           !event.altKey
         ) {
-          requestFilterFocus(focusIntent);
+          requestFilterFocus(focusIntent, event.currentTarget);
         }
         onClick?.();
       }}

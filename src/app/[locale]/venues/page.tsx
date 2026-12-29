@@ -134,7 +134,12 @@ export default async function VenuesPage({
             className="mt-6"
             title={t('emptyTitle')}
             body={t('emptyBody')}
-            action={{ href: '/venues', label: t('backToList'), variant: 'quiet' }}
+            action={{
+              href: '/venues',
+              label: t('backToList'),
+              variant: 'quiet',
+              focusIntent: { kind: 'search' },
+            }}
           />
         ) : (
           <VenueList venues={paginated.items} locale={locale} />

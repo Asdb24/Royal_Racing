@@ -4,40 +4,68 @@ export type FilterFocusIntent =
   | { kind: 'search' }
   | { kind: 'chip'; index: number };
 
-let pendingIntent: FilterFocusIntent | null = null;
+interface PendingFocus {
+  intent: FilterFocusIntent;
+  pathname: string;
+  requestedAt: number;
+  trigger: Element | null;
+}
 
-export function requestFilterFocus(intent: FilterFocusIntent): void {
-  pendingIntent = intent;
+const MAX_WAIT_MS = 10_000;
+
+let pending: PendingFocus | null = null;
+
+export function requestFilterFocus(intent: FilterFocusIntent, trigger: Element | null = null): void {
+  pending = { intent, pathname: window.location.pathname, requestedAt: Date.now(), trigger };
+}
+
+export function cancelFilterFocus(): void {
+  pending = null;
+}
+
+function focusAndReveal(element: HTMLElement): void {
+  element.focus({ preventScroll: true });
+  // "nearest" leaves a visible element alone and respects scroll-padding under the sticky header.
+  element.scrollIntoView({ block: 'nearest' });
 }
 
 export function focusSearchFallback(): void {
   const searchInput = document.querySelector<HTMLInputElement>('form[role="search"] input[name="q"]');
   if (searchInput) {
-    searchInput.focus({ preventScroll: true });
+    focusAndReveal(searchInput);
     return;
   }
   const heading = document.querySelector<HTMLElement>('main h1');
   if (heading) {
     if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
-    heading.focus({ preventScroll: true });
+    focusAndReveal(heading);
   }
 }
 
+/** False once the visitor has left the page, waited too long, or moved focus elsewhere. */
+function stillWanted({ pathname, requestedAt, trigger }: PendingFocus): boolean {
+  if (window.location.pathname !== pathname) return false;
+  if (Date.now() - requestedAt > MAX_WAIT_MS) return false;
+  const active = document.activeElement;
+  return (
+    active === null ||
+    active === document.body ||
+    active === document.documentElement ||
+    active === trigger
+  );
+}
+
 export function consumeFilterFocus(): boolean {
-  const intent = pendingIntent;
-  if (!intent) return false;
-  pendingIntent = null;
+  const request = pending;
+  pending = null;
+  if (!request || !stillWanted(request)) return false;
 
-  if (intent.kind === 'search') {
-    focusSearchFallback();
-    return true;
-  }
-
-  const chips = document.querySelectorAll<HTMLAnchorElement>('[data-filter-chip="1"]');
-  if (chips.length > 0) {
+  const { intent } = request;
+  if (intent.kind === 'chip') {
+    const chips = document.querySelectorAll<HTMLAnchorElement>('[data-filter-chip="1"]');
     const target = chips[Math.min(intent.index, chips.length - 1)];
     if (target) {
-      target.focus({ preventScroll: true });
+      focusAndReveal(target);
       return true;
     }
   }
