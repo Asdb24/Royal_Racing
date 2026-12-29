@@ -23,7 +23,7 @@ interface TestHarness {
   resetUrl(email: string): string;
 }
 
-async function createHarness(beforeDeleteUser?: (userId: string) => Promise<void>): Promise<TestHarness> {
+async function createHarness(): Promise<TestHarness> {
   const db = await createTestDb();
   const mails: MailMessage[] = [];
   const pending: Promise<void>[] = [];
@@ -39,7 +39,6 @@ async function createHarness(beforeDeleteUser?: (userId: string) => Promise<void
     background: (work) => {
       pending.push(work);
     },
-    beforeDeleteUser,
   });
 
   const flush = async () => {
@@ -142,8 +141,11 @@ describe('identity registration and role protection', () => {
     const body = (await res.json()) as { code?: string };
     expect(body.code).toBe('EMAIL_NOT_VERIFIED');
   });
+});
 
-  it('email có rồi: trả lời giống hệt email mới, không gửi thư xác minh', async () => {
+describe('identity duplicate registration', () => {
+  it('email có rồi: trả lời giống hệt email mới, không gửi thư xác minh lại mà gửi thư báo trùng', async () => {
+    const h = await createHarness();
     await h.post('/sign-up/email', {
       name: 'Alice',
       email: 'a@example.com',
@@ -165,7 +167,13 @@ describe('identity registration and role protection', () => {
 
     expect(againRes.status).toBe(freshRes.status);
     expect(shape(await againRes.json())).toEqual(shape(await freshRes.json()));
-    expect(h.mails.filter((m) => m.to.toLowerCase() === 'a@example.com')).toHaveLength(1);
+    const aliceMails = h.mails.filter((m) => m.to.toLowerCase() === 'a@example.com');
+    expect(aliceMails).toHaveLength(2);
+    expect(aliceMails[0]?.text).toContain('verify-email');
+    expect(aliceMails[1]?.text).not.toContain('verify-email');
+    expect(aliceMails[1]?.text).toContain('/sign-in');
+    expect(aliceMails[1]?.text).toContain('/forgot');
+    expect(aliceMails[1]?.text).toContain('DEMO');
   });
 });
 
@@ -253,11 +261,8 @@ describe('identity rate limit and deletion', () => {
     expect(res.status).toBe(400);
   });
 
-  it('gọi beforeDeleteUser và nhả ghế đang giữ khi xoá tài khoản', async () => {
-    const deleted: string[] = [];
-    const h = await createHarness(async (userId) => {
-      deleted.push(userId);
-    });
+  it('nhả ghế đang giữ bằng trigger DB khi xoá tài khoản', async () => {
+    const h = await createHarness();
     const [venue] = await h.db.insert(venues).values({ slug: 'tokyo', nameEn: 'Tokyo', country: 'JP', region: 'Tokyo', timezone: 'Asia/Tokyo', lat: 35.66, lng: 139.48, surface: ['turf'], direction: 'left', disciplines: ['gallop'], organiser: 'JRA', status: 'active', sourceUrl: 'https://japanracing.jp/tokyo' }).returning();
     const [stand] = await h.db.insert(stands).values({ venueId: venue!.id, code: 'finish', kind: 'reserved', capacity: 20, covered: true, trackView: 'finish' }).returning();
     const [seat] = await h.db.insert(seats).values({ standId: stand!.id, block: 1, row: 'E', number: 8, type: 'standard' }).returning();
@@ -272,7 +277,6 @@ describe('identity rate limit and deletion', () => {
 
     const delRes = await h.post('/delete-user', { password: PASSWORD }, cookieHeader(verifyRes));
     expect(delRes.status).toBe(200);
-    expect(deleted).toEqual([user!.id]);
     expect(await h.db.select().from(seatClaims)).toHaveLength(0);
   });
 });

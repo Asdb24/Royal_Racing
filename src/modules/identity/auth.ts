@@ -5,14 +5,19 @@ import type { Db } from '@/db/client';
 import { accounts, rateLimits, sessions, users, verifications } from '@/db/schema';
 import { env } from '@/env';
 import { resetMail, verifyMail, type Mailer } from '@/modules/mail';
+import { resolveClientIpFromXff } from '@/security/trusted-proxies';
+import { sendDuplicateSignUpNotice } from './duplicate-signup';
 import type { Locale, Role } from './guards';
 import {
   EMAIL_QUOTA_MAX,
   RATE_LIMITED_EMAIL_PATHS,
+  UNRESOLVED_IP_DEFAULT_RULE,
+  UNRESOLVED_IP_RULES,
   assertValidTrustedProxies,
   buildIpAddressConfig,
   buildRateLimitConfig,
   consumeEmailQuota,
+  consumeQuota,
   hashEmailKey,
 } from './rate-limit';
 
@@ -25,7 +30,6 @@ export interface AuthDeps {
   secret?: string;
   siteUrl?: string;
   trustedProxies?: readonly string[];
-  beforeDeleteUser?: (userId: string) => Promise<void>;
 }
 
 export function normalizeLocale(value: unknown): Locale {
@@ -38,27 +42,43 @@ export function normalizeRole(value: unknown): Role {
   return 'customer';
 }
 
-function buildAuthBeforeHook(db: Db) {
-  return createAuthMiddleware(async (ctx: { path: string; body?: unknown }) => {
-    const body = ctx.body as { email?: unknown; locale?: unknown } | undefined;
-    if (
-      (ctx.path === '/sign-up/email' || ctx.path === '/update-user') &&
-      body?.locale !== undefined &&
-      (typeof body.locale !== 'string' || !VALID_LOCALES.has(body.locale))
-    ) {
-      throw new APIError('BAD_REQUEST', { message: 'Invalid locale.' });
-    }
-    if (!RATE_LIMITED_EMAIL_PATHS.has(ctx.path) || typeof body?.email !== 'string') {
-      return;
-    }
-    const key = hashEmailKey(ctx.path, body.email);
-    if (!key) return;
-    if ((await consumeEmailQuota(db, key)) > EMAIL_QUOTA_MAX) {
-      throw new APIError('TOO_MANY_REQUESTS', {
-        message: 'Too many attempts. Please try again in a minute.',
-      });
-    }
-  });
+function buildAuthBeforeHook(db: Db, trustedProxies: readonly string[]) {
+  return createAuthMiddleware(
+    async (ctx: { path: string; body?: unknown; headers?: Headers; request?: Request }) => {
+      const body = ctx.body as { email?: unknown; locale?: unknown } | undefined;
+      if (
+        (ctx.path === '/sign-up/email' || ctx.path === '/update-user') &&
+        body?.locale !== undefined &&
+        (typeof body.locale !== 'string' || !VALID_LOCALES.has(body.locale))
+      ) {
+        throw new APIError('BAD_REQUEST', { message: 'Invalid locale.' });
+      }
+      const xff =
+        ctx.headers?.get('x-forwarded-for') ??
+        ctx.request?.headers.get('x-forwarded-for') ??
+        null;
+      const ip = trustedProxies.length > 0 ? resolveClientIpFromXff(xff, trustedProxies) : null;
+      if (trustedProxies.length > 0 && !ip) {
+        const rule = UNRESOLVED_IP_RULES[ctx.path] ?? UNRESOLVED_IP_DEFAULT_RULE;
+        const count = await consumeQuota(db, `unresolved-ip-rl:${ctx.path}`, rule.windowMs);
+        if (count > rule.max) {
+          throw new APIError('TOO_MANY_REQUESTS', {
+            message: 'Too many attempts. Please try again in a minute.',
+          });
+        }
+      }
+      if (!RATE_LIMITED_EMAIL_PATHS.has(ctx.path) || typeof body?.email !== 'string') {
+        return;
+      }
+      const key = hashEmailKey(ctx.path, body.email, ip);
+      if (!key) return;
+      if ((await consumeEmailQuota(db, key)) > EMAIL_QUOTA_MAX) {
+        throw new APIError('TOO_MANY_REQUESTS', {
+          message: 'Too many attempts. Please try again in a minute.',
+        });
+      }
+    },
+  );
 }
 
 function dispatchMail(
@@ -93,7 +113,7 @@ function buildMailCallbacks(deps: AuthDeps) {
   };
 }
 
-function buildUserConfig(deps: AuthDeps) {
+function buildUserConfig() {
   return {
     additionalFields: {
       role: { type: 'string' as const, required: false, defaultValue: 'customer', input: false },
@@ -101,11 +121,6 @@ function buildUserConfig(deps: AuthDeps) {
     },
     deleteUser: {
       enabled: true,
-      beforeDelete: async (user: { id: string }) => {
-        if (deps.beforeDeleteUser) {
-          await deps.beforeDeleteUser(user.id);
-        }
-      },
     },
   };
 }
@@ -140,16 +155,25 @@ export function createAuth(deps: AuthDeps) {
       minPasswordLength: 10,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: mailCallbacks.sendResetPassword,
+      async onExistingUserSignUp({ user }) {
+        const storedLocale = (user as { locale?: unknown }).locale;
+        await sendDuplicateSignUpNotice(deps.db, deps, {
+          email: user.email,
+          name: user.name,
+          locale: storedLocale,
+          siteUrl,
+        });
+      },
     },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: mailCallbacks.sendVerificationEmail,
     },
-    user: buildUserConfig(deps),
+    user: buildUserConfig(),
     rateLimit: buildRateLimitConfig(trustedProxies),
     advanced: { ipAddress: buildIpAddressConfig(trustedProxies) },
-    hooks: { before: buildAuthBeforeHook(deps.db) },
+    hooks: { before: buildAuthBeforeHook(deps.db, trustedProxies) },
   });
 }
 
