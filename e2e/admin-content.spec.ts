@@ -209,7 +209,7 @@ test('recovery page paginates in DB with plain-language copy and collapsible tec
     await expect(page.locator('main')).toContainText(/Stopped background jobs/i);
     await expect(page.locator('main')).toContainText(/order confirmation email stopped/i);
     // Technical raw error is hidden inside <details> by default.
-    const detail = page.locator('main details').first();
+    const detail = page.locator('main details:not(.rr-admin-nav-mobile)').first();
     await expect(detail).not.toHaveAttribute('open');
     await detail.locator('summary').click();
     await expect(detail).toHaveAttribute('open', '');

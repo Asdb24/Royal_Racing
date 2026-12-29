@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { collectAdminEditConflicts } from './admin-edit-guard';
+import { throwImporterIssues } from './format-vi';
 import { planHorseJockeys, readHorseJockeys, validateHorseJockeyRefs } from './horse-jockeys';
 import {
   planHorses,
@@ -89,14 +90,14 @@ async function loadAndValidateContext(db: Db, data: LoadedImportData, retireMiss
     : new Set<string>();
   const horseSlugs = buildAvailableSlugSet(existingHorses?.bySlug.keys() ?? [], data.horses ? data.horses.map((r) => r.data.slug) : null, retireMissing);
   const jockeySlugs = buildAvailableSlugSet(existingJockeys?.bySlug.keys() ?? [], data.jockeys ? data.jockeys.map((r) => r.data.slug) : null, retireMissing);
-  const errors = [
+  const issues = [
     ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug),
     ...(data.raceSeries && existingSeriesMeta ? validateRaceSeriesRefs(data.raceSeries, seriesSlugs, existingSeriesMeta, retireMissing) : []),
     ...(data.horseTitles ? validateHorseTitleRefs(data.horseTitles, horseSlugs) : []),
     ...(data.horseJockeys ? validateHorseJockeyRefs(data.horseJockeys, horseSlugs, jockeySlugs) : []),
     ...validateVenueEventRefs(data.venueEventFiles, countryBySlug, horseSlugs),
   ];
-  if (errors.length > 0) throw new Error(errors.join('\n'));
+  if (issues.length > 0) throwImporterIssues(issues);
   return { existingVenues, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
 }
 
@@ -110,16 +111,18 @@ async function planAllEntities(
   const fileReports: FileImportReport[] = [];
   const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues, { overwriteAdminEdits: opts.overwriteAdminEdits }) : null;
   if (venuePlan && ctx.existingVenues) {
-    const venueErrors = await validateVenueTransitions(db, venuePlan, ctx.existingVenues, nowIso);
-    if (venueErrors.length > 0) throw new Error(venueErrors.join('\n'));
+    const venueIssues = await validateVenueTransitions(db, venuePlan, ctx.existingVenues, nowIso);
+    if (venueIssues.length > 0) {
+      throwImporterIssues(venueIssues.map(({ line, issue }) => ({ ...issue, file: 'venues.csv', line })));
+    }
   }
   pushSimpleReport(fileReports, 'venues.csv', venuePlan);
 
   const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
   const seasonPlan = existingSeasons ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, nowIso) : null;
   if (seasonPlan) {
-    const moveErrors = await validateMovedRaceDays(db, seasonPlan.movedRaceDays, { lock: opts.lockMovedDays });
-    if (moveErrors.length > 0) throw new Error(moveErrors.join('\n'));
+    const moveIssues = await validateMovedRaceDays(db, seasonPlan.movedRaceDays, { lock: opts.lockMovedDays });
+    if (moveIssues.length > 0) throwImporterIssues(moveIssues);
     fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
   }
 

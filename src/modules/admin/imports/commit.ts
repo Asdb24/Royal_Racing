@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { importPreviews } from '@/db/schema';
-import { escapeDisplaySnippet } from '@/importer/csv-safety';
+import { ImporterValidationError } from '@/importer/errors';
 import { IMPORTER_LOCK_KEY, runImportInTx } from '@/importer/orchestrate';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '../actor';
@@ -37,7 +37,7 @@ async function lockAndValidatePreview(
     season: number | null;
     file_name: string;
     content_hash: string;
-    csv_content: string;
+    csv_content: string | null;
     db_state_hash: string;
     retire_missing: boolean;
     overwrite_admin_edits: boolean;
@@ -62,13 +62,13 @@ async function lockAndValidatePreview(
   if (new Date(row.expires_at).getTime() <= new Date(nowRow.now).getTime()) {
     throw new ImportCommitRollback('EXPIRED');
   }
-  if (row.content_hash !== expectedHash || sha256Hex(row.csv_content) !== row.content_hash) {
+  if (row.csv_content === null || row.content_hash !== expectedHash || sha256Hex(row.csv_content) !== row.content_hash) {
     throw new ImportCommitRollback('HASH_MISMATCH');
   }
   if (!isImportDatasetType(row.dataset_type)) {
     throw new ImportCommitRollback('PREVIEW_NOT_FOUND');
   }
-  return { ...row, datasetType: row.dataset_type as ImportDatasetType };
+  return { ...row, csv_content: row.csv_content, datasetType: row.dataset_type as ImportDatasetType };
 }
 
 async function runImportReportInTx(
@@ -81,7 +81,7 @@ async function runImportReportInTx(
   if (currentStateHash !== preview.db_state_hash) throw new ImportCommitRollback('DATA_CHANGED_SINCE_PREVIEW');
 
   const parsed = parseCsvUploadBytes(Buffer.from(preview.csv_content, 'utf8'), preview.datasetType, season);
-  if (!parsed.ok) throw new ImportCommitRollback({ code: 'IMPORT_FAILED', message: parsed.errors[0]?.message ?? 'Invalid CSV' });
+  if (!parsed.ok) throw new ImportCommitRollback({ code: 'IMPORT_FAILED', issues: parsed.errors });
 
   let report;
   try {
@@ -91,21 +91,24 @@ async function runImportReportInTx(
       overwriteAdminEdits: preview.overwrite_admin_edits,
     });
   } catch (err) {
-    throw new ImportCommitRollback({ code: 'IMPORT_FAILED', message: escapeDisplaySnippet(err instanceof Error ? err.message : String(err), 300) });
+    if (err instanceof ImporterValidationError) {
+      throw new ImportCommitRollback({ code: 'IMPORT_FAILED', issues: [...err.issues] });
+    }
+    throw err;
   }
   if (report.adminConflicts && report.adminConflicts.length > 0) throw new ImportCommitRollback({ code: 'ADMIN_CONFLICT', conflicts: report.adminConflicts });
   if (report.blocked && report.blocked.length > 0) throw new ImportCommitRollback({ code: 'RETIRE_BLOCKED', blocked: report.blocked });
-  if (!report.ok) throw new ImportCommitRollback({ code: 'IMPORT_FAILED', message: 'Import aborted due to missing rows.' });
+  if (!report.ok) throw new ImportCommitRollback('MISSING_ROWS');
   return { parsed, report };
 }
 
 async function prelockRaceDaysForImport(tdb: Db, token: string): Promise<void> {
-  const metaRows = await queryRows<{ dataset_type: string; season: number | null; csv_content: string }>(
+  const metaRows = await queryRows<{ dataset_type: string; season: number | null; csv_content: string | null }>(
     tdb,
     sql`SELECT dataset_type, season, csv_content FROM import_previews WHERE token = ${token}`,
   );
   const metaRow = metaRows[0];
-  if (!metaRow || !isImportDatasetType(metaRow.dataset_type)) return;
+  if (!metaRow || !metaRow.csv_content || !isImportDatasetType(metaRow.dataset_type)) return;
   const datasetMeta = getDatasetMeta(metaRow.dataset_type);
   if (datasetMeta.requiresSeason && metaRow.season !== null) {
     await tdb.execute(sql`
@@ -162,7 +165,10 @@ async function runCommitTx(
   const fileRep = report.files[0] ?? { file: preview.file_name, added: 0, changed: 0, missing: [], retired: [] };
   const retiredCount = fileRep.retired?.length ?? 0;
   const unchanged = Math.max(0, parsed.rowCount - fileRep.added - fileRep.changed);
-  await tdb.update(importPreviews).set({ consumedAt: sql`clock_timestamp()` }).where(eq(importPreviews.id, Number(preview.id)));
+  await tdb
+    .update(importPreviews)
+    .set({ consumedAt: sql`clock_timestamp()`, csvContent: null })
+    .where(eq(importPreviews.id, Number(preview.id)));
   await recordAudit(tdb, {
     actorId: auth.value.id, action: 'import.commit', entity: 'import', entityId: preview.file_name, before: null,
     after: { file: preview.file_name, added: fileRep.added, changed: fileRep.changed, unchanged, missing: fileRep.missing.length, retired: retiredCount, contentHash: preview.content_hash },

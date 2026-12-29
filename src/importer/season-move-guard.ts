@@ -2,6 +2,7 @@ import { inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
 import { chunks } from './batch';
+import type { ImporterIssue } from './errors';
 
 export interface MovedRaceDayRef {
   raceDayId: number;
@@ -43,7 +44,7 @@ export async function validateMovedRaceDays(
   db: Db,
   moved: readonly MovedRaceDayRef[],
   opts: { lock?: boolean } = {},
-): Promise<string[]> {
+): Promise<ImporterIssue[]> {
   if (moved.length === 0) return [];
   const dayIds = [...new Set(moved.map((m) => m.raceDayId))].sort((a, b) => a - b);
   if (opts.lock) {
@@ -54,12 +55,18 @@ export async function validateMovedRaceDays(
   const dayMetaRows = await db.select({ id: raceDays.id, slug: raceDays.slug }).from(raceDays).where(inArray(raceDays.id, dayIds));
   const slugById = new Map(dayMetaRows.map((d) => [d.id, d.slug]));
   const blockedIds = await findBlockedMoveIds(db, dayIds);
-  const errors: string[] = [];
+  const issues: ImporterIssue[] = [];
   for (const m of moved) {
     if (blockedIds.has(m.raceDayId)) {
       const daySlug = slugById.get(m.raceDayId) ?? `${m.venueSlug}-${m.onDate}`;
-      errors.push(`${m.file} dòng ${m.line}: không thể đổi ngày hoặc trường đua của giải "${m.raceSlug}" vì ngày đua ${daySlug} đã có vé, đơn hàng hoặc ghế đang giữ`);
+      issues.push({
+        code: 'RACE_DAY_HAS_ORDERS',
+        file: m.file,
+        line: m.line,
+        raceSlug: m.raceSlug,
+        daySlug,
+      });
     }
   }
-  return errors;
+  return issues;
 }

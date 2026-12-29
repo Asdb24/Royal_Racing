@@ -12,6 +12,7 @@ export function ContentTextInput({
   readOnly,
   inputMode,
   placeholder,
+  list,
   type = 'text',
 }: {
   id: string;
@@ -25,6 +26,7 @@ export function ContentTextInput({
   readOnly?: boolean;
   inputMode?: 'text' | 'numeric' | 'decimal' | 'url';
   placeholder?: string;
+  list?: string;
   type?: 'text' | 'url';
 }) {
   return (
@@ -37,6 +39,7 @@ export function ContentTextInput({
         required={required}
         readOnly={readOnly}
         placeholder={placeholder}
+        list={list}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={error ? true : undefined}

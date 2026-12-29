@@ -36,10 +36,8 @@ export function RaceDayStatusPanel({ day }: { day: AdminRaceDayDetail }) {
         <h2 id="race-day-status-heading" className="text-[1.4rem] font-semibold text-ink">
           {t('statusHeading')}
         </h2>
-        <p className="text-[0.9rem] text-muted tabular-nums">
+        <p className="text-base text-muted tabular-nums">
           {t('currentStatusLabel', { status: tStatus(day.status) })}
-          {' · '}
-          {t('statusVersionLabel', { version: day.version })}
         </p>
       </div>
 

@@ -87,24 +87,30 @@ export function checkRetireThresholds(
     if (maxRetire !== undefined) {
       if (retireCount > maxRetire) {
         blocks.push({
+          code: 'RETIRE_MAX_EXCEEDED',
           file: rep.file,
           key: `${retireCount}/${existingCount}`,
           table: rep.file,
           referencedBy: [],
-          reason: `${rep.file}: định gỡ ${retireCount}/${existingCount} dòng, vượt quá --max-retire ${maxRetire}`,
+          retireCount,
+          existingCount,
+          maxRetire,
         });
       }
       continue;
     }
 
     if (retireCount > 10 && retireCount * 20 > existingCount) {
-      const pct = existingCount > 0 ? ((retireCount / existingCount) * 100).toFixed(1) : '100.0';
+      const percent = existingCount > 0 ? ((retireCount / existingCount) * 100).toFixed(1) : '100.0';
       blocks.push({
+        code: 'RETIRE_SAFETY_THRESHOLD',
         file: rep.file,
         key: `${retireCount}/${existingCount}`,
         table: rep.file,
         referencedBy: [],
-        reason: `${rep.file}: định gỡ ${retireCount}/${existingCount} dòng (${pct}%), vượt ngưỡng an toàn (quá 10 dòng và quá 5%); dùng --max-retire ${retireCount} nếu cố ý`,
+        retireCount,
+        existingCount,
+        percent,
       });
     }
   }
@@ -230,13 +236,13 @@ export function buildRaceBlock(
   const referencedBy = [...combined].sort();
   if (isMain && hasDayRefs) {
     return {
+      code: 'RETIRE_MAIN_RACE_REFERENCED',
       file: item.file,
       key: item.key,
       table: 'races',
       referencedBy,
       raceDaySlug: mainMeta.raceDaySlug,
-      reason: `${item.file} [${item.key}] là giải chính của ngày ${mainMeta.raceDaySlug} đang được tham chiếu bởi ${referencedBy.join(', ')}`,
     };
   }
-  return { file: item.file, key: item.key, table: 'races', referencedBy };
+  return { code: 'RETIRE_REFERENCED', file: item.file, key: item.key, table: 'races', referencedBy };
 }

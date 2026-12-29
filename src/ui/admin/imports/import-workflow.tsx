@@ -12,8 +12,23 @@ import type { DatasetMeta, ImportDatasetType } from '@/modules/admin';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { buttonClasses } from '@/ui/button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
+import { CollapsiblePanel } from '../collapsible-panel';
 import { ImportColumnGuide } from './import-column-guide';
 import { ImportPreviewPanel } from './import-preview-panel';
+
+function CommitSuccessBanner({ message }: { message?: string }) {
+  const t = useTranslations('admin.import');
+  return (
+    <div role="status" className="rounded-[6px] border-2 border-turf bg-surface p-5 space-y-3">
+      <h2 className="text-[1.25rem] font-semibold text-ink">{t('commitSuccessHeading')}</h2>
+      <p className="text-base text-ink">{message}</p>
+      <div className="flex flex-wrap gap-3">
+        <Link href="/season" className={buttonClasses('primary')}>{t('viewSeasonLink')}</Link>
+        <Link href="/admin/audit?entity=import" className={buttonClasses('quiet')}>{t('viewAuditLink')}</Link>
+      </div>
+    </div>
+  );
+}
 
 export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] }) {
   const locale = useLocale();
@@ -27,7 +42,9 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
   const [overwriteAdminEdits, setOverwriteAdminEdits] = useState(false);
 
   const meta = datasets.find((d) => d.type === datasetType) ?? datasets[0]!;
+  const datasetLabel = t(`datasets.${datasetType}` as 'datasets.jra-graded');
   const alertRef = useRef<HTMLDivElement>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
   const commitIsLatest = commitState.updatedAt > previewState.updatedAt;
   const activePreview = commitIsLatest ? commitState.preview : previewState.preview;
   const isCommitted = commitIsLatest && commitState.phase === 'committed' && Boolean(commitState.committed);
@@ -35,6 +52,12 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
     ? (commitState.phase === 'error' ? commitState.message : undefined)
     : (previewState.phase === 'error' ? previewState.message : undefined);
   const retireConfirmError = commitIsLatest ? commitState.fieldErrors?.['import-retire-confirm'] : undefined;
+
+  useEffect(() => {
+    if (selectRef.current && selectRef.current.value !== datasetType) {
+      selectRef.current.value = datasetType;
+    }
+  }, [datasetType, previewState.attemptId]);
 
   useEffect(() => {
     if (previewState.attemptId === 0 && commitState.attemptId === 0) return;
@@ -51,16 +74,7 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
 
   return (
     <div className="flex flex-col gap-8">
-      {isCommitted && commitState.committed ? (
-        <div role="status" className="rounded-[6px] border-2 border-turf bg-surface p-5 space-y-3">
-          <h2 className="text-[1.25rem] font-semibold text-ink">{t('commitSuccessHeading')}</h2>
-          <p className="text-base text-ink">{commitState.message}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/season" className={buttonClasses('primary')}>{t('viewSeasonLink')}</Link>
-            <Link href="/admin/audit?entity=import" className={buttonClasses('quiet')}>{t('viewAuditLink')}</Link>
-          </div>
-        </div>
-      ) : null}
+      {isCommitted && commitState.committed ? <CommitSuccessBanner message={commitState.message} /> : null}
 
       {errorMsg ? (
         <div ref={alertRef} tabIndex={-1} role="alert" className="rounded-[6px] border-2 border-finish bg-surface p-4 text-base font-medium text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
@@ -77,6 +91,7 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
           <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-2">
             <Field id="import-dataset" label={t('datasetLabel')} required>
               <select
+                ref={selectRef}
                 id="import-dataset"
                 name="datasetType"
                 value={datasetType}
@@ -141,17 +156,14 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
           <div className="flex flex-wrap items-center gap-3">
             <SubmitButton label={t('previewButton')} pendingLabel={tShared('working')} variant="primary" />
             <a href={`/api/admin/import/template?type=${encodeURIComponent(datasetType)}`} className={buttonClasses('quiet')}>
-              {t('downloadTemplateButton', { type: datasetType })}
+              {t('downloadTemplateButton', { type: datasetLabel })}
             </a>
           </div>
         </form>
 
-        <ImportColumnGuide datasetType={datasetType} columns={meta.columns} />
-        <details className="rounded-[6px] border border-rule bg-surface p-4">
-          <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-medium text-ink">
-            {t('allTemplatesTitle')}
-          </summary>
-          <ul className="mt-2 grid grid-cols-1 gap-2 min-[768px]:grid-cols-3 list-none p-0">
+        <ImportColumnGuide datasetLabel={datasetLabel} columns={meta.columns} />
+        <CollapsiblePanel title={t('allTemplatesTitle')}>
+          <ul className="grid list-none grid-cols-1 gap-2 p-0 min-[768px]:grid-cols-3">
             {datasets.map((item) => (
               <li key={item.type}>
                 <a href={`/api/admin/import/template?type=${encodeURIComponent(item.type)}`} className="inline-flex min-h-[44px] items-center text-base text-ink underline hover:text-turf">
@@ -160,7 +172,7 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
               </li>
             ))}
           </ul>
-        </details>
+        </CollapsiblePanel>
       </section>
 
       {activePreview && !isCommitted ? (

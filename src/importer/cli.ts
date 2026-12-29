@@ -7,6 +7,8 @@ import { getRootErrorMessage } from '@/db/error';
 import * as schema from '@/db/schema';
 import { databaseEnv } from '@/env';
 import { projectSeason } from '@/modules/race-days';
+import { ImporterValidationError } from './errors';
+import { formatImporterIssueVi, formatRetireBlockVi } from './format-vi';
 import { importAll, type ImportReport } from './plan';
 import { notifyCacheRevalidation } from './revalidate';
 
@@ -34,11 +36,7 @@ function formatReport(report: ImportReport): string {
   } else if (report.blocked && report.blocked.length > 0) {
     lines.push('blocked references:');
     for (const b of report.blocked) {
-      lines.push(
-        b.reason
-          ? `  - ${b.reason}`
-          : `  - ${b.file} [${b.key}] (${b.table}) referenced by ${b.referencedBy.join(', ')}`,
-      );
+      lines.push(`  - ${formatRetireBlockVi(b)}`);
     }
     lines.push('status: FAILED (retire blocked)');
   } else {
@@ -157,7 +155,11 @@ const isMain =
 
 if (isMain) {
   runCli().catch((err: unknown) => {
-    console.error(getRootErrorMessage(err));
+    if (err instanceof ImporterValidationError) {
+      console.error(err.issues.map(formatImporterIssueVi).join('\n'));
+    } else {
+      console.error(getRootErrorMessage(err));
+    }
     process.exitCode = 1;
   });
 }

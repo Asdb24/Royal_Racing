@@ -3,6 +3,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { getSupportedTimezones } from '@/lib/timezones';
 import { VenueForm } from '@/ui/admin/content/venue-form';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { buildAdminMetadata, requireAdminPage } from '../../admin-page-data';
@@ -27,7 +28,7 @@ export default async function AdminVenueNewPage({ params }: { params: Promise<{ 
         <p className="rr-prose text-base text-muted">{t('venuesNew.intro')}</p>
       </header>
       <ImpactNotice what={t('venuesPage.impactWhat')} who={t('venuesPage.impactWho')} orders={t('venuesPage.impactOrders')} />
-      <VenueForm />
+      <VenueForm timezones={getSupportedTimezones()} />
     </div>
   );
 }

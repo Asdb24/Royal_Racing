@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ImportPreviewResult } from '@/modules/admin';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
+import { CollapsiblePanel } from '../collapsible-panel';
 import { ImportErrorList } from './import-error-list';
 
 export function ImportPreviewPanel({
@@ -16,6 +17,8 @@ export function ImportPreviewPanel({
   const locale = useLocale();
   const t = useTranslations('admin.import');
   const tShared = useTranslations('admin.shared');
+  const datasetLabel = t(`datasets.${preview.datasetType}` as 'datasets.jra-graded');
+  const datasetDisplay = preview.season ? `${datasetLabel} (${preview.season})` : datasetLabel;
   const needsRetireConfirm = preview.retireMissing && preview.summary.missing.length > 0;
   const hasBlockingMissing = !preview.retireMissing && preview.summary.missing.length > 0;
 
@@ -25,7 +28,7 @@ export function ImportPreviewPanel({
         <h2 id="import-preview-heading" className="text-[1.4rem] font-semibold text-ink">
           {t('step2Heading')}
         </h2>
-        <p className="rr-prose text-base text-muted">{t('step2Intro', { file: preview.fileName })}</p>
+        <p className="rr-prose text-base text-muted">{t('step2Intro', { dataset: datasetDisplay })}</p>
       </div>
 
       <dl className="grid grid-cols-2 gap-4 border-y border-rule py-4 min-[768px]:grid-cols-5">
@@ -54,11 +57,8 @@ export function ImportPreviewPanel({
       <ImportErrorList preview={preview} />
 
       {preview.sampleRows.length > 0 ? (
-        <details className="rounded-[6px] border border-rule bg-surface p-4">
-          <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-semibold text-ink">
-            {t('sampleRowsTitle', { count: preview.sampleRows.length })}
-          </summary>
-          <ul className="mt-2 list-none divide-y divide-rule p-0 text-base">
+        <CollapsiblePanel title={t('sampleRowsTitle', { count: preview.sampleRows.length })}>
+          <ul className="list-none divide-y divide-rule p-0 text-base">
             {preview.sampleRows.map((row) => (
               <li key={`${row.line}-${row.key}`} className="py-2">
                 <span className="font-mono text-muted">#{row.line}</span>{' '}
@@ -67,7 +67,7 @@ export function ImportPreviewPanel({
               </li>
             ))}
           </ul>
-        </details>
+        </CollapsiblePanel>
       ) : null}
 
       {preview.canCommit && preview.previewToken && preview.contentHash ? (

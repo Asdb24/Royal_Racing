@@ -1,21 +1,19 @@
 import { useTranslations } from 'next-intl';
 import type { DatasetColumnSpec } from '@/modules/admin';
+import { CollapsiblePanel } from '../collapsible-panel';
 
 export function ImportColumnGuide({
-  datasetType,
+  datasetLabel,
   columns,
 }: {
-  datasetType: string;
+  datasetLabel: string;
   columns: readonly DatasetColumnSpec[];
 }) {
   const t = useTranslations('admin.import');
 
   return (
-    <details className="rounded-[6px] border border-rule bg-surface p-4">
-      <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-semibold text-ink">
-        {t('columnGuideTitle', { type: datasetType })}
-      </summary>
-      <div className="mt-3 overflow-x-auto">
+    <CollapsiblePanel title={t('columnGuideTitle', { type: datasetLabel })}>
+      <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-base">
           <thead>
             <tr className="border-b border-rule text-muted">
@@ -37,6 +35,6 @@ export function ImportColumnGuide({
           </tbody>
         </table>
       </div>
-    </details>
+    </CollapsiblePanel>
   );
 }

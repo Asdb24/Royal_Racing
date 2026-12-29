@@ -2007,7 +2007,7 @@
           "name": "csv_content",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "db_state_hash": {
           "name": "db_state_hash",
@@ -2082,6 +2082,21 @@
           "columns": [
             {
               "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "import_previews_consumed_idx": {
+          "name": "import_previews_consumed_idx",
+          "columns": [
+            {
+              "expression": "consumed_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
