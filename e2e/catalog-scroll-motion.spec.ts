@@ -83,11 +83,11 @@ test('timeline rail draws down, rewinds up, marks featured/shock, and sticky yea
   }));
 
   await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, Math.round(bounds.top - 500)));
-  await page.waitForTimeout(120);
-  const startScale = await readScaleY(page, '[data-testid="timeline-rail-fill"]');
+  const railScale = () => readScaleY(page, '[data-testid="timeline-rail-fill"]');
+  await expect.poll(railScale).toBeLessThan(0.4);
+  const startScale = await railScale();
 
   await page.evaluate((y) => window.scrollTo(0, y), Math.round(bounds.top + bounds.height * 0.65));
-  const railScale = () => readScaleY(page, '[data-testid="timeline-rail-fill"]');
   await expect.poll(railScale).toBeGreaterThan(startScale + 0.15);
   await expect.poll(() => page.locator('.rr-timeline-item[data-reached="true"]').count()).toBeGreaterThanOrEqual(2);
   const midScale = await railScale();
