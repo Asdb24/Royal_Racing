@@ -25,6 +25,8 @@ export interface FormErrorSummaryProps {
 
 export interface FormStatusBannerProps {
   message?: string;
+  /** Tells two equal messages in a row apart, so the second one is announced too. */
+  attemptId?: number;
   bannerRef?: RefObject<HTMLDivElement | null>;
 }
 
@@ -168,14 +170,14 @@ export function FormErrorSummary({
   );
 }
 
-export function FormStatusBanner({ message, bannerRef }: FormStatusBannerProps) {
+export function FormStatusBanner({ message, attemptId = 0, bannerRef }: FormStatusBannerProps) {
   const localRef = useRef<HTMLDivElement | null>(null);
   const mounted = useSyncExternalStore(
     SUBSCRIBE_NOOP,
     GET_CLIENT_MOUNTED,
     GET_SERVER_MOUNTED,
   );
-  const [initialMessage] = useState(message);
+  const [initial] = useState({ message, attemptId });
 
   const setRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -187,12 +189,13 @@ export function FormStatusBanner({ message, bannerRef }: FormStatusBannerProps) 
     [bannerRef],
   );
 
-  const silenceLive = mounted && Boolean(message) && message !== initialMessage;
+  const isNew = message !== initial.message || attemptId !== initial.attemptId;
+  const silenceLive = mounted && Boolean(message) && isNew;
 
   useEffect(() => {
     if (!silenceLive) return;
     focusElement(localRef.current);
-  }, [silenceLive, message]);
+  }, [silenceLive, message, attemptId]);
 
   return (
     <div

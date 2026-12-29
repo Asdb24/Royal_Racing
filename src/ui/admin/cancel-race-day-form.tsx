@@ -156,6 +156,12 @@ export function CancelRaceDayForm({ preview }: { preview: CancelRaceDayPreview }
   return (
     <div className="flex flex-col gap-6">
       <CancelPreviewSection preview={activePreview} />
+      <FormErrorSummary
+        title={tShared('errorSummaryTitle')}
+        errors={state.errors}
+        summaryRef={summaryRef}
+        fieldLabels={{ [confirmId]: confirmLabel, [noteId]: noteLabel }}
+      />
       <FormStatusBanner message={state.status === 'success' ? state.message : undefined} />
       <CancelIncompleteBanner
         heading={t('cancelIncompleteHeading')}
@@ -180,13 +186,6 @@ export function CancelRaceDayForm({ preview }: { preview: CancelRaceDayPreview }
           <input type="hidden" name="expectedPendingOrders" value={String(activePreview.pendingOrders)} />
           <input type="hidden" name="expectedRefundableOrders" value={String(activePreview.refundableOrders)} />
           <input type="hidden" name="expectedTotals" value={expectedTotals} />
-
-          <FormErrorSummary
-            title={tShared('errorSummaryTitle')}
-            errors={state.errors}
-            summaryRef={summaryRef}
-            fieldLabels={{ [confirmId]: confirmLabel, [noteId]: noteLabel }}
-          />
 
           <Field
             id={confirmId}

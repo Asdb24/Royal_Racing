@@ -2,7 +2,7 @@
 
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
-import { changeRole, checkRoleChange, type ChangeRoleError } from '@/modules/admin';
+import { changeRole, checkRoleChange, readUserRole, type ChangeRoleError } from '@/modules/admin';
 import type { Role } from '@/modules/identity';
 import { adminAuthError, revalidateAdminPaths } from './form-support';
 import {
@@ -36,15 +36,16 @@ export async function changeUserRoleAction(
   const confirmed = readAdminFormString(formData, 'confirmAdminChange').trim() === rawRole;
   const expectedRole = isRole(rawExpected) ? rawExpected : undefined;
 
-  const refuse = (error: ChangeRoleError): AdminActionState => {
-    const values = { role: rawRole };
+  const refuse = async (error: ChangeRoleError): Promise<AdminActionState> => {
+    const values = { userId, role: rawRole };
     if (error === 'UNAUTHENTICATED' || error === 'FORBIDDEN') {
       return adminAuthError(prev, error, tShared, values);
     }
     const stale = error === 'ROLE_CHANGED';
-    if (stale) revalidateAdminPaths(locale, ['/admin/users']);
+    const current = stale ? await readUserRole(db(), viewer, userId) : null;
+    const latestValues = current ? [{ label: t('table.role'), value: tRoles(current) }] : undefined;
     const item = { fieldId: `user-role-${userId}`, message: t(`errors.${error}`) };
-    return makeAdminError(prev, [item], { values, stale });
+    return makeAdminError(prev, [item], { values, stale, latestValues });
   };
 
   // Giving or taking away admin rights is asked twice, but only when it can succeed.
@@ -59,7 +60,7 @@ export async function changeUserRoleAction(
             role: tRoles(rawRole),
           });
     return makeAdminWarning(prev, message, {
-      values: { role: rawRole, pendingConfirmRole: rawRole },
+      values: { userId, role: rawRole, pendingConfirmRole: rawRole },
     });
   }
 
@@ -69,6 +70,6 @@ export async function changeUserRoleAction(
   revalidateAdminPaths(locale, ['/admin/users', '/admin', '/admin/audit']);
   const { name, role: newRole } = result.value;
   return makeAdminSuccess(prev, t('roleUpdated', { name, role: tRoles(newRole) }), {
-    values: { role: newRole },
+    values: { userId, role: newRole },
   });
 }

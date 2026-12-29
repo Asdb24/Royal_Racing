@@ -37,7 +37,7 @@ export function SessionsList({
         errors={state.errors}
         summaryRef={summaryRef}
       />
-      <FormStatusBanner
+      <FormStatusBanner attemptId={state.attemptId}
         message={state.status === 'success' ? state.message : undefined}
       />
 
