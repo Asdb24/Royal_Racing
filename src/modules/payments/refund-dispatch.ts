@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { paymentEvents, refunds } from '@/db/schema';
-import { sanitizeErrorMessage } from '@/modules/outbox';
+import { refundTimesFor, sanitizeErrorMessage } from '@/modules/outbox';
 import type { RefundWebhookEvent } from './events';
 import { getGateway, type PaymentGatewayRegistry } from './gateways';
 
@@ -51,7 +51,8 @@ export async function dispatchRefundToGateway(
   }));
   const updated = await queryRows<{ id: number }>(db, sql`
     UPDATE refunds
-    SET status = ${res.status}::refund_status, gateway_ref = ${res.ref}, failure_confirmed = ${res.status === 'failed'}
+    SET status = ${res.status}::refund_status, gateway_ref = ${res.ref}, failure_confirmed = ${res.status === 'failed'},
+        ${refundTimesFor(res.status)}
     WHERE id = ${Number(row.id)} AND status = 'queued' AND attempt = ${dbAttempt}
     RETURNING id
   `);
@@ -98,7 +99,7 @@ async function applyLockedWebhookUpdate(
     }
     await tdb.execute(sql`
       UPDATE refunds
-      SET status = 'succeeded', failure_confirmed = false,
+      SET status = 'succeeded', failure_confirmed = false, ${refundTimesFor('succeeded')},
           previous_gateway_refs = CASE
             WHEN gateway_ref IS NULL THEN previous_gateway_refs
             WHEN gateway_ref = ANY(previous_gateway_refs) THEN previous_gateway_refs
@@ -112,11 +113,13 @@ async function applyLockedWebhookUpdate(
     return 'UPDATED';
   }
   if (target.status === event.status) return 'DUPLICATE';
-  await tdb.update(refunds).set({
-    status: event.status,
-    failureConfirmed: event.status === 'failed',
-    ...(reasonSuffix ? { note: sql`COALESCE(${refunds.note}, '') || ${reasonSuffix}` } : {}),
-  }).where(eq(refunds.id, refundId));
+  await tdb.execute(sql`
+    UPDATE refunds
+    SET status = ${event.status}::refund_status, failure_confirmed = ${event.status === 'failed'},
+        ${refundTimesFor(event.status)},
+        note = ${reasonSuffix ? sql`COALESCE(note, '') || ${reasonSuffix}` : sql`note`}
+    WHERE id = ${refundId}
+  `);
   if (event.status === 'succeeded') await closeOpenSendRefundOutbox(tdb, refundId);
   return 'UPDATED';
 }

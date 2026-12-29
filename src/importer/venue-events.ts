@@ -3,8 +3,10 @@ import type { Db } from '@/db/client';
 import { horses, venueEventHorses, venueEvents, venues } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
+import type { ImporterIssue } from './errors';
+import { throwImporterIssues } from './format-vi';
 import type { VenueEventRow } from './rows';
-import type { FileImportReport, LoadedVenueEventFile } from './types';
+import type { AdminEditConflict, FileImportReport, LoadedVenueEventFile } from './types';
 import { findEventRenameErrors } from './venue-event-rename';
 import type { VenueRecord } from './venues';
 
@@ -31,6 +33,7 @@ export interface VenueEventFilePlan {
 export interface VenueEventPlan {
   filePlans: VenueEventFilePlan[];
   linkSyncs: VenueEventLinkSync[];
+  adminConflicts: AdminEditConflict[];
 }
 
 const EVENT_UPDATE_SET = {
@@ -46,6 +49,8 @@ const EVENT_UPDATE_SET = {
   bodyVi: sql`excluded.body_vi`,
   featured: sql`excluded.featured`,
   sourceUrl: sql`excluded.source_url`,
+  version: sql`${venueEvents.version} + 1`,
+  editedByAdminAt: sql`NULL`,
 };
 
 function eventKey(venueSlug: string, year: number, titleEn: string): string {
@@ -75,21 +80,11 @@ function isEventChanged(cur: VenueEventRecord, r: VenueEventRow): boolean {
 
 function toEventValues(r: VenueEventRow, venueId: number) {
   return {
-    venueId,
-    year: r.year,
-    onDate: r.on_date,
-    kind: r.kind,
-    titleEn: r.title_en,
-    titleJa: r.title_ja,
-    titleVi: r.title_vi,
-    summaryEn: r.summary_en,
-    summaryJa: r.summary_ja,
-    summaryVi: r.summary_vi,
-    bodyEn: r.body_en,
-    bodyJa: r.body_ja,
-    bodyVi: r.body_vi,
-    featured: r.featured,
-    sourceUrl: r.source_url,
+    venueId, year: r.year, onDate: r.on_date, kind: r.kind,
+    titleEn: r.title_en, titleJa: r.title_ja, titleVi: r.title_vi,
+    summaryEn: r.summary_en, summaryJa: r.summary_ja, summaryVi: r.summary_vi,
+    bodyEn: r.body_en, bodyJa: r.body_ja, bodyVi: r.body_vi,
+    featured: r.featured, sourceUrl: r.source_url,
   };
 }
 
@@ -127,35 +122,36 @@ export function validateVenueEventRefs(
   files: readonly LoadedVenueEventFile[],
   venueCountryBySlug: ReadonlyMap<string, 'US' | 'JP'>,
   availableHorseSlugs: ReadonlySet<string>,
-): string[] {
-  const errors: string[] = [];
+): ImporterIssue[] {
+  const issues: ImporterIssue[] = [];
   for (const ef of files) {
     const target = expectedCountry(ef.file);
     for (const row of ef.rows) {
       const country = venueCountryBySlug.get(row.data.venue_slug);
       if (!country) {
-        errors.push(`${ef.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`);
+        issues.push({ code: 'VENUE_NOT_FOUND', file: ef.file, line: row.line, venueSlug: row.data.venue_slug });
       } else if (country !== target) {
-        errors.push(`${ef.file} dòng ${row.line}: trường đua "${row.data.venue_slug}" thuộc ${country}, cần ${target}`);
+        issues.push({ code: 'VENUE_COUNTRY_MISMATCH', file: ef.file, line: row.line, venueSlug: row.data.venue_slug, actual: country, expected: target });
       }
       for (const horseSlug of row.data.horse_slugs) {
         if (!availableHorseSlugs.has(horseSlug)) {
-          errors.push(`${ef.file} dòng ${row.line}: horse_slug "${horseSlug}" không tồn tại`);
+          issues.push({ code: 'HORSE_NOT_FOUND', file: ef.file, line: row.line, horseSlug });
         }
       }
     }
   }
-  return errors;
+  return issues;
 }
 
 export function planVenueEvents(
   existing: ExistingVenueEvents,
   files: readonly LoadedVenueEventFile[],
-  opts?: { retireMissing?: boolean },
+  opts?: { retireMissing?: boolean; overwriteAdminEdits?: boolean },
 ): VenueEventPlan {
   const filePlans: VenueEventFilePlan[] = [];
   const linkSyncs: VenueEventLinkSync[] = [];
-  const renameErrors: string[] = [];
+  const renameIssues: ImporterIssue[] = [];
+  const adminConflicts: AdminEditConflict[] = [];
 
   for (const ef of files) {
     const target = expectedCountry(ef.file);
@@ -164,7 +160,7 @@ export function planVenueEvents(
       .filter((k) => existing.countryByKey.get(k) === target && !incomingKeys.has(k))
       .sort();
     if (!opts?.retireMissing) {
-      renameErrors.push(...findEventRenameErrors(ef, existing, missing));
+      renameIssues.push(...findEventRenameErrors(ef, existing, missing));
     }
 
     const eventsToUpsert: ParsedCsvRow<VenueEventRow>[] = [];
@@ -186,16 +182,20 @@ export function planVenueEvents(
       const toRemoveSlugs = [...prev].filter((s) => !desired.has(s));
       const linksChanged = toAddSlugs.length > 0 || toRemoveSlugs.length > 0;
       const fieldsChanged = isEventChanged(cur, r);
-      if (fieldsChanged) eventsToUpsert.push(entry);
+      if ((fieldsChanged || linksChanged) && cur.editedByAdminAt !== null && !opts?.overwriteAdminEdits) {
+        adminConflicts.push({ file: ef.file, line: entry.line, key, table: 'venue_events' });
+        continue;
+      }
+      if (fieldsChanged || (linksChanged && cur.editedByAdminAt !== null && opts?.overwriteAdminEdits)) eventsToUpsert.push(entry);
       if (linksChanged) linkSyncs.push({ key, toAddSlugs, toRemoveSlugs });
       if (fieldsChanged || linksChanged) changed++;
     }
     filePlans.push({ report: { file: ef.file, added, changed, missing }, eventsToUpsert });
   }
-  if (renameErrors.length > 0) {
-    throw new Error(renameErrors.join('\n'));
+  if (renameIssues.length > 0) {
+    throwImporterIssues(renameIssues);
   }
-  return { filePlans, linkSyncs };
+  return { filePlans, linkSyncs, adminConflicts };
 }
 
 async function upsertVenueEvents(

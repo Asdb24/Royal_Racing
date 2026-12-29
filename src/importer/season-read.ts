@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import { chunks } from './batch';
+import type { ImporterIssue } from './errors';
 import { isRaceDayLocked, type RaceDayStatus } from './race-day-lock';
 import { DISCIPLINE_BY_SOURCE_GROUP, type Discipline, type RaceRow, type SourceGroup } from './rows';
 import type { LoadedSeasonFile } from './types';
@@ -109,30 +110,36 @@ export interface VenueRefMeta {
 export function validateSeasonRefs(
   seasonFiles: readonly LoadedSeasonFile[],
   venueMetaBySlug: ReadonlyMap<string, VenueRefMeta>,
-): string[] {
-  const errors: string[] = [];
-  const seenBySeason = new Map<string, string>();
+): ImporterIssue[] {
+  const issues: ImporterIssue[] = [];
+  const seenBySeason = new Map<string, { file: string; line: number }>();
   for (const sf of seasonFiles) {
     const expected = DISCIPLINE_BY_SOURCE_GROUP[sf.sourceGroup];
     for (const row of sf.rows) {
       const slugKey = `${sf.season}|${row.data.slug}`;
       const prev = seenBySeason.get(slugKey);
       if (prev !== undefined) {
-        errors.push(`${sf.file} dòng ${row.line}: trùng slug giải "${row.data.slug}" trong mùa ${sf.season} (đã gặp ở ${prev})`);
+        issues.push({
+          code: 'DUPLICATE_KEY', file: sf.file, line: row.line, key: row.data.slug,
+          firstLine: prev.line, firstFile: prev.file,
+        });
       } else {
-        seenBySeason.set(slugKey, `${sf.file} dòng ${row.line}`);
+        seenBySeason.set(slugKey, { file: sf.file, line: row.line });
       }
       const meta = venueMetaBySlug.get(row.data.venue_slug);
       if (!meta) {
-        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`);
+        issues.push({ code: 'VENUE_NOT_FOUND', file: sf.file, line: row.line, venueSlug: row.data.venue_slug });
       } else if (meta.status === 'closed' || meta.status === 'suspended') {
-        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" đang ${meta.status}`);
+        issues.push({ code: 'VENUE_INACTIVE', file: sf.file, line: row.line, venueSlug: row.data.venue_slug, status: meta.status });
       } else if (!meta.disciplines.includes(expected)) {
-        errors.push(`${sf.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" có hình thức ${meta.disciplines.join(';')}, cần ${expected}`);
+        issues.push({
+          code: 'VENUE_DISCIPLINE_MISMATCH', file: sf.file, line: row.line,
+          venueSlug: row.data.venue_slug, actual: meta.disciplines.join(';'), expected,
+        });
       }
     }
   }
-  return errors;
+  return issues;
 }
 
 export async function checkStartsAtChanges(

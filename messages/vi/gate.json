@@ -1,0 +1,116 @@
+{
+  "gate": {
+    "metaTitle": "Soát vé tại cổng · Royal Racing",
+    "metaDescription": "Quét mã QR hoặc nhập mã vé để kiểm tra vào cổng.",
+    "heading": "Soát vé tại cổng",
+    "shift": {
+      "heading": "Chọn ca trực cổng",
+      "intro": "Chọn ngày đua đang mở cổng và cổng bạn phụ trách.",
+      "dayLabel": "Ngày đua",
+      "gateLabel": "Cổng",
+      "gatePlaceholder": "Ví dụ: Cổng chính",
+      "gatePresetsLabel": "Cổng thường dùng",
+      "presetMain": "Cổng chính",
+      "presetA": "Cổng A",
+      "presetB": "Cổng B",
+      "presetNorth": "Cổng Bắc",
+      "start": "Bắt đầu soát vé",
+      "change": "Đổi ca trực",
+      "emptyTitle": "Hiện chưa có cổng nào mở",
+      "emptyBody": "Hãy nhờ quản trị viên mở cổng cho ngày đua trước khi đón khách.",
+      "closedWarning": "Cổng của ngày đua này hiện không mở. Vui lòng chọn ngày đua đang mở."
+    },
+    "stats": {
+      "label": "Đã vào cổng",
+      "count": "{admitted} / {total}"
+    },
+    "toggles": {
+      "sound": "Âm thanh",
+      "vibrate": "Rung",
+      "on": "Bật",
+      "off": "Tắt"
+    },
+    "camera": {
+      "heading": "Quét bằng camera",
+      "start": "Mở camera",
+      "stop": "Tắt camera",
+      "hint": "Hướng camera sau vào mã QR của khách.",
+      "starting": "Đang mở camera...",
+      "scanning": "Đang tìm mã QR...",
+      "switching": "Không dùng được camera. Hãy nhập mã vé ở ô bên dưới.",
+      "errors": {
+        "insecureContext": "Camera cần kết nối HTTPS an toàn. Vui lòng nhập mã vé bên dưới.",
+        "noCamera": "Không tìm thấy camera trên thiết bị này. Vui lòng nhập mã vé bên dưới.",
+        "permissionDenied": "Chưa được cấp quyền camera. Hãy cấp quyền hoặc nhập mã vé bên dưới.",
+        "generic": "Không mở được camera. Vui lòng nhập mã vé bên dưới."
+      }
+    },
+    "manual": {
+      "heading": "Nhập mã vé",
+      "label": "Mã vé",
+      "placeholder": "T23456789ABC",
+      "hint": "Dán hoặc nhập mã vé 12 ký tự hoặc chuỗi QR đã ký.",
+      "submit": "Kiểm tra vé",
+      "checking": "Đang kiểm tra..."
+    },
+    "stands": {
+      "bend": "Khán đài khúc cua",
+      "main": "Khán đài chính",
+      "finish": "Khán đài đích",
+      "standing": "Vé đứng tự do"
+    },
+    "result": {
+      "admitted": {
+        "title": "Mời vào",
+        "deduplicated": "Lượt quét này đã được ghi nhận trước đó. Mời khách vào."
+      },
+      "alreadyUsed": {
+        "title": "Vé đã sử dụng",
+        "description": "Vé này đã được soát vào cổng. Không cho vào thêm lần nữa.",
+        "previousGate": "Cổng vào trước",
+        "previousTime": "Giờ vào trước",
+        "unknown": "Không có dữ liệu"
+      },
+      "wrongDay": {
+        "title": "Sai ngày đua",
+        "description": "Vé này thuộc một ngày đua khác.",
+        "ticketVenue": "Trường đua trên vé",
+        "ticketDate": "Ngày đua trên vé"
+      },
+      "invalid": {
+        "title": "Vé không hợp lệ",
+        "description": "Không cho khách vào khi chưa có vé hợp lệ.",
+        "reasons": {
+          "EMPTY_CODE": "Vui lòng nhập hoặc quét mã vé.",
+          "INVALID_FORMAT": "Định dạng mã vé không hợp lệ.",
+          "INVALID_SIGNATURE": "Không xác thực được mã QR này.",
+          "TICKET_NOT_FOUND": "Không tìm thấy vé khớp với mã này.",
+          "STALE_QR": "Mã QR này đã cũ. Nhờ khách mở lại vé của họ.",
+          "TICKET_CANCELLED": "Vé này đã bị huỷ và không còn hiệu lực."
+        }
+      },
+      "networkError": {
+        "title": "Chưa ghi nhận",
+        "warning": "Không kết nối được máy chủ. Không cho khách vào cho đến khi xác nhận thành công.",
+        "retry": "Thử lại lượt quét này"
+      },
+      "authError": {
+        "title": "Tạm dừng soát vé",
+        "UNAUTHENTICATED": "Vui lòng đăng nhập lại để tiếp tục soát vé.",
+        "FORBIDDEN": "Tài khoản của bạn không còn quyền nhân viên cổng.",
+        "GATE_NOT_OPEN": "Cổng này đã đóng. Hãy chọn một ngày đua đang mở.",
+        "RACE_DAY_NOT_FOUND": "Không tìm thấy ngày đua này.",
+        "INVALID_GATE": "Vui lòng nhập tên cổng hợp lệ."
+      },
+      "fields": {
+        "code": "Mã vé",
+        "stand": "Khán đài",
+        "seat": "Ghế",
+        "generalAdmission": "Vé đứng tự do",
+        "gate": "Cổng",
+        "checkedInAt": "Giờ kiểm tra"
+      },
+      "next": "Quét vé tiếp theo"
+    }
+  }
+}

@@ -77,6 +77,8 @@
       "succeeded": "Refunded",
       "failed": "Action needed"
     },
+    "refundCompletedOn": "Completed on {date}",
+    "refundNoTimeRecorded": "No time recorded",
     "documentsHeading": "Invoices and adjustment notes",
     "documentsHint": "PDF files open in your current viewing language.",
     "downloadInvoice": "Download invoice {number} (PDF)",

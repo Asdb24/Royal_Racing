@@ -100,6 +100,10 @@ function registerGroupTests(group: MessageGroup): void {
           for (const pattern of bannedPatterns) {
             expect(pattern.test(value), `${locale}/${group}.${key} matched ${pattern}`).toBe(false);
           }
+          if (group === 'admin' || group === 'gate') {
+            expect(value.includes('\u2014'), `${locale}/${group}.${key} must not contain em dash: "${value}"`).toBe(false);
+            expect(value.includes('\u2013'), `${locale}/${group}.${key} must not contain en dash: "${value}"`).toBe(false);
+          }
         }
       }
     });

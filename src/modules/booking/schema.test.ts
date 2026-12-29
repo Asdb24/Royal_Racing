@@ -280,26 +280,33 @@ describe('booking foreign key restrict protection', () => {
 });
 
 describe('booking importer coexistence with orders', () => {
-  it('allows importer to re-run and skip empty tentative race_day that still has an order', async () => {
+  it('keeps a race where it is while its day has a paid order, and keeps the old day for a refunded one', async () => {
+    const now = new Date('2026-12-01T00:00:00Z');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-reimport-order-'));
+    const writeSeason = (onDate: string, dateStatus: 'tentative' | 'confirmed') =>
+      writeFixtureFile(
+        dir,
+        'seasons/2027/jra-listed.csv',
+        `${RACES_HEADER}\njunior-cup,Junior Cup,ジュニアカップ,nakayama,${onDate},${dateStatus},L,,turf,1600,false,,https://jra.jp/2027\n`,
+      );
+    const readDays = () => db.select({ slug: raceDays.slug, status: raceDays.status }).from(raceDays).orderBy(raceDays.slug);
     try {
       seedMinimalSeason(dir);
-      writeFixtureFile(
-        dir,
-        'seasons/2027/jra-listed.csv',
-        [RACES_HEADER, 'junior-cup,Junior Cup,ジュニアカップ,nakayama,2027-01-04,tentative,L,,turf,1600,false,,https://jra.jp/2027'].join('\n') + '\n',
-      );
-      expect((await importAll(db, dir, { write: true })).ok).toBe(true);
+      writeSeason('2027-01-04', 'tentative');
+      expect((await importAll(db, dir, { write: true, now })).ok).toBe(true);
       await seedPaidOrderOnDay('nakayama-2027-01-04', 'u-imp');
+      const daysBefore = await readDays();
 
-      writeFixtureFile(
-        dir,
-        'seasons/2027/jra-listed.csv',
-        [RACES_HEADER, 'junior-cup,Junior Cup,ジュニアカップ,nakayama,2027-01-11,confirmed,L,,turf,1600,false,,https://jra.jp/2027'].join('\n') + '\n',
-      );
-      expect((await importAll(db, dir, { write: true })).ok).toBe(true);
-      expect(await db.select().from(orders)).toHaveLength(1);
+      writeSeason('2027-01-11', 'confirmed');
+      await expect(importAll(db, dir, { write: true, now })).rejects.toThrow(/junior-cup.*nakayama-2027-01-04/);
+      expect(await readDays()).toEqual(daysBefore);
       expect(await db.select().from(seatClaims)).toHaveLength(1);
+
+      await db.delete(seatClaims);
+      await db.update(orders).set({ status: 'refunded' });
+      expect((await importAll(db, dir, { write: true, now })).ok).toBe(true);
+      expect(await db.select().from(orders)).toHaveLength(1);
+      expect(await readDays()).toContainEqual({ slug: 'nakayama-2027-01-04', status: 'cancelled' });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

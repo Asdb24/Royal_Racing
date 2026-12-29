@@ -26,7 +26,8 @@ export interface OrderViewPayment {
 export interface OrderViewRefund {
   id: number; amountMinor: number;
   reason: 'customer' | 'admin' | 'race_day_cancelled' | 'late_payment' | 'amount_mismatch';
-  status: 'queued' | 'sent' | 'succeeded' | 'failed'; createdAt: Date;
+  status: 'queued' | 'sent' | 'succeeded' | 'failed';
+  succeededAt: Date | null; lastFailedAt: Date | null; createdAt: Date;
 }
 export interface OrderViewInvoice {
   number: string; kind: 'invoice' | 'adjustment'; totalMinor: number; currency: Currency; issuedAt: Date;
@@ -66,7 +67,8 @@ async function loadOrderRelations(db: Db, orderId: number) {
       cardLast4: payments.cardLast4, paidAt: payments.paidAt,
     }).from(payments).where(eq(payments.orderId, orderId)).orderBy(desc(payments.id)),
     db.select({
-      id: refunds.id, amountMinor: refunds.amountMinor, reason: refunds.reason, status: refunds.status, createdAt: refunds.createdAt,
+      id: refunds.id, amountMinor: refunds.amountMinor, reason: refunds.reason, status: refunds.status,
+      succeededAt: refunds.succeededAt, lastFailedAt: refunds.lastFailedAt, createdAt: refunds.createdAt,
     }).from(refunds).where(eq(refunds.orderId, orderId)).orderBy(desc(refunds.id)),
     db.select({
       number: invoices.number, kind: invoices.kind, totalMinor: invoices.totalMinor, currency: invoices.currency, issuedAt: invoices.issuedAt,

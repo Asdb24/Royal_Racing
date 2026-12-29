@@ -4,8 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { localizedPath } from '@/i18n/paths';
+import { requireActor } from '@/modules/access';
 import {
-  requireActor,
   updateSettings,
   type AdminSettingsValues,
   type SettingsFieldKey,

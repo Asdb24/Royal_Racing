@@ -1,3 +1,4 @@
+import type { ImporterIssue } from './errors';
 import type { LoadedVenueEventFile } from './types';
 import type { ExistingVenueEvents, VenueEventRecord } from './venue-events';
 
@@ -9,7 +10,7 @@ export function findEventRenameErrors(
   ef: LoadedVenueEventFile,
   existing: ExistingVenueEvents,
   missingKeys: readonly string[],
-): string[] {
+): ImporterIssue[] {
   const missingByVenueYear = new Map<string, Array<{ event: VenueEventRecord; key: string }>>();
   for (const key of missingKeys) {
     const event = existing.byKey.get(key)!;
@@ -20,7 +21,7 @@ export function findEventRenameErrors(
     missingByVenueYear.set(groupKey, list);
   }
 
-  const errors: string[] = [];
+  const issues: ImporterIssue[] = [];
   for (const entry of ef.rows) {
     const r = entry.data;
     if (existing.byKey.has(eventKey(r.venue_slug, r.year, r.title_en))) continue;
@@ -33,10 +34,16 @@ export function findEventRenameErrors(
         event.kind === r.kind,
     );
     if (match) {
-      errors.push(
-        `${ef.file} dòng ${entry.line}: phát hiện đổi title_en sự kiện (${r.venue_slug}, ${r.year}) từ "${match.event.titleEn}" sang "${r.title_en}" (khoá duy nhất là venue_id + year + title_en; hãy xử lý đổi tên rõ ràng để tránh tạo bản trùng)`,
-      );
+      issues.push({
+        code: 'EVENT_RENAME_DETECTED',
+        file: ef.file,
+        line: entry.line,
+        venueSlug: r.venue_slug,
+        year: r.year,
+        oldTitle: match.event.titleEn,
+        newTitle: r.title_en,
+      });
     }
   }
-  return errors;
+  return issues;
 }

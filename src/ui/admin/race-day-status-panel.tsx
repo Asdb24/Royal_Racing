@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { changeRaceDayStatusAction } from '@/app/[locale]/admin/_actions/race-day-actions';
 import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types';
+import { Link } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import type { AdminRaceDayDetail, RaceDayStatus } from '@/modules/admin';
@@ -35,10 +36,8 @@ export function RaceDayStatusPanel({ day }: { day: AdminRaceDayDetail }) {
         <h2 id="race-day-status-heading" className="text-[1.4rem] font-semibold text-ink">
           {t('statusHeading')}
         </h2>
-        <p className="text-[0.9rem] text-muted tabular-nums">
+        <p className="text-base text-muted tabular-nums">
           {t('currentStatusLabel', { status: tStatus(day.status) })}
-          {' · '}
-          {t('statusVersionLabel', { version: day.version })}
         </p>
       </div>
 
@@ -79,6 +78,10 @@ export function RaceDayStatusPanel({ day }: { day: AdminRaceDayDetail }) {
           {day.onSaleBlockReasons.includes('NO_PRICES') ? <li>{t('blockedNoPrices')}</li> : null}
           {day.onSaleBlockReasons.includes('PAST_CUTOFF') ? <li>{t('blockedPastCutoff')}</li> : null}
         </ul>
+      ) : null}
+
+      {day.allowedTransitions.includes('finished') && day.finishBlockedBeforeStart ? (
+        <p className="text-[0.9rem] font-medium text-finish">{t('blockedBeforeFirstRace')}</p>
       ) : null}
 
       {day.allowedTransitions.length === 0 ? (
@@ -131,7 +134,19 @@ export function RaceDayStatusPanel({ day }: { day: AdminRaceDayDetail }) {
         </div>
       )}
 
-      <p className="text-[0.9rem] text-muted">{t('cancelNote')}</p>
+      {day.status !== 'finished' ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
+          <p className="text-[0.9rem] text-muted">{t('cancelNote')}</p>
+          <Link
+            href={`/admin/race-days/${day.slug}/cancel`}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[6px] border-2 border-finish bg-surface px-4 text-base font-medium text-finish no-underline hover:bg-finish hover:text-paper"
+          >
+            {day.status === 'cancelled' ? t('resumeCancelLink') : t('cancelRaceDayLink')}
+          </Link>
+        </div>
+      ) : (
+        <p className="text-[0.9rem] text-muted">{t('cancelNote')}</p>
+      )}
     </section>
   );
 }

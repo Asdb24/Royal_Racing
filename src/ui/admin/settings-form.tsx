@@ -115,11 +115,7 @@ export function SettingsForm({ initial }: { initial: AdminSettingsSnapshot }) {
         </div>
       ) : null}
 
-      <p className="text-[0.9rem] text-muted">
-        {tShared('requiredHint')}
-        {' · '}
-        <span className="tabular-nums">{t('versionLabel', { version: currentVersion })}</span>
-      </p>
+      <p className="text-base text-muted">{tShared('requiredHint')}</p>
 
       <section aria-labelledby="hold-settings-heading" className="flex flex-col gap-5 border-t border-rule pt-6">
         <h2 id="hold-settings-heading" className="text-[1.4rem] font-semibold text-ink">

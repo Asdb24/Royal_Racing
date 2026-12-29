@@ -1,8 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { lockAndVerifyActor, requireActor } from '@/modules/admin';
+import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import type { Viewer } from '@/modules/identity';
-import { archivedGatewayRefs, enqueue } from '@/modules/outbox';
+import { archivedGatewayRefs, enqueue, refundTimesFor } from '@/modules/outbox';
 import { getGateway, type PaymentGatewayRegistry } from './gateways';
 import { inspectRefundOnGateway, type RefundGatewayCheckResult } from './refund-gateway-check';
 import { formatRefundIdempotencyKey } from './refunds-ops';
@@ -21,6 +21,16 @@ export type RetryFailedRefundError =
 export type RetryFailedRefundResult =
   | { ok: true; value: { attempt: number; idempotencyKey: string } }
   | { ok: false; error: RetryFailedRefundError };
+
+export interface RefundRetryChange {
+  status: 'queued' | 'sent' | 'succeeded';
+  attempt: number;
+}
+
+export interface RetryFailedRefundHooks {
+  /** Runs in the transaction that changed the refund, also when the gateway had already paid it. */
+  onChangeTx?: (tdb: Db, change: RefundRetryChange) => Promise<void>;
+}
 
 interface RefundLookupRow {
   id: number;
@@ -64,6 +74,7 @@ async function settleRemoteFoundTx(
     UPDATE refunds
     SET status = ${targetStatus}::refund_status,
         failure_confirmed = false,
+        ${refundTimesFor(targetStatus)},
         previous_gateway_refs = CASE
           WHEN gateway_ref IS NULL OR gateway_ref = ${remote.ref} THEN previous_gateway_refs
           WHEN gateway_ref = ANY(previous_gateway_refs) THEN previous_gateway_refs
@@ -115,6 +126,7 @@ export async function retryFailedRefund(
   actor: Viewer | null,
   refundId: number,
   gateways: PaymentGatewayRegistry,
+  hooks?: RetryFailedRefundHooks,
 ): Promise<RetryFailedRefundResult> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
@@ -157,8 +169,12 @@ export async function retryFailedRefund(
       return { ok: false as const, error: 'LOOKUP_UNAVAILABLE' as const };
     }
     if (remote.state === 'found' && remote.result.status !== 'failed') {
-      return settleRemoteFoundTx(tdb, Number(row.id), remote.result);
+      const settled = await settleRemoteFoundTx(tdb, Number(row.id), remote.result);
+      await hooks?.onChangeTx?.(tdb, { status: remote.result.status, attempt: Number(row.attempt) });
+      return settled;
     }
-    return queueRetryAfterCheckTx(tdb, row, remote.state === 'found' ? remote.result.ref : null);
+    const queued = await queueRetryAfterCheckTx(tdb, row, remote.state === 'found' ? remote.result.ref : null);
+    if (queued.ok) await hooks?.onChangeTx?.(tdb, { status: 'queued', attempt: queued.value.attempt });
+    return queued;
   });
 }

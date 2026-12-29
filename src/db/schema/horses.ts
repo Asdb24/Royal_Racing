@@ -7,6 +7,7 @@ import {
   integer,
   pgTable,
   text,
+  timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { countryEnum, horseSexEnum, silkPatternEnum } from './enums';
@@ -30,6 +31,8 @@ export const horses = pgTable(
     silkColorA: text().notNull(),
     silkColorB: text().notNull(),
     sourceUrl: text().notNull(),
+    version: integer().notNull().default(1),
+    editedByAdminAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     check('horses_source_url_http', sql`${table.sourceUrl} ~ '^https?://[^/\\s]+\\S*$'`),
@@ -50,6 +53,7 @@ export const horses = pgTable(
       'horses_record_as_of_active',
       sql`NOT ${table.active} OR ${table.recordAsOf} IS NOT NULL`,
     ),
+    check('horses_version_positive', sql`${table.version} >= 1`),
   ],
 );
 

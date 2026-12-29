@@ -3,6 +3,7 @@ import type { Db } from '@/db/client';
 import { horseTitles, horses } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
+import type { ImporterIssue } from './errors';
 import type { HorseRow, HorseTitleRow } from './rows';
 
 export type HorseRecord = typeof horses.$inferSelect;
@@ -17,6 +18,7 @@ export interface HorsePlan {
   changed: number;
   missing: string[];
   toWrite: ParsedCsvRow<HorseRow>[];
+  adminConflicts: Array<{ key: string; line: number }>;
 }
 
 export interface ExistingHorseTitle {
@@ -68,10 +70,12 @@ export async function readHorses(db: Db): Promise<ExistingHorses> {
 export function planHorses(
   existing: ExistingHorses,
   incoming: readonly ParsedCsvRow<HorseRow>[],
+  opts?: { overwriteAdminEdits?: boolean },
 ): HorsePlan {
   const incomingSlugs = new Set(incoming.map((r) => r.data.slug));
   const missing = [...existing.bySlug.keys()].filter((s) => !incomingSlugs.has(s)).sort();
   const toWrite: ParsedCsvRow<HorseRow>[] = [];
+  const adminConflicts: Array<{ key: string; line: number }> = [];
   let added = 0;
   let changed = 0;
 
@@ -81,12 +85,16 @@ export function planHorses(
       added++;
       toWrite.push(entry);
     } else if (isHorseChanged(cur, entry.data)) {
+      if (cur.editedByAdminAt !== null && !opts?.overwriteAdminEdits) {
+        adminConflicts.push({ key: entry.data.slug, line: entry.line });
+        continue;
+      }
       changed++;
       toWrite.push(entry);
     }
   }
 
-  return { added, changed, missing, toWrite };
+  return { added, changed, missing, toWrite, adminConflicts };
 }
 
 const HORSE_UPDATE_SET = {
@@ -104,6 +112,8 @@ const HORSE_UPDATE_SET = {
   silkColorA: sql`excluded.silk_color_a`,
   silkColorB: sql`excluded.silk_color_b`,
   sourceUrl: sql`excluded.source_url`,
+  version: sql`${horses.version} + 1`,
+  editedByAdminAt: sql`NULL`,
 };
 
 function toHorseValues(r: HorseRow) {
@@ -177,16 +187,14 @@ export async function readHorseTitles(db: Db): Promise<Map<string, ExistingHorse
 export function validateHorseTitleRefs(
   incoming: readonly ParsedCsvRow<HorseTitleRow>[],
   availableHorseSlugs: ReadonlySet<string>,
-): string[] {
-  const errors: string[] = [];
+): ImporterIssue[] {
+  const issues: ImporterIssue[] = [];
   for (const row of incoming) {
     if (!availableHorseSlugs.has(row.data.horse_slug)) {
-      errors.push(
-        `horse-titles.csv dòng ${row.line}: horse_slug "${row.data.horse_slug}" không tồn tại`,
-      );
+      issues.push({ code: 'HORSE_NOT_FOUND', file: 'horse-titles.csv', line: row.line, horseSlug: row.data.horse_slug });
     }
   }
-  return errors;
+  return issues;
 }
 
 export function planHorseTitles(

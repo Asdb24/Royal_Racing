@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { imports } from '@/db/schema';
+import { findAdminProtectedRetireBlocks } from './admin-edit-guard';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
 import { executeRetirements } from './retire-exec';
 import { checkRetireThresholds, loadMainRaceByDay } from './retire-safety';
@@ -51,12 +52,15 @@ export async function runRetireTx(
   nowIso: string,
   write: boolean,
   maxRetire?: number,
+  overwriteAdminEdits = false,
 ): Promise<ImportReport> {
   const thresholdBlocks = checkRetireThresholds(planned, maxRetire);
-  if (thresholdBlocks.length > 0) {
+  const adminBlocks = overwriteAdminEdits ? [] : await findAdminProtectedRetireBlocks(tdb, planned);
+  const preBlocks = [...thresholdBlocks, ...adminBlocks];
+  if (preBlocks.length > 0) {
     const abortedFiles = nothingWritten(planned);
     if (write) await logImports(tdb, abortedFiles, false);
-    return { files: abortedFiles, ok: false, blocked: thresholdBlocks };
+    return { files: abortedFiles, ok: false, blocked: preBlocks };
   }
 
   const targets = buildRetireTargets(planned);

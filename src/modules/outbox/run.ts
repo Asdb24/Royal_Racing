@@ -92,6 +92,7 @@ async function markDeadRefundFailed(
         UPDATE refunds
         SET status = 'failed',
             failure_confirmed = false,
+            last_failed_at = clock_timestamp(),
             note = CASE
               WHEN note IS NULL OR btrim(note) = '' THEN ${noteTag}
               ELSE note || ' ' || ${noteTag}

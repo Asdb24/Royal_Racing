@@ -1,0 +1,116 @@
+{
+  "gate": {
+    "metaTitle": "Gate check-in · Royal Racing",
+    "metaDescription": "Scan or enter ticket codes to admit guests at an open gate.",
+    "heading": "Gate check-in",
+    "shift": {
+      "heading": "Select your gate shift",
+      "intro": "Choose an open race day and the gate you are working at.",
+      "dayLabel": "Race day",
+      "gateLabel": "Gate",
+      "gatePlaceholder": "For example: Main Gate",
+      "gatePresetsLabel": "Common gates",
+      "presetMain": "Main Gate",
+      "presetA": "Gate A",
+      "presetB": "Gate B",
+      "presetNorth": "North Gate",
+      "start": "Start scanning",
+      "change": "Change shift",
+      "emptyTitle": "No gates are open right now",
+      "emptyBody": "Ask an administrator to open a race day gate before admitting guests.",
+      "closedWarning": "This race day gate is not open. Select an open race day to continue."
+    },
+    "stats": {
+      "label": "Admitted",
+      "count": "{admitted} / {total}"
+    },
+    "toggles": {
+      "sound": "Sound",
+      "vibrate": "Vibrate",
+      "on": "On",
+      "off": "Off"
+    },
+    "camera": {
+      "heading": "Camera scanner",
+      "start": "Start camera",
+      "stop": "Stop camera",
+      "hint": "Point the rear camera at the guest's QR code.",
+      "starting": "Starting camera...",
+      "scanning": "Scanning for a QR code...",
+      "switching": "Camera unavailable. Use the ticket code box below.",
+      "errors": {
+        "insecureContext": "Camera requires a secure HTTPS connection. Enter the ticket code below.",
+        "noCamera": "No camera was found on this device. Enter the ticket code below.",
+        "permissionDenied": "Camera permission was denied. Allow camera access or enter the ticket code below.",
+        "generic": "Could not start the camera. Enter the ticket code below."
+      }
+    },
+    "manual": {
+      "heading": "Enter ticket code",
+      "label": "Ticket code",
+      "placeholder": "T23456789ABC",
+      "hint": "Paste or type the 12-character ticket code or signed QR text.",
+      "submit": "Check ticket",
+      "checking": "Checking..."
+    },
+    "stands": {
+      "bend": "Bend stand",
+      "main": "Main stand",
+      "finish": "Finish stand",
+      "standing": "General admission"
+    },
+    "result": {
+      "admitted": {
+        "title": "Admit guest",
+        "deduplicated": "Already recorded for this scan. Guest admitted."
+      },
+      "alreadyUsed": {
+        "title": "Already used",
+        "description": "This ticket has already been admitted. Do not admit again.",
+        "previousGate": "First gate",
+        "previousTime": "First check-in",
+        "unknown": "Not recorded"
+      },
+      "wrongDay": {
+        "title": "Wrong race day",
+        "description": "This ticket is for a different race day.",
+        "ticketVenue": "Ticket venue",
+        "ticketDate": "Ticket date"
+      },
+      "invalid": {
+        "title": "Invalid ticket",
+        "description": "Do not admit this guest until a valid ticket is shown.",
+        "reasons": {
+          "EMPTY_CODE": "Enter or scan a ticket code.",
+          "INVALID_FORMAT": "The code format is not valid.",
+          "INVALID_SIGNATURE": "This QR code could not be verified.",
+          "TICKET_NOT_FOUND": "No ticket matches this code.",
+          "STALE_QR": "This QR code is out of date. Ask the guest to reopen their ticket.",
+          "TICKET_CANCELLED": "This ticket was cancelled and is no longer valid."
+        }
+      },
+      "networkError": {
+        "title": "Not recorded",
+        "warning": "Could not reach the server. Do not admit this guest until the check is confirmed.",
+        "retry": "Retry same scan"
+      },
+      "authError": {
+        "title": "Check-in stopped",
+        "UNAUTHENTICATED": "Sign in again to continue checking tickets.",
+        "FORBIDDEN": "Your account no longer has gate staff access.",
+        "GATE_NOT_OPEN": "This gate is now closed. Select an open race day.",
+        "RACE_DAY_NOT_FOUND": "This race day could not be found.",
+        "INVALID_GATE": "Enter a valid gate name."
+      },
+      "fields": {
+        "code": "Ticket code",
+        "stand": "Stand",
+        "seat": "Seat",
+        "generalAdmission": "General admission",
+        "gate": "Gate",
+        "checkedInAt": "Checked in"
+      },
+      "next": "Scan next ticket"
+    }
+  }
+}

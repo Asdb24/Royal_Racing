@@ -5,6 +5,7 @@ import { auditLogs, raceDays, raceDayStands, stands, users, venues } from '@/db/
 import { createTestDb } from '@/db/testing';
 import type { Viewer } from '@/modules/identity';
 import { DEFAULT_SETTINGS, updateSettings } from '../settings';
+import { setRaceDayGateOpen } from './gate-open';
 import { changeRaceDayStatus } from './status';
 
 let db: Db;
@@ -159,5 +160,88 @@ describe('changeRaceDayStatus', () => {
     });
     const [unchanged] = await db.select().from(raceDays).where(eq(raceDays.id, valid.day.id));
     expect(unchanged?.status).toBe('draft');
+  });
+});
+
+describe('changeRaceDayStatus closed -> finished', () => {
+  it('rejects closed -> finished before firstRaceAt without writing audit log', async () => {
+    const future = await seedDay({
+      status: 'closed',
+      firstRaceAt: new Date(Date.now() + 86_400_000),
+      priced: true,
+    });
+    const blocked = await changeRaceDayStatus(db, admin, {
+      raceDayId: future.day.id,
+      from: 'closed',
+      to: 'finished',
+    });
+    expect(blocked).toEqual({ ok: false, error: 'BEFORE_FIRST_RACE' });
+    const [stillClosed] = await db.select().from(raceDays).where(eq(raceDays.id, future.day.id));
+    expect(stillClosed?.status).toBe('closed');
+    expect(await db.select().from(auditLogs)).toHaveLength(0);
+  });
+
+  it('closes gate when transitioning closed -> finished after firstRaceAt', async () => {
+    const started = await seedDay({
+      status: 'closed',
+      firstRaceAt: new Date(Date.now() - 60_000),
+      priced: true,
+    });
+    await db.update(raceDays).set({ gateOpen: true }).where(eq(raceDays.id, started.day.id));
+    const finished = await changeRaceDayStatus(db, admin, {
+      raceDayId: started.day.id,
+      from: 'closed',
+      to: 'finished',
+    });
+    expect(finished.ok).toBe(true);
+    const [finishedRow] = await db.select().from(raceDays).where(eq(raceDays.id, started.day.id));
+    expect(finishedRow?.status).toBe('finished');
+    expect(finishedRow?.gateOpen).toBe(false);
+    const logs = await db.select().from(auditLogs);
+    expect(logs.some((l) => l.action === 'race_day.status' && l.entityId === String(started.day.id))).toBe(true);
+  });
+});
+
+describe('setRaceDayGateOpen', () => {
+  it('enforces admin role first, restricts opening to on_sale/closed, always allows closing, and audits changes', async () => {
+    expect(await setRaceDayGateOpen(db, customer, { raceDayId: 999999, gateOpen: true })).toEqual({
+      ok: false,
+      error: 'FORBIDDEN',
+    });
+    expect(await setRaceDayGateOpen(db, null, { raceDayId: 999999, gateOpen: true })).toEqual({
+      ok: false,
+      error: 'UNAUTHENTICATED',
+    });
+    expect(await setRaceDayGateOpen(db, admin, { raceDayId: 999999, gateOpen: true })).toEqual({
+      ok: false,
+      error: 'NOT_FOUND',
+    });
+
+    const draft = await seedDay({ status: 'draft' });
+    expect(await setRaceDayGateOpen(db, admin, { raceDayId: draft.day.id, gateOpen: true })).toEqual({
+      ok: false,
+      error: 'GATE_NOT_ALLOWED',
+    });
+
+    const finished = await seedDay({ status: 'finished' });
+    await db.update(raceDays).set({ gateOpen: true }).where(eq(raceDays.id, finished.day.id));
+    expect(await setRaceDayGateOpen(db, admin, { raceDayId: finished.day.id, gateOpen: true })).toEqual({
+      ok: false,
+      error: 'GATE_NOT_ALLOWED',
+    });
+    const closedFinishedGate = await setRaceDayGateOpen(db, admin, { raceDayId: finished.day.id, gateOpen: false });
+    expect(closedFinishedGate.ok).toBe(true);
+
+    const onSale = await seedDay({ status: 'on_sale' });
+    const opened = await setRaceDayGateOpen(db, admin, { raceDayId: onSale.day.id, gateOpen: true });
+    expect(opened.ok).toBe(true);
+    if (!opened.ok) return;
+    expect(opened.value.gateOpen).toBe(true);
+    expect(opened.value.version).toBe(2);
+
+    const closed = await setRaceDayGateOpen(db, admin, { raceDayId: onSale.day.id, gateOpen: false });
+    expect(closed.ok).toBe(true);
+    const logs = await db.select().from(auditLogs);
+    expect(logs.filter((l) => l.action === 'race_day.gate_open').length).toBe(3);
   });
 });

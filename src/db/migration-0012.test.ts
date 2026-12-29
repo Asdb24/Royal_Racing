@@ -161,7 +161,7 @@ describe('migration 0012 upgrade from populated 0011', () => {
 
     await migrate(pgliteDb, { migrationsFolder: buildMigrationsUpTo(11) });
     await seed0011Data(db);
-    await migrate(pgliteDb, { migrationsFolder: FULL_MIGRATIONS });
+    await migrate(pgliteDb, { migrationsFolder: buildMigrationsUpTo(12) });
 
     await assertD1AndD9(db);
     await assertIndexesEligible(db);
@@ -170,7 +170,7 @@ describe('migration 0012 upgrade from populated 0011', () => {
   it('D-5: allows deleting or demoting unverified admins when 0 verified admins exist', async () => {
     const client = new PGlite();
     const pgliteDb = drizzle(client, { schema, casing: 'snake_case' });
-    await migrate(pgliteDb, { migrationsFolder: FULL_MIGRATIONS });
+    await migrate(pgliteDb, { migrationsFolder: buildMigrationsUpTo(12) });
     const db = pgliteDb as unknown as Db;
     await db.execute(sql`
       INSERT INTO users (id, name, email, email_verified, role, locale)
