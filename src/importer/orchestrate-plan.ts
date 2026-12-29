@@ -6,6 +6,7 @@ import { planJockeys } from './jockeys';
 import { loadAndValidateContext, type BaseContext } from './orchestrate-context';
 import type { PlannedImport } from './orchestrate-write';
 import { planRaceSeriesMeta } from './race-series';
+import { validateMovedRaceDays } from './season-move-guard';
 import { planSeasons, readSeasons } from './seasons';
 import type { FileImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents } from './venue-events';
@@ -75,6 +76,8 @@ async function planVenuesAndSeasons(
         ctx.existingVenues?.timezoneBySlug,
       )
     : null;
+  const moveErrors = await validateMovedRaceDays(db, seasonPlan?.movedRaceDays ?? []);
+  if (moveErrors.length > 0) throw new Error(moveErrors.join('\n'));
   if (venuePlan && ctx.existingVenues) {
     const errors = await validateVenueTransitions(
       db,

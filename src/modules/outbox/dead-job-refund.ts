@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { outbox } from '@/db/schema';
+import { archivedGatewayRefs } from './refund-refs';
 import { OUTBOX_MAX_ATTEMPTS } from './run';
 import type { OutboxKind } from './types';
 
@@ -103,18 +104,15 @@ async function applyRemoteToRefundTx(
     await tdb.update(outbox).set({ doneAt: sql`clock_timestamp()`, lockedUntil: null }).where(eq(outbox.id, jobId));
     return status === 'succeeded' ? 'ALREADY_SUCCEEDED' : 'STILL_PENDING';
   }
-  const rotate = remote.state === 'found' && remote.result.status === 'failed';
+  const failedRef = remote.state === 'found' ? remote.result.ref : null;
+  const rotate = failedRef !== null;
   await tdb.execute(sql`
     UPDATE refunds
     SET status = 'queued',
         key_version = ${rotate ? sql`key_version + 1` : sql`key_version`},
         dispatch_count = ${rotate ? sql`0` : sql`dispatch_count`},
         failure_confirmed = false,
-        previous_gateway_refs = CASE
-          WHEN gateway_ref IS NULL THEN previous_gateway_refs
-          WHEN gateway_ref = ANY(previous_gateway_refs) THEN previous_gateway_refs
-          ELSE array_append(previous_gateway_refs, gateway_ref)
-        END,
+        previous_gateway_refs = ${archivedGatewayRefs(failedRef)},
         gateway_ref = NULL
     WHERE id = ${refundId}
   `);

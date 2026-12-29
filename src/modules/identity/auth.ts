@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import type { Db } from '@/db/client';
 import { accounts, rateLimits, sessions, users, verifications } from '@/db/schema';
 import { env } from '@/env';
@@ -10,15 +10,19 @@ import { sendDuplicateSignUpNotice } from './duplicate-signup';
 import type { Locale, Role } from './guards';
 import {
   EMAIL_QUOTA_MAX,
+  EMAIL_QUOTA_WINDOW_MS,
+  PASSWORD_CHECK_PATHS,
+  PASSWORD_CHECK_RULE,
   RATE_LIMITED_EMAIL_PATHS,
+  UNMETERED_PATHS,
   UNRESOLVED_IP_DEFAULT_RULE,
   UNRESOLVED_IP_RULES,
   assertValidTrustedProxies,
   buildIpAddressConfig,
   buildRateLimitConfig,
-  consumeEmailQuota,
   consumeQuota,
   hashEmailKey,
+  type QuotaRule,
 } from './rate-limit';
 
 const VALID_LOCALES = new Set<string>(['en', 'ja', 'vi']);
@@ -42,9 +46,17 @@ export function normalizeRole(value: unknown): Role {
   return 'customer';
 }
 
+async function enforceQuota(db: Db, key: string, rule: QuotaRule): Promise<void> {
+  if ((await consumeQuota(db, key, rule.windowMs)) > rule.max) {
+    throw new APIError('TOO_MANY_REQUESTS', {
+      message: 'Too many attempts. Please try again in a minute.',
+    });
+  }
+}
+
 function buildAuthBeforeHook(db: Db, trustedProxies: readonly string[]) {
   return createAuthMiddleware(
-    async (ctx: { path: string; body?: unknown; headers?: Headers; request?: Request }) => {
+    async (ctx) => {
       const body = ctx.body as { email?: unknown; locale?: unknown } | undefined;
       if (
         (ctx.path === '/sign-up/email' || ctx.path === '/update-user') &&
@@ -58,25 +70,20 @@ function buildAuthBeforeHook(db: Db, trustedProxies: readonly string[]) {
         ctx.request?.headers.get('x-forwarded-for') ??
         null;
       const ip = trustedProxies.length > 0 ? resolveClientIpFromXff(xff, trustedProxies) : null;
-      if (trustedProxies.length > 0 && !ip) {
+      if (trustedProxies.length > 0 && !ip && !UNMETERED_PATHS.has(ctx.path)) {
         const rule = UNRESOLVED_IP_RULES[ctx.path] ?? UNRESOLVED_IP_DEFAULT_RULE;
-        const count = await consumeQuota(db, `unresolved-ip-rl:${ctx.path}`, rule.windowMs);
-        if (count > rule.max) {
-          throw new APIError('TOO_MANY_REQUESTS', {
-            message: 'Too many attempts. Please try again in a minute.',
-          });
-        }
+        await enforceQuota(db, `unresolved-ip-rl:${ctx.path}`, rule);
+      }
+      if (PASSWORD_CHECK_PATHS.has(ctx.path)) {
+        const session = await getSessionFromCtx(ctx);
+        if (session) await enforceQuota(db, `user-rl:${ctx.path}:${session.user.id}`, PASSWORD_CHECK_RULE);
       }
       if (!RATE_LIMITED_EMAIL_PATHS.has(ctx.path) || typeof body?.email !== 'string') {
         return;
       }
       const key = hashEmailKey(ctx.path, body.email, ip);
       if (!key) return;
-      if ((await consumeEmailQuota(db, key)) > EMAIL_QUOTA_MAX) {
-        throw new APIError('TOO_MANY_REQUESTS', {
-          message: 'Too many attempts. Please try again in a minute.',
-        });
-      }
+      await enforceQuota(db, key, { windowMs: EMAIL_QUOTA_WINDOW_MS, max: EMAIL_QUOTA_MAX });
     },
   );
 }

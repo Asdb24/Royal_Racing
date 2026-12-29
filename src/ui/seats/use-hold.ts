@@ -12,6 +12,11 @@ export function holdKey(order: HoldBarOrder): string {
   return `${order.orderId}|${order.expiresAt}`;
 }
 
+/** Changes with every newer server answer, so a hold that turns out to be active comes back. */
+export function holdReading({ order, serverTime }: HoldSnapshot): string {
+  return order ? `${holdKey(order)}|${serverTime}` : '';
+}
+
 export function secondsLeftOnHold(order: HoldBarOrder, serverTime: string): number {
   const anchor = anchorRenderedDeadline(order.expiresAt, serverTime, performance.now(), Date.now());
   return computeRemainingSeconds(anchor, performance.now(), Date.now());
@@ -37,14 +42,14 @@ export function useLiveHold(
   initialServerTime: string | null,
 ): HoldBarOrder | null {
   const { order, serverTime } = useNewestHold(initialOrder, initialServerTime);
-  const [endedKey, setEndedKey] = useState<string | null>(null);
+  const [ended, setEnded] = useState<string | null>(null);
 
   useEffect(() => {
     if (!order) return;
     const waitMs = secondsLeftOnHold(order, serverTime) * 1000 + 250;
-    const timer = window.setTimeout(() => setEndedKey(holdKey(order)), waitMs);
+    const timer = window.setTimeout(() => setEnded(holdReading({ order, serverTime })), waitMs);
     return () => window.clearTimeout(timer);
   }, [order, serverTime]);
 
-  return order && endedKey !== holdKey(order) ? order : null;
+  return ended === holdReading({ order, serverTime }) ? null : order;
 }

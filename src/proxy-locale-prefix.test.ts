@@ -32,6 +32,20 @@ describe('proxy with the real next-intl middleware', () => {
     }
   });
 
+  it('keeps private addresses out of caches and search also when it redirects or finds nothing', async () => {
+    const headersFor = async (address: string) => {
+      const { headers } = await proxy(new NextRequest(`http://localhost:3170${address}`));
+      return [headers.get('cache-control'), headers.get('x-robots-tag')];
+    };
+    const secret = ['private, no-store, must-revalidate', 'noindex, nofollow'];
+    for (const address of ['/JA/tickets', '/EN/reset?token=secret', '/VI/checkout/RR00000001', '/tickets/']) {
+      expect(await headersFor(address), address).toEqual(secret);
+    }
+    expect(await headersFor('/JA/venues')).toEqual([null, null]);
+    entityExistsForPathMock.mockResolvedValue(false);
+    expect(await headersFor('/race-days/nonexistent')).toEqual(secret);
+  });
+
   it('does not touch addresses that only start like a language', async () => {
     const response = await proxy(new NextRequest('http://localhost:3170/JAPAN'));
     expect(response.headers.get('location')).toBeNull();

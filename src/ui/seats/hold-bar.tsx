@@ -13,7 +13,7 @@ import { formatLabel, getSeatLabels } from './labels';
 import { isHoldBarHiddenPath } from './hold-bar-path';
 import type { CurrencyCode, SeatLocale, StandCode } from './types';
 import { offerHold, publishHold } from './hold-store';
-import { holdKey, secondsLeftOnHold, useNewestHold } from './use-hold';
+import { holdKey, holdReading, secondsLeftOnHold, useNewestHold } from './use-hold';
 import { useHoldBarOffset, useHoldPoll, type CheckActiveHold } from './use-hold-bar-sync';
 
 export interface HoldBarOrder {
@@ -62,12 +62,13 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
   const labels = getSeatLabels(locale);
   const barRef = useRef<HTMLElement | null>(null);
   const { order, serverTime } = useNewestHold(initialOrder, initialServerTime);
-  const [endedKey, setEndedKey] = useState<string | null>(null);
+  const [ended, setEnded] = useState<string | null>(null);
   const [error, setError] = useState<{ key: string; text: string } | null>(null);
   const [busy, setBusy] = useState<'extend' | 'release' | null>(null);
 
   const key = order ? holdKey(order) : '';
-  const expired = endedKey === key && order !== null;
+  const reading = holdReading({ order, serverTime });
+  const expired = order !== null && ended === reading;
   const errorMsg = error?.key === key ? error.text : null;
   const hidden = isHiddenRoute(pathname);
   const visible = order !== null && !hidden;
@@ -78,7 +79,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
   useHoldPoll({
     active: visible || unknown,
     orderId: order?.orderId ?? null,
-    onRanOut: () => setEndedKey(key),
+    onRanOut: () => setEnded(reading),
     onCheckActiveHold,
   });
 
@@ -92,7 +93,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
     try {
       const res = await onExtendHold({ orderId: order.orderId });
       if (res.ok) publishHold({ order: res.order, serverTime: res.serverTime });
-      else if (res.error === 'EXPIRED') { setEndedKey(key); showError(labels.holdBar.extendErrorExpired); }
+      else if (res.error === 'EXPIRED') { setEnded(reading); showError(labels.holdBar.extendErrorExpired); }
       else if (res.error === 'NO_EXTENSIONS_LEFT') showError(labels.holdBar.extendErrorLimit);
       else showError(labels.holdBar.extendErrorGeneric);
     } catch { showError(labels.holdBar.extendErrorGeneric); }
@@ -125,7 +126,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
           totalDurationSeconds={order.holdDurationSeconds}
           extensionsLeft={expired ? 0 : order.extensionsLeft}
           hideExtendButton
-          onExpire={() => setEndedKey(key)}
+          onExpire={() => setEnded(reading)}
           labels={labels.countdown}
         />
         <div className={styles.holdBarInfo}>
@@ -150,7 +151,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
               prefetch={false}
               className={styles.holdBarCheckout}
               onClick={(ev) => {
-                if (secondsLeftOnHold(order, serverTime) <= 0) { ev.preventDefault(); setEndedKey(key); showError(labels.holdBar.expiredStatus); }
+                if (secondsLeftOnHold(order, serverTime) <= 0) { ev.preventDefault(); setEnded(reading); showError(labels.holdBar.expiredStatus); }
               }}
             >
               {labels.holdBar.checkoutAction}

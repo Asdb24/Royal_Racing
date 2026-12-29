@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { lockAndVerifyActor, requireActor } from '@/modules/admin';
 import type { Viewer } from '@/modules/identity';
-import { enqueue } from '@/modules/outbox';
+import { archivedGatewayRefs, enqueue } from '@/modules/outbox';
 import { getGateway, type PaymentGatewayRegistry } from './gateways';
 import { inspectRefundOnGateway, type RefundGatewayCheckResult } from './refund-gateway-check';
 import { formatRefundIdempotencyKey } from './refunds-ops';
@@ -82,8 +82,9 @@ async function settleRemoteFoundTx(
 async function queueRetryAfterCheckTx(
   tdb: Db,
   locked: { id: number; attempt: number; key: string; key_version: number },
-  rotateKey: boolean,
+  failedRef: string | null,
 ): Promise<RetryFailedRefundResult> {
+  const rotateKey = failedRef !== null;
   const nextAttempt = Number(locked.attempt) + 1;
   const nextKeyVersion = rotateKey ? Number(locked.key_version) + 1 : Number(locked.key_version);
   await tdb.execute(sql`
@@ -93,11 +94,7 @@ async function queueRetryAfterCheckTx(
         key_version = ${nextKeyVersion},
         dispatch_count = ${rotateKey ? sql`0` : sql`dispatch_count`},
         failure_confirmed = false,
-        previous_gateway_refs = CASE
-          WHEN gateway_ref IS NULL THEN previous_gateway_refs
-          WHEN gateway_ref = ANY(previous_gateway_refs) THEN previous_gateway_refs
-          ELSE array_append(previous_gateway_refs, gateway_ref)
-        END,
+        previous_gateway_refs = ${archivedGatewayRefs(failedRef)},
         gateway_ref = NULL
     WHERE id = ${locked.id}
   `);
@@ -162,7 +159,6 @@ export async function retryFailedRefund(
     if (remote.state === 'found' && remote.result.status !== 'failed') {
       return settleRemoteFoundTx(tdb, Number(row.id), remote.result);
     }
-    const rotateKey = remote.state === 'found' && remote.result.status === 'failed';
-    return queueRetryAfterCheckTx(tdb, row, rotateKey);
+    return queueRetryAfterCheckTx(tdb, row, remote.state === 'found' ? remote.result.ref : null);
   });
 }

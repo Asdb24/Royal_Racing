@@ -12,6 +12,7 @@ import type { ParsedCsvRow } from './csv';
 import { isRaceDayLocked } from './race-day-lock';
 import { reconcileDepartedRaceDays } from './race-day-reconcile';
 import { seedRaceDayStands } from './race-day-stands';
+import type { MovedRaceDayRef } from './season-move-guard';
 import type { RaceRow } from './rows';
 import {
   aggregateRaceDays,
@@ -45,6 +46,7 @@ export interface SeasonPlan {
   filePlans: SeasonFilePlan[];
   seriesToUpsert: SeasonSeriesInput[];
   oldRaceDayIdsToCheck: Set<number>;
+  movedRaceDays: MovedRaceDayRef[];
   affectedDayKeys: Set<string>;
   touchedDayKeys: Set<string>;
   nowIso?: string;
@@ -77,7 +79,7 @@ function planSingleSeasonFile(
   startsChangedByKey: ReadonlyMap<string, boolean>,
   missing: string[],
   canonicalSeries: ReadonlyMap<string, CanonicalSeries>,
-  oldRaceDayIdsToCheck: Set<number>,
+  movedRaceDays: MovedRaceDayRef[],
   affectedDayKeys: Set<string>,
   touchedDayKeys: Set<string>,
   lockCtx: SeasonPlanLockCtx,
@@ -116,7 +118,7 @@ function planSingleSeasonFile(
       racesToUpsert.push(entry);
       affectedDayKeys.add(dayKey);
       if (cur.venueSlug !== r.venue_slug || cur.onDate !== r.on_date) {
-        oldRaceDayIdsToCheck.add(cur.raceDayId);
+        movedRaceDays.push({ raceDayId: cur.raceDayId, raceSlug: r.slug, file: sf.file, line: entry.line });
       }
     }
     if (raceChanged || seriesChangedForFile) {
@@ -157,7 +159,7 @@ export async function planSeasons(
   const missingByGroup = computeMissingByGroup(seasonFiles, existing);
   const reportedGroups = new Set<string>();
   const canonicalSeries = buildCanonicalSeriesMap(seasonFiles);
-  const oldRaceDayIdsToCheck = new Set<number>();
+  const movedRaceDays: MovedRaceDayRef[] = [];
   const affectedDayKeys = new Set<string>();
   const touchedDayKeys = new Set<string>();
 
@@ -171,7 +173,7 @@ export async function planSeasons(
       startsChangedByKey,
       missing,
       canonicalSeries,
-      oldRaceDayIdsToCheck,
+      movedRaceDays,
       affectedDayKeys,
       touchedDayKeys,
       lockCtx,
@@ -179,7 +181,8 @@ export async function planSeasons(
   });
 
   const seriesToUpsert = selectSeriesToUpsert(canonicalSeries, existing.seriesBySlug);
-  return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, affectedDayKeys, touchedDayKeys, nowIso, oldTimezoneBySlug };
+  const oldRaceDayIdsToCheck = new Set(movedRaceDays.map((m) => m.raceDayId));
+  return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, movedRaceDays, affectedDayKeys, touchedDayKeys, nowIso, oldTimezoneBySlug };
 }
 
 export async function writeSeasons(

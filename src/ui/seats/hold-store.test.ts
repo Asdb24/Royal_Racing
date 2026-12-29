@@ -76,3 +76,29 @@ describe('hold store', () => {
     }
   });
 });
+
+describe('changes made after a checkout page was drawn', () => {
+  const rendered = { orderCode: 'RRPAGE', expiresAt: at('12:10:00'), renderedAt: at('12:00:00') };
+
+  it('says nothing about the same hold or older news', () => {
+    expect(store.changedSinceRender(null, rendered)).toBeNull();
+    expect(store.changedSinceRender({ order: order('RRPAGE'), serverTime: at('12:01:00') }, rendered)).toBeNull();
+    expect(store.changedSinceRender({ order: null, serverTime: at('12:00:00') }, rendered)).toBeNull();
+  });
+
+  it('names a second change differently, so a refresh already under way is followed by another', () => {
+    const extended = store.changedSinceRender({ order: order('RRPAGE', at('12:20:00')), serverTime: at('12:01:00') }, rendered);
+    const extendedAgain = store.changedSinceRender({ order: order('RRPAGE', at('12:30:00')), serverTime: at('12:02:00') }, rendered);
+    const released = store.changedSinceRender({ order: null, serverTime: at('12:03:00') }, rendered);
+    expect(new Set([null, extended, extendedAgain, released]).size).toBe(4);
+  });
+});
+
+describe('a hold that looked finished', () => {
+  it('counts as another reading once the server answers again that it is active', async () => {
+    const { holdReading } = await import('./use-hold');
+    const ended = holdReading({ order: order('RRJUMP'), serverTime: at('12:01:00') });
+    expect(holdReading({ order: order('RRJUMP'), serverTime: at('12:01:00') })).toBe(ended);
+    expect(holdReading({ order: order('RRJUMP'), serverTime: at('12:01:08') })).not.toBe(ended);
+  });
+});

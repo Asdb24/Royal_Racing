@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { latestHold, subscribeHold } from '@/ui/seats/hold-store';
+import { changedSinceRender, latestHold, subscribeHold } from '@/ui/seats/hold-store';
 
 const noServerHold = () => null;
 
@@ -10,12 +10,9 @@ const noServerHold = () => null;
 export function useCheckoutHoldSync(orderCode: string, expiresAtIso: string, renderedAtIso: string): void {
   const router = useRouter();
   const newest = useSyncExternalStore(subscribeHold, latestHold, noServerHold);
-  const changedElsewhere =
-    newest !== null &&
-    newest.serverTime > renderedAtIso &&
-    (newest.order?.code !== orderCode || newest.order.expiresAt !== expiresAtIso);
+  const change = changedSinceRender(newest, { orderCode, expiresAt: expiresAtIso, renderedAt: renderedAtIso });
 
   useEffect(() => {
-    if (changedElsewhere) router.refresh();
-  }, [changedElsewhere, router]);
+    if (change) router.refresh();
+  }, [change, router]);
 }

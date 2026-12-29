@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { EnrichedTicketItem } from '@/app/[locale]/tickets/ticket-page-data';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
+import { formatRaceDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { standNameKey } from '@/lib/stand-names';
 import { buttonClasses } from '@/ui/button';
@@ -68,7 +69,7 @@ export function CancelTicketPageView({
           {t('cancelPage.heading', { code: ticket.code })}
         </h1>
         <p className="text-base text-muted">
-          {t('cancelPage.venueDateLine', { venue: venueTitle, date: ticket.onDate })}
+          {t('cancelPage.venueDateLine', { venue: venueTitle, date: formatRaceDate(ticket.onDate, locale) })}
         </p>
         <p className="text-base font-medium text-ink">{summaryText}</p>
       </header>

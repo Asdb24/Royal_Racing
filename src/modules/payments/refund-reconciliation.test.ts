@@ -113,6 +113,26 @@ describe('M-3 refund reconciliation and late webhooks', () => {
   });
 });
 
+describe('a failed refund that was sent but whose reference was never stored', () => {
+  it.each(['retryFailedRefund', 'retryDeadJob'] as const)('%s keeps the reference, so a late webhook is recognised', async (retry) => {
+    const { refundRow } = await seedRefundRow('ghost_1');
+    await db.update(refunds).set({ status: 'failed', gatewayRef: null }).where(eq(refunds.id, refundRow.id));
+    const gateway = makeSim({ onFindRefundByKey: async () => ({ ref: 're_ghost', status: 'failed' }) });
+    if (retry === 'retryFailedRefund') {
+      expect((await retryFailedRefund(db, admin, refundRow.id, { simulator: gateway })).ok).toBe(true);
+    } else {
+      const [job] = await db.update(outbox).set({ attempts: OUTBOX_MAX_ATTEMPTS })
+        .where(eq(outbox.dedupeKey, `send_refund:${refundRow.id}:1`)).returning();
+      expect((await retryDeadJob(db, admin, job!.id, { simulator: gateway })).ok).toBe(true);
+    }
+    const [after] = await db.select().from(refunds).where(eq(refunds.id, refundRow.id));
+    expect(after).toMatchObject({ status: 'queued', keyVersion: 2, gatewayRef: null, previousGatewayRefs: ['re_ghost'] });
+    expect(await applyRefundWebhookEvent(db, {
+      gateway: 'simulator', eventId: 'late_ghost', gatewayRef: 're_ghost', status: 'failed', reason: 'late',
+    })).toBe('DUPLICATE');
+  });
+});
+
 describe('M-3 duplicate disbursement and lookup guard', () => {
   it('flags DUPLICATE_DISBURSEMENT when old succeeded arrives after new already succeeded', async () => {
     const { refundRow, payment } = await seedRefundRow('m3_4');

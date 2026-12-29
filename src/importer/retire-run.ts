@@ -6,7 +6,7 @@ import { executeRetirements } from './retire-exec';
 import { checkRetireThresholds, loadMainRaceByDay } from './retire-safety';
 import { buildRetireTargets } from './retire-targets';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
-import { assertNoFutureOnSaleDays } from './venues';
+import { assertNoFutureOpenDays } from './venues';
 
 export class DryRunRollback extends Error {
   readonly report: ImportReport;
@@ -86,7 +86,7 @@ export async function runRetireTx(
   }
 
   if (planned.venuePlan && planned.existingVenues) {
-    await assertNoFutureOnSaleDays(tdb, planned.venuePlan, planned.existingVenues, nowIso);
+    await assertNoFutureOpenDays(tdb, planned.venuePlan, planned.existingVenues, nowIso);
   }
   if (write) await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
   const reportsWithRetired = planned.fileReports.map((rep) => ({

@@ -17,6 +17,13 @@ export interface QuotaRule {
   max: number;
 }
 
+/** These ask for the current password, so somebody using a session they stole could guess it here. */
+export const PASSWORD_CHECK_PATHS = new Set<string>(['/change-password', '/delete-user', '/verify-password']);
+export const PASSWORD_CHECK_RULE: QuotaRule = { windowMs: 60_000, max: 5 };
+
+/** Read on every page of a signed-in visitor, so it must never run out. */
+export const UNMETERED_PATHS = new Set<string>(['/get-session']);
+
 export const UNRESOLVED_IP_DEFAULT_RULE: QuotaRule = { windowMs: 60_000, max: 100 };
 export const UNRESOLVED_IP_RULES: Readonly<Record<string, QuotaRule>> = {
   '/sign-in/email': { windowMs: 60_000, max: 20 },

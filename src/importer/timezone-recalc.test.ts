@@ -142,6 +142,19 @@ describe('IMP-1: correcting the timezone without a season file', () => {
     expect(day?.firstRaceAt.toISOString()).toBe('2027-04-30T14:00:00.000Z');
   });
 
+  it('keeps the confirmed local time of a day whose sales have closed', async () => {
+    writeVenue(dir, 'tokyo', 'Asia/Tokyo', 'JP');
+    writeTokyoRace('2027-06-20');
+    await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
+    await db.update(raceDays).set({ status: 'closed', timeEstimated: false, firstRaceAt: new Date('2027-06-20T00:30:00Z') });
+
+    fs.rmSync(path.join(dir, TOKYO_SEASON));
+    writeVenue(dir, 'tokyo', 'America/New_York', 'JP');
+    expect((await importAll(db, dir, { write: true, now: MIDNIGHT_NOW })).ok).toBe(true);
+    const [day] = await db.select().from(raceDays);
+    expect(day?.firstRaceAt.toISOString()).toBe('2027-06-20T13:30:00.000Z');
+  });
+
   it('refuses to close the venue in the import that corrects its timezone while that day is on sale', async () => {
     writeVenue(dir, 'tokyo', 'Asia/Tokyo', 'JP');
     writeTokyoRace('2027-04-30');
