@@ -25,7 +25,7 @@ export async function recalculateVenueTimezones(
     const venue = venueBySlug.get(slug);
     if (!venue) continue;
 
-    const cutoff = raceDayLockCutoffDate(change.oldTimezone, nowIso);
+    const cutoff = raceDayLockCutoffDate(change.oldTimezone, change.newTimezone, nowIso);
 
     await tx.execute(sql`
       UPDATE race_days

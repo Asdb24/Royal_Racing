@@ -22,7 +22,7 @@ import { validateMaxRetireOption } from './retire-safety';
 import { planSeasons, readSeasons, validateSeasonRefs } from './seasons';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents, validateVenueEventRefs } from './venue-events';
-import { buildVenueRefMaps } from './venue-transitions';
+import { buildVenueRefMaps, missingRaceKeys } from './venue-transitions';
 import { planVenues, readVenues, validateVenueTransitions, type ExistingVenues } from './venues';
 
 const IMPORTER_LOCK_KEY = 728391045;
@@ -118,6 +118,7 @@ async function planVenueAndSeasonEntities(
   ctx: BaseContext,
   nowIso: string | undefined,
   fileReports: FileImportReport[],
+  retireMissing: boolean,
 ) {
   const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
   pushSimpleReport(fileReports, 'venues.csv', venuePlan);
@@ -139,7 +140,11 @@ async function planVenueAndSeasonEntities(
       venuePlan,
       ctx.existingVenues,
       nowIso ?? new Date().toISOString(),
-      { seasonFiles: data.seasonFiles, existingSeasons },
+      {
+        seasonFiles: data.seasonFiles,
+        existingSeasons,
+        retiringRaceKeys: retireMissing ? missingRaceKeys(seasonPlan) : new Set(),
+      },
     );
     if (venueErrors.length > 0) throw new Error(venueErrors.join('\n'));
   }
@@ -163,6 +168,7 @@ async function planAllEntities(
     ctx,
     nowIso,
     fileReports,
+    retireMissing,
   );
 
   const raceSeriesPlan =

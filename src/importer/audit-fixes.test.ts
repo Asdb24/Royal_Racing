@@ -273,3 +273,27 @@ describe('C8: closing venue while moving last future race', () => {
     expect((await db.select().from(venues).where(eq(venues.slug, 'tokyo')))[0]?.status).toBe('active');
   });
 });
+
+describe('IMP-2: closing a venue while its last future race is retired', () => {
+  it('allows closing a venue while --retire-missing removes its last future race (IMP-2)', async () => {
+    const now = new Date('2027-01-01T00:00:00Z');
+    const arima = 'arima-kinen,Arima Kinen,有馬記念,nakayama,2027-12-26,confirmed,G1,,turf,2500,false,15:40,https://jra.jp/ak';
+    const japanCup = 'japan-cup,Japan Cup,ジャパンC,tokyo,2027-11-28,confirmed,G1,,turf,2400,false,15:40,https://jra.jp/jc';
+    const writeRaces = (...rows: string[]) =>
+      writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [RACES_HEADER, ...rows].join('\n') + '\n');
+    writeTokyoNakayamaVenues(dir, 'active');
+    writeRaces(japanCup, arima);
+    expect((await importAll(db, dir, { write: true, now })).ok).toBe(true);
+
+    writeTokyoNakayamaVenues(dir, 'closed');
+    writeRaces(arima);
+    // Without the flag the race stays, so the venue may not close.
+    await expect(importAll(db, dir, { write: true, allowMissing: true, now })).rejects.toThrow(/tokyo[\s\S]*on_sale/);
+
+    const retire = { retireMissing: true, maxRetire: 5, now };
+    expect((await importAll(db, dir, { write: false, ...retire })).ok).toBe(true);
+    expect((await importAll(db, dir, { write: true, ...retire })).ok).toBe(true);
+    expect((await db.select().from(venues).where(eq(venues.slug, 'tokyo')))[0]?.status).toBe('closed');
+    expect((await db.select().from(raceDays)).map((day) => day.slug)).toEqual(['nakayama-2027-12-26']);
+  });
+});
