@@ -17,6 +17,7 @@ export interface JockeyPlan {
   changed: number;
   missing: string[];
   toWrite: ParsedCsvRow<JockeyRow>[];
+  adminConflicts: Array<{ key: string; line: number }>;
 }
 
 function isJockeyChanged(cur: JockeyRecord, r: JockeyRow): boolean {
@@ -45,10 +46,12 @@ export async function readJockeys(db: Db): Promise<ExistingJockeys> {
 export function planJockeys(
   existing: ExistingJockeys,
   incoming: readonly ParsedCsvRow<JockeyRow>[],
+  opts?: { overwriteAdminEdits?: boolean },
 ): JockeyPlan {
   const incomingSlugs = new Set(incoming.map((r) => r.data.slug));
   const missing = [...existing.bySlug.keys()].filter((s) => !incomingSlugs.has(s)).sort();
   const toWrite: ParsedCsvRow<JockeyRow>[] = [];
+  const adminConflicts: Array<{ key: string; line: number }> = [];
   let added = 0;
   let changed = 0;
 
@@ -58,12 +61,16 @@ export function planJockeys(
       added++;
       toWrite.push(entry);
     } else if (isJockeyChanged(cur, entry.data)) {
+      if (cur.editedByAdminAt !== null && !opts?.overwriteAdminEdits) {
+        adminConflicts.push({ key: entry.data.slug, line: entry.line });
+        continue;
+      }
       changed++;
       toWrite.push(entry);
     }
   }
 
-  return { added, changed, missing, toWrite };
+  return { added, changed, missing, toWrite, adminConflicts };
 }
 
 export async function writeJockeys(
@@ -101,6 +108,8 @@ export async function writeJockeys(
           noteJa: sql`excluded.note_ja`,
           noteVi: sql`excluded.note_vi`,
           sourceUrl: sql`excluded.source_url`,
+          version: sql`${jockeys.version} + 1`,
+          editedByAdminAt: sql`NULL`,
         },
       })
       .returning({ id: jockeys.id, slug: jockeys.slug });

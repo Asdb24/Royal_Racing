@@ -29,6 +29,7 @@ export async function recalculateVenueTimezones(
       SET first_race_at = (first_race_at AT TIME ZONE ${change.oldTimezone}) AT TIME ZONE ${change.newTimezone}
       WHERE venue_id = ${venue.id}::int
         AND status <> 'finished'
+        AND first_race_at > ${nowIso}::timestamptz
         AND on_date >= (${nowIso}::timestamptz AT TIME ZONE ${change.newTimezone})::date
     `);
 
@@ -39,6 +40,7 @@ export async function recalculateVenueTimezones(
       WHERE races.race_day_id = race_days.id
         AND race_days.venue_id = ${venue.id}::int
         AND race_days.status <> 'finished'
+        AND race_days.first_race_at > ${nowIso}::timestamptz
         AND race_days.on_date >= (${nowIso}::timestamptz AT TIME ZONE ${change.newTimezone})::date
         AND races.starts_at IS NOT NULL
     `);

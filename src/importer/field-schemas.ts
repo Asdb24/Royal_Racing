@@ -65,14 +65,14 @@ export const slugSchema = z
 export const nonEmptyText = z
   .string()
   .refine((v) => !v.includes('\u0000'), 'không được chứa ký tự NUL')
-  .transform((v) => v.trim())
+  .transform((v) => v.normalize('NFC').trim())
   .refine((v) => v.length > 0, 'không được để trống');
 
 export const optionalText = z
   .string()
   .refine((v) => !v.includes('\u0000'), 'không được chứa ký tự NUL')
   .transform((v) => {
-    const trimmed = v.trim();
+    const trimmed = v.normalize('NFC').trim();
     return trimmed.length === 0 ? null : trimmed;
   });
 

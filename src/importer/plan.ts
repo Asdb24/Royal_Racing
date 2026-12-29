@@ -8,7 +8,7 @@ export { loadImportDir, type FileImportReport, type ImportReport, type RetireBlo
 export async function importAll(
   db: Db,
   dir: string,
-  opts: { write: boolean; allowMissing?: boolean; retireMissing?: boolean; maxRetire?: number; now?: Date },
+  opts: { write: boolean; allowMissing?: boolean; retireMissing?: boolean; maxRetire?: number; overwriteAdminEdits?: boolean; now?: Date },
 ): Promise<ImportReport> {
   const data = loadImportDir(dir);
   return runImport(db, data, {
@@ -16,6 +16,7 @@ export async function importAll(
     allowMissing: opts.allowMissing ?? false,
     retireMissing: opts.retireMissing ?? false,
     maxRetire: opts.maxRetire,
+    overwriteAdminEdits: opts.overwriteAdminEdits ?? false,
     now: opts.now,
   });
 }

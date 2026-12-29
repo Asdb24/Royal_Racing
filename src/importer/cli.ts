@@ -25,7 +25,13 @@ function formatReport(report: ImportReport): string {
         : '';
     return `${f.file}: added=${f.added} changed=${f.changed}${missingText}${retiredText}`;
   });
-  if (report.blocked && report.blocked.length > 0) {
+  if (report.adminConflicts && report.adminConflicts.length > 0) {
+    lines.push('admin edit conflicts:');
+    for (const c of report.adminConflicts) {
+      lines.push(`  - ${c.file}${c.line ? ` line ${c.line}` : ''} [${c.key}] (${c.table}) was edited by admin`);
+    }
+    lines.push('status: FAILED (admin edit conflicts; pass --overwrite-admin-edits to overwrite)');
+  } else if (report.blocked && report.blocked.length > 0) {
     lines.push('blocked references:');
     for (const b of report.blocked) {
       lines.push(
@@ -119,13 +125,14 @@ async function runCli(): Promise<void> {
     const dir = parseDirArg(args.slice(1));
     const allowMissing = args.includes('--allow-missing');
     const retireMissing = args.includes('--retire-missing');
+    const overwriteAdminEdits = args.includes('--overwrite-admin-edits');
     const maxRetire = parseMaxRetireArg(args.slice(1));
     if (allowMissing && retireMissing) {
       throw new Error('Cannot combine --allow-missing and --retire-missing');
     }
     const write = command === 'import';
 
-    const report = await importAll(database, dir, { write, allowMissing, retireMissing, maxRetire });
+    const report = await importAll(database, dir, { write, allowMissing, retireMissing, maxRetire, overwriteAdminEdits });
     console.log(formatReport(report));
     if (!report.ok) {
       process.exitCode = 1;
