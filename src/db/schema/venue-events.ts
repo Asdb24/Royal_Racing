@@ -8,6 +8,7 @@ import {
   pgTable,
   primaryKey,
   text,
+  timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { eventKindEnum } from './enums';
@@ -35,6 +36,8 @@ export const venueEvents = pgTable(
     bodyVi: text().notNull(),
     featured: boolean().notNull().default(false),
     sourceUrl: text().notNull(),
+    version: integer().notNull().default(1),
+    editedByAdminAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     uniqueIndex('venue_events_venue_year_title_unique').on(
@@ -53,6 +56,7 @@ export const venueEvents = pgTable(
       'venue_events_text_non_empty',
       sql`btrim(${table.titleEn}) <> '' AND btrim(${table.titleJa}) <> '' AND btrim(${table.titleVi}) <> '' AND btrim(${table.summaryEn}) <> '' AND btrim(${table.summaryJa}) <> '' AND btrim(${table.summaryVi}) <> '' AND btrim(${table.bodyEn}) <> '' AND btrim(${table.bodyJa}) <> '' AND btrim(${table.bodyVi}) <> ''`,
     ),
+    check('venue_events_version_positive', sql`${table.version} >= 1`),
   ],
 );
 
