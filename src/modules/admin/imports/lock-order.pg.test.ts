@@ -18,6 +18,9 @@ import {
 } from './import-test-fixtures';
 import { commitCsvImport, previewCsvImport } from './index';
 
+const ADD_ONS_CSV = 'slug,kind,name_en,name_ja,name_vi,price_usd_minor,price_jpy_minor,capacity\n'
+  + 'test-parking,parking,Test Parking,テスト駐車券,Ve gui xe thu,2500,2000,120\n';
+
 let pgDb: PgTestDb;
 let db: Db;
 let admin: Viewer;
@@ -43,6 +46,12 @@ beforeEach(async () => {
 
 const lockDay = (slug: string) => (tx: Db) => tx.execute(sql`SELECT id FROM race_days WHERE slug = ${slug} FOR UPDATE`);
 
+const dayVersion = async () =>
+  (await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2029-05-27')))[0]!.version;
+
+const expectVenueFree = async () =>
+  expect(await queryRows(db, sql`SELECT id FROM venues WHERE slug = 'tokyo' FOR SHARE NOWAIT`)).toHaveLength(1);
+
 function venueInput(country: 'JP' | 'US') {
   return {
     slug: 'tokyo', name_en: 'tokyo Racecourse', name_ja: '', country,
@@ -67,8 +76,7 @@ describe('NEW-1 and F9 lock ordering on two real PostgreSQL connections', () => 
       await whileAnotherConnectionHolds(pgDb, lockDay('tokyo-2029-05-27'), async (release) => {
         const importJob = runImport(c2Db, loadImportDir(dir), { write: true, allowMissing: false, now: new Date('2026-12-01T00:00:00Z') });
         expect(await isStillWaiting(importJob)).toBe(true);
-        const freeVenue = await queryRows(db, sql`SELECT id FROM venues WHERE slug = 'tokyo' FOR SHARE NOWAIT`);
-        expect(freeVenue).toHaveLength(1);
+        await expectVenueFree();
         await release();
         expect((await importJob).ok).toBe(true);
       });
@@ -114,9 +122,34 @@ describe('NEW-1 and F9 lock ordering on two real PostgreSQL connections', () => 
   });
 });
 
+describe('lock order of an import with extras on two real PostgreSQL connections', () => {
+  it('waits on race_days before locking a renamed venue when extras are imported with it', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rr-pg-add-ons-'));
+    const c2 = await pgDb.pool.connect();
+    try {
+      fs.writeFileSync(path.join(dir, 'venues.csv'), `${VENUE_HEADER}\n${venueRow('tokyo').replace('tokyo Racecourse', 'Renamed Racecourse')}\n${venueRow('kyoto')}\n`);
+      fs.writeFileSync(path.join(dir, 'add-ons.csv'), ADD_ONS_CSV);
+      const c2Db = drizzle(c2, { schema, casing: 'snake_case' }) as unknown as Db;
+      await whileAnotherConnectionHolds(pgDb, lockDay('tokyo-2029-05-27'), async (release) => {
+        const importJob = runImport(c2Db, loadImportDir(dir), { write: true, allowMissing: false, overwriteAdminEdits: true, now: new Date('2026-12-01T00:00:00Z') });
+        expect(await isStillWaiting(importJob)).toBe(true);
+        await expectVenueFree();
+        await release();
+        expect((await importJob).ok).toBe(true);
+      });
+      const [tokyo] = await db.select().from(venues).where(eq(venues.slug, 'tokyo'));
+      expect(tokyo!.nameEn).toBe('Renamed Racecourse');
+    } finally {
+      c2.release();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe('NEW-2 venue country change and updateStandPrices on two real PostgreSQL connections', () => {
   it('waits on race_days before locking venues for country-only updateAdminVenue and CSV commitCsvImport', async () => {
     const [tokyo] = await db.select().from(venues).where(eq(venues.slug, 'tokyo'));
+    const versionBefore = await dayVersion();
     // Clear auto-seeded prices so country change can proceed while still locking race_days.
     await db.delete(raceDayStands).where(eq(raceDayStands.venueId, tokyo!.id));
     const c2 = await pgDb.pool.connect();
@@ -125,8 +158,7 @@ describe('NEW-2 venue country change and updateStandPrices on two real PostgreSQ
       await whileAnotherConnectionHolds(pgDb, lockDay('tokyo-2029-05-27'), async (release) => {
         const upd = updateAdminVenue(c2Db, admin, { id: tokyo!.id, expectedVersion: tokyo!.version, input: venueInput('US') });
         expect(await isStillWaiting(upd)).toBe(true);
-        const freeVenue = await queryRows(db, sql`SELECT id FROM venues WHERE slug = 'tokyo' FOR SHARE NOWAIT`);
-        expect(freeVenue).toHaveLength(1);
+        await expectVenueFree();
         await release();
         expect((await upd).ok).toBe(true);
       });
@@ -135,11 +167,11 @@ describe('NEW-2 venue country change and updateStandPrices on two real PostgreSQ
       await whileAnotherConnectionHolds(pgDb, lockDay('tokyo-2029-05-27'), async (release) => {
         const commit = commitCsvImport(c2Db, admin, csvPreview);
         expect(await isStillWaiting(commit)).toBe(true);
-        const freeVenue = await queryRows(db, sql`SELECT id FROM venues WHERE slug = 'tokyo' FOR SHARE NOWAIT`);
-        expect(freeVenue).toHaveLength(1);
+        await expectVenueFree();
         await release();
         expect((await commit).ok).toBe(true);
       });
+      expect(await dayVersion()).toBe(versionBefore + 2);
     } finally {
       c2.release();
     }

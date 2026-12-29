@@ -42,6 +42,30 @@ it.each([
   expect(checkIn).not.toHaveBeenCalled();
 });
 
+it.each([
+  ['no declared length', {}],
+  ['a host in capitals', { host: 'RACES.EXAMPLE' }],
+  ['a host with the default port', { host: 'races.example:443' }],
+  ['several proxies in front', { host: 'app:3000', 'x-forwarded-host': 'races.example, proxy.internal', 'x-forwarded-proto': 'https, http' }],
+])('checks the ticket in with %s', async (_label, headers) => {
+  const request = scan({ origin: 'https://races.example', ...headers } as Record<string, string>);
+  request.headers.delete('content-length');
+  expect((await POST(request)).status).toBe(200);
+  expect(checkIn).toHaveBeenCalledOnce();
+});
+
+it('refuses a page of the same host that was served without encryption', async () => {
+  const response = await POST(scan({ origin: 'http://races.example', 'x-forwarded-proto': 'https' }));
+  expect(response.status).toBe(403);
+});
+
+it('counts the bytes itself when the declared length is missing', async () => {
+  const request = scan({ origin: 'https://races.example' }, `code=${'x'.repeat(20_000)}`);
+  request.headers.delete('content-length');
+  expect((await POST(request)).status).toBe(413);
+  expect(checkIn).not.toHaveBeenCalled();
+});
+
 it('refuses a body that is too large or cannot be read', async () => {
   const origin = 'https://races.example';
   expect((await POST(scan({ origin }, `code=${'x'.repeat(20_000)}`))).status).toBe(413);

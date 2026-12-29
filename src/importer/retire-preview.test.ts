@@ -321,3 +321,32 @@ describe('F9: retireMissing preview parity for venue closure and past days', () 
     expect((countRes as unknown as { rows: Array<{ c: number }> }).rows[0]?.c).toBe(2);
   });
 });
+
+describe('F9: retireMissing preview parity for a referenced day that lost its races', () => {
+  it('lets a venue close in both modes when its only future day is emptied but still referenced', async () => {
+    const now = new Date('2026-12-01T00:00:00Z');
+    const [soloDay] = await db.select().from(raceDays).where(eq(raceDays.slug, 'nakayama-2027-12-26'));
+    await db.update(raceDays).set({ status: 'on_sale' }).where(eq(raceDays.id, soloDay!.id));
+    await client.exec(`
+      CREATE TABLE ext_emptied (id serial PRIMARY KEY, race_day_id int REFERENCES race_days(id));
+      INSERT INTO ext_emptied (race_day_id) VALUES (${soloDay!.id});
+    `);
+    writeFixtureFile(dir, 'venues.csv', [
+      VENUES_HEADER,
+      'tokyo,Tokyo,東京競馬場,JP,Tokyo,Asia/Tokyo,35.662,139.485,dirt;turf,left,gallop,JRA,active,2083,https://jra.jp/tokyo',
+      'nakayama,Nakayama,中山競馬場,JP,Chiba,Asia/Tokyo,35.725,139.962,dirt;turf,right,gallop,JRA,closed,1840,https://jra.jp/nakayama',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [
+      RACES_HEADER,
+      'race-conf,Confirmed Race,確定,tokyo,2027-05-30,confirmed,G1,,turf,2400,false,15:40,https://jra.jp/1',
+      'race-tent,Tentative Race,予定,tokyo,2027-05-30,tentative,G2,,turf,2500,false,16:20,https://jra.jp/2',
+      'race-solo,Solo Race,単独,tokyo,2027-12-26,confirmed,G1,,turf,2500,false,15:40,https://jra.jp/3',
+    ].join('\n') + '\n');
+    const preview = await importAll(db, dir, { write: false, retireMissing: true, now });
+    const written = await importAll(db, dir, { write: true, retireMissing: true, now });
+    expect(preview.ok).toBe(true);
+    expect(written.ok).toBe(true);
+    const [after] = await db.select().from(raceDays).where(eq(raceDays.id, soloDay!.id));
+    expect(after!.status).toBe('cancelled');
+  });
+});

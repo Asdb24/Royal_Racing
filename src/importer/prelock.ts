@@ -5,6 +5,8 @@ import type { VenueRow } from './rows';
 export interface PrelockInput {
   seasons?: readonly number[];
   venues?: readonly VenueRow[];
+  /** Extras are offered on every race day, so all of them are locked. */
+  everyRaceDay?: boolean;
 }
 
 function buildVenueChangedPredicate(rows: readonly VenueRow[]): SQL {
@@ -49,6 +51,7 @@ export async function prelockRaceDaysForImportData(
   const seasons = [...new Set(input.seasons ?? [])];
   if (seasons.length > 0) predicates.push(buildSeasonPredicate(seasons));
   if (input.venues && input.venues.length > 0) predicates.push(buildVenueChangedPredicate(input.venues));
+  if (input.everyRaceDay) predicates.push(sql`TRUE`);
   if (predicates.length === 0) return;
 
   await tdb.execute(sql`

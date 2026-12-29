@@ -135,7 +135,7 @@ export async function previewRetirements(
   targets: RetireTargets,
   mainRaceByDay: ReadonlyMap<number, MainRaceMeta>,
   nowIso: string,
-): Promise<{ blocked: RetireBlock[]; deletedRaceDayIds: number[] }> {
+): Promise<{ blocked: RetireBlock[]; emptiedRaceDayIds: number[] }> {
   const fk = await loadIncomingForeignKeys(tx);
   const blocked: RetireBlock[] = [];
   const unblockedPairs = await checkHorseJockeys(tx, fk, targets.horseJockeys, blocked);
@@ -154,7 +154,7 @@ export async function previewRetirements(
   }
   const unblockedEventIds = recordBlocks(targets.venueEvents, eventRefs, 'venue_events', blocked).map((i) => i.id);
 
-  const deletedRaceDayIds = await previewRaces(tx, fk, planned, targets.races, mainRaceByDay, nowIso, blocked);
+  const { deletedRaceDayIds, emptiedRaceDayIds } = await previewRaces(tx, fk, planned, targets.races, mainRaceByDay, nowIso, blocked);
   await previewCatalogAndVenueBlocks(tx, fk, planned, targets, { unblockedPairs, unblockedTitleIds, unblockedEventIds, deletedRaceDayIds }, blocked);
-  return { blocked, deletedRaceDayIds };
+  return { blocked, emptiedRaceDayIds };
 }

@@ -23,6 +23,7 @@ import { syncRaceDayDateStatuses } from './race-day-status-sync';
 import { writeSeasons, type ExistingSeasons, type SeasonPlan } from './seasons';
 import { recalculateVenueTimezones } from './timezone-recalc';
 import type { FileImportReport, LoadedImportData } from './types';
+import { bumpVersionsOfMovedVenues } from './venue-country-version';
 import {
   writeVenueEvents,
   type ExistingVenueEvents,
@@ -96,6 +97,7 @@ export async function writeAllEntities(
   const writtenVenues = planned.existingVenues
     ? await writeVenues(tx, planned.venuePlan, planned.existingVenues, ensureStands)
     : null;
+  if (planned.venuePlan && planned.existingVenues) await bumpVersionsOfMovedVenues(tx, planned.venuePlan, planned.existingVenues);
   if (writtenVenues && planned.venuePlan && planned.venuePlan.changedTimezones.size > 0) {
     await recalculateVenueTimezones(
       tx,

@@ -71,6 +71,7 @@ export async function runImportInTx(
     await prelockRaceDaysForImportData(tdb, {
       seasons: data.seasonFiles.map((f) => f.season),
       venues: data.venues?.map((r) => r.data),
+      everyRaceDay: (data.addOns?.length ?? 0) > 0,
     });
   }
   const planned = await planAllEntities(tdb, data, nowIso, {

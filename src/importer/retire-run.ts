@@ -44,7 +44,7 @@ async function runRetirePreview(
   mainRaceByDay: Awaited<ReturnType<typeof loadMainRaceByDay>>,
   nowIso: string,
 ): Promise<ImportReport> {
-  const { blocked, deletedRaceDayIds } = await previewRetirements(
+  const { blocked, emptiedRaceDayIds } = await previewRetirements(
     tdb,
     planned,
     targets,
@@ -55,7 +55,7 @@ async function runRetirePreview(
     return { files: nothingWritten(planned), ok: false, blocked };
   }
   if (planned.venuePlan && planned.existingVenues) {
-    await assertNoFutureOpenDays(tdb, planned.venuePlan, planned.existingVenues, nowIso, deletedRaceDayIds);
+    await assertNoFutureOpenDays(tdb, planned.venuePlan, planned.existingVenues, nowIso, emptiedRaceDayIds);
   }
   const reportsWithRetired = planned.fileReports.map((rep) => ({
     ...rep,

@@ -135,7 +135,16 @@ async function previewEmptyRaceSeries(
   }
 }
 
-async function computeDeletedRaceDayIds(
+export interface EmptiedRaceDays {
+  /** Nothing refers to them, so the write removes them. */
+  deletedRaceDayIds: number[];
+  /** Every day left without races: the write removes it, or cancels it when an order refers to it. */
+  emptiedRaceDayIds: number[];
+}
+
+const NO_EMPTIED_DAYS: EmptiedRaceDays = { deletedRaceDayIds: [], emptiedRaceDayIds: [] };
+
+async function findEmptiedRaceDays(
   tx: Db,
   planned: PlannedImport,
   candidateDayIds: readonly number[],
@@ -143,14 +152,14 @@ async function computeDeletedRaceDayIds(
   deltas: { addedInByDay: ReadonlyMap<number, number>; movedOutByDay: ReadonlyMap<number, number> },
   unblockedRaces: readonly RetireRaceItem[],
   nowIso: string,
-): Promise<number[]> {
+): Promise<EmptiedRaceDays> {
   const retiredByDay = new Map<number, number>();
   for (const r of unblockedRaces) retiredByDay.set(r.raceDayId, (retiredByDay.get(r.raceDayId) ?? 0) + 1);
   const emptyCandidates = [...new Set(candidateDayIds)].filter((id) => {
     const remaining = (totalByDay.get(id) ?? 0) + (deltas.addedInByDay.get(id) ?? 0) - (deltas.movedOutByDay.get(id) ?? 0) - (retiredByDay.get(id) ?? 0);
     return remaining <= 0;
   });
-  if (emptyCandidates.length === 0) return [];
+  if (emptyCandidates.length === 0) return NO_EMPTIED_DAYS;
   const rows = await tx
     .select({ id: raceDays.id, venueSlug: venues.slug, onDate: raceDays.onDate, status: raceDays.status, timezone: venues.timezone })
     .from(raceDays)
@@ -165,9 +174,9 @@ async function computeDeletedRaceDayIds(
       nowIso,
     }))
     .map((d) => d.id);
-  if (unlockedEmpty.length === 0) return [];
+  if (unlockedEmpty.length === 0) return NO_EMPTIED_DAYS;
   const referenced = await findReferencedRaceDayIds(tx, unlockedEmpty);
-  return unlockedEmpty.filter((id) => !referenced.has(id));
+  return { deletedRaceDayIds: unlockedEmpty.filter((id) => !referenced.has(id)), emptiedRaceDayIds: unlockedEmpty };
 }
 
 export async function previewRaces(
@@ -178,13 +187,13 @@ export async function previewRaces(
   mainRaceByDay: ReadonlyMap<number, MainRaceMeta>,
   nowIso: string,
   blocked: RetireBlock[],
-): Promise<number[]> {
+): Promise<EmptiedRaceDays> {
   const deltas = computeRaceDayDeltas(planned);
   const movedOldDayIds = [...(planned.seasonPlan?.oldRaceDayIdsToCheck ?? [])];
   const candidateDayIds = [...new Set([...items.map((i) => i.raceDayId), ...movedOldDayIds])];
   const totalByDay = await loadRaceCountsByDay(tx, candidateDayIds);
   if (items.length === 0) {
-    return computeDeletedRaceDayIds(tx, planned, movedOldDayIds, totalByDay, deltas, [], nowIso);
+    return findEmptiedRaceDays(tx, planned, movedOldDayIds, totalByDay, deltas, [], nowIso);
   }
 
   const overSlugByDay = await findOverRetiringRaceDays(
@@ -218,7 +227,7 @@ export async function previewRaces(
     if (block) blocked.push(block);
     else unblocked.push(item);
   }
-  const deletedDayIds = await computeDeletedRaceDayIds(tx, planned, candidateDayIds, totalByDay, deltas, unblocked, nowIso);
+  const emptied = await findEmptiedRaceDays(tx, planned, candidateDayIds, totalByDay, deltas, unblocked, nowIso);
   await previewEmptyRaceSeries(tx, fk, planned, unblocked, deltas.addedBySeries, blocked);
-  return deletedDayIds;
+  return emptied;
 }
