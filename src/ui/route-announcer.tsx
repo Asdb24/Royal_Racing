@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   computeLocaleScrollTop,
@@ -73,20 +73,42 @@ function focusHashTarget(): { target: HTMLElement; heading: HTMLElement | null }
 function determineTarget(
   kind: NavKind,
   localeIntent: LocaleSwitchIntent | null,
+  visitorActed: boolean,
 ): { target: HTMLElement | null; heading: HTMLElement | null } {
+  const heading = document.querySelector<HTMLElement>('main h1');
+  // Moving focus now would send the next key press of somebody already at work to the heading.
+  if (visitorActed && document.activeElement?.closest('main')) return { target: heading, heading };
+
   if (kind === 'hash' || (kind === 'locale' && window.location.hash.length > 1)) {
     const focused = focusHashTarget();
     if (focused) return focused;
   }
 
   restoreScrollPosition(kind, localeIntent);
-  const heading = document.querySelector<HTMLElement>('main h1');
   const target = heading ?? document.getElementById('main');
   if (target) {
     ensureFocusable(target);
     target.focus({ preventScroll: true });
   }
   return { target, heading };
+}
+
+/** Whether a key or pointer was used since the page with this address appeared. */
+function useVisitorActed(pathname: string): React.RefObject<boolean> {
+  const acted = useRef(false);
+  useLayoutEffect(() => {
+    acted.current = false;
+    const note = () => {
+      acted.current = true;
+    };
+    window.addEventListener('keydown', note, true);
+    window.addEventListener('pointerdown', note, true);
+    return () => {
+      window.removeEventListener('keydown', note, true);
+      window.removeEventListener('pointerdown', note, true);
+    };
+  }, [pathname]);
+  return acted;
 }
 
 function useScrollTracker(isRestoringRef: React.MutableRefObject<boolean>): void {
@@ -150,6 +172,7 @@ export function RouteAnnouncer() {
   const pathname = usePathname();
   const t = useTranslations('announcer');
   const isRestoring = useRef(false);
+  const visitorActed = useVisitorActed(pathname);
   const pendingRef = useRef<PendingNavigation | null>(null);
   const [navVersion, setNavVersion] = useState(0);
   const [announcement, setAnnouncement] = useState('');
@@ -210,7 +233,7 @@ export function RouteAnnouncer() {
         rafId = window.requestAnimationFrame(run);
         return;
       }
-      const { target, heading } = determineTarget(kind, localeIntent);
+      const { target, heading } = determineTarget(kind, localeIntent, visitorActed.current);
       const label = resolvePageLabel(target, heading);
       if (!label && attempts < 10) {
         attempts += 1;
@@ -234,7 +257,7 @@ export function RouteAnnouncer() {
       cancelled = true;
       window.cancelAnimationFrame(rafId);
     };
-  }, [pathname, navVersion, t]);
+  }, [pathname, navVersion, t, visitorActed]);
 
   return (
     <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
