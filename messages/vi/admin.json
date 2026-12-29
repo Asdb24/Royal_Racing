@@ -572,7 +572,8 @@
     "content": {
       "filterButton": "Lọc",
       "searchLabel": "Tìm theo tên hoặc địa chỉ trang",
-      "searchPlaceholder": "Tokyo hoặc derby",
+      "searchPlaceholder": "Tokyo hoặc Churchill Downs",
+      "horseRecord": "{wins, number} thắng trong {starts, number} trận",
       "totalCount": "{count} bản ghi",
       "noResults": "Không có bản ghi nào khớp bộ lọc.",
       "noEvents": "Trường đua này chưa có sự kiện lịch sử nào.",

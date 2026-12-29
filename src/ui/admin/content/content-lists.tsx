@@ -73,7 +73,7 @@ export function HorsesList({ items }: { items: readonly AdminHorseRow[] }) {
           <li key={horse.id} className="flex flex-col gap-3 py-4 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
             <div className="min-w-0">
               <p className="text-base font-semibold text-ink" dir="auto">{horse.name}{horse.nameJa ? <span className="ml-2 font-normal text-muted" lang="ja">{horse.nameJa}</span> : null}</p>
-              <p className="mt-0.5 text-base text-muted tabular-nums">{horse.slug} · {horse.country} · {horse.foaledYear} · {horse.wins}/{horse.starts}</p>
+              <p className="mt-0.5 text-base text-muted tabular-nums">{horse.slug} · {horse.country} · {horse.foaledYear} · {t('horseRecord', { wins: horse.wins, starts: horse.starts })}</p>
             </div>
             <Link
               href={`/admin/horses/${horse.slug}`}

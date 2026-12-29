@@ -15,7 +15,7 @@ function formatGateTime(value: Date | string, locale: Locale, timeZone: string):
   const date = value instanceof Date ? value : new Date(value);
   try {
     const formatted = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
-      dateStyle: 'short',
+      dateStyle: 'medium',
       timeStyle: 'medium',
       timeZone,
     }).format(date);

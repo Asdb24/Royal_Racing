@@ -572,7 +572,8 @@
     "content": {
       "filterButton": "Filter",
       "searchLabel": "Search by name or page address",
-      "searchPlaceholder": "Tokyo or derby",
+      "searchPlaceholder": "Tokyo or Churchill Downs",
+      "horseRecord": "{wins, number} wins from {starts, plural, one {# start} other {# starts}}",
       "totalCount": "{count, plural, one {# record} other {# records}}",
       "noResults": "No records match the current filter.",
       "noEvents": "No historical events recorded for this venue yet.",

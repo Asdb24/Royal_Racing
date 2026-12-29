@@ -572,7 +572,8 @@
     "content": {
       "filterButton": "絞り込む",
       "searchLabel": "名前またはページアドレスで検索",
-      "searchPlaceholder": "東京 / derby",
+      "searchPlaceholder": "東京、中山 など",
+      "horseRecord": "{starts, number}戦{wins, number}勝",
       "totalCount": "{count}件",
       "noResults": "条件に一致するデータはありません。",
       "noEvents": "この競馬場の歴史出来事はまだ登録されていません。",

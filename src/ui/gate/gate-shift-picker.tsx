@@ -65,7 +65,7 @@ export function GateShiftPicker({
               name="day"
               defaultValue={defaultDaySlug}
               required
-              className="min-h-[48px] w-full min-w-0 rounded-[6px] border border-ink bg-paper px-3 text-base text-ink"
+              className="min-h-[48px] w-full min-w-0 rounded-[6px] border border-ink bg-paper px-3 text-base text-ink placeholder:text-muted"
             >
               {openDays.map((day) => {
                 const name = resolveProperName({
@@ -96,7 +96,7 @@ export function GateShiftPicker({
               list="gate-presets"
               required
               aria-describedby="gate-shift-presets-hint"
-              className="min-h-[48px] w-full min-w-0 rounded-[6px] border border-ink bg-paper px-3 text-base text-ink"
+              className="min-h-[48px] w-full min-w-0 rounded-[6px] border border-ink bg-paper px-3 text-base text-ink placeholder:text-muted"
             />
             <datalist id="gate-presets">
               {presets.map((preset) => (
