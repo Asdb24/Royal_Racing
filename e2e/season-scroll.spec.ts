@@ -99,7 +99,7 @@ test('sticky month heading switches and map markers light up by active month on 
 });
 
 test('scroll effects cost almost nothing on /season under 4x CPU throttle', async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const extra = await motionCostPerRound(browser, '/season?view=all');
   expect(median(extra), `extra slow frames per round: ${extra.map((x) => x.toFixed(2)).join(', ')}`).toBeLessThan(0.1);
 });

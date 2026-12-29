@@ -315,7 +315,7 @@ test('never loses content without animation-timeline, on #hash, Ctrl+F, Tab, or 
 });
 
 test('scroll effects cost almost nothing on the longest timeline under 4x CPU throttle', async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const extra = await motionCostPerRound(browser, '/venues/churchill-downs');
   expect(median(extra), `extra slow frames per round: ${extra.map((x) => x.toFixed(2)).join(', ')}`).toBeLessThan(0.1);
 });

@@ -31,27 +31,45 @@ export async function measureScrollFrames(
   );
 }
 
-/**
- * Share of slow frames that motion adds to a full scroll under a 4x CPU throttle, one value per round.
- * A busy machine drops frames by itself, so each run with motion is paired with one without.
- */
-export async function motionCostPerRound(browser: Browser, path: string, rounds = 5): Promise<number[]> {
-  const slowRatio = async (reducedMotion: 'reduce' | 'no-preference') => {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+/** A run without motion that drops more frames than this was disturbed by another program. */
+const CALM_SLOW_RATIO = 0.05;
+const MAX_RUNS = 41;
+
+async function slowFrameRatio(
+  browser: Browser,
+  path: string,
+  reducedMotion: 'reduce' | 'no-preference',
+): Promise<number> {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+  try {
     const page = await context.newPage();
     await page.goto(path, { waitUntil: 'networkidle' });
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.waitForTimeout(250);
     const maxY = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-    const { ratio } = await measureScrollFrames(page, 0, maxY);
+    return (await measureScrollFrames(page, 0, maxY)).ratio;
+  } finally {
     await context.close();
-    return ratio;
-  };
+  }
+}
+
+/**
+ * Share of slow frames that motion adds to a full scroll under a 4x CPU throttle, one value per round.
+ * Each run with motion sits between two runs without it. When either of those drops frames too, the
+ * machine was busy and the round says nothing about the page, so it is measured again.
+ */
+export async function motionCostPerRound(browser: Browser, path: string, rounds = 5): Promise<number[]> {
   const extra: number[] = [];
-  for (let round = 0; round < rounds; round += 1) {
-    const still = await slowRatio('reduce');
-    extra.push((await slowRatio('no-preference')) - still);
+  let before = await slowFrameRatio(browser, path, 'reduce');
+  for (let runs = 1; runs + 2 <= MAX_RUNS && extra.length < rounds; runs += 2) {
+    const moving = await slowFrameRatio(browser, path, 'no-preference');
+    const after = await slowFrameRatio(browser, path, 'reduce');
+    if (Math.max(before, after) <= CALM_SLOW_RATIO) extra.push(moving - (before + after) / 2);
+    before = after;
+  }
+  if (extra.length < rounds) {
+    throw new Error(`Machine too busy to measure ${path}: ${extra.length} of ${rounds} calm rounds`);
   }
   return extra;
 }
