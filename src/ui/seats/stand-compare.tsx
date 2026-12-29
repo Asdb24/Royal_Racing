@@ -1,5 +1,6 @@
 'use client';
 
+import { isMotionReduced } from '@/ui/motion/motion-pref';
 import { formatMoneyMinor } from './format-money';
 import { formatLabel, type FullSeatMessages } from './labels';
 import type {
@@ -117,7 +118,7 @@ export function StandCompare({
               type="button"
               onClick={() => {
                 onSelectStand(stand.code);
-                document.getElementById('seat-selection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                document.getElementById('seat-selection')?.scrollIntoView({ behavior: isMotionReduced() ? 'auto' : 'smooth', block: 'start' });
               }}
               className="mt-auto inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-ink px-4 text-base font-medium text-paper hover:bg-turf"
             >
