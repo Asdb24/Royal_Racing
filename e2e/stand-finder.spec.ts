@@ -96,7 +96,7 @@ test('seat map visual fixes: Track inside band, selected wheelchair check, singl
 test('Obihiro Ban\'ei 200m straight and Meadowlands Harness show correct diagrams, views, and copy', async ({ page }) => {
   mkdirSync(SHOTS_DIR, { recursive: true });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/ja/race-days/obihiro-2027-01-02?stand=main');
+  await page.goto('/ja/race-days/obihiro-2027-12-29?stand=main');
   await waitHydrated(page);
   await expect(page.locator('#stands-heading')).toBeVisible();
   await expect(page.locator('#stand-main').getByText('第2障害・メインスタンド', { exact: true })).toBeVisible();

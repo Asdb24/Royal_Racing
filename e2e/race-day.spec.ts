@@ -98,13 +98,13 @@ test('Tokyo Derby Day, peak day, provisional day, Indiana, and DST days render a
   expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-tokyo-ja-1440.png'), fullPage: true });
 
-  await page.goto('/vi/race-days/belmont-park-2027-04-03');
+  await page.goto('/vi/race-days/belmont-park-2027-12-04');
   await expect(page.getByText('Dự kiến').first()).toBeVisible();
 
   await page.goto('/vi/race-days/horseshoe-indianapolis-2027-07-10');
   await expect(page.getByText(/Giờ miền Đông \(EDT\)/)).toBeVisible();
 
-  await page.goto('/vi/race-days/santa-anita-2027-03-14');
+  await page.goto('/vi/race-days/santa-anita-2027-10-24');
   await expect(page.getByText(/PDT/).first()).toBeVisible();
 });
 
@@ -142,7 +142,7 @@ test('Obihiro, Meadowlands, and Kasamatsu race days render labels, track diagram
   mkdirSync(SHOT_DIR, { recursive: true });
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/race-days/obihiro-2027-01-02');
+  await page.goto('/race-days/obihiro-2027-12-29');
   await expect(page.getByText('BG1').first()).toBeVisible();
   await expect(page.getByText("Ban'ei").first()).toBeVisible();
   await expect(page.getByText("200 m straight Ban'ei course with two hills")).toBeVisible();
