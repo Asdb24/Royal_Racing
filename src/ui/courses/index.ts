@@ -1,4 +1,3 @@
-export { CatalogError } from './catalog-error';
 export { CatalogFilterForm } from './catalog-filter-form';
 export { CatalogFlipList, type CatalogCadence } from './catalog-flip-list';
 export {

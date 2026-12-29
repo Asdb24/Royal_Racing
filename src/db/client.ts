@@ -18,7 +18,7 @@ export function db(): Db {
   if (!instance) {
     const pool = new pg.Pool({
       connectionString: databaseEnv().DATABASE_URL,
-      connectionTimeoutMillis: 2500,
+      connectionTimeoutMillis: 5000,
       statement_timeout: 30_000,
       idle_in_transaction_session_timeout: 30_000,
     });

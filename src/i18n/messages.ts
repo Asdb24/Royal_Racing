@@ -8,6 +8,7 @@ import type enHome from '../../messages/en/home.json';
 import type enHorses from '../../messages/en/horses.json';
 import type enInvoices from '../../messages/en/invoices.json';
 import type enJockeys from '../../messages/en/jockeys.json';
+import type enLoadError from '../../messages/en/load-error.json';
 import type enOrders from '../../messages/en/orders.json';
 import type enRaceDay from '../../messages/en/race-day.json';
 import type enSeason from '../../messages/en/season.json';
@@ -31,6 +32,7 @@ export const MESSAGE_GROUPS = [
   'orders',
   'tickets',
   'invoices',
+  'load-error',
 ] as const;
 
 export type MessageGroup = (typeof MESSAGE_GROUPS)[number];
@@ -49,7 +51,8 @@ export type AppMessages = typeof enCommon &
   typeof enCheckout &
   typeof enOrders &
   typeof enTickets &
-  typeof enInvoices;
+  typeof enInvoices &
+  typeof enLoadError;
 
 export type MessageGroupMap = Record<MessageGroup, Record<string, unknown>>;
 

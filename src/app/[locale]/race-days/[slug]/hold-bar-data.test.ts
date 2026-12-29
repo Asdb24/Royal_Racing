@@ -49,3 +49,17 @@ describe('Item 11: HoldBarSlot skips DB queries on /admin and /pay', () => {
     },
   );
 });
+
+describe('hold bar when the database is down', () => {
+  it('leaves the bar out instead of failing the whole page', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    headerMap.clear();
+    headerMap.set('cookie', 'better-auth.session_token=test-session-token');
+    headerMap.set('x-rr-pathname', '/season');
+    const { loadActiveHoldForViewer } = await import('./hold-bar-data');
+
+    await expect(loadActiveHoldForViewer()).resolves.toMatchObject({ order: null });
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
+  });
+});
