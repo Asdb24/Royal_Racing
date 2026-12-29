@@ -8,7 +8,7 @@ import { cancelTicket, type CancelTicketStep } from '@/modules/tickets';
 import type { SettleStep } from './events';
 import { cancelRaceDay } from './refunds';
 import { settlePayment } from './settle';
-import { countRows, expireOrderInDb, holdAndCreatePayment, makeSucceededEvent, resetPhase4State } from './settle-test-fixtures';
+import { countRows, expireOrderInDb, holdAndCreatePayment, makeSucceededEvent, resetPhase4State, seedAdminActor } from './settle-test-fixtures';
 
 let pgDb: PgTestDb;
 let db: Db;
@@ -124,14 +124,15 @@ describe('crash recovery for ticket and race day cancellation', () => {
       const { order, payment } = await holdAndCreatePayment(db, fx, { userIndex: i, seatIds: [fx.finishSeats[i]!], gatewayRef: `cr_${i}` });
       expect(await settlePayment(db, makeSucceededEvent({ eventId: `ecr_${i}`, gatewayRef: payment.gatewayRef, amountMinor: order.totalMinor }))).toBe('PAID');
     }
+    const admin = await seedAdminActor(db);
     await expect(
-      cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'storm' }, {
+      cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'storm' }, {
         onBeforeOrder: (_oid, phase, idx) => { if (phase === 'paid' && idx === 3) throw new Error('killed'); },
       }),
     ).rejects.toThrow('killed');
 
     expect(await db.select().from(refunds)).toHaveLength(3);
-    const resumed = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'storm' });
+    const resumed = await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'storm' });
     expect(resumed).toMatchObject({ ok: true, value: { refundedOrders: 3 } });
     expect(await db.select().from(refunds)).toHaveLength(6);
     expect((await db.select().from(tickets)).every((t) => t.status === 'cancelled')).toBe(true);

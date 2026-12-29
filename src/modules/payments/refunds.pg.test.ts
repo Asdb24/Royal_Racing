@@ -9,7 +9,7 @@ import { cancelTicket } from '@/modules/tickets';
 import { startCheckout } from './checkout';
 import { applyRefundWebhookEvent, cancelRaceDay, dispatchRefundToGateway, listFailedRefunds, refundOrder, retryFailedRefund } from './refunds';
 import { settlePayment } from './settle';
-import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State } from './settle-test-fixtures';
+import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State, seedAdminActor } from './settle-test-fixtures';
 import { createSimulatorGateway } from './simulator';
 
 let pgDb: PgTestDb;
@@ -52,21 +52,20 @@ describe('cancelRaceDay and refundOrder recovery', () => {
       expect(res).toBe('PAID');
     }
 
+    const admin = await seedAdminActor(db, 'admin-1');
     await expect(
-      cancelRaceDay(
-        db,
-        { raceDayId: fx.raceDayId, actorId: 'admin-1', note: 'Typhoon' },
-        { onBeforeOrder: (_orderId, phase, index) => { if (phase === 'paid' && index === 73) throw new Error('simulated crash'); } },
-      ),
+      cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'Typhoon' }, {
+        onBeforeOrder: (_orderId, phase, index) => { if (phase === 'paid' && index === 73) throw new Error('simulated crash'); },
+      }),
     ).rejects.toThrow('simulated crash');
 
     expect(await db.select().from(refunds)).toHaveLength(73);
-    const resumed = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin-1', note: 'Typhoon' });
+    const resumed = await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'Typhoon' });
     expect(resumed).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 127, refundedMinor: expect.any(Number) } });
     expect(await db.select().from(refunds)).toHaveLength(200);
     expect((await db.select().from(tickets)).every((t) => t.status === 'cancelled')).toBe(true);
 
-    const again = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin-1', note: 'Typhoon' });
+    const again = await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'Typhoon' });
     expect(again).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 0, refundedMinor: 0 } });
     expect(await db.select().from(refunds)).toHaveLength(200);
   }, 60_000);
@@ -91,7 +90,8 @@ describe('cancelRaceDay and refundOrder recovery', () => {
     // Self-cancel ticket 0 at 50% -> 15000
     expect(await cancelTicket(db, { userId: fx.userIds[0]!, ticketCode: trows[0]!.code, expectedAmountMinor: 15000 })).toEqual({ ok: true, value: { refundMinor: 15000 } });
     // Cancel race day -> ticket 1 (30000) + meal (2500) = 32500
-    const crd = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin-1', note: 'Weather' });
+    const admin = await seedAdminActor(db, 'admin-1');
+    const crd = await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'Weather' });
     expect(crd).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 1, refundedMinor: 32500 } });
     expect((await db.select().from(orderAddOns))[0]?.cancelledAt).not.toBeNull();
     const allRefs = await db.select().from(refunds);
@@ -103,10 +103,11 @@ describe('refundOrder and failed refund retry', () => {
   it('refundOrder requires note and stays idempotent', async () => {
     const { order, payment } = await holdAndCreatePayment(db, fx, { seatIds: [fx.finishSeats[0]!], gatewayRef: 'adm_1' });
     await settlePayment(db, makeSucceededEvent({ eventId: 'adm_e1', gatewayRef: payment.gatewayRef, amountMinor: order.totalMinor }));
-    expect(await refundOrder(db, { orderId: order.orderId, actorId: 'admin-1', note: '   ' })).toEqual({ ok: false, error: 'NOTE_REQUIRED' });
-    const first = await refundOrder(db, { orderId: order.orderId, actorId: 'admin-1', note: 'Goodwill refund' });
+    const admin = await seedAdminActor(db, 'admin-1');
+    expect(await refundOrder(db, admin, { orderId: order.orderId, note: '   ' })).toEqual({ ok: false, error: 'NOTE_REQUIRED' });
+    const first = await refundOrder(db, admin, { orderId: order.orderId, note: 'Goodwill refund' });
     expect(first.ok).toBe(true);
-    const second = await refundOrder(db, { orderId: order.orderId, actorId: 'admin-1', note: 'Goodwill refund' });
+    const second = await refundOrder(db, admin, { orderId: order.orderId, note: 'Goodwill refund' });
     expect(second).toMatchObject({ ok: true, value: { alreadyRefunded: true } });
     expect(await db.select().from(refunds)).toHaveLength(1);
     expect((await db.select().from(orders))[0]?.status).toBe('refunded');
@@ -121,7 +122,8 @@ describe('refundOrder and failed refund retry', () => {
   it('refund.failed: trạng thái failed, admin thấy được, chạy lại dùng khoá mới', async () => {
     const { order, payment } = await holdAndCreatePayment(db, fx, { seatIds: [fx.finishSeats[0]!], gatewayRef: 'rf_1' });
     await settlePayment(db, makeSucceededEvent({ eventId: 'rf_e1', gatewayRef: payment.gatewayRef, amountMinor: order.totalMinor }));
-    const res = await refundOrder(db, { orderId: order.orderId, actorId: 'admin-1', note: 'Test failure' });
+    const admin = await seedAdminActor(db, 'admin-1');
+    const res = await refundOrder(db, admin, { orderId: order.orderId, note: 'Test failure' });
     if (!res.ok || !res.value.refundId) throw new Error('expected refund');
     const refundId = res.value.refundId;
 
@@ -129,6 +131,7 @@ describe('refundOrder and failed refund retry', () => {
     const sim = createSimulatorGateway({
       secret: 's'.repeat(32),
       siteUrl: 'http://localhost:3000',
+      onGetRefund: async (ref) => ({ ref, status: 'failed' }),
       onRefund: async (input) => {
         seenKeys.push(input.key);
         return { ref: `re_attempt_${seenKeys.length}`, status: 'sent' };
@@ -141,7 +144,7 @@ describe('refundOrder and failed refund retry', () => {
     expect(failedList).toHaveLength(1);
     expect(failedList[0]?.id).toBe(refundId);
 
-    const retry = await retryFailedRefund(db, refundId);
+    const retry = await retryFailedRefund(db, admin, refundId, { simulator: sim });
     expect(retry.ok).toBe(true);
     if (!retry.ok) return;
     expect(await dispatchRefundToGateway(db, { simulator: sim }, { refundId, attempt: retry.value.attempt })).toBe('sent');

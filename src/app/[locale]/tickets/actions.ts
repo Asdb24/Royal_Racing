@@ -12,7 +12,7 @@ import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
 import { getViewer } from '@/modules/identity';
 import { createOutboxHandlers, createSmtpMailer } from '@/modules/mail';
-import { runOutbox } from '@/modules/outbox';
+import { collectSecretsToRedact, runOutbox } from '@/modules/outbox';
 import { buildPaymentGateways } from '@/modules/payments';
 import {
   cancelTicket,
@@ -43,15 +43,7 @@ function scheduleOutboxAfterCancel(): void {
       });
       await runOutbox(database, handlers, {
         limit: 10,
-        secretsToRedact: [
-          config.DATABASE_URL,
-          config.SMTP_URL,
-          config.TICKET_SECRET,
-          config.PAYMENT_SIMULATOR_SECRET,
-          config.JOBS_SECRET,
-          config.STRIPE_SECRET_KEY ?? '',
-          config.STRIPE_WEBHOOK_SECRET ?? '',
-        ],
+        secretsToRedact: collectSecretsToRedact(config),
       });
     } catch (err) {
       console.error(

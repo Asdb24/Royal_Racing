@@ -14,7 +14,7 @@ import {
   retryFailedRefund,
 } from './refunds';
 import { settlePayment } from './settle';
-import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State } from './settle-test-fixtures';
+import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State, seedAdminActor } from './settle-test-fixtures';
 import { createSimulatorGateway, type SimulatorGatewayOptions } from './simulator';
 
 let pgDb: PgTestDb;
@@ -63,8 +63,9 @@ async function buySingleTicket(userIndex = 0) {
 
 describe('refund failure visibility and bank-reversal webhooks', () => {
   it('B: marks refund failed and retryable after outbox exhausts 8 attempts', async () => {
+    const admin = await seedAdminActor(db);
     const purchase = await buySingleTicket(0);
-    await refundOrder(db, { orderId: purchase.order.orderId, actorId: 'admin', note: 'test failure' });
+    await refundOrder(db, admin, { orderId: purchase.order.orderId, note: 'test failure' });
 
     const handlers = createOutboxHandlers({
       db,
@@ -90,14 +91,15 @@ describe('refund failure visibility and bank-reversal webhooks', () => {
     expect(refundRow?.status).toBe('failed');
     const failedList = await listFailedRefunds(db);
     expect(failedList).toHaveLength(1);
-    expect((await retryFailedRefund(db, refundRow!.id)).ok).toBe(true);
+    expect((await retryFailedRefund(db, admin, refundRow!.id, { simulator: makeGateway() })).ok).toBe(true);
   });
 });
 
 describe('refund bank-reversal webhooks and stale attempt protection', () => {
   it('C: allows succeeded to failed transition when bank returns refund', async () => {
+    const admin = await seedAdminActor(db);
     const purchase = await buySingleTicket(0);
-    await refundOrder(db, { orderId: purchase.order.orderId, actorId: 'admin', note: 'bank bounce' });
+    await refundOrder(db, admin, { orderId: purchase.order.orderId, note: 'bank bounce' });
     const [refundRow] = await db.select().from(refunds);
     await dispatchRefundToGateway(db, { simulator: makeGateway() }, { refundId: refundRow!.id });
 
@@ -113,16 +115,18 @@ describe('refund bank-reversal webhooks and stale attempt protection', () => {
     });
     expect(outcome).toBe('UPDATED');
     expect(await listFailedRefunds(db)).toHaveLength(1);
+    // M-3: late refund.succeeded on same ref reconciles failed -> succeeded.
     const lateSucceeded = await applyRefundWebhookEvent(db, {
       gateway: 'simulator', eventId: 'rf_late_ok_1', gatewayRef: sentRefund!.gatewayRef!, status: 'succeeded',
     });
-    expect(lateSucceeded).toBe('DUPLICATE');
-    expect((await db.select().from(refunds))[0]?.status).toBe('failed');
+    expect(lateSucceeded).toBe('UPDATED');
+    expect((await db.select().from(refunds))[0]?.status).toBe('succeeded');
   });
 
   it('confirmed failure retry uses a new key and ignores stale webhooks for old gateway_ref', async () => {
+    const admin = await seedAdminActor(db);
     const purchase = await buySingleTicket(0);
-    await refundOrder(db, { orderId: purchase.order.orderId, actorId: 'admin', note: 'stale webhook' });
+    await refundOrder(db, admin, { orderId: purchase.order.orderId, note: 'stale webhook' });
     const [refundRow] = await db.select().from(refunds);
     await dispatchRefundToGateway(db, { simulator: makeGateway() }, { refundId: refundRow!.id });
     const [sentRefund] = await db.select().from(refunds);
@@ -131,7 +135,9 @@ describe('refund bank-reversal webhooks and stale attempt protection', () => {
     });
 
     const oldRef = sentRefund!.gatewayRef!;
-    const retried = await retryFailedRefund(db, refundRow!.id);
+    const retried = await retryFailedRefund(db, admin, refundRow!.id, {
+      simulator: makeGateway({ onGetRefund: async (ref) => ({ ref, status: 'failed' }) }),
+    });
     expect(retried.ok).toBe(true);
     if (!retried.ok) return;
     expect(retried.value.idempotencyKey).not.toBe(sentRefund!.key);
@@ -144,18 +150,21 @@ describe('refund bank-reversal webhooks and stale attempt protection', () => {
     expect(await applyRefundWebhookEvent(db, {
       gateway: 'simulator', eventId: 'stale_old_fail', gatewayRef: oldRef, status: 'failed', reason: 'old_attempt',
     })).toBe('DUPLICATE');
+    // M-3: stale old succeeded reconciles while current retry is still 'sent'.
     expect(await applyRefundWebhookEvent(db, {
       gateway: 'simulator', eventId: 'stale_old_ok', gatewayRef: oldRef, status: 'succeeded',
-    })).toBe('DUPLICATE');
-    expect((await db.select().from(refunds))[0]?.status).toBe('sent');
-    expect((await db.select().from(refunds))[0]?.gatewayRef).toBe('sim_re_attempt_2');
+    })).toBe('UPDATED');
+    expect((await db.select().from(refunds))[0]?.status).toBe('succeeded');
+    expect((await db.select().from(refunds))[0]?.gatewayRef).toBe(oldRef);
+    expect((await db.select().from(refunds))[0]?.previousGatewayRefs).toContain('sim_re_attempt_2');
   });
 });
 
 describe('refund idempotent timeout retry and dead outbox jobs', () => {
   it('reuses old key and adopts existing refund after timeout so gateway disburses money only once', async () => {
+    const admin = await seedAdminActor(db);
     const purchase = await buySingleTicket(0);
-    await refundOrder(db, { orderId: purchase.order.orderId, actorId: 'admin', note: 'timeout test' });
+    await refundOrder(db, admin, { orderId: purchase.order.orderId, note: 'timeout test' });
     const [refundRow] = await db.select().from(refunds);
     const originalKey = refundRow!.key;
 
@@ -191,42 +200,30 @@ describe('refund idempotent timeout retry and dead outbox jobs', () => {
     expect((await db.select().from(refunds))[0]?.status).toBe('failed');
     expect((await db.select().from(refunds))[0]?.failureConfirmed).toBe(false);
 
-    // Retry must reuse original key and find the refund without calling refund() again
+    // M-3: retryFailedRefund checks the gateway outside the tx and reconciles without creating a second refund.
     shouldTimeout = false;
-    const retried = await retryFailedRefund(db, refundRow!.id);
-    expect(retried).toEqual({ ok: true, value: { attempt: 2, idempotencyKey: originalKey } });
-    const finalStatus = await dispatchRefundToGateway(
-      db,
-      {
-        simulator: makeGateway({
-          onRefund: async () => {
-            throw new Error('must not create a second refund when findRefundByKey finds it');
-          },
-          onFindRefundByKey: async (input) => ledger.get(input.key) ?? null,
-        }),
-      },
-      { refundId: refundRow!.id, attempt: 2 },
-    );
-    expect(finalStatus).toBe('succeeded');
+    const retried = await retryFailedRefund(db, admin, refundRow!.id, {
+      simulator: makeGateway({
+        onRefund: async () => {
+          throw new Error('must not create a second refund when findRefundByKey finds it');
+        },
+        onFindRefundByKey: async (input) => ledger.get(input.key) ?? null,
+      }),
+    });
+    expect(retried).toEqual({ ok: false, error: 'REFUND_ALREADY_SUCCEEDED' });
     expect(totalDisbursed).toBe(30000);
     expect((await db.select().from(refunds))[0]?.status).toBe('succeeded');
+    expect((await db.select().from(refunds))[0]?.key).toBe(originalKey);
   });
 });
 
 describe('dead outbox job listing and retry', () => {
   it('lists and retries dead outbox jobs for mail, expire_payment, and send_refund', async () => {
+    const admin = await seedAdminActor(db);
     const purchase = await buySingleTicket(0);
-    await refundOrder(db, { orderId: purchase.order.orderId, actorId: 'admin', note: 'dead jobs' });
-    await enqueue(db, {
-      kind: 'order_paid_mail',
-      payload: { orderId: purchase.order.orderId },
-      dedupeKey: 'dead_mail_test_1',
-    });
-    await enqueue(db, {
-      kind: 'expire_payment',
-      payload: { paymentId: 999, gateway: 'simulator', gatewayRef: 'sim_exp_dead' },
-      dedupeKey: 'dead_expire_test_1',
-    });
+    await refundOrder(db, admin, { orderId: purchase.order.orderId, note: 'dead jobs' });
+    await enqueue(db, { kind: 'order_paid_mail', payload: { orderId: purchase.order.orderId }, dedupeKey: 'dead_mail_test_1' });
+    await enqueue(db, { kind: 'expire_payment', payload: { paymentId: 999, gateway: 'simulator', gatewayRef: 'sim_exp_dead' }, dedupeKey: 'dead_expire_test_1' });
 
     const failingHandlers = createOutboxHandlers({
       db,
@@ -264,9 +261,10 @@ describe('dead outbox job listing and retry', () => {
     const deadRefund = dead.find((j) => j.kind === 'send_refund')!;
     expect(deadMail && deadExpire && deadRefund).toBeTruthy();
 
-    expect((await retryDeadJob(db, deadMail.id)).ok).toBe(true);
-    expect((await retryDeadJob(db, deadExpire.id)).ok).toBe(true);
-    expect((await retryDeadJob(db, deadRefund.id)).ok).toBe(true);
+    const lookupGw = makeGateway({ onGetRefund: async () => null, onFindRefundByKey: async () => null });
+    expect((await retryDeadJob(db, admin, deadMail.id)).ok).toBe(true);
+    expect((await retryDeadJob(db, admin, deadExpire.id)).ok).toBe(true);
+    expect((await retryDeadJob(db, admin, deadRefund.id, { simulator: lookupGw })).ok).toBe(true);
 
     const healthyHandlers = createOutboxHandlers({
       db, mailer: noopMailer, gateways: { simulator: makeGateway() },

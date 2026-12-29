@@ -50,6 +50,7 @@ export interface PaymentGateway {
   parseRefundWebhook?(request: { body: string; headers: Headers }): RefundWebhookEvent | null;
   expire(ref: string): Promise<void>;
   refund(input: GatewayRefundInput): Promise<GatewayRefundResult>;
+  getRefund?(ref: string): Promise<GatewayRefundResult | null>;
   findRefundByKey?(input: GatewayRefundLookupInput): Promise<GatewayRefundResult | null>;
 }
 

@@ -5,8 +5,8 @@ import { orders, payments, raceDays, refunds, seatClaims, seats, stands, tickets
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import type { OutboxHandlers } from '@/modules/outbox';
-import { cancelRaceDay, settlePayment } from '@/modules/payments';
-import { handleJobsRequest } from './jobs-response';
+import { reconcileCancelledRaceDay, settlePayment } from '@/modules/payments';
+import { bearerMatches, handleJobsRequest } from './jobs-response';
 
 const JOBS_SECRET = 'jobs-test-secret-0123456789abcdefgh';
 const noopHandlers = (): OutboxHandlers => ({
@@ -16,6 +16,18 @@ const noopHandlers = (): OutboxHandlers => ({
 
 let db: Db;
 beforeEach(async () => { db = await createTestDb(); });
+
+describe('bearerMatches', () => {
+  it('matches exact Bearer tokens and rejects different lengths, empty, and non-Bearer headers', () => {
+    expect(bearerMatches(JOBS_SECRET, `Bearer ${JOBS_SECRET}`)).toBe(true);
+    expect(bearerMatches(JOBS_SECRET, `Bearer ${JOBS_SECRET}extra`)).toBe(false);
+    expect(bearerMatches(JOBS_SECRET, 'Bearer short')).toBe(false);
+    expect(bearerMatches(JOBS_SECRET, '')).toBe(false);
+    expect(bearerMatches('', `Bearer ${JOBS_SECRET}`)).toBe(false);
+    expect(bearerMatches(JOBS_SECRET, `Basic ${JOBS_SECRET}`)).toBe(false);
+    expect(bearerMatches(JOBS_SECRET, null)).toBe(false);
+  });
+});
 
 describe('POST /api/internal/jobs auth', () => {
   it.each([undefined, 'Bearer sai', 'Bearer '] as const)('thiếu hoặc sai khoá (%s): 401', async (authHeader) => {
@@ -62,7 +74,7 @@ describe('POST /api/internal/jobs reconciliation', () => {
     const { order1Id } = await seedCancelledDayWithOrders();
     const callJobs = () => handleJobsRequest(
       new Request('http://localhost/api/internal/jobs', { method: 'POST', headers: { authorization: `Bearer ${JOBS_SECRET}` } }),
-      { db, secret: JOBS_SECRET, jobsDeps: { handlers: noopHandlers(), cancelRaceDay: async (id) => { await cancelRaceDay(db, { raceDayId: id, actorId: 'system:jobs', note: 'importer cancel' }); } } },
+      { db, secret: JOBS_SECRET, jobsDeps: { handlers: noopHandlers(), cancelRaceDay: async (id) => { await reconcileCancelledRaceDay(db, { raceDayId: id, note: 'importer cancel' }); } } },
     );
     const first = await callJobs();
     expect(first.status).toBe(200);

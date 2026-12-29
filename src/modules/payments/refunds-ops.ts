@@ -1,25 +1,29 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { orderAddOns, orders, paymentEvents, refunds, seatClaims, tickets } from '@/db/schema';
+import { orderAddOns, orders, refunds, seatClaims, tickets } from '@/db/schema';
 import { standDisplayName, type TrackDirection } from '@/lib/stand-names';
+import { issueAdjustment, loadPrimaryRaceName, type InvoiceLine, type LocalizedText } from '@/modules/invoicing';
+import { enqueue } from '@/modules/outbox';
 import {
-  issueAdjustment,
-  loadPrimaryRaceName,
-  type InvoiceLine,
-  type LocalizedText,
-} from '@/modules/invoicing';
-import { enqueue, sanitizeErrorMessage } from '@/modules/outbox';
-import type { RefundWebhookEvent } from './events';
-import { getGateway, type PaymentGatewayRegistry } from './gateways';
+  applyRefundWebhookEvent,
+  dispatchRefundToGateway,
+  formatRefundIdempotencyKey,
+  type RefundWebhookOutcome,
+} from './refund-dispatch';
 import { selectSettlingPayment } from './settling-payment';
 
-export interface RefundOrderTarget {
-  orderId: number; reason: 'admin' | 'race_day_cancelled'; refundKey: string; note: string;
-}
-export interface RefundTxResult { refundId: number | null; refundMinor: number; skipped: boolean; }
+export {
+  applyRefundWebhookEvent,
+  dispatchRefundToGateway,
+  formatRefundIdempotencyKey,
+  type RefundWebhookOutcome,
+};
 
-export function formatRefundIdempotencyKey(key: string, keyVersion: number): string {
-  return keyVersion <= 1 ? key : `${key}:retry:${keyVersion}`;
+export interface RefundOrderTarget {
+  orderId: number; reason: 'admin' | 'race_day_cancelled'; refundKey: string; note: string; actorId?: string;
+}
+export interface RefundTxResult {
+  refundId: number | null; refundMinor: number; skipped: boolean; authError?: 'UNAUTHENTICATED' | 'FORBIDDEN';
 }
 
 interface RefundLoadContext {
@@ -37,14 +41,37 @@ interface RefundLoadContext {
   now: Date;
 }
 
-async function lockRefundOrderContext(tdb: Db, target: RefundOrderTarget): Promise<RefundLoadContext | { skipped: true; refundId: number | null }> {
+async function lockUsersAndVerifyActor(
+  tdb: Db,
+  actorId: string | undefined,
+  orderUserId: string | null,
+): Promise<'OK' | 'UNAUTHENTICATED' | 'FORBIDDEN'> {
+  const userIds = [...new Set([...(actorId ? [actorId] : []), ...(orderUserId ? [orderUserId] : [])])].sort();
+  if (userIds.length === 0) return actorId ? 'UNAUTHENTICATED' : 'OK';
+  const idList = sql.join(userIds.map((id) => sql`${id}`), sql`, `);
+  const locked = await queryRows<{ id: string; email_verified: boolean; role: string }>(
+    tdb,
+    sql`SELECT id, email_verified, role FROM users WHERE id IN (${idList}) ORDER BY id FOR UPDATE`,
+  );
+  if (!actorId) return 'OK';
+  const actorRow = locked.find((u) => u.id === actorId);
+  if (!actorRow) return 'UNAUTHENTICATED';
+  if (!actorRow.email_verified || actorRow.role !== 'admin') return 'FORBIDDEN';
+  return 'OK';
+}
+
+async function lockRefundOrderContext(
+  tdb: Db,
+  target: RefundOrderTarget,
+): Promise<RefundLoadContext | { skipped: true; refundId: number | null; authError?: 'UNAUTHENTICATED' | 'FORBIDDEN' }> {
   const ref = (await queryRows<{ race_day_id: number; user_id: string | null }>(tdb, sql`SELECT race_day_id, user_id FROM orders WHERE id = ${target.orderId}`))[0];
   if (!ref) return { skipped: true, refundId: null };
-  // Canonical lock order: race_days -> users -> orders -> payments -> seats -> tickets
+  // Canonical lock order: race_days -> users (sorted actorId + order.userId) -> orders -> payments -> seats -> tickets
   const day = (await queryRows<{ on_date: string; direction: TrackDirection; venue_name_en: string; venue_name_ja: string | null }>(
     tdb, sql`SELECT rd.on_date, v.direction, v.name_en AS venue_name_en, v.name_ja AS venue_name_ja FROM race_days rd JOIN venues v ON v.id = rd.venue_id WHERE rd.id = ${ref.race_day_id} FOR SHARE OF rd`,
   ))[0]!;
-  if (ref.user_id) await tdb.execute(sql`SELECT id FROM users WHERE id = ${ref.user_id} FOR UPDATE`);
+  const auth = await lockUsersAndVerifyActor(tdb, target.actorId, ref.user_id);
+  if (auth !== 'OK') return { skipped: true, refundId: null, authError: auth };
   const order = (await queryRows<{ id: number; user_id: string | null; status: string; currency: 'USD' | 'JPY'; total_minor: number }>(
     tdb, sql`SELECT id, user_id, status, currency, total_minor FROM orders WHERE id = ${target.orderId} FOR UPDATE`,
   ))[0];
@@ -68,11 +95,9 @@ async function lockRefundOrderContext(tdb: Db, target: RefundOrderTarget): Promi
   const includeUsed = target.reason === 'race_day_cancelled';
   const hasRemainingUsedTickets = includeUsed ? false : allTickets.some((t) => t.status === 'used');
   const activeTickets = allTickets.filter(
-    (t): t is RefundLoadContext['activeTickets'][number] =>
-      t.status === 'valid' || (includeUsed && t.status === 'used'),
+    (t): t is RefundLoadContext['activeTickets'][number] => t.status === 'valid' || (includeUsed && t.status === 'used'),
   );
-  const includeAddOns = includeUsed || !hasRemainingUsedTickets;
-  const activeAddOns = includeAddOns
+  const activeAddOns = (includeUsed || !hasRemainingUsedTickets)
     ? await queryRows<RefundLoadContext['activeAddOns'][number]>(tdb, sql`
         SELECT oa.id, a.kind, a.name_en, a.name_ja, a.name_vi, oa.quantity, oa.unit_minor
         FROM order_add_ons oa JOIN race_day_add_ons rdao ON rdao.id = oa.race_day_add_on_id
@@ -89,8 +114,7 @@ async function lockRefundOrderContext(tdb: Db, target: RefundOrderTarget): Promi
     orderId: Number(order.id), userId: order.user_id, currency: order.currency,
     succeededPaymentId: settling.id, paymentAmountMinor: settling.amountMinor,
     paymentAlreadyRefundedMinor: settling.refundedMinor,
-    hasRemainingUsedTickets,
-    activeTickets, activeAddOns, now,
+    hasRemainingUsedTickets, activeTickets, activeAddOns, now,
   };
 }
 
@@ -105,15 +129,11 @@ async function applyFullOrderCancellation(tdb: Db, ctx: RefundLoadContext): Prom
       raceDate: ctx.onDate, seatLabels: t.stand_kind === 'reserved' ? [`${t.row}${Number(t.number)}`] : [],
       unitMinor: -amt, quantity: 1, totalMinor: -amt,
     });
-    if (t.status === 'used') {
-      await tdb.update(tickets).set({
-        status: 'cancelled',
-        cancelledAt: ctx.now,
-        usedAt: t.used_at ? new Date(t.used_at) : ctx.now,
-      }).where(eq(tickets.id, Number(t.id)));
-    } else {
-      await tdb.update(tickets).set({ status: 'cancelled', cancelledAt: ctx.now }).where(eq(tickets.id, Number(t.id)));
-    }
+    await tdb.update(tickets).set(
+      t.status === 'used'
+        ? { status: 'cancelled', cancelledAt: ctx.now, usedAt: t.used_at ? new Date(t.used_at) : ctx.now }
+        : { status: 'cancelled', cancelledAt: ctx.now },
+    ).where(eq(tickets.id, Number(t.id)));
     await tdb.delete(seatClaims).where(and(eq(seatClaims.raceDayId, ctx.raceDayId), eq(seatClaims.seatId, Number(t.seat_id)), eq(seatClaims.orderId, ctx.orderId)));
   }
   for (const ao of ctx.activeAddOns) {
@@ -130,7 +150,7 @@ async function applyFullOrderCancellation(tdb: Db, ctx: RefundLoadContext): Prom
 
 export async function refundRemainingOrderTx(tdb: Db, target: RefundOrderTarget): Promise<RefundTxResult> {
   const ctx = await lockRefundOrderContext(tdb, target);
-  if ('skipped' in ctx) return { refundId: ctx.refundId, refundMinor: 0, skipped: true };
+  if ('skipped' in ctx) return { refundId: ctx.refundId, refundMinor: 0, skipped: true, authError: ctx.authError };
   const { lines, totalRefund } = await applyFullOrderCancellation(tdb, ctx);
   if (ctx.paymentAlreadyRefundedMinor + totalRefund > ctx.paymentAmountMinor) {
     throw new Error('Refund invariant violation: total refunds would exceed payment amount');
@@ -155,79 +175,4 @@ export async function refundRemainingOrderTx(tdb: Db, target: RefundOrderTarget)
     });
   }
   return { refundId, refundMinor: totalRefund, skipped: false };
-}
-
-export async function dispatchRefundToGateway(
-  db: Db, gateways: PaymentGatewayRegistry, input: { refundId: number; attempt?: number },
-): Promise<'sent' | 'succeeded' | 'failed' | 'skipped'> {
-  const row = (await queryRows<{
-    id: number; status: string; attempt: number; key: string; key_version: number;
-    dispatch_count: number; amount_minor: number; currency: 'USD' | 'JPY';
-    gateway: 'stripe' | 'simulator'; charge_ref: string | null; gateway_ref: string;
-  }>(db, sql`
-    SELECT r.id, r.status, r.attempt, r.key, r.key_version, r.dispatch_count, r.amount_minor,
-      p.currency, p.gateway, p.charge_ref, p.gateway_ref
-    FROM refunds r JOIN payments p ON p.id = r.payment_id WHERE r.id = ${input.refundId}
-  `))[0];
-  if (!row) throw new Error(`Refund ${input.refundId} not found`);
-  if (row.status !== 'queued') return 'skipped';
-  const dbAttempt = Number(row.attempt);
-  if (input.attempt !== undefined && input.attempt !== dbAttempt) return 'skipped';
-  const gateway = getGateway(gateways, row.gateway);
-  if (!gateway) throw new Error(`Gateway "${row.gateway}" unavailable to send refund`);
-
-  const bumped = (await queryRows<{ dispatch_count: number }>(db, sql`
-    UPDATE refunds SET dispatch_count = dispatch_count + 1
-    WHERE id = ${Number(row.id)} AND status = 'queued' AND attempt = ${dbAttempt}
-    RETURNING dispatch_count
-  `))[0];
-  if (!bumped) return 'skipped';
-
-  const refundKey = formatRefundIdempotencyKey(row.key, Number(row.key_version));
-  const chargeRef = row.charge_ref ?? row.gateway_ref;
-  const existing = Number(bumped.dispatch_count) > 1 && gateway.findRefundByKey
-    ? await gateway.findRefundByKey({ chargeRef, key: refundKey })
-    : null;
-  const res = existing ?? (await gateway.refund({
-    chargeRef, amountMinor: Number(row.amount_minor), currency: row.currency, key: refundKey,
-  }));
-  await db.execute(sql`
-    UPDATE refunds
-    SET status = ${res.status}::refund_status,
-        gateway_ref = ${res.ref},
-        failure_confirmed = ${res.status === 'failed'}
-    WHERE id = ${Number(row.id)} AND status = 'queued' AND attempt = ${dbAttempt}
-  `);
-  return res.status;
-}
-
-export async function applyRefundWebhookEvent(db: Db, event: RefundWebhookEvent): Promise<'UPDATED' | 'DUPLICATE' | 'UNKNOWN'> {
-  return db.transaction(async (tx) => {
-    const tdb = tx as unknown as Db;
-    const inserted = await tdb.insert(paymentEvents)
-      .values({ gateway: event.gateway, eventId: event.eventId, type: `refund.${event.status}` })
-      .onConflictDoNothing().returning({ eventId: paymentEvents.eventId });
-    if (inserted.length === 0) return 'DUPLICATE';
-    const target = (await queryRows<{ id: number; status: string; is_current: boolean }>(tdb, sql`
-      SELECT r.id, r.status, COALESCE(r.gateway_ref = ${event.gatewayRef}, false) AS is_current
-      FROM refunds r JOIN payments p ON p.id = r.payment_id
-      WHERE p.gateway = ${event.gateway}::payment_gateway
-        AND (r.gateway_ref = ${event.gatewayRef} OR ${event.gatewayRef} = ANY(r.previous_gateway_refs))
-      FOR UPDATE OF r
-    `))[0];
-    if (!target) {
-      await tdb.execute(sql`DELETE FROM payment_events WHERE gateway = ${event.gateway}::payment_gateway AND event_id = ${event.eventId}`);
-      return 'UNKNOWN';
-    }
-    if (!target.is_current) return 'DUPLICATE';
-    if (target.status === 'failed') return 'DUPLICATE';
-    if (target.status === 'succeeded' && event.status === 'succeeded') return 'DUPLICATE';
-    const cleanReason = event.reason && event.reason.trim().length > 0 ? sanitizeErrorMessage(event.reason) : '';
-    await tdb.update(refunds).set({
-      status: event.status,
-      failureConfirmed: event.status === 'failed',
-      ...(cleanReason ? { note: sql`COALESCE(${refunds.note}, '') || ${` [gateway: ${cleanReason}]`}` } : {}),
-    }).where(eq(refunds.id, Number(target.id)));
-    return 'UPDATED';
-  });
 }

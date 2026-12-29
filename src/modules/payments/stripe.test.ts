@@ -42,6 +42,15 @@ function respondMockStripe(req: http.IncomingMessage, res: http.ServerResponse) 
     res.end(JSON.stringify({ id: 'cs_test_1', object: 'checkout.session', url: 'https://checkout.stripe.test/cs_test_1' }));
     return;
   }
+  if (req.method === 'GET' && req.url?.startsWith('/v1/refunds/re_missing')) {
+    res.statusCode = 404;
+    res.end(JSON.stringify({ error: { type: 'invalid_request_error', code: 'resource_missing', message: 'No such refund' } }));
+    return;
+  }
+  if (req.method === 'GET' && req.url?.startsWith('/v1/refunds/re_get_ok')) {
+    res.end(JSON.stringify({ id: 're_get_ok', object: 'refund', status: 'succeeded' }));
+    return;
+  }
   if (req.method === 'GET' && req.url?.startsWith('/v1/refunds')) {
     const params = new URL(req.url, 'http://127.0.0.1').searchParams;
     const pi = params.get('payment_intent');
@@ -217,6 +226,12 @@ describe('stripe refund lookup and origin guards', () => {
     expect(recorded[1]!.url).toContain('starting_after=re_page_1');
     expect(await gw.findRefundByKey!({ chargeRef: 'pi_paged', key: 'missing_key' })).toBeNull();
     await expect(gw.findRefundByKey!({ chargeRef: 'pi_truncated', key: 'target_key' })).rejects.toThrow(/pagination limit/i);
+  });
+
+  it('getRefund retrieves refund status and returns null on resource_missing/404', async () => {
+    const gw = makeGateway();
+    expect(await gw.getRefund!('re_get_ok')).toEqual({ ref: 're_get_ok', status: 'succeeded' });
+    expect(await gw.getRefund!('re_missing')).toBeNull();
   });
 
   it('enforces returnUrl origin, ignores missing payment_intent, and treats expired session on expire() as closed', async () => {

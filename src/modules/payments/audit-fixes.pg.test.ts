@@ -10,7 +10,7 @@ import { cancelTicket } from '@/modules/tickets';
 import { startCheckout } from './checkout';
 import { applyRefundWebhookEvent, cancelRaceDay, dispatchRefundToGateway, refundOrder, retryFailedRefund } from './refunds';
 import { settlePayment } from './settle';
-import { makeSucceededEvent, resetPhase4State } from './settle-test-fixtures';
+import { makeSucceededEvent, resetPhase4State, seedAdminActor } from './settle-test-fixtures';
 import { createSimulatorGateway } from './simulator';
 
 const SIM_SECRET = 'audit-fix-sim-secret-0123456789abcd';
@@ -58,7 +58,8 @@ describe('audit fixes: payment selection and partial refund invariants', () => {
     const trows = await db.select().from(tickets);
     await db.update(tickets).set({ status: 'used' }).where(eq(tickets.id, trows[0]!.id));
 
-    expect(await refundOrder(db, { orderId: h.value.orderId, actorId: 'admin', note: 'Cancel unused' })).toMatchObject({ ok: true, value: { refundMinor: 30000 } });
+    const admin = await seedAdminActor(db);
+    expect(await refundOrder(db, admin, { orderId: h.value.orderId, note: 'Cancel unused' })).toMatchObject({ ok: true, value: { refundMinor: 30000 } });
     expect((await db.select().from(orders).where(eq(orders.id, h.value.orderId)))[0]?.status).toBe('partially_refunded');
   });
 
@@ -78,7 +79,8 @@ describe('audit fixes: refund webhook guards, stale jobs, and webhook status cod
     if (!h.ok) throw new Error('hold failed');
     await db.insert(payments).values({ orderId: h.value.orderId, gateway: 'simulator', gatewayRef: 'p_reg', amountMinor: 30000, currency: 'JPY', status: 'open' });
     await settlePayment(db, makeSucceededEvent({ eventId: 'e_reg', gatewayRef: 'p_reg', amountMinor: 30000 }));
-    const r = await refundOrder(db, { orderId: h.value.orderId, actorId: 'admin', note: 'test' });
+    const admin = await seedAdminActor(db);
+    const r = await refundOrder(db, admin, { orderId: h.value.orderId, note: 'test' });
     if (!r.ok || !r.value.refundId) throw new Error('refund failed');
     const refundId = r.value.refundId;
 
@@ -88,12 +90,14 @@ describe('audit fixes: refund webhook guards, stale jobs, and webhook status cod
     expect(await applyRefundWebhookEvent(db, { gateway: 'simulator', eventId: 'ok_1', gatewayRef: 'shared_re_1', status: 'succeeded' })).toBe('UPDATED');
     expect(await applyRefundWebhookEvent(db, { gateway: 'simulator', eventId: 'late_fail', gatewayRef: 'shared_re_1', status: 'failed' })).toBe('UPDATED');
     expect((await db.select().from(refunds).where(eq(refunds.id, refundId)))[0]?.status).toBe('failed');
-    expect(await applyRefundWebhookEvent(db, { gateway: 'simulator', eventId: 'late_ok', gatewayRef: 'shared_re_1', status: 'succeeded' })).toBe('DUPLICATE');
-    expect((await db.select().from(refunds).where(eq(refunds.id, refundId)))[0]?.status).toBe('failed');
+    // M-3: failed -> succeeded on the same ref now reconciles cleanly to succeeded.
+    expect(await applyRefundWebhookEvent(db, { gateway: 'simulator', eventId: 'late_ok', gatewayRef: 'shared_re_1', status: 'succeeded' })).toBe('UPDATED');
+    expect((await db.select().from(refunds).where(eq(refunds.id, refundId)))[0]?.status).toBe('succeeded');
 
     // Stale attempt test
     await db.update(refunds).set({ status: 'failed', attempt: 1, gatewayRef: null }).where(eq(refunds.id, refundId));
-    const retry = await retryFailedRefund(db, refundId);
+    const lookupGw = createSimulatorGateway({ secret: SIM_SECRET, siteUrl: 'http://localhost:3000', onFindRefundByKey: async () => null });
+    const retry = await retryFailedRefund(db, admin, refundId, { simulator: lookupGw });
     expect(retry.ok).toBe(true);
     expect(await dispatchRefundToGateway(db, { simulator: gw }, { refundId, attempt: 1 })).toBe('skipped');
     expect((await db.select().from(refunds).where(eq(refunds.id, refundId)))[0]?.attempt).toBe(2);
@@ -164,7 +168,8 @@ describe('audit fixes round 2: superseded mismatch, int4 bound, and race day iso
       paymentId: pPoison!.id, orderId: h1.value.orderId, amountMinor: 40000, reason: 'admin', key: 'poison_ref_1', status: 'succeeded',
     });
 
-    const cancelRes = await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'weather' });
+    const admin = await seedAdminActor(db);
+    const cancelRes = await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'weather' });
     expect(cancelRes).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 1, refundedMinor: 30000 } });
     expect((await db.select().from(orders).where(eq(orders.id, h2.value.orderId)))[0]?.status).toBe('refunded');
   });

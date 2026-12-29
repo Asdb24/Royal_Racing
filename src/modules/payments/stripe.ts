@@ -120,6 +120,22 @@ async function findStripeRefundByKey(
   return null;
 }
 
+function isNotFoundStripeError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const typed = err as { code?: string; statusCode?: number };
+  return typed.code === 'resource_missing' || typed.statusCode === 404;
+}
+
+async function retrieveStripeRefund(stripe: Stripe, ref: string): Promise<GatewayRefundResult | null> {
+  try {
+    const refundObj = await stripe.refunds.retrieve(ref);
+    return { ref: refundObj.id, status: mapStripeRefundStatus(refundObj.status) };
+  } catch (err) {
+    if (isNotFoundStripeError(err)) return null;
+    throw err;
+  }
+}
+
 function isAlreadyClosedStripeError(err: unknown): boolean {
   if (!err || typeof err !== 'object') return false;
   const code = (err as { code?: string }).code;
@@ -155,6 +171,7 @@ export function createStripeGateway(options: StripeGatewayOptions): PaymentGatew
       );
       return { ref: created.id, status: mapStripeRefundStatus(created.status) };
     },
+    getRefund: (ref) => retrieveStripeRefund(stripe, ref),
     findRefundByKey: (input) => findStripeRefundByKey(stripe, input),
   };
 }
