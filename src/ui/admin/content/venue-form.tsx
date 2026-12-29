@@ -71,7 +71,7 @@ function MultiCheckGroup({
               checked={selected.has(opt)}
               aria-invalid={error ? true : undefined}
               onChange={() => onToggle(opt)}
-              className="h-5 w-5 accent-turf"
+              className="h-5 w-5 shrink-0 accent-turf"
             />
             <span>{labelFn(opt)}</span>
           </label>

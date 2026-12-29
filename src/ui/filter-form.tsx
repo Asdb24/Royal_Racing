@@ -62,7 +62,7 @@ function FilterFieldControl({ field, idPrefix }: { field: FilterField; idPrefix:
           name={field.name}
           value={field.value ?? '1'}
           defaultChecked={field.checked ?? false}
-          className="h-5 w-5 accent-ink"
+          className="h-5 w-5 shrink-0 accent-ink"
         />
         <span>{field.label}</span>
       </label>

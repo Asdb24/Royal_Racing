@@ -13,6 +13,7 @@ import { SubmitButton } from '@/ui/account/submit-button';
 import { buttonClasses } from '@/ui/button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { CollapsiblePanel } from '../collapsible-panel';
+import { ContentCheckboxField } from '../content/content-fields';
 import { ImportColumnGuide } from './import-column-guide';
 import { ImportPreviewPanel } from './import-preview-panel';
 
@@ -143,14 +144,8 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
           </Field>
 
           <div className="flex flex-col gap-3">
-            <label htmlFor="import-retire-missing" className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[6px] border border-field bg-surface px-3 text-base text-ink">
-              <input id="import-retire-missing" name="retireMissing" type="checkbox" value="true" checked={retireMissing} onChange={(e) => setRetireMissing(e.target.checked)} className="h-5 w-5 accent-turf" />
-              <span>{t('retireMissingLabel')}</span>
-            </label>
-            <label htmlFor="import-overwrite-admin" className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[6px] border border-field bg-surface px-3 text-base text-ink">
-              <input id="import-overwrite-admin" name="overwriteAdminEdits" type="checkbox" value="true" checked={overwriteAdminEdits} onChange={(e) => setOverwriteAdminEdits(e.target.checked)} className="h-5 w-5 accent-turf" />
-              <span>{t('overwriteAdminLabel')}</span>
-            </label>
+            <ContentCheckboxField id="import-retire-missing" name="retireMissing" label={t('retireMissingLabel')} checked={retireMissing} onChange={setRetireMissing} />
+            <ContentCheckboxField id="import-overwrite-admin" name="overwriteAdminEdits" label={t('overwriteAdminLabel')} checked={overwriteAdminEdits} onChange={setOverwriteAdminEdits} />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
