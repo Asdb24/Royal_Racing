@@ -181,7 +181,7 @@ export function SeatMap(props: SeatMapProps) {
     }
   }, [handleMapFocus, seatByKey, onActiveSeatChange]);
 
-  const rowHighlight = useSeatRowHighlight(validSeats, selectedIds, onSvgFocus);
+  const rowHighlight = useSeatRowHighlight(validSeats, selectedIds);
 
   const isMobileOverview = isMobile && zoomBlock === 'all';
   const shownAlert = errorMessage ?? (limitAttempted && selectedIds.size >= maxSeats
@@ -212,7 +212,7 @@ export function SeatMap(props: SeatMapProps) {
           onFramePointerLeave={() => { setPressingKey(null); rowHighlight.clearHover(); }}
           onSvgPointerDown={onSvgPointerDown} onSvgPointerUp={() => setPressingKey(null)}
           onSvgPointerMove={rowHighlight.onPointerMove}
-          onSvgClick={onSvgClick} onSvgKeyDown={onSvgKeyDown} onSvgFocus={rowHighlight.onFocus} onSvgBlur={rowHighlight.onBlur}
+          onSvgClick={onSvgClick} onSvgKeyDown={onSvgKeyDown} onSvgFocus={onSvgFocus} onSvgBlur={rowHighlight.onBlur}
           onZoomBlock={(block) => setZoomBlock(block)}
         />
       )}
