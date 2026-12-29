@@ -21,7 +21,16 @@ export type RetryDeadJobResult =
   | { ok: true; value: { id: number; kind: OutboxKind } }
   | { ok: false; error: 'NOT_FOUND' | 'NOT_DEAD' };
 
-export async function listDeadJobs(db: Db): Promise<DeadOutboxJob[]> {
+export interface DeadJobsPageResult {
+  items: DeadOutboxJob[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+const DEFAULT_DEAD_JOBS_PAGE_SIZE = 20;
+
+function deadJobsSelect(db: Db) {
   return db
     .select({
       id: outbox.id,
@@ -36,6 +45,32 @@ export async function listDeadJobs(db: Db): Promise<DeadOutboxJob[]> {
     .from(outbox)
     .where(and(isNull(outbox.doneAt), gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS)))
     .orderBy(desc(outbox.createdAt), desc(outbox.id));
+}
+
+export async function listDeadJobs(db: Db): Promise<DeadOutboxJob[]> {
+  return deadJobsSelect(db);
+}
+
+export async function listDeadJobsPage(
+  db: Db,
+  opts: { page?: number; pageSize?: number } = {},
+): Promise<DeadJobsPageResult> {
+  const pageSize = Math.max(1, Math.min(Math.trunc(opts.pageSize ?? DEFAULT_DEAD_JOBS_PAGE_SIZE), 100));
+  const [countRow] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(outbox)
+    .where(and(isNull(outbox.doneAt), gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS)));
+  const total = Number(countRow?.total ?? 0);
+  if (total === 0) {
+    return { items: [], total: 0, page: 1, pages: 1 };
+  }
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const rawPage = opts.page ?? 1;
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
+  const items = await deadJobsSelect(db)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  return { items, total, page, pages };
 }
 
 async function requeueDeadRefund(

@@ -133,7 +133,7 @@ export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
                   <span className="text-[0.9rem] text-muted">{tRecovery(`refundReasons.${ref.reason}` as 'refundReasons.admin')}</span>
                   {ref.status === 'failed' ? (
                     <Link
-                      href={`/admin/recovery#refund-${ref.id}`}
+                      href={`/admin/recovery?refundId=${ref.id}#refund-${ref.id}`}
                       aria-label={`${t('openInRecovery')} #${ref.id}`}
                       className="inline-flex min-h-[44px] items-center rounded-[6px] border border-finish bg-surface px-3 text-[0.9rem] font-medium text-finish underline hover:bg-mist"
                     >
@@ -142,6 +142,24 @@ export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
                   ) : null}
                 </div>
               </div>
+              {ref.status === 'succeeded' ? (
+                <p className="text-base text-muted tabular-nums">
+                  {t('refundSucceededAtLabel')}:{' '}
+                  {ref.succeededAt
+                    ? `${ref.succeededAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`
+                    : t('noTimeRecorded')}
+                </p>
+              ) : null}
+              {ref.lastFailedAt ? (
+                <p className="text-base text-muted tabular-nums">
+                  {t('refundFailedAtLabel')}:{' '}
+                  {`${ref.lastFailedAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`}
+                </p>
+              ) : ref.status === 'failed' ? (
+                <p className="text-base text-muted">
+                  {t('refundFailedAtLabel')}: {t('noTimeRecorded')}
+                </p>
+              ) : null}
               {ref.note ? (
                 <p className="break-words text-[0.9rem] text-muted" dir="auto">
                   {t('internalNotePrefix')}: {ref.note}

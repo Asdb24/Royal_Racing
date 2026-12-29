@@ -171,6 +171,8 @@ export async function fetchOrderRefunds(db: Db, orderId: number): Promise<AdminO
       key: refunds.key,
       attempt: refunds.attempt,
       gatewayRef: refunds.gatewayRef,
+      succeededAt: refunds.succeededAt,
+      lastFailedAt: refunds.lastFailedAt,
       createdAt: refunds.createdAt,
     })
     .from(refunds)

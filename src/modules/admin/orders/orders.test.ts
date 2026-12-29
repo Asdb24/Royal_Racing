@@ -105,7 +105,7 @@ function sampleTimelineInput() {
     ],
     checkIns: [],
     refunds: [
-      { id: 1, paymentId: 1, amountMinor: 6000, currency: 'JPY' as const, reason: 'admin' as const, status: 'succeeded' as const, note: 'secret internal note', key: 'admin_order:1', attempt: 1, gatewayRef: 're_1', createdAt: t2 },
+      { id: 1, paymentId: 1, amountMinor: 6000, currency: 'JPY' as const, reason: 'admin' as const, status: 'succeeded' as const, note: 'secret internal note', key: 'admin_order:1', attempt: 1, gatewayRef: 're_1', createdAt: t2, succeededAt: new Date('2027-05-01T12:05:00Z'), lastFailedAt: null },
     ],
   };
 }
@@ -122,10 +122,43 @@ describe('buildOrderTimeline', () => {
       'ticket_cancelled',
       'refund_created',
       'adjustment_issued',
+      'refund_succeeded',
     ]);
     expect(JSON.stringify(timeline)).not.toContain('secret internal note');
     const refundEvent = timeline.find((e) => e.kind === 'refund_created');
     expect(refundEvent?.status).toBe('succeeded');
+    const succeededEvent = timeline.find((e) => e.kind === 'refund_succeeded');
+    expect(succeededEvent?.at?.toISOString()).toBe('2027-05-01T12:05:00.000Z');
+  });
+
+  it('emits refund_failed and refund_succeeded with null timestamps for legacy rows without guessing', () => {
+    const t2 = new Date('2027-05-01T12:00:00Z');
+    const base = sampleTimelineInput();
+    const legacyOk = buildOrderTimeline({
+      ...base,
+      refunds: [
+        { ...base.refunds[0]!, status: 'succeeded', createdAt: t2, succeededAt: null, lastFailedAt: null },
+      ],
+    });
+    const okEvt = legacyOk.find((e) => e.kind === 'refund_succeeded');
+    expect(okEvt).toBeDefined();
+    expect(okEvt?.at).toBeNull();
+
+    const failedAndRetried = buildOrderTimeline({
+      ...base,
+      refunds: [
+        {
+          ...base.refunds[0]!,
+          status: 'succeeded',
+          createdAt: t2,
+          lastFailedAt: new Date('2027-05-01T12:02:00Z'),
+          succeededAt: new Date('2027-05-01T12:10:00Z'),
+        },
+      ],
+    });
+    expect(failedAndRetried.filter((e) => e.kind === 'refund_failed')).toHaveLength(1);
+    expect(failedAndRetried.find((e) => e.kind === 'refund_failed')?.at?.toISOString()).toBe('2027-05-01T12:02:00.000Z');
+    expect(failedAndRetried.find((e) => e.kind === 'refund_succeeded')?.at?.toISOString()).toBe('2027-05-01T12:10:00.000Z');
   });
 });
 

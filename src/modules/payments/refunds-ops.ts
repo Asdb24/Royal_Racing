@@ -195,7 +195,15 @@ export async function dispatchRefundToGateway(
     UPDATE refunds
     SET status = ${res.status}::refund_status,
         gateway_ref = ${res.ref},
-        failure_confirmed = ${res.status === 'failed'}
+        failure_confirmed = ${res.status === 'failed'},
+        succeeded_at = CASE
+          WHEN ${res.status} = 'succeeded' THEN COALESCE(succeeded_at, clock_timestamp())
+          ELSE succeeded_at
+        END,
+        last_failed_at = CASE
+          WHEN ${res.status} = 'failed' THEN clock_timestamp()
+          ELSE last_failed_at
+        END
     WHERE id = ${Number(row.id)} AND status = 'queued' AND attempt = ${dbAttempt}
   `);
   return res.status;
@@ -223,9 +231,14 @@ export async function applyRefundWebhookEvent(db: Db, event: RefundWebhookEvent)
     if (target.status === 'failed') return 'DUPLICATE';
     if (target.status === 'succeeded' && event.status === 'succeeded') return 'DUPLICATE';
     const cleanReason = event.reason && event.reason.trim().length > 0 ? sanitizeErrorMessage(event.reason) : '';
+    const timestampSet =
+      event.status === 'succeeded'
+        ? { succeededAt: sql`COALESCE(${refunds.succeededAt}, clock_timestamp())` }
+        : { lastFailedAt: sql`clock_timestamp()`, succeededAt: null };
     await tdb.update(refunds).set({
       status: event.status,
       failureConfirmed: event.status === 'failed',
+      ...timestampSet,
       ...(cleanReason ? { note: sql`COALESCE(${refunds.note}, '') || ${` [gateway: ${cleanReason}]`}` } : {}),
     }).where(eq(refunds.id, Number(target.id)));
     return 'UPDATED';

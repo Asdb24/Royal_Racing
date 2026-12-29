@@ -1,6 +1,8 @@
 export {
   listDeadJobs,
+  listDeadJobsPage,
   retryDeadJob,
+  type DeadJobsPageResult,
   type DeadOutboxJob,
   type RetryDeadJobResult,
 } from './dead-jobs';
