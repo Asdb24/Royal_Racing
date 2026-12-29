@@ -131,7 +131,7 @@ describe('planInvoiceLayout pagination and palette', () => {
     const lastPage = plan.pages[plan.pages.length - 1]!;
     expect(lastPage.summary).not.toBeNull();
     expect(lastPage.rows.length).toBeGreaterThanOrEqual(1);
-    expect(lastPage.summary!.totalValue).toBe('¥66,000');
+    expect(lastPage.summary!.totalValue).toBe('¥66.000');
     const maxY = A4_PAGE.height - A4_PAGE.margin - 28;
     expect(lastPage.summary!.bottomY).toBeLessThanOrEqual(maxY);
     expect(plan.pages.reduce((sum, p) => sum + p.rows.length, 0)).toBe(9);

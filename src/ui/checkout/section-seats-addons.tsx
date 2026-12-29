@@ -130,7 +130,7 @@ export function SectionSeatsAddOns({
                     >
                       {name}
                     </label>
-                    <p className="mt-0.5 text-sm text-muted">
+                    <p id={`${selectId}-meta`} className="mt-0.5 text-sm text-muted">
                       {t(`addOnKind.${opt.kind}`)} ·{' '}
                       {t('addOnPriceEach', {
                         price: formatMoney(opt.priceMinor, opt.currency, locale),
@@ -147,7 +147,7 @@ export function SectionSeatsAddOns({
                     <select
                       id={selectId}
                       name={`addon_${opt.raceDayAddOnId}`}
-                      aria-label={t('addOnQuantityLabel', { name })}
+                      aria-describedby={`${selectId}-meta`}
                       value={String(qty)}
                       disabled={soldOut}
                       onChange={(event) =>
