@@ -56,6 +56,13 @@
   }
 }
 
+@media print {
+  .viewSlot,
+  .sideCol {
+    position: static;
+  }
+}
+
 .refreshBar {
   display: flex;
   flex-wrap: wrap;

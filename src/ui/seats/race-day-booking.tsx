@@ -186,7 +186,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   return (
     <div className="mt-6">
       <div className="grid grid-cols-1 gap-8 min-[960px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)] min-[960px]:items-start">
-        <div className="min-w-0 min-[960px]:sticky min-[960px]:top-[calc(var(--rr-header-offset,88px)+12px)]">
+        <div className="min-w-0 min-[960px]:sticky min-[960px]:top-[calc(var(--rr-header-offset,88px)+12px)] print:static">
           <div className={`${styles.courseStage} ${direction === 'straight' ? styles.courseStageStraight : ''}`} data-course-direction={direction} data-focus-stand={focusStand}>
             {courseSlot?.({ visibleStands: visibleStandCodes, selectedStand, hoveredStand, onSelect: handleSelectStand, onHover: setHoveredStand })}
           </div>
