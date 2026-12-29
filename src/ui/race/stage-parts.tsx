@@ -110,9 +110,11 @@ export const StageStandsGrid = memo(function StageStandsGrid({
                 <span className="block text-[1.1rem] font-semibold">{stand.label}</span>
                 <span className="mt-0.5 block text-[max(16px,0.94rem)] leading-[1.35] text-muted">{stand.detail}</span>
               </div>
-              <strong className="mt-1.5 block text-[1.05rem] font-semibold text-ink tabular-nums">
-                {stand.priceText}
-              </strong>
+              {stand.priceText !== null ? (
+                <strong className="mt-1.5 block text-[1.05rem] font-semibold text-ink tabular-nums">
+                  {stand.priceText}
+                </strong>
+              ) : null}
             </Link>
           </li>
         ))}

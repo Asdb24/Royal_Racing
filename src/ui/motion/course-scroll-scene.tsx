@@ -11,7 +11,7 @@ export interface CourseSceneStep {
   code: StandCode;
   name: string;
   sentence: string;
-  priceText: string;
+  priceText: string | null;
   href: string;
 }
 
@@ -118,9 +118,11 @@ export function CourseScrollScene({
               >
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                   <span className="min-w-0 font-semibold text-ink">{step.name}</span>
-                  <span className="shrink-0 font-semibold text-ink tabular-nums">
-                    {step.priceText}
-                  </span>
+                  {step.priceText !== null ? (
+                    <span className="shrink-0 font-semibold text-ink tabular-nums">
+                      {step.priceText}
+                    </span>
+                  ) : null}
                 </span>
                 <span className="mt-0.5 min-w-0 text-[max(16px,0.94rem)] text-muted">{step.sentence}</span>
               </Link>
