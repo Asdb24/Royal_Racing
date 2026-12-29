@@ -1,9 +1,9 @@
+import { isPgId } from '@/db/int4';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { orderItems, orders, seatClaims, seats, stands } from '@/db/schema';
 import {
   evaluateHeldOrderRaceDay,
-  isPositiveInt4,
   lockOpenPaymentsForOrder,
   lockRaceDayForShare,
   lockSeatsInOrder,
@@ -68,7 +68,7 @@ export async function releaseOrder(
   db: Db,
   input: { userId: string; orderId: number },
 ): Promise<Result<void, 'NOT_FOUND'>> {
-  if (!isPositiveInt4(input.orderId)) {
+  if (!isPgId(input.orderId)) {
     return { ok: false, error: 'NOT_FOUND' };
   }
   try {
@@ -178,7 +178,7 @@ export async function extendHold(
   db: Db,
   input: { userId: string; orderId: number },
 ): Promise<Result<HeldOrder, ExtendHoldError>> {
-  if (!isPositiveInt4(input.orderId)) {
+  if (!isPgId(input.orderId)) {
     return { ok: false, error: 'NOT_FOUND' };
   }
   try {

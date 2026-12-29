@@ -69,7 +69,7 @@
       "openAir": "Ngoài trời"
     },
     "overview": {
-      "metaTitle": "Tổng quan quản trị · Royal Racing",
+      "metaTitle": "Tổng quan quản trị | Royal Racing",
       "metaDescription": "Quản lý ngày đua, giá vé, quy tắc giữ ghế, phân quyền và nhật ký.",
       "heading": "Tổng quan vận hành",
       "intro": "Quản lý trạng thái bán vé, giá từng khán đài, quy tắc đặt vé và quyền tài khoản. Mọi thay đổi đã lưu đều ghi vào nhật ký.",
@@ -97,7 +97,7 @@
       "openImport": "Nhập CSV mùa giải"
     },
     "settings": {
-      "metaTitle": "Cấu hình bán · Quản trị · Royal Racing",
+      "metaTitle": "Cấu hình bán | Quản trị | Royal Racing",
       "metaDescription": "Sửa thời gian giữ ghế, giới hạn vé và chính sách hoàn vé mặc định.",
       "heading": "Quy tắc giữ ghế và chính sách hoàn mặc định",
       "intro": "Chỉnh thời gian giữ ghế, giới hạn số vé và chính sách hoàn mặc định dùng khi mở bán ngày đua mới.",
@@ -130,7 +130,7 @@
       }
     },
     "users": {
-      "metaTitle": "Người dùng và vai trò · Quản trị · Royal Racing",
+      "metaTitle": "Người dùng và vai trò | Quản trị | Royal Racing",
       "metaDescription": "Cấp hoặc hạ vai trò khách hàng, soát vé và quản trị.",
       "heading": "Người dùng và vai trò",
       "intro": "Phân quyền cho từng tài khoản. Quyền mới có hiệu lực ngay ở thao tác kế tiếp, kể cả khi người đó đang mở sẵn trang.",
@@ -172,7 +172,7 @@
       "cancelConfirmButton": "Huỷ"
     },
     "audit": {
-      "metaTitle": "Nhật ký · Quản trị · Royal Racing",
+      "metaTitle": "Nhật ký | Quản trị | Royal Racing",
       "metaDescription": "Xem lịch sử chỉ thêm của mọi thay đổi quản trị.",
       "heading": "Nhật ký thao tác",
       "intro": "Lịch sử chỉ đọc của các thay đổi quản trị. Dòng nhật ký không thể sửa hay xoá, và không bao giờ lưu mật khẩu, mã truy cập hay email.",
@@ -273,11 +273,21 @@
         "nameEn": "Tên (tiếng Anh)",
         "nameJa": "Tên (tiếng Nhật)",
         "country": "Quốc gia",
-        "version": "Phiên bản"
+        "version": "Phiên bản",
+        "file": "Tệp",
+        "added": "Số dòng thêm",
+        "changed": "Số dòng đổi",
+        "unchanged": "Số dòng giữ nguyên",
+        "missing": "Số dòng không có trong tệp",
+        "retired": "Số dòng thu hồi",
+        "retiredKeys": "Mục đã thu hồi",
+        "retireMissing": "Thu hồi dòng không có trong tệp",
+        "overwriteAdminEdits": "Ghi đè chỉnh sửa của quản trị viên",
+        "contentHash": "Mã nhận dạng tệp"
       }
     },
     "raceDays": {
-      "metaTitle": "Ngày đua · Quản trị · Royal Racing",
+      "metaTitle": "Ngày đua | Quản trị | Royal Racing",
       "metaDescription": "Quản lý danh sách ngày đua, số ghế, trạng thái bán và giá vé.",
       "heading": "Ngày đua và giá vé",
       "intro": "Xem số ghế đã bán, đang giữ, còn trống; mở hoặc đóng bán và đổi giá từng khán đài.",
@@ -310,7 +320,7 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "Quản lý ngày đua · Quản trị · Royal Racing",
+      "metaTitle": "Quản lý ngày đua | Quản trị | Royal Racing",
       "metaDescription": "Chuyển trạng thái bán và sửa giá từng khán đài của một ngày đua.",
       "backLink": "Quay lại danh sách ngày đua",
       "viewOrdersLink": "Xem đơn của ngày này ({count})",
@@ -388,7 +398,7 @@
       "confirmFinishButton": "Xác nhận kết thúc ngày đua"
     },
     "orders": {
-      "metaTitle": "Đơn hàng · Quản trị · Royal Racing",
+      "metaTitle": "Đơn hàng | Quản trị | Royal Racing",
       "metaDescription": "Tìm đơn theo mã đơn, người mua, trạng thái hoặc ngày đua.",
       "heading": "Đơn hàng",
       "intro": "Tìm kiếm đơn hàng, xem lịch sử soát vé và hoá đơn, hoặc thực hiện hoàn tiền từ quản trị.",
@@ -417,7 +427,7 @@
       }
     },
     "orderDetail": {
-      "metaTitle": "Chi tiết đơn hàng · Quản trị · Royal Racing",
+      "metaTitle": "Chi tiết đơn hàng | Quản trị | Royal Racing",
       "metaDescription": "Xem vé, hoá đơn, lịch sử hoàn tiền, dòng thời gian và hoàn tiền.",
       "backLink": "Quay lại danh sách đơn",
       "buyerLine": "Người mua: {name} ({email})",
@@ -499,7 +509,7 @@
       }
     },
     "cancelRaceDay": {
-      "metaTitle": "Huỷ ngày đua · Quản trị · Royal Racing",
+      "metaTitle": "Huỷ ngày đua | Quản trị | Royal Racing",
       "metaDescription": "Xem trước tiền hoàn và xác nhận huỷ ngày đua.",
       "backLink": "Quay lại ngày đua",
       "heading": "Huỷ ngày đua",
@@ -538,7 +548,7 @@
       "confirmUpdatedButton": "Xác nhận huỷ với số liệu mới"
     },
     "recovery": {
-      "metaTitle": "Khôi phục · Quản trị · Royal Racing",
+      "metaTitle": "Khôi phục | Quản trị | Royal Racing",
       "metaDescription": "Xem và thử lại khoản hoàn lỗi và tác vụ nền đã dừng.",
       "heading": "Hàng đợi khôi phục",
       "intro": "Thử lại an toàn các khoản hoàn bị lỗi ở cổng thanh toán hoặc tác vụ nền đã dừng sau nhiều lần lỗi.",
@@ -676,7 +686,7 @@
       "staleHeading": "Dữ liệu đã được người khác sửa trước",
       "staleBody": "Chữ bạn vừa gõ vẫn được giữ nguyên bên dưới. Xem giá trị mới nhất, tải lại nếu cần rồi lưu lại.",
       "venuesPage": {
-        "metaTitle": "Trường đua · Quản trị · Royal Racing",
+        "metaTitle": "Trường đua | Quản trị | Royal Racing",
         "metaDescription": "Tìm, thêm và sửa trường đua cùng dòng thời gian lịch sử.",
         "heading": "Trường đua",
         "intro": "Sửa thông tin trường đua và các sự kiện lịch sử. Không thể đổi địa chỉ trang sau khi tạo.",
@@ -685,29 +695,29 @@
         "impactOrders": "Vé đã bán và ngày đua đã kết thúc giữ nguyên giờ cũ."
       },
       "venuesNew": {
-        "metaTitle": "Thêm trường đua · Quản trị · Royal Racing",
+        "metaTitle": "Thêm trường đua | Quản trị | Royal Racing",
         "metaDescription": "Tạo trường đua mới.",
         "heading": "Thêm trường đua",
         "intro": "Tạo trường đua mới. Hệ thống tự tạo các khán đài và ghế mặc định."
       },
       "venuesEdit": {
-        "metaTitle": "Sửa trường đua · Quản trị · Royal Racing",
+        "metaTitle": "Sửa trường đua | Quản trị | Royal Racing",
         "metaDescription": "Cập nhật trường đua và sự kiện lịch sử.",
         "intro": "Lưu xong trang công khai đổi ngay. Không có nút xoá."
       },
       "eventsNew": {
-        "metaTitle": "Thêm sự kiện lịch sử · Quản trị · Royal Racing",
+        "metaTitle": "Thêm sự kiện lịch sử | Quản trị | Royal Racing",
         "metaDescription": "Thêm sự kiện lịch sử có nguồn.",
         "heading": "Thêm sự kiện lịch sử",
         "intro": "Bắt buộc nhập đường dẫn nguồn http hoặc https không có tài khoản trong URL."
       },
       "eventsEdit": {
-        "metaTitle": "Sửa sự kiện lịch sử · Quản trị · Royal Racing",
+        "metaTitle": "Sửa sự kiện lịch sử | Quản trị | Royal Racing",
         "metaDescription": "Cập nhật sự kiện lịch sử.",
         "intro": "Sửa nội dung đủ ba ngôn ngữ. Thay đổi hiện ngay trên trang công khai."
       },
       "horsesPage": {
-        "metaTitle": "Ngựa · Quản trị · Royal Racing",
+        "metaTitle": "Ngựa | Quản trị | Royal Racing",
         "metaDescription": "Tìm, thêm và sửa hồ sơ ngựa.",
         "heading": "Ngựa",
         "intro": "Quản lý hồ sơ ngựa và thành tích. Không thể đổi địa chỉ trang.",
@@ -716,18 +726,18 @@
         "impactOrders": "Sửa thông tin ngựa không ảnh hưởng đơn hàng hay vé đã bán."
       },
       "horsesNew": {
-        "metaTitle": "Thêm ngựa · Quản trị · Royal Racing",
+        "metaTitle": "Thêm ngựa | Quản trị | Royal Racing",
         "metaDescription": "Tạo hồ sơ ngựa mới.",
         "heading": "Thêm ngựa",
         "intro": "Nhập đường dẫn nguồn hợp lệ và mã màu áo nài #RRGGBB."
       },
       "horsesEdit": {
-        "metaTitle": "Sửa ngựa · Quản trị · Royal Racing",
+        "metaTitle": "Sửa ngựa | Quản trị | Royal Racing",
         "metaDescription": "Cập nhật hồ sơ ngựa.",
         "intro": "Lưu xong trang công khai cập nhật ngay."
       },
       "jockeysPage": {
-        "metaTitle": "Nài ngựa · Quản trị · Royal Racing",
+        "metaTitle": "Nài ngựa | Quản trị | Royal Racing",
         "metaDescription": "Tìm, thêm và sửa hồ sơ nài ngựa.",
         "heading": "Nài ngựa",
         "intro": "Quản lý hồ sơ nài ngựa đủ ba ngôn ngữ. Không thể đổi địa chỉ trang.",
@@ -736,13 +746,13 @@
         "impactOrders": "Sửa thông tin nài ngựa không ảnh hưởng đơn hàng hay vé đã bán."
       },
       "jockeysNew": {
-        "metaTitle": "Thêm nài · Quản trị · Royal Racing",
+        "metaTitle": "Thêm nài | Quản trị | Royal Racing",
         "metaDescription": "Tạo hồ sơ nài mới.",
         "heading": "Thêm nài",
         "intro": "Nhập ghi chú tiếng Anh, Nhật, Việt và đường dẫn nguồn hợp lệ."
       },
       "jockeysEdit": {
-        "metaTitle": "Sửa nài · Quản trị · Royal Racing",
+        "metaTitle": "Sửa nài | Quản trị | Royal Racing",
         "metaDescription": "Cập nhật hồ sơ nài.",
         "intro": "Lưu xong trang công khai cập nhật ngay."
       },
@@ -901,7 +911,7 @@
       }
     },
     "import": {
-      "metaTitle": "Nhập CSV · Quản trị · Royal Racing",
+      "metaTitle": "Nhập CSV | Quản trị | Royal Racing",
       "metaDescription": "Tải lên, kiểm tra, xem trước và ghi file CSV mùa giải hoặc danh mục.",
       "heading": "Nhập dữ liệu bằng CSV",
       "intro": "Thực hiện qua 3 bước rõ ràng: chọn tệp để kiểm tra, xem trước số liệu thay đổi, rồi mới ghi.",
@@ -1082,11 +1092,13 @@
         "VENUE_HAS_FUTURE_OPEN_DAYS": "Không thể chuyển trường đua \"{venueSlug}\" sang {status} khi còn {count} ngày đua chưa diễn ra.",
         "VENUE_COUNTRY_HAS_PRICED_STANDS": "Không thể đổi quốc gia của \"{venueSlug}\" từ {from} sang {to} khi đã có {count} mức giá khán đài.",
         "RACE_DAY_HAS_ORDERS": "Không thể đổi ngày của giải \"{raceSlug}\" vì ngày đua {daySlug} đã có vé, đơn hàng hoặc ghế đang giữ.",
+        "RACE_DAY_OVER": "Không thể đổi ngày hoặc trường đua của giải \"{raceSlug}\" vì ngày đua {daySlug} đã qua hoặc đã kết thúc.",
         "MISSING_ROWS_ABORTED": "Tệp \"{file}\" còn thiếu một số dữ liệu hiện có."
       },
       "retireBlocks": {
         "RETIRE_MAX_EXCEEDED": "{file}: dự định gỡ {retireCount}/{existingCount} dòng, vượt quá giới hạn {maxRetire}.",
         "RETIRE_SAFETY_THRESHOLD": "{file}: dự định gỡ {retireCount}/{existingCount} dòng ({percent}%), vượt ngưỡng an toàn (trên 10 dòng và trên 5%).",
+        "RETIRE_RACE_DAY_OVER": "{file} [{key}] thuộc ngày đua {daySlug} đã qua hoặc đã kết thúc nên phải giữ lại.",
         "RETIRE_ADMIN_PROTECTED": "{file} [{key}] đã được quản trị viên thêm hoặc sửa. Chỉ bật ghi đè chỉnh sửa quản trị nếu bạn thực sự muốn gỡ.",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] là giải chính của ngày {raceDaySlug} và đang được tham chiếu bởi: {refs}.",
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) đang được tham chiếu bởi: {refs}."

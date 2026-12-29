@@ -27,15 +27,7 @@ import {
   type StaleValueItem,
 } from './types';
 import { readActionViewer } from './viewer';
-
-const MAX_PG_INT4 = 2_147_483_647;
-
-function parsePosInt(raw: string): number {
-  const trimmed = raw.trim();
-  if (!/^\d+$/.test(trimmed)) return 0;
-  const num = Number(trimmed);
-  return Number.isSafeInteger(num) && num >= 1 && num <= MAX_PG_INT4 ? num : 0;
-}
+import { parsePositiveInt } from './form-support';
 
 function readMultiField(formData: FormData, key: string): string {
   const parts = formData
@@ -147,8 +139,8 @@ export async function updateVenueAction(prev: AdminActionState, formData: FormDa
   const tShared = await getTranslations({ locale, namespace: 'admin.shared' });
   const t = await getTranslations({ locale, namespace: 'admin.content' });
   const viewer = await readActionViewer();
-  const id = parsePosInt(readAdminFormString(formData, 'id'));
-  const expectedVersion = parsePosInt(readAdminFormString(formData, 'version'));
+  const id = parsePositiveInt(readAdminFormString(formData, 'id'));
+  const expectedVersion = parsePositiveInt(readAdminFormString(formData, 'version'));
   const input = readVenueInput(formData);
   const values = { ...input };
   const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
@@ -195,8 +187,8 @@ export async function updateVenueEventAction(prev: AdminActionState, formData: F
   const t = await getTranslations({ locale, namespace: 'admin.content' });
   const viewer = await readActionViewer();
   const venueSlug = readAdminFormString(formData, 'venueSlug').trim();
-  const eventId = parsePosInt(readAdminFormString(formData, 'eventId'));
-  const expectedVersion = parsePosInt(readAdminFormString(formData, 'version'));
+  const eventId = parsePositiveInt(readAdminFormString(formData, 'eventId'));
+  const expectedVersion = parsePositiveInt(readAdminFormString(formData, 'version'));
   const input = readEventInput(formData);
   const values = { ...input };
   const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);

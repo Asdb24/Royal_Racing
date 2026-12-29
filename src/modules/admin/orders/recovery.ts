@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { inArray } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { orders, refunds } from '@/db/schema';
@@ -34,15 +35,13 @@ export interface AdminRecoveryData {
   deadJobOrderCodes?: Record<number, string>;
 }
 
-const MAX_PG_INT4 = 2_147_483_647;
-
 function toPositiveInt4(value: unknown): number | null {
   if (typeof value === 'number') {
-    return Number.isInteger(value) && value >= 1 && value <= MAX_PG_INT4 ? value : null;
+    return isPgId(value) ? value : null;
   }
   if (typeof value === 'string' && /^\d+$/.test(value)) {
     const num = Number(value);
-    return Number.isSafeInteger(num) && num >= 1 && num <= MAX_PG_INT4 ? num : null;
+    return isPgId(num) ? num : null;
   }
   return null;
 }

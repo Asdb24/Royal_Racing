@@ -7,8 +7,10 @@ import { runImportInTx } from '@/importer/orchestrate';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
-import { getDatasetMeta, isImportDatasetType, type ImportDatasetType } from './datasets';
+import { isImportDatasetType, type ImportDatasetType } from './datasets';
 import { parseCsvUploadBytes } from './parse-upload';
+import { prelockRaceDaysForImport } from './prelock';
+import { isPreviewToken } from './preview-token';
 import { computeDatasetStateHash, sha256Hex } from './state-hash';
 import type { CommitCsvImportError, CommitCsvImportResult } from './types';
 
@@ -80,7 +82,8 @@ async function runImportReportInTx(
   const season = preview.season ?? undefined;
   const parsed = parseCsvUploadBytes(Buffer.from(preview.csv_content, 'utf8'), preview.datasetType, season);
   if (!parsed.ok) throw new ImportCommitRollback({ code: 'IMPORT_FAILED', issues: parsed.errors });
-  const currentStateHash = await computeDatasetStateHash(tdb, preview.datasetType, season, parsed.data);
+  const now = new Date();
+  const currentStateHash = await computeDatasetStateHash(tdb, preview.datasetType, season, parsed.data, now.toISOString());
   if (currentStateHash !== preview.db_state_hash) throw new ImportCommitRollback('DATA_CHANGED_SINCE_PREVIEW');
 
   let report;
@@ -89,6 +92,7 @@ async function runImportReportInTx(
       write: true, allowMissing: false, retireMissing: preview.retire_missing,
       maxRetire: preview.retire_missing ? missingCount : undefined,
       overwriteAdminEdits: preview.overwrite_admin_edits,
+      now,
     });
   } catch (err) {
     if (err instanceof ImporterValidationError) {
@@ -102,45 +106,6 @@ async function runImportReportInTx(
   return { parsed, report };
 }
 
-async function prelockRaceDaysForImport(tdb: Db, token: string): Promise<void> {
-  const metaRows = await queryRows<{ dataset_type: string; season: number | null; csv_content: string | null }>(
-    tdb,
-    sql`SELECT dataset_type, season, csv_content FROM import_previews WHERE token = ${token}`,
-  );
-  const metaRow = metaRows[0];
-  if (!metaRow || !metaRow.csv_content || !isImportDatasetType(metaRow.dataset_type)) return;
-  const datasetMeta = getDatasetMeta(metaRow.dataset_type);
-  if (datasetMeta.requiresSeason && metaRow.season !== null) {
-    await tdb.execute(sql`
-      SELECT id FROM race_days
-      WHERE id IN (SELECT race_day_id FROM races WHERE season = ${metaRow.season}::int)
-      ORDER BY id FOR UPDATE
-    `);
-    return;
-  }
-  if (metaRow.dataset_type === 'venues') {
-    const parsed = parseCsvUploadBytes(Buffer.from(metaRow.csv_content, 'utf8'), 'venues');
-    if (!parsed.ok || !parsed.data.venues) return;
-    const dbVenues = await queryRows<{ slug: string; timezone: string }>(tdb, sql`SELECT slug, timezone FROM venues`);
-    const tzBySlug = new Map(dbVenues.map((v) => [v.slug, v.timezone]));
-    const changedSlugs = parsed.data.venues
-      .filter((entry) => {
-        const curTz = tzBySlug.get(entry.data.slug);
-        return curTz !== undefined && curTz !== entry.data.timezone;
-      })
-      .map((entry) => entry.data.slug);
-    if (changedSlugs.length > 0) {
-      const slugList = sql.join(changedSlugs.map((s) => sql`${s}`), sql`, `);
-      await tdb.execute(sql`
-        SELECT id FROM race_days
-        WHERE status <> 'finished'
-          AND venue_id IN (SELECT id FROM venues WHERE slug IN (${slugList}))
-        ORDER BY id FOR UPDATE
-      `);
-    }
-  }
-}
-
 async function runCommitTx(
   tdb: Db,
   actor: Viewer | null,
@@ -148,7 +113,7 @@ async function runCommitTx(
   hooks?: CommitCsvImportHooks,
 ): Promise<CommitCsvImportResult> {
   await lockImporter(tdb);
-  // Canonical lock order with booking/payments: race_days -> users -> import_previews
+  // Lock order: race_days, then users, then import_previews.
   await prelockRaceDaysForImport(tdb, input.token);
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new ImportCommitRollback(auth.error);
@@ -171,7 +136,11 @@ async function runCommitTx(
     .where(eq(importPreviews.id, Number(preview.id)));
   await recordAudit(tdb, {
     actorId: auth.value.id, action: 'import.commit', entity: 'import', entityId: preview.file_name, before: null,
-    after: { file: preview.file_name, added: fileRep.added, changed: fileRep.changed, unchanged, missing: fileRep.missing.length, retired: retiredCount, contentHash: preview.content_hash },
+    after: {
+      file: preview.file_name, added: fileRep.added, changed: fileRep.changed, unchanged,
+      missing: fileRep.missing.length, retired: retiredCount, retiredKeys: fileRep.retired ?? [],
+      retireMissing: preview.retire_missing, overwriteAdminEdits: preview.overwrite_admin_edits, contentHash: preview.content_hash,
+    },
   });
   return { fileName: preview.file_name, datasetType: preview.datasetType, season: preview.season, added: fileRep.added, changed: fileRep.changed, unchanged, missing: fileRep.missing.length, retired: retiredCount, contentHash: preview.content_hash };
 }
@@ -185,7 +154,7 @@ export async function commitCsvImport(
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
   const token = input.previewToken.trim();
-  if (!token) return { ok: false, error: 'PREVIEW_NOT_FOUND' };
+  if (!isPreviewToken(token)) return { ok: false, error: 'PREVIEW_NOT_FOUND' };
   try {
     const value = await db.transaction((tx) => runCommitTx(tx as unknown as Db, actor, { token, expectedHash: input.expectedHash, confirmRetireCount: input.confirmRetireCount }, hooks));
     return { ok: true, value };

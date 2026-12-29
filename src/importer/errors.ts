@@ -84,6 +84,7 @@ export type ImporterIssue =
   | { code: 'VENUE_HAS_FUTURE_OPEN_DAYS'; file: string; line: number; venueSlug: string; targetStatus: 'closed' | 'suspended'; count: number }
   | { code: 'VENUE_COUNTRY_HAS_PRICED_STANDS'; file: string; line: number; venueSlug: string; fromCountry: string; toCountry: string; count: number }
   | { code: 'RACE_DAY_HAS_ORDERS'; file: string; line: number; raceSlug: string; daySlug: string }
+  | { code: 'RACE_DAY_OVER'; file: string; line: number; raceSlug: string; daySlug: string }
   | { code: 'MISSING_ROWS_ABORTED'; file: string };
 
 export type RetireBlock =
@@ -116,6 +117,14 @@ export type RetireBlock =
     }
   | {
       code: 'RETIRE_MAIN_RACE_REFERENCED';
+      file: string;
+      key: string;
+      table: string;
+      referencedBy: string[];
+      raceDaySlug: string;
+    }
+  | {
+      code: 'RETIRE_RACE_DAY_OVER';
       file: string;
       key: string;
       table: string;

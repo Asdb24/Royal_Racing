@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { outbox } from '@/db/schema';
@@ -5,8 +6,6 @@ import { archivedGatewayRefs, refundTimesFor } from './refund-refs';
 import { sanitizeErrorMessage } from './sanitize-error';
 import { OUTBOX_MAX_ATTEMPTS } from './run';
 import type { OutboxKind } from './types';
-
-const MAX_PG_INT4 = 2_147_483_647;
 
 export interface RefundLookupGatewayResult {
   ref: string;
@@ -80,7 +79,7 @@ export async function prepareDeadRefundCheck(
   );
   if (!job || job.kind !== 'send_refund' || job.done_at !== null || Number(job.attempts) < OUTBOX_MAX_ATTEMPTS) return null;
   const refundId = Number(job.payload.refundId);
-  if (!Number.isInteger(refundId) || refundId <= 0 || refundId > MAX_PG_INT4) return null;
+  if (!isPgId(refundId)) return null;
   const [snap] = await queryRows<RefundSnapshot>(db, sql`
     SELECT r.id, r.status, r.attempt, r.key, r.key_version, r.gateway_ref,
            p.gateway, p.charge_ref, p.gateway_ref AS payment_gateway_ref
@@ -137,7 +136,7 @@ export async function reconcileLockedDeadRefund(
   checked: { snap: RefundSnapshot; remote: RemoteRefundCheck } | null,
 ): Promise<'OK' | 'NOT_DEAD' | 'REFUND_ALREADY_SUCCEEDED' | 'REFUND_STILL_PENDING' | 'LOOKUP_UNAVAILABLE'> {
   const refundId = Number(payload.refundId);
-  if (!Number.isInteger(refundId) || refundId <= 0 || refundId > MAX_PG_INT4) return 'OK';
+  if (!isPgId(refundId)) return 'OK';
   const jobAttempt = typeof payload.attempt === 'number' ? payload.attempt : undefined;
   const refundRow = (await queryRows<{ id: number; status: string; attempt: number; gateway_ref: string | null; key_version: number }>(
     tdb, sql`SELECT id, status, attempt, gateway_ref, key_version FROM refunds WHERE id = ${refundId} FOR UPDATE`,

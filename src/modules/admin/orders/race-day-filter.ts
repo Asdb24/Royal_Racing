@@ -1,7 +1,6 @@
+import { isPgId } from '@/db/int4';
 import { sql, type SQL } from 'drizzle-orm';
 import { escapeLikePattern } from '@/modules/race-days';
-
-const MAX_PG_INT4 = 2_147_483_647;
 
 const ENGLISH_MONTHS: Readonly<Record<string, number>> = {
   jan: 1,
@@ -114,7 +113,7 @@ export function parseRaceDayFilterInput(rawInput: string): ParsedRaceDayFilter {
   const raw = rawInput.trim();
   if (/^\d+$/.test(raw)) {
     const id = Number(raw);
-    if (Number.isSafeInteger(id) && id >= 1 && id <= MAX_PG_INT4) {
+    if (isPgId(id)) {
       return { kind: 'id', id, raw, tokens: [] };
     }
     return { kind: 'id', id: -1, raw, tokens: [] };

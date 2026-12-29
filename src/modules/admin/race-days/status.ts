@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { isPgId } from '@/db/int4';
 import { raceDays } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
@@ -142,6 +143,7 @@ export async function changeRaceDayStatus(
 ): Promise<Result<ChangeRaceDayStatusResult, ChangeStatusError>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
+  if (!isPgId(input.raceDayId)) return { ok: false, error: 'NOT_FOUND' };
 
   try {
     const value = await db.transaction((tx) =>

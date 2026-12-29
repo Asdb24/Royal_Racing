@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { env } from '@/env';
@@ -30,8 +31,6 @@ import type {
   CheckInInvalidReason,
   CheckInOutcome,
 } from './types';
-
-const MAX_PG_INT4 = 2_147_483_647;
 
 class CheckInAuthRollback extends Error {
   readonly code: CheckInAuthError;
@@ -205,7 +204,7 @@ export async function checkIn(
 
   const gate = normalizeGate(input.gate);
   if (!gate) return { ok: false, error: 'INVALID_GATE' };
-  if (!Number.isInteger(input.raceDayId) || input.raceDayId < 1 || input.raceDayId > MAX_PG_INT4) {
+  if (!isPgId(input.raceDayId)) {
     return { ok: false, error: 'RACE_DAY_NOT_FOUND' };
   }
 

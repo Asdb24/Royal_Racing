@@ -1,40 +1,83 @@
 import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { queryRows, type Db } from '@/db/client';
+import type { Db } from '@/db/client';
 import type { LoadedImportData } from '@/importer/types';
 import { getDatasetMeta, type ImportDatasetType } from './datasets';
+import { seasonStateParts } from './season-state';
+import { digestRows } from './state-digest';
+import { referencedPeople, referencedVenues, venueStateParts } from './venue-state';
 
 export function sha256Hex(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-async function queryDigestPart(db: Db, label: string, query: ReturnType<typeof sql>): Promise<string> {
-  const rows = await queryRows<{ h: string }>(db, query);
-  return `${label}:${rows[0]?.h ?? 'empty'}`;
+async function venueEventParts(db: Db, country: 'JP' | 'US', data: LoadedImportData): Promise<string[]> {
+  const rows = data.venueEventFiles.flatMap((file) => file.rows.map((row) => row.data));
+  const ofCountry = sql`venue_events e JOIN venues v ON v.id = e.venue_id AND v.country = ${country}::country`;
+  return [
+    await digestRows(db, 'events', {
+      columns: sql`e.id, e.venue_id, e.year, e.on_date, e.kind, e.title_en, e.title_ja, e.title_vi, e.summary_en, e.summary_ja, e.summary_vi,
+        e.body_en, e.body_ja, e.body_vi, e.featured, e.source_url, e.version, e.edited_by_admin_at`,
+      from: ofCountry,
+      orderBy: sql`e.id`,
+    }),
+    await digestRows(db, 'event_horses', {
+      columns: sql`eh.event_id, eh.horse_id`,
+      from: sql`venue_event_horses eh JOIN ${ofCountry} ON e.id = eh.event_id`,
+      orderBy: sql`eh.event_id, eh.horse_id`,
+    }),
+    await referencedVenues(db, rows.map((r) => r.venue_slug)),
+    await referencedPeople(db, 'horses', rows.flatMap((r) => r.horse_slugs)),
+  ];
 }
 
-async function seasonDigestParts(
-  db: Db,
-  sourceGroup: string,
-  season: number,
-  data: LoadedImportData,
-): Promise<string[]> {
-  const fileVenues = [...new Set(data.seasonFiles.flatMap((file) => file.rows.map((row) => row.data.venue_slug)))];
-  return [
-    await queryDigestPart(db, 'races', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', r.id, rs.slug, rs.name_en, COALESCE(rs.name_ja, ''), rd.id, v.slug, rd.on_date, r.date_status, COALESCE(r.grade::text, ''), COALESCE(r.pending_grade::text, ''), COALESCE(r.local_grade, ''), r.surface, r.distance_m, r.obstacle, COALESCE(r.starts_at::text, ''), r.source_url), E'\n' ORDER BY r.id), '')) AS h
-      FROM races r JOIN race_series rs ON rs.id = r.series_id JOIN race_days rd ON rd.id = r.race_day_id JOIN venues v ON v.id = rd.venue_id
-      WHERE r.season = ${season} AND r.source_group = ${sourceGroup}::source_group
-    `),
-    await queryDigestPart(db, 'venues_ref', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', id, slug, timezone, status, array_to_string(disciplines, ';'), version), E'\n' ORDER BY id), '')) AS h FROM venues
-      WHERE slug = ANY(${sql.param(fileVenues)}::text[])
-        OR id IN (
-          SELECT rd.venue_id FROM races r JOIN race_days rd ON rd.id = r.race_day_id
-          WHERE r.season = ${season} AND r.source_group = ${sourceGroup}::source_group
-        )
-    `),
-  ];
+async function catalogParts(db: Db, type: ImportDatasetType, data: LoadedImportData): Promise<string[]> {
+  switch (type) {
+    case 'horses':
+      return [await digestRows(db, 'horses', {
+        columns: sql`h.id, h.slug, h.name, h.name_ja, h.country, h.foaled_year, h.sex, h.starts, h.wins, h.record_as_of, h.active, h.legend,
+          h.silk_pattern, h.silk_color_a, h.silk_color_b, h.source_url, h.version, h.edited_by_admin_at`,
+        from: sql`horses h`,
+        orderBy: sql`h.id`,
+      })];
+    case 'jockeys':
+      return [await digestRows(db, 'jockeys', {
+        columns: sql`j.id, j.slug, j.name, j.name_ja, j.country, j.note_en, j.note_ja, j.note_vi, j.source_url, j.version, j.edited_by_admin_at`,
+        from: sql`jockeys j`,
+        orderBy: sql`j.id`,
+      })];
+    case 'horse-titles':
+      return [
+        await digestRows(db, 'horse_titles', {
+          columns: sql`t.id, t.horse_id, t.title_en, t.title_ja, t.title_vi, t.year`,
+          from: sql`horse_titles t`,
+          orderBy: sql`t.id`,
+        }),
+        await referencedPeople(db, 'horses', (data.horseTitles ?? []).map((row) => row.data.horse_slug)),
+      ];
+    case 'horse-jockeys':
+      return [
+        await digestRows(db, 'horse_jockeys', {
+          columns: sql`hj.horse_id, hj.jockey_id`,
+          from: sql`horse_jockeys hj`,
+          orderBy: sql`hj.horse_id, hj.jockey_id`,
+        }),
+        await referencedPeople(db, 'horses', (data.horseJockeys ?? []).map((row) => row.data.horse_slug)),
+        await referencedPeople(db, 'jockeys', (data.horseJockeys ?? []).map((row) => row.data.jockey_slug)),
+      ];
+    case 'race-series':
+      return [await digestRows(db, 'race_series', {
+        columns: sql`rs.id, rs.slug, rs.featured_rank, rs.date_rule, rs.anchor_series_id, rs.source_url`,
+        from: sql`race_series rs`,
+        orderBy: sql`rs.id`,
+      })];
+    case 'venue-events-jp':
+      return venueEventParts(db, 'JP', data);
+    case 'venue-events-us':
+      return venueEventParts(db, 'US', data);
+    default:
+      throw new Error(`No state digest for ${type}`);
+  }
 }
 
 /** Everything the preview of this file was worked out from. Edits elsewhere do not make it out of date. */
@@ -43,51 +86,12 @@ export async function computeDatasetStateHash(
   type: ImportDatasetType,
   season: number | undefined,
   data: LoadedImportData,
+  nowIso: string,
 ): Promise<string> {
-  const meta = getDatasetMeta(type);
-  const parts: string[] = [`type:${type}`, `season:${season ?? ''}`];
-  if (meta.requiresSeason && meta.sourceGroup && season !== undefined) {
-    parts.push(...(await seasonDigestParts(db, meta.sourceGroup, season, data)));
-  } else if (type === 'venues') {
-    parts.push(await queryDigestPart(db, 'venues', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', id, slug, name_en, COALESCE(name_ja, ''), country, region, timezone, lat, lng, array_to_string(surface, ';'), direction, array_to_string(disciplines, ';'), organiser, status, COALESCE(circumference_m::text, ''), source_url, version, COALESCE(edited_by_admin_at::text, '')), E'\n' ORDER BY id), '')) AS h FROM venues
-    `));
-    parts.push(await queryDigestPart(db, 'days_ref', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', id, venue_id, status, on_date), E'\n' ORDER BY id), '')) AS h FROM race_days
-    `));
-    parts.push(await queryDigestPart(db, 'stands_price_ref', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', race_day_id, stand_id, price_minor, currency), E'\n' ORDER BY race_day_id, stand_id), '')) AS h FROM race_day_stands
-    `));
-  } else if (type === 'horses') {
-    parts.push(await queryDigestPart(db, 'horses', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', id, slug, name, COALESCE(name_ja, ''), country, foaled_year, sex, starts, wins, record_as_of, active, legend, silk_pattern, silk_color_a, silk_color_b, source_url, version, COALESCE(edited_by_admin_at::text, '')), E'\n' ORDER BY id), '')) AS h FROM horses
-    `));
-  } else if (type === 'jockeys') {
-    parts.push(await queryDigestPart(db, 'jockeys', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', id, slug, name, COALESCE(name_ja, ''), country, note_en, note_ja, note_vi, source_url, version, COALESCE(edited_by_admin_at::text, '')), E'\n' ORDER BY id), '')) AS h FROM jockeys
-    `));
-  } else if (type === 'venue-events-jp' || type === 'venue-events-us') {
-    const country = type === 'venue-events-us' ? 'US' : 'JP';
-    parts.push(await queryDigestPart(db, 'events', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', ve.id, ve.venue_id, ve.year, COALESCE(ve.on_date::text, ''), ve.kind, ve.title_en, ve.title_ja, ve.title_vi, ve.summary_en, ve.summary_ja, ve.summary_vi, ve.body_en, ve.body_ja, ve.body_vi, ve.featured, ve.source_url, ve.version, COALESCE(ve.edited_by_admin_at::text, '')), E'\n' ORDER BY ve.id), '')) AS h
-      FROM venue_events ve JOIN venues v ON v.id = ve.venue_id WHERE v.country = ${country}::country
-    `));
-    parts.push(await queryDigestPart(db, 'event_horses', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', veh.event_id, veh.horse_id), E'\n' ORDER BY veh.event_id, veh.horse_id), '')) AS h
-      FROM venue_event_horses veh JOIN venue_events ve ON ve.id = veh.event_id JOIN venues v ON v.id = ve.venue_id WHERE v.country = ${country}::country
-    `));
-  } else if (type === 'horse-titles') {
-    parts.push(await queryDigestPart(db, 'horse_titles', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', id, horse_id, title_en, title_ja, title_vi, year), E'\n' ORDER BY id), '')) AS h FROM horse_titles
-    `));
-  } else if (type === 'horse-jockeys') {
-    parts.push(await queryDigestPart(db, 'horse_jockeys', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', horse_id, jockey_id), E'\n' ORDER BY horse_id, jockey_id), '')) AS h FROM horse_jockeys
-    `));
-  } else if (type === 'race-series') {
-    parts.push(await queryDigestPart(db, 'race_series', sql`
-      SELECT md5(COALESCE(string_agg(concat_ws('|', id, slug, COALESCE(featured_rank::text, ''), COALESCE(date_rule::text, ''), COALESCE(anchor_series_id::text, ''), COALESCE(source_url, '')), E'\n' ORDER BY id), '')) AS h FROM race_series
-    `));
-  }
-  return sha256Hex(parts.join('\n'));
+  const { sourceGroup } = getDatasetMeta(type);
+  let parts: string[];
+  if (sourceGroup && season !== undefined) parts = await seasonStateParts(db, sourceGroup, season, data, nowIso);
+  else if (type === 'venues') parts = await venueStateParts(db, data, nowIso);
+  else parts = await catalogParts(db, type, data);
+  return sha256Hex([`type:${type}`, `season:${season ?? ''}`, ...parts].join('\n'));
 }

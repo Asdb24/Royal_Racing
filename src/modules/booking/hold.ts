@@ -1,10 +1,10 @@
+import { isPgId } from '@/db/int4';
 import type { Db } from '@/db/client';
 import {
   assertRaceDayOpen,
   checkOrderRateLimit,
   countUserDayTickets,
   evaluateRaceDayOpen,
-  isPositiveInt4,
   loadStandPrices,
   lockOpenPaymentsForOrder,
   lockPendingOrder,
@@ -29,10 +29,10 @@ export interface HoldSeatsInput {
 }
 
 function validateBasicSeatIds(input: HoldSeatsInput): boolean {
-  if (!isPositiveInt4(input.raceDayId) || input.seatIds.length === 0) return false;
+  if (!isPgId(input.raceDayId) || input.seatIds.length === 0) return false;
   const seen = new Set<number>();
   for (const id of input.seatIds) {
-    if (!isPositiveInt4(id) || seen.has(id)) return false;
+    if (!isPgId(id) || seen.has(id)) return false;
     seen.add(id);
   }
   return true;

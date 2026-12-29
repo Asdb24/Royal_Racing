@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { outbox } from '@/db/schema';
@@ -18,8 +19,6 @@ export type {
   RefundLookupGatewayResult,
   RefundLookupRegistry,
 };
-
-const MAX_PG_INT4 = 2_147_483_647;
 
 export interface DeadOutboxJob {
   id: number;
@@ -111,7 +110,7 @@ export async function retryDeadJob(
 ): Promise<RetryDeadJobResult> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
-  if (!Number.isInteger(jobId) || jobId <= 0 || jobId > MAX_PG_INT4) {
+  if (!isPgId(jobId)) {
     return { ok: false, error: 'NOT_FOUND' };
   }
   const checked = await prepareDeadRefundCheck(db, jobId, gateways);

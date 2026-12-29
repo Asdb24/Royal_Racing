@@ -55,6 +55,16 @@ const KNOWN_FIELDS = new Set([
   'nameJa',
   'country',
   'version',
+  'file',
+  'added',
+  'changed',
+  'unchanged',
+  'missing',
+  'retired',
+  'retiredKeys',
+  'retireMissing',
+  'overwriteAdminEdits',
+  'contentHash',
 ]);
 
 const MONEY_FIELDS = new Set([
@@ -172,6 +182,9 @@ function formatEntryValue(
       return ctx.tJobKinds(val);
     }
     return val;
+  }
+  if (Array.isArray(val) && val.every((item) => typeof item === 'string')) {
+    return val.length > 0 ? val.join(', ') : ctx.t('emptyValue');
   }
   if (typeof val === 'object') {
     return JSON.stringify(val);

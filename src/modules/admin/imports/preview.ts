@@ -1,14 +1,13 @@
-import crypto from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { escapeDisplaySnippet } from '@/importer/csv-safety';
 import { ImporterValidationError } from '@/importer/errors';
 import { runImport } from '@/importer/orchestrate';
-import type { LoadedImportData } from '@/importer/types';
 import type { Result, Viewer } from '@/modules/identity';
-import { requireActor } from '@/modules/access';
+import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { getDatasetMeta, isImportDatasetType, resolveDatasetFilename } from './datasets';
 import { parseCsvUploadBytes } from './parse-upload';
+import { createPreviewToken, isPreviewToken } from './preview-token';
 import { computeDatasetStateHash, sha256Hex } from './state-hash';
 import {
   MAX_ACTIVE_PREVIEWS_PER_ACTOR,
@@ -47,29 +46,37 @@ function emptyPreview(
   };
 }
 
+interface PersistedPreview {
+  previewToken: string;
+  contentHash: string;
+  expiresAt: Date;
+}
+
 async function persistPreviewToken(
   db: Db,
   ctx: {
-    actorId: string;
+    actor: Viewer;
     datasetType: ImportPreviewResult['datasetType'];
     season: number | undefined;
     fileName: string;
     originalFilename: string;
     normalizedText: string;
-    data: LoadedImportData;
+    dbStateHash: string;
     retireMissing: boolean;
     overwriteAdminEdits: boolean;
     summary: ImportPreviewResult['summary'];
   },
 ) {
   const contentHash = sha256Hex(ctx.normalizedText);
-  const dbStateHash = await computeDatasetStateHash(db, ctx.datasetType, ctx.season, ctx.data);
-  const token = crypto.randomBytes(24).toString('base64url');
+  const token = createPreviewToken();
   const summaryJson = JSON.stringify(ctx.summary);
 
-  const expiresAt = await db.transaction(async (tx) => {
+  return db.transaction(async (tx): Promise<Result<PersistedPreview, 'UNAUTHENTICATED' | 'FORBIDDEN'>> => {
     const tdb = tx as unknown as Db;
-    await tdb.execute(sql`SELECT id FROM users WHERE id = ${ctx.actorId} FOR UPDATE`);
+    // One upload at a time for each admin, whose access may have ended during the dry run.
+    await tdb.execute(sql`SELECT id FROM users WHERE id = ${ctx.actor.id} FOR UPDATE`);
+    const auth = await lockAndVerifyActor(tdb, ctx.actor, 'admin');
+    if (!auth.ok) return auth;
     const inserted = await queryRows<{ expires_at: Date | string }>(
       tdb,
       sql`
@@ -80,9 +87,9 @@ async function persistPreviewToken(
           overwrite_admin_edits, summary, created_at, expires_at
         )
         SELECT
-          ${token}, ${ctx.actorId}, ${ctx.datasetType}, ${ctx.season ?? null}::int,
+          ${token}, ${ctx.actor.id}, ${ctx.datasetType}, ${ctx.season ?? null}::int,
           ${ctx.fileName}, ${ctx.originalFilename}, ${contentHash}, ${ctx.normalizedText},
-          ${dbStateHash}, ${ctx.retireMissing}::boolean, ${ctx.overwriteAdminEdits}::boolean,
+          ${ctx.dbStateHash}, ${ctx.retireMissing}::boolean, ${ctx.overwriteAdminEdits}::boolean,
           ${summaryJson}::jsonb, ts.now,
           ts.now + (${PREVIEW_TTL_MINUTES}::int * interval '1 minute')
         FROM ts
@@ -93,26 +100,27 @@ async function persistPreviewToken(
       DELETE FROM import_previews
       WHERE id IN (
         SELECT id FROM import_previews
-        WHERE actor_id = ${ctx.actorId}
+        WHERE actor_id = ${ctx.actor.id}
           AND consumed_at IS NULL
           AND expires_at > clock_timestamp()
         ORDER BY created_at DESC, id DESC
         OFFSET ${MAX_ACTIVE_PREVIEWS_PER_ACTOR}
       )
     `);
-    return new Date(inserted[0]!.expires_at);
+    return { ok: true, value: { previewToken: token, contentHash, expiresAt: new Date(inserted[0]!.expires_at) } };
   });
-
-  return { previewToken: token, contentHash, expiresAt };
 }
 
 async function buildDryRunPreview(
   db: Db,
-  actorId: string,
+  actor: Viewer,
   base: ImportPreviewResult,
   parsed: Extract<ReturnType<typeof parseCsvUploadBytes>, { ok: true }>,
   season: number | undefined,
-): Promise<ImportPreviewResult> {
+): Promise<Result<ImportPreviewResult, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+  // Read before the dry run: a change that lands in between makes the preview out of date, never wrong.
+  const now = new Date();
+  const dbStateHash = await computeDatasetStateHash(db, base.datasetType, season, parsed.data, now.toISOString());
   let report;
   try {
     report = await runImport(db, parsed.data, {
@@ -121,15 +129,12 @@ async function buildDryRunPreview(
       retireMissing: base.retireMissing,
       maxRetire: base.retireMissing ? parsed.rowCount + 100_000 : undefined,
       overwriteAdminEdits: base.overwriteAdminEdits,
+      now,
     });
   } catch (err) {
     if (err instanceof ImporterValidationError) {
-      return {
-        ...base,
-        sampleRows: parsed.sampleRows,
-        summary: { ...base.summary, totalRows: parsed.rowCount },
-        errors: [...err.issues],
-      };
+      const summary = { ...base.summary, totalRows: parsed.rowCount };
+      return { ok: true, value: { ...base, sampleRows: parsed.sampleRows, summary, errors: [...err.issues] } };
     }
     throw err;
   }
@@ -146,14 +151,15 @@ async function buildDryRunPreview(
   const adminConflicts = report.adminConflicts ?? [];
   const canCommit = report.ok && blocked.length === 0 && adminConflicts.length === 0 && !(fileRep.missing.length > 0 && !base.retireMissing);
   if (!canCommit) {
-    return { ...base, summary, sampleRows: parsed.sampleRows, blocked, adminConflicts };
+    return { ok: true, value: { ...base, summary, sampleRows: parsed.sampleRows, blocked, adminConflicts } };
   }
   const persisted = await persistPreviewToken(db, {
-    actorId, datasetType: base.datasetType, season, fileName: parsed.fileName,
-    originalFilename: base.originalFilename, normalizedText: parsed.normalizedText, data: parsed.data,
+    actor, datasetType: base.datasetType, season, fileName: parsed.fileName,
+    originalFilename: base.originalFilename, normalizedText: parsed.normalizedText, dbStateHash,
     retireMissing: base.retireMissing, overwriteAdminEdits: base.overwriteAdminEdits, summary,
   });
-  return { ...base, summary, sampleRows: parsed.sampleRows, blocked, adminConflicts, canCommit: true, ...persisted };
+  if (!persisted.ok) return persisted;
+  return { ok: true, value: { ...base, summary, sampleRows: parsed.sampleRows, blocked, adminConflicts, canCommit: true, ...persisted.value } };
 }
 
 export async function previewCsvImport(
@@ -183,7 +189,7 @@ export async function previewCsvImport(
   );
   const parsed = parseCsvUploadBytes(input.bytes, input.datasetType, season);
   if (!parsed.ok) return { ok: true, value: { ...base, errors: parsed.errors } };
-  return { ok: true, value: await buildDryRunPreview(db, auth.value.id, base, parsed, season) };
+  return buildDryRunPreview(db, auth.value, base, parsed, season);
 }
 
 export async function getStoredImportPreview(
@@ -194,7 +200,7 @@ export async function getStoredImportPreview(
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return undefined;
   const trimmed = token.trim();
-  if (!trimmed) return undefined;
+  if (!isPreviewToken(trimmed)) return undefined;
   const rows = await queryRows<{
     token: string;
     dataset_type: string;

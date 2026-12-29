@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import crypto from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
@@ -6,7 +7,6 @@ import {
   checkOrderRateLimit,
   countUserDayTickets,
   evaluateRaceDayOpen,
-  isPositiveInt4,
   loadStandPrices,
   lockOpenPaymentsForOrder,
   lockPendingOrder,
@@ -177,8 +177,8 @@ export async function holdGeneral(
   input: HoldGeneralInput,
 ): Promise<Result<HeldOrder, HoldError>> {
   if (
-    !isPositiveInt4(input.raceDayId) ||
-    !isPositiveInt4(input.standId) ||
+    !isPgId(input.raceDayId) ||
+    !isPgId(input.standId) ||
     !Number.isInteger(input.count) ||
     input.count < 1
   ) {

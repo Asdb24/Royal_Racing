@@ -113,8 +113,8 @@ describe('isRaceDayLocked matrix', () => {
   });
 });
 
-describe('C1: reconcileDepartedRaceDays protects locked finished and past days', () => {
-  it('preserves first_race_at when moving a race off a finished occupied day (with tz change)', async () => {
+describe('moving a race off a race day that is over', () => {
+  it('refuses to move a race off a finished day, even when the time zone changes too', async () => {
     writeTwoVenues(dir, 'America/New_York', 'America/New_York');
     writeFixtureFile(
       dir,
@@ -140,15 +140,14 @@ describe('C1: reconcileDepartedRaceDays protects locked finished and past days',
         'late-race,Late Race,,alpha,2027-06-10,confirmed,G1,,dirt,2000,false,15:00,https://example.com/l',
       ].join('\n') + '\n',
     );
-    const res = await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
-    expect(res.ok).toBe(true);
+    await expect(importAll(db, dir, { write: true, now: MIDNIGHT_NOW })).rejects.toThrow(/"early-race".*alpha-2027-06-10/);
 
     const [dayAfter] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-06-10'));
     expect(dayAfter?.firstRaceAt.toISOString()).toBe(dayBefore?.firstRaceAt.toISOString());
     expect(dayAfter?.status).toBe('finished');
   });
 
-  it('preserves first_race_at when moving a race off a past occupied day (with tz change)', async () => {
+  it('refuses to move a race off a past day, even when the time zone changes too', async () => {
     writeTwoVenues(dir, 'Asia/Tokyo', 'America/New_York');
     writeFixtureFile(
       dir,
@@ -173,16 +172,15 @@ describe('C1: reconcileDepartedRaceDays protects locked finished and past days',
         'late-race,Late Race,,alpha,2027-04-29,confirmed,G1,,turf,2000,false,15:00,https://example.com/l',
       ].join('\n') + '\n',
     );
-    const res = await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
-    expect(res.ok).toBe(true);
+    await expect(importAll(db, dir, { write: true, now: MIDNIGHT_NOW })).rejects.toThrow(/"early-race".*alpha-2027-04-29/);
 
     const [dayAfter] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-04-29'));
     expect(dayAfter?.firstRaceAt.toISOString()).toBe(dayBefore?.firstRaceAt.toISOString());
   });
 });
 
-describe('C1: reconcileDepartedRaceDays keeps emptied locked days', () => {
-  it('does not delete or cancel a finished or past day when its sole race moves away', async () => {
+describe('moving the only race off a race day that is over', () => {
+  it('refuses, and leaves the finished and the past day as they were', async () => {
     writeTwoVenues(dir, 'America/New_York', 'America/New_York');
     writeFixtureFile(
       dir,
@@ -205,8 +203,7 @@ describe('C1: reconcileDepartedRaceDays keeps emptied locked days', () => {
         'past-race,Past Race,,beta,2027-06-17,confirmed,G2,,dirt,1600,false,15:00,https://example.com/past',
       ].join('\n') + '\n',
     );
-    const res = await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
-    expect(res.ok).toBe(true);
+    await expect(importAll(db, dir, { write: true, now: MIDNIGHT_NOW })).rejects.toThrow(/"fin-race".*alpha-2027-06-15[\s\S]*"past-race".*alpha-2027-04-20/);
 
     const [finDay] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-06-15'));
     const [pastDay] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-04-20'));

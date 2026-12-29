@@ -289,3 +289,25 @@ describe('retire safety: combined main-race and direct race FK reason', () => {
     }
   });
 });
+
+describe('retire safety: race days that are over', () => {
+  it('keeps the races of a past or finished day and names the day', async () => {
+    const now = new Date('2027-06-01T00:00:00Z');
+    const row = (slug: string, onDate: string) => `${slug},${slug},,tokyo,${onDate},confirmed,G1,,turf,2400,false,15:40,https://jra.jp/${slug}`;
+    const writeRaces = (...rows: string[]) => writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [RACES_HEADER, ...rows].join('\n') + '\n');
+    writeRaces(row('past', '2027-05-30'), row('done', '2027-06-06'), row('ahead', '2027-06-13'), row('kept', '2027-06-20'));
+    await importAll(db, dir, { write: true, now });
+    await db.update(raceDays).set({ status: 'finished' }).where(eq(raceDays.slug, 'tokyo-2027-06-06'));
+
+    writeRaces(row('kept', '2027-06-20'));
+    for (const write of [false, true]) {
+      const report = await importAll(db, dir, { write, retireMissing: true, now });
+      expect(report.ok).toBe(false);
+      expect(report.blocked).toMatchObject([
+        { code: 'RETIRE_RACE_DAY_OVER', key: 'done', raceDaySlug: 'tokyo-2027-06-06' },
+        { code: 'RETIRE_RACE_DAY_OVER', key: 'past', raceDaySlug: 'tokyo-2027-05-30' },
+      ]);
+    }
+    expect(await db.select().from(races)).toHaveLength(4);
+  });
+});

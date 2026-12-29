@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { auditLogs, raceDays, users, venues } from '@/db/schema';
@@ -6,13 +7,12 @@ import { requireActor } from '@/modules/access';
 import type { AuditListResult, AuditLogInput, AuditLogItem, Currency } from './types';
 
 const AUDIT_PAGE_SIZE = 25;
-const MAX_PG_INT4 = 2_147_483_647;
 const POS_INT_RE = /^\d+$/;
 
 function parsePositiveIntId(raw: string): number | null {
   if (!POS_INT_RE.test(raw)) return null;
   const id = Number(raw);
-  return Number.isSafeInteger(id) && id >= 1 && id <= MAX_PG_INT4 ? id : null;
+  return isPgId(id) ? id : null;
 }
 
 async function loadRaceDayCurrencies(

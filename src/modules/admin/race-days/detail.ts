@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { asc, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
@@ -208,8 +209,6 @@ export async function getAdminRaceDay(
   };
 }
 
-const MAX_PG_INT4 = 2_147_483_647;
-
 export async function getAdminRaceDayCurrency(
   db: Db,
   actor: Viewer | null,
@@ -217,7 +216,7 @@ export async function getAdminRaceDayCurrency(
 ): Promise<Result<Currency | null, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
-  if (!Number.isInteger(raceDayId) || raceDayId <= 0 || raceDayId > MAX_PG_INT4) {
+  if (!isPgId(raceDayId)) {
     return { ok: true, value: null };
   }
   const [row] = await db

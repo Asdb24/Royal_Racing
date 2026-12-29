@@ -145,6 +145,7 @@ const IMPORTER_ISSUES: readonly ImporterIssue[] = [
   { code: 'VENUE_HAS_FUTURE_OPEN_DAYS', file: 'venues.csv', line: 2, venueSlug: 'tokyo', targetStatus: 'closed', count: 2 },
   { code: 'VENUE_COUNTRY_HAS_PRICED_STANDS', file: 'venues.csv', line: 2, venueSlug: 'tokyo', fromCountry: 'JP', toCountry: 'US', count: 4 },
   { code: 'RACE_DAY_HAS_ORDERS', file: 'seasons/2027/jra-graded.csv', line: 12, raceSlug: 'tokyo-yushun', daySlug: 'tokyo-2027-05-30' },
+  { code: 'RACE_DAY_OVER', file: 'seasons/2027/jra-graded.csv', line: 12, raceSlug: 'tokyo-yushun', daySlug: 'tokyo-2027-05-30' },
   { code: 'MISSING_ROWS_ABORTED', file: 'venues.csv' },
 ];
 
@@ -160,13 +161,14 @@ const IMPORTER_CODE_CHECK = {
   DUPLICATE_FEATURED_RANK: true, FEATURED_RANK_TAKEN: true,
   ANCHOR_TARGET_RETIRED: true, ANCHOR_CYCLE: true, EVENT_RENAME_DETECTED: true,
   VENUE_HAS_FUTURE_OPEN_DAYS: true, VENUE_COUNTRY_HAS_PRICED_STANDS: true,
-  RACE_DAY_HAS_ORDERS: true, MISSING_ROWS_ABORTED: true,
+  RACE_DAY_HAS_ORDERS: true, RACE_DAY_OVER: true, MISSING_ROWS_ABORTED: true,
 } satisfies Record<ImporterIssue['code'], true>;
 
 const RETIRE_BLOCKS: readonly RetireBlock[] = [
   { code: 'RETIRE_MAX_EXCEEDED', file: 'horses.csv', key: '11/20', table: 'horses', referencedBy: [], retireCount: 11, existingCount: 20, maxRetire: 5 },
   { code: 'RETIRE_SAFETY_THRESHOLD', file: 'horses.csv', key: '12/20', table: 'horses', referencedBy: [], retireCount: 12, existingCount: 20, percent: '60.0' },
   { code: 'RETIRE_ADMIN_PROTECTED', file: 'horses.csv', key: 'hero', table: 'horses', referencedBy: ['admin'] },
+  { code: 'RETIRE_RACE_DAY_OVER', file: 'seasons/2027/jra-graded.csv', key: 'tokyo-yushun', table: 'races', referencedBy: [], raceDaySlug: 'tokyo-2027-05-30' },
   { code: 'RETIRE_MAIN_RACE_REFERENCED', file: 'seasons/2027/jra-graded.csv', key: 'race-main', table: 'races', referencedBy: ['orders'], raceDaySlug: 'tokyo-2027-05-30' },
   { code: 'RETIRE_REFERENCED', file: 'venues.csv', key: 'nakayama', table: 'venues', referencedBy: ['races'] },
 ];
@@ -175,6 +177,7 @@ const RETIRE_CODE_CHECK = {
   RETIRE_MAX_EXCEEDED: true,
   RETIRE_SAFETY_THRESHOLD: true,
   RETIRE_ADMIN_PROTECTED: true,
+  RETIRE_RACE_DAY_OVER: true,
   RETIRE_MAIN_RACE_REFERENCED: true,
   RETIRE_REFERENCED: true,
 } satisfies Record<RetireBlock['code'], true>;
