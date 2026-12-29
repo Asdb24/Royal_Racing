@@ -1,13 +1,13 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { createVerifiedUserViaAuth, openPayDb } from './checkout-support';
+import { createVerifiedUserViaAuth, ensureShotsDir, openPayDb } from './checkout-support';
 import { AXE_TAGS } from './seats-fixture';
+import { SHOTS_DIR } from './support/environment';
 
-const SHOTS_DIR = path.resolve(import.meta.dirname, '../../reports/p4-polish');
-fs.mkdirSync(SHOTS_DIR, { recursive: true });
 const shot = (name: string) => path.join(SHOTS_DIR, name);
+
+test.beforeAll(ensureShotsDir);
 
 async function findFreeUsdMainDay(pool: Awaited<ReturnType<typeof openPayDb>>['pool']): Promise<string> {
   const res = await pool.query<{ slug: string }>(`
@@ -224,12 +224,7 @@ test('full purchase flow via keyboard with locale switches, unified invoice, and
     const daySlug = await findFreeUsdMainDay(pool);
     const checkoutCode = await runSeatAndCheckoutChecks(page, daySlug);
     await runGatewayOrderAndTicketsChecks(page, checkoutCode);
-    const realErrors = errors.filter(
-      (msg) =>
-        !msg.includes('useInsertionEffect must not schedule updates.') &&
-        !msg.includes('caret-color'),
-    );
-    expect(realErrors).toEqual([]);
+    expect(errors).toEqual([]);
   } finally {
     await pool.end();
   }
