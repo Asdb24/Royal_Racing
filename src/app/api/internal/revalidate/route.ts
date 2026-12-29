@@ -75,7 +75,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   let body: unknown = {};
-  if (raw.trim().length > 0) {
+  if (raw.length > 0) {
     if (!isJsonContentType(request.headers.get('content-type'))) {
       return NextResponse.json({ error: 'unsupported_media_type' }, { status: 415 });
     }

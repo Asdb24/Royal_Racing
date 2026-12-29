@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 
@@ -263,4 +265,27 @@ it('unsticks header on short viewports (L8) and fixes forced-colors nav borders 
   const headerNav = readFileSync(path.resolve(process.cwd(), 'src/ui/header-nav.tsx'), 'utf8');
   expect(headerNav).not.toContain('border-t-2');
   expect(headerNav).toContain('pt-[2px]');
+});
+
+it('counts /* inside CSS strings as effective lines in check-css-lines.mjs (C25)', () => {
+  const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'rr-css-lines-'));
+  try {
+    const srcDir = path.join(tempRoot, 'src');
+    mkdirSync(srcDir, { recursive: true });
+    const lines = [
+      '.marker-start::before { content: "/*"; }',
+      ...Array.from({ length: 260 }, (_, idx) => `.rule-${idx + 1} { color: red; }`),
+      '.marker-end::after { content: "*/"; }',
+    ];
+    writeFileSync(path.join(srcDir, 'string-comment.css'), `${lines.join('\n')}\n`, 'utf8');
+    const scriptPath = path.resolve(process.cwd(), 'scripts/check-css-lines.mjs');
+    const result = spawnSync(process.execPath, [scriptPath], {
+      cwd: tempRoot,
+      encoding: 'utf8',
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('262 effective lines');
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
 });

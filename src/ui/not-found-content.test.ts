@@ -13,6 +13,7 @@ describe('Global 404 route structure (M10)', () => {
     expect(rootNotFound).not.toContain('alternates');
     expect(rootNotFound).toContain('<NotFoundContent');
     expect(rootNotFound).toContain('<SiteHeader');
+    expect(rootNotFound).toContain('<RouteAnnouncer />');
     expect(rootNotFound).toContain('<SiteFooter');
   });
 });

@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: buildSecurityHeaders({
           isDev: process.env.NODE_ENV === 'development',
+          isHttps: false,
         }),
       },
     ];
