@@ -56,7 +56,6 @@
     "chooseSeatsAgain": "Chọn lại ghế",
     "holdUntil": "Giữ tới {time}",
     "holdExpiringSoon": "Còn dưới 2 phút. Bạn có thể gia hạn giữ ghế nếu cần.",
-    "extendHold": "Gia hạn giữ ghế",
     "extendHoldMinutes": "Gia hạn thêm {minutes} phút",
     "extendHoldPending": "Đang gia hạn...",
     "extendHoldRemaining": "Còn {count} lượt gia hạn",

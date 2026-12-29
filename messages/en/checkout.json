@@ -56,7 +56,6 @@
     "chooseSeatsAgain": "Choose seats again",
     "holdUntil": "Held until {time}",
     "holdExpiringSoon": "Less than 2 minutes left. Extend your hold if you need more time.",
-    "extendHold": "Extend hold",
     "extendHoldMinutes": "Add {minutes} more minutes",
     "extendHoldPending": "Extending...",
     "extendHoldRemaining": "{count, plural, one {# extension left} other {# extensions left}}",

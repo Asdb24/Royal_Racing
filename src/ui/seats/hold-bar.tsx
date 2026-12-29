@@ -1,10 +1,13 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { extendHoldFormAction, releaseHoldFormAction } from '@/app/[locale]/race-days/[slug]/hold-form-actions';
 import { Link, usePathname } from '@/i18n/navigation';
+import { localizedPath } from '@/i18n/paths';
 import { CountdownRail } from './countdown-rail';
 import { formatMoneyMinor } from './format-money';
 import { seatKey } from './geometry';
+import { HoldActionForm } from './hold-action-form';
 import styles from './hold-bar.module.css';
 import { formatLabel, getSeatLabels } from './labels';
 import { isHoldBarHiddenPath } from './hold-bar-path';
@@ -107,6 +110,8 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
     finally { setBusy(null); }
   }
 
+  const holdMinutes = Math.max(1, Math.round(order.holdDurationSeconds / 60));
+  const formProps = { orderId: order.orderId, locale, returnTo: localizedPath(locale, pathname), disabled: busy !== null };
   const extLabel = order.extensionsLeft > 0
     ? formatLabel(labels.holdBar.extensionsRemaining, { count: order.extensionsLeft })
     : labels.holdBar.noExtensionsLeft;
@@ -121,7 +126,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
           extensionsLeft={expired ? 0 : order.extensionsLeft}
           hideExtendButton
           onExpire={() => setEndedKey(key)}
-          labels={{ ...labels.countdown, extendAction: labels.holdBar.extendAction }}
+          labels={labels.countdown}
         />
         <div className={styles.holdBarInfo}>
           <p className={styles.holdBarSummary}>{summarizeHoldItems(order.items, locale)}</p>
@@ -130,9 +135,10 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
         </div>
         <div className={styles.holdBarActions}>
           {onExtendHold && !expired && order.extensionsLeft > 0 ? (
-            <button type="button" disabled={busy !== null} aria-busy={busy === 'extend' ? 'true' : undefined} className={styles.holdBarSecondary} onClick={handleExtend}>
-              {busy === 'extend' ? labels.holdBar.extendingAction : labels.holdBar.extendAction}
-            </button>
+            <HoldActionForm
+              {...formProps} action={extendHoldFormAction} running={busy === 'extend'} onRun={handleExtend}
+              label={busy === 'extend' ? labels.holdBar.extendingAction : formatLabel(labels.holdBar.extendActionMinutes, { minutes: holdMinutes })}
+            />
           ) : null}
           {expired ? (
             <Link href={order.raceDaySlug ? `/race-days/${order.raceDaySlug}` : '/season'} className={styles.holdBarCheckout} onClick={() => offerHold({ order: null, serverTime })}>
@@ -151,9 +157,10 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
             </Link>
           )}
           {onReleaseHold && !expired ? (
-            <button type="button" disabled={busy !== null} aria-busy={busy === 'release' ? 'true' : undefined} className={styles.holdBarSecondary} onClick={handleRelease}>
-              {busy === 'release' ? labels.holdBar.releasingAction : labels.holdBar.releaseAction}
-            </button>
+            <HoldActionForm
+              {...formProps} action={releaseHoldFormAction} running={busy === 'release'} onRun={handleRelease}
+              label={busy === 'release' ? labels.holdBar.releasingAction : labels.holdBar.releaseAction}
+            />
           ) : null}
         </div>
       </div>

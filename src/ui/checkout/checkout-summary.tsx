@@ -66,6 +66,7 @@ export function CheckoutSummary({
         renderedAtIso={data.nowIso}
         extensionsUsed={data.order.extensions}
         maxExtensions={data.maxExtensions}
+        holdMinutes={data.holdMinutes}
         timezone={data.order.raceDay.venueTimezone}
         onExpiredChange={onExpiredChange}
       />

@@ -56,7 +56,6 @@
     "chooseSeatsAgain": "座席を選び直す",
     "holdUntil": "{time}まで確保",
     "holdExpiringSoon": "残り2分を切りました。必要に応じて仮確保を延長できます。",
-    "extendHold": "仮確保を延長する",
     "extendHoldMinutes": "あと{minutes}分延長する",
     "extendHoldPending": "延長中...",
     "extendHoldRemaining": "あと{count}回延長できます",

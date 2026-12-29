@@ -23,6 +23,7 @@ export interface HoldCountdownProps {
   renderedAtIso: string;
   extensionsUsed: number;
   maxExtensions: number;
+  holdMinutes: number;
   timezone: string;
   onExpiredChange: (expired: boolean) => void;
 }
@@ -53,6 +54,7 @@ export function HoldCountdown({
   renderedAtIso,
   extensionsUsed,
   maxExtensions,
+  holdMinutes,
   timezone,
   onExpiredChange,
 }: HoldCountdownProps) {
@@ -119,9 +121,11 @@ export function HoldCountdown({
           <p className="mt-2 text-sm font-medium text-ink">{extState.message}</p>
         ) : null}
       </div>
-      {extState.message && extState.status === 'error' ? (
-        <p role="alert" className="mt-2 text-sm font-medium text-finish">{extState.message}</p>
-      ) : null}
+      <div role="alert">
+        {extState.message && extState.status === 'error' ? (
+          <p className="mt-2 text-sm font-medium text-finish">{extState.message}</p>
+        ) : null}
+      </div>
 
       {isExpired ? null : (
         <div className="mt-3">
@@ -136,7 +140,7 @@ export function HoldCountdown({
                 disabled={extPending}
                 className="w-full"
               >
-                {extPending ? t('extendHoldPending') : t('extendHold')}
+                {extPending ? t('extendHoldPending') : t('extendHoldMinutes', { minutes: holdMinutes })}
               </Button>
               <p className="text-sm text-muted">
                 {t('extendHoldRemaining', { count: remainingExtensions })}

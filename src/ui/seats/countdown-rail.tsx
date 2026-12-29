@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import {
   computeRemainingSeconds,
   anchorRenderedDeadline,
@@ -12,7 +13,7 @@ import {
   type CountdownMilestone,
 } from './countdown-clock';
 import styles from './countdown-rail.module.css';
-import type { SeatLabels } from './labels';
+import { formatLabel, type SeatLabels } from './labels';
 import shared from './shared.module.css';
 
 const RAIL_PATH = 'M27 49H69A22 22 0 0 0 69 5H27A22 22 0 0 0 27 49Z';
@@ -31,15 +32,16 @@ export interface CountdownRailProps {
   labels: SeatLabels['countdown'];
 }
 
-function getAnnouncementText(milestone: CountdownMilestone, labels: SeatLabels['countdown']): string {
+function getAnnouncementText(milestone: CountdownMilestone, labels: SeatLabels['countdown'], holdMinutes: number): string {
   if (milestone === 'five_min') return labels.announceFiveMin;
-  if (milestone === 'two_min') return labels.announceTwoMin;
+  if (milestone === 'two_min') return formatLabel(labels.announceTwoMinMinutes, { minutes: holdMinutes });
   return labels.announceExpired;
 }
 
 function CountdownActions({
   canExtend,
   extending,
+  holdMinutes,
   showChooseAgain,
   onExtend,
   onChooseAgain,
@@ -47,6 +49,7 @@ function CountdownActions({
 }: {
   canExtend: boolean;
   extending: boolean;
+  holdMinutes: number;
   showChooseAgain: boolean;
   onExtend?: () => void;
   onChooseAgain?: () => void;
@@ -63,7 +66,7 @@ function CountdownActions({
           className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-transparent px-5 font-medium text-ink hover:bg-mist disabled:opacity-60"
           onClick={onExtend}
         >
-          {labels.extendAction}
+          {formatLabel(labels.extendActionMinutes, { minutes: holdMinutes })}
         </button>
       )}
       {showChooseAgain && (
@@ -82,7 +85,7 @@ function CountdownActions({
 export function CountdownRail({
   expiresAt,
   serverTime,
-  totalDurationSeconds = 600,
+  totalDurationSeconds = DEFAULT_BOOKING_LIMITS.holdMinutes * 60,
   extensionsLeft = 0,
   alwaysShowExtend = false,
   hideExtendButton = false,
@@ -92,6 +95,10 @@ export function CountdownRail({
   onChooseAgain,
   labels,
 }: CountdownRailProps) {
+  const safeTotal = Number.isFinite(totalDurationSeconds) && totalDurationSeconds > 0
+    ? totalDurationSeconds
+    : DEFAULT_BOOKING_LIMITS.holdMinutes * 60;
+  const holdMinutes = Math.max(1, Math.round(safeTotal / 60));
   const expiresKey = expiresAt instanceof Date ? expiresAt.getTime() : String(expiresAt);
   const serverKey = serverTime instanceof Date ? serverTime.getTime() : String(serverTime);
   const pairKey = `${expiresKey}|${serverKey}`;
@@ -124,7 +131,7 @@ export function CountdownRail({
     const secs = computeRemainingSeconds(anchor, performance.now(), Date.now());
     const milestone = nextCountdownMilestone(secs, lastMilestoneRef.current);
     const nextAnnouncement = milestone
-      ? getAnnouncementText(milestone, labelsRef.current)
+      ? getAnnouncementText(milestone, labelsRef.current, holdMinutes)
       : undefined;
     if (milestone) {
       lastMilestoneRef.current = milestone;
@@ -142,7 +149,7 @@ export function CountdownRail({
       expiredForKeyRef.current = expiresKey;
       onExpireRef.current?.();
     }
-  }, [expiresKey, pairKey]);
+  }, [expiresKey, holdMinutes, pairKey]);
 
   useEffect(() => {
     const anchor = anchorRenderedDeadline(expiresKey, serverKey, performance.now(), Date.now());
@@ -176,9 +183,6 @@ export function CountdownRail({
 
   const remainingSeconds = clockState.key === pairKey ? clockState.seconds : initialSeconds;
   const announcement = clockState.key === pairKey ? clockState.announcement : '';
-  const safeTotal = Number.isFinite(totalDurationSeconds) && totalDurationSeconds > 0
-    ? totalDurationSeconds
-    : 600;
   const fraction = Math.max(0, Math.min(1, remainingSeconds / safeTotal));
   const isExpired = remainingSeconds <= 0;
   const isUrgent = isUrgentCountdown(remainingSeconds);
@@ -217,6 +221,7 @@ export function CountdownRail({
       <CountdownActions
         canExtend={canExtend}
         extending={extending}
+        holdMinutes={holdMinutes}
         showChooseAgain={isExpired && Boolean(onChooseAgain)}
         onExtend={onExtend}
         onChooseAgain={onChooseAgain}
