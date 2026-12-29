@@ -329,7 +329,7 @@ describe('migration upgrade from 0011 to 0012', () => {
 });
 
 describe('migration upgrade from 0012 to 0013', () => {
-  it('upgrades from 0012 preserving legacy succeeded refund with NULL succeeded_at and rejects new NULL succeeded refunds', async () => {
+  it('upgrades from 0012, times old refunds from the outbox, leaves the rest editable and rejects new NULL succeeded refunds', async () => {
     const pool = new pg.Pool({ connectionString: dbUrlFor(await makeTempDb()), max: 5 });
     try {
       const db = drizzle(pool, { schema, casing: 'snake_case' });
@@ -351,15 +351,25 @@ describe('migration upgrade from 0012 to 0013', () => {
         [ord!.id],
       )).rows;
       await pool.query(
-        `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status) VALUES ($1, $2, 3000, 'admin', 'k0012_legacy', 'succeeded')`,
+        `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status)
+         VALUES ($1, $2, 1000, 'admin', 'k0012_timed', 'succeeded'), ($1, $2, 2000, 'admin', 'k0012_legacy', 'succeeded')`,
         [pay!.id, ord!.id],
       );
+      await pool.query(`
+        INSERT INTO outbox (kind, payload, dedupe_key, done_at)
+        SELECT 'send_refund', jsonb_build_object('refundId', id, 'attempt', 1), 'send_refund:' || id, '2026-12-01T03:04:05Z'
+        FROM refunds WHERE key = 'k0012_timed'
+      `);
 
       await migrate(db, { migrationsFolder: FULL_MIGRATIONS });
       const [legacy] = (await pool.query<{ status: string; succeeded_at: Date | null; last_failed_at: Date | null }>(
         `SELECT status, succeeded_at, last_failed_at FROM refunds WHERE key = 'k0012_legacy'`,
       )).rows;
       expect(legacy).toEqual({ status: 'succeeded', succeeded_at: null, last_failed_at: null });
+      const timed = await pool.query<{ succeeded_at: Date }>(`SELECT succeeded_at FROM refunds WHERE key = 'k0012_timed'`);
+      expect(timed.rows[0]?.succeeded_at.toISOString()).toBe('2026-12-01T03:04:05.000Z');
+      // A duplicate payout reported later adds a note to the old refund.
+      expect((await pool.query(`UPDATE refunds SET note = 'alert' WHERE key = 'k0012_legacy'`)).rowCount).toBe(1);
 
       await expect(
         pool.query(

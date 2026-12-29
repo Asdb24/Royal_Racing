@@ -71,4 +71,19 @@ ALTER TABLE "venues" ADD CONSTRAINT "venues_version_positive" CHECK ("venues"."v
 ALTER TABLE "horses" ADD CONSTRAINT "horses_version_positive" CHECK ("horses"."version" >= 1);--> statement-breakpoint
 ALTER TABLE "jockeys" ADD CONSTRAINT "jockeys_version_positive" CHECK ("jockeys"."version" >= 1);--> statement-breakpoint
 ALTER TABLE "venue_events" ADD CONSTRAINT "venue_events_version_positive" CHECK ("venue_events"."version" >= 1);--> statement-breakpoint
-ALTER TABLE "refunds" ADD CONSTRAINT "refunds_succeeded_requires_succeeded_at" CHECK ("refunds"."status" <> 'succeeded' OR "refunds"."succeeded_at" IS NOT NULL) NOT VALID;
+UPDATE "refunds" SET "succeeded_at" = "sent"."done_at"
+FROM (
+	SELECT "payload"->>'refundId' AS "refund_id", max("done_at") AS "done_at"
+	FROM "outbox" WHERE "kind" = 'send_refund' AND "done_at" IS NOT NULL GROUP BY 1
+) AS "sent"
+WHERE "refunds"."status" = 'succeeded' AND "sent"."refund_id" = "refunds"."id"::text;--> statement-breakpoint
+-- Refunds paid before their time was recorded keep an empty time, and stay editable. Newer ones must have it.
+DO $$
+DECLARE last_untimed integer;
+BEGIN
+	SELECT COALESCE(max("id"), 0) INTO last_untimed FROM "refunds" WHERE "status" = 'succeeded' AND "succeeded_at" IS NULL;
+	EXECUTE format(
+		'ALTER TABLE "refunds" ADD CONSTRAINT "refunds_succeeded_requires_succeeded_at" CHECK ("status" <> ''succeeded'' OR "succeeded_at" IS NOT NULL OR "id" <= %s)',
+		last_untimed
+	);
+END $$;
