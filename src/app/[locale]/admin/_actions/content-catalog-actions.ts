@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { localizedPath } from '@/i18n/paths';
+import { formatFieldIssue, formatVenueTransitionIssue } from '@/lib/admin-content-errors';
 import { revalidateContentTags } from '@/lib/page-data';
 import {
   createAdminHorse,
@@ -107,6 +108,7 @@ function mapCatalogError<T>(
   values: Record<string, string>,
   msgs: { unauth: string; forbidden: string; notFound: string; dupSlug: string; stale: string },
   formatLatest: (row: T) => StaleValueItem[],
+  tContent: (key: string, params?: Record<string, string | number>) => string,
 ): AdminActionState {
   if (error === 'UNAUTHENTICATED') return makeAdminError(prev, [{ message: msgs.unauth }], { values });
   if (error === 'FORBIDDEN') return makeAdminError(prev, [{ message: msgs.forbidden }], { values });
@@ -117,11 +119,15 @@ function mapCatalogError<T>(
     return makeAdminError(prev, [{ fieldId: 'stale-conflict-heading', message: msgs.stale }], { values, stale: true, latestValues: formatLatest(error.current) });
   }
   if (error.code === 'TRANSITION_BLOCKED') {
-    return makeAdminError(prev, error.reasons.map((message) => ({ message })), { values });
+    return makeAdminError(
+      prev,
+      error.reasons.map((issue) => ({ message: formatVenueTransitionIssue(issue, tContent) })),
+      { values },
+    );
   }
-  const fieldErrs: AdminFieldError[] = Object.entries(error.fields).map(([key, msg]) => ({
+  const fieldErrs: AdminFieldError[] = Object.entries(error.fields).map(([key, issue]) => ({
     fieldId: key === '_form' ? undefined : `${prefix}-${key}`,
-    message: msg,
+    message: formatFieldIssue(issue, tContent),
   }));
   return makeAdminError(prev, fieldErrs, { values });
 }
@@ -139,7 +145,7 @@ export async function createHorseAction(prev: AdminActionState, formData: FormDa
     return mapCatalogError(prev, result.error, 'horse', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => horseLatestValues(row, label));
+    }, (row) => horseLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
   }
   revalidateContentTags(['horses', 'venues']);
   revalidatePath(localizedPath(locale, '/admin/horses'));
@@ -162,13 +168,13 @@ export async function updateHorseAction(prev: AdminActionState, formData: FormDa
     return mapCatalogError(prev, result.error, 'horse', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => horseLatestValues(row, label));
+    }, (row) => horseLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
   }
   revalidateContentTags(['horses', 'venues']);
   revalidatePath(localizedPath(locale, '/admin/horses'));
   revalidatePath(localizedPath(locale, `/admin/horses/${result.value.slug}`));
   revalidatePath(localizedPath(locale, '/admin/audit'));
-  return makeAdminSuccess(prev, t('horseSaved', { version: result.value.version }), { version: result.value.version, values });
+  return makeAdminSuccess(prev, t('horseSaved'), { version: result.value.version, values });
 }
 
 export async function createJockeyAction(prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -184,7 +190,7 @@ export async function createJockeyAction(prev: AdminActionState, formData: FormD
     return mapCatalogError(prev, result.error, 'jockey', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => jockeyLatestValues(row, label));
+    }, (row) => jockeyLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
   }
   revalidateContentTags(['horses']);
   revalidatePath(localizedPath(locale, '/admin/jockeys'));
@@ -207,11 +213,11 @@ export async function updateJockeyAction(prev: AdminActionState, formData: FormD
     return mapCatalogError(prev, result.error, 'jockey', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => jockeyLatestValues(row, label));
+    }, (row) => jockeyLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
   }
   revalidateContentTags(['horses']);
   revalidatePath(localizedPath(locale, '/admin/jockeys'));
   revalidatePath(localizedPath(locale, `/admin/jockeys/${result.value.slug}`));
   revalidatePath(localizedPath(locale, '/admin/audit'));
-  return makeAdminSuccess(prev, t('jockeySaved', { version: result.value.version }), { version: result.value.version, values });
+  return makeAdminSuccess(prev, t('jockeySaved'), { version: result.value.version, values });
 }

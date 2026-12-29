@@ -1,8 +1,14 @@
 import { useTranslations } from 'next-intl';
+import { formatImporterIssue, formatRetireBlock } from '@/lib/admin-import-errors';
 import type { ImportPreviewResult } from '@/modules/admin';
 
 export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
   const t = useTranslations('admin.import');
+  const tContent = useTranslations('admin.content');
+  const tImportFn = (key: string, values?: Record<string, string | number>) =>
+    t(key as 'issues.EMPTY_FILE', values);
+  const tContentFn = (key: string, values?: Record<string, string | number>) =>
+    tContent(key as 'validation.REQUIRED', values);
 
   return (
     <div className="flex flex-col gap-5">
@@ -16,23 +22,26 @@ export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
             {t('errorsHeading', { count: preview.errors.length })}
           </h3>
           <ul className="mt-3 list-none divide-y divide-rule p-0 text-base">
-            {preview.errors.map((err, idx) => (
-              <li key={`${err.line ?? 'f'}-${err.column ?? 'c'}-${idx}`} className="py-3 space-y-1">
-                <p className="font-semibold text-ink">
-                  {err.line !== null ? t('errorLine', { line: err.line }) : t('errorFileLevel')}
-                  {err.column ? ` · ${t('errorColumn', { column: err.column })}` : ''}
-                </p>
-                <p className="break-words text-finish" dir="auto">{err.message}</p>
-                <p className="text-muted">
-                  {t('errorFixLabel')}: {t.has(`fixHints.${err.code}` as 'fixHints.EMPTY_FILE') ? t(`fixHints.${err.code}` as 'fixHints.EMPTY_FILE') : err.fixHint}
-                </p>
-                {err.snippet ? (
-                  <p className="break-all rounded-[4px] bg-mist px-2 py-1 font-mono text-ink" dir="auto">
-                    {err.snippet}
+            {preview.errors.map((issue, idx) => {
+              const err = formatImporterIssue(issue, tImportFn, tContentFn);
+              return (
+                <li key={`${err.line ?? 'f'}-${err.column ?? 'c'}-${idx}`} className="space-y-1 py-3">
+                  <p className="font-semibold text-ink">
+                    {err.line !== null ? t('errorLine', { line: err.line }) : t('errorFileLevel')}
+                    {err.column ? ` · ${t('errorColumn', { column: err.column })}` : ''}
                   </p>
-                ) : null}
-              </li>
-            ))}
+                  <p className="break-words text-finish" dir="auto">{err.message}</p>
+                  <p className="text-muted">
+                    {t('errorFixLabel')}: {err.fixHint}
+                  </p>
+                  {err.snippet ? (
+                    <p className="break-all rounded-[4px] bg-mist px-2 py-1 font-mono text-ink" dir="auto">
+                      {err.snippet}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}
@@ -69,7 +78,7 @@ export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
           <ul className="mt-3 list-disc space-y-1 pl-6 text-base text-muted">
             {preview.blocked.map((b, idx) => (
               <li key={`${b.table}-${b.key}-${idx}`} dir="auto">
-                {b.reason ?? `${b.file} [${b.key}] (${b.referencedBy.join(', ')})`}
+                {formatRetireBlock(b, tImportFn)}
               </li>
             ))}
           </ul>

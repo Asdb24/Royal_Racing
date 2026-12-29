@@ -1,4 +1,5 @@
 import type { ParsedCsvRow } from './csv';
+import type { RetireBlock } from './errors';
 import type { RaceSeriesRow } from './race-series';
 import type {
   HorseJockeyRow,
@@ -11,6 +12,8 @@ import type {
   VenueEventRow,
   VenueRow,
 } from './rows';
+
+export type { RetireBlock };
 
 export interface LoadedSeasonFile {
   file: string;
@@ -41,15 +44,6 @@ export interface FileImportReport {
   changed: number;
   missing: string[];
   retired?: string[];
-}
-
-export interface RetireBlock {
-  file: string;
-  key: string;
-  table: string;
-  referencedBy: string[];
-  raceDaySlug?: string;
-  reason?: string;
 }
 
 export interface AdminEditConflict {

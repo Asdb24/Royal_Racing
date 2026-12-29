@@ -49,9 +49,9 @@ export function JockeyForm({ initial }: { initial?: AdminJockeyRow }) {
       {state.stale && initial ? (
         <StaleConflictBox latestValues={state.latestValues} reloadHref={localizedPath(locale, `/admin/jockeys/${initial.slug}`)} />
       ) : null}
-      <p className="text-base text-muted">{tShared('requiredHint')}{isEdit ? ` · ${t('versionLabel', { version })}` : ''}</p>
+      <p className="text-base text-muted">{tShared('requiredHint')}</p>
       <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-2">
-        <ContentTextInput id="jockey-slug" name="slug" label={t('fields.slug')} value={values.slug ?? ''} onChange={set('slug')} error={state.fieldErrors['jockey-slug']} hint={isEdit ? t('hints.slugImmutable') : t('hints.slug')} required readOnly={isEdit} />
+        <ContentTextInput id="jockey-slug" name="slug" label={t('fields.slug')} value={values.slug ?? ''} onChange={set('slug')} error={state.fieldErrors['jockey-slug']} hint={isEdit ? t('hints.slugImmutable') : t('hints.slugJockey')} required readOnly={isEdit} />
         <ContentTextInput id="jockey-name" name="name" label={t('fields.name')} value={values.name ?? ''} onChange={set('name')} error={state.fieldErrors['jockey-name']} required />
         <ContentTextInput id="jockey-name_ja" name="name_ja" label={t('fields.name_ja')} value={values.name_ja ?? ''} onChange={set('name_ja')} error={state.fieldErrors['jockey-name_ja']} />
         <ContentSelectInput id="jockey-country" name="country" label={t('fields.country')} value={values.country ?? 'JP'} onChange={set('country')} options={[{ value: 'JP', label: t('options.country.JP') }, { value: 'US', label: t('options.country.US') }]} error={state.fieldErrors['jockey-country']} required />

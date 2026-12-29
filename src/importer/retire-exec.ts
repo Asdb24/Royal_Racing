@@ -48,7 +48,7 @@ function recordBlockedItems(
   for (const item of items) {
     const refs = refsById.get(item.id);
     if (refs && refs.size > 0) {
-      blocked.push({ file: item.file, key: item.key, table, referencedBy: [...refs].sort() });
+      blocked.push({ code: 'RETIRE_REFERENCED', file: item.file, key: item.key, table, referencedBy: [...refs].sort() });
     } else {
       unblocked.push(item);
     }
@@ -84,7 +84,7 @@ async function retireHorseJockeys(
   for (const r of resolved) {
     const refs = refsByPair.get(`${r.hId}|${r.jId}`);
     if (refs && refs.length > 0) {
-      blocked.push({ file: r.item.file, key: r.item.key, table: 'horse_jockeys', referencedBy: refs });
+      blocked.push({ code: 'RETIRE_REFERENCED', file: r.item.file, key: r.item.key, table: 'horse_jockeys', referencedBy: refs });
     } else {
       toDelete.push([r.hId, r.jId]);
     }
@@ -185,11 +185,11 @@ async function cleanupEmptyRaceSeries(
     const hasProtectedMeta = meta !== undefined && (meta.featuredRank !== null || meta.dateRule !== null);
     if (refs && refs.length > 0) {
       for (const item of deletedRaces.filter((r) => r.seriesId === seriesId)) {
-        blocked.push({ file: item.file, key: item.key, table: 'race_series', referencedBy: refs });
+        blocked.push({ code: 'RETIRE_REFERENCED', file: item.file, key: item.key, table: 'race_series', referencedBy: refs });
       }
     } else if (hasProtectedMeta) {
       for (const item of deletedRaces.filter((r) => r.seriesId === seriesId)) {
-        blocked.push({ file: item.file, key: item.key, table: 'race_series', referencedBy: ['race-series.csv'] });
+        blocked.push({ code: 'RETIRE_REFERENCED', file: item.file, key: item.key, table: 'race_series', referencedBy: ['race-series.csv'] });
       }
     } else {
       toDelete.push(seriesId);

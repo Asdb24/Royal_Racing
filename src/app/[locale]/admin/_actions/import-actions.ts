@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { localizedPath } from '@/i18n/paths';
+import { formatCommitError } from '@/lib/admin-import-errors';
 import { resolveImportCacheTags } from '@/lib/cache-tags';
 import { revalidateContentTags } from '@/lib/page-data';
 import {
@@ -20,6 +21,15 @@ function parseSeason(raw: string): number | undefined {
   const trimmed = raw.trim();
   if (!/^\d{4}$/.test(trimmed)) return undefined;
   return Number(trimmed);
+}
+
+function formatCommitDatasetLabel(
+  t: (key: 'datasets.jra-graded') => string,
+  datasetType: string,
+  season: number | null,
+): string {
+  const label = t(`datasets.${datasetType}` as 'datasets.jra-graded');
+  return season ? `${label} (${season})` : label;
 }
 
 export async function previewImportAction(
@@ -79,27 +89,6 @@ export async function previewImportAction(
   };
 }
 
-function formatCommitError(
-  error: Exclude<Awaited<ReturnType<typeof commitCsvImport>>, { ok: true }>['error'],
-  tShared: (k: 'unauthenticated' | 'unauthorized') => string,
-  t: (k: string, vals?: Record<string, string | number>) => string,
-): { message: string; fieldErrors?: Record<string, string> } {
-  if (error === 'UNAUTHENTICATED') return { message: tShared('unauthenticated') };
-  if (error === 'FORBIDDEN') return { message: tShared('unauthorized') };
-  if (typeof error === 'string') return { message: t(`errors.${error}`) };
-  if (error.code === 'RETIRE_CONFIRM_MISMATCH') {
-    const message = t('errors.RETIRE_CONFIRM_MISMATCH', { count: error.expectedCount });
-    return { message, fieldErrors: { 'import-retire-confirm': message } };
-  }
-  if (error.code === 'RETIRE_BLOCKED') {
-    return { message: t('errors.RETIRE_BLOCKED', { count: error.blocked.length }) };
-  }
-  if (error.code === 'ADMIN_CONFLICT') {
-    return { message: t('errors.ADMIN_CONFLICT', { count: error.conflicts.length }) };
-  }
-  return { message: error.message };
-}
-
 export async function commitImportAction(
   prev: ImportActionState,
   formData: FormData,
@@ -107,6 +96,7 @@ export async function commitImportAction(
   const locale = readAdminLocale(formData);
   const tShared = await getTranslations({ locale, namespace: 'admin.shared' });
   const t = await getTranslations({ locale, namespace: 'admin.import' });
+  const tContent = await getTranslations({ locale, namespace: 'admin.content' });
   const viewer = await readActionViewer();
 
   const previewToken = readAdminFormString(formData, 'previewToken').trim();
@@ -121,7 +111,12 @@ export async function commitImportAction(
   });
 
   if (!result.ok) {
-    const formatted = formatCommitError(result.error, tShared, (k, v) => t(k as 'errors.EXPIRED', v));
+    const formatted = formatCommitError(
+      result.error,
+      (k, v) => tShared(k as 'unauthenticated', v),
+      (k, v) => t(k as 'errors.EXPIRED', v),
+      (k, v) => tContent(k as 'errors.NOT_FOUND', v),
+    );
     const keepPreview = typeof result.error === 'object' && result.error.code === 'RETIRE_CONFIRM_MISMATCH';
     const fallbackPreview = keepPreview
       ? await getStoredImportPreview(db(), viewer, previewToken)
@@ -151,7 +146,7 @@ export async function commitImportAction(
     phase: 'committed',
     committed: result.value,
     message: t('commitSuccess', {
-      file: result.value.fileName,
+      file: formatCommitDatasetLabel(t, result.value.datasetType, result.value.season),
       added: result.value.added,
       changed: result.value.changed,
       retired: result.value.retired,

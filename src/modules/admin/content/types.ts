@@ -1,4 +1,6 @@
 import type { z } from 'zod';
+import type { FieldIssue, VenueTransitionIssue } from '@/importer/errors';
+import { zodIssueToFieldIssue } from '@/importer/zod-issue-map';
 import type { Country } from '../types';
 
 export type VenueStatus = 'active' | 'seasonal' | 'suspended' | 'closed';
@@ -10,7 +12,7 @@ export type EventKind = 'founding' | 'record' | 'victory' | 'shock' | 'building'
 export type HorseSex = 'horse' | 'mare' | 'gelding';
 export type SilkPattern = 'chevron' | 'hoop' | 'diamond' | 'spot';
 
-export type ContentValidationFields = Record<string, string>;
+export type ContentValidationFields = Record<string, FieldIssue>;
 
 export type ContentMutationError<TCurrent> =
   | 'UNAUTHENTICATED'
@@ -20,7 +22,7 @@ export type ContentMutationError<TCurrent> =
   | 'DUPLICATE_EVENT'
   | { code: 'INVALID'; fields: ContentValidationFields }
   | { code: 'STALE'; current: TCurrent }
-  | { code: 'TRANSITION_BLOCKED'; reasons: string[] };
+  | { code: 'TRANSITION_BLOCKED'; reasons: VenueTransitionIssue[] };
 
 export interface AdminVenueRow {
   id: number;
@@ -182,7 +184,7 @@ export function zodIssuesToFieldMap(error: z.ZodError): ContentValidationFields 
   for (const issue of error.issues) {
     const key = issue.path.length > 0 ? String(issue.path[0]) : '_form';
     if (!fields[key]) {
-      fields[key] = issue.message;
+      fields[key] = zodIssueToFieldIssue(issue);
     }
   }
   return fields;

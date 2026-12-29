@@ -7,7 +7,7 @@ CREATE TABLE "import_previews" (
 	"file_name" text NOT NULL,
 	"original_filename" text NOT NULL,
 	"content_hash" text NOT NULL,
-	"csv_content" text NOT NULL,
+	"csv_content" text,
 	"db_state_hash" text NOT NULL,
 	"retire_missing" boolean DEFAULT false NOT NULL,
 	"overwrite_admin_edits" boolean DEFAULT false NOT NULL,
@@ -37,6 +37,7 @@ ALTER TABLE "refunds" ADD COLUMN "last_failed_at" timestamp with time zone;--> s
 ALTER TABLE "import_previews" ADD CONSTRAINT "import_previews_actor_id_users_id_fk" FOREIGN KEY ("actor_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "import_previews_actor_created_idx" ON "import_previews" USING btree ("actor_id","created_at");--> statement-breakpoint
 CREATE INDEX "import_previews_expires_idx" ON "import_previews" USING btree ("expires_at");--> statement-breakpoint
+CREATE INDEX "import_previews_consumed_idx" ON "import_previews" USING btree ("consumed_at");--> statement-breakpoint
 ALTER TABLE "venues" ADD CONSTRAINT "venues_version_positive" CHECK ("venues"."version" >= 1);--> statement-breakpoint
 ALTER TABLE "horses" ADD CONSTRAINT "horses_version_positive" CHECK ("horses"."version" >= 1);--> statement-breakpoint
 ALTER TABLE "jockeys" ADD CONSTRAINT "jockeys_version_positive" CHECK ("jockeys"."version" >= 1);--> statement-breakpoint

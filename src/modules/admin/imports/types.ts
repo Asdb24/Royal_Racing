@@ -1,32 +1,11 @@
-import type { AdminEditConflict, RetireBlock } from '@/importer/types';
+import type { ImporterIssue, RetireBlock } from '@/importer/errors';
+import type { AdminEditConflict } from '@/importer/types';
 import type { ImportDatasetType } from './datasets';
 
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const MAX_IMPORT_ROWS = 5000;
 export const PREVIEW_TTL_MINUTES = 30;
-
-export type ImportUploadErrorCode =
-  | 'EMPTY_FILE'
-  | 'FILE_TOO_LARGE'
-  | 'INVALID_UTF8'
-  | 'BINARY_FILE'
-  | 'TOO_MANY_ROWS'
-  | 'INVALID_SEASON'
-  | 'INVALID_DATASET'
-  | 'CSV_SYNTAX'
-  | 'HEADER_ERROR'
-  | 'ROW_VALIDATION'
-  | 'DUPLICATE_KEY'
-  | 'REF_ERROR';
-
-export interface ImportRowError {
-  line: number | null;
-  column: string | null;
-  code: ImportUploadErrorCode;
-  message: string;
-  fixHint: string;
-  snippet?: string;
-}
+export const MAX_ACTIVE_PREVIEWS_PER_ACTOR = 5;
 
 export interface ImportPreviewCounts {
   file: string;
@@ -50,7 +29,7 @@ export interface ImportPreviewResult {
   originalFilename: string;
   summary: ImportPreviewCounts;
   sampleRows: ImportPreviewDisplayRow[];
-  errors: ImportRowError[];
+  errors: ImporterIssue[];
   blocked: RetireBlock[];
   adminConflicts: AdminEditConflict[];
   retireMissing: boolean;
@@ -75,10 +54,11 @@ export type CommitCsvImportError =
   | 'ALREADY_USED'
   | 'HASH_MISMATCH'
   | 'DATA_CHANGED_SINCE_PREVIEW'
+  | 'MISSING_ROWS'
   | { code: 'RETIRE_CONFIRM_MISMATCH'; expectedCount: number }
   | { code: 'RETIRE_BLOCKED'; blocked: RetireBlock[] }
   | { code: 'ADMIN_CONFLICT'; conflicts: AdminEditConflict[] }
-  | { code: 'IMPORT_FAILED'; message: string };
+  | { code: 'IMPORT_FAILED'; issues: ImporterIssue[] };
 
 export interface CommitCsvImportResult {
   fileName: string;

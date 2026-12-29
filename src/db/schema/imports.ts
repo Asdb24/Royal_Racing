@@ -53,7 +53,7 @@ export const importPreviews = pgTable(
     fileName: text().notNull(),
     originalFilename: text().notNull(),
     contentHash: text().notNull(),
-    csvContent: text().notNull(),
+    csvContent: text(),
     dbStateHash: text().notNull(),
     retireMissing: boolean().notNull().default(false),
     overwriteAdminEdits: boolean().notNull().default(false),
@@ -65,6 +65,7 @@ export const importPreviews = pgTable(
   (table) => [
     index('import_previews_actor_created_idx').on(table.actorId, table.createdAt),
     index('import_previews_expires_idx').on(table.expiresAt),
+    index('import_previews_consumed_idx').on(table.consumedAt),
     check('import_previews_token_non_empty', sql`btrim(${table.token}) <> ''`),
     check('import_previews_dataset_type_non_empty', sql`btrim(${table.datasetType}) <> ''`),
     check('import_previews_file_name_non_empty', sql`btrim(${table.fileName}) <> ''`),

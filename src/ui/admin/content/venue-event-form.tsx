@@ -52,7 +52,7 @@ export function VenueEventForm({ venueSlug, initial }: { venueSlug: string; init
       {state.stale && initial ? (
         <StaleConflictBox latestValues={state.latestValues} reloadHref={localizedPath(locale, `/admin/venues/${venueSlug}/events/${initial.id}`)} />
       ) : null}
-      <p className="text-base text-muted">{tShared('requiredHint')}{isEdit ? ` · ${t('versionLabel', { version })}` : ''}</p>
+      <p className="text-base text-muted">{tShared('requiredHint')}</p>
       <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-3">
         <ContentTextInput id="event-year" name="year" label={t('fields.year')} value={values.year ?? ''} onChange={set('year')} error={state.fieldErrors['event-year']} inputMode="numeric" required />
         <ContentTextInput id="event-on_date" name="on_date" label={t('fields.on_date')} value={values.on_date ?? ''} onChange={set('on_date')} error={state.fieldErrors['event-on_date']} hint={t('hints.date')} />

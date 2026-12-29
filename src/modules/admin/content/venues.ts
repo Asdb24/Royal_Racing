@@ -206,7 +206,10 @@ async function runUpdateVenueTx(
     nowIso,
   );
   if (transitionErrors.length > 0) {
-    throw new ContentRollbackError<AdminVenueRow>({ code: 'TRANSITION_BLOCKED', reasons: transitionErrors });
+    throw new ContentRollbackError<AdminVenueRow>({
+      code: 'TRANSITION_BLOCKED',
+      reasons: transitionErrors.map((e) => e.issue),
+    });
   }
   const diff = computeChangedFields(toVenueComparable(current), toVenueComparable(next));
   if (Object.keys(diff.after).length === 0) return current;

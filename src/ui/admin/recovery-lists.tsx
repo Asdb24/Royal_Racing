@@ -13,6 +13,7 @@ import { formatMoney } from '@/lib/money';
 import type { AdminRecoveryData, PlainRecoveryDescription } from '@/modules/admin';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { CollapsiblePanel } from './collapsible-panel';
 import { RecoveryPagination } from './recovery-pagination';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
@@ -98,16 +99,15 @@ function FailedRefundsSection({
                       ? t('lastFailedAtLabel', { time: formatUtc(refund.lastFailedAt) })
                       : t('noTimeRecorded')}
                   </p>
-                  <details className="pt-1">
-                    <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-base font-medium text-ink underline hover:text-turf">
-                      {t('technicalDetailsLabel')}
-                    </summary>
-                    <dl className="mt-2 space-y-1 rounded-[6px] border border-rule bg-mist p-3 text-base">
-                      <div><dt className="inline font-semibold text-ink">{t('keyLabel')}: </dt><dd className="inline break-all text-muted">{refund.key}</dd></div>
-                      {refund.gatewayRef ? <div><dt className="inline font-semibold text-ink">{t('gatewayRefLabel')}: </dt><dd className="inline break-all text-muted">{refund.gatewayRef}</dd></div> : null}
-                      {refund.note ? <div><dt className="inline font-semibold text-ink">{t('noteLabel')}: </dt><dd className="inline break-words text-muted" dir="auto">{refund.note}</dd></div> : null}
-                    </dl>
-                  </details>
+                  <div className="pt-1">
+                    <CollapsiblePanel title={t('technicalDetailsLabel')}>
+                      <dl className="space-y-1 text-base">
+                        <div><dt className="inline font-semibold text-ink">{t('keyLabel')}: </dt><dd className="inline break-all text-muted">{refund.key}</dd></div>
+                        {refund.gatewayRef ? <div><dt className="inline font-semibold text-ink">{t('gatewayRefLabel')}: </dt><dd className="inline break-all text-muted">{refund.gatewayRef}</dd></div> : null}
+                        {refund.note ? <div><dt className="inline font-semibold text-ink">{t('noteLabel')}: </dt><dd className="inline break-words text-muted" dir="auto">{refund.note}</dd></div> : null}
+                      </dl>
+                    </CollapsiblePanel>
+                  </div>
                 </div>
                 <form action={formAction}>
                   <input type="hidden" name="locale" value={locale} />
@@ -171,15 +171,14 @@ function DeadJobsSection({
                   <p className="text-base text-ink">{t(plain.summaryKey as 'plainJobs.order_paid_mail.what')}</p>
                   <p className="text-base text-muted">{t(plain.actionKey as 'plainJobs.order_paid_mail.action')}</p>
                   <p className="text-base text-muted tabular-nums">{t('attemptsLabel', { attempts: job.attempts })}</p>
-                  <details className="pt-1">
-                    <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-base font-medium text-ink underline hover:text-turf">
-                      {t('technicalDetailsLabel')}
-                    </summary>
-                    <dl className="mt-2 space-y-1 rounded-[6px] border border-rule bg-mist p-3 text-base">
-                      <div><dt className="inline font-semibold text-ink">{t('keyLabel')}: </dt><dd className="inline break-all text-muted">{job.dedupeKey}</dd></div>
-                      {job.lastError ? <div><dt className="inline font-semibold text-ink">{t('errorCodeLabel')}: </dt><dd className="inline break-words text-finish" dir="auto">{job.lastError}</dd></div> : null}
-                    </dl>
-                  </details>
+                  <div className="pt-1">
+                    <CollapsiblePanel title={t('technicalDetailsLabel')}>
+                      <dl className="space-y-1 text-base">
+                        <div><dt className="inline font-semibold text-ink">{t('keyLabel')}: </dt><dd className="inline break-all text-muted">{job.dedupeKey}</dd></div>
+                        {job.lastError ? <div><dt className="inline font-semibold text-ink">{t('errorCodeLabel')}: </dt><dd className="inline break-words text-finish" dir="auto">{job.lastError}</dd></div> : null}
+                      </dl>
+                    </CollapsiblePanel>
+                  </div>
                 </div>
                 <form action={formAction}>
                   <input type="hidden" name="locale" value={locale} />

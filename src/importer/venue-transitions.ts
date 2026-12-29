@@ -1,15 +1,21 @@
 import { and, eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceDayStands } from '@/db/schema';
+import type { VenueTransitionIssue } from './errors';
 import type { ExistingVenues, VenuePlan } from './venues';
+
+export interface LineVenueTransitionIssue {
+  line: number;
+  issue: VenueTransitionIssue;
+}
 
 export async function validateVenueTransitions(
   db: Db,
   venuePlan: VenuePlan,
   existing: ExistingVenues,
   nowIso: string,
-): Promise<string[]> {
-  const errors: string[] = [];
+): Promise<LineVenueTransitionIssue[]> {
+  const issues: LineVenueTransitionIssue[] = [];
   for (const entry of venuePlan.toWrite) {
     const r = entry.data;
     const cur = existing.bySlug.get(r.slug);
@@ -26,9 +32,15 @@ export async function validateVenueTransitions(
           ),
         );
       if ((future?.count ?? 0) > 0) {
-        errors.push(
-          `venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${future!.count} ngày đua on_sale trong tương lai`,
-        );
+        issues.push({
+          line: entry.line,
+          issue: {
+            code: 'VENUE_HAS_FUTURE_ON_SALE_DAYS',
+            venueSlug: r.slug,
+            targetStatus: r.status,
+            count: future!.count,
+          },
+        });
       }
     }
     if (cur.country !== r.country) {
@@ -38,11 +50,18 @@ export async function validateVenueTransitions(
         .innerJoin(raceDays, eq(raceDayStands.raceDayId, raceDays.id))
         .where(eq(raceDays.venueId, cur.id));
       if ((standCount?.count ?? 0) > 0) {
-        errors.push(
-          `venues.csv dòng ${entry.line}: không thể đổi country của "${r.slug}" từ ${cur.country} sang ${r.country} khi đã có ${standCount!.count} mức giá khán đài`,
-        );
+        issues.push({
+          line: entry.line,
+          issue: {
+            code: 'VENUE_COUNTRY_HAS_PRICED_STANDS',
+            venueSlug: r.slug,
+            fromCountry: cur.country,
+            toCountry: r.country,
+            count: standCount!.count,
+          },
+        });
       }
     }
   }
-  return errors;
+  return issues;
 }

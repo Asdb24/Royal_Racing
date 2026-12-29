@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { getPgErrorCode } from '@/db/error';
 import { horses, venueEventHorses, venueEvents, venues } from '@/db/schema';
+import type { FieldIssue } from '@/importer/errors';
 import { venueEventRowSchema, type VenueEventRow } from '@/importer/rows';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '../actor';
@@ -87,14 +88,14 @@ export async function getAdminVenueEvent(
   return { ok: true, value: mapEventRow(row.event, row.venueSlug, links.map((l) => l.horseSlug)) };
 }
 
-async function resolveHorseIds(tdb: Db, horseSlugs: readonly string[]): Promise<Result<number[], Record<string, string>>> {
+async function resolveHorseIds(tdb: Db, horseSlugs: readonly string[]): Promise<Result<number[], Record<string, FieldIssue>>> {
   const unique = [...new Set(horseSlugs)];
   if (unique.length === 0) return { ok: true, value: [] };
   const rows = await tdb.select({ id: horses.id, slug: horses.slug }).from(horses).where(inArray(horses.slug, unique));
   const idBySlug = new Map(rows.map((r) => [r.slug, r.id]));
   const missing = unique.filter((s) => !idBySlug.has(s));
   if (missing.length > 0) {
-    return { ok: false, error: { horse_slugs: `horse_slug không tồn tại: ${missing.join(', ')}` } };
+    return { ok: false, error: { horse_slugs: { code: 'HORSE_SLUGS_NOT_FOUND', missing: missing.join(', ') } } };
   }
   return { ok: true, value: unique.map((s) => idBySlug.get(s)!) };
 }

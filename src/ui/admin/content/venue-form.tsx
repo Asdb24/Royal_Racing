@@ -82,7 +82,13 @@ function MultiCheckGroup({
   );
 }
 
-export function VenueForm({ initial }: { initial?: AdminVenueRow }) {
+export function VenueForm({
+  initial,
+  timezones = [],
+}: {
+  initial?: AdminVenueRow;
+  timezones?: readonly string[];
+}) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.content');
   const tShared = useTranslations('admin.shared');
@@ -113,14 +119,21 @@ export function VenueForm({ initial }: { initial?: AdminVenueRow }) {
       {state.stale && initial ? (
         <StaleConflictBox latestValues={state.latestValues} reloadHref={localizedPath(locale, `/admin/venues/${initial.slug}`)} />
       ) : null}
-      <p className="text-base text-muted">{tShared('requiredHint')}{isEdit ? ` · ${t('versionLabel', { version })}` : ''}</p>
+      <p className="text-base text-muted">{tShared('requiredHint')}</p>
       <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-2">
-        <ContentTextInput id="venue-slug" name="slug" label={t('fields.slug')} value={values.slug ?? ''} onChange={set('slug')} error={state.fieldErrors['venue-slug']} hint={isEdit ? t('hints.slugImmutable') : t('hints.slug')} required readOnly={isEdit} />
+        <ContentTextInput id="venue-slug" name="slug" label={t('fields.slug')} value={values.slug ?? ''} onChange={set('slug')} error={state.fieldErrors['venue-slug']} hint={isEdit ? t('hints.slugImmutable') : t('hints.slugVenue')} required readOnly={isEdit} />
         <ContentTextInput id="venue-name_en" name="name_en" label={t('fields.name_en')} value={values.name_en ?? ''} onChange={set('name_en')} error={state.fieldErrors['venue-name_en']} required />
         <ContentTextInput id="venue-name_ja" name="name_ja" label={t('fields.name_ja')} value={values.name_ja ?? ''} onChange={set('name_ja')} error={state.fieldErrors['venue-name_ja']} />
         <ContentSelectInput id="venue-country" name="country" label={t('fields.country')} value={values.country ?? 'JP'} onChange={set('country')} options={[{ value: 'JP', label: t('options.country.JP') }, { value: 'US', label: t('options.country.US') }]} error={state.fieldErrors['venue-country']} required />
         <ContentTextInput id="venue-region" name="region" label={t('fields.region')} value={values.region ?? ''} onChange={set('region')} error={state.fieldErrors['venue-region']} required />
-        <ContentTextInput id="venue-timezone" name="timezone" label={t('fields.timezone')} value={values.timezone ?? ''} onChange={set('timezone')} error={state.fieldErrors['venue-timezone']} hint={t('hints.timezone')} required />
+        <div>
+          <ContentTextInput id="venue-timezone" name="timezone" label={t('fields.timezone')} value={values.timezone ?? ''} onChange={set('timezone')} error={state.fieldErrors['venue-timezone']} hint={t('hints.timezone')} list="venue-timezone-list" required />
+          <datalist id="venue-timezone-list">
+            {timezones.map((tz) => (
+              <option key={tz} value={tz} />
+            ))}
+          </datalist>
+        </div>
         <ContentTextInput id="venue-lat" name="lat" label={t('fields.lat')} value={values.lat ?? ''} onChange={set('lat')} error={state.fieldErrors['venue-lat']} inputMode="decimal" required />
         <ContentTextInput id="venue-lng" name="lng" label={t('fields.lng')} value={values.lng ?? ''} onChange={set('lng')} error={state.fieldErrors['venue-lng']} inputMode="decimal" required />
         <ContentSelectInput id="venue-direction" name="direction" label={t('fields.direction')} value={values.direction ?? 'left'} onChange={set('direction')} options={[{ value: 'left', label: t('options.direction.left') }, { value: 'right', label: t('options.direction.right') }, { value: 'straight', label: t('options.direction.straight') }]} error={state.fieldErrors['venue-direction']} required />

@@ -6,6 +6,7 @@ import { db } from '@/db/client';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { getAdminVenue } from '@/modules/admin';
+import { getSupportedTimezones } from '@/lib/timezones';
 import { VenueEventsList } from '@/ui/admin/content/content-lists';
 import { VenueForm } from '@/ui/admin/content/venue-form';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
@@ -35,7 +36,7 @@ export default async function AdminVenueEditPage({ params }: { params: Promise<{
         <Link href={`/venues/${res.value.slug}`} className="inline-flex min-h-[44px] items-center text-base underline hover:text-turf">{t('viewPublicPage')}</Link>
       </header>
       <ImpactNotice what={t('venuesPage.impactWhat')} who={t('venuesPage.impactWho')} orders={t('venuesPage.impactOrders')} />
-      <VenueForm initial={res.value} />
+      <VenueForm initial={res.value} timezones={getSupportedTimezones()} />
 
       <section aria-labelledby="venue-events-heading" className="flex flex-col gap-4 border-t border-rule pt-8">
         <div className="flex flex-wrap items-center justify-between gap-4">

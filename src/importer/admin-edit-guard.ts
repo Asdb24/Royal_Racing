@@ -51,11 +51,11 @@ async function checkAdminEditedIds(
       if (r.editedByAdminAt !== null) {
         const key = keyById.get(r.id) ?? String(r.id);
         blocks.push({
+          code: 'RETIRE_ADMIN_PROTECTED',
           file,
           key,
           table: tableName,
           referencedBy: ['admin'],
-          reason: `${file} [${key}] đã được quản trị viên sửa hoặc thêm; bật ghi đè chỉnh sửa quản trị nếu muốn gỡ`,
         });
       }
     }

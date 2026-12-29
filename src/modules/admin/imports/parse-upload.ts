@@ -1,8 +1,10 @@
 import { parse } from 'csv-parse/sync';
 import type { z } from 'zod';
 import { normalizeSearchText } from '@/db/text';
+import { normalizeHeaderBom } from '@/importer/csv';
 import { scanRecordLines, stripUnquotedBlankLines } from '@/importer/csv-scan';
 import { escapeDisplaySnippet, validateRawCsvBytes } from '@/importer/csv-safety';
+import type { ImporterIssue } from '@/importer/errors';
 import { normalizeJapaneseRaceName } from '@/importer/normalize-ja';
 import { raceSeriesRowSchema } from '@/importer/race-series';
 import {
@@ -16,8 +18,9 @@ import {
   type VenueEventFilename,
 } from '@/importer/rows';
 import type { LoadedImportData } from '@/importer/types';
+import { zodIssueToFieldIssue } from '@/importer/zod-issue-map';
 import { getDatasetMeta, resolveDatasetFilename, type ImportDatasetType } from './datasets';
-import { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, type ImportPreviewDisplayRow, type ImportRowError } from './types';
+import { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, type ImportPreviewDisplayRow } from './types';
 
 export interface ParsedUploadSuccess {
   ok: true;
@@ -30,7 +33,7 @@ export interface ParsedUploadSuccess {
 
 export interface ParsedUploadFailure {
   ok: false;
-  errors: ImportRowError[];
+  errors: ImporterIssue[];
 }
 
 function emptyLoadedData(): LoadedImportData {
@@ -56,19 +59,15 @@ function schemaForDataset(type: ImportDatasetType): z.ZodType {
   }
 }
 
-function fileError(code: ImportRowError['code'], message: string, fixHint: string): ParsedUploadFailure {
-  return { ok: false, errors: [{ line: null, column: null, code, message, fixHint }] };
-}
-
-function checkHeaderErrors(headers: readonly string[], schema: z.ZodType, headerLine: number): ImportRowError[] {
-  const errors: ImportRowError[] = [];
+function checkHeaderErrors(headers: readonly string[], schema: z.ZodType, file: string, headerLine: number): ImporterIssue[] {
+  const issues: ImporterIssue[] = [];
   const seen = new Set<string>();
   for (let i = 0; i < headers.length; i++) {
     const h = headers[i]!;
     if (h.trim().length === 0) {
-      errors.push({ line: headerLine, column: `col_${i + 1}`, code: 'HEADER_ERROR', message: `Column #${i + 1} header is empty`, fixHint: 'Give every header column a valid name from the template.' });
+      issues.push({ code: 'HEADER_EMPTY', file, line: headerLine, colIndex: i + 1 });
     } else if (seen.has(h)) {
-      errors.push({ line: headerLine, column: escapeDisplaySnippet(h, 64), code: 'HEADER_ERROR', message: `Duplicate column "${escapeDisplaySnippet(h, 64)}"`, fixHint: 'Remove the duplicate column header.' });
+      issues.push({ code: 'HEADER_DUPLICATE', file, line: headerLine, column: escapeDisplaySnippet(h, 64) });
     } else {
       seen.add(h);
     }
@@ -77,19 +76,19 @@ function checkHeaderErrors(headers: readonly string[], schema: z.ZodType, header
     const shape = schema.shape as Record<string, z.ZodType>;
     for (const [key, fieldSchema] of Object.entries(shape)) {
       if (!seen.has(key) && !fieldSchema.safeParse(undefined).success) {
-        errors.push({ line: headerLine, column: key, code: 'HEADER_ERROR', message: `Missing required column "${key}"`, fixHint: `Add the "${key}" column from the sample template.` });
+        issues.push({ code: 'HEADER_MISSING', file, line: headerLine, column: key });
       }
     }
     const def = (schema as { def?: { catchall?: { def?: { type?: string } } } }).def;
     if (def?.catchall?.def?.type === 'never') {
       for (const h of headers) {
         if (h.trim().length > 0 && !Object.hasOwn(shape, h)) {
-          errors.push({ line: headerLine, column: escapeDisplaySnippet(h, 64), code: 'HEADER_ERROR', message: `Unknown column "${escapeDisplaySnippet(h, 64)}"`, fixHint: 'Remove extra columns not listed in the template.' });
+          issues.push({ code: 'HEADER_UNKNOWN', file, line: headerLine, column: escapeDisplaySnippet(h, 64) });
         }
       }
     }
   }
-  return errors;
+  return issues;
 }
 
 function rowKeyAndLabel(type: ImportDatasetType, rec: Record<string, unknown>): { key: string; label: string } {
@@ -140,54 +139,83 @@ function buildLoadedFromRows(type: ImportDatasetType, season: number | undefined
   return base;
 }
 
+function validateSingleRecord(
+  type: ImportDatasetType,
+  fileName: string,
+  season: number | undefined,
+  requiresSeason: boolean,
+  lineNo: number,
+  headers: readonly string[],
+  recArr: readonly string[],
+  schema: z.ZodType,
+  seenKeys: Map<string, number>,
+): { errors: ImporterIssue[] } | { ok: true; data: Record<string, unknown>; sample: ImportPreviewDisplayRow } {
+  if (recArr.length !== headers.length) {
+    return { errors: [{ code: 'ROW_COLUMN_COUNT', file: fileName, line: lineNo, found: recArr.length, expected: headers.length }] };
+  }
+  const raw: Record<string, string> = {};
+  for (let c = 0; c < headers.length; c++) raw[headers[c]!] = recArr[c]!;
+  const res = schema.safeParse(raw);
+  if (!res.success) {
+    return {
+      errors: res.error.issues.map((issue) => {
+        const col = issue.path.length > 0 ? String(issue.path[0]) : null;
+        return {
+          code: 'FIELD_VALIDATION',
+          file: fileName,
+          line: lineNo,
+          column: col,
+          fieldIssue: zodIssueToFieldIssue(issue),
+          snippet: escapeDisplaySnippet(col ? raw[col] ?? '' : '', 100),
+        };
+      }),
+    };
+  }
+  const normalized = normalizeParsedRecord(type, res.data as Record<string, unknown>);
+  if (requiresSeason && season !== undefined && !String(normalized.on_date).startsWith(`${season}-`)) {
+    return { errors: [{ code: 'SEASON_YEAR_MISMATCH', file: fileName, line: lineNo, onDate: escapeDisplaySnippet(String(normalized.on_date), 40), season }] };
+  }
+  const { key, label } = rowKeyAndLabel(type, normalized);
+  const prevLine = seenKeys.get(key);
+  if (prevLine !== undefined) {
+    return { errors: [{ code: 'DUPLICATE_KEY', file: fileName, line: lineNo, key: escapeDisplaySnippet(key, 100), firstLine: prevLine }] };
+  }
+  seenKeys.set(key, lineNo);
+  return { ok: true, data: normalized, sample: { line: lineNo, key: escapeDisplaySnippet(key, 100), label } };
+}
+
 function validateRecordsLoop(
   type: ImportDatasetType,
+  fileName: string,
   season: number | undefined,
   parsed: readonly string[][],
   starts: readonly number[],
   headers: readonly string[],
   schema: z.ZodType,
 ) {
-  const errors: ImportRowError[] = [];
+  const errors: ImporterIssue[] = [];
   const validRows: Array<{ line: number; data: Record<string, unknown> }> = [];
   const sampleRows: ImportPreviewDisplayRow[] = [];
   const seenKeys = new Map<string, number>();
   const requiresSeason = getDatasetMeta(type).requiresSeason;
 
   for (let i = 1; i < parsed.length; i++) {
-    const recArr = parsed[i]!;
     const lineNo = starts[i] ?? i + 1;
-    if (recArr.length !== headers.length) {
-      errors.push({ line: lineNo, column: null, code: 'ROW_VALIDATION', message: `Expected ${headers.length} columns but found ${recArr.length}`, fixHint: 'Check commas and quotes on this line so every column matches the header.' });
+    const outcome = validateSingleRecord(type, fileName, season, requiresSeason, lineNo, headers, parsed[i]!, schema, seenKeys);
+    if ('errors' in outcome) {
+      errors.push(...outcome.errors);
       continue;
     }
-    const raw: Record<string, string> = {};
-    for (let c = 0; c < headers.length; c++) raw[headers[c]!] = recArr[c]!;
-    const res = schema.safeParse(raw);
-    if (!res.success) {
-      for (const issue of res.error.issues) {
-        const col = issue.path.length > 0 ? String(issue.path[0]) : null;
-        const rawVal = col ? raw[col] ?? '' : '';
-        errors.push({ line: lineNo, column: col, code: 'ROW_VALIDATION', message: issue.message, fixHint: 'Fix the cell value to match the column guide format.', snippet: escapeDisplaySnippet(rawVal, 100) });
-      }
-      continue;
-    }
-    const normalized = normalizeParsedRecord(type, res.data as Record<string, unknown>);
-    if (requiresSeason && season !== undefined && !String(normalized.on_date).startsWith(`${season}-`)) {
-      errors.push({ line: lineNo, column: 'on_date', code: 'ROW_VALIDATION', message: `on_date "${escapeDisplaySnippet(String(normalized.on_date))}" is not in season ${season}`, fixHint: `Use a YYYY-MM-DD date inside ${season}.` });
-      continue;
-    }
-    const { key, label } = rowKeyAndLabel(type, normalized);
-    const prevLine = seenKeys.get(key);
-    if (prevLine !== undefined) {
-      errors.push({ line: lineNo, column: null, code: 'DUPLICATE_KEY', message: `Duplicate key "${escapeDisplaySnippet(key, 100)}" (first seen on line ${prevLine})`, fixHint: 'Keep only one row with this unique key.' });
-      continue;
-    }
-    seenKeys.set(key, lineNo);
-    validRows.push({ line: lineNo, data: normalized });
-    if (sampleRows.length < 20) sampleRows.push({ line: lineNo, key: escapeDisplaySnippet(key, 100), label });
+    validRows.push({ line: lineNo, data: outcome.data });
+    if (sampleRows.length < 20) sampleRows.push(outcome.sample);
   }
   return { errors, validRows, sampleRows };
+}
+
+function mapRawByteError(code: 'FILE_TOO_LARGE' | 'INVALID_UTF8' | 'BINARY_FILE' | 'EMPTY_FILE' | 'TOO_MANY_ROWS'): ImporterIssue {
+  if (code === 'FILE_TOO_LARGE') return { code: 'FILE_TOO_LARGE', maxMb: Math.round(MAX_IMPORT_BYTES / (1024 * 1024)) };
+  if (code === 'TOO_MANY_ROWS') return { code: 'TOO_MANY_ROWS', maxRows: MAX_IMPORT_ROWS };
+  return { code };
 }
 
 export function parseCsvUploadBytes(
@@ -197,33 +225,33 @@ export function parseCsvUploadBytes(
 ): ParsedUploadSuccess | ParsedUploadFailure {
   const rawCheck = validateRawCsvBytes(bytes, { maxBytes: MAX_IMPORT_BYTES, maxRows: MAX_IMPORT_ROWS });
   if (!rawCheck.ok) {
-    const hints: Record<typeof rawCheck.error, [string, string]> = {
-      EMPTY_FILE: ['File is empty.', 'Upload a UTF-8 CSV file with a header and at least one row.'],
-      FILE_TOO_LARGE: [`File exceeds ${Math.round(MAX_IMPORT_BYTES / (1024 * 1024))} MB limit.`, 'Split the CSV into smaller files under 5 MB.'],
-      INVALID_UTF8: ['File is not valid UTF-8 text.', 'Export or save the CSV with UTF-8 encoding.'],
-      BINARY_FILE: ['File contains binary or control characters.', 'Upload a plain text UTF-8 CSV without NUL or binary bytes.'],
-      TOO_MANY_ROWS: [`File exceeds ${MAX_IMPORT_ROWS} data rows.`, 'Split the CSV into batches of 5,000 rows or fewer.'],
-    };
-    const [message, fixHint] = hints[rawCheck.error];
-    return fileError(rawCheck.error, message, fixHint);
+    return { ok: false, errors: [mapRawByteError(rawCheck.error)] };
   }
   const fileName = resolveDatasetFilename(type, season);
   const cleaned = stripUnquotedBlankLines(rawCheck.text);
   let parsed: string[][];
   try {
     parsed = parse(cleaned, { bom: true, columns: false, record_delimiter: ['\r\n', '\n', '\r'], skip_empty_lines: true, relax_column_count: true }) as string[][];
-  } catch (err) {
+  } catch {
     const scan = scanRecordLines(rawCheck.text);
-    const line = scan.unclosedQuoteLine ?? scan.invalidQuoteLine;
-    return { ok: false, errors: [{ line, column: null, code: 'CSV_SYNTAX', message: escapeDisplaySnippet(err instanceof Error ? err.message : String(err), 200), fixHint: 'Close every double quote and escape embedded quotes as "".' }] };
+    if (scan.unclosedQuoteLine !== null) {
+      return { ok: false, errors: [{ code: 'CSV_UNCLOSED_QUOTE', file: fileName, line: scan.unclosedQuoteLine }] };
+    }
+    return { ok: false, errors: [{ code: 'CSV_SYNTAX', file: fileName, line: scan.invalidQuoteLine }] };
   }
-  if (parsed.length === 0) return fileError('EMPTY_FILE', 'File has no header row.', 'Download and use the sample CSV template.');
+  if (parsed.length === 0) return { ok: false, errors: [{ code: 'EMPTY_FILE' }] };
   const { starts } = scanRecordLines(rawCheck.text);
-  const headers = parsed[0]!;
+  if (starts.length !== parsed.length) {
+    return { ok: false, errors: [{ code: 'CSV_LINE_COUNT_MISMATCH', file: fileName, scanned: starts.length, parsed: parsed.length }] };
+  }
+  const headers = normalizeHeaderBom(parsed[0]!);
   const schema = schemaForDataset(type);
-  const headerErrors = checkHeaderErrors(headers, schema, starts[0] ?? 1);
+  const headerErrors = checkHeaderErrors(headers, schema, fileName, starts[0] ?? 1);
   if (headerErrors.length > 0) return { ok: false, errors: headerErrors };
-  const result = validateRecordsLoop(type, season, parsed, starts, headers, schema);
+  if (parsed.length === 1) {
+    return { ok: false, errors: [{ code: 'NO_DATA_ROWS', file: fileName }] };
+  }
+  const result = validateRecordsLoop(type, fileName, season, parsed, starts, headers, schema);
   if (result.errors.length > 0) return { ok: false, errors: result.errors };
   return {
     ok: true, fileName, normalizedText: rawCheck.text, rowCount: result.validRows.length,

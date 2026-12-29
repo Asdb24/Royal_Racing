@@ -3,6 +3,7 @@ import type { Db } from '@/db/client';
 import { horseTitles, horses } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
+import type { ImporterIssue } from './errors';
 import type { HorseRow, HorseTitleRow } from './rows';
 
 export type HorseRecord = typeof horses.$inferSelect;
@@ -186,16 +187,14 @@ export async function readHorseTitles(db: Db): Promise<Map<string, ExistingHorse
 export function validateHorseTitleRefs(
   incoming: readonly ParsedCsvRow<HorseTitleRow>[],
   availableHorseSlugs: ReadonlySet<string>,
-): string[] {
-  const errors: string[] = [];
+): ImporterIssue[] {
+  const issues: ImporterIssue[] = [];
   for (const row of incoming) {
     if (!availableHorseSlugs.has(row.data.horse_slug)) {
-      errors.push(
-        `horse-titles.csv dòng ${row.line}: horse_slug "${row.data.horse_slug}" không tồn tại`,
-      );
+      issues.push({ code: 'HORSE_NOT_FOUND', file: 'horse-titles.csv', line: row.line, horseSlug: row.data.horse_slug });
     }
   }
-  return errors;
+  return issues;
 }
 
 export function planHorseTitles(

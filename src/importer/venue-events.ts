@@ -3,6 +3,8 @@ import type { Db } from '@/db/client';
 import { horses, venueEventHorses, venueEvents, venues } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
+import type { ImporterIssue } from './errors';
+import { throwImporterIssues } from './format-vi';
 import type { VenueEventRow } from './rows';
 import type { AdminEditConflict, FileImportReport, LoadedVenueEventFile } from './types';
 import { findEventRenameErrors } from './venue-event-rename';
@@ -120,25 +122,25 @@ export function validateVenueEventRefs(
   files: readonly LoadedVenueEventFile[],
   venueCountryBySlug: ReadonlyMap<string, 'US' | 'JP'>,
   availableHorseSlugs: ReadonlySet<string>,
-): string[] {
-  const errors: string[] = [];
+): ImporterIssue[] {
+  const issues: ImporterIssue[] = [];
   for (const ef of files) {
     const target = expectedCountry(ef.file);
     for (const row of ef.rows) {
       const country = venueCountryBySlug.get(row.data.venue_slug);
       if (!country) {
-        errors.push(`${ef.file} dòng ${row.line}: venue_slug "${row.data.venue_slug}" không tồn tại`);
+        issues.push({ code: 'VENUE_NOT_FOUND', file: ef.file, line: row.line, venueSlug: row.data.venue_slug });
       } else if (country !== target) {
-        errors.push(`${ef.file} dòng ${row.line}: trường đua "${row.data.venue_slug}" thuộc ${country}, cần ${target}`);
+        issues.push({ code: 'VENUE_COUNTRY_MISMATCH', file: ef.file, line: row.line, venueSlug: row.data.venue_slug, actual: country, expected: target });
       }
       for (const horseSlug of row.data.horse_slugs) {
         if (!availableHorseSlugs.has(horseSlug)) {
-          errors.push(`${ef.file} dòng ${row.line}: horse_slug "${horseSlug}" không tồn tại`);
+          issues.push({ code: 'HORSE_NOT_FOUND', file: ef.file, line: row.line, horseSlug });
         }
       }
     }
   }
-  return errors;
+  return issues;
 }
 
 export function planVenueEvents(
@@ -148,7 +150,7 @@ export function planVenueEvents(
 ): VenueEventPlan {
   const filePlans: VenueEventFilePlan[] = [];
   const linkSyncs: VenueEventLinkSync[] = [];
-  const renameErrors: string[] = [];
+  const renameIssues: ImporterIssue[] = [];
   const adminConflicts: AdminEditConflict[] = [];
 
   for (const ef of files) {
@@ -158,7 +160,7 @@ export function planVenueEvents(
       .filter((k) => existing.countryByKey.get(k) === target && !incomingKeys.has(k))
       .sort();
     if (!opts?.retireMissing) {
-      renameErrors.push(...findEventRenameErrors(ef, existing, missing));
+      renameIssues.push(...findEventRenameErrors(ef, existing, missing));
     }
 
     const eventsToUpsert: ParsedCsvRow<VenueEventRow>[] = [];
@@ -190,8 +192,8 @@ export function planVenueEvents(
     }
     filePlans.push({ report: { file: ef.file, added, changed, missing }, eventsToUpsert });
   }
-  if (renameErrors.length > 0) {
-    throw new Error(renameErrors.join('\n'));
+  if (renameIssues.length > 0) {
+    throwImporterIssues(renameIssues);
   }
   return { filePlans, linkSyncs, adminConflicts };
 }

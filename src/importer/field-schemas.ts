@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { zodFieldParams } from './zod-issue-map';
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const BAD_URL_CHARS_RE = /[\u0000-\u001f\u007f"<>]/;
@@ -60,17 +61,17 @@ function isValidHttpUrl(value: string): boolean {
 
 export const slugSchema = z
   .string()
-  .regex(SLUG_RE, 'slug phải chỉ gồm chữ thường ASCII, số và gạch nối');
+  .refine((v) => SLUG_RE.test(v), zodFieldParams({ code: 'SLUG_FORMAT' }));
 
 export const nonEmptyText = z
   .string()
-  .refine((v) => !v.includes('\u0000'), 'không được chứa ký tự NUL')
+  .refine((v) => !v.includes('\u0000'), zodFieldParams({ code: 'NUL_CHAR' }))
   .transform((v) => v.normalize('NFC').trim())
-  .refine((v) => v.length > 0, 'không được để trống');
+  .refine((v) => v.length > 0, zodFieldParams({ code: 'REQUIRED' }));
 
 export const optionalText = z
   .string()
-  .refine((v) => !v.includes('\u0000'), 'không được chứa ký tự NUL')
+  .refine((v) => !v.includes('\u0000'), zodFieldParams({ code: 'NUL_CHAR' }))
   .transform((v) => {
     const trimmed = v.normalize('NFC').trim();
     return trimmed.length === 0 ? null : trimmed;
@@ -78,79 +79,77 @@ export const optionalText = z
 
 export const httpUrlSchema = z
   .string()
-  .refine(isValidHttpUrl, 'source_url phải là URL http:// hoặc https:// hợp lệ');
+  .refine(isValidHttpUrl, zodFieldParams({ code: 'INVALID_URL' }));
 
 export const dateSchema = z
   .string()
-  .refine(isValidCalendarDate, 'ngày phải có dạng YYYY-MM-DD hợp lệ');
+  .refine(isValidCalendarDate, zodFieldParams({ code: 'INVALID_DATE' }));
 
 export const optionalDateSchema = z
   .string()
   .transform((v) => v.trim())
-  .refine((v) => v === '' || isValidCalendarDate(v), 'phải trống hoặc có dạng YYYY-MM-DD hợp lệ')
+  .refine((v) => v === '' || isValidCalendarDate(v), zodFieldParams({ code: 'INVALID_OPTIONAL_DATE' }))
   .transform((v) => (v === '' ? null : v));
 
 export const timezoneSchema = z
   .string()
-  .refine(isValidTimezone, 'timezone IANA không hợp lệ');
+  .refine(isValidTimezone, zodFieldParams({ code: 'INVALID_TIMEZONE' }));
 
 export const boolSchema = z.enum(['true', 'false']).transform((v) => v === 'true');
 
-export const finiteNumber = (label: string, min: number, max: number) =>
+export const finiteNumber = (min: number, max: number) =>
   z
     .string()
     .transform((v) => v.trim())
     .refine(
       (v) => DECIMAL_NUMBER_RE.test(v) && Number.isFinite(Number(v)),
-      `${label} phải là số hợp lệ`,
+      zodFieldParams({ code: 'INVALID_NUMBER' }),
     )
     .transform((v) => Number(v))
-    .refine((n) => n >= min && n <= max, `${label} phải nằm trong [${min}, ${max}]`);
+    .refine((n) => n >= min && n <= max, zodFieldParams({ code: 'NUMBER_OUT_OF_RANGE', min, max }));
 
-export const integerInRange = (label: string, min: number, max: number) =>
+export const integerInRange = (min: number, max: number) =>
   z
     .string()
-    .refine((v) => /^-?\d+$/.test(v.trim()), `${label} phải là số nguyên`)
+    .refine((v) => /^-?\d+$/.test(v.trim()), zodFieldParams({ code: 'INVALID_INTEGER' }))
     .transform((v) => Number(v.trim()))
-    .refine((n) => n >= min && n <= max, `${label} phải nằm trong [${min}, ${max}]`);
+    .refine((n) => n >= min && n <= max, zodFieldParams({ code: 'INTEGER_OUT_OF_RANGE', min, max }));
 
-export const optionalPositiveInt = (label: string) =>
+export const optionalPositiveInt = () =>
   z
     .string()
     .transform((v) => v.trim())
-    .refine((v) => v === '' || /^\d+$/.test(v), `${label} phải trống hoặc là số nguyên dương`)
+    .refine(
+      (v) => v === '' || /^\d+$/.test(v),
+      zodFieldParams({ code: 'INVALID_OPTIONAL_POSITIVE_INT', max: PG_INT4_MAX }),
+    )
     .transform((v) => (v === '' ? null : Number(v)))
     .refine(
       (n) => n === null || (Number.isSafeInteger(n) && n > 0 && n <= PG_INT4_MAX),
-      `${label} phải nằm trong [1, ${PG_INT4_MAX}]`,
+      zodFieldParams({ code: 'INVALID_OPTIONAL_POSITIVE_INT', max: PG_INT4_MAX }),
     );
 
 export const optionalTimeSchema = z
   .string()
   .transform((v) => v.trim())
-  .refine((v) => v === '' || TIME_RE.test(v), 'start_local phải trống hoặc có dạng HH:MM')
+  .refine((v) => v === '' || TIME_RE.test(v), zodFieldParams({ code: 'INVALID_TIME' }))
   .transform((v) => (v === '' ? null : v));
 
 export const venueSurfaceSchema = z.string().transform((raw, ctx): VenueSurface[] => {
+  const allowed = VENUE_SURFACES.join(', ');
   if (raw.length === 0) {
-    ctx.addIssue({
-      code: 'custom',
-      message: 'surface không được để trống (dùng dirt|turf|synthetic, cách nhau bằng ";")',
-    });
+    ctx.addIssue({ code: 'custom', params: { fieldIssue: { code: 'EMPTY_LIST', allowed } } });
     return z.NEVER;
   }
   const seen = new Set<VenueSurface>();
   for (const part of raw.split(';')) {
     if (!VENUE_SURFACE_SET.has(part)) {
-      ctx.addIssue({
-        code: 'custom',
-        message: `surface chứa giá trị không hợp lệ "${part}" (chỉ nhận dirt, turf, synthetic cách nhau bằng ";")`,
-      });
+      ctx.addIssue({ code: 'custom', params: { fieldIssue: { code: 'INVALID_LIST_VALUE', value: part, allowed } } });
       return z.NEVER;
     }
     const surface = part as VenueSurface;
     if (seen.has(surface)) {
-      ctx.addIssue({ code: 'custom', message: `surface bị trùng "${surface}"` });
+      ctx.addIssue({ code: 'custom', params: { fieldIssue: { code: 'DUPLICATE_LIST_VALUE', value: surface } } });
       return z.NEVER;
     }
     seen.add(surface);
@@ -159,26 +158,21 @@ export const venueSurfaceSchema = z.string().transform((raw, ctx): VenueSurface[
 });
 
 export const venueDisciplineSchema = z.string().transform((raw, ctx): VenueDiscipline[] => {
+  const allowed = VENUE_DISCIPLINES.join(', ');
   if (raw.length === 0) {
-    ctx.addIssue({
-      code: 'custom',
-      message: 'discipline không được để trống (dùng gallop|harness|banei, cách nhau bằng ";")',
-    });
+    ctx.addIssue({ code: 'custom', params: { fieldIssue: { code: 'EMPTY_LIST', allowed } } });
     return z.NEVER;
   }
   const seen = new Set<VenueDiscipline>();
   const ordered: VenueDiscipline[] = [];
   for (const part of raw.split(';')) {
     if (!VENUE_DISCIPLINE_SET.has(part)) {
-      ctx.addIssue({
-        code: 'custom',
-        message: `discipline chứa giá trị không hợp lệ "${part}" (chỉ nhận gallop, harness, banei cách nhau bằng ";")`,
-      });
+      ctx.addIssue({ code: 'custom', params: { fieldIssue: { code: 'INVALID_LIST_VALUE', value: part, allowed } } });
       return z.NEVER;
     }
     const discipline = part as VenueDiscipline;
     if (seen.has(discipline)) {
-      ctx.addIssue({ code: 'custom', message: `discipline bị trùng "${discipline}"` });
+      ctx.addIssue({ code: 'custom', params: { fieldIssue: { code: 'DUPLICATE_LIST_VALUE', value: discipline } } });
       return z.NEVER;
     }
     seen.add(discipline);
