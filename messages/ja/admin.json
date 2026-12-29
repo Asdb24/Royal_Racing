@@ -9,7 +9,11 @@
       "recovery": "復旧",
       "settings": "販売設定",
       "users": "ユーザー",
-      "audit": "操作履歴"
+      "audit": "操作履歴",
+      "venues": "競馬場",
+      "horses": "競走馬",
+      "jockeys": "騎手",
+      "import": "CSV取込"
     },
     "shared": {
       "working": "保存しています…",
@@ -76,7 +80,13 @@
       "recoveryHeading": "復旧キュー",
       "recoverySummary": "失敗した返金 {refunds} 件 / 停止した処理 {jobs} 件",
       "openRecovery": "復旧画面を開く",
-      "noAudit": "まだ記録された操作はありません。"
+      "noAudit": "まだ記録された操作はありません。",
+      "contentHeading": "コンテンツとシーズンCSV取込",
+      "contentIntro": "競馬場、歴史出来事、競走馬、騎手を編集できます。CSVはプレビュー確認後に反映されます。",
+      "openVenues": "競馬場を管理",
+      "openHorses": "競走馬を管理",
+      "openJockeys": "騎手を管理",
+      "openImport": "シーズンCSVを取込"
     },
     "settings": {
       "metaTitle": "販売設定 · 管理 · Royal Racing",
@@ -163,7 +173,12 @@
         "race_day": "開催日",
         "order": "注文",
         "refund": "返金",
-        "outbox": "バックグラウンド処理"
+        "outbox": "バックグラウンド処理",
+        "venue": "競馬場",
+        "venue_event": "歴史出来事",
+        "horse": "競走馬",
+        "jockey": "騎手",
+        "import": "CSV取込"
       },
       "actions": {
         "settings_update": "販売設定を更新",
@@ -177,7 +192,16 @@
         "race_day_cancel_complete": "開催中止の処理を完了",
         "order_refund": "管理者返金を実行",
         "refund_retry": "失敗した返金を再実行",
-        "outbox_retry": "停止した処理を再実行"
+        "outbox_retry": "停止した処理を再実行",
+        "venue_create": "競馬場を追加",
+        "venue_update": "競馬場を更新",
+        "venue_event_create": "歴史出来事を追加",
+        "venue_event_update": "歴史出来事を更新",
+        "horse_create": "競走馬を追加",
+        "horse_update": "競走馬を更新",
+        "jockey_create": "騎手を追加",
+        "jockey_update": "騎手を更新",
+        "import_commit": "CSV取込を実行"
       },
       "systemActor": "サーバーコマンド (admin:grant)",
       "unknownActor": "削除済みアカウント",
@@ -389,7 +413,9 @@
         "ticket_checked_in": "ゲート読み取り",
         "ticket_cancelled": "チケット取消",
         "refund_created": "返金を登録",
-        "adjustment_issued": "調整書発行"
+        "adjustment_issued": "調整書発行",
+        "refund_failed": "返金失敗",
+        "refund_succeeded": "返金完了"
       },
       "errors": {
         "NOT_FOUND": "対象の注文が見つかりません。",
@@ -398,7 +424,10 @@
         "ALREADY_REFUNDED": "この注文はすでに管理者返金済みです。",
         "NOT_REFUNDABLE": "現在の状態では返金できません。",
         "AMOUNT_CHANGED": "返金可能額が {amount} に変わりました。金額を確認して再度実行してください。"
-      }
+      },
+      "noTimeRecorded": "時刻記録なし",
+      "refundSucceededAtLabel": "返金完了",
+      "refundFailedAtLabel": "最終失敗"
     },
     "cancelRaceDay": {
       "metaTitle": "開催中止 · 管理 · Royal Racing",
@@ -476,6 +505,442 @@
         "NOT_FOUND": "対象の項目が見つかりません。",
         "NOT_FAILED": "この返金は失敗状態ではありません。",
         "NOT_DEAD": "この処理は停止状態ではないか、関連する返金の状態が変わりました。"
+      },
+      "lastFailedAtLabel": "最終失敗: {time}",
+      "noTimeRecorded": "時刻記録なし",
+      "technicalDetailsLabel": "技術詳細",
+      "keyLabel": "リクエストキー",
+      "gatewayRefLabel": "決済参照番号",
+      "noteLabel": "社内メモ",
+      "errorCodeLabel": "エラー内容",
+      "plainRefunds": {
+        "customer": {
+          "what": "お客様キャンセル分の返金が決済側で完了しませんでした。",
+          "action": "決済側の状態を確認してから再実行してください。同じキーで二重返金を防ぎます。"
+        },
+        "admin": {
+          "what": "管理者による返金が決済側で完了しませんでした。",
+          "action": "決済側の状態を確認してから再実行してください。"
+        },
+        "race_day_cancelled": {
+          "what": "開催中止による返金が決済側で完了しませんでした。",
+          "action": "決済側の復旧確認後に再実行し、全額返金を完了してください。"
+        },
+        "late_payment": {
+          "what": "遅延入金の自動返金が決済側で完了しませんでした。",
+          "action": "決済側の復旧確認後に再実行してください。"
+        },
+        "amount_mismatch": {
+          "what": "金額不一致の自動返金が決済側で完了しませんでした。",
+          "action": "決済記録を確認してから再実行してください。"
+        }
+      },
+      "plainJobs": {
+        "order_paid_mail": {
+          "what": "注文確認メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "late_refund_mail": {
+          "what": "遅延入金返金メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "ticket_cancelled_mail": {
+          "what": "チケットキャンセル通知メールが複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "send_refund": {
+          "what": "決済側への返金リクエスト送信が複数回失敗して停止しました。",
+          "action": "決済側の接続確認後に再実行してください。"
+        },
+        "expire_payment": {
+          "what": "期限切れ決済セッションの終了処理が停止しました。",
+          "action": "決済側の接続確認後に再実行してください。"
+        }
+      },
+      "failedRefundsPaginationNav": "失敗した返金のページ切り替え",
+      "deadJobsPaginationNav": "停止したバックグラウンド処理のページ切り替え"
+    },
+    "content": {
+      "filterButton": "絞り込む",
+      "searchLabel": "名前またはスラッグで検索",
+      "searchPlaceholder": "東京 / derby",
+      "totalCount": "{count}件",
+      "noResults": "条件に一致するデータはありません。",
+      "noEvents": "この競馬場の歴史出来事はまだ登録されていません。",
+      "editLink": "編集",
+      "addVenueLink": "競馬場を追加",
+      "addHorseLink": "競走馬を追加",
+      "addJockeyLink": "騎手を追加",
+      "addEventLink": "歴史出来事を追加",
+      "backToVenues": "競馬場一覧へ戻る",
+      "backToVenue": "{venue}へ戻る",
+      "backToHorses": "競走馬一覧へ戻る",
+      "backToJockeys": "騎手一覧へ戻る",
+      "viewPublicPage": "公開ページを見る",
+      "openCreatedLink": "保存した項目を開く",
+      "versionLabel": "現在の版: {version}",
+      "eventsHeading": "歴史出来事 ({count}件)",
+      "createVenueButton": "競馬場を追加",
+      "saveVenueButton": "競馬場を保存",
+      "createEventButton": "歴史出来事を追加",
+      "saveEventButton": "歴史出来事を保存",
+      "createHorseButton": "競走馬を追加",
+      "saveHorseButton": "競走馬を保存",
+      "createJockeyButton": "騎手を追加",
+      "saveJockeyButton": "騎手を保存",
+      "venueCreated": "競馬場「{name}」を追加しました。",
+      "venueSaved": "競馬場を保存しました（版 {version}）。",
+      "eventCreated": "歴史出来事「{title}」を追加しました。",
+      "eventSaved": "歴史出来事を保存しました（版 {version}）。",
+      "horseCreated": "競走馬「{name}」を追加しました。",
+      "horseSaved": "競走馬を保存しました（版 {version}）。",
+      "jockeyCreated": "騎手「{name}」を追加しました。",
+      "jockeySaved": "騎手を保存しました（版 {version}）。",
+      "staleHeading": "他の管理者が先に更新しました",
+      "staleBody": "入力した内容は保持されています。最新の保存内容を確認し、必要に応じて再読み込みしてから保存してください。",
+      "venuesPage": {
+        "metaTitle": "競馬場管理 · Royal Racing",
+        "metaDescription": "競馬場と歴史年表の検索・追加・編集を行います。",
+        "heading": "競馬場管理",
+        "intro": "競馬場と歴史出来事を編集できます。スラッグは作成後に変更できません。",
+        "impactWhat": "競馬場情報、タイムゾーン、営業状態、公開コースページ。",
+        "impactWho": "競馬場や開催日程を閲覧するお客様。",
+        "impactOrders": "既存チケットと終了済み開催日の時刻は変わりません。"
+      },
+      "venuesNew": {
+        "metaTitle": "競馬場を追加 · Royal Racing",
+        "metaDescription": "新しい競馬場を登録します。",
+        "heading": "競馬場を追加",
+        "intro": "新しい競馬場を登録します。標準スタンドと座席も自動で作成されます。"
+      },
+      "venuesEdit": {
+        "metaTitle": "競馬場を編集 · Royal Racing",
+        "metaDescription": "競馬場と歴史出来事を編集します。",
+        "intro": "保存すると公開ページにすぐ反映されます。削除ボタンはありません。"
+      },
+      "eventsNew": {
+        "metaTitle": "歴史出来事を追加 · Royal Racing",
+        "metaDescription": "出典付きの歴史出来事を追加します。",
+        "heading": "歴史出来事を追加",
+        "intro": "認証情報を含まない有効なhttp/https出典URLが必須です。"
+      },
+      "eventsEdit": {
+        "metaTitle": "歴史出来事を編集 · Royal Racing",
+        "metaDescription": "出典付きの歴史出来事を編集します。",
+        "intro": "3言語の内容を更新できます。保存後すぐに公開ページへ反映されます。"
+      },
+      "horsesPage": {
+        "metaTitle": "競走馬管理 · Royal Racing",
+        "metaDescription": "競走馬プロフィールの検索・追加・編集を行います。",
+        "heading": "競走馬管理",
+        "intro": "競走馬と通算成績を管理します。スラッグは変更できません。",
+        "impactWhat": "馬名、通算成績、勝負服、顕彰馬フラグ。",
+        "impactWho": "競走馬一覧や歴史年表を見るお客様。",
+        "impactOrders": "既存の注文やチケットには影響しません。"
+      },
+      "horsesNew": {
+        "metaTitle": "競走馬を追加 · Royal Racing",
+        "metaDescription": "競走馬を登録します。",
+        "heading": "競走馬を追加",
+        "intro": "出典URLと勝負服のカラーコード（#RRGGBB）を入力してください。"
+      },
+      "horsesEdit": {
+        "metaTitle": "競走馬を編集 · Royal Racing",
+        "metaDescription": "競走馬を編集します。",
+        "intro": "保存すると公開ページにすぐ反映されます。"
+      },
+      "jockeysPage": {
+        "metaTitle": "騎手管理 · Royal Racing",
+        "metaDescription": "騎手プロフィールの検索・追加・編集を行います。",
+        "heading": "騎手管理",
+        "intro": "騎手情報を3言語で管理します。スラッグは変更できません。",
+        "impactWhat": "騎手名、所属国、紹介メモ。",
+        "impactWho": "騎手一覧や競走馬詳細を見るお客様。",
+        "impactOrders": "既存の注文やチケットには影響しません。"
+      },
+      "jockeysNew": {
+        "metaTitle": "騎手を追加 · Royal Racing",
+        "metaDescription": "騎手を登録します。",
+        "heading": "騎手を追加",
+        "intro": "英日越の紹介メモと出典URLを入力してください。"
+      },
+      "jockeysEdit": {
+        "metaTitle": "騎手を編集 · Royal Racing",
+        "metaDescription": "騎手を編集します。",
+        "intro": "保存すると公開ページにすぐ反映されます。"
+      },
+      "fields": {
+        "version": "版",
+        "slug": "スラッグ",
+        "name": "名前",
+        "name_en": "英語名",
+        "name_ja": "日本語名",
+        "country": "国",
+        "region": "地域・都道府県・州",
+        "timezone": "IANAタイムゾーン",
+        "lat": "緯度",
+        "lng": "経度",
+        "surface": "馬場",
+        "direction": "回り",
+        "discipline": "競技種別",
+        "organiser": "主催",
+        "status": "状態",
+        "circumference_m": "一周距離 (m)",
+        "source_url": "出典URL",
+        "year": "年",
+        "on_date": "日付（任意）",
+        "kind": "出来事の種別",
+        "title_en": "タイトル（英語）",
+        "title_ja": "タイトル（日本語）",
+        "title_vi": "タイトル（ベトナム語）",
+        "summary_en": "要約（英語）",
+        "summary_ja": "要約（日本語）",
+        "summary_vi": "要約（ベトナム語）",
+        "body_en": "本文（英語）",
+        "body_ja": "本文（日本語）",
+        "body_vi": "本文（ベトナム語）",
+        "featured": "年表で強調表示",
+        "horse_slugs": "関連競走馬スラッグ",
+        "foaled_year": "生年",
+        "sex": "性別",
+        "starts": "出走数",
+        "wins": "勝利数",
+        "record": "成績",
+        "record_as_of": "成績集計日",
+        "active": "現役",
+        "legend": "顕彰馬・レジェンド",
+        "silk_pattern": "勝負服柄",
+        "silk_color_a": "勝負服色1",
+        "silk_color_b": "勝負服色2",
+        "note_en": "メモ（英語）",
+        "note_ja": "メモ（日本語）",
+        "note_vi": "メモ（ベトナム語）"
+      },
+      "hints": {
+        "slug": "半角英小文字、数字、ハイフンのみ使用できます。",
+        "slugImmutable": "作成後のスラッグは変更できません。",
+        "timezone": "例: Asia/Tokyo / America/Kentucky/Louisville",
+        "sourceUrl": "ユーザー名・パスワードなしの http:// または https:// URL。",
+        "date": "形式: YYYY-MM-DD",
+        "horseSlugs": "複数はセミコロン（;）区切りで入力します。",
+        "hex": "#14553A のような6桁の16進カラー。"
+      },
+      "options": {
+        "country": {
+          "JP": "日本",
+          "US": "米国"
+        },
+        "direction": {
+          "left": "左回り",
+          "right": "右回り",
+          "straight": "直線"
+        },
+        "surface": {
+          "dirt": "ダート",
+          "turf": "芝",
+          "synthetic": "オールウェザー"
+        },
+        "discipline": {
+          "gallop": "平地・障害",
+          "harness": "繋駕速歩",
+          "banei": "ばんえい"
+        },
+        "venueStatus": {
+          "active": "稼働中",
+          "seasonal": "季節開催",
+          "suspended": "休止中",
+          "closed": "廃止"
+        },
+        "eventKind": {
+          "founding": "開場・創設",
+          "record": "記録",
+          "victory": "勝利",
+          "shock": "重大な出来事",
+          "building": "改修・建設"
+        },
+        "sex": {
+          "horse": "牡馬",
+          "mare": "牝馬",
+          "gelding": "せん馬"
+        },
+        "silk": {
+          "chevron": "山形",
+          "hoop": "輪",
+          "diamond": "菱形",
+          "spot": "水玉"
+        },
+        "bool": {
+          "yes": "はい",
+          "no": "いいえ"
+        }
+      },
+      "errors": {
+        "NOT_FOUND": "対象の項目が見つかりません。",
+        "DUPLICATE_SLUG": "同じスラッグがすでに使われています。",
+        "DUPLICATE_EVENT": "同じ競馬場・年・英語タイトルの出来事がすでにあります。",
+        "STALE": "他の管理者が先に更新しました。下の最新値を確認してから再保存してください。"
+      }
+    },
+    "import": {
+      "metaTitle": "CSV取込 · Royal Racing",
+      "metaDescription": "シーズンやマスタCSVの検証・プレビュー・反映を行います。",
+      "heading": "CSVデータ取込",
+      "intro": "UTF-8のCSVファイルを「検証プレビュー」で確認してから、安全に反映します。",
+      "impactWhat": "手順3で確定した時だけデータベースに追加・更新されます。",
+      "impactWho": "新しいシーズンや更新内容はサーバー再起動なしで公開ページに反映されます。",
+      "impactOrders": "販売済みチケットのある開催日の移動や参照中データの削除は自動で拒否されます。",
+      "step1Heading": "手順1: 種別とCSVファイルを選択",
+      "step1Intro": "上限: 5 MB・5,000行（UTF-8）。プレビュー時点では書き込みません。",
+      "datasetLabel": "データ種別",
+      "seasonLabel": "シーズン年",
+      "seasonHintRequired": "レース日程ファイルでは必須です（例: 2029）。",
+      "seasonHintOptional": "競馬場・馬・騎手・出来事では無視されます。",
+      "fileLabel": "CSVファイル (UTF-8)",
+      "fileHint": "最大5 MB・5,000行。= + - @ で始まるセルは文字列として安全に扱います。",
+      "retireMissingLabel": "ファイルに無い既存行を廃止対象にする（注文・チケット等で参照中は中止）",
+      "overwriteAdminLabel": "管理者が編集済みの行も上書きを許可する",
+      "previewButton": "検証してプレビュー",
+      "downloadTemplateButton": "{type} のひな形をダウンロード",
+      "allTemplatesTitle": "全データ種別のひな形一覧",
+      "columnGuideTitle": "{type} の列ガイド",
+      "colName": "列名",
+      "colRequired": "必須",
+      "colDescription": "説明",
+      "colExample": "例",
+      "yes": "必須",
+      "no": "任意",
+      "step2Heading": "手順2: プレビュー確認（まだ保存されていません）",
+      "step2Intro": "対象ファイル: {file}。エラーや競合をすべて解消してから反映してください。",
+      "countTotal": "ファイル行数",
+      "countAdded": "追加",
+      "countChanged": "更新",
+      "countUnchanged": "変更なし",
+      "countMissing": "不足行数",
+      "missingBlockedHeading": "既存データ {count}件 がCSVに含まれていません",
+      "missingBlockedBody": "誤削除を防ぐため既定では停止します。行を戻すか、手順1で「不足行を廃止」を有効にして再確認してください。",
+      "errorsHeading": "検証エラー {count}件",
+      "errorLine": "{line}行目",
+      "errorFileLevel": "ファイルエラー",
+      "errorColumn": "列 {column}",
+      "errorFixLabel": "修正方法",
+      "adminConflictsHeading": "管理者が編集済みの行 {count}件",
+      "adminConflictsIntro": "自動では上書きしません。意図的に上書きする場合は手順1の「管理者が編集済みの行も上書きを許可」を選んで再プレビューしてください。",
+      "blockedHeading": "廃止できない行 {count}件",
+      "sampleRowsTitle": "有効な先頭 {count}行を表示",
+      "step3Heading": "手順3: このプレビューを反映する",
+      "step3Intro": "プレビューは30分で失効し、アップロード本人だけ1回だけ実行できます。",
+      "hashLabel": "検証ハッシュ",
+      "retireConfirmLabel": "廃止件数 {count} を入力して確認",
+      "retireConfirmHint": "保存するには正確に {count} と入力してください。",
+      "commitButton": "取込を反映する",
+      "commitSuccessHeading": "取込が完了しました",
+      "commitSuccess": "{file} を反映しました（追加 {added}・更新 {changed}・廃止 {retired}）。公開ページを更新しました。",
+      "viewSeasonLink": "シーズン日程を確認",
+      "viewAuditLink": "取込の監査ログを見る",
+      "previewReady": "検証に通過しました。件数を確認して反映できます。",
+      "previewBlocked": "エラーまたは競合があるため反映できません。",
+      "datasets": {
+        "jra-graded": "シーズン: JRA重賞（日本）",
+        "jra-listed": "シーズン: JRAリステッド（日本）",
+        "nar-dirt": "シーズン: ダートグレード競走（日本）",
+        "nar-local": "シーズン: 地方重賞（日本）",
+        "banei": "シーズン: ばんえい（日本）",
+        "us-graded": "シーズン: 米国グレード",
+        "us-listed": "シーズン: 米国リステッド",
+        "us-harness": "シーズン: 米国ハーネス",
+        "venues": "競馬場",
+        "horses": "競走馬",
+        "horse-titles": "競走馬タイトル",
+        "jockeys": "騎手",
+        "horse-jockeys": "馬・騎手リンク",
+        "venue-events-jp": "歴史出来事（日本）",
+        "venue-events-us": "歴史出来事（米国）",
+        "race-series": "レースシリーズ設定"
+      },
+      "columns": {
+        "slug": "ハイフン区切りの一意な小文字ID。",
+        "name_en": "英語表記名。",
+        "name_ja": "日本語表記名（任意）。",
+        "name": "表示名。",
+        "venue_slug": "登録済みの競馬場スラッグ。",
+        "on_date": "開催日または日付（YYYY-MM-DD）。",
+        "date_status": "confirmed または tentative。",
+        "grade": "G1, G2, G3, L または空欄。",
+        "pending_grade": "G1, G2, G3 または空欄。",
+        "local_grade": "地域格付け表記または空欄。",
+        "surface": "turf, dirt, synthetic, jump（競馬場は ; 区切り）。",
+        "distance_m": "距離（メートル、1から10000）。",
+        "obstacle": "surfaceがjumpの時のみtrue。",
+        "start_local": "現地発走時刻 HH:MM（任意）。",
+        "source_url": "認証情報なしの http:// または https:// URL。",
+        "country": "JP または US。",
+        "region": "都道府県・州・地域。",
+        "timezone": "有効なIANAタイムゾーン。",
+        "lat": "緯度（-90から90）。",
+        "lng": "経度（-180から180）。",
+        "direction": "left, right, straight。",
+        "discipline": "gallop, harness, banei（複数は ; 区切り）。",
+        "organiser": "JRA, NAR, US。",
+        "status": "active, seasonal, suspended, closed。",
+        "circumference_m": "一周距離（m、任意）。",
+        "horse_slug": "登録済みの競走馬スラッグ。",
+        "jockey_slug": "登録済みの騎手スラッグ。",
+        "title_en": "英語タイトル。",
+        "title_ja": "日本語タイトル。",
+        "title_vi": "ベトナム語タイトル。",
+        "year": "西暦4桁（1700から2100）。",
+        "note_en": "英語メモ。",
+        "note_ja": "日本語メモ。",
+        "note_vi": "ベトナム語メモ。",
+        "foaled_year": "生年（1700から2100）。",
+        "sex": "horse, mare, gelding。",
+        "starts": "出走数（0から1000）。",
+        "wins": "勝利数（出走数以下）。",
+        "record_as_of": "集計日 YYYY-MM-DD（active=true時は必須）。",
+        "active": "true または false。",
+        "legend": "true または false。",
+        "silk_pattern": "chevron, hoop, diamond, spot。",
+        "silk_color_a": "勝負服色1（#RRGGBB）。",
+        "silk_color_b": "勝負服色2（#RRGGBB）。",
+        "kind": "founding, record, victory, shock, building。",
+        "summary_en": "英語要約。",
+        "summary_ja": "日本語要約。",
+        "summary_vi": "ベトナム語要約。",
+        "body_en": "英語本文。",
+        "body_ja": "日本語本文。",
+        "body_vi": "ベトナム語本文。",
+        "featured": "true または false。",
+        "horse_slugs": "関連競走馬スラッグ（; 区切り、任意）。",
+        "featured_rank": "注目順位（正の整数、任意）。",
+        "date_rule": "日付ルール名（任意）。",
+        "anchor_slug": "基準シリーズスラッグ（任意）。"
+      },
+      "errors": {
+        "FILE_REQUIRED": "CSVファイルを選択してください。",
+        "FILE_TOO_LARGE": "ファイルサイズが5 MBの上限を超えています。",
+        "INVALID_DATASET": "有効なデータ種別を選択してください。",
+        "INVALID_SEASON": "4桁のシーズン年（2000から2100）を入力してください。",
+        "PREVIEW_NOT_FOUND": "プレビューが見つかりません。もう一度プレビューを実行してください。",
+        "EXPIRED": "プレビューの有効期限（30分）が切れました。もう一度アップロードしてください。",
+        "ALREADY_USED": "このプレビューはすでに反映済みです。",
+        "HASH_MISMATCH": "検証ハッシュが一致しません。もう一度プレビューしてください。",
+        "DATA_CHANGED_SINCE_PREVIEW": "プレビュー後にデータが変更されました。最新の件数を確認し直してください。",
+        "RETIRE_CONFIRM_MISMATCH": "確認のため正確に {count} を入力してください。",
+        "RETIRE_BLOCKED": "参照中のため廃止できない行が {count}件 あります。変更は保存されませんでした。",
+        "ADMIN_CONFLICT": "管理者が編集済みの行が {count}件 あります。変更は保存されませんでした。"
+      },
+      "missingMoreCount": "ほかに {count} 件の不足行があります。",
+      "fixHints": {
+        "EMPTY_FILE": "見出し行と1行以上のデータを含むUTF-8形式のCSVをアップロードしてください。",
+        "FILE_TOO_LARGE": "CSVを5 MB未満のファイルに分割してください。",
+        "INVALID_UTF8": "CSVファイルをUTF-8エンコードで保存し直してください。",
+        "BINARY_FILE": "バイナリデータやNUL文字を含まないUTF-8のテキストCSVを使用してください。",
+        "TOO_MANY_ROWS": "CSVを5,000行以下に分割してアップロードしてください。",
+        "CSV_SYNTAX": "すべての二重引用符を閉じ、値の中の二重引用符は \"\" と表記してください。",
+        "HEADER_ERROR": "見出し列をサンプルCSVテンプレートと完全に一致させてください。",
+        "ROW_VALIDATION": "列の説明にある形式に合わせてセルの値を修正してください。",
+        "DUPLICATE_KEY": "この一意キーを持つ行はファイル内に1行だけにしてください。",
+        "REF_ERROR": "参照先のスラッグ、状態、既存の予約を確認してから再実行してください。"
       }
     }
   }

@@ -16,7 +16,19 @@ import {
   requireAdminPage,
 } from '../admin-page-data';
 
-const VALID_ENTITIES = new Set(['settings', 'user', 'race_day', 'order', 'refund', 'outbox']);
+const VALID_ENTITIES = new Set([
+  'settings',
+  'user',
+  'race_day',
+  'order',
+  'refund',
+  'outbox',
+  'venue',
+  'venue_event',
+  'horse',
+  'jockey',
+  'import',
+]);
 
 export async function generateMetadata({
   params,
@@ -82,6 +94,11 @@ export default async function AdminAuditPage({
               { value: 'order', label: t('entities.order') },
               { value: 'refund', label: t('entities.refund') },
               { value: 'outbox', label: t('entities.outbox') },
+              { value: 'venue', label: t('entities.venue') },
+              { value: 'venue_event', label: t('entities.venue_event') },
+              { value: 'horse', label: t('entities.horse') },
+              { value: 'jockey', label: t('entities.jockey') },
+              { value: 'import', label: t('entities.import') },
             ],
           },
         ]}

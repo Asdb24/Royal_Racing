@@ -1,0 +1,175 @@
+'use client';
+
+import { useActionState, useEffect, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { INITIAL_IMPORT_ACTION_STATE } from '@/app/[locale]/admin/_actions/import-action-state';
+import {
+  commitImportAction,
+  previewImportAction,
+} from '@/app/[locale]/admin/_actions/import-actions';
+import { Link } from '@/i18n/navigation';
+import type { DatasetMeta, ImportDatasetType } from '@/modules/admin';
+import { SubmitButton } from '@/ui/account/submit-button';
+import { buttonClasses } from '@/ui/button';
+import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
+import { ImportColumnGuide } from './import-column-guide';
+import { ImportPreviewPanel } from './import-preview-panel';
+
+export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] }) {
+  const locale = useLocale();
+  const t = useTranslations('admin.import');
+  const tShared = useTranslations('admin.shared');
+  const [previewState, previewAction] = useActionState(previewImportAction, INITIAL_IMPORT_ACTION_STATE);
+  const [commitState, commitAction] = useActionState(commitImportAction, INITIAL_IMPORT_ACTION_STATE);
+  const [datasetType, setDatasetType] = useState<ImportDatasetType>(datasets[0]?.type ?? 'jra-graded');
+  const [season, setSeason] = useState('2028');
+  const [retireMissing, setRetireMissing] = useState(false);
+  const [overwriteAdminEdits, setOverwriteAdminEdits] = useState(false);
+
+  const meta = datasets.find((d) => d.type === datasetType) ?? datasets[0]!;
+  const alertRef = useRef<HTMLDivElement>(null);
+  const commitIsLatest = commitState.updatedAt > previewState.updatedAt;
+  const activePreview = commitIsLatest ? commitState.preview : previewState.preview;
+  const isCommitted = commitIsLatest && commitState.phase === 'committed' && Boolean(commitState.committed);
+  const errorMsg = commitIsLatest
+    ? (commitState.phase === 'error' ? commitState.message : undefined)
+    : (previewState.phase === 'error' ? previewState.message : undefined);
+  const retireConfirmError = commitIsLatest ? commitState.fieldErrors?.['import-retire-confirm'] : undefined;
+
+  useEffect(() => {
+    if (previewState.attemptId === 0 && commitState.attemptId === 0) return;
+    if (commitIsLatest && commitState.phase === 'error') {
+      const targetId = commitState.fieldErrors?.['import-retire-confirm'] ? 'import-retire-confirm' : null;
+      const el = targetId ? document.getElementById(targetId) : alertRef.current;
+      el?.focus();
+    } else if (!commitIsLatest && previewState.phase === 'error') {
+      alertRef.current?.focus();
+    } else if (!commitIsLatest && previewState.phase === 'previewed' && previewState.preview && !previewState.preview.canCommit) {
+      document.getElementById('import-errors-heading')?.focus();
+    }
+  }, [commitIsLatest, commitState.attemptId, commitState.fieldErrors, commitState.phase, previewState.attemptId, previewState.phase, previewState.preview]);
+
+  return (
+    <div className="flex flex-col gap-8">
+      {isCommitted && commitState.committed ? (
+        <div role="status" className="rounded-[6px] border-2 border-turf bg-surface p-5 space-y-3">
+          <h2 className="text-[1.25rem] font-semibold text-ink">{t('commitSuccessHeading')}</h2>
+          <p className="text-base text-ink">{commitState.message}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/season" className={buttonClasses('primary')}>{t('viewSeasonLink')}</Link>
+            <Link href="/admin/audit?entity=import" className={buttonClasses('quiet')}>{t('viewAuditLink')}</Link>
+          </div>
+        </div>
+      ) : null}
+
+      {errorMsg ? (
+        <div ref={alertRef} tabIndex={-1} role="alert" className="rounded-[6px] border-2 border-finish bg-surface p-4 text-base font-medium text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
+          {errorMsg}
+        </div>
+      ) : null}
+
+      <section aria-labelledby="import-step1-heading" className="flex flex-col gap-5 border-t border-rule pt-6">
+        <h2 id="import-step1-heading" className="text-[1.4rem] font-semibold text-ink">{t('step1Heading')}</h2>
+        <p className="rr-prose text-base text-muted">{t('step1Intro')}</p>
+
+        <form action={previewAction} noValidate className="flex flex-col gap-5">
+          <input type="hidden" name="locale" value={locale} />
+          <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-2">
+            <Field id="import-dataset" label={t('datasetLabel')} required>
+              <select
+                id="import-dataset"
+                name="datasetType"
+                value={datasetType}
+                onChange={(e) => setDatasetType(e.target.value as ImportDatasetType)}
+                className={`${inputClasses(false)} text-base`}
+              >
+                {datasets.map((item) => (
+                  <option key={item.type} value={item.type}>{t(`datasets.${item.type}` as 'datasets.jra-graded')}</option>
+                ))}
+              </select>
+            </Field>
+            <Field
+              id="import-season"
+              label={t('seasonLabel')}
+              hint={meta.requiresSeason ? t('seasonHintRequired') : t('seasonHintOptional')}
+              error={previewState.fieldErrors?.['import-season']}
+            >
+              <input
+                id="import-season"
+                name="season"
+                type="text"
+                inputMode="numeric"
+                value={season}
+                onChange={(e) => setSeason(e.target.value)}
+                aria-invalid={previewState.fieldErrors?.['import-season'] ? true : undefined}
+                aria-describedby={fieldDescribedBy('import-season', { hasHint: true, hasError: Boolean(previewState.fieldErrors?.['import-season']) })}
+                className={`${inputClasses(Boolean(previewState.fieldErrors?.['import-season']))} max-w-[12rem] text-base tabular-nums`}
+              />
+            </Field>
+          </div>
+
+          <Field
+            id="import-file"
+            label={t('fileLabel')}
+            hint={t('fileHint')}
+            error={previewState.fieldErrors?.['import-file']}
+            required
+          >
+            <input
+              id="import-file"
+              name="file"
+              type="file"
+              accept=".csv,text/csv"
+              required
+              aria-invalid={previewState.fieldErrors?.['import-file'] ? true : undefined}
+              aria-describedby={fieldDescribedBy('import-file', { hasHint: true, hasError: Boolean(previewState.fieldErrors?.['import-file']) })}
+              className="flex min-h-[44px] w-full items-center rounded-[6px] border border-field bg-surface px-3 py-2 text-base text-ink file:mr-3 file:min-h-[36px] file:rounded-[4px] file:border file:border-field file:bg-mist file:px-3 file:text-base file:font-medium file:text-ink"
+            />
+          </Field>
+
+          <div className="flex flex-col gap-3">
+            <label htmlFor="import-retire-missing" className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[6px] border border-field bg-surface px-3 text-base text-ink">
+              <input id="import-retire-missing" name="retireMissing" type="checkbox" value="true" checked={retireMissing} onChange={(e) => setRetireMissing(e.target.checked)} className="h-5 w-5 accent-turf" />
+              <span>{t('retireMissingLabel')}</span>
+            </label>
+            <label htmlFor="import-overwrite-admin" className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[6px] border border-field bg-surface px-3 text-base text-ink">
+              <input id="import-overwrite-admin" name="overwriteAdminEdits" type="checkbox" value="true" checked={overwriteAdminEdits} onChange={(e) => setOverwriteAdminEdits(e.target.checked)} className="h-5 w-5 accent-turf" />
+              <span>{t('overwriteAdminLabel')}</span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <SubmitButton label={t('previewButton')} pendingLabel={tShared('working')} variant="primary" />
+            <a href={`/api/admin/import/template?type=${encodeURIComponent(datasetType)}`} className={buttonClasses('quiet')}>
+              {t('downloadTemplateButton', { type: datasetType })}
+            </a>
+          </div>
+        </form>
+
+        <ImportColumnGuide datasetType={datasetType} columns={meta.columns} />
+        <details className="rounded-[6px] border border-rule bg-surface p-4">
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-medium text-ink">
+            {t('allTemplatesTitle')}
+          </summary>
+          <ul className="mt-2 grid grid-cols-1 gap-2 min-[768px]:grid-cols-3 list-none p-0">
+            {datasets.map((item) => (
+              <li key={item.type}>
+                <a href={`/api/admin/import/template?type=${encodeURIComponent(item.type)}`} className="inline-flex min-h-[44px] items-center text-base text-ink underline hover:text-turf">
+                  {t(`datasets.${item.type}` as 'datasets.jra-graded')}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
+
+      {activePreview && !isCommitted ? (
+        <ImportPreviewPanel
+          preview={activePreview}
+          commitAction={commitAction}
+          retireConfirmError={retireConfirmError}
+        />
+      ) : null}
+    </div>
+  );
+}

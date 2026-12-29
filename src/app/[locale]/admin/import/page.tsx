@@ -1,0 +1,33 @@
+import type { Metadata } from 'next';
+import { hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { routing } from '@/i18n/routing';
+import { getDatasetMeta, IMPORT_DATASET_TYPES } from '@/modules/admin';
+import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { ImportWorkflow } from '@/ui/admin/imports/import-workflow';
+import { buildAdminMetadata, requireAdminPage } from '../admin-page-data';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const resolved = hasLocale(routing.locales, locale) ? locale : routing.defaultLocale;
+  return buildAdminMetadata(resolved, '/admin/import', 'admin.import');
+}
+
+export default async function AdminImportPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
+  await requireAdminPage();
+  const t = await getTranslations({ locale, namespace: 'admin.import' });
+  const datasets = IMPORT_DATASET_TYPES.map((type) => getDatasetMeta(type));
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="space-y-3">
+        <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">{t('heading')}</h1>
+        <p className="rr-prose text-base text-muted">{t('intro')}</p>
+      </header>
+      <ImpactNotice what={t('impactWhat')} who={t('impactWho')} orders={t('impactOrders')} />
+      <ImportWorkflow datasets={datasets} />
+    </div>
+  );
+}
