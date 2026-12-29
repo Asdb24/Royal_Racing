@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  anchorRenderedDeadline,
   computeRemainingSeconds,
   createClockAnchor,
   formatMmSs,
@@ -17,6 +18,20 @@ describe('countdown clock', () => {
 
     expect(computeRemainingSeconds(anchor, 1000, wrongWallNow)).toBe(600);
     expect(computeRemainingSeconds(anchor, 31_000, wrongWallNow + 30_000)).toBe(570);
+  });
+
+  it('keeps counting from the first arrival when Back brings the same render again', () => {
+    const renderedAt = '2027-05-01T15:00:00.000Z';
+    const expiresAt = '2027-05-01T15:10:00.000Z';
+    const wall = Date.parse('2027-05-01T18:42:00.000Z');
+    const first = anchorRenderedDeadline(expiresAt, renderedAt, 1000, wall);
+    expect(computeRemainingSeconds(first, 1000, wall)).toBe(600);
+
+    const again = anchorRenderedDeadline(expiresAt, renderedAt, 241_000, wall + 240_000);
+    expect(computeRemainingSeconds(again, 241_000, wall + 240_000)).toBe(360);
+
+    const fresh = anchorRenderedDeadline(expiresAt, '2027-05-01T15:05:00.000Z', 301_000, wall + 300_000);
+    expect(computeRemainingSeconds(fresh, 301_000, wall + 300_000)).toBe(300);
   });
 
   it('catches up accurately after laptop sleep when performance.now pauses', () => {

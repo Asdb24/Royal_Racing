@@ -60,8 +60,8 @@ export function CheckoutSummary({
         orderId={data.order.id}
         orderCode={data.order.code}
         locale={locale}
-        initialExpiresAtIso={data.order.expiresAt.toISOString()}
-        initialNowIso={data.nowIso}
+        expiresAtIso={data.order.expiresAt.toISOString()}
+        renderedAtIso={data.nowIso}
         extensionsUsed={data.order.extensions}
         maxExtensions={data.maxExtensions}
         timezone={data.order.raceDay.venueTimezone}
