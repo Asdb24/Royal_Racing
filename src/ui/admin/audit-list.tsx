@@ -1,28 +1,22 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import type { Locale } from '@/i18n/routing';
 import type { AuditLogItem } from '@/modules/admin';
-
-function formatAuditEntryValue(key: string, val: unknown): string {
-  if (val === null || val === undefined) return '-';
-  if (key === 'refundPartialBps' && typeof val === 'number') {
-    return `${key}: ${Math.round(val / 100)}%`;
-  }
-  return `${key}: ${typeof val === 'object' ? JSON.stringify(val) : String(val)}`;
-}
-
-function formatAuditValue(value: Record<string, unknown> | null): string {
-  if (!value || Object.keys(value).length === 0) return '-';
-  return Object.entries(value)
-    .map(([key, val]) => formatAuditEntryValue(key, val))
-    .join(', ');
-}
-
-function formatUtcTimestamp(date: Date): string {
-  return `${date.toISOString().replace('T', ' ').slice(0, 19)} UTC`;
-}
+import { CollapsiblePanel } from './collapsible-panel';
+import { formatAuditObject, type AuditFormatContext } from './format-audit';
+import { formatOperationalDateTime } from './format-operational-time';
 
 const KNOWN_ENTITIES = new Set([
-  'settings', 'user', 'race_day', 'order', 'refund', 'outbox',
-  'venue', 'venue_event', 'horse', 'jockey', 'import',
+  'settings',
+  'user',
+  'race_day',
+  'order',
+  'refund',
+  'outbox',
+  'venue',
+  'venue_event',
+  'horse',
+  'jockey',
+  'import',
 ]);
 
 const ACTION_KEYS = {
@@ -49,8 +43,63 @@ const ACTION_KEYS = {
   'import.commit': 'import_commit',
 } as const;
 
+type TranslateFn = (key: string, values?: Record<string, string | number>) => string;
+type RawTranslator = {
+  (key: string, values?: Record<string, string | number>): string;
+  has?: (key: string) => boolean;
+};
+type OptionalAuditItem = AuditLogItem & { currency?: 'USD' | 'JPY' };
+
+function makeSafeTranslator(raw: unknown): TranslateFn {
+  const t = raw as RawTranslator;
+  return (key, values) => {
+    if (typeof t.has === 'function' && !t.has(key)) {
+      return key === 'emptyValue' ? '-' : key.replace(/^fields\./, '');
+    }
+    return values ? t(key, values) : t(key);
+  };
+}
+
+function makeSimpleTranslator(raw: unknown): (key: string) => string {
+  const t = raw as RawTranslator;
+  return (key) => {
+    if (typeof t.has === 'function' && !t.has(key)) {
+      return key;
+    }
+    return t(key);
+  };
+}
+
+function formatRawPayload(item: AuditLogItem): string {
+  return JSON.stringify(
+    { entity: item.entity, entityId: item.entityId, before: item.before, after: item.after },
+    null,
+    2,
+  );
+}
+
 export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
+  const locale = useLocale() as Locale;
   const t = useTranslations('admin.audit');
+  const tStatus = useTranslations('admin.status');
+  const tRoles = useTranslations('admin.roles');
+  const tStands = useTranslations('admin.stands');
+  const tOrderStatus = useTranslations('admin.orderStatus');
+  const tRefundStatus = useTranslations('admin.orderDetail.refundStatus');
+  const tJobKinds = useTranslations('admin.recovery.jobKinds');
+
+  const safeAuditT = makeSafeTranslator(t);
+  const technicalLabel = safeAuditT('technicalDetailsLabel');
+  const baseCtx: Omit<AuditFormatContext, 'entity' | 'currency'> = {
+    locale,
+    t: safeAuditT,
+    tStatus: makeSimpleTranslator(tStatus),
+    tRoles: makeSimpleTranslator(tRoles),
+    tStands: makeSimpleTranslator(tStands),
+    tOrderStatus: makeSimpleTranslator(tOrderStatus),
+    tRefundStatus: makeSimpleTranslator(tRefundStatus),
+    tJobKinds: makeSimpleTranslator(tJobKinds),
+  };
 
   if (items.length === 0) {
     return (
@@ -64,7 +113,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
     <div className="border-t border-rule">
       <div
         aria-hidden="true"
-        className="hidden border-b border-rule py-3 text-[0.9rem] font-semibold text-muted min-[900px]:grid min-[900px]:grid-cols-[12.5rem_10rem_12rem_9rem_minmax(0,1fr)] min-[900px]:gap-4"
+        className="hidden border-b border-rule py-3 text-sm font-semibold text-muted min-[900px]:grid min-[900px]:grid-cols-[12.5rem_10rem_12rem_9rem_minmax(0,1fr)] min-[900px]:gap-4"
       >
         <span>{t('table.time')}</span>
         <span>{t('table.actor')}</span>
@@ -82,6 +131,16 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
           const entityLabel = KNOWN_ENTITIES.has(item.entity)
             ? t(`entities.${item.entity}` as 'entities.settings')
             : item.entity;
+          const targetText =
+            item.entity === 'settings' && item.entityId === 'global'
+              ? entityLabel
+              : `${entityLabel} #${item.entityId}`;
+          const itemCtx: AuditFormatContext = {
+            ...baseCtx,
+            entity: item.entity,
+            currency: (item as OptionalAuditItem).currency,
+          };
+
           return (
             <li
               key={item.id}
@@ -89,28 +148,51 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
             >
               <time
                 dateTime={item.createdAt.toISOString()}
-                className="text-[0.9rem] text-muted tabular-nums"
+                className="text-sm text-muted tabular-nums"
               >
-                {formatUtcTimestamp(item.createdAt)}
+                <span className="font-medium text-ink min-[900px]:sr-only">
+                  {t('table.time')}:{' '}
+                </span>
+                {formatOperationalDateTime(item.createdAt, locale)}
               </time>
               <span className="break-words text-base text-ink" dir="auto">
+                <span className="font-medium text-ink min-[900px]:sr-only">
+                  {t('table.actor')}:{' '}
+                </span>
                 {actorLabel}
               </span>
               <span className="text-base font-medium text-ink">
+                <span className="font-medium text-ink min-[900px]:sr-only">
+                  {t('table.action')}:{' '}
+                </span>
                 {actionLabel}
               </span>
-              <span className="break-all text-[0.9rem] text-muted">
-                {entityLabel} #{item.entityId}
+              <span className="break-all text-sm text-muted">
+                <span className="font-medium text-ink min-[900px]:sr-only">
+                  {t('table.target')}:{' '}
+                </span>
+                {targetText}
               </span>
-              <div className="flex min-w-0 flex-col gap-1 text-[0.9rem]">
+              <div className="flex min-w-0 flex-col gap-2 text-sm">
+                <span className="font-medium text-ink min-[900px]:sr-only">
+                  {t('table.changes')}
+                </span>
                 <p className="break-words text-muted">
                   <span className="font-semibold text-ink">{t('beforeLabel')}: </span>
-                  {formatAuditValue(item.before)}
+                  {formatAuditObject(item.before, itemCtx)}
                 </p>
                 <p className="break-words text-ink">
                   <span className="font-semibold">{t('afterLabel')}: </span>
-                  {formatAuditValue(item.after)}
+                  {formatAuditObject(item.after, itemCtx)}
                 </p>
+                <CollapsiblePanel title={technicalLabel}>
+                  <p className="break-all text-sm text-muted">
+                    {item.entity} #{item.entityId}
+                  </p>
+                  <pre className="mt-2 overflow-x-auto text-sm text-muted">
+                    {formatRawPayload(item)}
+                  </pre>
+                </CollapsiblePanel>
               </div>
             </li>
           );

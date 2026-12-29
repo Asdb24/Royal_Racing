@@ -40,9 +40,13 @@ export default async function AdminRecoveryPage({
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   const viewer = await requireAdminPage();
   const rawRefundPage = firstParam(query.refundPage);
-  const refundPage = rawRefundPage !== undefined ? parsePageParam(rawRefundPage) : undefined;
+  const refundPage = rawRefundPage.trim().length > 0 ? parsePageParam(rawRefundPage) : undefined;
   const rawRefundId = firstParam(query.refundId);
-  const refundId = rawRefundId && /^\d+$/.test(rawRefundId) ? Number(rawRefundId) : undefined;
+  const parsedRefundId = rawRefundId && /^\d+$/.test(rawRefundId) ? Number(rawRefundId) : 0;
+  const refundId =
+    Number.isSafeInteger(parsedRefundId) && parsedRefundId >= 1 && parsedRefundId <= 2_147_483_647
+      ? parsedRefundId
+      : undefined;
   const jobPage = parsePageParam(firstParam(query.jobPage));
 
   const result = await getAdminRecoveryData(db(), viewer, {

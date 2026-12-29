@@ -116,7 +116,7 @@ export default async function AdminOrdersPage({
         ]}
       />
 
-      <p className="text-[0.9rem] text-muted tabular-nums">
+      <p className="text-sm text-muted tabular-nums">
         {t('totalCount', { count: result.value.total })}
       </p>
 

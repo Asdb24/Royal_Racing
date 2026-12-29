@@ -55,6 +55,14 @@ export default async function AdminUsersPage({
     getTranslations({ locale, namespace: 'admin.roles' }),
   ]);
 
+  const filterParams = new URLSearchParams();
+  if (q) filterParams.set('q', q);
+  if (role) filterParams.set('role', role);
+  if (page > 1) filterParams.set('page', String(page));
+  const reloadHref = filterParams.size > 0
+    ? `/admin/users?${filterParams.toString()}`
+    : '/admin/users';
+
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
@@ -62,7 +70,7 @@ export default async function AdminUsersPage({
           {t('heading')}
         </h1>
         <p className="rr-prose text-base text-muted">{t('intro')}</p>
-        <p className="text-[0.9rem] font-medium text-ink tabular-nums">
+        <p className="text-sm font-medium text-ink tabular-nums">
           {t('adminCountLabel', { count: result.value.adminCount })}
         </p>
       </header>
@@ -99,7 +107,12 @@ export default async function AdminUsersPage({
         ]}
       />
 
-      <UsersList items={result.value.items} adminCount={result.value.adminCount} />
+      <UsersList
+        items={result.value.items}
+        adminCount={result.value.adminCount}
+        currentUserId={viewer.id}
+        reloadHref={reloadHref}
+      />
 
       <AdminPagination
         pathname="/admin/users"
