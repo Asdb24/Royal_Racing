@@ -129,12 +129,16 @@ function applyIncomingMessage(data: unknown): void {
   const next: DisplayPrefs = { ...readPrefsFromDom() };
   const nextStamps: Partial<Record<PrefKey, FieldStamp>> = { ...localStamps };
   let appliedAny = false;
+  let rejectedOlder = false;
 
   for (const key of PREF_KEYS) {
     const stamp = parsed.message.stamps[key];
     if (!stamp || !Object.hasOwn(parsed.message.patch, key)) continue;
     latestStampTs = Math.max(latestStampTs, stamp.ts);
-    if (compareFieldStamp(stamp, nextStamps[key]) <= 0) continue;
+    const order = compareFieldStamp(stamp, nextStamps[key]);
+    if (order < 0) rejectedOlder = true;
+    // Every change arrives twice, by channel and by storage: the second copy says nothing new.
+    if (order <= 0) continue;
     if (key === 'size' && parsed.message.patch.size !== undefined) next.size = parsed.message.patch.size;
     if (key === 'contrast' && parsed.message.patch.contrast !== undefined) next.contrast = parsed.message.patch.contrast;
     if (key === 'motion' && parsed.message.patch.motion !== undefined) next.motion = parsed.message.patch.motion;
@@ -143,7 +147,7 @@ function applyIncomingMessage(data: unknown): void {
   }
   if (!appliedAny) {
     // The losing tab may still have written the shared cookie last: put our value back.
-    cookieSync.reconcileAfterMerge(readPrefsFromDom());
+    if (rejectedOlder) cookieSync.reconcileAfterMerge(readPrefsFromDom());
     return;
   }
   localStamps = nextStamps;
