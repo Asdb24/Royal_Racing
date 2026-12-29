@@ -25,7 +25,7 @@ export function formatLabel(
   params: Record<string, string | number>,
 ): string {
   const pluralExpanded = template.replace(
-    /\{([a-zA-Z0-9_]+),\s*plural,\s*one\s*\{([^}]+)\}\s*other\s*\{([^}]+)\}\}/g,
+    /\{([a-zA-Z0-9_]+),\s*plural,\s*one\s*\{((?:[^{}]|\{[^{}]*\})+)\}\s*other\s*\{((?:[^{}]|\{[^{}]*\})+)\}\}/g,
     (match, token: string, one: string, other: string) => {
       const value = params[token];
       if (value === undefined) return match;

@@ -47,7 +47,7 @@ function TicketStub({
           />
         </div>
       ) : isCancelled ? (
-        <div className="relative flex h-[184px] w-[184px] items-center justify-center rounded-[4px] border border-rule bg-surface">
+        <div className="relative flex min-h-[184px] w-full max-w-[220px] items-center justify-center rounded-[4px] border border-rule bg-surface">
           <div
             aria-hidden="true"
             data-just-cancelled={justCancelled ? '1' : '0'}

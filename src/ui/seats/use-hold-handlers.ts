@@ -49,6 +49,11 @@ interface HandlerOpts {
   setStatusMsg: (msg: string | null) => void;
 }
 
+function holdSuccessText(order: HoldBarOrder, labels: HandlerOpts['labels']): string {
+  const minutes = Math.max(1, Math.round(order.holdDurationSeconds / 60));
+  return formatLabel(labels.booking.holdSuccessMinutes, { count: order.items.length, minutes });
+}
+
 async function runReservedHold(opts: HandlerOpts, onUnauth: (ids: readonly number[]) => void): Promise<void> {
   opts.setErrorMsg(null);
   opts.setStatusMsg(null);
@@ -60,7 +65,7 @@ async function runReservedHold(opts: HandlerOpts, onUnauth: (ids: readonly numbe
   if (res.ok) {
     publishHold({ order: res.order, serverTime: res.serverTime });
     launchSeatFlight(res.order.items.map((it) => seatKey(it.row, it.number)));
-    opts.setStatusMsg(formatLabel(opts.labels.booking.holdSuccess, { count: res.order.items.length }));
+    opts.setStatusMsg(holdSuccessText(res.order, opts.labels));
     void opts.refreshStand(opts.selectedStand);
   } else if (res.error.code === 'UNAUTHENTICATED') {
     onUnauth(opts.selectedIds);
@@ -136,7 +141,7 @@ export function useHoldHandlers(opts: HandlerOpts) {
       const res = await opts.onHoldGeneral({ raceDayId: opts.raceDayId, standId: opts.activeStandId, count, locale: opts.locale });
       if (res.ok) {
         publishHold({ order: res.order, serverTime: res.serverTime });
-        opts.setStatusMsg(formatLabel(opts.labels.booking.holdSuccess, { count: res.order.items.length }));
+        opts.setStatusMsg(holdSuccessText(res.order, opts.labels));
         void opts.refreshStand(opts.selectedStand);
       } else if (res.error.code === 'UNAUTHENTICATED') redirectToSignIn([]);
       else opts.setErrorMsg(mapHoldErrorText(res.error, [], opts.labels));

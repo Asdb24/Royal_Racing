@@ -127,11 +127,11 @@ export function StandingPicker({
           <a href={verifyHref} className="font-semibold underline">{labels.verifyLink}</a>
         </p>
       ) : null}
-      {errorMessage ? (
-        <p role="alert" className="mt-4 border-l-4 border-finish bg-surface px-4 py-3 font-semibold text-finish">
-          {errorMessage}
-        </p>
-      ) : null}
+      <div role="alert">
+        {errorMessage ? (
+          <p className="mt-4 border-l-4 border-finish bg-surface px-4 py-3 font-semibold text-finish">{errorMessage}</p>
+        ) : null}
+      </div>
       <div role="status">
         {statusMessage ? (
           <p className="mt-4 border-l-4 border-ink bg-mist px-4 py-3 font-medium text-ink">{statusMessage}</p>
