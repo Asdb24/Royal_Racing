@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { AdminHorseRow, AdminJockeyRow, AdminVenueEventRow, AdminVenueRow } from '@/modules/admin';
 import { buttonClasses } from '@/ui/button';
-import { resolveProperName } from '@/ui/proper-name';
+import { ProperName, resolveProperName } from '@/ui/proper-name';
 
 export function VenuesList({ items }: { items: readonly AdminVenueRow[] }) {
   const locale = useLocale() as Locale;
@@ -16,8 +16,8 @@ export function VenuesList({ items }: { items: readonly AdminVenueRow[] }) {
         return (
           <li key={venue.id} className="flex flex-col gap-3 py-4 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
             <div className="min-w-0">
-              <p className="text-base font-semibold text-ink" dir="auto">{venue.nameEn}{venue.nameJa ? <span className="ml-2 font-normal text-muted" lang="ja">{venue.nameJa}</span> : null}</p>
-              <p className="mt-0.5 text-base text-muted">{venue.slug} · {venue.country} · {venue.region} · {t(`options.venueStatus.${venue.status}`)}</p>
+              <p className="text-base font-semibold text-ink" dir="auto"><ProperName nameEn={venue.nameEn} nameJa={venue.nameJa} locale={locale} /></p>
+              <p className="mt-0.5 text-base text-muted">{`/venues/${venue.slug}`} · {t(`options.country.${venue.country}`)} · {venue.region} · {t(`options.venueStatus.${venue.status}`)}</p>
             </div>
             <Link
               href={`/admin/venues/${venue.slug}`}
@@ -44,7 +44,7 @@ export function VenueEventsList({ venueSlug, items }: { venueSlug: string; items
         return (
           <li key={ev.id} className="flex flex-col gap-3 py-4 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
             <div className="min-w-0">
-              <p className="text-base font-semibold text-ink tabular-nums" dir="auto">{ev.year} · {ev.titleEn}</p>
+              <p className="text-base font-semibold text-ink tabular-nums" dir="auto">{`${ev.year} · ${eventTitle}`}</p>
               <p className="mt-0.5 text-base text-muted">{t(`options.eventKind.${ev.kind}`)}{ev.featured ? ` · ${t('fields.featured')}` : ''}</p>
             </div>
             <Link
@@ -72,8 +72,8 @@ export function HorsesList({ items }: { items: readonly AdminHorseRow[] }) {
         return (
           <li key={horse.id} className="flex flex-col gap-3 py-4 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
             <div className="min-w-0">
-              <p className="text-base font-semibold text-ink" dir="auto">{horse.name}{horse.nameJa ? <span className="ml-2 font-normal text-muted" lang="ja">{horse.nameJa}</span> : null}</p>
-              <p className="mt-0.5 text-base text-muted tabular-nums">{horse.slug} · {horse.country} · {horse.foaledYear} · {t('horseRecord', { wins: horse.wins, starts: horse.starts })}</p>
+              <p className="text-base font-semibold text-ink" dir="auto"><ProperName nameEn={horse.name} nameJa={horse.nameJa} locale={locale} /></p>
+              <p className="mt-0.5 text-base text-muted tabular-nums">{`/horses/${horse.slug}`} · {t(`options.country.${horse.country}`)} · {horse.foaledYear} · {t('horseRecord', { wins: horse.wins, starts: horse.starts })}</p>
             </div>
             <Link
               href={`/admin/horses/${horse.slug}`}
@@ -100,8 +100,8 @@ export function JockeysList({ items }: { items: readonly AdminJockeyRow[] }) {
         return (
           <li key={jockey.id} className="flex flex-col gap-3 py-4 min-[768px]:flex-row min-[768px]:items-center min-[768px]:justify-between">
             <div className="min-w-0">
-              <p className="text-base font-semibold text-ink" dir="auto">{jockey.name}{jockey.nameJa ? <span className="ml-2 font-normal text-muted" lang="ja">{jockey.nameJa}</span> : null}</p>
-              <p className="mt-0.5 text-base text-muted">{jockey.slug} · {jockey.country}</p>
+              <p className="text-base font-semibold text-ink" dir="auto"><ProperName nameEn={jockey.name} nameJa={jockey.nameJa} locale={locale} /></p>
+              <p className="mt-0.5 text-base text-muted">{`/jockeys/${jockey.slug}`} · {t(`options.country.${jockey.country}`)}</p>
             </div>
             <Link
               href={`/admin/jockeys/${jockey.slug}`}

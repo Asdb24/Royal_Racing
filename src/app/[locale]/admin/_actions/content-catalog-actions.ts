@@ -5,14 +5,14 @@ import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { localizedPath } from '@/i18n/paths';
 import { formatFieldIssue, formatVenueTransitionIssue } from '@/lib/admin-content-errors';
+import { formatHorseLatestValues, formatJockeyLatestValues } from '@/lib/admin-content-stale';
 import { revalidateContentTags } from '@/lib/page-data';
+import { resolveProperName } from '@/ui/proper-name';
 import {
   createAdminHorse,
   createAdminJockey,
   updateAdminHorse,
   updateAdminJockey,
-  type AdminHorseRow,
-  type AdminJockeyRow,
   type ContentMutationError,
   type HorseRawInput,
   type JockeyRawInput,
@@ -75,32 +75,6 @@ function readJockeyInput(formData: FormData): JockeyRawInput {
   };
 }
 
-type FieldLabelFn = (key: string) => string;
-
-function horseLatestValues(row: AdminHorseRow, label: FieldLabelFn): StaleValueItem[] {
-  return [
-    { label: label('version'), value: String(row.version) },
-    { label: label('name'), value: row.name },
-    { label: label('name_ja'), value: row.nameJa ?? '-' },
-    { label: label('country'), value: row.country },
-    { label: label('record'), value: `${row.wins}/${row.starts}` },
-    { label: label('active'), value: row.active ? 'true' : 'false' },
-    { label: label('legend'), value: row.legend ? 'true' : 'false' },
-    { label: label('source_url'), value: row.sourceUrl },
-  ];
-}
-
-function jockeyLatestValues(row: AdminJockeyRow, label: FieldLabelFn): StaleValueItem[] {
-  return [
-    { label: label('version'), value: String(row.version) },
-    { label: label('name'), value: row.name },
-    { label: label('name_ja'), value: row.nameJa ?? '-' },
-    { label: label('country'), value: row.country },
-    { label: label('note_en'), value: row.noteEn },
-    { label: label('source_url'), value: row.sourceUrl },
-  ];
-}
-
 function mapCatalogError<T>(
   prev: AdminActionState,
   error: ContentMutationError<T>,
@@ -139,18 +113,19 @@ export async function createHorseAction(prev: AdminActionState, formData: FormDa
   const viewer = await readActionViewer();
   const input = readHorseInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await createAdminHorse(db(), viewer, input);
   if (!result.ok) {
     return mapCatalogError(prev, result.error, 'horse', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => horseLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatHorseLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['horses', 'venues']);
   revalidatePath(localizedPath(locale, '/admin/horses'));
   revalidatePath(localizedPath(locale, '/admin/audit'));
-  return makeAdminSuccess(prev, t('horseCreated', { name: result.value.name }), { version: result.value.version, createdSlug: result.value.slug });
+  const displayName = resolveProperName({ nameEn: result.value.name, nameJa: result.value.nameJa, locale }).primary;
+  return makeAdminSuccess(prev, t('horseCreated', { name: displayName }), { version: result.value.version, createdSlug: result.value.slug });
 }
 
 export async function updateHorseAction(prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -162,13 +137,13 @@ export async function updateHorseAction(prev: AdminActionState, formData: FormDa
   const expectedVersion = parsePosInt(readAdminFormString(formData, 'version'));
   const input = readHorseInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await updateAdminHorse(db(), viewer, { id, expectedVersion, input });
   if (!result.ok) {
     return mapCatalogError(prev, result.error, 'horse', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => horseLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatHorseLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['horses', 'venues']);
   revalidatePath(localizedPath(locale, '/admin/horses'));
@@ -184,18 +159,19 @@ export async function createJockeyAction(prev: AdminActionState, formData: FormD
   const viewer = await readActionViewer();
   const input = readJockeyInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await createAdminJockey(db(), viewer, input);
   if (!result.ok) {
     return mapCatalogError(prev, result.error, 'jockey', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => jockeyLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatJockeyLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['horses']);
   revalidatePath(localizedPath(locale, '/admin/jockeys'));
   revalidatePath(localizedPath(locale, '/admin/audit'));
-  return makeAdminSuccess(prev, t('jockeyCreated', { name: result.value.name }), { version: result.value.version, createdSlug: result.value.slug });
+  const displayName = resolveProperName({ nameEn: result.value.name, nameJa: result.value.nameJa, locale }).primary;
+  return makeAdminSuccess(prev, t('jockeyCreated', { name: displayName }), { version: result.value.version, createdSlug: result.value.slug });
 }
 
 export async function updateJockeyAction(prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -207,13 +183,13 @@ export async function updateJockeyAction(prev: AdminActionState, formData: FormD
   const expectedVersion = parsePosInt(readAdminFormString(formData, 'version'));
   const input = readJockeyInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await updateAdminJockey(db(), viewer, { id, expectedVersion, input });
   if (!result.ok) {
     return mapCatalogError(prev, result.error, 'jockey', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), stale: t('errors.STALE'),
-    }, (row) => jockeyLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatJockeyLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['horses']);
   revalidatePath(localizedPath(locale, '/admin/jockeys'));
