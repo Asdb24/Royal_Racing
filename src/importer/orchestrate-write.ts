@@ -27,7 +27,7 @@ import {
   type ExistingVenueEvents,
   type VenueEventPlan,
 } from './venue-events';
-import { writeVenues, type ExistingVenues, type VenuePlan } from './venues';
+import { assertNoFutureOnSaleDays, writeVenues, type ExistingVenues, type VenuePlan } from './venues';
 
 export interface PlannedImport {
   existingVenues: ExistingVenues | null;
@@ -106,8 +106,12 @@ export async function writeAllEntities(
       writtenVenues.standsByVenueId,
       writtenVenues.venuesWithNewStands,
       planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
+      planned.existingVenues?.timezoneBySlug,
     );
     await syncRaceDayDateStatuses(tx);
+  }
+  if (planned.venuePlan && planned.existingVenues) {
+    await assertNoFutureOnSaleDays(tx, planned.venuePlan, planned.existingVenues, nowIso);
   }
   if (planned.raceSeriesPlan) {
     await writeRaceSeriesMeta(tx, planned.raceSeriesPlan, opts?.clearMissingSeriesMeta === true);

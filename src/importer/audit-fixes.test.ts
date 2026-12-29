@@ -15,6 +15,7 @@ import {
 } from './field-schemas';
 import { loadImportDir } from './load';
 import { importAll } from './plan';
+import { raceRowSchema } from './rows';
 import {
   EVENTS_HEADER,
   HORSES_HEADER,
@@ -185,5 +186,90 @@ describe('L7: UTF-8 decode error includes filename', () => {
     const file = path.join(dir, 'venues.csv');
     fs.writeFileSync(file, Buffer.from([0x73, 0x6c, 0x75, 0x67, 0x0a, 0xff, 0xfe]));
     expect(() => loadImportDir(dir)).toThrow(/venues\.csv/);
+  });
+});
+
+function writeTokyoNakayamaVenues(targetDir: string, tokyoStatus: 'active' | 'closed'): void {
+  writeFixtureFile(
+    targetDir,
+    'venues.csv',
+    [
+      VENUES_HEADER,
+      `tokyo,Tokyo,東京競馬場,JP,Tokyo,Asia/Tokyo,35.662,139.485,dirt;turf,left,gallop,JRA,${tokyoStatus},2083,https://jra.jp/tokyo`,
+      'nakayama,Nakayama,中山競馬場,JP,Chiba,Asia/Tokyo,35.726,139.961,dirt;turf,right,gallop,JRA,active,1667,https://jra.jp/nakayama',
+    ].join('\n') + '\n',
+  );
+}
+
+describe('C7: local_grade NUL guard', () => {
+  it('raceRowSchema rejects local_grade containing NUL byte', () => {
+    const parsed = raceRowSchema.safeParse({
+      slug: 'sample-race',
+      name_en: 'Sample Race',
+      name_ja: '',
+      venue_slug: 'tokyo',
+      on_date: '2027-05-01',
+      date_status: 'confirmed',
+      grade: 'G1',
+      pending_grade: '',
+      local_grade: 'Jpn\u0000I',
+      surface: 'turf',
+      distance_m: '2000',
+      obstacle: 'false',
+      start_local: '15:00',
+      source_url: 'https://jra.jp/sample',
+    });
+    expect(parsed.success).toBe(false);
+  });
+});
+
+describe('C8: closing venue while moving last future race', () => {
+  it('allows closing a venue when its last future race moves to an active venue in the same import', async () => {
+    const now = new Date('2027-01-01T00:00:00Z');
+    writeTokyoNakayamaVenues(dir, 'active');
+    writeFixtureFile(
+      dir,
+      'seasons/2027/jra-graded.csv',
+      [RACES_HEADER, 'japan-cup,Japan Cup,ジャパンC,tokyo,2027-11-28,confirmed,G1,,turf,2400,false,15:40,https://jra.jp/jc'].join('\n') + '\n',
+    );
+    expect((await importAll(db, dir, { write: true, now })).ok).toBe(true);
+
+    writeTokyoNakayamaVenues(dir, 'closed');
+    writeFixtureFile(
+      dir,
+      'seasons/2027/jra-graded.csv',
+      [RACES_HEADER, 'japan-cup,Japan Cup,ジャパンC,nakayama,2027-11-28,confirmed,G1,,turf,2400,false,15:40,https://jra.jp/jc'].join('\n') + '\n',
+    );
+    expect((await importAll(db, dir, { write: false, now })).ok).toBe(true);
+    expect((await importAll(db, dir, { write: true, now })).ok).toBe(true);
+    expect((await db.select().from(venues).where(eq(venues.slug, 'tokyo')))[0]?.status).toBe('closed');
+    expect(await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-11-28'))).toHaveLength(0);
+  });
+
+  it('keeps closing a venue blocked when another future on_sale day still remains', async () => {
+    const now = new Date('2027-01-01T00:00:00Z');
+    writeTokyoNakayamaVenues(dir, 'active');
+    writeFixtureFile(
+      dir,
+      'seasons/2027/jra-graded.csv',
+      [RACES_HEADER, 'japan-cup,Japan Cup,ジャパンC,tokyo,2027-11-28,confirmed,G1,,turf,2400,false,15:40,https://jra.jp/jc'].join('\n') + '\n',
+    );
+    writeFixtureFile(
+      dir,
+      'seasons/2027/jra-listed.csv',
+      [RACES_HEADER, 'yasuda-listed,Yasuda Listed,,tokyo,2027-06-06,confirmed,L,,turf,1600,false,15:40,https://jra.jp/yl'].join('\n') + '\n',
+    );
+    expect((await importAll(db, dir, { write: true, now })).ok).toBe(true);
+
+    fs.rmSync(path.join(dir, 'seasons/2027/jra-listed.csv'));
+    writeTokyoNakayamaVenues(dir, 'closed');
+    writeFixtureFile(
+      dir,
+      'seasons/2027/jra-graded.csv',
+      [RACES_HEADER, 'japan-cup,Japan Cup,ジャパンC,nakayama,2027-11-28,confirmed,G1,,turf,2400,false,15:40,https://jra.jp/jc'].join('\n') + '\n',
+    );
+    await expect(importAll(db, dir, { write: false, now })).rejects.toThrow(/tokyo.*1|tokyo[\s\S]*on_sale/);
+    await expect(importAll(db, dir, { write: true, now })).rejects.toThrow(/tokyo.*1|tokyo[\s\S]*on_sale/);
+    expect((await db.select().from(venues).where(eq(venues.slug, 'tokyo')))[0]?.status).toBe('active');
   });
 });

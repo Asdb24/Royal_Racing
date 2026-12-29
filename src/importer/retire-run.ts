@@ -64,7 +64,10 @@ export async function runRetireTx(
     skipImportsLog: true,
     clearMissingSeriesMeta: true,
   });
-  const blocked = await executeRetirements(tdb, targets, mainRaceByDay);
+  const blocked = await executeRetirements(tdb, targets, mainRaceByDay, {
+    nowIso,
+    oldTimezoneBySlug: planned.existingVenues?.timezoneBySlug,
+  });
 
   if (blocked.length > 0) {
     if (write) {

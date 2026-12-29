@@ -1,7 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { sqlLocalTimestamp } from './batch';
+import { isRaceDayLocked } from './race-day-lock';
 import { DISCIPLINE_BY_SOURCE_GROUP, type RaceRow } from './rows';
-import { isLockedPastDay, type ExistingRace } from './season-read';
+import type { ExistingRace } from './season-read';
 import type { LoadedSeasonFile } from './types';
 import type { VenueRecord } from './venues';
 
@@ -23,16 +24,21 @@ export const RACE_UPDATE_SET = {
 function isExistingRaceLocked(
   cur: ExistingRace | undefined,
   r: RaceRow,
-  timezone: string,
+  oldTimezone: string,
+  newTimezone: string,
   nowIso: string | undefined,
 ): cur is ExistingRace {
   return (
     cur !== undefined &&
     cur.venueSlug === r.venue_slug &&
     cur.onDate === r.on_date &&
-    cur.startsAt !== null &&
-    r.start_local !== null &&
-    isLockedPastDay(cur.onDate, cur.raceDayStatus, timezone, nowIso)
+    isRaceDayLocked({
+      onDate: cur.onDate,
+      status: cur.raceDayStatus,
+      oldTimezone,
+      newTimezone,
+      nowIso,
+    })
   );
 }
 
@@ -44,14 +50,19 @@ export function toRaceValues(
   raceDayIdByKey: ReadonlyMap<string, number>,
   existingRace: ExistingRace | undefined,
   nowIso: string | undefined,
+  oldTimezoneBySlug?: ReadonlyMap<string, string>,
 ) {
   const v = venueBySlug.get(r.venue_slug)!;
-  const startsAt =
-    r.start_local === null
+  const oldTimezone = existingRace
+    ? (oldTimezoneBySlug?.get(existingRace.venueSlug) ?? v.timezone)
+    : v.timezone;
+  const startsAt = isExistingRaceLocked(existingRace, r, oldTimezone, v.timezone, nowIso)
+    ? existingRace.startsAt === null
       ? null
-      : isExistingRaceLocked(existingRace, r, v.timezone, nowIso)
-        ? sql`${existingRace.startsAt!.toISOString()}::timestamptz`
-        : sqlLocalTimestamp(r.on_date, r.start_local, v.timezone);
+      : sql`${existingRace.startsAt.toISOString()}::timestamptz`
+    : r.start_local === null
+      ? null
+      : sqlLocalTimestamp(r.on_date, r.start_local, v.timezone);
   return {
     seriesId: seriesIdBySlug.get(r.slug)!,
     raceDayId: raceDayIdByKey.get(`${r.venue_slug}|${r.on_date}`)!,
