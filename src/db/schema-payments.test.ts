@@ -235,3 +235,61 @@ describe('phase 4 ticket, refund, and add-on constraints', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('phase 5 refund timestamp and content migration constraints', () => {
+  it('rejects new succeeded refunds without succeeded_at and accepts with succeeded_at', async () => {
+    const [p] = await db
+      .insert(payments)
+      .values({ orderId, gateway: 'simulator', gatewayRef: 'sim_ts_chk', amountMinor: 3000, currency: 'JPY', status: 'succeeded', paidAt: new Date() })
+      .returning();
+
+    await expect(
+      db.execute(sql`
+        INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status, succeeded_at)
+        VALUES (${p!.id}, ${orderId}, 1000, 'admin', 'ref:ts_bad', 'succeeded', NULL)
+      `),
+    ).rejects.toThrow();
+
+    await db.execute(sql`
+      INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status, succeeded_at)
+      VALUES (${p!.id}, ${orderId}, 1000, 'admin', 'ref:ts_ok', 'succeeded', now())
+    `);
+
+    const [queued] = await db
+      .insert(refunds)
+      .values({ paymentId: p!.id, orderId, amountMinor: 500, reason: 'admin', key: 'ref:ts_q', status: 'queued' })
+      .returning();
+    await expect(
+      db.execute(sql`UPDATE refunds SET status = 'succeeded', succeeded_at = NULL WHERE id = ${queued!.id}`),
+    ).rejects.toThrow();
+  });
+
+  it('enforces version >= 1 on venues, venue_events, horses, jockeys and import_previews constraints', async () => {
+    await expect(db.execute(sql`UPDATE venues SET version = 0`)).rejects.toThrow();
+    const cols = (await db.execute(sql`
+      SELECT table_name, column_name
+      FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND table_name IN ('venues', 'venue_events', 'horses', 'jockeys', 'refunds', 'import_previews')
+        AND column_name IN ('version', 'edited_by_admin_at', 'succeeded_at', 'last_failed_at', 'token', 'content_hash', 'db_state_hash')
+    `)) as unknown as { rows: Array<{ table_name: string; column_name: string }> };
+    const names = cols.rows.map((r) => `${r.table_name}.${r.column_name}`);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'refunds.succeeded_at',
+        'refunds.last_failed_at',
+        'venues.version',
+        'venues.edited_by_admin_at',
+        'venue_events.version',
+        'venue_events.edited_by_admin_at',
+        'horses.version',
+        'horses.edited_by_admin_at',
+        'jockeys.version',
+        'jockeys.edited_by_admin_at',
+        'import_previews.token',
+        'import_previews.content_hash',
+        'import_previews.db_state_hash',
+      ]),
+    );
+  });
+});

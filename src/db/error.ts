@@ -25,3 +25,17 @@ export function getRootErrorMessage(err: unknown): string {
   }
   return String(err);
 }
+
+export function getPgErrorCode(err: unknown): string | null {
+  const seen = new Set<unknown>();
+  let current: unknown = err;
+  while (current !== undefined && current !== null && typeof current === 'object' && !seen.has(current)) {
+    seen.add(current);
+    const rec = current as { code?: unknown; cause?: unknown };
+    if (typeof rec.code === 'string' && /^[0-9A-Z]{5}$/.test(rec.code)) {
+      return rec.code;
+    }
+    current = rec.cause;
+  }
+  return null;
+}

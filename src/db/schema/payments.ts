@@ -92,6 +92,8 @@ export const refunds = pgTable(
     failureConfirmed: boolean().notNull().default(false),
     gatewayRef: text(),
     previousGatewayRefs: text().array().notNull().default(sql`'{}'::text[]`),
+    succeededAt: timestamp({ withTimezone: true }),
+    lastFailedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
