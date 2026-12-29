@@ -1,10 +1,10 @@
+import { MAX_PG_INT4 } from '@/db/int4';
 import { revalidatePath } from 'next/cache';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import { makeAdminError, type AdminActionState } from './types';
 
 const SAFE_SLUG_RE = /^[a-z0-9-]+$/i;
-const MAX_PG_INT4 = 2_147_483_647;
 
 function parseDigits(raw: string): number | null {
   const trimmed = raw.trim();

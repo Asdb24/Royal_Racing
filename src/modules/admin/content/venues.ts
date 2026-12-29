@@ -166,6 +166,18 @@ export async function createAdminVenue(
   }
 }
 
+/** A new time zone moves the race days and a new status depends on them. Other edits leave them alone. */
+async function lockRaceDaysOfChangedVenue(tdb: Db, id: number, input: VenueRawInput): Promise<void> {
+  await tdb.execute(sql`
+    SELECT rd.id FROM race_days rd
+    WHERE rd.status <> 'finished' AND rd.venue_id = (
+      SELECT v.id FROM venues v
+      WHERE v.id = ${id}::int AND (v.timezone <> ${input.timezone.trim()} OR v.status::text <> ${input.status.trim()})
+    )
+    ORDER BY rd.id FOR UPDATE
+  `);
+}
+
 async function runUpdateVenueTx(
   tdb: Db,
   actor: Viewer | null,
@@ -174,20 +186,7 @@ async function runUpdateVenueTx(
   // An import must not add race days on sale while the racecourse closes.
   await lockImporter(tdb);
   // Canonical lock order with booking/payments: race_days -> users -> venues
-  const [before] = await queryRows<{ timezone: string; status: VenueStatus }>(
-    tdb,
-    sql`SELECT timezone, status FROM venues WHERE id = ${params.id}`,
-  );
-  const touchesRaceDays =
-    before !== undefined &&
-    (params.input.timezone.trim() !== before.timezone || params.input.status.trim() !== before.status);
-  if (touchesRaceDays) {
-    await tdb.execute(sql`
-      SELECT id FROM race_days
-      WHERE venue_id = ${params.id}::int AND status <> 'finished'
-      ORDER BY id FOR UPDATE
-    `);
-  }
+  await lockRaceDaysOfChangedVenue(tdb, params.id, params.input);
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new ContentRollbackError<AdminVenueRow>(auth.error);
   const lockedRows = await queryRows<{ id: number }>(tdb, sql`SELECT id FROM venues WHERE id = ${params.id} FOR UPDATE`);

@@ -1,4 +1,4 @@
-const FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
+const FORMULA_PREFIX_RE = /^(?:\s*[=+\-@]|[\t\r])/;
 const CONTROL_CHARS_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
 
 export function neutralizeCsvFormulaCell(value: string): string {

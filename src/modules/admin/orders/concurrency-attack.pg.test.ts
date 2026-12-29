@@ -211,4 +211,15 @@ describe('concurrent admin operations on PostgreSQL', () => {
     const [pay] = await db.select().from(payments).where(eq(payments.orderId, bought.order.orderId));
     expect(pay?.amountMinor).toBe(amount);
   });
+
+  it('one admin refunding two orders at once, each clicked twice, refunds both once without a deadlock', async () => {
+    const bought = [await buySeats(0, [0], 'atk_same_a'), await buySeats(1, [1], 'atk_same_b')];
+    const refund = ({ order }: (typeof bought)[number]) =>
+      withConn((cdb) => adminRefundOrder(cdb, admin1, { orderId: order.orderId, expectedAmountMinor: order.totalMinor, note: 'Refund' }));
+    const results = await Promise.all([...bought, ...bought].map(refund));
+    expect(results.filter((r) => r.ok)).toHaveLength(2);
+    expect(await db.select().from(refunds)).toHaveLength(2);
+    const statuses = await db.select({ status: orders.status }).from(orders);
+    expect(statuses.map((o) => o.status)).toEqual(['refunded', 'refunded']);
+  });
 });

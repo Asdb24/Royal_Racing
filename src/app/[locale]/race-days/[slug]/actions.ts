@@ -1,5 +1,6 @@
 'use server';
 
+import { MAX_PG_INT4 } from '@/db/int4';
 import { headers } from 'next/headers';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -18,7 +19,6 @@ import {
 } from '@/modules/booking';
 import { getViewer } from '@/modules/identity';
 
-const MAX_PG_INT4 = 2_147_483_647;
 const positiveInt4 = z.number().int().min(1).max(MAX_PG_INT4);
 const nonNegInt4 = z.number().int().min(0).max(MAX_PG_INT4);
 const localeSchema = z.enum(['en', 'ja', 'vi']);

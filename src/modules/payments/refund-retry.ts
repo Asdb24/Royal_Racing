@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
@@ -6,8 +7,6 @@ import { archivedGatewayRefs, enqueue, refundTimesFor } from '@/modules/outbox';
 import { getGateway, type PaymentGatewayRegistry } from './gateways';
 import { inspectRefundOnGateway, type RefundGatewayCheckResult } from './refund-gateway-check';
 import { formatRefundIdempotencyKey } from './refunds-ops';
-
-const MAX_PG_INT4 = 2_147_483_647;
 
 export type RetryFailedRefundError =
   | 'UNAUTHENTICATED'
@@ -130,7 +129,7 @@ export async function retryFailedRefund(
 ): Promise<RetryFailedRefundResult> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
-  if (!Number.isInteger(refundId) || refundId <= 0 || refundId > MAX_PG_INT4) {
+  if (!isPgId(refundId)) {
     return { ok: false, error: 'NOT_FOUND' };
   }
   const snap = await loadRefundForCheck(db, refundId);

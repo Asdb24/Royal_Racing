@@ -352,7 +352,8 @@ describe('migration upgrade from 0012 to 0013', () => {
       )).rows;
       await pool.query(
         `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status)
-         VALUES ($1, $2, 1000, 'admin', 'k0012_timed', 'succeeded'), ($1, $2, 2000, 'admin', 'k0012_legacy', 'succeeded')`,
+         VALUES ($1, $2, 1000, 'admin', 'k0012_timed', 'succeeded'), ($1, $2, 500, 'admin', 'k0012_queued', 'queued'),
+                ($1, $2, 1500, 'admin', 'k0012_legacy', 'succeeded')`,
         [pay!.id, ord!.id],
       );
       await pool.query(`
@@ -376,6 +377,10 @@ describe('migration upgrade from 0012 to 0013', () => {
           `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status, succeeded_at) VALUES ($1, $2, 1000, 'admin', 'k0013_bad', 'succeeded', NULL)`,
           [pay!.id, ord!.id],
         ),
+      ).rejects.toThrow(/refunds_succeeded_requires_succeeded_at/);
+      // An older refund that had not been paid gets no exception either.
+      await expect(
+        pool.query(`UPDATE refunds SET status = 'succeeded' WHERE key = 'k0012_queued'`),
       ).rejects.toThrow(/refunds_succeeded_requires_succeeded_at/);
     } finally {
       await pool.end();

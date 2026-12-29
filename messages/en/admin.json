@@ -69,7 +69,7 @@
       "openAir": "Open air"
     },
     "overview": {
-      "metaTitle": "Admin overview · Royal Racing",
+      "metaTitle": "Admin overview | Royal Racing",
       "metaDescription": "Manage race days, prices, booking rules, roles, and audit logs.",
       "heading": "Operations overview",
       "intro": "Manage ticket sales, prices, booking rules, and staff access. Every saved change is recorded in the audit log.",
@@ -97,7 +97,7 @@
       "openImport": "Import season CSV"
     },
     "settings": {
-      "metaTitle": "Booking rules · Admin · Royal Racing",
+      "metaTitle": "Booking rules | Admin | Royal Racing",
       "metaDescription": "Update hold limits, sales close timing, and default refund policy.",
       "heading": "Booking rules and default refund policy",
       "intro": "Adjust seat hold timing, ticket limits, and the default refund rules used when new race days go on sale.",
@@ -130,7 +130,7 @@
       }
     },
     "users": {
-      "metaTitle": "Users and roles · Admin · Royal Racing",
+      "metaTitle": "Users and roles | Admin | Royal Racing",
       "metaDescription": "Assign customer, gate staff, or admin roles to verified accounts.",
       "heading": "Users and roles",
       "intro": "Assign access roles to accounts. Every role change takes effect on the user's next request, even if they already have a page open.",
@@ -172,7 +172,7 @@
       "cancelConfirmButton": "Cancel"
     },
     "audit": {
-      "metaTitle": "Audit log · Admin · Royal Racing",
+      "metaTitle": "Audit log | Admin | Royal Racing",
       "metaDescription": "Review append-only records of every administrative change.",
       "heading": "Audit log",
       "intro": "Read-only history of administrative changes. Entries cannot be edited or deleted, and passwords, access codes, and email addresses are never stored here.",
@@ -273,11 +273,21 @@
         "nameEn": "Name (English)",
         "nameJa": "Name (Japanese)",
         "country": "Country",
-        "version": "Version"
+        "version": "Version",
+        "file": "File",
+        "added": "Rows added",
+        "changed": "Rows changed",
+        "unchanged": "Rows unchanged",
+        "missing": "Rows missing from the file",
+        "retired": "Rows retired",
+        "retiredKeys": "Retired entries",
+        "retireMissing": "Retire missing rows",
+        "overwriteAdminEdits": "Replace admin edits",
+        "contentHash": "File fingerprint"
       }
     },
     "raceDays": {
-      "metaTitle": "Race days · Admin · Royal Racing",
+      "metaTitle": "Race days | Admin | Royal Racing",
       "metaDescription": "Browse race days, seat inventory, sale status, and ticket pricing.",
       "heading": "Race days and pricing",
       "intro": "Check seat inventory, open or close sales, and update stand prices for each race day.",
@@ -310,7 +320,7 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "Manage race day · Admin · Royal Racing",
+      "metaTitle": "Manage race day | Admin | Royal Racing",
       "metaDescription": "Update sales status and stand ticket prices for one race day.",
       "backLink": "Back to race days",
       "viewOrdersLink": "View orders for this day ({count})",
@@ -388,7 +398,7 @@
       "confirmFinishButton": "Confirm finish race day"
     },
     "orders": {
-      "metaTitle": "Orders · Admin · Royal Racing",
+      "metaTitle": "Orders | Admin | Royal Racing",
       "metaDescription": "Search orders by code, buyer, status, or race day.",
       "heading": "Orders",
       "intro": "Search orders, inspect ticket check-in and invoice history, or issue an admin refund.",
@@ -417,7 +427,7 @@
       }
     },
     "orderDetail": {
-      "metaTitle": "Order detail · Admin · Royal Racing",
+      "metaTitle": "Order detail | Admin | Royal Racing",
       "metaDescription": "Review tickets, invoices, refunds, timeline, and issue admin refunds.",
       "backLink": "Back to orders",
       "buyerLine": "Buyer: {name} ({email})",
@@ -499,7 +509,7 @@
       }
     },
     "cancelRaceDay": {
-      "metaTitle": "Cancel race day · Admin · Royal Racing",
+      "metaTitle": "Cancel race day | Admin | Royal Racing",
       "metaDescription": "Preview refunds and confirm race day cancellation.",
       "backLink": "Back to race day",
       "heading": "Cancel race day",
@@ -538,7 +548,7 @@
       "confirmUpdatedButton": "Confirm cancellation with updated figures"
     },
     "recovery": {
-      "metaTitle": "Recovery queue · Admin · Royal Racing",
+      "metaTitle": "Recovery queue | Admin | Royal Racing",
       "metaDescription": "Inspect and retry failed refunds and stopped background jobs.",
       "heading": "Recovery queue",
       "intro": "Safely retry refunds that failed at the payment gateway or background tasks that stopped after repeated errors.",
@@ -676,7 +686,7 @@
       "staleHeading": "Someone else saved changes first",
       "staleBody": "Your typed text is kept below. Review the latest saved values, reload if needed, and save again.",
       "venuesPage": {
-        "metaTitle": "Venues · Admin · Royal Racing",
+        "metaTitle": "Venues | Admin | Royal Racing",
         "metaDescription": "Search, add, and edit racecourses and their historical timelines.",
         "heading": "Venues",
         "intro": "Edit venue details and historical events. Page addresses cannot be changed after creation.",
@@ -685,29 +695,29 @@
         "impactOrders": "Existing tickets and past finished race days keep their original timestamps."
       },
       "venuesNew": {
-        "metaTitle": "Add venue · Admin · Royal Racing",
+        "metaTitle": "Add venue | Admin | Royal Racing",
         "metaDescription": "Create a new racecourse record.",
         "heading": "Add venue",
         "intro": "Create a new racecourse. Default stands and seats are created automatically."
       },
       "venuesEdit": {
-        "metaTitle": "Edit venue · Admin · Royal Racing",
+        "metaTitle": "Edit venue | Admin | Royal Racing",
         "metaDescription": "Update racecourse details and historical events.",
         "intro": "Changes update the public page right away. There is no delete button."
       },
       "eventsNew": {
-        "metaTitle": "Add historical event · Admin · Royal Racing",
+        "metaTitle": "Add historical event | Admin | Royal Racing",
         "metaDescription": "Add a sourced historical event to a venue.",
         "heading": "Add historical event",
         "intro": "Every historical event requires a valid http or https source link without credentials."
       },
       "eventsEdit": {
-        "metaTitle": "Edit historical event · Admin · Royal Racing",
+        "metaTitle": "Edit historical event | Admin | Royal Racing",
         "metaDescription": "Edit a sourced historical event.",
         "intro": "Update the sourced text in all three languages. Changes appear immediately on the public page."
       },
       "horsesPage": {
-        "metaTitle": "Horses · Admin · Royal Racing",
+        "metaTitle": "Horses | Admin | Royal Racing",
         "metaDescription": "Search, add, and edit horse profiles.",
         "heading": "Horses",
         "intro": "Manage horse profiles and racing records. Page addresses cannot be changed.",
@@ -716,18 +726,18 @@
         "impactOrders": "Editing horse records never affects existing orders or tickets."
       },
       "horsesNew": {
-        "metaTitle": "Add horse · Admin · Royal Racing",
+        "metaTitle": "Add horse | Admin | Royal Racing",
         "metaDescription": "Create a horse profile.",
         "heading": "Add horse",
         "intro": "Provide a valid source URL and hex colors for the illustrated silks."
       },
       "horsesEdit": {
-        "metaTitle": "Edit horse · Admin · Royal Racing",
+        "metaTitle": "Edit horse | Admin | Royal Racing",
         "metaDescription": "Update a horse profile.",
         "intro": "Changes appear right away on the public page."
       },
       "jockeysPage": {
-        "metaTitle": "Jockeys · Admin · Royal Racing",
+        "metaTitle": "Jockeys | Admin | Royal Racing",
         "metaDescription": "Search, add, and edit jockey profiles.",
         "heading": "Jockeys",
         "intro": "Manage jockey profiles in all three languages. Page addresses cannot be changed.",
@@ -736,13 +746,13 @@
         "impactOrders": "Editing jockey records never affects existing orders or tickets."
       },
       "jockeysNew": {
-        "metaTitle": "Add jockey · Admin · Royal Racing",
+        "metaTitle": "Add jockey | Admin | Royal Racing",
         "metaDescription": "Create a jockey profile.",
         "heading": "Add jockey",
         "intro": "Provide notes in English, Japanese, and Vietnamese plus a valid source URL."
       },
       "jockeysEdit": {
-        "metaTitle": "Edit jockey · Admin · Royal Racing",
+        "metaTitle": "Edit jockey | Admin | Royal Racing",
         "metaDescription": "Update a jockey profile.",
         "intro": "Changes appear right away on the public page."
       },
@@ -901,7 +911,7 @@
       }
     },
     "import": {
-      "metaTitle": "Import CSV · Admin · Royal Racing",
+      "metaTitle": "Import CSV | Admin | Royal Racing",
       "metaDescription": "Upload, validate, preview, and commit seasonal or catalog CSV files.",
       "heading": "Import data from CSV",
       "intro": "Upload a UTF-8 CSV file in three steps: choose and validate, review the preview, then commit safely.",
@@ -1082,11 +1092,13 @@
         "VENUE_HAS_FUTURE_OPEN_DAYS": "Cannot change venue \"{venueSlug}\" to {status} while {count} upcoming race days still have to be run.",
         "VENUE_COUNTRY_HAS_PRICED_STANDS": "Cannot change country of \"{venueSlug}\" from {from} to {to} while {count} stand prices exist.",
         "RACE_DAY_HAS_ORDERS": "Cannot move race \"{raceSlug}\" because race day {daySlug} already has tickets, orders, or active holds.",
+        "RACE_DAY_OVER": "Cannot move race \"{raceSlug}\" because race day {daySlug} is finished or already past. What was run stays on its day.",
         "MISSING_ROWS_ABORTED": "Existing rows are missing from \"{file}\"."
       },
       "retireBlocks": {
         "RETIRE_MAX_EXCEEDED": "{file}: would retire {retireCount}/{existingCount} rows, exceeding limit {maxRetire}.",
         "RETIRE_SAFETY_THRESHOLD": "{file}: would retire {retireCount}/{existingCount} rows ({percent}%), exceeding the safety threshold (over 10 rows and 5%).",
+        "RETIRE_RACE_DAY_OVER": "{file} [{key}] was on race day {daySlug}, which is finished or already past, so it stays.",
         "RETIRE_ADMIN_PROTECTED": "{file} [{key}] was added or edited by an admin. Enable overwriting admin edits if you intend to retire it.",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] is the main race of {raceDaySlug} and is referenced by: {refs}.",
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) is referenced by: {refs}."

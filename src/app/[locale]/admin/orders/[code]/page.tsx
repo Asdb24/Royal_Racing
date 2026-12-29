@@ -35,7 +35,7 @@ export async function generateMetadata({
     return { robots: { index: false, follow: false } };
   }
   return buildAdminMetadata(resolved, `/admin/orders/${code}`, 'admin.orderDetail', {
-    title: `${code.toUpperCase()} · Royal Racing`,
+    title: `${code.toUpperCase()} | Royal Racing`,
   });
 }
 

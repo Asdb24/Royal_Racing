@@ -20,6 +20,7 @@ import {
   loadIncomingForeignKeys,
 } from './fk-refs';
 import { reconcileDepartedRaceDays, type ReconcileDayLockOptions } from './race-day-reconcile';
+import { lockRetiringRaceDays } from './retire-race-days';
 import {
   buildRaceBlock,
   findDayExternalRefs,
@@ -135,6 +136,7 @@ async function retireRaces(
   lockOpts?: ReconcileDayLockOptions,
 ): Promise<void> {
   if (items.length === 0) return;
+  const overSlugByDay = await lockRetiringRaceDays(tx, items.map((i) => i.raceDayId), lockOpts);
   const raceRefs = await findReferencingSourcesById(tx, fk.edges, fk.currentSchema, 'races', items.map((i) => i.id));
   const emptyDayIds = new Set(await findEmptyDayIds(tx, items));
   const guardedDayIds = [...new Set(
@@ -144,6 +146,11 @@ async function retireRaces(
 
   const unblocked: RetireRaceItem[] = [];
   for (const item of items) {
+    const overSlug = overSlugByDay.get(item.raceDayId);
+    if (overSlug !== undefined) {
+      blocked.push({ code: 'RETIRE_RACE_DAY_OVER', file: item.file, key: item.key, table: 'races', referencedBy: [], raceDaySlug: overSlug });
+      continue;
+    }
     const mainMeta = mainRaceByDay.get(item.raceDayId);
     const guardDay = emptyDayIds.has(item.raceDayId) || mainMeta?.mainRaceId === item.id;
     const block = buildRaceBlock(item, raceRefs.get(item.id) ?? [], guardDay ? dayRefs.get(item.raceDayId) : undefined, mainMeta);

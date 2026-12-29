@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
@@ -16,7 +17,6 @@ import type {
 
 export { previewCancelRaceDay };
 
-const MAX_PG_INT4 = 2_147_483_647;
 const MAX_NOTE_LENGTH = 500;
 
 class CancelRaceDayRollbackError extends Error {
@@ -181,7 +181,7 @@ export async function adminCancelRaceDay(
   const trimmedNote = input.note.trim();
   if (trimmedNote.length === 0) return { ok: false, error: 'NOTE_REQUIRED' };
   if (trimmedNote.length > MAX_NOTE_LENGTH) return { ok: false, error: 'NOTE_TOO_LONG' };
-  if (!Number.isInteger(input.raceDayId) || input.raceDayId <= 0 || input.raceDayId > MAX_PG_INT4) {
+  if (!isPgId(input.raceDayId)) {
     return { ok: false, error: 'NOT_FOUND' };
   }
 

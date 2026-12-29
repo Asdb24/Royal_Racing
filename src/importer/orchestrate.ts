@@ -70,7 +70,9 @@ export async function runImport(db: Db, data: LoadedImportData, opts: RunImportO
     try {
       await db.transaction(async (tx) => {
         const tdb = tx as unknown as Db;
-        const planned = await planAllEntities(tdb, data, nowIso, { retireMissing: true, overwriteAdminEdits, lockMovedDays: false });
+        // This dry run writes and rolls back, so it waits its turn like a real one.
+        await lockImporter(tdb);
+        const planned = await planAllEntities(tdb, data, nowIso, { retireMissing: true, overwriteAdminEdits, lockMovedDays: true });
         const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
         if (adminConflicts.length > 0) throw new DryRunRollback(abortedAdminConflictReport(planned.fileReports, adminConflicts));
         throw new DryRunRollback(await runRetireTx(tdb, data, planned, nowIso, false, opts.maxRetire, overwriteAdminEdits));

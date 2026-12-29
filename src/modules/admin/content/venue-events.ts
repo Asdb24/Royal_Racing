@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { getPgErrorCode } from '@/db/error';
@@ -67,13 +68,11 @@ export async function loadVenueEventRowsByVenueId(db: Db, venueId: number, venue
   return rows.map((r) => mapEventRow(r, venueSlug, slugMap.get(r.id) ?? []));
 }
 
-export const MAX_PG_INT4 = 2_147_483_647;
-
 export function parsePositivePgInt4(raw: string): number | null {
   const trimmed = raw.trim();
   if (!/^\d+$/.test(trimmed)) return null;
   const num = Number(trimmed);
-  if (!Number.isSafeInteger(num) || num < 1 || num > MAX_PG_INT4) return null;
+  if (!isPgId(num)) return null;
   return num;
 }
 
@@ -84,7 +83,7 @@ export async function getAdminVenueEvent(
 ): Promise<Result<AdminVenueEventRow | null, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
-  if (!Number.isSafeInteger(params.eventId) || params.eventId < 1 || params.eventId > MAX_PG_INT4) {
+  if (!isPgId(params.eventId)) {
     return { ok: true, value: null };
   }
   const [row] = await db

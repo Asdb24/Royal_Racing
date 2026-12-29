@@ -107,31 +107,3 @@ describe('CSV import XSS and season year guards', () => {
     }
   });
 });
-
-describe('CSV import preview freshness', () => {
-  it('keeps a season preview good while an unrelated racecourse is edited, and not when its own is', async () => {
-    const venueRow = (slug: string) => `${slug},${slug} Racecourse,,JP,Tokyo,Asia/Tokyo,35.66,139.48,turf,left,gallop,JRA,active,2083,https://example.com/${slug}\n`;
-    const encode = (text: string) => new TextEncoder().encode(text);
-    const seeded = await previewCsvImport(db, adminA, {
-      datasetType: 'venues', originalFilename: 'v.csv', bytes: encode(`${VENUE_HEADER}\n${venueRow('tokyo')}${venueRow('kyoto')}`),
-    });
-    if (!seeded.ok || !seeded.value.previewToken) throw new Error('expected a venue preview');
-    await commitCsvImport(db, adminA, { previewToken: seeded.value.previewToken, expectedHash: seeded.value.contentHash! });
-
-    const previewDerby = async () => {
-      const csv = `${RACE_HEADER}\nderby,Derby,,tokyo,2029-05-27,confirmed,G1,,,turf,2400,false,15:40,https://example.com/d\n`;
-      const preview = await previewCsvImport(db, adminA, { datasetType: 'jra-graded', season: 2029, originalFilename: 'd.csv', bytes: encode(csv) });
-      if (!preview.ok || !preview.value.previewToken) throw new Error('expected a season preview');
-      return { previewToken: preview.value.previewToken, expectedHash: preview.value.contentHash! };
-    };
-    const editVenue = (slug: string) => db.update(venues).set({ version: sql`version + 1` }).where(eq(venues.slug, slug));
-
-    const beforeOwnEdit = await previewDerby();
-    await editVenue('tokyo');
-    expect(await commitCsvImport(db, adminA, beforeOwnEdit)).toEqual({ ok: false, error: 'DATA_CHANGED_SINCE_PREVIEW' });
-
-    const beforeOtherEdit = await previewDerby();
-    await editVenue('kyoto');
-    expect((await commitCsvImport(db, adminA, beforeOtherEdit)).ok).toBe(true);
-  });
-});

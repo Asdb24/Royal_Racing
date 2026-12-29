@@ -6,13 +6,8 @@ import type { BookingLimits, Currency, HoldError, SeatType, StandCode } from './
 
 export { RollbackError, persistHoldOrder, type PersistHoldInput };
 
-export const MAX_PG_INT4 = 2_147_483_647;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const MAX_ORDERS_PER_MINUTE = 20;
-
-export function isPositiveInt4(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_PG_INT4;
-}
 
 export async function readClockTimestamp(tx: Db): Promise<Date> {
   const rows = await queryRows<{ now: Date | string }>(tx, sql`SELECT clock_timestamp() AS now`);

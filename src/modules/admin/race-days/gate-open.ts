@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
@@ -19,8 +20,6 @@ export interface SetRaceDayGateOpenResult {
   gateOpen: boolean;
   version: number;
 }
-
-const MAX_PG_INT4 = 2_147_483_647;
 
 async function runSetGateOpenTx(
   tdb: Db,
@@ -81,7 +80,7 @@ export async function setRaceDayGateOpen(
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
 
-  if (!Number.isInteger(input.raceDayId) || input.raceDayId <= 0 || input.raceDayId > MAX_PG_INT4) {
+  if (!isPgId(input.raceDayId)) {
     return { ok: false, error: 'NOT_FOUND' };
   }
 

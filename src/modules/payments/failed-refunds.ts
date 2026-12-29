@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { desc, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { orders, payments, refunds } from '@/db/schema';
@@ -25,7 +26,6 @@ export interface FailedRefundPageResult {
   pages: number;
 }
 
-const MAX_PG_INT4 = 2_147_483_647;
 const DEFAULT_RECOVERY_PAGE_SIZE = 20;
 
 function failedRefundSelect(db: Db) {
@@ -83,7 +83,7 @@ export async function findFailedRefundPage(
   refundId: number,
   pageSize = DEFAULT_RECOVERY_PAGE_SIZE,
 ): Promise<number | null> {
-  if (!Number.isInteger(refundId) || refundId <= 0 || refundId > MAX_PG_INT4) return null;
+  if (!isPgId(refundId)) return null;
   const safeSize = Math.max(1, Math.min(Math.trunc(pageSize), 100));
   const rows = await queryRows<{ pos: number }>(
     db,

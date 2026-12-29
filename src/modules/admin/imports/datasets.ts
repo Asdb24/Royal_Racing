@@ -136,7 +136,7 @@ const RACE_SERIES_COLUMNS: readonly DatasetColumnSpec[] = [
   { name: 'featured_rank', required: false, example: '2' },
   { name: 'date_rule', required: false, example: '' },
   { name: 'anchor_slug', required: false, example: '' },
-  { name: 'source_url', required: false, example: 'https://www.jra.go.jp/' },
+  { name: 'source_url', required: true, example: 'https://www.jra.go.jp/' },
 ];
 
 const SEASON_GROUPS: readonly SourceGroup[] = [

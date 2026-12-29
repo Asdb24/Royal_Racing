@@ -78,12 +78,20 @@ FROM (
 ) AS "sent"
 WHERE "refunds"."status" = 'succeeded' AND "sent"."refund_id" = "refunds"."id"::text;--> statement-breakpoint
 -- Refunds paid before their time was recorded keep an empty time, and stay editable. Newer ones must have it.
-DO $$
-DECLARE last_untimed integer;
+CREATE OR REPLACE FUNCTION "public"."require_refund_succeeded_at"()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
 BEGIN
-	SELECT COALESCE(max("id"), 0) INTO last_untimed FROM "refunds" WHERE "status" = 'succeeded' AND "succeeded_at" IS NULL;
-	EXECUTE format(
-		'ALTER TABLE "refunds" ADD CONSTRAINT "refunds_succeeded_requires_succeeded_at" CHECK ("status" <> ''succeeded'' OR "succeeded_at" IS NOT NULL OR "id" <= %s)',
-		last_untimed
-	);
-END $$;
+  IF TG_OP = 'UPDATE' AND OLD.status = 'succeeded' AND OLD.succeeded_at IS NULL THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'refunds_succeeded_requires_succeeded_at: refund % has no time of payment', NEW.id
+    USING ERRCODE = '23514', CONSTRAINT = 'refunds_succeeded_requires_succeeded_at';
+END;
+$$;--> statement-breakpoint
+CREATE TRIGGER "refunds_succeeded_requires_succeeded_at"
+BEFORE INSERT OR UPDATE ON "public"."refunds"
+FOR EACH ROW
+WHEN (NEW.status = 'succeeded' AND NEW.succeeded_at IS NULL)
+EXECUTE FUNCTION "public"."require_refund_succeeded_at"();

@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays, venues } from '@/db/schema';
@@ -9,8 +10,6 @@ import type {
   CancelRaceDayPreview,
   CancelRaceDaySnapshot,
 } from './types';
-
-const MAX_PG_INT4 = 2_147_483_647;
 
 async function fetchRaceDayForPreview(db: Db, raceDayIdOrSlug: number | string) {
   const whereClause =
@@ -151,7 +150,7 @@ export async function previewCancelRaceDay(
 
   if (
     typeof raceDayIdOrSlug === 'number' &&
-    (!Number.isInteger(raceDayIdOrSlug) || raceDayIdOrSlug <= 0 || raceDayIdOrSlug > MAX_PG_INT4)
+    !isPgId(raceDayIdOrSlug)
   ) {
     return { ok: true, value: null };
   }

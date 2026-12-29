@@ -69,7 +69,7 @@
       "openAir": "屋根なし"
     },
     "overview": {
-      "metaTitle": "管理概要 · Royal Racing",
+      "metaTitle": "管理概要 | Royal Racing",
       "metaDescription": "開催日、価格、予約ルール、権限、操作履歴を管理します。",
       "heading": "運営管理の概要",
       "intro": "発売状態、スタンド料金、予約ルール、権限を管理します。保存した変更はすべて操作履歴に記録されます。",
@@ -97,7 +97,7 @@
       "openImport": "シーズンCSVを取込"
     },
     "settings": {
-      "metaTitle": "販売設定 · 管理 · Royal Racing",
+      "metaTitle": "販売設定 | 管理 | Royal Racing",
       "metaDescription": "仮押さえ時間、購入上限、返金ルールの初期値を変更します。",
       "heading": "販売設定と返金ルール",
       "intro": "座席の仮押さえ時間や購入枚数の上限、新しく発売する開催日に適用される返金ルールを設定します。",
@@ -130,7 +130,7 @@
       }
     },
     "users": {
-      "metaTitle": "ユーザーと権限 · 管理 · Royal Racing",
+      "metaTitle": "ユーザーと権限 | 管理 | Royal Racing",
       "metaDescription": "認証済みアカウントの権限を変更します。",
       "heading": "ユーザーと権限",
       "intro": "各アカウントの権限を変更します。変更は次の操作からすぐに反映され、開いたままの画面でも古い権限では保存できません。",
@@ -172,7 +172,7 @@
       "cancelConfirmButton": "キャンセル"
     },
     "audit": {
-      "metaTitle": "操作履歴 · 管理 · Royal Racing",
+      "metaTitle": "操作履歴 | 管理 | Royal Racing",
       "metaDescription": "管理操作の追記専用ログを確認します。",
       "heading": "操作履歴",
       "intro": "すべての管理操作の履歴です。編集や削除はできず、パスワード・認証情報・メールアドレスは保存されません。",
@@ -273,11 +273,21 @@
         "nameEn": "英語名",
         "nameJa": "日本語名",
         "country": "国",
-        "version": "版"
+        "version": "版",
+        "file": "ファイル",
+        "added": "追加した行",
+        "changed": "変更した行",
+        "unchanged": "変更のない行",
+        "missing": "ファイルにない行",
+        "retired": "廃止した行",
+        "retiredKeys": "廃止した項目",
+        "retireMissing": "ファイルにない行を廃止",
+        "overwriteAdminEdits": "管理者の編集を上書き",
+        "contentHash": "ファイルの識別値"
       }
     },
     "raceDays": {
-      "metaTitle": "開催日管理 · 管理 · Royal Racing",
+      "metaTitle": "開催日管理 | 管理 | Royal Racing",
       "metaDescription": "開催日ごとの空席状況、販売状態、料金を管理します。",
       "heading": "開催日と料金",
       "intro": "各開催日の発売・停止、スタンド料金、販売済み・仮押さえ・空席の件数を確認・編集します。",
@@ -310,7 +320,7 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "開催日の詳細 · 管理 · Royal Racing",
+      "metaTitle": "開催日の詳細 | 管理 | Royal Racing",
       "metaDescription": "開催日の販売状態とスタンド料金を編集します。",
       "backLink": "開催日一覧へ戻る",
       "viewOrdersLink": "この開催日の注文を見る（{count} 件）",
@@ -388,7 +398,7 @@
       "confirmFinishButton": "開催終了を確定する"
     },
     "orders": {
-      "metaTitle": "注文管理 · 管理 · Royal Racing",
+      "metaTitle": "注文管理 | 管理 | Royal Racing",
       "metaDescription": "注文番号、購入者、状態、開催日で注文を検索します。",
       "heading": "注文管理",
       "intro": "注文の検索、入場状況や請求書の確認、管理者による返金を実行できます。",
@@ -417,7 +427,7 @@
       }
     },
     "orderDetail": {
-      "metaTitle": "注文詳細 · 管理 · Royal Racing",
+      "metaTitle": "注文詳細 | 管理 | Royal Racing",
       "metaDescription": "チケット、請求書、返金履歴、タイムラインの確認と返金実行。",
       "backLink": "注文一覧へ戻る",
       "buyerLine": "購入者: {name}（{email}）",
@@ -499,7 +509,7 @@
       }
     },
     "cancelRaceDay": {
-      "metaTitle": "開催中止 · 管理 · Royal Racing",
+      "metaTitle": "開催中止 | 管理 | Royal Racing",
       "metaDescription": "返金見積もりの確認と開催中止の実行。",
       "backLink": "開催日の詳細へ戻る",
       "heading": "開催を中止する",
@@ -538,7 +548,7 @@
       "confirmUpdatedButton": "更新後の件数で開催中止を確定する"
     },
     "recovery": {
-      "metaTitle": "復旧キュー · 管理 · Royal Racing",
+      "metaTitle": "復旧キュー | 管理 | Royal Racing",
       "metaDescription": "失敗した返金と停止したバックグラウンド処理を確認し再実行します。",
       "heading": "復旧キュー",
       "intro": "決済会社で失敗した返金や、再試行上限に達して停止した処理を安全に再実行できます。",
@@ -676,7 +686,7 @@
       "staleHeading": "他の管理者が先に更新しました",
       "staleBody": "入力した内容は保持されています。最新の保存内容を確認し、必要に応じて再読み込みしてから保存してください。",
       "venuesPage": {
-        "metaTitle": "競馬場 · 管理 · Royal Racing",
+        "metaTitle": "競馬場 | 管理 | Royal Racing",
         "metaDescription": "競馬場と歴史年表の検索・追加・編集を行います。",
         "heading": "競馬場管理",
         "intro": "競馬場と歴史出来事を編集できます。ページアドレスは作成後に変更できません。",
@@ -685,29 +695,29 @@
         "impactOrders": "既存チケットと終了済み開催日の時刻は変わりません。"
       },
       "venuesNew": {
-        "metaTitle": "競馬場を追加 · 管理 · Royal Racing",
+        "metaTitle": "競馬場を追加 | 管理 | Royal Racing",
         "metaDescription": "新しい競馬場を登録します。",
         "heading": "競馬場を追加",
         "intro": "新しい競馬場を登録します。標準スタンドと座席も自動で作成されます。"
       },
       "venuesEdit": {
-        "metaTitle": "競馬場を編集 · 管理 · Royal Racing",
+        "metaTitle": "競馬場を編集 | 管理 | Royal Racing",
         "metaDescription": "競馬場と歴史出来事を編集します。",
         "intro": "保存すると公開ページにすぐ反映されます。削除ボタンはありません。"
       },
       "eventsNew": {
-        "metaTitle": "歴史出来事を追加 · 管理 · Royal Racing",
+        "metaTitle": "歴史出来事を追加 | 管理 | Royal Racing",
         "metaDescription": "出典付きの歴史出来事を追加します。",
         "heading": "歴史出来事を追加",
         "intro": "認証情報を含まない有効なhttp/https出典URLが必須です。"
       },
       "eventsEdit": {
-        "metaTitle": "歴史出来事を編集 · 管理 · Royal Racing",
+        "metaTitle": "歴史出来事を編集 | 管理 | Royal Racing",
         "metaDescription": "出典付きの歴史出来事を編集します。",
         "intro": "3言語の内容を更新できます。保存後すぐに公開ページへ反映されます。"
       },
       "horsesPage": {
-        "metaTitle": "競走馬 · 管理 · Royal Racing",
+        "metaTitle": "競走馬 | 管理 | Royal Racing",
         "metaDescription": "競走馬プロフィールの検索・追加・編集を行います。",
         "heading": "競走馬管理",
         "intro": "競走馬と通算成績を管理します。ページアドレスは変更できません。",
@@ -716,18 +726,18 @@
         "impactOrders": "既存の注文やチケットには影響しません。"
       },
       "horsesNew": {
-        "metaTitle": "競走馬を追加 · 管理 · Royal Racing",
+        "metaTitle": "競走馬を追加 | 管理 | Royal Racing",
         "metaDescription": "競走馬を登録します。",
         "heading": "競走馬を追加",
         "intro": "出典URLと勝負服のカラーコード（#RRGGBB）を入力してください。"
       },
       "horsesEdit": {
-        "metaTitle": "競走馬を編集 · 管理 · Royal Racing",
+        "metaTitle": "競走馬を編集 | 管理 | Royal Racing",
         "metaDescription": "競走馬を編集します。",
         "intro": "保存すると公開ページにすぐ反映されます。"
       },
       "jockeysPage": {
-        "metaTitle": "騎手 · 管理 · Royal Racing",
+        "metaTitle": "騎手 | 管理 | Royal Racing",
         "metaDescription": "騎手プロフィールの検索・追加・編集を行います。",
         "heading": "騎手管理",
         "intro": "騎手情報を3言語で管理します。ページアドレスは変更できません。",
@@ -736,13 +746,13 @@
         "impactOrders": "既存の注文やチケットには影響しません。"
       },
       "jockeysNew": {
-        "metaTitle": "騎手を追加 · 管理 · Royal Racing",
+        "metaTitle": "騎手を追加 | 管理 | Royal Racing",
         "metaDescription": "騎手を登録します。",
         "heading": "騎手を追加",
         "intro": "英日越の紹介メモと出典URLを入力してください。"
       },
       "jockeysEdit": {
-        "metaTitle": "騎手を編集 · 管理 · Royal Racing",
+        "metaTitle": "騎手を編集 | 管理 | Royal Racing",
         "metaDescription": "騎手を編集します。",
         "intro": "保存すると公開ページにすぐ反映されます。"
       },
@@ -901,7 +911,7 @@
       }
     },
     "import": {
-      "metaTitle": "CSV取込 · 管理 · Royal Racing",
+      "metaTitle": "CSV取込 | 管理 | Royal Racing",
       "metaDescription": "シーズンやマスタCSVの検証・プレビュー・反映を行います。",
       "heading": "CSVデータ取込",
       "intro": "UTF-8のCSVファイルを「検証プレビュー」で確認してから、安全に反映します。",
@@ -1082,11 +1092,13 @@
         "VENUE_HAS_FUTURE_OPEN_DAYS": "競馬場「{venueSlug}」にこれから開催される日が {count} 件残っているため、{status} に変更できません。",
         "VENUE_COUNTRY_HAS_PRICED_STANDS": "スタンド料金が {count} 件あるため、競馬場「{venueSlug}」の国を {from} から {to} に変更できません。",
         "RACE_DAY_HAS_ORDERS": "開催日 {daySlug} に発券済みチケット・注文・仮押さえがあるため、レース「{raceSlug}」の日程や競馬場は変更できません。",
+        "RACE_DAY_OVER": "開催日 {daySlug} は終了しているか日付を過ぎているため、レース「{raceSlug}」の日程や競馬場は変更できません。",
         "MISSING_ROWS_ABORTED": "「{file}」に不足している既存データがあります。"
       },
       "retireBlocks": {
         "RETIRE_MAX_EXCEEDED": "{file}: {retireCount}/{existingCount} 件の廃止は上限（{maxRetire} 件）を超えています。",
         "RETIRE_SAFETY_THRESHOLD": "{file}: {retireCount}/{existingCount} 件（{percent}%）の廃止は安全基準（10件超かつ5%超）を超えています。",
+        "RETIRE_RACE_DAY_OVER": "{file} [{key}] は、終了または日付を過ぎた開催日 {daySlug} のレースのため、廃止できません。",
         "RETIRE_ADMIN_PROTECTED": "{file} [{key}] は管理者が追加または編集済みです。廃止する場合のみ上書き許可を有効にしてください。",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] は開催日 {raceDaySlug} のメインレースであり、次から参照されています: {refs}。",
         "RETIRE_REFERENCED": "{file} [{key}]（{table}）は次から参照されています: {refs}。"

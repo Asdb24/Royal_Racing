@@ -14,6 +14,8 @@ describe('csv safety utilities', () => {
     expect(neutralizeCsvFormulaCell('@SUM(A1:A2)')).toBe("'@SUM(A1:A2)");
     expect(neutralizeCsvFormulaCell('\t=1')).toBe("'\t=1");
     expect(neutralizeCsvFormulaCell('\r=1')).toBe("'\r=1");
+    expect(neutralizeCsvFormulaCell('  =1')).toBe("'  =1");
+    expect(neutralizeCsvFormulaCell('\n=1')).toBe("'\n=1");
     expect(neutralizeCsvFormulaCell('Tokyo Racecourse')).toBe('Tokyo Racecourse');
     expect(neutralizeCsvFormulaCell('42')).toBe('42');
   });

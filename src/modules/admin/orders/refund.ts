@@ -1,3 +1,4 @@
+import { isPgId } from '@/db/int4';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import type { Result, Viewer } from '@/modules/identity';
@@ -13,7 +14,6 @@ import type {
   TicketStatus,
 } from './types';
 
-const MAX_PG_INT4 = 2_147_483_647;
 const MAX_NOTE_LENGTH = 500;
 
 class RefundRollbackError extends Error {
@@ -144,7 +144,7 @@ export async function adminRefundOrder(
   const trimmedNote = input.note.trim();
   if (trimmedNote.length === 0) return { ok: false, error: 'NOTE_REQUIRED' };
   if (trimmedNote.length > MAX_NOTE_LENGTH) return { ok: false, error: 'NOTE_TOO_LONG' };
-  if (!Number.isInteger(input.orderId) || input.orderId <= 0 || input.orderId > MAX_PG_INT4) {
+  if (!isPgId(input.orderId)) {
     return { ok: false, error: 'NOT_FOUND' };
   }
 

@@ -44,7 +44,7 @@ export async function generateMetadata({
   }).primary;
   const dateLabel = formatShortDate(dayRes.value.onDate, resolved);
   return buildAdminMetadata(resolved, `/admin/race-days/${slug}`, 'admin.raceDayDetail', {
-    title: `${venueLabel} · ${dateLabel} · Royal Racing`,
+    title: `${venueLabel}, ${dateLabel} | Royal Racing`,
   });
 }
 

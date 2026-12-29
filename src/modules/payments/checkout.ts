@@ -1,3 +1,4 @@
+import { MAX_PG_INT4 } from '@/db/int4';
 import crypto from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -18,7 +19,6 @@ const CHECKOUT_RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 60_000;
 const MAX_ADD_ON_ENTRIES = 20;
 const MAX_ADD_ON_QTY = 10;
-const MAX_PG_INT4 = 2_147_483_647;
 
 export const billingInputSchema = z
   .object({

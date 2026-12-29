@@ -116,7 +116,7 @@ export async function writeAllEntities(
       planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
       planned.existingVenues?.timezoneBySlug,
     );
-    await syncRaceDayDateStatuses(tx);
+    await syncRaceDayDateStatuses(tx, [...new Set(data.seasonFiles.map((file) => file.season))]);
   }
   if (!opts?.skipVenueStatusCheck && planned.venuePlan && planned.existingVenues) {
     await assertNoFutureOpenDays(tx, planned.venuePlan, planned.existingVenues, nowIso);
