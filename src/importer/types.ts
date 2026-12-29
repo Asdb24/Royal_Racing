@@ -52,8 +52,16 @@ export interface RetireBlock {
   reason?: string;
 }
 
+export interface AdminEditConflict {
+  file: string;
+  line?: number;
+  key: string;
+  table: string;
+}
+
 export interface ImportReport {
   files: FileImportReport[];
   ok: boolean;
   blocked?: RetireBlock[];
+  adminConflicts?: AdminEditConflict[];
 }
