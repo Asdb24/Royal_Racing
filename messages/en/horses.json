@@ -7,7 +7,7 @@
     "heading": "Horses",
     "intro": "Filter notable horses by country, status, or legend designation, and sort by name, wins, or year foaled.",
     "backToList": "All horses",
-    "resultsCount": "Showing {from} to {to} of {total} horses",
+    "resultsCount": "Showing {from} to {to} of {total, plural, one {# horse} other {# horses}}",
     "resultsCountEmpty": "0 horses match your filters",
     "filters": {
       "heading": "Filter horses",

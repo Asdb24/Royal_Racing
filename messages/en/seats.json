@@ -86,8 +86,8 @@
       "colWheelchair": "Wheelchair",
       "coveredYes": "Yes",
       "coveredNo": "No",
-      "seatsLeft": "{count} seats",
-      "seatsLeftStanding": "{count} places",
+      "seatsLeft": "{count, plural, one {# seat} other {# seats}}",
+      "seatsLeftStanding": "{count, plural, one {# place} other {# places}}",
       "soldOut": "Sold out",
       "wheelchairLeft": "{count}",
       "wheelchairNone": "No",
@@ -97,7 +97,7 @@
       "empty": "No stands are available for this race day."
     },
     "alerts": {
-      "maxSeatsReached": "You have {max} seats, the most in one order. Remove one to choose another."
+      "maxSeatsReached": "You have {max, plural, one {# seat} other {# seats}}, the most in one order. Remove one to choose another."
     },
     "booking": {
       "summaryHeading": "Your selection",
@@ -125,7 +125,7 @@
       "offlineNotice": "Could not update seat availability. Showing the last loaded map.",
       "holdSuccess": "{count, plural, one {Held # seat for 10 minutes.} other {Held # seats for 10 minutes.}}",
       "seatsTakenError": "Already taken: {seats}. Your other selected seats are still selected.",
-      "limitExceededError": "Limit is {limit} tickets per race day. You already have {have}.",
+      "limitExceededError": "Limit is {limit, plural, one {# ticket} other {# tickets}} per race day. You already have {have}.",
       "companionError": "Select the wheelchair space next to each companion seat.",
       "salesClosedError": "Ticket sales for this race day are closed.",
       "soldOutError": "Not enough standing places left.",
