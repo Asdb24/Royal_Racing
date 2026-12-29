@@ -11,6 +11,7 @@ import { SubmitButton } from '@/ui/account/submit-button';
 import { buttonClasses } from '@/ui/button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
 interface NumericFieldSpec {
@@ -92,6 +93,7 @@ export function SettingsForm({ initial }: { initial: AdminSettingsSnapshot }) {
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-8">
+      <KeepEarlyInput />
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="version" value={String(currentVersion)} />
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { BestSeatsPicker } from './best-seats-picker';
 import type { HoldBarOrder } from './hold-bar';
 import { mapHoldErrorText } from './hold-error-text';
@@ -67,6 +68,10 @@ export interface RaceDayBookingProps {
   onHoldGeneral: (input: { raceDayId: number; standId: number; count: number; locale: SeatLocale }) => Promise<HoldActionResponse>;
   onHoldBestSeats: (input: { raceDayId: number; count: number; maxPriceMinor?: number; standCode?: StandCode; wheelchair?: boolean; locale: SeatLocale }) => Promise<HoldActionResponse>;
   courseSlot?: (ctx: { visibleStands: readonly StandCode[]; selectedStand: StandCode; hoveredStand: StandCode | null; onSelect: (code: StandCode) => void; onHover: (code: StandCode | null) => void }) => React.ReactNode;
+}
+
+function firstValidTime(...times: string[]): number {
+  return times.map((time) => Date.parse(time)).find(Number.isFinite) ?? 0;
 }
 
 export function RaceDayBooking(props: RaceDayBookingProps) {
@@ -178,8 +183,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   }, []);
 
   const primaryCurrency = mergedStands[0]?.currency ?? 'USD';
-  const serverNowMs = Number.isFinite(Date.parse(poll.serverTime)) ? Date.parse(poll.serverTime) : Date.parse(initialServerTime);
-  const effectiveNowMs = Number.isFinite(serverNowMs) ? serverNowMs : 0;
+  const effectiveNowMs = firstValidTime(poll.serverTime, initialServerTime);
   const reservedCheckoutHref = resolveReservedCheckoutHref(syncedHold, slug, activeStand.code, selectedIds, effectiveNowMs);
   const standingCheckoutHref = resolveStandingCheckoutHref(syncedHold, slug, standingCount, effectiveNowMs);
   useBookingCheckoutFlag(
@@ -191,6 +195,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
 
   return (
     <div className="mt-6">
+      <KeepEarlyInput />
       <div className="grid grid-cols-1 gap-8 min-[960px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)] min-[960px]:items-start">
         <div className="min-w-0 min-[960px]:sticky min-[960px]:top-[calc(var(--rr-header-offset,88px)+12px)] print:static">
           <div className={`${styles.courseStage} ${direction === 'straight' ? styles.courseStageStraight : ''}`} data-course-direction={direction} data-focus-stand={focusStand}>

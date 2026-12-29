@@ -9,6 +9,7 @@ import type { Role } from '@/modules/identity';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { inputClasses } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
 export interface UserRoleRowProps {
@@ -56,6 +57,7 @@ export function UserRoleRow({ user, isLastAdmin }: UserRoleRowProps) {
         </p>
 
         <form action={formAction} noValidate className="flex min-w-0 flex-col gap-2">
+          <KeepEarlyInput />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="userId" value={user.id} />
 

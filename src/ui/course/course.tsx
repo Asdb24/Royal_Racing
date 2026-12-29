@@ -1,7 +1,7 @@
-import { ViewTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { standNameKey } from '@/lib/stand-names';
+import { SharedElement } from '@/ui/shared-element';
 import {
   BASE_OVAL_RADIUS,
   buildOvalRingPath,
@@ -205,7 +205,7 @@ export function Course({
     );
 
   const wrappedDiagram = transitionSlug ? (
-    <ViewTransition name={`course-${transitionSlug}`}>{diagram}</ViewTransition>
+    <SharedElement name={`course-${transitionSlug}`}>{diagram}</SharedElement>
   ) : (
     diagram
   );

@@ -7,6 +7,7 @@ import { INITIAL_ACTION_STATE } from '@/app/[locale]/(account)/_actions/types';
 import { Link } from '@/i18n/navigation';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { FormErrorSummary } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { PasswordInput } from './password-input';
 import { SubmitButton } from './submit-button';
 import { useFormFocus } from './use-form-focus';
@@ -28,6 +29,7 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
 
   return (
     <form action={formAction} noValidate className="mt-6 flex flex-col gap-5">
+      <KeepEarlyInput />
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={nextPath} />
 

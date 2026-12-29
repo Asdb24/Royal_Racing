@@ -2,9 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { startSiteWithSwitch, type SiteWithSwitch } from './support/broken-database';
 
+// A search is never cached. Other specs fill the cache on disk, which this copy of the site also reads,
+// and a cached page rightly keeps working without the database.
 const PAGES = [
-  { path: '/season', heading: 'Could not load data', retry: 'Try again' },
-  { path: '/ja/horses', heading: 'データを読み込めませんでした', retry: 'もう一度試す' },
+  { path: '/season?q=derby', heading: 'Could not load data', retry: 'Try again' },
+  { path: '/ja/horses?q=a', heading: 'データを読み込めませんでした', retry: 'もう一度試す' },
   { path: '/vi/race-days/tokyo-2027-05-30', heading: 'Không tải được dữ liệu', retry: 'Thử lại' },
 ];
 

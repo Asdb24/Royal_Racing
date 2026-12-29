@@ -7,6 +7,7 @@ import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types'
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import type { AdminRaceDayDetail } from '@/modules/admin';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { formatMoneyInput } from './format-money-input';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { buttonClasses } from '@/ui/button';
@@ -55,6 +56,7 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
         <p className="text-base text-muted">{t('noStands')}</p>
       ) : (
         <form action={formAction} noValidate className="flex flex-col gap-6">
+          <KeepEarlyInput />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="raceDayId" value={String(day.id)} />
           <input type="hidden" name="slug" value={day.slug} />

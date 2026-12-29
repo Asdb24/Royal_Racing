@@ -7,6 +7,7 @@ import { INITIAL_ACTION_STATE } from '@/app/[locale]/(account)/_actions/types';
 import type { Locale } from '@/i18n/routing';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { SubmitButton } from './submit-button';
 import { useFormFocus } from './use-form-focus';
 
@@ -39,6 +40,7 @@ export function ProfileForm({
 
   return (
     <form action={formAction} noValidate className="mt-5 flex flex-col gap-5">
+      <KeepEarlyInput />
       <input type="hidden" name="locale" value={locale} />
 
       <FormErrorSummary

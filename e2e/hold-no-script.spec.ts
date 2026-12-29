@@ -9,7 +9,8 @@ import {
   withDb,
 } from './seats-fixture';
 
-const DAY_SLUG = 'keeneland-2027-10-23';
+// Files run side by side and each clears its own race day, so no two may share one.
+const DAY_SLUG = 'saratoga-2027-08-28';
 
 test.beforeEach(() => resetDayOrders(DAY_SLUG));
 test.afterEach(() => resetDayOrders(DAY_SLUG));
