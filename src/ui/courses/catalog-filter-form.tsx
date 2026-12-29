@@ -1,12 +1,16 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Link, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
+import { sanitizeTextInput } from '@/lib/cache-keys';
+import { dropMismatchedRegion, type RegionPair } from '@/lib/region-match';
 import { Button, buttonClasses } from '@/ui/button';
 import type { FilterField } from '@/ui/filter-form';
+import { FilterFocusLink } from '@/ui/filter-focus-link';
+import { useFilterFormSync } from '@/ui/filter-form-sync';
 import { captureFlipPositions } from './catalog-flip-store';
 import './catalog-filter-form.css';
 
@@ -17,6 +21,8 @@ export interface CatalogFilterFormProps {
   hasActiveFilters?: boolean;
   resetHref?: string;
   flipListId?: string;
+  page?: number;
+  regions?: readonly RegionPair[];
   toggleLabel: string;
   toggleCountLabel: string;
   submitLabel?: string;
@@ -34,35 +40,47 @@ function readFieldMap(fields: readonly FilterField[]): Record<string, string | b
   return map;
 }
 
-function buildFilterUrl(action: string, fields: readonly FilterField[], values: Record<string, string | boolean>): string {
+function buildNormalizedSubmission(
+  form: HTMLFormElement,
+  fields: readonly FilterField[],
+  regions?: readonly RegionPair[],
+): { normalized: Record<string, string | boolean>; queryString: string } {
+  const data = new FormData(form);
   const params = new URLSearchParams();
+  const normalized: Record<string, string | boolean> = {};
+  const country = sanitizeTextInput(String(data.get('country') ?? ''), 10);
+
   for (const field of fields) {
-    const val = values[field.name];
     if (field.kind === 'checkbox') {
-      if (val === true) params.set(field.name, field.value ?? '1');
-    } else if (typeof val === 'string') {
-      const trimmed = val.trim();
-      const isDefaultSelect =
-        field.kind === 'select' && field.allLabel === '' && trimmed === field.options[0]?.value;
-      if (trimmed.length > 0 && !isDefaultSelect) {
-        params.set(field.name, trimmed);
-      }
+      const checked = data.has(field.name);
+      normalized[field.name] = checked;
+      if (checked) params.set(field.name, field.value ?? '1');
+      continue;
+    }
+    const raw = data.get(field.name);
+    const str = typeof raw === 'string' ? raw : '';
+    const cleaned =
+      field.kind === 'search'
+        ? sanitizeTextInput(str, 80) ?? ''
+        : field.name === 'region' && regions
+          ? dropMismatchedRegion(country, sanitizeTextInput(str, 80), regions) ?? ''
+          : str.trim();
+    normalized[field.name] = cleaned;
+    const isDefaultSelect =
+      field.kind === 'select' && field.allLabel === '' && cleaned === field.options[0]?.value;
+    if (cleaned.length > 0 && !isDefaultSelect) {
+      params.set(field.name, cleaned);
     }
   }
-  const qs = params.toString();
-  return qs ? `${action}?${qs}` : action;
+  return { normalized, queryString: params.toString() };
 }
 
 function SecondaryControl({
   field,
   idPrefix,
-  value,
-  onChange,
 }: {
   field: FilterField;
   idPrefix: string;
-  value: string | boolean;
-  onChange: (name: string, next: string | boolean) => void;
 }) {
   const allFallback = useTranslations('common.filter')('all');
   const id = `${idPrefix}-${field.name}`;
@@ -78,8 +96,7 @@ function SecondaryControl({
           type="checkbox"
           name={field.name}
           value={field.value ?? '1'}
-          checked={Boolean(value)}
-          onChange={(e) => onChange(field.name, e.target.checked)}
+          defaultChecked={Boolean(field.checked)}
           className="h-5 w-5 accent-ink"
         />
         <span>{field.label}</span>
@@ -96,8 +113,7 @@ function SecondaryControl({
         <select
           id={id}
           name={field.name}
-          value={typeof value === 'string' ? value : ''}
-          onChange={(e) => onChange(field.name, e.target.value)}
+          defaultValue={field.value ?? ''}
           className="min-h-[48px] w-full rounded-[6px] border border-field bg-surface px-3.5 text-base text-ink"
         >
           {field.allLabel !== '' ? (
@@ -123,6 +139,8 @@ export function CatalogFilterForm({
   hasActiveFilters = false,
   resetHref,
   flipListId,
+  page = 1,
+  regions,
   toggleLabel,
   toggleCountLabel,
   submitLabel,
@@ -133,32 +151,37 @@ export function CatalogFilterForm({
   const t = useTranslations('common.filter');
   const locale = useLocale() as Locale;
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const idPrefix = `rr-cat-filter-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const localizedAction = localizedPath(locale, action);
   const resolvedResetHref = resetHref ?? action;
   const searchField = fields.find((f) => f.kind === 'search');
   const secondaryFields = fields.filter((f) => f.kind !== 'search');
-  const fieldsSignature = JSON.stringify(readFieldMap(fields));
-  const [prevSignature, setPrevSignature] = useState(fieldsSignature);
-  const [values, setValues] = useState<Record<string, string | boolean>>(() => readFieldMap(fields));
+  const values = readFieldMap(fields);
+  const navSignature = JSON.stringify({ ...values, page: String(page) });
 
-  if (prevSignature !== fieldsSignature) {
-    setPrevSignature(fieldsSignature);
-    setValues(readFieldMap(fields));
-  }
-
-  const handleFieldChange = (name: string, next: string | boolean) => {
-    setValues((prev) => ({ ...prev, [name]: next }));
-  };
+  const { markSubmittedAndNormalize } = useFilterFormSync({
+    containerRef: formRef,
+    values,
+    navSignature,
+    regions,
+  });
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const { normalized, queryString } = buildNormalizedSubmission(
+      event.currentTarget,
+      fields,
+      regions,
+    );
+    markSubmittedAndNormalize(normalized);
     if (flipListId) captureFlipPositions(flipListId);
-    router.push(buildFilterUrl(action, fields, values), { scroll: false });
+    router.push(queryString ? `${action}?${queryString}` : action, { scroll: false });
   };
 
   return (
     <form
+      ref={formRef}
       method="get"
       action={localizedAction}
       onSubmit={handleSubmit}
@@ -180,8 +203,7 @@ export function CatalogFilterForm({
               id={`${idPrefix}-${searchField.name}`}
               type="search"
               name={searchField.name}
-              value={typeof values[searchField.name] === 'string' ? (values[searchField.name] as string) : ''}
-              onChange={(e) => handleFieldChange(searchField.name, e.target.value)}
+              defaultValue={searchField.value ?? ''}
               placeholder={searchField.placeholder}
               className="min-h-[48px] min-w-0 flex-1 rounded-[6px] border border-field bg-surface px-3.5 text-base text-ink placeholder:text-muted"
             />
@@ -209,13 +231,7 @@ export function CatalogFilterForm({
             }
           >
             {secondaryFields.map((field) => (
-              <SecondaryControl
-                key={field.name}
-                field={field}
-                idPrefix={idPrefix}
-                value={values[field.name] ?? (field.kind === 'checkbox' ? false : '')}
-                onChange={handleFieldChange}
-              />
+              <SecondaryControl key={field.name} field={field} idPrefix={idPrefix} />
             ))}
           </div>
         </details>
@@ -223,13 +239,14 @@ export function CatalogFilterForm({
 
       {hasActiveFilters ? (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Link
+          <FilterFocusLink
             href={resolvedResetHref}
+            focusIntent={{ kind: 'search' }}
             onClick={() => { if (flipListId) captureFlipPositions(flipListId); }}
             className={buttonClasses('quiet')}
           >
             {resetLabel ?? t('reset')}
-          </Link>
+          </FilterFocusLink>
         </div>
       ) : null}
     </form>

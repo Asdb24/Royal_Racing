@@ -8,7 +8,7 @@ describe('timeline-year-bar-sync chrome (M14)', () => {
     expect('scrollPillIntoBarView' in syncMod).toBe(false);
   });
 
-  it('shifts year bar only when both stuck and headerVisible', () => {
+  it('progressively shifts year bar in the header approach band (C12)', () => {
     const bar = {
       el: {
         dataset: {} as Record<string, string>,
@@ -28,10 +28,15 @@ describe('timeline-year-bar-sync chrome (M14)', () => {
     };
     const header = { dataset: { hidden: 'false' } } as unknown as HTMLElement;
 
-    syncMod.syncYearBarChrome(bar, header, 84, 450);
+    syncMod.syncYearBarChrome(bar, header, 84, 400);
     expect(bar.stuck).toBe(false);
     expect(bar.shift).toBe(0);
     expect(bar.headerShown).toBe(false);
+
+    syncMod.syncYearBarChrome(bar, header, 84, 450);
+    expect(bar.stuck).toBe(false);
+    expect(bar.shift).toBe(34);
+    expect(bar.headerShown).toBe(true);
 
     syncMod.syncYearBarChrome(bar, header, 84, 520);
     expect(bar.stuck).toBe(true);
@@ -42,6 +47,67 @@ describe('timeline-year-bar-sync chrome (M14)', () => {
     syncMod.syncYearBarChrome(bar, header, 84, 600);
     expect(bar.shift).toBe(0);
     expect(bar.headerShown).toBe(false);
+  });
+});
+
+describe('timeline-year-bar-sync click guards (C17)', () => {
+  it('ignores modifier clicks, non-primary button, and defaultPrevented on year pills (C17)', () => {
+    const listeners = new Map<string, (e: MouseEvent) => void>();
+    const barEl = {
+      addEventListener: (type: string, fn: (e: MouseEvent) => void) => listeners.set(type, fn),
+      removeEventListener: () => {},
+    } as unknown as HTMLElement;
+    const pill = {
+      dataset: { year: '1990', active: 'false' },
+      setAttribute: () => {},
+      removeAttribute: () => {},
+    } as unknown as HTMLAnchorElement;
+    const bar = {
+      el: barEl,
+      readout: null,
+      list: null,
+      pills: [pill],
+      pillCenters: [0],
+      listWidth: 0,
+      maxScroll: 0,
+      top: 0,
+      stuck: null,
+      headerShown: null,
+      shift: 0,
+      activeIdx: 0,
+    };
+    const prevWindow = globalThis.window;
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: { location: { hash: '' }, addEventListener: () => {}, removeEventListener: () => {} },
+    });
+    const selected: string[] = [];
+    const detach = syncMod.attachManualYearSync(barEl, () => bar, (year) => selected.push(year));
+    const onClick = listeners.get('click')!;
+    const makeEvt = (overrides: Partial<MouseEvent>) =>
+      ({
+        button: 0,
+        defaultPrevented: false,
+        ctrlKey: false,
+        metaKey: false,
+        shiftKey: false,
+        altKey: false,
+        target: { closest: () => pill },
+        ...overrides,
+      }) as unknown as MouseEvent;
+
+    onClick(makeEvt({ ctrlKey: true }));
+    onClick(makeEvt({ metaKey: true }));
+    onClick(makeEvt({ shiftKey: true }));
+    onClick(makeEvt({ altKey: true }));
+    onClick(makeEvt({ button: 1 }));
+    onClick(makeEvt({ defaultPrevented: true }));
+    expect(selected).toEqual([]);
+
+    onClick(makeEvt({}));
+    expect(selected).toEqual(['1990']);
+    detach();
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: prevWindow });
   });
 });
 

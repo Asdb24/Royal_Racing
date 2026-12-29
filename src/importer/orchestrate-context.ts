@@ -3,9 +3,10 @@ import { validateHorseJockeyRefs } from './horse-jockeys';
 import { readHorses, validateHorseTitleRefs, type ExistingHorses } from './horses';
 import { readJockeys, type ExistingJockeys } from './jockeys';
 import { readRaceSeriesMeta, validateRaceSeriesRefs, type ExistingRaceSeriesMeta } from './race-series';
-import { validateSeasonRefs, type VenueRefMeta } from './seasons';
+import { validateSeasonRefs } from './seasons';
 import type { LoadedImportData } from './types';
 import { validateVenueEventRefs } from './venue-events';
+import { buildVenueRefMaps } from './venue-transitions';
 import { readVenues, type ExistingVenues } from './venues';
 
 export interface BaseContext {
@@ -29,28 +30,6 @@ function buildAvailableSlugSet(
     for (const slug of incomingSlugs) set.add(slug);
   }
   return set;
-}
-
-function buildVenueRefMaps(
-  existingVenues: ExistingVenues | null,
-  incomingVenues: LoadedImportData['venues'],
-  retireMissing: boolean,
-) {
-  const replace = retireMissing && incomingVenues !== null;
-  const countryBySlug = new Map(replace ? [] : (existingVenues?.countryBySlug ?? []));
-  const timezoneBySlug = new Map(replace ? [] : (existingVenues?.timezoneBySlug ?? []));
-  const venueMetaBySlug = new Map<string, VenueRefMeta>();
-  if (!replace && existingVenues) {
-    for (const [slug, v] of existingVenues.bySlug) {
-      venueMetaBySlug.set(slug, { status: v.status, disciplines: v.disciplines });
-    }
-  }
-  for (const row of incomingVenues ?? []) {
-    countryBySlug.set(row.data.slug, row.data.country);
-    timezoneBySlug.set(row.data.slug, row.data.timezone);
-    venueMetaBySlug.set(row.data.slug, { status: row.data.status, disciplines: row.data.discipline });
-  }
-  return { countryBySlug, timezoneBySlug, venueMetaBySlug };
 }
 
 export async function loadAndValidateContext(

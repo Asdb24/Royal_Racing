@@ -4,7 +4,7 @@ import path from 'node:path';
 import { and, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/db/client';
-import { raceDays, raceSeries, races } from '@/db/schema';
+import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { importAll } from '@/importer/plan';
 import { RACES_HEADER, VENUES_HEADER, writeFixtureFile } from '@/importer/test-fixtures';
@@ -270,5 +270,52 @@ describe('H2 + M6: projectSeason skips draft sources and terminal target days', 
     expect(day28?.status).toBe('cancelled');
     expect(day28?.dateStatus).toBe('confirmed');
     expect(await db.select().from(races).where(eq(races.season, 2028))).toHaveLength(1);
+  });
+});
+
+describe('C6: projectSeason handles colliding slug with mismatched on_date cleanly', () => {
+  async function seedSlugCollision(status: 'on_sale' | 'cancelled') {
+    writeFixtureFile(dir, 'venues.csv', [
+      VENUES_HEADER,
+      'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
+    ].join('\n') + '\n');
+    writeFixtureFile(dir, 'seasons/2027/us-graded.csv', [
+      RACES_HEADER,
+      'spring-stake,Spring Stake,,churchill-downs,2027-05-01,confirmed,G2,,dirt,1800,false,16:00,https://example.com/s',
+    ].join('\n') + '\n');
+    await importAll(db, dir, { write: true });
+    const [venue] = await db.select().from(venues).where(eq(venues.slug, 'churchill-downs'));
+    await db.insert(raceDays).values({
+      slug: 'churchill-downs-2028-04-29',
+      venueId: venue!.id,
+      onDate: '2028-04-30',
+      firstRaceAt: new Date('2028-04-30T16:00:00Z'),
+      timeEstimated: true,
+      status,
+      dateStatus: 'confirmed',
+    });
+  }
+
+  it('warns and skips cleanly without throwing when colliding on_sale row has a different on_date', async () => {
+    await seedSlugCollision('on_sale');
+    const res = await projectSeason(db, 2027, 2028);
+    expect(res.created).toBe(0);
+    expect(res.warnings.some((w) => w.includes('churchill-downs-2028-04-29') && /collis/i.test(w))).toBe(true);
+    expect(await db.select().from(races).where(eq(races.season, 2028))).toHaveLength(0);
+    const [colliding] = await db
+      .select()
+      .from(raceDays)
+      .where(eq(raceDays.slug, 'churchill-downs-2028-04-29'));
+    expect(colliding?.onDate).toBe('2028-04-30');
+    expect(colliding?.status).toBe('on_sale');
+  });
+
+  it('emits a collision warning instead of terminal-status warning for terminal colliding row', async () => {
+    await seedSlugCollision('cancelled');
+    const res = await projectSeason(db, 2027, 2028);
+    expect(res.created).toBe(0);
+    expect(res.warnings.some((w) => w.includes('churchill-downs-2028-04-29') && /collis/i.test(w))).toBe(true);
+    expect(res.warnings.some((w) => /terminal status/i.test(w))).toBe(false);
+    expect(await db.select().from(races).where(eq(races.season, 2028))).toHaveLength(0);
   });
 });

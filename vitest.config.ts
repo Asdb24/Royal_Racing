@@ -12,5 +12,7 @@ export default defineConfig({
     maxWorkers: 2,
     include: ['src/**/*.test.ts'],
     exclude: ['src/**/*.pg.test.ts', 'node_modules/**'],
+    // Its middleware imports `next/server` without an extension, which plain Node cannot resolve.
+    server: { deps: { inline: ['next-intl'] } },
   },
 });

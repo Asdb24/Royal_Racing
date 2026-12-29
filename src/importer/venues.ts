@@ -6,6 +6,12 @@ import type { ParsedCsvRow } from './csv';
 import type { VenueRow } from './rows';
 import { ensureStandSeats } from './stand-seats';
 
+export {
+  assertNoFutureOnSaleDays,
+  validateVenueTransitions,
+  type VenueTransitionSeasonCtx,
+} from './venue-transitions';
+
 export const DEFAULT_STANDS = [
   { code: 'bend', kind: 'reserved', capacity: 180, covered: false, trackView: 'bend' },
   { code: 'main', kind: 'reserved', capacity: 180, covered: true, trackView: 'main' },

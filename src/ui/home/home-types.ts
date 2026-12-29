@@ -9,7 +9,7 @@ export interface StageStandView {
   href: string;
   label: string;
   detail: string;
-  priceText: string;
+  priceText: string | null;
 }
 
 export interface StageDayView {

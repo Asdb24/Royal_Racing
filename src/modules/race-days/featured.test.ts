@@ -4,7 +4,7 @@ import path from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { raceDays, raceDayStands, venues } from '@/db/schema';
+import { raceDays, raceDayStands, raceSeries, races, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { importAll } from '@/importer/plan';
 import { RACES_HEADER, VENUES_HEADER, writeFixtureFile } from '@/importer/test-fixtures';
@@ -85,5 +85,29 @@ describe('listFeaturedRaceDays (data-driven)', () => {
 
     await db.update(venues).set({ status: 'suspended' }).where(eq(venues.slug, 'tokyo'));
     expect(await listFeaturedRaceDays(db, { now })).toEqual([]);
+  });
+});
+
+describe('C5: listFeaturedRaceDays empty-stands fallback', () => {
+  it('skips an earlier upcoming on_sale day with 0 stands and returns a later day with stands', async () => {
+    writeFixtureFile(dir, 'race-series.csv', ['slug,featured_rank,date_rule,anchor_slug,source_url', 'custom-early,1,,,https://jra.jp/1'].join('\n') + '\n');
+    expect((await importAll(db, dir, { write: true })).ok).toBe(true);
+    const [venue] = await db.select().from(venues).where(eq(venues.slug, 'tokyo'));
+    const [series] = await db.select().from(raceSeries).where(eq(raceSeries.slug, 'custom-early'));
+    const [earlyDay] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-04-04'));
+    await db.delete(raceDayStands).where(eq(raceDayStands.raceDayId, earlyDay!.id));
+    const [laterDay] = await db
+      .insert(raceDays)
+      .values({ slug: 'tokyo-2028-04-02', venueId: venue!.id, onDate: '2028-04-02', firstRaceAt: new Date('2028-04-02T06:40:00Z'), status: 'on_sale', dateStatus: 'confirmed' })
+      .returning();
+    const [templateDay] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-11-28'));
+    const templateStands = await db.select().from(raceDayStands).where(eq(raceDayStands.raceDayId, templateDay!.id));
+    await db.insert(raceDayStands).values(templateStands.map((s) => ({ raceDayId: laterDay!.id, standId: s.standId, venueId: s.venueId, priceMinor: s.priceMinor, currency: s.currency })));
+    await db.insert(races).values({ seriesId: series!.id, raceDayId: laterDay!.id, season: 2028, surface: 'turf', distanceM: 2000, dateStatus: 'confirmed', sourceGroup: 'jra-graded', sourceUrl: 'https://jra.jp/1-2028' });
+
+    const featured = await listFeaturedRaceDays(db, { now: new Date('2027-01-01T00:00:00Z') });
+    expect(featured.map((f) => ({ raceSlug: f.raceSlug, raceDaySlug: f.raceDaySlug }))).toEqual([
+      { raceSlug: 'custom-early', raceDaySlug: 'tokyo-2028-04-02' },
+    ]);
   });
 });

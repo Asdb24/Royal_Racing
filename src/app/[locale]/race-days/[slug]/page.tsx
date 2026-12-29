@@ -53,11 +53,16 @@ export async function generateMetadata({
     : routing.defaultLocale;
   const [t, day] = await Promise.all([
     getTranslations({ locale: resolvedLocale, namespace: 'raceDay' }),
-    getCachedRaceDay(slug),
+    slug.includes('\u0000') ? Promise.resolve(null) : getCachedRaceDay(slug),
   ]);
 
   if (!day) {
-    notFound();
+    const tNotFound = await getTranslations({ locale: resolvedLocale, namespace: 'notFound' });
+    return {
+      title: tNotFound('metaTitle'),
+      description: tNotFound('metaDescription'),
+      robots: { index: false, follow: false },
+    };
   }
 
   const venueName =
@@ -90,6 +95,9 @@ export default async function RaceDayPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
+  if (slug.includes('\u0000')) {
+    notFound();
+  }
   const day = await getCachedRaceDay(slug);
   if (!day) {
     notFound();

@@ -35,13 +35,14 @@ function buildStands(
   day: FeaturedRaceDay,
   locale: Locale,
   labels: HomeStandLabels,
+  showReferencePrices: boolean,
 ): StageStandView[] {
   return day.stands.map((stand) => ({
     code: stand.code,
     href: `/race-days/${day.raceDaySlug}#stand-${stand.code}`,
     label: labels.names[stand.code],
     detail: labels.details[stand.code],
-    priceText: formatMoney(stand.priceMinor, stand.currency, locale),
+    priceText: showReferencePrices ? formatMoney(stand.priceMinor, stand.currency, locale) : null,
   }));
 }
 
@@ -50,6 +51,7 @@ export function buildStageDays(
   locale: Locale,
   labels: HomeStandLabels,
   canSellBySlug: Readonly<Record<string, boolean>> = {},
+  now: Date = new Date(),
 ): StageDayView[] {
   return days.map((day) => {
     const start = formatStart(day.firstRaceAt, day.venue.timezone, locale);
@@ -63,7 +65,7 @@ export function buildStageDays(
       standCount: day.stands.length,
       onDate: day.onDate,
       timezone: day.venue.timezone,
-    });
+    }, { now });
     const direction = day.venue.direction === 'right' ? 'right' : 'left';
     const surface = day.surface === 'turf' ? 'turf' : 'dirt';
     const raceProper = resolveProperName({ nameEn: day.raceNameEn, nameJa: day.raceNameJa, locale });
@@ -97,7 +99,7 @@ export function buildStageDays(
           ? labels.fromPrice(formatMoney(minStand.priceMinor, minStand.currency, locale))
           : null,
       canSell: canSellBySlug[day.raceDaySlug] ?? false,
-      stands: buildStands(day, locale, labels),
+      stands: buildStands(day, locale, labels, saleState.showReferencePrices),
     };
   });
 }

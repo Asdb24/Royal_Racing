@@ -103,6 +103,7 @@ export default async function JockeysPage({
         <CatalogFilterForm
           action="/jockeys"
           flipListId="jockeys"
+          page={paginated.page}
           heading={t('filters.heading')}
           fields={fields}
           activeSecondaryCount={activeSecondaryCount}
@@ -112,7 +113,7 @@ export default async function JockeysPage({
           className="mt-4 min-[768px]:mt-8"
         />
 
-        <p role="status" aria-live="polite" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
+        <p role="status" aria-live="polite" aria-atomic="true" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
           {paginated.total === 0
             ? t('resultsCountEmpty')
             : t('resultsCount', {
@@ -127,7 +128,12 @@ export default async function JockeysPage({
             className="mt-6"
             title={t('emptyTitle')}
             body={t('emptyBody')}
-            action={{ href: '/jockeys', label: t('backToList'), variant: 'quiet' }}
+            action={{
+              href: '/jockeys',
+              label: t('backToList'),
+              variant: 'quiet',
+              focusIntent: { kind: 'search' },
+            }}
           />
         ) : (
           <JockeyList jockeys={details} locale={locale} />

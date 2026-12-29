@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useMotionReduced } from '@/ui/motion';
+import { createManualYearHold } from './timeline-hold';
 import { computeTimelineRailState } from './timeline-rail-math';
 import {
   attachManualYearSync,
@@ -112,19 +113,27 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
 
     let barCache: YearBarCache | null = measureYearBar(yearBarEl, root);
     let lastYear: string | null = null;
-    let manualYear: string | null = null;
-    let manualHoldUntil = 0;
+    let expireResync = () => {};
+    const hold = createManualYearHold(() => expireResync());
 
     const detachKeys = attachYearBarKeyboard(() => barCache);
     const detachManual = attachManualYearSync(yearBarEl, () => barCache, (year) => {
       lastYear = year;
-      manualYear = year;
-      manualHoldUntil = Date.now() + 900;
+      hold.start();
     });
 
     if (reduced || !rail) {
       resetStaticTimeline(root);
+      const remeasureBar = () => {
+        barCache = measureYearBar(yearBarEl, root);
+      };
+      const staticRo = yearBarEl ? new ResizeObserver(remeasureBar) : null;
+      if (staticRo && yearBarEl) staticRo.observe(yearBarEl);
+      window.addEventListener('resize', remeasureBar, { passive: true });
       return () => {
+        hold.clear();
+        staticRo?.disconnect();
+        window.removeEventListener('resize', remeasureBar);
         detachKeys();
         detachManual();
       };
@@ -143,10 +152,8 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
     let lastScrollY = -1;
     let rafId = 0;
 
-    const clearManualHold = () => {
-      manualYear = null;
-      manualHoldUntil = 0;
-    };
+    const readHeaderHeight = () =>
+      siteHeader ? Math.ceil(siteHeader.getBoundingClientRect().height) : 0;
 
     const measure = () => {
       const railRect = rail.getBoundingClientRect();
@@ -154,7 +161,7 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
       railHeight = railRect.height;
       lastWidth = window.innerWidth;
       lastMeasuredHeight = rail.offsetHeight;
-      headerHeight = siteHeader ? Math.ceil(siteHeader.getBoundingClientRect().height) : 0;
+      headerHeight = readHeaderHeight();
       itemOffsets = items.map((el) => el.getBoundingClientRect().top + window.scrollY + 34);
       barCache = measureYearBar(yearBarEl, root);
       lastScrollY = -1;
@@ -181,18 +188,18 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
         if (progressBar) progressBar.style.transform = `scaleX(${p})`;
       }
 
-      const holdActive = manualYear !== null && Date.now() < manualHoldUntil;
       if (state.reachedCount !== lastReached || state.activeIndex !== lastActive) {
         applyItemDelta(nodes, nativeRail, lastReached, state.reachedCount, lastActive, state.activeIndex);
         lastReached = state.reachedCount;
         lastActive = state.activeIndex;
-        if (!holdActive) {
-          const activeEl = state.activeIndex >= 0 ? items[state.activeIndex] : items[0];
-          const nextYear = activeEl?.dataset.year ?? null;
-          if (nextYear && nextYear !== lastYear) {
-            lastYear = nextYear;
-            syncYearBarActive(barCache, nextYear);
-          }
+      }
+
+      if (!hold.isActive()) {
+        const activeEl = state.activeIndex >= 0 ? items[state.activeIndex] : items[0];
+        const nextYear = activeEl?.dataset.year ?? null;
+        if (nextYear && nextYear !== lastYear) {
+          lastYear = nextYear;
+          syncYearBarActive(barCache, nextYear);
         }
       }
 
@@ -202,8 +209,17 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
     const schedule = () => {
       if (!rafId) rafId = window.requestAnimationFrame(sync);
     };
+    expireResync = () => {
+      lastScrollY = -1;
+      lastYear = null;
+      schedule();
+    };
     const onResize = () => {
-      if (window.innerWidth !== lastWidth || rail.offsetHeight !== lastMeasuredHeight) {
+      if (
+        window.innerWidth !== lastWidth ||
+        rail.offsetHeight !== lastMeasuredHeight ||
+        readHeaderHeight() !== headerHeight
+      ) {
         measure();
       }
       schedule();
@@ -220,19 +236,17 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
     if (headerObserver && siteHeader) {
       headerObserver.observe(siteHeader, { attributes: true, attributeFilter: ['data-hidden'] });
     }
+    const detachHold = hold.attach();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
-    window.addEventListener('wheel', clearManualHold, { passive: true });
-    window.addEventListener('touchmove', clearManualHold, { passive: true });
     return () => {
+      detachHold();
       detachKeys();
       detachManual();
       headerObserver?.disconnect();
       ro.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('wheel', clearManualHold);
-      window.removeEventListener('touchmove', clearManualHold);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [reduced]);

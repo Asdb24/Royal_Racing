@@ -20,7 +20,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function postRevalidate(init: RequestInit): Promise<Response> {
+async function postRevalidate(init: RequestInit & { duplex?: 'half' }): Promise<Response> {
   const { POST } = await import('./route');
   return POST(
     new Request('http://127.0.0.1:3110/api/internal/revalidate', {
@@ -33,13 +33,13 @@ async function postRevalidate(init: RequestInit): Promise<Response> {
 const TEST_REVALIDATE_SECRET = 'revalidate-route-secret-0123456789abcdef';
 
 describe('POST /api/internal/revalidate auth', () => {
-  it('returns 403 when REVALIDATE_SECRET is unset, whitespace-only, or weak', async () => {
+  it('returns 403 when REVALIDATE_SECRET is unset, whitespace-only, shorter than 32 chars, or shared (C26)', async () => {
     delete process.env.REVALIDATE_SECRET;
     expect((await postRevalidate({ headers: { 'x-revalidate-secret': 'anything' } })).status).toBe(403);
     process.env.REVALIDATE_SECRET = '   ';
     expect((await postRevalidate({ headers: { 'x-revalidate-secret': '   ' } })).status).toBe(403);
-    process.env.REVALIDATE_SECRET = 'short-weak-secret';
-    expect((await postRevalidate({ headers: { 'x-revalidate-secret': 'short-weak-secret' } })).status).toBe(403);
+    process.env.REVALIDATE_SECRET = 'a'.repeat(31);
+    expect((await postRevalidate({ headers: { 'x-revalidate-secret': 'a'.repeat(31) } })).status).toBe(403);
     process.env.AUTH_SECRET = TEST_REVALIDATE_SECRET;
     process.env.REVALIDATE_SECRET = TEST_REVALIDATE_SECRET;
     expect((await postRevalidate({ headers: { 'x-revalidate-secret': TEST_REVALIDATE_SECRET } })).status).toBe(403);
@@ -110,6 +110,20 @@ describe('POST /api/internal/revalidate payload handling', () => {
     expect(await wrongType.json()).toEqual({ error: 'unsupported_media_type' });
     expect(revalidateContentTagsMock).not.toHaveBeenCalled();
   });
+
+  it('returns 415 for text/plain whitespace-only body (C24)', async () => {
+    process.env.REVALIDATE_SECRET = TEST_REVALIDATE_SECRET;
+    const res = await postRevalidate({
+      headers: {
+        'content-type': 'text/plain',
+        'x-revalidate-secret': TEST_REVALIDATE_SECRET,
+      },
+      body: '   \n',
+    });
+    expect(res.status).toBe(415);
+    expect(await res.json()).toEqual({ error: 'unsupported_media_type' });
+    expect(revalidateContentTagsMock).not.toHaveBeenCalled();
+  });
 });
 
 describe('POST /api/internal/revalidate body size limits', () => {
@@ -140,6 +154,31 @@ describe('POST /api/internal/revalidate body size limits', () => {
     expect(revalidateContentTagsMock).not.toHaveBeenCalled();
   });
 
+  it('returns 413 when streaming body exceeds 4096 bytes without Content-Length (C30)', async () => {
+    process.env.REVALIDATE_SECRET = TEST_REVALIDATE_SECRET;
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('a'.repeat(2048)));
+        controller.enqueue(encoder.encode('b'.repeat(2049)));
+        controller.close();
+      },
+    });
+    const res = await postRevalidate({
+      headers: {
+        'content-type': 'application/json',
+        'x-revalidate-secret': TEST_REVALIDATE_SECRET,
+      },
+      body: stream,
+      duplex: 'half',
+    });
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: 'payload_too_large' });
+    expect(revalidateContentTagsMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/internal/revalidate response headers', () => {
   it('sets Cache-Control: no-store on all responses (403, 415, 400, 200)', async () => {
     process.env.REVALIDATE_SECRET = TEST_REVALIDATE_SECRET;
     const r403 = await postRevalidate({ headers: { 'x-revalidate-secret': 'wrong' } });
