@@ -46,7 +46,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     locale: resolvedLocale,
-    pathname: `/horses/${slug}`,
+    pathname: `/horses/${horse.slug}`,
     title: t('detailMetaTitle', { name }),
     description: t('detailMetaDescription', { name }),
   });

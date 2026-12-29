@@ -42,7 +42,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     locale: resolvedLocale,
-    pathname: `/venues/${slug}`,
+    pathname: `/venues/${venue.slug}`,
     title: t('detailMetaTitle', { name }),
     description: t('detailMetaDescription', { name }),
   });

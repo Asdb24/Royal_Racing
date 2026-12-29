@@ -219,15 +219,8 @@ export async function getCachedSeasonPageData(params: SeasonQueryParams): Promis
   const regions = buildRegionOptions(allVenues);
   const biggestPromise = safeSkip(cachedBiggestDaysTuple(String(activeSeason), normalized.country ?? ''), []);
 
-  const regionMatch = resolveCanonicalRegion(allVenues, normalized.country, normalized.regionRaw);
-  if (regionMatch.kind === 'unknown') {
-    return {
-      races: EMPTY_RACE_RESULT, seasons, activeSeason, activeSeasonInfo,
-      biggestRaceDays: await biggestPromise, dayPricesBySlug: {},
-      mapVenues: [], venuesBySlug, regions, appliedRegion: undefined,
-    };
-  }
-  const canonicalRegion = regionMatch.region;
+  // An unknown region is ignored, as on /venues: a mistyped link still shows races.
+  const canonicalRegion = resolveCanonicalRegion(allVenues, normalized.country, normalized.regionRaw).region;
 
   const sanitized: SeasonQueryParams = {
     ...toFiniteRaceFilters(normalized, canonicalRegion, normalized.requestedPage),
