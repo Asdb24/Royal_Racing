@@ -130,7 +130,45 @@ describe('buildOrderTimeline', () => {
     const succeededEvent = timeline.find((e) => e.kind === 'refund_succeeded');
     expect(succeededEvent?.at?.toISOString()).toBe('2027-05-01T12:05:00.000Z');
   });
+});
 
+describe('buildOrderTimeline payment and refund branches', () => {
+  it('exposes structured gateway and gatewayRef on all payment timeline event branches', () => {
+    const t0 = new Date('2027-05-01T10:00:00Z');
+    const base = sampleTimelineInput();
+    const timeline = buildOrderTimeline({
+      ...base,
+      payments: [
+        { ...base.payments[0]!, id: 1, gateway: 'stripe', gatewayRef: 'pi_ok', status: 'succeeded', paidAt: t0 },
+        { ...base.payments[0]!, id: 2, gateway: 'simulator', gatewayRef: 'sim_dec', status: 'declined', paidAt: null },
+        { ...base.payments[0]!, id: 3, gateway: 'stripe', gatewayRef: 'pi_exp', status: 'expired', paidAt: null },
+      ],
+    });
+    const started = timeline.filter((e) => e.kind === 'payment_started');
+    expect(started.map((e) => ({ gateway: e.gateway, gatewayRef: e.gatewayRef }))).toEqual([
+      { gateway: 'stripe', gatewayRef: 'pi_ok' },
+      { gateway: 'simulator', gatewayRef: 'sim_dec' },
+      { gateway: 'stripe', gatewayRef: 'pi_exp' },
+    ]);
+    expect(timeline.find((e) => e.kind === 'payment_succeeded')).toMatchObject({
+      gateway: 'stripe',
+      gatewayRef: 'pi_ok',
+      detail: 'stripe (pi_ok)',
+    });
+    expect(timeline.find((e) => e.kind === 'payment_declined')).toMatchObject({
+      gateway: 'simulator',
+      gatewayRef: 'sim_dec',
+      detail: 'simulator (sim_dec)',
+    });
+    expect(timeline.find((e) => e.kind === 'payment_expired')).toMatchObject({
+      gateway: 'stripe',
+      gatewayRef: 'pi_exp',
+      detail: 'stripe (pi_exp)',
+    });
+  });
+});
+
+describe('buildOrderTimeline legacy refund rows', () => {
   it('emits refund_failed and refund_succeeded with null timestamps for legacy rows without guessing', () => {
     const t2 = new Date('2027-05-01T12:00:00Z');
     const base = sampleTimelineInput();

@@ -1,4 +1,6 @@
+import { inArray } from 'drizzle-orm';
 import type { Db } from '@/db/client';
+import { orders, refunds } from '@/db/schema';
 import { requireActor } from '@/modules/access';
 import type { Result, Viewer } from '@/modules/identity';
 import {
@@ -29,6 +31,63 @@ export interface AdminRecoveryData {
   failedRefundsPage: RecoveryPageMeta;
   deadJobsPage: RecoveryPageMeta;
   highlightedRefundId?: number | null;
+  deadJobOrderCodes?: Record<number, string>;
+}
+
+const MAX_PG_INT4 = 2_147_483_647;
+
+function toPositiveInt4(value: unknown): number | null {
+  if (typeof value === 'number') {
+    return Number.isInteger(value) && value >= 1 && value <= MAX_PG_INT4 ? value : null;
+  }
+  if (typeof value === 'string' && /^\d+$/.test(value)) {
+    const num = Number(value);
+    return Number.isSafeInteger(num) && num >= 1 && num <= MAX_PG_INT4 ? num : null;
+  }
+  return null;
+}
+
+async function resolveDeadJobOrderCodes(
+  db: Db,
+  deadJobs: readonly DeadOutboxJob[],
+): Promise<Record<number, string>> {
+  const jobOrderId = new Map<number, number>();
+  const jobRefundId = new Map<number, number>();
+  for (const job of deadJobs) {
+    if (!job.payload || typeof job.payload !== 'object') continue;
+    const orderId = toPositiveInt4(job.payload.orderId);
+    if (orderId !== null) {
+      jobOrderId.set(job.id, orderId);
+      continue;
+    }
+    const refundId = toPositiveInt4(job.payload.refundId);
+    if (refundId !== null) jobRefundId.set(job.id, refundId);
+  }
+  const refundIds = [...new Set(jobRefundId.values())];
+  if (refundIds.length > 0) {
+    const refRows = await db
+      .select({ id: refunds.id, orderId: refunds.orderId })
+      .from(refunds)
+      .where(inArray(refunds.id, refundIds));
+    const orderByRefundId = new Map(refRows.map((r) => [r.id, r.orderId]));
+    for (const [jobId, refId] of jobRefundId.entries()) {
+      const oid = orderByRefundId.get(refId);
+      if (oid !== undefined) jobOrderId.set(jobId, oid);
+    }
+  }
+  const orderIds = [...new Set(jobOrderId.values())];
+  if (orderIds.length === 0) return {};
+  const ordRows = await db
+    .select({ id: orders.id, code: orders.code })
+    .from(orders)
+    .where(inArray(orders.id, orderIds));
+  const codeByOrderId = new Map(ordRows.map((o) => [o.id, o.code]));
+  const out: Record<number, string> = {};
+  for (const [jobId, orderId] of jobOrderId.entries()) {
+    const code = codeByOrderId.get(orderId);
+    if (code) out[jobId] = code;
+  }
+  return out;
 }
 
 export interface AdminRecoveryQueryOptions {
@@ -60,6 +119,7 @@ export async function getAdminRecoveryData(
     listFailedRefundsPage(db, { page: refundPage, pageSize: opts.pageSize }),
     listDeadJobsPage(db, { page: opts.jobPage, pageSize: opts.pageSize }),
   ]);
+  const deadJobOrderCodes = await resolveDeadJobOrderCodes(db, jobsRes.items);
   return {
     ok: true,
     value: {
@@ -68,6 +128,7 @@ export async function getAdminRecoveryData(
       failedRefundsPage: { page: refundsRes.page, pages: refundsRes.pages, total: refundsRes.total },
       deadJobsPage: { page: jobsRes.page, pages: jobsRes.pages, total: jobsRes.total },
       highlightedRefundId,
+      deadJobOrderCodes,
     },
   };
 }

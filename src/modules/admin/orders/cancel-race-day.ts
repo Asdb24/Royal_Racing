@@ -6,8 +6,13 @@ import { reconcileCancelledRaceDay, type CancelledRaceDaySummary, type CancelRac
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
 import type { RaceDayStatus } from '../types';
-import { previewCancelRaceDay } from './cancel-race-day-preview';
-import type { AdminCancelRaceDayError, AdminCancelRaceDayResult } from './types';
+import { fetchCancelOrderSnapshot, previewCancelRaceDay } from './cancel-race-day-preview';
+import type {
+  AdminCancelRaceDayError,
+  AdminCancelRaceDayResult,
+  CancelRaceDayExpectedSnapshot,
+  CancelRaceDaySnapshot,
+} from './types';
 
 export { previewCancelRaceDay };
 
@@ -22,10 +27,59 @@ class CancelRaceDayRollbackError extends Error {
   }
 }
 
+function hasInvalidTotalEntry(
+  totals: ReadonlyArray<{ currency: string; amountMinor: number }>,
+): boolean {
+  return totals.some(
+    (t) =>
+      (t.currency !== 'JPY' && t.currency !== 'USD') ||
+      !Number.isSafeInteger(t.amountMinor) ||
+      t.amountMinor < 0,
+  );
+}
+
+function normalizeCurrencyTotals(
+  totals: ReadonlyArray<{ currency: string; amountMinor: number }>,
+): Array<{ currency: string; amountMinor: number }> {
+  return totals
+    .filter((t) => t.amountMinor > 0)
+    .map((t) => ({ currency: t.currency, amountMinor: t.amountMinor }))
+    .sort((a, b) => a.currency.localeCompare(b.currency));
+}
+
+function snapshotsMatch(
+  expected: CancelRaceDayExpectedSnapshot,
+  actual: CancelRaceDaySnapshot,
+): boolean {
+  if (
+    expected.pendingOrders < 0 ||
+    expected.refundableOrders < 0 ||
+    expected.pendingOrders !== actual.pendingOrders ||
+    expected.refundableOrders !== actual.refundableOrders ||
+    hasInvalidTotalEntry(expected.totalsByCurrency)
+  ) {
+    return false;
+  }
+  const expTotals = normalizeCurrencyTotals(expected.totalsByCurrency);
+  const actTotals = normalizeCurrencyTotals(actual.totalsByCurrency);
+  if (expTotals.length !== actTotals.length) return false;
+  for (let i = 0; i < expTotals.length; i += 1) {
+    const e = expTotals[i]!;
+    const a = actTotals[i]!;
+    if (e.currency !== a.currency || e.amountMinor !== a.amountMinor) return false;
+  }
+  return true;
+}
+
 async function beginCancelRaceDayTx(
   tdb: Db,
   actor: Viewer | null,
-  input: { raceDayId: number; confirmVenueName: string; note: string },
+  input: {
+    raceDayId: number;
+    confirmVenueName: string;
+    note: string;
+    expectedSnapshot?: CancelRaceDayExpectedSnapshot;
+  },
 ): Promise<{ actorId: string; prevStatus: RaceDayStatus }> {
   const row = (
     await queryRows<{
@@ -50,10 +104,14 @@ async function beginCancelRaceDayTx(
   if (row.status === 'finished') throw new CancelRaceDayRollbackError('ALREADY_FINISHED');
 
   const typed = input.confirmVenueName.trim();
-  const matchesEn = typed === row.name_en.trim();
-  const matchesJa = row.name_ja !== null && typed === row.name_ja.trim();
-  if (!matchesEn && !matchesJa) {
+  if (typed !== row.name_en.trim() && typed !== row.name_ja?.trim()) {
     throw new CancelRaceDayRollbackError('CONFIRMATION_MISMATCH');
+  }
+  if (input.expectedSnapshot && row.status !== 'cancelled') {
+    const actual = await fetchCancelOrderSnapshot(tdb, Number(row.id));
+    if (!snapshotsMatch(input.expectedSnapshot, actual)) {
+      throw new CancelRaceDayRollbackError({ code: 'PREVIEW_CHANGED', latest: actual });
+    }
   }
 
   await tdb
@@ -109,7 +167,12 @@ async function recordCancelOutcomeAudit(
 export async function adminCancelRaceDay(
   db: Db,
   actor: Viewer | null,
-  input: { raceDayId: number; confirmVenueName: string; note: string },
+  input: {
+    raceDayId: number;
+    confirmVenueName: string;
+    note: string;
+    expectedSnapshot?: CancelRaceDayExpectedSnapshot;
+  },
   hooks?: CancelRaceDayHooks,
 ): Promise<Result<AdminCancelRaceDayResult, AdminCancelRaceDayError>> {
   const preAuth = await requireActor(db, actor, 'admin');

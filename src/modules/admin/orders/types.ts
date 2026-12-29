@@ -1,22 +1,13 @@
 import type { Currency } from '../types';
 
 export type OrderStatus =
-  | 'pending'
-  | 'paid'
-  | 'expired'
-  | 'cancelled'
-  | 'partially_refunded'
-  | 'refunded';
+  | 'pending' | 'paid' | 'expired' | 'cancelled' | 'partially_refunded' | 'refunded';
 
 export type TicketStatus = 'valid' | 'used' | 'cancelled';
 export type PaymentStatus = 'open' | 'succeeded' | 'declined' | 'expired';
 export type RefundStatus = 'queued' | 'sent' | 'succeeded' | 'failed';
 export type RefundReason =
-  | 'customer'
-  | 'admin'
-  | 'race_day_cancelled'
-  | 'late_payment'
-  | 'amount_mismatch';
+  | 'customer' | 'admin' | 'race_day_cancelled' | 'late_payment' | 'amount_mismatch';
 
 export interface AdminOrderFilter {
   q?: string;
@@ -60,6 +51,8 @@ export interface OrderTimelineEvent {
   kind: OrderTimelineEventKind;
   at: Date | null;
   detail: string;
+  gateway?: 'stripe' | 'simulator';
+  gatewayRef?: string;
   amountMinor?: number;
   currency?: Currency;
   status?: string;
@@ -192,13 +185,8 @@ export interface AdminOrderDetail {
 }
 
 export type AdminRefundOrderError =
-  | 'UNAUTHENTICATED'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'NOTE_REQUIRED'
-  | 'NOTE_TOO_LONG'
-  | 'ALREADY_REFUNDED'
-  | 'NOT_REFUNDABLE'
+  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'NOTE_REQUIRED'
+  | 'NOTE_TOO_LONG' | 'ALREADY_REFUNDED' | 'NOT_REFUNDABLE'
   | { code: 'AMOUNT_CHANGED'; latestAmountMinor: number };
 
 export interface AdminRefundOrderResult {
@@ -241,14 +229,24 @@ export interface CancelRaceDayPreview {
   isResuming: boolean;
 }
 
+export interface CancelRaceDayExpectedSnapshot {
+  pendingOrders: number;
+  refundableOrders: number;
+  totalsByCurrency: ReadonlyArray<{ currency: Currency; amountMinor: number }>;
+}
+
+export interface CancelRaceDaySnapshot {
+  pendingOrders: number;
+  refundableOrders: number;
+  refundableTickets: number;
+  activeAddOns: number;
+  totalsByCurrency: CancelRaceDayCurrencyTotal[];
+}
+
 export type AdminCancelRaceDayError =
-  | 'UNAUTHENTICATED'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'NOTE_REQUIRED'
-  | 'NOTE_TOO_LONG'
-  | 'ALREADY_FINISHED'
-  | 'CONFIRMATION_MISMATCH';
+  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'NOTE_REQUIRED'
+  | 'NOTE_TOO_LONG' | 'ALREADY_FINISHED' | 'CONFIRMATION_MISMATCH'
+  | { code: 'PREVIEW_CHANGED'; latest: CancelRaceDaySnapshot };
 
 export interface AdminCancelRaceDayResult {
   raceDayId: number;
@@ -260,11 +258,5 @@ export interface AdminCancelRaceDayResult {
 }
 
 export type AdminRecoveryError =
-  | 'UNAUTHENTICATED'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'NOT_FAILED'
-  | 'NOT_DEAD'
-  | 'REFUND_ALREADY_SUCCEEDED'
-  | 'REFUND_STILL_PENDING'
-  | 'LOOKUP_UNAVAILABLE';
+  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'NOT_FAILED'
+  | 'NOT_DEAD' | 'REFUND_ALREADY_SUCCEEDED' | 'REFUND_STILL_PENDING' | 'LOOKUP_UNAVAILABLE';
