@@ -16,6 +16,7 @@ export interface TicketsShellProps {
   tickets: readonly EnrichedTicketItem[];
   nowIso: string;
   locale: Locale;
+  initialCancelled?: { code: string; refundMinor: number };
 }
 
 type FilterValue = 'all' | TicketGroupKey;
@@ -60,12 +61,28 @@ function TicketFilterBar({
   );
 }
 
-export function TicketsShell({ tickets, nowIso, locale }: TicketsShellProps) {
+function resolveInitialBanner(
+  tickets: readonly EnrichedTicketItem[],
+  initialCancelled: TicketsShellProps['initialCancelled'],
+  locale: Locale,
+  formatSuccess: (values: { code: string; amount: string }) => string,
+): string {
+  if (!initialCancelled) return '';
+  const currency = tickets.find((item) => item.code === initialCancelled.code)?.currency ?? 'USD';
+  return formatSuccess({
+    code: initialCancelled.code,
+    amount: formatMoney(initialCancelled.refundMinor, currency, locale),
+  });
+}
+
+export function TicketsShell({ tickets, nowIso, locale, initialCancelled }: TicketsShellProps) {
   const t = useTranslations('tickets');
   const [filter, setFilter] = useState<FilterValue>('all');
   const [isOffline, setIsOffline] = useState(false);
   const [cancelledNow, setCancelledNow] = useState<Record<string, number>>({});
-  const [statusBanner, setStatusBanner] = useState('');
+  const [statusBanner, setStatusBanner] = useState(() =>
+    resolveInitialBanner(tickets, initialCancelled, locale, (v) => t('cancelDialog.successMessage', v)),
+  );
   const statusBannerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -140,11 +157,13 @@ export function TicketsShell({ tickets, nowIso, locale }: TicketsShellProps) {
         {statusBanner}
       </div>
 
-      {isOffline ? (
-        <div role="status" className="rounded-[6px] border-2 border-ink bg-surface px-4 py-3 text-base font-medium text-ink">
-          {t('offlineNotice')}
-        </div>
-      ) : null}
+      <div
+        role="status"
+        aria-live="polite"
+        className={isOffline ? 'rounded-[6px] border-2 border-ink bg-surface px-4 py-3 text-base font-medium text-ink' : 'sr-only'}
+      >
+        {isOffline ? t('offlineNotice') : ''}
+      </div>
 
       {tickets.length === 0 ? (
         <section className="rounded-[8px] border border-rule bg-surface p-8">

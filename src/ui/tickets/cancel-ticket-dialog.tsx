@@ -8,11 +8,12 @@ import {
 } from '@/app/[locale]/tickets/action-types';
 import { cancelTicketAction } from '@/app/[locale]/tickets/actions';
 import type { EnrichedTicketItem } from '@/app/[locale]/tickets/ticket-page-data';
+import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import { standNameKey } from '@/lib/stand-names';
 import type { TicketRefundQuote } from '@/modules/tickets';
-import { Button } from '@/ui/button';
+import { Button, buttonClasses } from '@/ui/button';
 
 export interface CancelTicketDialogProps {
   ticket: EnrichedTicketItem;
@@ -141,9 +142,19 @@ export function CancelTicketDialog({ ticket, locale, onCancelled }: CancelTicket
 
   return (
     <>
-      <Button type="button" variant="quiet" onClick={() => dialogRef.current?.showModal()}>
+      <Link
+        href={`/tickets/${encodeURIComponent(ticket.code)}/cancel`}
+        className={buttonClasses('quiet')}
+        onClick={(event) => {
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+          }
+          event.preventDefault();
+          dialogRef.current?.showModal();
+        }}
+      >
         {t('cancelButton')}
-      </Button>
+      </Link>
 
       <dialog
         ref={dialogRef}
