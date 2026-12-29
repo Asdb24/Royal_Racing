@@ -30,9 +30,6 @@ export const UNRESOLVED_IP_RULES: Readonly<Record<string, QuotaRule>> = {
   '/sign-up/email': { windowMs: 60_000, max: 20 },
   '/request-password-reset': { windowMs: 60_000, max: 5 },
   '/send-verification-email': { windowMs: 60_000, max: 5 },
-  '/reset-password': { windowMs: 60_000, max: 5 },
-  '/change-password': { windowMs: 60_000, max: 5 },
-  '/delete-user': { windowMs: 60_000, max: 5 },
 };
 
 interface RateLimitRule {

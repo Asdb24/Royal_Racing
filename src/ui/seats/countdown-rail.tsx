@@ -162,6 +162,8 @@ export function CountdownRail({
       lastMilestoneRef.current = 'five_min';
       expiredForKeyRef.current = null;
     } else if (startSecs > 0) {
+      // A hold that came back, or a new short one, still has its last minutes to announce.
+      if (lastMilestoneRef.current === 'expired') lastMilestoneRef.current = null;
       expiredForKeyRef.current = null;
     }
 

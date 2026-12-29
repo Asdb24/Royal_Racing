@@ -94,8 +94,7 @@ function isNavigatingLinkClick(event: MouseEvent): boolean {
   }
   if (typeof Element === 'undefined' || !(event.target instanceof Element)) return false;
   const link = event.target.closest('a[href]');
-  if (!link) return false;
-  if (link.hasAttribute('download')) return false;
+  if (!link || link.hasAttribute('download')) return false;
   const target = link.getAttribute('target');
   if (target && target !== '_self') return false;
   const href = (link.getAttribute('href') ?? '').trim().toLowerCase();
@@ -113,9 +112,10 @@ function isNavigatingLinkClick(event: MouseEvent): boolean {
 
 /** A link to exactly this address opens nothing new, so what was typed must stay. */
 function isCurrentAddress(href: string): boolean {
-  const { origin, pathname, search } = new URL(href, window.location.href);
-  const current = window.location;
-  return origin === current.origin && pathname === current.pathname && search === current.search;
+  const { href: base, origin, pathname, search } = window.location;
+  if (!URL.canParse(href, base)) return true;
+  const target = new URL(href, base);
+  return target.origin === origin && target.pathname === pathname && target.search === search;
 }
 
 function createSyncHandlers(

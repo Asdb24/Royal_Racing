@@ -51,6 +51,16 @@ describe('proxy with the real next-intl middleware', () => {
     expect(response.headers.get('location')).toBeNull();
   });
 
+  it('takes the language from the address, not from a header a visitor sends', async () => {
+    const response = await proxy(
+      new NextRequest('http://localhost:3170/vi/venues/tokyo', {
+        headers: { 'x-next-intl-locale': 'ja', 'x-rr-locale': 'ja' },
+      }),
+    );
+    expect(response.headers.get('x-middleware-request-x-next-intl-locale')).not.toBe('ja');
+    expect(response.headers.get('x-middleware-request-x-rr-locale')).toBe('vi');
+  });
+
   it('drops internal headers a visitor sends to /api', async () => {
     const response = await proxy(
       new NextRequest('http://localhost:3170/api/nonexistent', {

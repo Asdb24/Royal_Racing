@@ -91,7 +91,7 @@ export async function FeaturedDaysSection({
         />
       ) : (
         <Reveal as="ul" variant="rise" stagger className="list-none border-b border-rule p-0">
-          {days.map((day) => (
+          {days.map((day, index) => (
             <li key={day.raceSlug} className="border-t border-rule">
               <Link
                 href={`/race-days/${day.raceDaySlug}`}
@@ -129,7 +129,7 @@ export async function FeaturedDaysSection({
                     direction={day.direction}
                     size="mini"
                     decorative
-                    transitionSlug={day.venueSlug}
+                    transitionSlug={days.findIndex((d) => d.venueSlug === day.venueSlug) === index ? day.venueSlug : undefined}
                     className="w-[84px] min-[900px]:w-[112px] min-[1100px]:w-[120px]"
                   />
                 </div>

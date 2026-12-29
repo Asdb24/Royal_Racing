@@ -12,8 +12,16 @@ export function KeepEarlyInput() {
 
   useLayoutEffect(() => {
     const scope = marker.current?.parentElement;
+    if (!scope) return;
+    const replay = captureEarlyInput(scope);
+    let cancelled = false;
     // Outside the commit, so each replayed change is rendered before the next one.
-    if (scope) queueMicrotask(captureEarlyInput(scope));
+    queueMicrotask(() => {
+      if (!cancelled) replay();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return <span ref={marker} hidden />;
