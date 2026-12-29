@@ -8,10 +8,12 @@ function noHold() {
   return { order: null, serverTime: new Date().toISOString() };
 }
 
-export async function loadActiveHoldForViewer(): Promise<{
+interface ActiveHold {
   order: SerializedHeldOrder | null;
   serverTime: string;
-}> {
+}
+
+export async function loadActiveHoldForViewer(): Promise<ActiveHold> {
   const hdrs = await headers();
   if (isHoldBarHiddenPath(hdrs.get('x-rr-pathname'))) {
     return noHold();
@@ -21,6 +23,16 @@ export async function loadActiveHoldForViewer(): Promise<{
     return noHold();
   }
 
+  try {
+    return await readActiveHold(hdrs);
+  } catch (error) {
+    // The bar sits in the layout of every page: without it the page still works.
+    console.error('Hold bar could not load:', error instanceof Error ? error.message : error);
+    return noHold();
+  }
+}
+
+async function readActiveHold(hdrs: Headers): Promise<ActiveHold> {
   const [{ db, queryRows }, { getViewer }, { getActiveOrder, getLimits }] = await Promise.all([
     import('@/db/client'),
     import('@/modules/identity'),

@@ -190,11 +190,6 @@
     "source": {
       "label": "Source",
       "opensNewTab": "(opens in a new tab)"
-    },
-    "states": {
-      "retry": "Try again",
-      "loadErrorTitle": "Could not load data",
-      "loadErrorBody": "The service could not be reached right now. Wait a moment and try again."
     }
   }
 }
