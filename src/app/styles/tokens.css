@@ -8,6 +8,8 @@
   --color-field: #6F8077;
   --color-rule: #D8DED8;
   --color-finish: #9E1B1E;
+  --text-xs: max(16px, 0.9rem);
+  --text-sm: max(16px, 0.9rem);
   --font-sans: var(--font-familjen-grotesk), ui-sans-serif, system-ui, sans-serif;
 }
 
