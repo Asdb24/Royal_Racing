@@ -148,6 +148,7 @@ export default async function HorsesPage({
         <CatalogFilterForm
           action="/horses"
           flipListId="horses"
+          page={paginated.page}
           heading={t('filters.heading')}
           fields={fields}
           activeSecondaryCount={activeSecondaryCount}
@@ -157,7 +158,7 @@ export default async function HorsesPage({
           className="mt-4 min-[768px]:mt-8"
         />
 
-        <p role="status" aria-live="polite" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
+        <p role="status" aria-live="polite" aria-atomic="true" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
           {paginated.total === 0
             ? t('resultsCountEmpty')
             : t('resultsCount', {
@@ -172,7 +173,12 @@ export default async function HorsesPage({
             className="mt-6"
             title={t('emptyTitle')}
             body={t('emptyBody')}
-            action={{ href: '/horses', label: t('backToList'), variant: 'quiet' }}
+            action={{
+              href: '/horses',
+              label: t('backToList'),
+              variant: 'quiet',
+              focusIntent: { kind: 'search' },
+            }}
           />
         ) : (
           <HorseList horses={paginated.items} locale={locale} />

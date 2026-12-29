@@ -92,10 +92,18 @@ test('sticky month heading switches and map markers light up by active month on 
   const monthCount = await months.count();
   expect(monthCount).toBeGreaterThan(1);
   const firstMonth = await root.getAttribute('data-active-month');
+  const firstMarkers = await page.locator('[data-map-venue][data-month-hit="true"]').evaluateAll((els) =>
+    els.map((el) => el.getAttribute('data-map-venue') ?? '').sort(),
+  );
   await months.nth(monthCount - 1).locator('h3').scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
   const laterMonth = await root.getAttribute('data-active-month');
+  const laterMarkers = await page.locator('[data-map-venue][data-month-hit="true"]').evaluateAll((els) =>
+    els.map((el) => el.getAttribute('data-map-venue') ?? '').sort(),
+  );
   expect(laterMonth).not.toBe(firstMonth);
+  expect(laterMarkers.length).toBeGreaterThan(0);
+  expect(laterMarkers).not.toEqual(firstMarkers);
 });
 
 test('scroll effects cost almost nothing on /season under 4x CPU throttle', async ({ browser }) => {
@@ -120,6 +128,84 @@ test('a slow device shows rows at once in a fast scroll instead of animating the
     }
   });
   await expect(page.locator('.rr-season-row[data-season-visible="skip"]').last()).toBeAttached();
+  await expect(page.locator('.rr-season-row[data-season-visible="1"]')).toHaveCount(0);
+});
+
+test('dropped frames at moderate 40px steps skip animations while smooth 40px steps animate (C28)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/season?view=all', { waitUntil: 'networkidle' });
+  await waitForMotionReady(page);
+  await page.evaluate(async () => {
+    for (let y = 0; y <= 600; y += 40) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  await page.waitForTimeout(150);
+  expect(await page.locator('.rr-season-row[data-season-visible="1"]').count()).toBeGreaterThan(0);
+
+  await page.goto('/season?view=all', { waitUntil: 'networkidle' });
+  await waitForMotionReady(page);
+  await page.evaluate(async () => {
+    for (let y = 0; y <= 900; y += 40) {
+      window.scrollTo(0, y);
+      const frameEnd = performance.now() + 50;
+      while (performance.now() < frameEnd);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  await expect(page.locator('.rr-season-row[data-season-visible="skip"]').first()).toBeAttached();
+  await expect(page.locator('.rr-season-row[data-season-visible="1"]')).toHaveCount(0);
+});
+
+test('rows animate on 100px wheel notches, Space key, and after an anchor jump (C9 / C14)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/season?view=all', { waitUntil: 'networkidle' });
+  await waitForMotionReady(page);
+  for (let i = 0; i < 6; i += 1) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(450);
+  }
+  expect(await page.locator('.rr-season-row[data-season-visible="1"]').count()).toBeGreaterThan(0);
+  expect(await page.locator('.rr-season-row[data-season-visible="skip"]').count()).toBe(0);
+
+  await page.goto('/season?view=all', { waitUntil: 'networkidle' });
+  await waitForMotionReady(page);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(500);
+  expect(await page.locator('.rr-season-row[data-season-visible="1"]').count()).toBeGreaterThan(0);
+
+  await page.evaluate(() => window.scrollTo(0, 2400));
+  await page.waitForTimeout(250);
+  const animatedBefore = await page.locator('.rr-season-row[data-season-visible="1"]').count();
+  expect(await page.locator('.rr-season-row[data-season-visible="skip"]').count()).toBeGreaterThan(0);
+  for (let i = 0; i < 12; i += 1) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(120);
+  }
+  await page.waitForTimeout(250);
+  expect(await page.locator('.rr-season-row[data-season-visible="1"]').count()).toBeGreaterThan(animatedBefore);
+
+  // C14: Stop motion freezes animated rows and removes --rr-row-slot from them
+  const animatedIndices = await page.locator('.rr-season-row').evaluateAll((els) =>
+    els.flatMap((el, idx) => (el.getAttribute('data-season-visible') === '1' ? [idx] : [])),
+  );
+  expect(animatedIndices.length).toBeGreaterThan(0);
+  await page.getByText('Stop motion', { exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  await expect(page.locator('.rr-season-row[data-season-visible="1"]')).toHaveCount(0);
+  const frozenState = await page.locator('.rr-season-row').evaluateAll(
+    (els, indices) =>
+      indices.map((idx) => ({
+        visible: els[idx]?.getAttribute('data-season-visible') ?? null,
+        hasSlot: Boolean(els[idx]?.getAttribute('style')?.includes('--rr-row-slot')),
+      })),
+    animatedIndices,
+  );
+  expect(frozenState.every((s) => s.visible === 'skip' && !s.hasSlot)).toBe(true);
+
+  await page.getByText('Stop motion', { exact: true }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'off');
   await expect(page.locator('.rr-season-row[data-season-visible="1"]')).toHaveCount(0);
 });
 

@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 
@@ -201,28 +203,7 @@ it('keeps translucent sticky header at WCAG AAA 7:1 over darkest content underne
   expect(css).toMatch(/scroll-padding-top:\s*var\(--rr-header-offset/);
 });
 
-function countEffectiveCssLines(relPath: string): number {
-  const abs = path.resolve(process.cwd(), relPath);
-  if (!existsSync(abs)) {
-    throw new Error(`Missing CSS file: ${relPath}`);
-  }
-  const source = readFileSync(abs, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  return source.split(/\r?\n/).filter((line) => line.trim().length > 0).length;
-}
-
-it('splits oversized CSS files to 250 effective lines or fewer (M15)', () => {
-  const splitFiles = [
-    'src/app/styles/motion.css',
-    'src/app/styles/motion-scenes.css',
-    'src/app/styles/header.css',
-    'src/app/styles/header-popover.css',
-    'src/ui/timeline/timeline.css',
-    'src/ui/timeline/timeline-motion.css',
-  ];
-  for (const file of splitFiles) {
-    const count = countEffectiveCssLines(file);
-    expect(count, `${file} has ${count} effective lines`).toBeLessThanOrEqual(250);
-  }
+it('loads the CSS files that were split off (M15)', () => {
   const globals = readFileSync(path.resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
   expect(globals).toContain('./styles/header-popover.css');
   expect(globals).toContain('./styles/motion-scenes.css');
@@ -263,4 +244,51 @@ it('unsticks header on short viewports (L8) and fixes forced-colors nav borders 
   const headerNav = readFileSync(path.resolve(process.cwd(), 'src/ui/header-nav.tsx'), 'utf8');
   expect(headerNav).not.toContain('border-t-2');
   expect(headerNav).toContain('pt-[2px]');
+});
+
+it('counts /* inside CSS strings as effective lines in check-css-lines.mjs (C25)', () => {
+  const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'rr-css-lines-'));
+  try {
+    const srcDir = path.join(tempRoot, 'src');
+    mkdirSync(srcDir, { recursive: true });
+    const lines = [
+      '.marker-start::before { content: "/*"; }',
+      ...Array.from({ length: 260 }, (_, idx) => `.rule-${idx + 1} { color: red; }`),
+      '.marker-end::after { content: "*/"; }',
+    ];
+    writeFileSync(path.join(srcDir, 'string-comment.css'), `${lines.join('\n')}\n`, 'utf8');
+    const scriptPath = path.resolve(process.cwd(), 'scripts/check-css-lines.mjs');
+    const result = spawnSync(process.execPath, [scriptPath], {
+      cwd: tempRoot,
+      encoding: 'utf8',
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('262 effective lines');
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
+});
+
+it('keeps line breaks around comments and ignores escaped quotes in check-css-lines.mjs (SRV-4)', () => {
+  const tempRoot = mkdtempSync(path.join(os.tmpdir(), 'rr-css-lines-'));
+  try {
+    mkdirSync(path.join(tempRoot, 'src'), { recursive: true });
+    const css = [
+      '.a { color: red; } /* first',
+      'second */ .b { color: red; }',
+      ".it\\'s { color: red; }",
+      '/* five',
+      'comment',
+      'lines */',
+      ...Array.from({ length: 248 }, (_, idx) => `.rule-${idx} { color: red; }`),
+    ].join('\n');
+    writeFileSync(path.join(tempRoot, 'src/mixed.css'), css, 'utf8');
+    const result = spawnSync(process.execPath, [path.resolve(process.cwd(), 'scripts/check-css-lines.mjs')], {
+      cwd: tempRoot,
+      encoding: 'utf8',
+    });
+    expect(result.stderr).toContain('251 effective lines');
+  } finally {
+    rmSync(tempRoot, { recursive: true, force: true });
+  }
 });

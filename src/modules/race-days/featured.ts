@@ -49,6 +49,7 @@ async function fetchFeaturedCandidates(db: Db, nowIso: string) {
         inArray(venues.status, ['active', 'seasonal']),
         notInArray(raceDays.status, ['draft', 'cancelled', 'closed', 'finished']),
         sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
+        sql`EXISTS (SELECT 1 FROM ${raceDayStands} WHERE ${raceDayStands.raceDayId} = ${raceDays.id})`,
       ),
     )
     .orderBy(asc(raceSeries.featuredRank), asc(raceDays.onDate), asc(races.id));

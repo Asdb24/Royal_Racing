@@ -19,9 +19,10 @@ import {
 } from './race-series';
 import { DryRunRollback, logImports, runRetireTx } from './retire-run';
 import { validateMaxRetireOption } from './retire-safety';
-import { planSeasons, readSeasons, validateSeasonRefs, type VenueRefMeta } from './seasons';
+import { planSeasons, readSeasons, validateSeasonRefs } from './seasons';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents, validateVenueEventRefs } from './venue-events';
+import { buildVenueRefMaps, missingRaceKeys } from './venue-transitions';
 import { planVenues, readVenues, validateVenueTransitions, type ExistingVenues } from './venues';
 
 const IMPORTER_LOCK_KEY = 728391045;
@@ -58,28 +59,6 @@ function pushSimpleReport(
   if (plan) {
     reports.push({ file, added: plan.added, changed: plan.changed, missing: plan.missing });
   }
-}
-
-function buildVenueRefMaps(
-  existingVenues: ExistingVenues | null,
-  incomingVenues: LoadedImportData['venues'],
-  retireMissing: boolean,
-) {
-  const replace = retireMissing && incomingVenues !== null;
-  const countryBySlug = new Map(replace ? [] : (existingVenues?.countryBySlug ?? []));
-  const timezoneBySlug = new Map(replace ? [] : (existingVenues?.timezoneBySlug ?? []));
-  const venueMetaBySlug = new Map<string, VenueRefMeta>();
-  if (!replace && existingVenues) {
-    for (const [slug, v] of existingVenues.bySlug) {
-      venueMetaBySlug.set(slug, { status: v.status, disciplines: v.disciplines });
-    }
-  }
-  for (const row of incomingVenues ?? []) {
-    countryBySlug.set(row.data.slug, row.data.country);
-    timezoneBySlug.set(row.data.slug, row.data.timezone);
-    venueMetaBySlug.set(row.data.slug, { status: row.data.status, disciplines: row.data.discipline });
-  }
-  return { countryBySlug, timezoneBySlug, venueMetaBySlug };
 }
 
 async function loadAndValidateContext(
@@ -133,6 +112,46 @@ async function loadAndValidateContext(
   return { existingVenues, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
 }
 
+async function planVenueAndSeasonEntities(
+  db: Db,
+  data: LoadedImportData,
+  ctx: BaseContext,
+  nowIso: string | undefined,
+  fileReports: FileImportReport[],
+  retireMissing: boolean,
+) {
+  const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
+  pushSimpleReport(fileReports, 'venues.csv', venuePlan);
+
+  const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
+  const seasonPlan = existingSeasons
+    ? await planSeasons(
+        db,
+        existingSeasons,
+        data.seasonFiles,
+        ctx.timezoneBySlug,
+        nowIso,
+        ctx.existingVenues?.timezoneBySlug,
+      )
+    : null;
+  if (venuePlan && ctx.existingVenues) {
+    const venueErrors = await validateVenueTransitions(
+      db,
+      venuePlan,
+      ctx.existingVenues,
+      nowIso ?? new Date().toISOString(),
+      {
+        seasonFiles: data.seasonFiles,
+        existingSeasons,
+        retiringRaceKeys: retireMissing ? missingRaceKeys(seasonPlan) : new Set(),
+      },
+    );
+    if (venueErrors.length > 0) throw new Error(venueErrors.join('\n'));
+  }
+  if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
+  return { venuePlan, existingSeasons, seasonPlan };
+}
+
 async function planAllEntities(
   db: Db,
   data: LoadedImportData,
@@ -143,18 +162,14 @@ async function planAllEntities(
   const ctx = await loadAndValidateContext(db, data, retireMissing);
   const fileReports: FileImportReport[] = [];
 
-  const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
-  if (venuePlan && ctx.existingVenues) {
-    const venueErrors = await validateVenueTransitions(db, venuePlan, ctx.existingVenues, nowIso ?? new Date().toISOString());
-    if (venueErrors.length > 0) throw new Error(venueErrors.join('\n'));
-  }
-  pushSimpleReport(fileReports, 'venues.csv', venuePlan);
-
-  const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
-  const seasonPlan = existingSeasons
-    ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, nowIso)
-    : null;
-  if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
+  const { venuePlan, existingSeasons, seasonPlan } = await planVenueAndSeasonEntities(
+    db,
+    data,
+    ctx,
+    nowIso,
+    fileReports,
+    retireMissing,
+  );
 
   const raceSeriesPlan =
     data.raceSeries && ctx.existingSeriesMeta

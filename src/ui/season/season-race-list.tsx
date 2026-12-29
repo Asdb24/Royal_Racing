@@ -51,6 +51,7 @@ export function SeasonRaceList({
             href: resetHref,
             label: t('clearFilters'),
             variant: 'primary',
+            focusIntent: { kind: 'search' },
           }}
           secondaryAction={
             params.view === 'all'
@@ -59,6 +60,7 @@ export function SeasonRaceList({
                   href: buildSeasonHref(params, { view: 'all', page: 1 }),
                   label: t('viewAllDates'),
                   variant: 'quiet',
+                  focusIntent: { kind: 'search' },
                 }
           }
         />

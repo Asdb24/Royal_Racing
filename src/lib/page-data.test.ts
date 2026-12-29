@@ -154,6 +154,13 @@ describe('page-data', () => {
     expect(revalidateContentTags()).toEqual(['races', 'venues', 'horses']);
     expect(revalidatedCalls).toHaveLength(3);
   });
+
+  it('also forgets which addresses exist', async () => {
+    const [{ revalidateContentTags }, cache] = await Promise.all([import('./page-data'), import('./entity-exists-cache')]);
+    cache.rememberEntityExists('venues/new', false, cache.entityExistsGeneration());
+    revalidateContentTags(['venues']);
+    expect(cache.readEntityExists('venues/new')).toBeUndefined();
+  });
 });
 
 describe('page-data cache poisoning protection', () => {

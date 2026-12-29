@@ -37,6 +37,8 @@ const databaseEnvSchema = z.object({
     .refine(isPostgresUrl, 'DATABASE_URL must be a valid postgres:// or postgresql:// URL'),
 });
 
+const MIN_REVALIDATE_SECRET_LENGTH = 32;
+
 function normalizeOptionalSecret(value: unknown): unknown {
   if (typeof value !== 'string') return value;
   const trimmed = value.trim();
@@ -50,7 +52,16 @@ const envSchema = databaseEnvSchema.extend({
     .min(1, 'SITE_URL is required')
     .refine(isSiteUrl, 'SITE_URL must be a valid http:// or https:// origin without path, credentials, query, or hash')
     .transform((value) => value.replace(/\/+$/, '')),
-  REVALIDATE_SECRET: z.preprocess(normalizeOptionalSecret, z.string().min(1).optional()),
+  REVALIDATE_SECRET: z.preprocess(
+    normalizeOptionalSecret,
+    z
+      .string()
+      .min(
+        MIN_REVALIDATE_SECRET_LENGTH,
+        `REVALIDATE_SECRET must be at least ${MIN_REVALIDATE_SECRET_LENGTH} characters`,
+      )
+      .optional(),
+  ),
 });
 
 export type DatabaseEnv = z.infer<typeof databaseEnvSchema>;
@@ -62,7 +73,7 @@ export function readRevalidateSecret(source: EnvSource = process.env): string | 
   const raw = source.REVALIDATE_SECRET;
   if (typeof raw !== 'string') return undefined;
   const trimmed = raw.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
+  return trimmed.length >= MIN_REVALIDATE_SECRET_LENGTH ? trimmed : undefined;
 }
 
 function parseWith<T>(schema: z.ZodType<T>, source: EnvSource): T {

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
+import { raceDayLockCutoffDate } from './race-day-lock';
 import type { VenueRecord } from './venues';
 
 export interface TimezoneChange {
@@ -24,12 +25,14 @@ export async function recalculateVenueTimezones(
     const venue = venueBySlug.get(slug);
     if (!venue) continue;
 
+    const cutoff = raceDayLockCutoffDate(change.oldTimezone, change.newTimezone, nowIso);
+
     await tx.execute(sql`
       UPDATE race_days
       SET first_race_at = (first_race_at AT TIME ZONE ${change.oldTimezone}) AT TIME ZONE ${change.newTimezone}
       WHERE venue_id = ${venue.id}::int
         AND status <> 'finished'
-        AND on_date >= (${nowIso}::timestamptz AT TIME ZONE ${change.newTimezone})::date
+        AND on_date >= ${cutoff}::date
     `);
 
     await tx.execute(sql`
@@ -39,7 +42,7 @@ export async function recalculateVenueTimezones(
       WHERE races.race_day_id = race_days.id
         AND race_days.venue_id = ${venue.id}::int
         AND race_days.status <> 'finished'
-        AND race_days.on_date >= (${nowIso}::timestamptz AT TIME ZONE ${change.newTimezone})::date
+        AND race_days.on_date >= ${cutoff}::date
         AND races.starts_at IS NOT NULL
     `);
   }

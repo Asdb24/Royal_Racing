@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMonthHeading } from '@/lib/dates';
 import { formatNumber } from '@/lib/numbers';
 import { buildSeasonFilterChips, type SeasonQueryParams } from '@/lib/season-params';
 import { formatRegion } from '@/ui/courses/region-names';
+import { FilterFocusLink } from '@/ui/filter-focus-link';
 
 export function SeasonActiveSummary({
   params,
@@ -48,7 +48,7 @@ export function SeasonActiveSummary({
 
   return (
     <div className="mb-3 space-y-2">
-      <p role="status" className="text-base font-medium text-ink tabular-nums">
+      <p role="status" aria-live="polite" aria-atomic="true" className="text-base font-medium text-ink tabular-nums">
         {total === 0
           ? t('count', { count: 0 })
           : t('showingRange', { start: rangeStart, end: rangeEnd, total: formatNumber(total, locale) })}
@@ -56,18 +56,20 @@ export function SeasonActiveSummary({
 
       {chips.length > 0 ? (
         <ul aria-label={t('filters.activeLabel')} className="flex list-none flex-wrap gap-2 p-0">
-          {chips.map((chip) => (
+          {chips.map((chip, index) => (
             <li key={chip.key}>
-              <Link
+              <FilterFocusLink
                 href={chip.removeHref}
-                aria-label={t('filters.removeChip', { label: chip.label })}
+                focusIntent={{ kind: 'chip', index }}
+                chipMarker
+                ariaLabel={t('filters.removeChip', { label: chip.label })}
                 className="inline-flex min-h-[44px] max-w-full min-w-0 items-center gap-2 rounded-[6px] border border-ink bg-mist px-3 py-1 text-[0.92rem] font-medium text-ink no-underline hover:bg-surface"
               >
                 <span className="min-w-0 break-words">{chip.label}</span>
                 <span aria-hidden="true" className="font-semibold">
                   ×
                 </span>
-              </Link>
+              </FilterFocusLink>
             </li>
           ))}
         </ul>

@@ -6,6 +6,7 @@ import { executeRetirements } from './retire-exec';
 import { checkRetireThresholds, loadMainRaceByDay } from './retire-safety';
 import { buildRetireTargets } from './retire-targets';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
+import { assertNoFutureOnSaleDays } from './venues';
 
 export class DryRunRollback extends Error {
   readonly report: ImportReport;
@@ -33,6 +34,16 @@ export async function logImports(
   );
 }
 
+function nothingWritten(planned: PlannedImport): FileImportReport[] {
+  return planned.fileReports.map((rep) => ({
+    file: rep.file,
+    added: 0,
+    changed: 0,
+    missing: rep.missing,
+    retired: [],
+  }));
+}
+
 export async function runRetireTx(
   tdb: Db,
   data: LoadedImportData,
@@ -43,13 +54,7 @@ export async function runRetireTx(
 ): Promise<ImportReport> {
   const thresholdBlocks = checkRetireThresholds(planned, maxRetire);
   if (thresholdBlocks.length > 0) {
-    const abortedFiles = planned.fileReports.map((rep) => ({
-      file: rep.file,
-      added: 0,
-      changed: 0,
-      missing: rep.missing,
-      retired: [],
-    }));
+    const abortedFiles = nothingWritten(planned);
     if (write) await logImports(tdb, abortedFiles, false);
     return { files: abortedFiles, ok: false, blocked: thresholdBlocks };
   }
@@ -63,25 +68,26 @@ export async function runRetireTx(
   await writeAllEntities(tdb, data, planned, nowIso, {
     skipImportsLog: true,
     clearMissingSeriesMeta: true,
+    skipVenueStatusCheck: true,
   });
-  const blocked = await executeRetirements(tdb, targets, mainRaceByDay);
+  const blocked = await executeRetirements(tdb, targets, mainRaceByDay, {
+    nowIso,
+    oldTimezoneBySlug: planned.existingVenues?.timezoneBySlug,
+  });
 
   if (blocked.length > 0) {
     if (write) {
       await tdb.execute(sql`ROLLBACK TO SAVEPOINT rr_retire_import`);
       await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
     }
-    const abortedFiles = planned.fileReports.map((rep) => ({
-      file: rep.file,
-      added: 0,
-      changed: 0,
-      missing: rep.missing,
-      retired: [],
-    }));
+    const abortedFiles = nothingWritten(planned);
     if (write) await logImports(tdb, abortedFiles, false);
     return { files: abortedFiles, ok: false, blocked };
   }
 
+  if (planned.venuePlan && planned.existingVenues) {
+    await assertNoFutureOnSaleDays(tdb, planned.venuePlan, planned.existingVenues, nowIso);
+  }
   if (write) await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
   const reportsWithRetired = planned.fileReports.map((rep) => ({
     ...rep,

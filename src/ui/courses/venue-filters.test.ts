@@ -94,6 +94,12 @@ describe('parseVenueFilters', () => {
     expect(parsed.q?.isWellFormed()).toBe(true);
     expect(parsed.q).toBe(`${'a'.repeat(79)}🏇`);
   });
+
+  it('C5: normalizes whitespace and NFKC in region via sanitizeTextInput', () => {
+    expect(parseVenueFilters({ region: 'New   York' }).region).toBe('New York');
+    expect(parseVenueFilters({ region: 'Ｎｅｗ　Ｙｏｒｋ' }).region).toBe('New York');
+    expect(parseVenueFilters({ region: '   ' }).region).toBeUndefined();
+  });
 });
 
 describe('filterVenues', () => {
