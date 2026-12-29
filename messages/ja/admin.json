@@ -609,7 +609,7 @@
       "staleHeading": "他の管理者が先に更新しました",
       "staleBody": "入力した内容は保持されています。最新の保存内容を確認し、必要に応じて再読み込みしてから保存してください。",
       "venuesPage": {
-        "metaTitle": "競馬場管理 · Royal Racing",
+        "metaTitle": "競馬場 · 管理 · Royal Racing",
         "metaDescription": "競馬場と歴史年表の検索・追加・編集を行います。",
         "heading": "競馬場管理",
         "intro": "競馬場と歴史出来事を編集できます。ページアドレスは作成後に変更できません。",
@@ -618,29 +618,29 @@
         "impactOrders": "既存チケットと終了済み開催日の時刻は変わりません。"
       },
       "venuesNew": {
-        "metaTitle": "競馬場を追加 · Royal Racing",
+        "metaTitle": "競馬場を追加 · 管理 · Royal Racing",
         "metaDescription": "新しい競馬場を登録します。",
         "heading": "競馬場を追加",
         "intro": "新しい競馬場を登録します。標準スタンドと座席も自動で作成されます。"
       },
       "venuesEdit": {
-        "metaTitle": "競馬場を編集 · Royal Racing",
+        "metaTitle": "競馬場を編集 · 管理 · Royal Racing",
         "metaDescription": "競馬場と歴史出来事を編集します。",
         "intro": "保存すると公開ページにすぐ反映されます。削除ボタンはありません。"
       },
       "eventsNew": {
-        "metaTitle": "歴史出来事を追加 · Royal Racing",
+        "metaTitle": "歴史出来事を追加 · 管理 · Royal Racing",
         "metaDescription": "出典付きの歴史出来事を追加します。",
         "heading": "歴史出来事を追加",
         "intro": "認証情報を含まない有効なhttp/https出典URLが必須です。"
       },
       "eventsEdit": {
-        "metaTitle": "歴史出来事を編集 · Royal Racing",
+        "metaTitle": "歴史出来事を編集 · 管理 · Royal Racing",
         "metaDescription": "出典付きの歴史出来事を編集します。",
         "intro": "3言語の内容を更新できます。保存後すぐに公開ページへ反映されます。"
       },
       "horsesPage": {
-        "metaTitle": "競走馬管理 · Royal Racing",
+        "metaTitle": "競走馬 · 管理 · Royal Racing",
         "metaDescription": "競走馬プロフィールの検索・追加・編集を行います。",
         "heading": "競走馬管理",
         "intro": "競走馬と通算成績を管理します。ページアドレスは変更できません。",
@@ -649,18 +649,18 @@
         "impactOrders": "既存の注文やチケットには影響しません。"
       },
       "horsesNew": {
-        "metaTitle": "競走馬を追加 · Royal Racing",
+        "metaTitle": "競走馬を追加 · 管理 · Royal Racing",
         "metaDescription": "競走馬を登録します。",
         "heading": "競走馬を追加",
         "intro": "出典URLと勝負服のカラーコード（#RRGGBB）を入力してください。"
       },
       "horsesEdit": {
-        "metaTitle": "競走馬を編集 · Royal Racing",
+        "metaTitle": "競走馬を編集 · 管理 · Royal Racing",
         "metaDescription": "競走馬を編集します。",
         "intro": "保存すると公開ページにすぐ反映されます。"
       },
       "jockeysPage": {
-        "metaTitle": "騎手管理 · Royal Racing",
+        "metaTitle": "騎手 · 管理 · Royal Racing",
         "metaDescription": "騎手プロフィールの検索・追加・編集を行います。",
         "heading": "騎手管理",
         "intro": "騎手情報を3言語で管理します。ページアドレスは変更できません。",
@@ -669,13 +669,13 @@
         "impactOrders": "既存の注文やチケットには影響しません。"
       },
       "jockeysNew": {
-        "metaTitle": "騎手を追加 · Royal Racing",
+        "metaTitle": "騎手を追加 · 管理 · Royal Racing",
         "metaDescription": "騎手を登録します。",
         "heading": "騎手を追加",
         "intro": "英日越の紹介メモと出典URLを入力してください。"
       },
       "jockeysEdit": {
-        "metaTitle": "騎手を編集 · Royal Racing",
+        "metaTitle": "騎手を編集 · 管理 · Royal Racing",
         "metaDescription": "騎手を編集します。",
         "intro": "保存すると公開ページにすぐ反映されます。"
       },
@@ -727,7 +727,6 @@
         "note_vi": "メモ（ベトナム語）"
       },
       "hints": {
-        "slug": "半角英小文字、数字、ハイフンのみ使用できます。",
         "slugVenue": "半角英小文字、数字、ハイフンのみ。例: tokyo（/venues/tokyo）",
         "slugHorse": "半角英小文字、数字、ハイフンのみ。例: deep-impact（/horses/deep-impact）",
         "slugJockey": "半角英小文字、数字、ハイフンのみ。例: yutaka-take（/jockeys/yutaka-take）",
@@ -751,7 +750,13 @@
         "surface": {
           "dirt": "ダート",
           "turf": "芝",
-          "synthetic": "オールウェザー"
+          "synthetic": "オールウェザー",
+          "jump": "障害"
+        },
+        "organiser": {
+          "JRA": "JRA（中央競馬）",
+          "NAR": "NAR（地方競馬）",
+          "US": "米国各主催者"
         },
         "discipline": {
           "gallop": "平地・障害",
@@ -812,13 +817,13 @@
         "INVALID_LIST_VALUE": "「{value}」は無効です。使用可能: {allowed}。",
         "DUPLICATE_LIST_VALUE": "「{value}」が重複しています。",
         "INVALID_OPTION": "次の中から選択してください: {allowed}。",
-        "OBSTACLE_SURFACE_MISMATCH": "obstacle は馬場種別が jump の場合のみ true にできます。",
+        "OBSTACLE_SURFACE_MISMATCH": "障害競走の設定は、馬場種別が障害の場合のみ有効にできます。",
         "INVALID_HEX_COLOR": "#14553A のような6桁のカラーコードを入力してください。",
         "WINS_EXCEEDS_STARTS": "勝利数は出走数を超えられません。",
         "RECORD_DATE_REQUIRED_WHEN_ACTIVE": "現役の場合は成績集計日が必須です。",
         "INVALID_HORSE_SLUGS": "半角英小文字・数字・ハイフンをセミコロン（;）で区切って入力してください。",
         "EVENT_DATE_YEAR_MISMATCH": "日付の年を出来事の年と一致させてください。",
-        "ANCHOR_RULE_MISMATCH": "anchor_slug は date_rule が offset-from-anchor の場合のみ入力してください。",
+        "ANCHOR_RULE_MISMATCH": "基準レースのページアドレスは、別のレースを基準にする日程ルールの場合のみ入力してください。",
         "ANCHOR_SELF_REFERENCE": "「{slug}」は自身を基準に指定できません。",
         "HORSE_SLUGS_NOT_FOUND": "次の競走馬が見つかりません: {missing}。",
         "INVALID_VALUE": "入力値の形式を確認してください。"
@@ -829,11 +834,11 @@
       }
     },
     "import": {
-      "metaTitle": "CSV取込 · Royal Racing",
+      "metaTitle": "CSV取込 · 管理 · Royal Racing",
       "metaDescription": "シーズンやマスタCSVの検証・プレビュー・反映を行います。",
       "heading": "CSVデータ取込",
       "intro": "UTF-8のCSVファイルを「検証プレビュー」で確認してから、安全に反映します。",
-      "impactWhat": "手順3で確定した時だけデータベースに追加・更新されます。",
+      "impactWhat": "手順3で確定した時だけシステムのデータに追加・更新されます。",
       "impactWho": "新しいシーズンや更新内容はサーバー再起動なしで公開ページに反映されます。",
       "impactOrders": "販売済みチケットのある開催日の移動や参照中データの削除は自動で拒否されます。",
       "step1Heading": "手順1: 種別とCSVファイルを選択",
@@ -864,14 +869,14 @@
       "countUnchanged": "変更なし",
       "countMissing": "不足行数",
       "missingBlockedHeading": "既存データ {count}件 がCSVに含まれていません",
-      "missingBlockedBody": "誤削除を防ぐため既定では停止します。行を戻すか、手順1で「不足行を廃止」を有効にして再確認してください。",
+      "missingBlockedBody": "誤削除を防ぐため既定では停止します。行を戻すか、手順1で「ファイルに無い既存行を廃止対象にする」を有効にして再確認してください。",
       "errorsHeading": "検証エラー {count}件",
       "errorLine": "{line}行目",
       "errorFileLevel": "ファイルエラー",
       "errorColumn": "列 {column}",
       "errorFixLabel": "修正方法",
       "adminConflictsHeading": "管理者が編集済みの行 {count}件",
-      "adminConflictsIntro": "自動では上書きしません。意図的に上書きする場合は手順1の「管理者が編集済みの行も上書きを許可」を選んで再プレビューしてください。",
+      "adminConflictsIntro": "自動では上書きしません。意図的に上書きする場合は手順1の「管理者が編集済みの行も上書きを許可する」を選んで再プレビューしてください。",
       "blockedHeading": "廃止できない行 {count}件",
       "sampleRowsTitle": "有効な先頭 {count}行を表示",
       "step3Heading": "手順3: このプレビューを反映する",
@@ -909,7 +914,7 @@
         "name_en": "英語表記名。",
         "name_ja": "日本語表記名（任意）。",
         "name": "表示名。",
-        "venue_slug": "登録済みの競馬場スラッグ。",
+        "venue_slug": "登録済みの競馬場のページアドレス。",
         "on_date": "開催日または日付（YYYY-MM-DD）。",
         "date_status": "confirmed または tentative。",
         "grade": "G1, G2, G3, L または空欄。",
@@ -930,8 +935,8 @@
         "organiser": "JRA, NAR, US。",
         "status": "active, seasonal, suspended, closed。",
         "circumference_m": "一周距離（m、任意）。",
-        "horse_slug": "登録済みの競走馬スラッグ。",
-        "jockey_slug": "登録済みの騎手スラッグ。",
+        "horse_slug": "登録済みの競走馬のページアドレス。",
+        "jockey_slug": "登録済みの騎手のページアドレス。",
         "title_en": "英語タイトル。",
         "title_ja": "日本語タイトル。",
         "title_vi": "ベトナム語タイトル。",
@@ -957,10 +962,10 @@
         "body_ja": "日本語本文。",
         "body_vi": "ベトナム語本文。",
         "featured": "true または false。",
-        "horse_slugs": "関連競走馬スラッグ（; 区切り、任意）。",
+        "horse_slugs": "関連競走馬のページアドレス（; 区切り、任意）。",
         "featured_rank": "注目順位（正の整数、任意）。",
         "date_rule": "日付ルール名（任意）。",
-        "anchor_slug": "基準シリーズスラッグ（任意）。"
+        "anchor_slug": "基準シリーズのページアドレス（任意）。"
       },
       "errors": {
         "FILE_REQUIRED": "CSVファイルを選択してください。",
@@ -972,10 +977,10 @@
         "ALREADY_USED": "このプレビューはすでに反映済みです。",
         "HASH_MISMATCH": "検証ハッシュが一致しません。もう一度プレビューしてください。",
         "DATA_CHANGED_SINCE_PREVIEW": "プレビュー後にデータが変更されました。最新の件数を確認し直してください。",
-        "MISSING_ROWS": "既存データがファイルに不足しているため取込を中止しました。",
+        "MISSING_ROWS": "既存データがファイルに不足しているため取込を中止しました。不足行をファイルに戻すか、廃止対象を有効にして再プレビューしてください。",
         "RETIRE_CONFIRM_MISMATCH": "確認のため正確に {count} を入力してください。",
-        "RETIRE_BLOCKED": "参照中のため廃止できない行が {count}件 あります。変更は保存されませんでした。",
-        "ADMIN_CONFLICT": "管理者が編集済みの行が {count}件 あります。変更は保存されませんでした。"
+        "RETIRE_BLOCKED": "参照中のため廃止できない行が {count}件 あります。変更は保存されませんでした。行をファイルに残すか、先に参照を解除してください。",
+        "ADMIN_CONFLICT": "管理者が編集済みの行が {count}件 あります。変更は保存されませんでした。上書きする場合は手順1の「管理者が編集済みの行も上書きを許可する」を選んで再プレビューしてください。"
       },
       "issues": {
         "EMPTY_FILE": "CSVファイルが空です。",
@@ -1020,6 +1025,31 @@
         "RETIRE_REFERENCED": "{file} [{key}]（{table}）は次から参照されています: {refs}。"
       },
       "missingMoreCount": "ほかに {count} 件の不足行があります。",
+      "moreDetails": "ほか {count}件",
+      "tables": {
+        "venues": "競馬場",
+        "races": "レース",
+        "race_days": "開催日",
+        "race_day_stands": "開催日のスタンド設定",
+        "race_series": "レースシリーズ",
+        "horses": "競走馬",
+        "horse_titles": "競走馬タイトル",
+        "horse_jockeys": "馬・騎手リンク",
+        "jockeys": "騎手",
+        "venue_events": "歴史出来事",
+        "venue_event_horses": "歴史出来事と競走馬のリンク",
+        "stands": "スタンド",
+        "seats": "座席",
+        "orders": "注文",
+        "tickets": "チケット",
+        "holds": "仮押さえ",
+        "check_ins": "入場記録",
+        "order_items": "注文明細",
+        "order_add_ons": "オプション明細",
+        "refunds": "返金",
+        "admin": "管理者編集",
+        "race_series_csv": "レースシリーズファイル"
+      },
       "fixHints": {
         "EMPTY_FILE": "見出し行と1行以上のデータを含むUTF-8形式のCSVをアップロードしてください。",
         "FILE_TOO_LARGE": "CSVを5 MB未満のファイルに分割してください。",
@@ -1030,7 +1060,7 @@
         "HEADER_ERROR": "見出し列をサンプルCSVテンプレートと完全に一致させてください。",
         "ROW_VALIDATION": "列の説明にある形式に合わせてセルの値を修正してください。",
         "DUPLICATE_KEY": "この一意キーを持つ行はファイル内に1行だけにしてください。",
-        "REF_ERROR": "参照先のスラッグ、状態、既存の予約を確認してから再実行してください。"
+        "REF_ERROR": "参照先のページアドレス、状態、既存の予約を確認してから再実行してください。"
       }
     }
   }

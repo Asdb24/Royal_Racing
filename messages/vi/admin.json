@@ -727,7 +727,6 @@
         "note_vi": "Ghi chú (tiếng Việt)"
       },
       "hints": {
-        "slug": "Chỉ dùng chữ thường không dấu, số và gạch nối.",
         "slugVenue": "Chỉ dùng chữ thường không dấu, số và gạch nối. Ví dụ: tokyo cho đường dẫn /venues/tokyo.",
         "slugHorse": "Chỉ dùng chữ thường không dấu, số và gạch nối. Ví dụ: deep-impact cho đường dẫn /horses/deep-impact.",
         "slugJockey": "Chỉ dùng chữ thường không dấu, số và gạch nối. Ví dụ: yutaka-take cho đường dẫn /jockeys/yutaka-take.",
@@ -751,7 +750,13 @@
         "surface": {
           "dirt": "Cát",
           "turf": "Cỏ",
-          "synthetic": "Nhân tạo"
+          "synthetic": "Nhân tạo",
+          "jump": "Nhảy rào"
+        },
+        "organiser": {
+          "JRA": "JRA (Nhật Bản)",
+          "NAR": "NAR (Địa phương Nhật Bản)",
+          "US": "Các đơn vị tổ chức tại Mỹ"
         },
         "discipline": {
           "gallop": "Đua phi / nhảy rào",
@@ -812,13 +817,13 @@
         "INVALID_LIST_VALUE": "Giá trị \"{value}\" không hợp lệ. Chỉ nhận: {allowed}.",
         "DUPLICATE_LIST_VALUE": "Bỏ giá trị trùng lặp \"{value}\".",
         "INVALID_OPTION": "Chọn một trong các giá trị: {allowed}.",
-        "OBSTACLE_SURFACE_MISMATCH": "obstacle chỉ được là true khi mặt sân là jump.",
+        "OBSTACLE_SURFACE_MISMATCH": "Chỉ bật chạy vượt rào khi mặt sân là nhảy rào.",
         "INVALID_HEX_COLOR": "Nhập mã màu 6 ký tự như #14553A.",
         "WINS_EXCEEDS_STARTS": "Số trận thắng không được lớn hơn số trận đã đua.",
         "RECORD_DATE_REQUIRED_WHEN_ACTIVE": "Cần nhập ngày cập nhật thành tích khi ngựa còn thi đấu.",
         "INVALID_HORSE_SLUGS": "Chỉ dùng chữ thường không dấu, số và gạch nối, cách nhau bằng dấu chấm phẩy (;).",
         "EVENT_DATE_YEAR_MISMATCH": "Năm trong ngày cụ thể phải khớp với năm sự kiện.",
-        "ANCHOR_RULE_MISMATCH": "Chỉ nhập anchor_slug khi date_rule là offset-from-anchor.",
+        "ANCHOR_RULE_MISMATCH": "Chỉ nhập địa chỉ giải gốc khi quy tắc tính ngày neo theo giải khác.",
         "ANCHOR_SELF_REFERENCE": "Giải neo \"{slug}\" không được trỏ về chính nó.",
         "HORSE_SLUGS_NOT_FOUND": "Không tìm thấy các ngựa sau: {missing}.",
         "INVALID_VALUE": "Kiểm tra lại định dạng giá trị này."
@@ -837,7 +842,7 @@
       "impactWho": "Khách thấy năm mùa giải mới và nội dung cập nhật ngay mà không cần khởi động lại web.",
       "impactOrders": "Vé và đơn đã bán được bảo vệ. Không cho đổi ngày giải đã có vé bán.",
       "step1Heading": "Bước 1: Chọn loại dữ liệu và tệp CSV",
-      "step1Intro": "Giới hạn 5 MB, tối đa 5.000 dòng, mã UTF-8. Xem trước chưa ghi gì vào database.",
+      "step1Intro": "Giới hạn 5 MB, tối đa 5.000 dòng, mã UTF-8. Xem trước chưa ghi gì vào hệ thống.",
       "datasetLabel": "Loại dữ liệu",
       "seasonLabel": "Năm mùa giải",
       "seasonHintRequired": "Bắt buộc với tệp mùa giải (ví dụ 2029).",
@@ -862,7 +867,7 @@
       "countAdded": "Thêm mới",
       "countChanged": "Sẽ sửa",
       "countUnchanged": "Giữ nguyên",
-      "countMissing": "Thiếu so với DB",
+      "countMissing": "Thiếu so với hệ thống",
       "missingBlockedHeading": "Có {count} dòng hiện có bị thiếu trong tệp",
       "missingBlockedBody": "Mặc định hệ thống dừng lại để tránh xoá nhầm. Bổ sung dòng thiếu hoặc bật Gỡ dòng thiếu ở Bước 1.",
       "errorsHeading": "Phát hiện {count} lỗi dữ liệu",
@@ -909,7 +914,7 @@
         "name_en": "Tên hiển thị tiếng Anh.",
         "name_ja": "Tên hiển thị tiếng Nhật (tuỳ chọn).",
         "name": "Tên hiển thị.",
-        "venue_slug": "Slug của trường đua đã có.",
+        "venue_slug": "Địa chỉ trang của trường đua đã có.",
         "on_date": "Ngày đua hoặc sự kiện dạng YYYY-MM-DD.",
         "date_status": "confirmed hoặc tentative.",
         "grade": "G1, G2, G3, L hoặc để trống.",
@@ -930,8 +935,8 @@
         "organiser": "JRA, NAR hoặc US.",
         "status": "active, seasonal, suspended hoặc closed.",
         "circumference_m": "Chu vi đường đua theo mét (tuỳ chọn).",
-        "horse_slug": "Slug của ngựa đã có.",
-        "jockey_slug": "Slug của nài đã có.",
+        "horse_slug": "Địa chỉ trang của ngựa đã có.",
+        "jockey_slug": "Địa chỉ trang của nài đã có.",
         "title_en": "Tiêu đề tiếng Anh.",
         "title_ja": "Tiêu đề tiếng Nhật.",
         "title_vi": "Tiêu đề tiếng Việt.",
@@ -957,10 +962,10 @@
         "body_ja": "Nội dung chi tiết tiếng Nhật.",
         "body_vi": "Nội dung chi tiết tiếng Việt.",
         "featured": "true hoặc false.",
-        "horse_slugs": "Slug ngựa liên quan nối bằng ; (tuỳ chọn).",
+        "horse_slugs": "Địa chỉ trang ngựa liên quan nối bằng ; (tuỳ chọn).",
         "featured_rank": "Thứ tự nổi bật (số nguyên dương, tuỳ chọn).",
         "date_rule": "Tên quy tắc tính ngày (tuỳ chọn).",
-        "anchor_slug": "Slug giải gốc để tính ngày (tuỳ chọn)."
+        "anchor_slug": "Địa chỉ trang giải gốc để tính ngày (tuỳ chọn)."
       },
       "errors": {
         "FILE_REQUIRED": "Vui lòng chọn tệp CSV để tải lên.",
@@ -972,10 +977,10 @@
         "ALREADY_USED": "Bản xem trước này đã được ghi trước đó.",
         "HASH_MISMATCH": "Mã băm tệp không khớp. Vui lòng xem trước lại.",
         "DATA_CHANGED_SINCE_PREVIEW": "Dữ liệu đã thay đổi sau lúc xem trước. Vui lòng xem trước lại.",
-        "MISSING_ROWS": "Đã dừng nhập vì tệp còn thiếu một số dữ liệu đang có trong hệ thống.",
+        "MISSING_ROWS": "Đã dừng nhập vì tệp còn thiếu một số dữ liệu đang có trong hệ thống. Bổ sung các dòng thiếu hoặc bật Gỡ dòng thiếu ở Bước 1 rồi xem trước lại.",
         "RETIRE_CONFIRM_MISMATCH": "Nhập đúng số {count} để xác nhận gỡ dòng thiếu.",
-        "RETIRE_BLOCKED": "Có {count} dòng thiếu đang được tham chiếu nên không gỡ được. Chưa ghi thay đổi nào.",
-        "ADMIN_CONFLICT": "Có {count} dòng đã được quản trị viên sửa. Chưa ghi thay đổi nào."
+        "RETIRE_BLOCKED": "Có {count} dòng thiếu đang được tham chiếu nên không gỡ được. Chưa ghi thay đổi nào. Giữ lại các dòng đó trong tệp hoặc gỡ liên kết trước.",
+        "ADMIN_CONFLICT": "Có {count} dòng đã được quản trị viên sửa. Chưa ghi thay đổi nào. Nếu muốn ghi đè, bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 rồi xem trước lại."
       },
       "issues": {
         "EMPTY_FILE": "Tệp CSV đang trống.",
@@ -993,7 +998,7 @@
         "HEADER_UNKNOWN": "Cột \"{column}\" không nằm trong mẫu dữ liệu.",
         "ROW_COLUMN_COUNT": "Tìm thấy {found} cột nhưng cần đúng {expected} cột.",
         "SEASON_YEAR_MISMATCH": "Ngày \"{onDate}\" không thuộc năm mùa giải {season}.",
-        "DUPLICATE_KEY": "Khóa \"{key}\" bị trùng (đã xuất hiện ở dòng {firstLine}).",
+        "DUPLICATE_KEY": "Khoá \"{key}\" bị trùng (đã xuất hiện ở dòng {firstLine}).",
         "VENUE_NOT_FOUND": "Không tìm thấy trường đua \"{venueSlug}\".",
         "VENUE_INACTIVE": "Trường đua \"{venueSlug}\" hiện đang ở trạng thái {status}.",
         "VENUE_DISCIPLINE_MISMATCH": "Trường đua \"{venueSlug}\" có thể thức {actual}, nhưng loại dữ liệu này cần {expected}.",
@@ -1020,8 +1025,33 @@
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) đang được tham chiếu bởi: {refs}."
       },
       "missingMoreCount": "...và còn {count} dòng thiếu khác.",
+      "moreDetails": "...và {count} mục khác",
+      "tables": {
+        "venues": "trường đua",
+        "races": "cuộc đua",
+        "race_days": "ngày đua",
+        "race_day_stands": "khán đài ngày đua",
+        "race_series": "giải đấu",
+        "horses": "ngựa",
+        "horse_titles": "danh hiệu ngựa",
+        "horse_jockeys": "liên kết ngựa và nài",
+        "jockeys": "nài ngựa",
+        "venue_events": "sự kiện lịch sử",
+        "venue_event_horses": "liên kết sự kiện và ngựa",
+        "stands": "khán đài",
+        "seats": "ghế",
+        "orders": "đơn hàng",
+        "tickets": "vé",
+        "holds": "giữ ghế",
+        "check_ins": "lượt soát vé",
+        "order_items": "mục đơn hàng",
+        "order_add_ons": "dịch vụ kèm đơn",
+        "refunds": "khoản hoàn tiền",
+        "admin": "chỉnh sửa quản trị",
+        "race_series_csv": "tệp giải đấu"
+      },
       "fixHints": {
-        "EMPTY_FILE": "Tải lên tệp CSV mã hóa UTF-8 có dòng tiêu đề và ít nhất một dòng dữ liệu.",
+        "EMPTY_FILE": "Tải lên tệp CSV mã hoá UTF-8 có dòng tiêu đề và ít nhất một dòng dữ liệu.",
         "FILE_TOO_LARGE": "Chia nhỏ tệp CSV thành các tệp dưới 5 MB.",
         "INVALID_UTF8": "Lưu hoặc xuất tệp CSV theo định dạng UTF-8.",
         "BINARY_FILE": "Dùng tệp văn bản CSV UTF-8 thuần, không chứa byte nhị phân hay ký tự NUL.",
@@ -1029,8 +1059,8 @@
         "CSV_SYNTAX": "Đóng đủ dấu ngoặc kép và nhân đôi dấu ngoặc kép bên trong giá trị thành \"\".",
         "HEADER_ERROR": "Chỉnh dòng tiêu đề cột khớp đúng với tệp CSV mẫu.",
         "ROW_VALIDATION": "Sửa giá trị ô này theo định dạng ghi trong bảng giải thích cột.",
-        "DUPLICATE_KEY": "Chỉ giữ lại một dòng cho khóa duy nhất này trong tệp.",
-        "REF_ERROR": "Kiểm tra lại mã slug được tham chiếu, trạng thái hoặc đơn đặt chỗ hiện có trước khi nhập lại."
+        "DUPLICATE_KEY": "Chỉ giữ lại một dòng cho khoá duy nhất này trong tệp.",
+        "REF_ERROR": "Kiểm tra lại địa chỉ trang được tham chiếu, trạng thái hoặc đơn đặt chỗ hiện có trước khi nhập lại."
       }
     }
   }

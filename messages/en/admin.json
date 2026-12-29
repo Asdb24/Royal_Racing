@@ -693,7 +693,7 @@
         "surface": "Surface",
         "direction": "Direction",
         "discipline": "Discipline",
-        "organiser": "Organiser",
+        "organiser": "Organizer",
         "status": "Status",
         "circumference_m": "Circumference (m)",
         "source_url": "Source URL",
@@ -727,7 +727,6 @@
         "note_vi": "Note (Vietnamese)"
       },
       "hints": {
-        "slug": "Lowercase letters, numbers, and hyphens only.",
         "slugVenue": "Lowercase letters, numbers, and hyphens only. Example: tokyo for /venues/tokyo.",
         "slugHorse": "Lowercase letters, numbers, and hyphens only. Example: deep-impact for /horses/deep-impact.",
         "slugJockey": "Lowercase letters, numbers, and hyphens only. Example: yutaka-take for /jockeys/yutaka-take.",
@@ -751,7 +750,13 @@
         "surface": {
           "dirt": "Dirt",
           "turf": "Turf",
-          "synthetic": "Synthetic"
+          "synthetic": "Synthetic",
+          "jump": "Jump"
+        },
+        "organiser": {
+          "JRA": "JRA (Japan)",
+          "NAR": "NAR (Regional Japan)",
+          "US": "U.S. racing operators"
         },
         "discipline": {
           "gallop": "Flat / Jump",
@@ -812,13 +817,13 @@
         "INVALID_LIST_VALUE": "Invalid value \"{value}\". Allowed: {allowed}.",
         "DUPLICATE_LIST_VALUE": "Remove duplicate value \"{value}\".",
         "INVALID_OPTION": "Choose one of: {allowed}.",
-        "OBSTACLE_SURFACE_MISMATCH": "Obstacle must be true only when surface is jump.",
+        "OBSTACLE_SURFACE_MISMATCH": "Obstacle racing can be enabled only when the surface is jump.",
         "INVALID_HEX_COLOR": "Enter a six-digit hex color such as #14553A.",
         "WINS_EXCEEDS_STARTS": "Wins cannot exceed starts.",
         "RECORD_DATE_REQUIRED_WHEN_ACTIVE": "Record date is required when the horse is active.",
         "INVALID_HORSE_SLUGS": "Use lowercase letters, numbers, and hyphens separated by semicolons.",
         "EVENT_DATE_YEAR_MISMATCH": "The year in the exact date must match the event year.",
-        "ANCHOR_RULE_MISMATCH": "Provide anchor_slug only when date_rule is offset-from-anchor.",
+        "ANCHOR_RULE_MISMATCH": "Provide an anchor race address only when the date rule uses an offset from another race.",
         "ANCHOR_SELF_REFERENCE": "Anchor \"{slug}\" cannot reference itself.",
         "HORSE_SLUGS_NOT_FOUND": "These horses do not exist: {missing}.",
         "INVALID_VALUE": "Check the format of this value."
@@ -837,7 +842,7 @@
       "impactWho": "Visitors see new seasons and updated content right after commit without restarting the server.",
       "impactOrders": "Existing tickets and orders are protected. Moving a race date with sold tickets is blocked.",
       "step1Heading": "Step 1: Choose dataset and CSV file",
-      "step1Intro": "Limit: 5 MB and 5,000 rows, UTF-8 encoded. Preview never writes to the database.",
+      "step1Intro": "Limit: 5 MB and 5,000 rows, UTF-8 encoded. Preview never writes to live records.",
       "datasetLabel": "Dataset type",
       "seasonLabel": "Season year",
       "seasonHintRequired": "Required for race season files (for example 2029).",
@@ -909,7 +914,7 @@
         "name_en": "Display name in English.",
         "name_ja": "Display name in Japanese (optional).",
         "name": "Display name.",
-        "venue_slug": "Existing venue slug.",
+        "venue_slug": "Existing venue page address.",
         "on_date": "Race or event date in YYYY-MM-DD.",
         "date_status": "confirmed or tentative.",
         "grade": "G1, G2, G3, L, or empty.",
@@ -930,8 +935,8 @@
         "organiser": "JRA, NAR, or US.",
         "status": "active, seasonal, suspended, or closed.",
         "circumference_m": "Optional track circumference in meters.",
-        "horse_slug": "Existing horse slug.",
-        "jockey_slug": "Existing jockey slug.",
+        "horse_slug": "Existing horse page address.",
+        "jockey_slug": "Existing jockey page address.",
         "title_en": "Title in English.",
         "title_ja": "Title in Japanese.",
         "title_vi": "Title in Vietnamese.",
@@ -957,10 +962,10 @@
         "body_ja": "Full text in Japanese.",
         "body_vi": "Full text in Vietnamese.",
         "featured": "true or false.",
-        "horse_slugs": "Optional linked horse slugs separated by ;.",
+        "horse_slugs": "Optional linked horse page addresses separated by ;.",
         "featured_rank": "Optional positive integer.",
         "date_rule": "Optional date rule name.",
-        "anchor_slug": "Optional anchor race series slug."
+        "anchor_slug": "Optional anchor race series page address."
       },
       "errors": {
         "FILE_REQUIRED": "Choose a CSV file to upload.",
@@ -971,11 +976,11 @@
         "EXPIRED": "This preview expired (30 minute limit). Upload and preview again.",
         "ALREADY_USED": "This preview was already committed once.",
         "HASH_MISMATCH": "File verification hash did not match. Run preview again.",
-        "DATA_CHANGED_SINCE_PREVIEW": "Database records changed after your preview. Run preview again to inspect the latest counts.",
-        "MISSING_ROWS": "Import aborted because existing rows are missing from the file.",
+        "DATA_CHANGED_SINCE_PREVIEW": "Live records changed after your preview. Run preview again to inspect the latest counts.",
+        "MISSING_ROWS": "Import aborted because existing rows are missing from the file. Add those rows back or check Retire missing rows and preview again.",
         "RETIRE_CONFIRM_MISMATCH": "Enter exactly {count} to confirm retiring missing rows.",
-        "RETIRE_BLOCKED": "{count} missing rows are referenced and cannot be retired. No changes were saved.",
-        "ADMIN_CONFLICT": "{count} rows were edited by an admin. No changes were saved."
+        "RETIRE_BLOCKED": "{count} missing rows are referenced and cannot be retired. No changes were saved. Keep those rows in the file or remove their references first.",
+        "ADMIN_CONFLICT": "{count} rows were edited by an admin. No changes were saved. Check \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again if you intend to replace them."
       },
       "issues": {
         "EMPTY_FILE": "The CSV file is empty.",
@@ -1002,8 +1007,8 @@
         "JOCKEY_NOT_FOUND": "Jockey \"{jockeySlug}\" does not exist.",
         "RACE_SERIES_NOT_FOUND": "Race series \"{slug}\" does not exist.",
         "ANCHOR_SERIES_NOT_FOUND": "Anchor race series \"{anchorSlug}\" does not exist.",
-        "DUPLICATE_FEATURED_RANK": "Duplicate featured_rank {rank} (first seen on line {firstLine}).",
-        "FEATURED_RANK_TAKEN": "featured_rank {rank} is already used by \"{existingSlug}\".",
+        "DUPLICATE_FEATURED_RANK": "Duplicate featured order {rank} (first seen on line {firstLine}).",
+        "FEATURED_RANK_TAKEN": "Featured order {rank} is already used by \"{existingSlug}\".",
         "ANCHOR_TARGET_RETIRED": "Cannot remove \"{slug}\" because another race anchors to it.",
         "ANCHOR_CYCLE": "Circular date anchor detected: {cycle}.",
         "EVENT_RENAME_DETECTED": "Possible rename of event ({venueSlug}, {year}) from \"{oldTitle}\" to \"{newTitle}\".",
@@ -1020,6 +1025,31 @@
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) is referenced by: {refs}."
       },
       "missingMoreCount": "...and {count} more missing rows.",
+      "moreDetails": "...and {count} more",
+      "tables": {
+        "venues": "venues",
+        "races": "races",
+        "race_days": "race days",
+        "race_day_stands": "race day stands",
+        "race_series": "race series",
+        "horses": "horses",
+        "horse_titles": "horse titles",
+        "horse_jockeys": "horse-jockey links",
+        "jockeys": "jockeys",
+        "venue_events": "historical events",
+        "venue_event_horses": "event horse links",
+        "stands": "stands",
+        "seats": "seats",
+        "orders": "orders",
+        "tickets": "tickets",
+        "holds": "seat holds",
+        "check_ins": "gate check-ins",
+        "order_items": "order items",
+        "order_add_ons": "order add-ons",
+        "refunds": "refunds",
+        "admin": "admin edits",
+        "race_series_csv": "race series file"
+      },
       "fixHints": {
         "EMPTY_FILE": "Upload a UTF-8 CSV file with a header and at least one data row.",
         "FILE_TOO_LARGE": "Split the CSV into smaller files under 5 MB.",
@@ -1030,7 +1060,7 @@
         "HEADER_ERROR": "Match the column headers exactly to the sample CSV template.",
         "ROW_VALIDATION": "Update this cell to match the format shown in the column guide.",
         "DUPLICATE_KEY": "Keep only one row with this unique key in the file.",
-        "REF_ERROR": "Check the referenced slug, status, or existing bookings before importing again."
+        "REF_ERROR": "Check the referenced page address, status, or existing bookings before importing again."
       }
     }
   }

@@ -5,14 +5,14 @@ import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { localizedPath } from '@/i18n/paths';
 import { formatFieldIssue, formatVenueTransitionIssue } from '@/lib/admin-content-errors';
+import { formatEventLatestValues, formatVenueLatestValues } from '@/lib/admin-content-stale';
 import { revalidateContentTags } from '@/lib/page-data';
+import { resolveProperName } from '@/ui/proper-name';
 import {
   createAdminVenue,
   createAdminVenueEvent,
   updateAdminVenue,
   updateAdminVenueEvent,
-  type AdminVenueEventRow,
-  type AdminVenueRow,
   type ContentMutationError,
   type VenueEventRawInput,
   type VenueRawInput,
@@ -87,37 +87,6 @@ function readEventInput(formData: FormData): VenueEventRawInput {
   };
 }
 
-type FieldLabelFn = (key: string) => string;
-
-function venueLatestValues(row: AdminVenueRow, label: FieldLabelFn): StaleValueItem[] {
-  return [
-    { label: label('version'), value: String(row.version) },
-    { label: label('name_en'), value: row.nameEn },
-    { label: label('name_ja'), value: row.nameJa ?? '-' },
-    { label: label('country'), value: row.country },
-    { label: label('region'), value: row.region },
-    { label: label('timezone'), value: row.timezone },
-    { label: label('status'), value: row.status },
-    { label: label('surface'), value: row.surface.join(';') },
-    { label: label('discipline'), value: row.disciplines.join(';') },
-    { label: label('source_url'), value: row.sourceUrl },
-  ];
-}
-
-function eventLatestValues(row: AdminVenueEventRow, label: FieldLabelFn): StaleValueItem[] {
-  return [
-    { label: label('version'), value: String(row.version) },
-    { label: label('year'), value: String(row.year) },
-    { label: label('on_date'), value: row.onDate ?? '-' },
-    { label: label('kind'), value: row.kind },
-    { label: label('title_en'), value: row.titleEn },
-    { label: label('summary_en'), value: row.summaryEn },
-    { label: label('featured'), value: row.featured ? 'true' : 'false' },
-    { label: label('horse_slugs'), value: row.horseSlugs.join(';') || '-' },
-    { label: label('source_url'), value: row.sourceUrl },
-  ];
-}
-
 function mapContentError<T>(
   prev: AdminActionState,
   error: ContentMutationError<T>,
@@ -156,18 +125,19 @@ export async function createVenueAction(prev: AdminActionState, formData: FormDa
   const viewer = await readActionViewer();
   const input = readVenueInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await createAdminVenue(db(), viewer, input);
   if (!result.ok) {
     return mapContentError(prev, result.error, 'venue', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => venueLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatVenueLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['venues', 'races']);
   revalidatePath(localizedPath(locale, '/admin/venues'));
   revalidatePath(localizedPath(locale, '/admin/audit'));
-  return makeAdminSuccess(prev, t('venueCreated', { name: result.value.nameEn }), {
+  const venueName = resolveProperName({ nameEn: result.value.nameEn, nameJa: result.value.nameJa, locale }).primary;
+  return makeAdminSuccess(prev, t('venueCreated', { name: venueName }), {
     version: result.value.version, createdSlug: result.value.slug,
   });
 }
@@ -181,13 +151,13 @@ export async function updateVenueAction(prev: AdminActionState, formData: FormDa
   const expectedVersion = parsePosInt(readAdminFormString(formData, 'version'));
   const input = readVenueInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await updateAdminVenue(db(), viewer, { id, expectedVersion, input });
   if (!result.ok) {
     return mapContentError(prev, result.error, 'venue', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => venueLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatVenueLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['venues', 'races']);
   revalidatePath(localizedPath(locale, '/admin/venues'));
@@ -204,18 +174,19 @@ export async function createVenueEventAction(prev: AdminActionState, formData: F
   const venueSlug = readAdminFormString(formData, 'venueSlug').trim();
   const input = readEventInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await createAdminVenueEvent(db(), viewer, { venueSlug, input });
   if (!result.ok) {
     return mapContentError(prev, result.error, 'event', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => eventLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatEventLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['venues', 'horses']);
   revalidatePath(localizedPath(locale, `/admin/venues/${venueSlug}`));
   revalidatePath(localizedPath(locale, '/admin/audit'));
-  return makeAdminSuccess(prev, t('eventCreated', { title: result.value.titleEn }), { version: result.value.version, createdSlug: String(result.value.id) });
+  const eventTitle = locale === 'ja' ? result.value.titleJa : locale === 'vi' ? result.value.titleVi : result.value.titleEn;
+  return makeAdminSuccess(prev, t('eventCreated', { title: eventTitle }), { version: result.value.version, createdSlug: String(result.value.id) });
 }
 
 export async function updateVenueEventAction(prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
@@ -228,13 +199,13 @@ export async function updateVenueEventAction(prev: AdminActionState, formData: F
   const expectedVersion = parsePosInt(readAdminFormString(formData, 'version'));
   const input = readEventInput(formData);
   const values = { ...input };
-  const label: FieldLabelFn = (k) => t(`fields.${k}` as 'fields.version');
+  const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await updateAdminVenueEvent(db(), viewer, { venueSlug, eventId, expectedVersion, input });
   if (!result.ok) {
     return mapContentError(prev, result.error, 'event', values, {
       unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
       dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => eventLatestValues(row, label), (k, v) => t(k as 'errors.NOT_FOUND', v));
+    }, (row) => formatEventLatestValues(row, tContent), tContent);
   }
   revalidateContentTags(['venues', 'horses']);
   revalidatePath(localizedPath(locale, `/admin/venues/${venueSlug}`));

@@ -11,6 +11,7 @@ import type { AdminHorseRow } from '@/modules/admin';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { buttonClasses } from '@/ui/button';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { useAdminFormFocus } from '../use-admin-form-focus';
 import { ContentCheckboxField, ContentSelectInput, ContentTextInput } from './content-fields';
 import { StaleConflictBox } from './stale-conflict-box';
@@ -41,6 +42,7 @@ export function HorseForm({ initial }: { initial?: AdminHorseRow }) {
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-6">
+      <KeepEarlyInput />
       <input type="hidden" name="locale" value={locale} />
       {initial ? <input type="hidden" name="id" value={String(initial.id)} /> : null}
       {initial ? <input type="hidden" name="version" value={String(version)} /> : null}

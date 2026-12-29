@@ -11,6 +11,7 @@ import { VenueEventsList } from '@/ui/admin/content/content-lists';
 import { VenueForm } from '@/ui/admin/content/venue-form';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { buttonClasses } from '@/ui/button';
+import { ProperName } from '@/ui/proper-name';
 import { buildAdminMetadata, requireAdminPage } from '../../admin-page-data';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
@@ -31,7 +32,9 @@ export default async function AdminVenueEditPage({ params }: { params: Promise<{
     <div className="flex flex-col gap-10">
       <header className="space-y-2">
         <Link href="/admin/venues" className="inline-flex min-h-[44px] items-center text-base underline hover:text-turf">{t('backToVenues')}</Link>
-        <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">{res.value.nameEn}</h1>
+        <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">
+          <ProperName nameEn={res.value.nameEn} nameJa={res.value.nameJa} locale={locale} />
+        </h1>
         <p className="rr-prose text-base text-muted">{t('venuesEdit.intro')}</p>
         <Link href={`/venues/${res.value.slug}`} className="inline-flex min-h-[44px] items-center text-base underline hover:text-turf">{t('viewPublicPage')}</Link>
       </header>
