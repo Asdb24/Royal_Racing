@@ -52,6 +52,8 @@
     "taxIncludedNote": "消費税等 {tax}（{rate}%）を含みます。",
     "holdHeading": "仮確保の残り時間",
     "holdExpired": "仮確保期限切れ",
+    "holdEndedBody": "座席の確保は解除されました。代金は請求されていません。まだ空いている場合がありますので、もう一度座席を選んでください。",
+    "chooseSeatsAgain": "座席を選び直す",
     "holdUntil": "{time}まで確保",
     "holdExpiringSoon": "残り2分を切りました。必要に応じて10分延長できます。",
     "extendHold": "あと10分延長する",

@@ -52,6 +52,8 @@
     "taxIncludedNote": "Includes {tax} tax ({rate}%).",
     "holdHeading": "Hold time remaining",
     "holdExpired": "Hold expired",
+    "holdEndedBody": "Your seats have been released and nothing was charged. They may still be free: choose them again to start a new hold.",
+    "chooseSeatsAgain": "Choose seats again",
     "holdUntil": "Held until {time}",
     "holdExpiringSoon": "Less than 2 minutes left. Extend your hold if you need more time.",
     "extendHold": "Add 10 more minutes",

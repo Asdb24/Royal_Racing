@@ -61,3 +61,24 @@ test('leaving checkout and coming Back does not restart the countdown', async ({
     expect(await secondsLeft(page)).toBeLessThanOrEqual(before - 4);
   });
 });
+
+test('checkout takes the Pay button away the moment the hold ends', async ({ page }) => {
+  const { pool, db } = await openPayDb();
+  try {
+    const user = await createVerifiedUserViaAuth(page, pool, { prefix: 'ended' });
+    const day = await findOpenRaceDay(pool, 'USD', 21);
+    const { orderCode } = await holdSeatsForUser(db, user.id, day.raceDayId, day.seatIds.slice(0, 1));
+    await pool.query(
+      "UPDATE orders SET expires_at = clock_timestamp() + interval '6 seconds' WHERE code = $1",
+      [orderCode],
+    );
+    await page.goto(`/checkout/${orderCode}`);
+    await expect(page.getByTestId('checkout-pay-button')).toBeVisible();
+    await expect(page.getByRole('alert').getByText('nothing was charged')).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('checkout-pay-button')).toHaveCount(0);
+    await expect(page.getByText('Maximum extensions used')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Choose seats again' })).toBeVisible();
+  } finally {
+    await pool.end();
+  }
+});

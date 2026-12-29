@@ -20,11 +20,28 @@ export interface CheckoutFormProps {
   locale: Locale;
 }
 
+function ClosedOrderLinks({ raceDaySlug, orderCode }: { raceDaySlug: string; orderCode: string }) {
+  const t = useTranslations('checkout');
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Link href={`/race-days/${raceDaySlug}`} className={buttonClasses('primary')}>
+        {t('backToRaceDay')}
+      </Link>
+      <Link href={`/orders/${orderCode}`} className={buttonClasses('quiet')}>
+        {t('backToOrder')}
+      </Link>
+    </div>
+  );
+}
+
 export function CheckoutForm({ data, locale }: CheckoutFormProps) {
   const t = useTranslations('checkout');
   const [state, formAction, isPending] = useActionState(
     submitCheckoutAction,
     INITIAL_CHECKOUT_STATE,
+  );
+  const [holdExpired, setHoldExpired] = useState(
+    () => data.order.expiresAt.getTime() <= Date.parse(data.nowIso),
   );
   const summaryRef = useRef<HTMLDivElement | null>(null);
 
@@ -117,20 +134,7 @@ export function CheckoutForm({ data, locale }: CheckoutFormProps) {
               summaryRef={summaryRef}
             />
             {state.errorCode === 'EXPIRED' || state.errorCode === 'NOT_FOUND' ? (
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href={`/race-days/${data.order.raceDay.slug}`}
-                  className={buttonClasses('primary')}
-                >
-                  {t('backToRaceDay')}
-                </Link>
-                <Link
-                  href={`/orders/${data.order.code}`}
-                  className={buttonClasses('quiet')}
-                >
-                  {t('backToOrder')}
-                </Link>
-              </div>
+              <ClosedOrderLinks raceDaySlug={data.order.raceDay.slug} orderCode={data.order.code} />
             ) : null}
           </div>
         ) : null}
@@ -168,6 +172,8 @@ export function CheckoutForm({ data, locale }: CheckoutFormProps) {
             currency={data.order.currency}
             locale={locale}
             isPending={isPending}
+            holdExpired={holdExpired}
+            raceDaySlug={data.order.raceDay.slug}
           />
         </form>
       </div>
@@ -179,6 +185,7 @@ export function CheckoutForm({ data, locale }: CheckoutFormProps) {
         addOnsCount={addOnsCount}
         addOnsSubtotalMinor={addOnsSubtotalMinor}
         totalMinor={totalMinor}
+        onExpiredChange={setHoldExpired}
       />
     </div>
   );

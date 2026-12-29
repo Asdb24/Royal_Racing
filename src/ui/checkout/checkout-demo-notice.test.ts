@@ -13,6 +13,10 @@ const Provider = NextIntlClientProvider as unknown as ComponentType<
   Omit<ComponentProps<typeof NextIntlClientProvider>, 'children'> & { children?: ReactNode }
 >;
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: (props: Record<string, unknown>) => createElement('a', props),
+}));
+
 vi.mock('./hold-countdown', () => ({
   HoldCountdown: () => createElement('div', { 'data-testid': 'hold-countdown' }),
 }));
@@ -50,7 +54,7 @@ function makeCheckoutData(): CheckoutPageData {
   } as unknown as CheckoutPageData;
 }
 
-describe('Item 5: checkout page mentions demo only once right before Pay button', () => {
+describe('checkout says it is a demo once, right before the Pay button', () => {
   it.each(['en', 'ja', 'vi'] as const)(
     'renders demoBannerBody once in SectionReviewPay and zero times in page header or CheckoutSummary (%s)',
     async (locale) => {
@@ -66,6 +70,7 @@ describe('Item 5: checkout page mentions demo only once right before Pay button'
             addOnsCount: 0,
             addOnsSubtotalMinor: 0,
             totalMinor: 15000,
+            onExpiredChange: vi.fn(),
           }),
         ),
       );
@@ -82,6 +87,8 @@ describe('Item 5: checkout page mentions demo only once right before Pay button'
             currency: 'USD',
             locale,
             isPending: false,
+            holdExpired: false,
+            raceDaySlug: 'churchill-downs-2027-05-01',
           }),
         ),
       );
