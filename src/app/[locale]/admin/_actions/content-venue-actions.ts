@@ -4,7 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { localizedPath } from '@/i18n/paths';
-import { formatFieldIssue, formatVenueTransitionIssue } from '@/lib/admin-content-errors';
 import { formatEventLatestValues, formatVenueLatestValues } from '@/lib/admin-content-stale';
 import { revalidateContentTags } from '@/lib/page-data';
 import { resolveProperName } from '@/ui/proper-name';
@@ -13,19 +12,16 @@ import {
   createAdminVenueEvent,
   updateAdminVenue,
   updateAdminVenueEvent,
-  type ContentMutationError,
   type VenueEventRawInput,
   type VenueRawInput,
 } from '@/modules/admin';
 import {
-  makeAdminError,
   makeAdminSuccess,
   readAdminFormString,
   readAdminLocale,
   type AdminActionState,
-  type AdminFieldError,
-  type StaleValueItem,
 } from './types';
+import { contentErrorState } from './content-error-state';
 import { readActionViewer } from './viewer';
 import { parsePositiveInt } from './form-support';
 
@@ -79,37 +75,6 @@ function readEventInput(formData: FormData): VenueEventRawInput {
   };
 }
 
-function mapContentError<T>(
-  prev: AdminActionState,
-  error: ContentMutationError<T>,
-  prefix: string,
-  values: Record<string, string>,
-  msgs: { unauth: string; forbidden: string; notFound: string; dupSlug: string; dupEvent: string; stale: string },
-  formatLatest: (row: T) => StaleValueItem[],
-  tContent: (key: string, params?: Record<string, string | number>) => string,
-): AdminActionState {
-  if (error === 'UNAUTHENTICATED') return makeAdminError(prev, [{ message: msgs.unauth }], { values });
-  if (error === 'FORBIDDEN') return makeAdminError(prev, [{ message: msgs.forbidden }], { values });
-  if (error === 'NOT_FOUND') return makeAdminError(prev, [{ message: msgs.notFound }], { values });
-  if (error === 'DUPLICATE_SLUG') return makeAdminError(prev, [{ fieldId: `${prefix}-slug`, message: msgs.dupSlug }], { values });
-  if (error === 'DUPLICATE_EVENT') return makeAdminError(prev, [{ fieldId: `${prefix}-title_en`, message: msgs.dupEvent }], { values });
-  if (error.code === 'STALE') {
-    return makeAdminError(prev, [{ fieldId: 'stale-conflict-heading', message: msgs.stale }], { values, stale: true, latestValues: formatLatest(error.current) });
-  }
-  if (error.code === 'TRANSITION_BLOCKED') {
-    return makeAdminError(
-      prev,
-      error.reasons.map((issue) => ({ message: formatVenueTransitionIssue(issue, tContent) })),
-      { values },
-    );
-  }
-  const fieldErrs: AdminFieldError[] = Object.entries(error.fields).map(([key, issue]) => ({
-    fieldId: key === '_form' ? undefined : `${prefix}-${key}`,
-    message: formatFieldIssue(issue, tContent),
-  }));
-  return makeAdminError(prev, fieldErrs, { values });
-}
-
 export async function createVenueAction(prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
   const locale = readAdminLocale(formData);
   const tShared = await getTranslations({ locale, namespace: 'admin.shared' });
@@ -120,10 +85,7 @@ export async function createVenueAction(prev: AdminActionState, formData: FormDa
   const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await createAdminVenue(db(), viewer, input);
   if (!result.ok) {
-    return mapContentError(prev, result.error, 'venue', values, {
-      unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
-      dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => formatVenueLatestValues(row, tContent), tContent);
+    return contentErrorState(prev, result.error, 'venue', values, { shared: tShared, content: tContent }, formatVenueLatestValues);
   }
   revalidateContentTags(['venues', 'races']);
   revalidatePath(localizedPath(locale, '/admin/venues'));
@@ -146,10 +108,7 @@ export async function updateVenueAction(prev: AdminActionState, formData: FormDa
   const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await updateAdminVenue(db(), viewer, { id, expectedVersion, input });
   if (!result.ok) {
-    return mapContentError(prev, result.error, 'venue', values, {
-      unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
-      dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => formatVenueLatestValues(row, tContent), tContent);
+    return contentErrorState(prev, result.error, 'venue', values, { shared: tShared, content: tContent }, formatVenueLatestValues);
   }
   revalidateContentTags(['venues', 'races']);
   revalidatePath(localizedPath(locale, '/admin/venues'));
@@ -169,10 +128,7 @@ export async function createVenueEventAction(prev: AdminActionState, formData: F
   const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await createAdminVenueEvent(db(), viewer, { venueSlug, input });
   if (!result.ok) {
-    return mapContentError(prev, result.error, 'event', values, {
-      unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
-      dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => formatEventLatestValues(row, tContent), tContent);
+    return contentErrorState(prev, result.error, 'event', values, { shared: tShared, content: tContent }, formatEventLatestValues);
   }
   revalidateContentTags(['venues', 'horses']);
   revalidatePath(localizedPath(locale, `/admin/venues/${venueSlug}`));
@@ -194,10 +150,7 @@ export async function updateVenueEventAction(prev: AdminActionState, formData: F
   const tContent = (k: string, v?: Record<string, string | number>) => t(k as 'errors.NOT_FOUND', v);
   const result = await updateAdminVenueEvent(db(), viewer, { venueSlug, eventId, expectedVersion, input });
   if (!result.ok) {
-    return mapContentError(prev, result.error, 'event', values, {
-      unauth: tShared('unauthenticated'), forbidden: tShared('unauthorized'), notFound: t('errors.NOT_FOUND'),
-      dupSlug: t('errors.DUPLICATE_SLUG'), dupEvent: t('errors.DUPLICATE_EVENT'), stale: t('errors.STALE'),
-    }, (row) => formatEventLatestValues(row, tContent), tContent);
+    return contentErrorState(prev, result.error, 'event', values, { shared: tShared, content: tContent }, formatEventLatestValues);
   }
   revalidateContentTags(['venues', 'horses']);
   revalidatePath(localizedPath(locale, `/admin/venues/${venueSlug}`));

@@ -1,19 +1,15 @@
 'use client';
 
-import { useActionState, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { changeUserRoleAction } from '@/app/[locale]/admin/_actions/users-actions';
-import {
-  INITIAL_ADMIN_ACTION_STATE,
-  type AdminActionState,
-} from '@/app/[locale]/admin/_actions/types';
+import type { AdminActionState } from '@/app/[locale]/admin/_actions/types';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import type { AdminUserSummary } from '@/modules/admin';
 import type { Role } from '@/modules/identity';
 import { buttonClasses } from '@/ui/button';
 import { inputClasses } from '@/ui/field';
-import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { FormErrorSummary } from '@/ui/form-error';
 import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { AdminStaleBox } from './admin-stale-box';
 import { AdminSubmitButton } from './admin-submit-button';
@@ -28,7 +24,8 @@ export interface UserRoleRowProps {
   isLastAdmin: boolean;
   isSelf?: boolean;
   reloadHref?: string;
-  action?: (prev: AdminActionState, formData: FormData) => Promise<AdminActionState>;
+  state: AdminActionState;
+  formAction: (formData: FormData) => void;
 }
 
 function RoleConfirmWarning({
@@ -59,13 +56,14 @@ function RoleConfirmWarning({
       aria-live={silenceLive ? 'off' : 'assertive'}
       className="flex flex-col gap-3 rounded-[6px] border-2 border-finish bg-surface p-3 text-sm text-ink"
     >
-      <input type="hidden" name="confirmAdminChange" value={pendingConfirmRole} />
       <p className="font-medium text-ink">{message}</p>
       <div className="flex flex-wrap gap-2">
         <AdminSubmitButton
           label={isDemotingAdmin ? t('confirmDemoteButton') : t('confirmPromoteButton')}
           pendingLabel={tShared('working')}
           variant="danger"
+          name="confirmAdminChange"
+          value={pendingConfirmRole}
         />
         <a href={reloadHref} className={buttonClasses('quiet')}>
           {t('cancelConfirmButton')}
@@ -98,16 +96,13 @@ export function UserRoleRow({
   isLastAdmin,
   isSelf = false,
   reloadHref,
-  action,
+  state,
+  formAction,
 }: UserRoleRowProps) {
   const locale = useLocale();
   const t = useTranslations('admin.users');
   const tRoles = useTranslations('admin.roles');
   const tShared = useTranslations('admin.shared');
-  const [state, formAction] = useActionState(
-    action ?? changeUserRoleAction,
-    INITIAL_ADMIN_ACTION_STATE,
-  );
   const [role, setRole] = useState<string>(state.values?.role ?? user.role);
   const [prevUserRole, setPrevUserRole] = useState<string>(user.role);
   if (user.role !== prevUserRole) {
@@ -115,11 +110,6 @@ export function UserRoleRow({
     setRole(user.role);
   }
   const summaryRef = useAdminFormFocus(state);
-  const mounted = useSyncExternalStore(
-    SUBSCRIBE_NOOP,
-    GET_CLIENT_MOUNTED,
-    GET_SERVER_MOUNTED,
-  );
   const selectId = `user-role-${user.id}`;
   const selectError = state.fieldErrors[selectId];
   const hintId = isLastAdmin
@@ -216,6 +206,7 @@ export function UserRoleRow({
             <AdminStaleBox
               heading={tShared('staleHeading')}
               body={tShared('staleBody')}
+              latestValues={state.latestValues}
               reloadHref={resolvedReloadHref}
               reloadLabel={tShared('reloadPage')}
             />
@@ -227,11 +218,6 @@ export function UserRoleRow({
             summaryRef={summaryRef}
             fieldLabels={{ [selectId]: t('roleSelectLabel', { name: user.name }) }}
           />
-          {!mounted || !action ? (
-            <FormStatusBanner
-              message={state.status === 'success' ? state.message : undefined}
-            />
-          ) : null}
         </form>
       </div>
     </li>

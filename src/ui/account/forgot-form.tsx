@@ -32,7 +32,7 @@ export function ForgotForm() {
         errors={state.errors}
         summaryRef={summaryRef}
       />
-      <FormStatusBanner
+      <FormStatusBanner attemptId={state.attemptId}
         message={
           state.status === 'success' && state.message
             ? `${t('sentTitle')}: ${state.message}`

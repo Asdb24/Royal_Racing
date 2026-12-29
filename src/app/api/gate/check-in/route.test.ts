@@ -1,0 +1,50 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+
+const checkIn = vi.hoisted(() => vi.fn());
+vi.mock('@/app/[locale]/gate/_actions/check-in-actions', () => ({ checkInTicketAction: checkIn }));
+
+import { POST } from './route';
+
+const body = new URLSearchParams({ raceDayId: '7', code: 'RR-1', scanId: 's-1', gate: 'A' }).toString();
+
+function scan(headers: Record<string, string>, payload = body): Request {
+  return new Request('http://localhost/api/gate/check-in', {
+    method: 'POST',
+    body: payload,
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded',
+      'content-length': String(payload.length),
+      host: 'races.example',
+      ...headers,
+    },
+  });
+}
+
+beforeEach(() => {
+  checkIn.mockReset();
+  checkIn.mockResolvedValue({ status: 'result', nextScanId: 'n-1' });
+});
+
+it('checks the ticket in and is never cached', async () => {
+  const response = await POST(scan({ origin: 'https://races.example' }));
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.json()).toMatchObject({ status: 'result' });
+  expect((checkIn.mock.calls[0]![1] as FormData).get('code')).toBe('RR-1');
+});
+
+it.each([
+  ['another site', { origin: 'https://evil.example' }],
+  ['a missing origin', {}],
+  ['an opaque origin', { origin: 'null' }],
+])('refuses %s before anything is checked', async (_label, headers) => {
+  expect((await POST(scan(headers as Record<string, string>))).status).toBe(403);
+  expect(checkIn).not.toHaveBeenCalled();
+});
+
+it('refuses a body that is too large or cannot be read', async () => {
+  const origin = 'https://races.example';
+  expect((await POST(scan({ origin }, `code=${'x'.repeat(20_000)}`))).status).toBe(413);
+  expect((await POST(scan({ origin, 'content-type': 'text/plain' }))).status).toBe(400);
+  expect(checkIn).not.toHaveBeenCalled();
+});

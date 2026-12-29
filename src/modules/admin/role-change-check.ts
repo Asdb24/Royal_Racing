@@ -37,3 +37,15 @@ export async function checkRoleChange(
   }
   return { ok: true, value: { isSelf: auth.value.id === input.userId } };
 }
+
+/** The role a user has now, to show an admin whose page is out of date. */
+export async function readUserRole(
+  db: Db,
+  actor: Viewer | null,
+  userId: string,
+): Promise<Role | null> {
+  const auth = await requireActor(db, actor, 'admin');
+  if (!auth.ok) return null;
+  const [target] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+  return target?.role ?? null;
+}

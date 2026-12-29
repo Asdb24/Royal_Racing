@@ -1,7 +1,7 @@
 export { listAudit, recordAudit, sanitizeAuditObject } from './audit';
 export { grantAdminByEmail, type GrantAdminResult } from './grant';
 export { getAdminOverview } from './overview';
-export { checkRoleChange } from './role-change-check';
+export { checkRoleChange, readUserRole } from './role-change-check';
 export { changeRole, listAdminUsers } from './roles';
 export {
   DEFAULT_SETTINGS,

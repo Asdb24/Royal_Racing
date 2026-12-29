@@ -196,7 +196,7 @@ export function GateResultOverlay({
       <div className="mx-auto flex w-full max-w-[520px] min-w-0 flex-col gap-5">
         <div className="flex items-center gap-4">
           <GateResultIcon kind={kind} />
-          <h2 id="gate-result-heading" ref={headingRef} tabIndex={-1} className="min-w-0 break-words text-[clamp(1.75rem,7vw,2.5rem)] font-bold leading-tight focus:outline-none">
+          <h2 id="gate-result-heading" ref={headingRef} tabIndex={-1} aria-describedby={mode === 'overlay' && summaryText ? 'gate-result-summary' : undefined} className="min-w-0 break-words text-[clamp(1.75rem,7vw,2.5rem)] font-bold leading-tight focus:outline-none">
             {getHeadingText(t, kind)}
           </h2>
         </div>
@@ -204,7 +204,7 @@ export function GateResultOverlay({
       </div>
       <div className="mx-auto mt-6 flex w-full max-w-[520px] flex-col gap-3">
         {networkError ? (
-          <button type="button" disabled={retrying} onClick={onRetry} className={actionBtnClasses('OTHER')}>
+          <button type="button" aria-disabled={retrying || undefined} aria-busy={retrying || undefined} onClick={onRetry} className={actionBtnClasses('OTHER')}>
             {retrying ? t('manual.checking') : t('result.networkError.retry')}
           </button>
         ) : null}
@@ -226,7 +226,6 @@ export function GateResultOverlay({
         role="dialog"
         aria-modal="true"
         aria-labelledby="gate-result-heading"
-        aria-describedby={summaryText ? 'gate-result-summary' : undefined}
         onCancel={(event) => {
           event.preventDefault();
           onDismiss();

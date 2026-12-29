@@ -46,7 +46,7 @@ export function ChangePasswordForm({
         errors={state.errors}
         summaryRef={summaryRef}
       />
-      <FormStatusBanner message={statusMessage} />
+      <FormStatusBanner attemptId={state.attemptId} message={statusMessage} />
       <p className="text-sm text-muted">{tShared('requiredHint')}</p>
 
       <Field
