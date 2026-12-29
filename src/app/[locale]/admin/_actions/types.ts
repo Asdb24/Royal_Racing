@@ -1,8 +1,10 @@
 import { hasLocale } from 'next-intl';
 import { routing, type Locale } from '@/i18n/routing';
+import type { AdminOrderRefundPreview, CancelRaceDaySnapshot } from '@/modules/admin';
 
 export interface AdminFieldError {
   fieldId?: string;
+  fieldLabel?: string;
   message: string;
 }
 
@@ -22,6 +24,8 @@ export interface AdminActionState {
   stale?: boolean;
   latestValues?: StaleValueItem[];
   createdSlug?: string;
+  refundPreview?: AdminOrderRefundPreview;
+  cancelPreview?: CancelRaceDaySnapshot;
 }
 
 export const INITIAL_ADMIN_ACTION_STATE: AdminActionState = {
@@ -44,7 +48,13 @@ export function readAdminLocale(formData: FormData): Locale {
 export function makeAdminError(
   prev: AdminActionState,
   errors: AdminFieldError[],
-  opts?: { values?: Record<string, string>; stale?: boolean; latestValues?: StaleValueItem[] },
+  opts?: {
+    values?: Record<string, string>;
+    stale?: boolean;
+    latestValues?: StaleValueItem[];
+    refundPreview?: AdminOrderRefundPreview;
+    cancelPreview?: CancelRaceDaySnapshot;
+  },
 ): AdminActionState {
   const fieldErrors: Record<string, string> = {};
   for (const err of errors) {
@@ -60,6 +70,8 @@ export function makeAdminError(
     values: opts?.values,
     stale: opts?.stale,
     latestValues: opts?.latestValues,
+    refundPreview: opts?.refundPreview,
+    cancelPreview: opts?.cancelPreview,
     version: prev.version,
   };
 }

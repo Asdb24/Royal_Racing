@@ -43,13 +43,10 @@ vi.mock('@/modules/identity', async () => {
 });
 
 import { checkInTicketAction } from '@/app/[locale]/gate/_actions/check-in-actions';
-import {
-  cancelRaceDayAction,
-  refundOrderAction,
-  retryDeadJobAction,
-  retryFailedRefundAction,
-} from './order-actions';
+import { cancelRaceDayAction } from './cancel-race-day-action';
 import { toggleRaceDayGateAction } from './race-day-gate-action';
+import { retryDeadJobAction, retryFailedRefundAction } from './recovery-actions';
+import { refundOrderAction } from './refund-order-action';
 import { INITIAL_ADMIN_ACTION_STATE } from './types';
 
 let pgDb: PgTestDb;
