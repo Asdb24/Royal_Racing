@@ -1,11 +1,13 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  foreignKey,
   index,
   integer,
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { orderItems, orders, seats } from './booking';
@@ -89,6 +91,7 @@ export const raceDayAddOns = pgTable(
     capacity: integer().notNull(),
   },
   (table) => [
+    unique('race_day_add_ons_id_currency_unique').on(table.id, table.currency),
     uniqueIndex('race_day_add_ons_day_addon_unique').on(table.raceDayId, table.addOnId),
     index('race_day_add_ons_day_idx').on(table.raceDayId),
     check('race_day_add_ons_price_positive', sql`${table.priceMinor} > 0`),
@@ -100,18 +103,24 @@ export const orderAddOns = pgTable(
   'order_add_ons',
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
-    orderId: integer()
-      .notNull()
-      .references(() => orders.id, { onDelete: 'restrict' }),
-    raceDayAddOnId: integer()
-      .notNull()
-      .references(() => raceDayAddOns.id, { onDelete: 'restrict' }),
+    orderId: integer().notNull(),
+    raceDayAddOnId: integer().notNull(),
     quantity: integer().notNull(),
     unitMinor: integer().notNull(),
     currency: currencyEnum().notNull(),
     cancelledAt: timestamp({ withTimezone: true }),
   },
   (table) => [
+    foreignKey({
+      columns: [table.orderId, table.currency],
+      foreignColumns: [orders.id, orders.currency],
+      name: 'order_add_ons_order_currency_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.raceDayAddOnId, table.currency],
+      foreignColumns: [raceDayAddOns.id, raceDayAddOns.currency],
+      name: 'order_add_ons_race_day_add_on_currency_fk',
+    }).onDelete('restrict'),
     uniqueIndex('order_add_ons_order_addon_unique').on(table.orderId, table.raceDayAddOnId),
     index('order_add_ons_addon_idx').on(table.raceDayAddOnId),
     check('order_add_ons_quantity_positive', sql`${table.quantity} > 0`),
