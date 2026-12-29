@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { db } from '@/db/client';
 import { routing } from '@/i18n/routing';
-import { getDatasetMeta, IMPORT_DATASET_TYPES } from '@/modules/admin';
+import { getDatasetMeta, getLatestSeason, IMPORT_DATASET_TYPES } from '@/modules/admin';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { ImportWorkflow } from '@/ui/admin/imports/import-workflow';
 import { buildAdminMetadata, requireAdminPage } from '../admin-page-data';
@@ -18,6 +19,7 @@ export default async function AdminImportPage({ params }: { params: Promise<{ lo
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   await requireAdminPage();
   const t = await getTranslations({ locale, namespace: 'admin.import' });
+  const latestSeason = await getLatestSeason(db());
   const datasets = IMPORT_DATASET_TYPES.map((type) => getDatasetMeta(type));
 
   return (
@@ -27,7 +29,7 @@ export default async function AdminImportPage({ params }: { params: Promise<{ lo
         <p className="rr-prose text-base text-muted">{t('intro')}</p>
       </header>
       <ImpactNotice what={t('impactWhat')} who={t('impactWho')} orders={t('impactOrders')} />
-      <ImportWorkflow datasets={datasets} />
+      <ImportWorkflow datasets={datasets} defaultSeason={latestSeason?.toString() ?? ''} />
     </div>
   );
 }

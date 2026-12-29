@@ -67,6 +67,32 @@ function issueMessageFileAndHeader(issue: ImporterIssue, tImport: AdminTranslato
   }
 }
 
+const KNOWN_DISCIPLINES = new Set(['gallop', 'harness', 'banei']);
+const KNOWN_COUNTRIES = new Set(['JP', 'US']);
+const KNOWN_TABLES = new Set([
+  'venues',
+  'races',
+  'race_days',
+  'race_day_stands',
+  'race_series',
+  'horses',
+  'horse_titles',
+  'horse_jockeys',
+  'jockeys',
+  'venue_events',
+  'venue_event_horses',
+  'stands',
+  'seats',
+  'orders',
+  'tickets',
+  'holds',
+  'check_ins',
+  'order_items',
+  'order_add_ons',
+  'refunds',
+  'admin',
+]);
+
 function translateVenueStatus(status: string, tContent: AdminTranslator): string {
   if (status === 'active' || status === 'seasonal' || status === 'closed' || status === 'suspended') {
     return tContent(`options.venueStatus.${status}`);
@@ -74,13 +100,35 @@ function translateVenueStatus(status: string, tContent: AdminTranslator): string
   return status;
 }
 
+function translateDisciplineList(raw: string, tContent: AdminTranslator): string {
+  return raw
+    .split(/([,;]\s*)/)
+    .map((part, idx) => {
+      if (idx % 2 === 1) return part;
+      const trimmed = part.trim();
+      return KNOWN_DISCIPLINES.has(trimmed) ? tContent(`options.discipline.${trimmed}`) : part;
+    })
+    .join('');
+}
+
+function translateCountryCode(code: string, tContent: AdminTranslator): string {
+  const trimmed = code.trim();
+  return KNOWN_COUNTRIES.has(trimmed) ? tContent(`options.country.${trimmed}`) : code;
+}
+
+function translateTableName(name: string, tImport: AdminTranslator): string {
+  const normalized = name.trim().replace(/^public\./, '');
+  if (normalized === 'race-series.csv') return tImport('tables.race_series_csv');
+  return KNOWN_TABLES.has(normalized) ? tImport(`tables.${normalized}`) : name;
+}
+
 function issueMessageRefs(issue: ImporterIssue, tImport: AdminTranslator, tContent: AdminTranslator): string {
   switch (issue.code) {
     case 'FIELD_VALIDATION': return formatFieldIssue(issue.fieldIssue, tContent);
     case 'VENUE_NOT_FOUND': return tImport('issues.VENUE_NOT_FOUND', { venueSlug: issue.venueSlug });
     case 'VENUE_INACTIVE': return tImport('issues.VENUE_INACTIVE', { venueSlug: issue.venueSlug, status: translateVenueStatus(issue.status, tContent) });
-    case 'VENUE_DISCIPLINE_MISMATCH': return tImport('issues.VENUE_DISCIPLINE_MISMATCH', { venueSlug: issue.venueSlug, actual: issue.actual, expected: issue.expected });
-    case 'VENUE_COUNTRY_MISMATCH': return tImport('issues.VENUE_COUNTRY_MISMATCH', { venueSlug: issue.venueSlug, actual: issue.actual, expected: issue.expected });
+    case 'VENUE_DISCIPLINE_MISMATCH': return tImport('issues.VENUE_DISCIPLINE_MISMATCH', { venueSlug: issue.venueSlug, actual: translateDisciplineList(issue.actual, tContent), expected: translateDisciplineList(issue.expected, tContent) });
+    case 'VENUE_COUNTRY_MISMATCH': return tImport('issues.VENUE_COUNTRY_MISMATCH', { venueSlug: issue.venueSlug, actual: translateCountryCode(issue.actual, tContent), expected: translateCountryCode(issue.expected, tContent) });
     case 'HORSE_NOT_FOUND': return tImport('issues.HORSE_NOT_FOUND', { horseSlug: issue.horseSlug });
     case 'JOCKEY_NOT_FOUND': return tImport('issues.JOCKEY_NOT_FOUND', { jockeySlug: issue.jockeySlug });
     case 'RACE_SERIES_NOT_FOUND': return tImport('issues.RACE_SERIES_NOT_FOUND', { slug: issue.slug });
@@ -91,7 +139,7 @@ function issueMessageRefs(issue: ImporterIssue, tImport: AdminTranslator, tConte
     case 'ANCHOR_CYCLE': return tImport('issues.ANCHOR_CYCLE', { cycle: issue.cycle });
     case 'EVENT_RENAME_DETECTED': return tImport('issues.EVENT_RENAME_DETECTED', { venueSlug: issue.venueSlug, year: issue.year, oldTitle: issue.oldTitle, newTitle: issue.newTitle });
     case 'VENUE_HAS_FUTURE_OPEN_DAYS': return tImport('issues.VENUE_HAS_FUTURE_OPEN_DAYS', { venueSlug: issue.venueSlug, status: translateVenueStatus(issue.targetStatus, tContent), count: issue.count });
-    case 'VENUE_COUNTRY_HAS_PRICED_STANDS': return tImport('issues.VENUE_COUNTRY_HAS_PRICED_STANDS', { venueSlug: issue.venueSlug, from: issue.fromCountry, to: issue.toCountry, count: issue.count });
+    case 'VENUE_COUNTRY_HAS_PRICED_STANDS': return tImport('issues.VENUE_COUNTRY_HAS_PRICED_STANDS', { venueSlug: issue.venueSlug, from: translateCountryCode(issue.fromCountry, tContent), to: translateCountryCode(issue.toCountry, tContent), count: issue.count });
     case 'RACE_DAY_HAS_ORDERS': return tImport('issues.RACE_DAY_HAS_ORDERS', { raceSlug: issue.raceSlug, daySlug: issue.daySlug });
     default: return tImport('issues.CSV_SYNTAX');
   }
@@ -127,13 +175,52 @@ export function formatRetireBlock(block: RetireBlock, tImport: AdminTranslator):
       return tImport('retireBlocks.RETIRE_ADMIN_PROTECTED', { file: block.file, key: block.key });
     case 'RETIRE_MAIN_RACE_REFERENCED':
       return tImport('retireBlocks.RETIRE_MAIN_RACE_REFERENCED', {
-        file: block.file, key: block.key, raceDaySlug: block.raceDaySlug, refs: block.referencedBy.join(', '),
+        file: block.file,
+        key: block.key,
+        raceDaySlug: block.raceDaySlug,
+        refs: block.referencedBy.map((ref) => translateTableName(ref, tImport)).join(', '),
       });
     case 'RETIRE_REFERENCED':
       return tImport('retireBlocks.RETIRE_REFERENCED', {
-        file: block.file, key: block.key, table: block.table, refs: block.referencedBy.join(', '),
+        file: block.file,
+        key: block.key,
+        table: translateTableName(block.table, tImport),
+        refs: block.referencedBy.map((ref) => translateTableName(ref, tImport)).join(', '),
       });
   }
+}
+
+function joinCommitDetails(
+  base: string,
+  details: string[],
+  totalCount: number,
+  maxShown: number,
+  tImport: AdminTranslator,
+): string {
+  if (details.length === 0) return base;
+  const shown = details.slice(0, maxShown);
+  if (totalCount > maxShown) {
+    shown.push(tImport('moreDetails', { count: totalCount - maxShown }));
+  }
+  return `${base} ${shown.join('; ')}`;
+}
+
+function formatCommitImportFailed(
+  issues: readonly ImporterIssue[],
+  tShared: AdminTranslator,
+  tImport: AdminTranslator,
+  tContent: AdminTranslator,
+): string {
+  const first = issues[0];
+  if (!first) return tShared('genericError');
+  const formatted = formatImporterIssue(first, tImport, tContent);
+  const locParts: string[] = [];
+  if (formatted.line !== null) locParts.push(tImport('errorLine', { line: formatted.line }));
+  if (formatted.column) locParts.push(tImport('errorColumn', { column: formatted.column }));
+  const prefix = locParts.length > 0 ? `${locParts.join(' · ')}: ` : '';
+  const fixPart = `${tImport('errorFixLabel')}: ${formatted.fixHint}`;
+  const morePart = issues.length > 1 ? ` ${tImport('moreDetails', { count: issues.length - 1 })}` : '';
+  return `${prefix}${formatted.message} ${fixPart}${morePart}`;
 }
 
 export function formatCommitError(
@@ -150,12 +237,16 @@ export function formatCommitError(
     return { message, fieldErrors: { 'import-retire-confirm': message } };
   }
   if (error.code === 'RETIRE_BLOCKED') {
-    return { message: tImport('errors.RETIRE_BLOCKED', { count: error.blocked.length }) };
+    const base = tImport('errors.RETIRE_BLOCKED', { count: error.blocked.length });
+    const details = error.blocked.map((b) => formatRetireBlock(b, tImport));
+    return { message: joinCommitDetails(base, details, error.blocked.length, 3, tImport) };
   }
   if (error.code === 'ADMIN_CONFLICT') {
-    return { message: tImport('errors.ADMIN_CONFLICT', { count: error.conflicts.length }) };
+    const base = tImport('errors.ADMIN_CONFLICT', { count: error.conflicts.length });
+    const details = error.conflicts.map(
+      (c) => `${c.file}${c.line ? ` (${tImport('errorLine', { line: c.line })})` : ''}: ${c.key}`,
+    );
+    return { message: joinCommitDetails(base, details, error.conflicts.length, 3, tImport) };
   }
-  const first = error.issues[0];
-  if (!first) return { message: tShared('genericError') };
-  return { message: formatImporterIssue(first, tImport, tContent).message };
+  return { message: formatCommitImportFailed(error.issues, tShared, tImport, tContent) };
 }
