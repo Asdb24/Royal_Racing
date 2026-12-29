@@ -1,6 +1,7 @@
 import { and, asc, eq, or, sql, type SQL } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { getPgErrorCode } from '@/db/error';
+import { isPgId } from '@/db/int4';
 import { escapeLikePattern } from '@/db/like';
 import { jockeys } from '@/db/schema';
 import { normalizeSearchText } from '@/db/text';
@@ -137,6 +138,7 @@ export async function updateAdminJockey(
 ): Promise<Result<AdminJockeyRow, ContentMutationError<AdminJockeyRow>>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
+  if (!isPgId(params.id)) return { ok: false, error: 'NOT_FOUND' };
   try {
     const updated = await db.transaction(async (tx) => {
       const tdb = tx as unknown as Db;

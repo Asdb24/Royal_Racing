@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import type { LoadedImportData } from '@/importer/types';
-import { digestRows, textArray } from './state-digest';
+import { digestRows, isoDate, textArray, utcTimestamp } from './state-digest';
 
 /**
  * The racecourses whose race days matter to this file: it moves their clock,
@@ -26,19 +26,19 @@ export async function venueStateParts(db: Db, data: LoadedImportData, nowIso: st
     sql`(${nowIso}::timestamptz AT TIME ZONE a.${sql.raw(zone)})::date`;
   return [
     await digestRows(db, 'venues', {
-      columns: sql`v.id, v.slug, v.version, v.edited_by_admin_at, v.name_en, v.name_ja, v.country, v.region, v.timezone, v.lat, v.lng,
+      columns: sql`v.id, v.slug, v.version, ${utcTimestamp(sql`v.edited_by_admin_at`)}, v.name_en, v.name_ja, v.country, v.region, v.timezone, v.lat, v.lng,
         v.surface, v.direction, v.disciplines, v.organiser, v.status, v.circumference_m, v.source_url`,
       from: sql`venues v`,
       orderBy: sql`v.id`,
     }),
     await digestRows(db, 'days', {
-      columns: sql`rd.id, rd.status, rd.on_date, rd.first_race_at, rd.time_estimated,
+      columns: sql`rd.id, rd.status, ${isoDate(sql`rd.on_date`)}, ${utcTimestamp(sql`rd.first_race_at`)}, rd.time_estimated,
         rd.on_date < LEAST(${today('old_timezone')}, ${today('new_timezone')})`,
       from: sql`race_days rd JOIN ${affected} a ON a.id = rd.venue_id`,
       orderBy: sql`rd.id`,
     }),
     await digestRows(db, 'starts', {
-      columns: sql`r.id, r.starts_at`,
+      columns: sql`r.id, ${utcTimestamp(sql`r.starts_at`)}`,
       from: sql`races r JOIN race_days rd ON rd.id = r.race_day_id JOIN ${affected} a ON a.id = rd.venue_id`,
       orderBy: sql`r.id`,
     }),

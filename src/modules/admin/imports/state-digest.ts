@@ -20,3 +20,11 @@ export async function digestRows(
 export function textArray(values: Iterable<string>): SQL {
   return sql`${sql.param([...new Set(values)])}::text[]`;
 }
+
+export function utcTimestamp(column: SQL): SQL {
+  return sql`to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+}
+
+export function isoDate(column: SQL): SQL {
+  return sql`to_char(${column}, 'YYYY-MM-DD')`;
+}

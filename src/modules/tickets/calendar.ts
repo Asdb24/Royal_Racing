@@ -17,9 +17,12 @@ export type CalendarTicket = {
   startsAt: Date;
   durationMinutes?: number;
   orderCode?: string;
+  generatedAt?: Date;
+  sequence?: number;
 };
 
 const DEFAULT_DURATION_MINUTES = 120;
+const SEQUENCE_EPOCH_MS = Date.UTC(2025, 0, 1);
 const MAX_LINE_OCTETS = 75;
 const CRLF = '\r\n';
 const encoder = new TextEncoder();
@@ -173,6 +176,16 @@ export function ticketCalendar(
   if (safeCode.length === 0 || !/[A-Za-z0-9]/.test(safeCode)) {
     throw new RangeError('ticket code must contain an alphanumeric character');
   }
+  const generatedAt = ticket.generatedAt ?? new Date();
+  if (!Number.isFinite(generatedAt.getTime())) {
+    throw new RangeError('generatedAt must be a valid date');
+  }
+  const sequence =
+    ticket.sequence ??
+    Math.max(0, Math.floor((generatedAt.getTime() - SEQUENCE_EPOCH_MS) / 1000));
+  if (!Number.isSafeInteger(sequence) || sequence < 0) {
+    throw new RangeError('sequence must be a non-negative integer');
+  }
   const location = `${sanitizeText(ticket.venueName[locale])}, ${sanitizeText(ticket.venueRegion)}`;
   const lines = [
     'BEGIN:VCALENDAR',
@@ -182,7 +195,8 @@ export function ticketCalendar(
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:ticket-${safeCode}@royal-racing.example`,
-    `DTSTAMP:${formatUtcTimestamp(ticket.startsAt)}`,
+    `DTSTAMP:${formatUtcTimestamp(generatedAt)}`,
+    `SEQUENCE:${sequence}`,
     `DTSTART:${formatUtcTimestamp(ticket.startsAt)}`,
     `DTEND:${formatUtcTimestamp(endsAt)}`,
     `SUMMARY:${escapeIcsText(ticket.raceName[locale])}`,

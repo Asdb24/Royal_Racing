@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { escapeDisplaySnippet } from '@/importer/csv-safety';
 import { ImporterValidationError } from '@/importer/errors';
-import { runImport } from '@/importer/orchestrate';
+import { runImportDryRunInTx } from '@/importer/orchestrate';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { getDatasetMeta, isImportDatasetType, resolveDatasetFilename } from './datasets';
@@ -118,19 +118,25 @@ async function buildDryRunPreview(
   parsed: Extract<ReturnType<typeof parseCsvUploadBytes>, { ok: true }>,
   season: number | undefined,
 ): Promise<Result<ImportPreviewResult, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
-  // Read before the dry run: a change that lands in between makes the preview out of date, never wrong.
   const now = new Date();
-  const dbStateHash = await computeDatasetStateHash(db, base.datasetType, season, parsed.data, now.toISOString());
+  let dbStateHash: string;
   let report;
   try {
-    report = await runImport(db, parsed.data, {
-      write: false,
-      allowMissing: false,
-      retireMissing: base.retireMissing,
-      maxRetire: base.retireMissing ? parsed.rowCount + 100_000 : undefined,
-      overwriteAdminEdits: base.overwriteAdminEdits,
-      now,
+    const snapshot = await db.transaction(async (tx) => {
+      const tdb = tx as unknown as Db;
+      await tdb.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      const hash = await computeDatasetStateHash(tdb, base.datasetType, season, parsed.data, now.toISOString());
+      const rep = await runImportDryRunInTx(tdb, parsed.data, {
+        allowMissing: false,
+        retireMissing: base.retireMissing,
+        maxRetire: base.retireMissing ? parsed.rowCount + 100_000 : undefined,
+        overwriteAdminEdits: base.overwriteAdminEdits,
+        now,
+      });
+      return { hash, rep };
     });
+    dbStateHash = snapshot.hash;
+    report = snapshot.rep;
   } catch (err) {
     if (err instanceof ImporterValidationError) {
       const summary = { ...base.summary, totalRows: parsed.rowCount };

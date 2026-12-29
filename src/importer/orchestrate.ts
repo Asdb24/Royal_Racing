@@ -1,9 +1,11 @@
+import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { collectAdminEditConflicts } from './admin-edit-guard';
 import { lockImporter } from './lock';
 import { planAllEntities } from './orchestrate-plan';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
-import { DryRunRollback, logImports, runRetireTx } from './retire-run';
+import { prelockRaceDaysForImportData } from './prelock';
+import { logImports, runRetireTx } from './retire-run';
 import { validateMaxRetireOption } from './retire-safety';
 import type { AdminEditConflict, FileImportReport, ImportReport, LoadedImportData } from './types';
 
@@ -16,6 +18,8 @@ export interface RunImportOptions {
   maxRetire?: number;
   overwriteAdminEdits?: boolean;
   now?: Date;
+  /** Caller already locked affected race days in ascending id order before locking users. */
+  prelocked?: boolean;
 }
 
 function abortedAdminConflictReport(fileReports: readonly FileImportReport[], adminConflicts: AdminEditConflict[]): ImportReport {
@@ -24,6 +28,33 @@ function abortedAdminConflictReport(fileReports: readonly FileImportReport[], ad
     ok: false,
     adminConflicts,
   };
+}
+
+export async function runImportDryRunInTx(
+  tdb: Db,
+  data: LoadedImportData,
+  opts: Omit<RunImportOptions, 'write'>,
+): Promise<ImportReport> {
+  const retireMissing = opts.retireMissing === true;
+  const overwriteAdminEdits = opts.overwriteAdminEdits === true;
+  if (opts.allowMissing && retireMissing) throw new Error('Cannot combine allowMissing and retireMissing');
+  validateMaxRetireOption(retireMissing, opts.maxRetire);
+  const nowIso = (opts.now ?? new Date()).toISOString();
+
+  if (retireMissing) await lockImporter(tdb);
+  const planned = await planAllEntities(tdb, data, nowIso, {
+    retireMissing,
+    overwriteAdminEdits,
+    lockMovedDays: false,
+  });
+  const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
+  if (adminConflicts.length > 0) {
+    return abortedAdminConflictReport(planned.fileReports, adminConflicts);
+  }
+  if (retireMissing) {
+    return runRetireTx(tdb, data, planned, nowIso, false, opts.maxRetire, overwriteAdminEdits);
+  }
+  return { files: planned.fileReports, ok: !planned.hasMissing || opts.allowMissing };
 }
 
 export async function runImportInTx(
@@ -36,6 +67,12 @@ export async function runImportInTx(
   const nowIso = (opts.now ?? new Date()).toISOString();
 
   await lockImporter(tdb);
+  if (opts.write && !opts.prelocked) {
+    await prelockRaceDaysForImportData(tdb, {
+      seasons: data.seasonFiles.map((f) => f.season),
+      venues: data.venues?.map((r) => r.data),
+    });
+  }
   const planned = await planAllEntities(tdb, data, nowIso, {
     retireMissing,
     overwriteAdminEdits,
@@ -61,32 +98,18 @@ export async function runImportInTx(
 
 export async function runImport(db: Db, data: LoadedImportData, opts: RunImportOptions): Promise<ImportReport> {
   const retireMissing = opts.retireMissing === true;
-  const overwriteAdminEdits = opts.overwriteAdminEdits === true;
   if (opts.allowMissing && retireMissing) throw new Error('Cannot combine allowMissing and retireMissing');
   validateMaxRetireOption(retireMissing, opts.maxRetire);
-  const nowIso = (opts.now ?? new Date()).toISOString();
 
-  if (retireMissing && !opts.write) {
-    try {
-      await db.transaction(async (tx) => {
-        const tdb = tx as unknown as Db;
-        // This dry run writes and rolls back, so it waits its turn like a real one.
-        await lockImporter(tdb);
-        const planned = await planAllEntities(tdb, data, nowIso, { retireMissing: true, overwriteAdminEdits, lockMovedDays: true });
-        const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
-        if (adminConflicts.length > 0) throw new DryRunRollback(abortedAdminConflictReport(planned.fileReports, adminConflicts));
-        throw new DryRunRollback(await runRetireTx(tdb, data, planned, nowIso, false, opts.maxRetire, overwriteAdminEdits));
-      });
-    } catch (err) {
-      if (err instanceof DryRunRollback) return err.report;
-      throw err;
-    }
-  }
   if (!opts.write) {
-    const planned = await planAllEntities(db, data, nowIso, { retireMissing: false, overwriteAdminEdits, lockMovedDays: false });
-    const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
-    if (adminConflicts.length > 0) return abortedAdminConflictReport(planned.fileReports, adminConflicts);
-    return { files: planned.fileReports, ok: !planned.hasMissing || opts.allowMissing };
+    if (retireMissing) {
+      return db.transaction(async (tx) => {
+        const tdb = tx as unknown as Db;
+        await tdb.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+        return runImportDryRunInTx(tdb, data, opts);
+      });
+    }
+    return runImportDryRunInTx(db, data, opts);
   }
 
   return db.transaction((tx) => runImportInTx(tx as unknown as Db, data, opts));

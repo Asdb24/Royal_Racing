@@ -4,7 +4,7 @@ import type { Db } from '@/db/client';
 import type { LoadedImportData } from '@/importer/types';
 import { getDatasetMeta, type ImportDatasetType } from './datasets';
 import { seasonStateParts } from './season-state';
-import { digestRows } from './state-digest';
+import { digestRows, isoDate, utcTimestamp } from './state-digest';
 import { referencedPeople, referencedVenues, venueStateParts } from './venue-state';
 
 export function sha256Hex(text: string): string {
@@ -16,8 +16,8 @@ async function venueEventParts(db: Db, country: 'JP' | 'US', data: LoadedImportD
   const ofCountry = sql`venue_events e JOIN venues v ON v.id = e.venue_id AND v.country = ${country}::country`;
   return [
     await digestRows(db, 'events', {
-      columns: sql`e.id, e.venue_id, e.year, e.on_date, e.kind, e.title_en, e.title_ja, e.title_vi, e.summary_en, e.summary_ja, e.summary_vi,
-        e.body_en, e.body_ja, e.body_vi, e.featured, e.source_url, e.version, e.edited_by_admin_at`,
+      columns: sql`e.id, e.venue_id, e.year, ${isoDate(sql`e.on_date`)}, e.kind, e.title_en, e.title_ja, e.title_vi, e.summary_en, e.summary_ja, e.summary_vi,
+        e.body_en, e.body_ja, e.body_vi, e.featured, e.source_url, e.version, ${utcTimestamp(sql`e.edited_by_admin_at`)}`,
       from: ofCountry,
       orderBy: sql`e.id`,
     }),
@@ -35,14 +35,14 @@ async function catalogParts(db: Db, type: ImportDatasetType, data: LoadedImportD
   switch (type) {
     case 'horses':
       return [await digestRows(db, 'horses', {
-        columns: sql`h.id, h.slug, h.name, h.name_ja, h.country, h.foaled_year, h.sex, h.starts, h.wins, h.record_as_of, h.active, h.legend,
-          h.silk_pattern, h.silk_color_a, h.silk_color_b, h.source_url, h.version, h.edited_by_admin_at`,
+        columns: sql`h.id, h.slug, h.name, h.name_ja, h.country, h.foaled_year, h.sex, h.starts, h.wins, ${isoDate(sql`h.record_as_of`)}, h.active, h.legend,
+          h.silk_pattern, h.silk_color_a, h.silk_color_b, h.source_url, h.version, ${utcTimestamp(sql`h.edited_by_admin_at`)}`,
         from: sql`horses h`,
         orderBy: sql`h.id`,
       })];
     case 'jockeys':
       return [await digestRows(db, 'jockeys', {
-        columns: sql`j.id, j.slug, j.name, j.name_ja, j.country, j.note_en, j.note_ja, j.note_vi, j.source_url, j.version, j.edited_by_admin_at`,
+        columns: sql`j.id, j.slug, j.name, j.name_ja, j.country, j.note_en, j.note_ja, j.note_vi, j.source_url, j.version, ${utcTimestamp(sql`j.edited_by_admin_at`)}`,
         from: sql`jockeys j`,
         orderBy: sql`j.id`,
       })];

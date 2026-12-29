@@ -211,6 +211,7 @@ export async function updateAdminVenueEvent(
 ): Promise<Result<AdminVenueEventRow, ContentMutationError<AdminVenueEventRow>>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
+  if (!isPgId(params.eventId)) return { ok: false, error: 'NOT_FOUND' };
   try {
     return { ok: true, value: await db.transaction((tx) => runUpdateVenueEventTx(tx as unknown as Db, actor, params)) };
   } catch (err) {

@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { isPgId } from '@/db/int4';
 import { raceDays, raceDayStands, stands } from '@/db/schema';
+import { isVenueCurrencyFkError } from '@/importer/venue-currency-fk';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
@@ -91,13 +92,12 @@ async function lockRaceDayForPricing(tdb: Db, raceDayId: number) {
     venue_id: number;
     status: RaceDayStatus;
     version: number;
-    currency: Currency;
   }>(
     tdb,
     sql`
-      SELECT rd.id, rd.venue_id, rd.status, rd.version, v.currency
-      FROM race_days rd JOIN venues v ON v.id = rd.venue_id
-      WHERE rd.id = ${raceDayId} FOR UPDATE OF rd
+      SELECT id, venue_id, status, version
+      FROM race_days
+      WHERE id = ${raceDayId} FOR UPDATE
     `,
   );
   return rows[0];
@@ -108,7 +108,7 @@ async function runUpdatePricesTx(
   actor: Viewer | null,
   input: { raceDayId: number; expectedVersion: number; prices: readonly StandPriceInput[] },
 ): Promise<UpdateStandPricesResult> {
-  // Lock order: race_days FOR UPDATE FIRST (serializes with holdSeats FOR SHARE), then users.
+  // Lock order: race_days FOR UPDATE -> users FOR SHARE -> venues FOR SHARE.
   const day = await lockRaceDayForPricing(tdb, input.raceDayId);
 
   // Verify admin BEFORE checking race day existence or status.
@@ -122,6 +122,12 @@ async function runUpdatePricesTx(
     throw new PricesRollbackError({ code: 'INVALID_PRICE', standIds: [] });
   }
 
+  const [venue] = await queryRows<{ currency: Currency }>(
+    tdb,
+    sql`SELECT currency FROM venues WHERE id = ${Number(day.venue_id)} FOR SHARE`,
+  );
+  if (!venue) throw new PricesRollbackError('NOT_FOUND');
+
   const venueStands = await tdb
     .select({ id: stands.id, code: stands.code })
     .from(stands)
@@ -129,7 +135,7 @@ async function runUpdatePricesTx(
   const invalidStandIds = validatePriceList(
     input.prices,
     new Set(venueStands.map((s) => s.id)),
-    day.currency,
+    venue.currency,
   );
   if (invalidStandIds.length > 0) {
     throw new PricesRollbackError({ code: 'INVALID_PRICE', standIds: invalidStandIds });
@@ -140,7 +146,7 @@ async function runUpdatePricesTx(
 
   const { diffBefore, diffAfter } = await upsertStandPriceRows(
     tdb,
-    { id: Number(day.id), venue_id: Number(day.venue_id), currency: day.currency },
+    { id: Number(day.id), venue_id: Number(day.venue_id), currency: venue.currency },
     input.prices,
     new Map(venueStands.map((s) => [s.id, s.code])),
   );
@@ -177,6 +183,9 @@ export async function updateStandPrices(
   } catch (err) {
     if (err instanceof PricesRollbackError) {
       return { ok: false, error: err.payload };
+    }
+    if (isVenueCurrencyFkError(err)) {
+      return { ok: false, error: { code: 'STALE' } };
     }
     throw err;
   }

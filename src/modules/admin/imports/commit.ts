@@ -11,6 +11,7 @@ import { isImportDatasetType, type ImportDatasetType } from './datasets';
 import { parseCsvUploadBytes } from './parse-upload';
 import { prelockRaceDaysForImport } from './prelock';
 import { isPreviewToken } from './preview-token';
+import { isVenueCurrencyFkError } from '@/importer/venue-currency-fk';
 import { computeDatasetStateHash, sha256Hex } from './state-hash';
 import type { CommitCsvImportError, CommitCsvImportResult } from './types';
 
@@ -93,6 +94,7 @@ async function runImportReportInTx(
       maxRetire: preview.retire_missing ? missingCount : undefined,
       overwriteAdminEdits: preview.overwrite_admin_edits,
       now,
+      prelocked: true,
     });
   } catch (err) {
     if (err instanceof ImporterValidationError) {
@@ -160,6 +162,7 @@ export async function commitCsvImport(
     return { ok: true, value };
   } catch (err) {
     if (err instanceof ImportCommitRollback) return { ok: false, error: err.payload };
+    if (isVenueCurrencyFkError(err)) return { ok: false, error: 'DATA_CHANGED_SINCE_PREVIEW' };
     throw err;
   }
 }

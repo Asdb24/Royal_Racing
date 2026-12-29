@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { chunks } from './batch';
 
@@ -125,6 +125,16 @@ function finalizeRefMap(raw: Map<number, Set<string>>): Map<number, string[]> {
   return out;
 }
 
+function sourceExtraWhere(
+  edge: ForeignKeyEdge,
+  currentSchema: string,
+  excludeSrcWhere?: ReadonlyMap<string, SQL>,
+): SQL {
+  if (edge.srcSchema !== currentSchema || !excludeSrcWhere) return sql``;
+  const pred = excludeSrcWhere.get(edge.srcTable);
+  return pred ? sql` AND (${pred})` : sql``;
+}
+
 export async function findReferencingSourcesById(
   tx: Db,
   edges: readonly ForeignKeyEdge[],
@@ -132,6 +142,7 @@ export async function findReferencingSourcesById(
   targetTable: string,
   targetIds: readonly number[],
   excludeInternalSrcTables?: ReadonlySet<string>,
+  excludeSrcWhere?: ReadonlyMap<string, SQL>,
 ): Promise<Map<number, string[]>> {
   const found = new Map<number, Set<string>>();
   if (targetIds.length === 0) return new Map();
@@ -141,6 +152,7 @@ export async function findReferencingSourcesById(
     if (shouldSkipEdge(edge, currentSchema, excludeInternalSrcTables)) continue;
     const label = formatSourceLabel(edge, currentSchema);
     const joinCond = joinConditionSql(edge, 's', 't');
+    const extra = sourceExtraWhere(edge, currentSchema, excludeSrcWhere);
 
     for (const batch of chunks(targetIds)) {
       const idList = sql.join(
@@ -151,7 +163,7 @@ export async function findReferencingSourcesById(
         SELECT DISTINCT t.id::int AS target_id
         FROM ${sql.raw(`${quoteIdent(currentSchema)}.${quoteIdent(targetTable)}`)} t
         JOIN ${sql.raw(edge.srcIdent)} s ON ${joinCond}
-        WHERE t.id IN (${idList})
+        WHERE t.id IN (${idList})${extra}
       `);
       for (const row of (res as unknown as { rows: Array<{ target_id: number }> }).rows) {
         addRefSource(found, row.target_id, label);
@@ -169,6 +181,7 @@ export async function findReferencingSourcesViaChild(
   parentCol: string,
   parentIds: readonly number[],
   excludeInternalSrcTables?: ReadonlySet<string>,
+  excludeSrcWhere?: ReadonlyMap<string, SQL>,
 ): Promise<Map<number, string[]>> {
   const found = new Map<number, Set<string>>();
   if (parentIds.length === 0) return new Map();
@@ -178,6 +191,7 @@ export async function findReferencingSourcesViaChild(
     if (shouldSkipEdge(edge, currentSchema, excludeInternalSrcTables)) continue;
     const label = formatSourceLabel(edge, currentSchema);
     const joinCond = joinConditionSql(edge, 's', 'c');
+    const extra = sourceExtraWhere(edge, currentSchema, excludeSrcWhere);
 
     for (const batch of chunks(parentIds)) {
       const idList = sql.join(
@@ -188,7 +202,7 @@ export async function findReferencingSourcesViaChild(
         SELECT DISTINCT ${sql.raw(`c.${quoteIdent(parentCol)}`)}::int AS parent_id
         FROM ${sql.raw(`${quoteIdent(currentSchema)}.${quoteIdent(childTable)}`)} c
         JOIN ${sql.raw(edge.srcIdent)} s ON ${joinCond}
-        WHERE ${sql.raw(`c.${quoteIdent(parentCol)}`)} IN (${idList})
+        WHERE ${sql.raw(`c.${quoteIdent(parentCol)}`)} IN (${idList})${extra}
       `);
       for (const row of (res as unknown as { rows: Array<{ parent_id: number }> }).rows) {
         addRefSource(found, row.parent_id, label);

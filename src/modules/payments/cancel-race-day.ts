@@ -1,5 +1,6 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { isPgId } from '@/db/int4';
 import { orders, payments, seatClaims } from '@/db/schema';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import type { Viewer } from '@/modules/identity';
@@ -96,7 +97,7 @@ async function markRaceDayCancelledWithActor(
     if (!txAuth.ok) return txAuth.error;
     if (!locked || locked.status === 'finished') return 'NOT_FOUND';
     if (locked.status !== 'cancelled') {
-      await tdb.execute(sql`UPDATE race_days SET status = 'cancelled', gate_open = false WHERE id = ${raceDayId}`);
+      await tdb.execute(sql`UPDATE race_days SET status = 'cancelled', gate_open = false, version = version + 1 WHERE id = ${raceDayId}`);
     }
     return 'OK';
   });
@@ -184,6 +185,7 @@ export async function cancelRaceDay(
 ): Promise<CancelRaceDayResult> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
+  if (!isPgId(input.raceDayId)) return { ok: false, error: 'NOT_FOUND' };
   const marked = await markRaceDayCancelledWithActor(db, preAuth.value, input.raceDayId);
   if (marked !== 'OK') return { ok: false, error: marked };
   const note = `[by ${preAuth.value.id}] ${input.note.trim() || 'Race day cancelled'}`;
@@ -195,6 +197,7 @@ export async function reconcileCancelledRaceDay(
   input: { raceDayId: number; note: string; actorId?: string },
   hooks?: CancelRaceDayHooks,
 ): Promise<{ ok: true; value: CancelledRaceDaySummary } | { ok: false; error: 'NOT_FOUND' | 'NOT_CANCELLED' }> {
+  if (!isPgId(input.raceDayId)) return { ok: false, error: 'NOT_FOUND' };
   const [day] = await queryRows<{ status: string }>(
     db,
     sql`SELECT status FROM race_days WHERE id = ${input.raceDayId}`,
