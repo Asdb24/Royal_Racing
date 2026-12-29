@@ -7,13 +7,19 @@ import { extendHoldAction } from '@/app/[locale]/checkout/[code]/actions';
 import type { Locale } from '@/i18n/routing';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import { Button } from '@/ui/button';
+import {
+  anchorRenderedDeadline,
+  computeRemainingSeconds,
+  createClockAnchor,
+  isUrgentCountdown,
+} from '@/ui/seats/countdown-clock';
 
 export interface HoldCountdownProps {
   orderId: number;
   orderCode: string;
   locale: Locale;
-  initialExpiresAtIso: string;
-  initialNowIso: string;
+  expiresAtIso: string;
+  renderedAtIso: string;
   extensionsUsed: number;
   maxExtensions: number;
   timezone: string;
@@ -41,8 +47,8 @@ export function HoldCountdown({
   orderId,
   orderCode,
   locale,
-  initialExpiresAtIso,
-  initialNowIso,
+  expiresAtIso,
+  renderedAtIso,
   extensionsUsed,
   maxExtensions,
   timezone,
@@ -52,29 +58,28 @@ export function HoldCountdown({
     extendHoldAction,
     INITIAL_EXTEND_HOLD_STATE,
   );
-  const expiresAtIso = extState.expiresAtIso ?? initialExpiresAtIso;
-
-  const initialRemaining = Math.max(
-    0,
-    Math.floor(
-      (new Date(initialExpiresAtIso).getTime() - new Date(initialNowIso).getTime()) /
-        1000,
-    ),
+  const [remainingSeconds, setRemainingSeconds] = useState(() =>
+    computeRemainingSeconds(createClockAnchor(expiresAtIso, renderedAtIso, 0, 0), 0, 0),
   );
-  const [remainingSeconds, setRemainingSeconds] = useState(initialRemaining);
 
+  // The visitor's clock can be wrong, so only the time that has passed is read from it.
   useEffect(() => {
-    const targetMs = new Date(expiresAtIso).getTime();
+    const anchor = anchorRenderedDeadline(
+      expiresAtIso,
+      renderedAtIso,
+      performance.now(),
+      Date.now(),
+    );
     const tick = () => {
-      setRemainingSeconds(Math.max(0, Math.floor((targetMs - Date.now()) / 1000)));
+      setRemainingSeconds(computeRemainingSeconds(anchor, performance.now(), Date.now()));
     };
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [expiresAtIso]);
+  }, [expiresAtIso, renderedAtIso]);
 
   const isExpired = remainingSeconds <= 0;
-  const isUrgent = remainingSeconds > 0 && remainingSeconds <= 120;
+  const isUrgent = isUrgentCountdown(remainingSeconds);
   const remainingExtensions = Math.max(0, maxExtensions - extensionsUsed);
   const deadlineText = formatDeadlineTime(expiresAtIso, timezone, locale);
 

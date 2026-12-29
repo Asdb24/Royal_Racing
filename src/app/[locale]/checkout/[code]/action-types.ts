@@ -27,11 +27,9 @@ export const INITIAL_CHECKOUT_STATE: CheckoutActionState = {
 export interface ExtendHoldActionState {
   status: 'idle' | 'success' | 'error';
   message: string | null;
-  expiresAtIso: string | null;
 }
 
 export const INITIAL_EXTEND_HOLD_STATE: ExtendHoldActionState = {
   status: 'idle',
   message: null,
-  expiresAtIso: null,
 };

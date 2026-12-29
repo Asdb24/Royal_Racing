@@ -7,6 +7,23 @@ export interface ClockAnchor {
   valid: boolean;
 }
 
+const arrivalByRender = new Map<string, { perfMs: number; wallMs: number }>();
+
+/**
+ * Anchor for a deadline drawn by the server. Back and Forward can bring the same render back,
+ * so time counts from its first arrival and not from the latest mount.
+ */
+export function anchorRenderedDeadline(
+  expiresAt: string,
+  renderedAt: string,
+  nowPerfMs: number,
+  nowWallMs: number,
+): ClockAnchor {
+  const arrival = arrivalByRender.get(renderedAt) ?? { perfMs: nowPerfMs, wallMs: nowWallMs };
+  arrivalByRender.set(renderedAt, arrival);
+  return createClockAnchor(expiresAt, renderedAt, arrival.perfMs, arrival.wallMs);
+}
+
 const FIVE_MIN_SECONDS = 300;
 const TWO_MIN_SECONDS = 120;
 

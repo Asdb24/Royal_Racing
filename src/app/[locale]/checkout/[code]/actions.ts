@@ -166,16 +166,15 @@ export async function extendHoldAction(
   const orderId = Number(formData.get('orderId'));
   const t = await getTranslations({ locale, namespace: 'checkout' });
   if (!isValidOrderCode || !Number.isSafeInteger(orderId) || orderId <= 0) {
-    return { status: 'error', message: t('errors.EXTEND_FAILED'), expiresAtIso: null };
+    return { status: 'error', message: t('errors.EXTEND_FAILED') };
   }
   const result = await extendHold(db(), { userId: viewer.id, orderId });
   if (!result.ok) {
-    return { status: 'error', message: t('errors.EXTEND_FAILED'), expiresAtIso: null };
+    return { status: 'error', message: t('errors.EXTEND_FAILED') };
   }
   revalidatePath(localizedPath(locale, `/checkout/${orderCode}`));
   return {
     status: 'success',
     message: t('extendHoldSuccess'),
-    expiresAtIso: result.value.expiresAt.toISOString(),
   };
 }
