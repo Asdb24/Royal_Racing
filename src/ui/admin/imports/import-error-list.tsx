@@ -52,7 +52,7 @@ export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
           role="alert"
           className="rounded-[6px] border-2 border-finish bg-surface p-5"
         >
-          <h3 id="import-admin-conflicts-heading" className="text-[1.15rem] font-semibold text-finish">
+          <h3 id="import-admin-conflicts-heading" tabIndex={-1} className="text-[1.15rem] font-semibold text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
             {t('adminConflictsHeading', { count: preview.adminConflicts.length })}
           </h3>
           <p className="mt-2 text-base text-ink">{t('adminConflictsIntro')}</p>
@@ -72,7 +72,7 @@ export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
           role="alert"
           className="rounded-[6px] border-2 border-finish bg-surface p-5"
         >
-          <h3 id="import-blocked-heading" className="text-[1.15rem] font-semibold text-finish">
+          <h3 id="import-blocked-heading" tabIndex={-1} className="text-[1.15rem] font-semibold text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
             {t('blockedHeading', { count: preview.blocked.length })}
           </h3>
           <ul className="mt-3 list-disc space-y-1 pl-6 text-base text-muted">

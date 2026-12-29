@@ -12,39 +12,104 @@ import type { DatasetMeta, ImportDatasetType } from '@/modules/admin';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { buttonClasses } from '@/ui/button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { CollapsiblePanel } from '../collapsible-panel';
 import { ContentCheckboxField } from '../content/content-fields';
 import { ImportColumnGuide } from './import-column-guide';
+import { resolveImportFocusTargetId } from './import-focus';
 import { ImportPreviewPanel } from './import-preview-panel';
 
-function CommitSuccessBanner({ message }: { message?: string }) {
+function ImportStatusRegion({
+  isCommitted,
+  commitMessage,
+  previewMessage,
+  previewCanCommit,
+}: {
+  isCommitted: boolean;
+  commitMessage?: string;
+  previewMessage?: string;
+  previewCanCommit: boolean;
+}) {
+  const t = useTranslations('admin.import');
+
+  if (isCommitted) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="rounded-[6px] border-2 border-turf bg-surface p-5 space-y-3"
+      >
+        <h2
+          id="import-commit-success-heading"
+          tabIndex={-1}
+          className="text-[1.25rem] font-semibold text-ink focus-visible:outline-[3px] focus-visible:outline-ink"
+        >
+          {t('commitSuccessHeading')}
+        </h2>
+        <p className="text-base text-ink">{commitMessage}</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/season" className={buttonClasses('primary')}>{t('viewSeasonLink')}</Link>
+          <Link href="/admin/audit?entity=import" className={buttonClasses('quiet')}>{t('viewAuditLink')}</Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (previewMessage) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className={previewCanCommit
+          ? 'rounded-[6px] border border-turf bg-surface px-4 py-3 text-base font-medium text-ink'
+          : 'sr-only'}
+      >
+        {previewMessage}
+      </div>
+    );
+  }
+
+  return <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" />;
+}
+
+function TemplateLinks({ datasets }: { datasets: readonly DatasetMeta[] }) {
   const t = useTranslations('admin.import');
   return (
-    <div role="status" className="rounded-[6px] border-2 border-turf bg-surface p-5 space-y-3">
-      <h2 className="text-[1.25rem] font-semibold text-ink">{t('commitSuccessHeading')}</h2>
-      <p className="text-base text-ink">{message}</p>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/season" className={buttonClasses('primary')}>{t('viewSeasonLink')}</Link>
-        <Link href="/admin/audit?entity=import" className={buttonClasses('quiet')}>{t('viewAuditLink')}</Link>
-      </div>
-    </div>
+    <CollapsiblePanel title={t('allTemplatesTitle')}>
+      <ul className="grid list-none grid-cols-1 gap-2 p-0 min-[768px]:grid-cols-3">
+        {datasets.map((item) => (
+          <li key={item.type}>
+            <a href={`/api/admin/import/template?type=${encodeURIComponent(item.type)}`} className="inline-flex min-h-[44px] items-center text-base text-ink underline hover:text-turf">
+              {t(`datasets.${item.type}` as 'datasets.jra-graded')}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </CollapsiblePanel>
   );
 }
 
-export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] }) {
+export function ImportWorkflow({ datasets, defaultSeason }: {
+  datasets: readonly DatasetMeta[];
+  defaultSeason: string;
+}) {
   const locale = useLocale();
   const t = useTranslations('admin.import');
   const tShared = useTranslations('admin.shared');
   const [previewState, previewAction] = useActionState(previewImportAction, INITIAL_IMPORT_ACTION_STATE);
   const [commitState, commitAction] = useActionState(commitImportAction, INITIAL_IMPORT_ACTION_STATE);
-  const [datasetType, setDatasetType] = useState<ImportDatasetType>(datasets[0]?.type ?? 'jra-graded');
-  const [season, setSeason] = useState('2028');
-  const [retireMissing, setRetireMissing] = useState(false);
-  const [overwriteAdminEdits, setOverwriteAdminEdits] = useState(false);
+  const initialDataset = datasets.find((d) => d.type === previewState.values?.datasetType)?.type
+    ?? datasets[0]?.type
+    ?? 'jra-graded';
+  const [datasetType, setDatasetType] = useState<ImportDatasetType>(initialDataset);
+  const [season, setSeason] = useState(previewState.values?.season ?? defaultSeason);
+  const [retireMissing, setRetireMissing] = useState(previewState.values?.retireMissing ?? false);
+  const [overwriteAdminEdits, setOverwriteAdminEdits] = useState(previewState.values?.overwriteAdminEdits ?? false);
 
   const meta = datasets.find((d) => d.type === datasetType) ?? datasets[0]!;
   const datasetLabel = t(`datasets.${datasetType}` as 'datasets.jra-graded');
-  const alertRef = useRef<HTMLDivElement>(null);
   const selectRef = useRef<HTMLSelectElement>(null);
   const commitIsLatest = commitState.updatedAt > previewState.updatedAt;
   const activePreview = commitIsLatest ? commitState.preview : previewState.preview;
@@ -53,41 +118,52 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
     ? (commitState.phase === 'error' ? commitState.message : undefined)
     : (previewState.phase === 'error' ? previewState.message : undefined);
   const retireConfirmError = commitIsLatest ? commitState.fieldErrors?.['import-retire-confirm'] : undefined;
+  const previewStatusMessage = !commitIsLatest && previewState.phase === 'previewed'
+    ? previewState.message
+    : undefined;
 
   useEffect(() => {
+    if (previewState.attemptId === 0) return;
     if (selectRef.current && selectRef.current.value !== datasetType) {
       selectRef.current.value = datasetType;
     }
   }, [datasetType, previewState.attemptId]);
 
   useEffect(() => {
-    if (previewState.attemptId === 0 && commitState.attemptId === 0) return;
-    if (commitIsLatest && commitState.phase === 'error') {
-      const targetId = commitState.fieldErrors?.['import-retire-confirm'] ? 'import-retire-confirm' : null;
-      const el = targetId ? document.getElementById(targetId) : alertRef.current;
-      el?.focus();
-    } else if (!commitIsLatest && previewState.phase === 'error') {
-      alertRef.current?.focus();
-    } else if (!commitIsLatest && previewState.phase === 'previewed' && previewState.preview && !previewState.preview.canCommit) {
-      document.getElementById('import-errors-heading')?.focus();
-    }
-  }, [commitIsLatest, commitState.attemptId, commitState.fieldErrors, commitState.phase, previewState.attemptId, previewState.phase, previewState.preview]);
+    const targetId = resolveImportFocusTargetId({
+      commitIsLatest,
+      previewState,
+      commitState,
+    });
+    if (!targetId) return;
+    document.getElementById(targetId)?.focus();
+  }, [commitIsLatest, commitState, previewState]);
 
   return (
     <div className="flex flex-col gap-8">
-      {isCommitted && commitState.committed ? <CommitSuccessBanner message={commitState.message} /> : null}
+      <ImportStatusRegion
+        isCommitted={isCommitted}
+        commitMessage={commitState.message}
+        previewMessage={previewStatusMessage}
+        previewCanCommit={Boolean(activePreview?.canCommit)}
+      />
 
-      {errorMsg ? (
-        <div ref={alertRef} tabIndex={-1} role="alert" className="rounded-[6px] border-2 border-finish bg-surface p-4 text-base font-medium text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
-          {errorMsg}
-        </div>
-      ) : null}
+      <div
+        id="import-action-alert"
+        tabIndex={-1}
+        role="alert"
+        aria-atomic="true"
+        className={errorMsg ? 'rounded-[6px] border-2 border-finish bg-surface p-4 text-base font-medium text-finish focus-visible:outline-[3px] focus-visible:outline-ink' : 'sr-only'}
+      >
+        {errorMsg ?? ''}
+      </div>
 
       <section aria-labelledby="import-step1-heading" className="flex flex-col gap-5 border-t border-rule pt-6">
         <h2 id="import-step1-heading" className="text-[1.4rem] font-semibold text-ink">{t('step1Heading')}</h2>
         <p className="rr-prose text-base text-muted">{t('step1Intro')}</p>
 
         <form action={previewAction} noValidate className="flex flex-col gap-5">
+          <KeepEarlyInput />
           <input type="hidden" name="locale" value={locale} />
           <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-2">
             <Field id="import-dataset" label={t('datasetLabel')} required>
@@ -109,12 +185,14 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
               label={t('seasonLabel')}
               hint={meta.requiresSeason ? t('seasonHintRequired') : t('seasonHintOptional')}
               error={previewState.fieldErrors?.['import-season']}
+              required={meta.requiresSeason}
             >
               <input
                 id="import-season"
                 name="season"
                 type="text"
                 inputMode="numeric"
+                required={meta.requiresSeason}
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
                 aria-invalid={previewState.fieldErrors?.['import-season'] ? true : undefined}
@@ -124,13 +202,7 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
             </Field>
           </div>
 
-          <Field
-            id="import-file"
-            label={t('fileLabel')}
-            hint={t('fileHint')}
-            error={previewState.fieldErrors?.['import-file']}
-            required
-          >
+          <Field id="import-file" label={t('fileLabel')} hint={t('fileHint')} error={previewState.fieldErrors?.['import-file']} required>
             <input
               id="import-file"
               name="file"
@@ -157,24 +229,16 @@ export function ImportWorkflow({ datasets }: { datasets: readonly DatasetMeta[] 
         </form>
 
         <ImportColumnGuide datasetLabel={datasetLabel} columns={meta.columns} />
-        <CollapsiblePanel title={t('allTemplatesTitle')}>
-          <ul className="grid list-none grid-cols-1 gap-2 p-0 min-[768px]:grid-cols-3">
-            {datasets.map((item) => (
-              <li key={item.type}>
-                <a href={`/api/admin/import/template?type=${encodeURIComponent(item.type)}`} className="inline-flex min-h-[44px] items-center text-base text-ink underline hover:text-turf">
-                  {t(`datasets.${item.type}` as 'datasets.jra-graded')}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </CollapsiblePanel>
+        <TemplateLinks datasets={datasets} />
       </section>
 
       {activePreview && !isCommitted ? (
         <ImportPreviewPanel
+          key={activePreview.previewToken ?? 'none'}
           preview={activePreview}
           commitAction={commitAction}
           retireConfirmError={retireConfirmError}
+          retireConfirmDefaultValue={commitIsLatest ? commitState.values?.confirmRetireCount : undefined}
         />
       ) : null}
     </div>

@@ -9,6 +9,7 @@ export {
   type DatasetMeta,
   type ImportDatasetType,
 } from './datasets';
+export { getLatestSeason } from './latest-season';
 export { parseCsvUploadBytes } from './parse-upload';
 export { getStoredImportPreview, previewCsvImport } from './preview';
 export { computeDatasetStateHash, sha256Hex } from './state-hash';
