@@ -1,7 +1,8 @@
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
+import { getRootErrorMessage } from '@/db/error';
 import * as schema from '@/db/schema';
 import { auditLogs, users } from '@/db/schema';
 import { createPgTestDb, type PgTestDb } from '@/db/testing-pg';
@@ -22,7 +23,7 @@ afterAll(async () => {
   await pgDb.drop();
 });
 
-beforeEach(async () => {
+async function resetTwoAdmins(): Promise<void> {
   await db.execute(sql`DELETE FROM users WHERE role <> 'admin'`);
   // Insert a temporary anchor admin so cleanup can delete previous test admins safely.
   await db
@@ -35,7 +36,7 @@ beforeEach(async () => {
       role: 'admin',
       locale: 'en',
     })
-    .onConflictDoUpdate({ target: users.id, set: { role: 'admin' } });
+    .onConflictDoUpdate({ target: users.id, set: { role: 'admin', emailVerified: true } });
   await db.execute(sql`DELETE FROM users WHERE id <> 'u-anchor'`);
 
   await db.insert(users).values([
@@ -57,6 +58,44 @@ beforeEach(async () => {
     },
   ]);
   await db.delete(users).where(eq(users.id, 'u-anchor'));
+}
+
+function getPgErrorCode(err: unknown): string | undefined {
+  const seen = new Set<unknown>();
+  let current: unknown = err;
+  while (current && typeof current === 'object' && !seen.has(current)) {
+    seen.add(current);
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === 'string') return code;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return undefined;
+}
+
+function isLastAdminTriggerError(err: unknown): boolean {
+  return getPgErrorCode(err) === 'P0001' && /LAST_ADMIN/.test(getRootErrorMessage(err));
+}
+
+async function deleteUserExpectingLastAdmin(cdb: Db, userId: string): Promise<'ok' | 'blocked'> {
+  try {
+    await cdb.delete(users).where(eq(users.id, userId));
+    return 'ok';
+  } catch (err) {
+    if (isLastAdminTriggerError(err)) return 'blocked';
+    throw err;
+  }
+}
+
+async function countVerifiedAdmins(): Promise<number> {
+  const rows = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.role, 'admin'), eq(users.emailVerified, true)));
+  return rows.length;
+}
+
+beforeEach(async () => {
+  await resetTwoAdmins();
 
   adminA = {
     id: 'u-a',
@@ -76,10 +115,10 @@ beforeEach(async () => {
   };
 });
 
-async function runOnTwoConnections<T>(
-  fnA: (cdb: Db) => Promise<T>,
-  fnB: (cdb: Db) => Promise<T>,
-): Promise<[T, T]> {
+async function runOnTwoConnections<A, B = A>(
+  fnA: (cdb: Db) => Promise<A>,
+  fnB: (cdb: Db) => Promise<B>,
+): Promise<[A, B]> {
   const c1 = await pgDb.pool.connect();
   const c2 = await pgDb.pool.connect();
   try {
@@ -123,23 +162,44 @@ describe('roles concurrency on real PostgreSQL', () => {
 
   it('two admins deleting themselves concurrently via SQL always leaves at least one admin', async () => {
     const [r1, r2] = await runOnTwoConnections(
-      (cdb) =>
-        cdb
-          .delete(users)
-          .where(eq(users.id, adminA.id))
-          .then(() => 'ok' as const)
-          .catch(() => 'blocked' as const),
-      (cdb) =>
-        cdb
-          .delete(users)
-          .where(eq(users.id, adminB.id))
-          .then(() => 'ok' as const)
-          .catch(() => 'blocked' as const),
+      (cdb) => deleteUserExpectingLastAdmin(cdb, adminA.id),
+      (cdb) => deleteUserExpectingLastAdmin(cdb, adminB.id),
     );
     expect([r1, r2].filter((x) => x === 'ok')).toHaveLength(1);
     expect([r1, r2].filter((x) => x === 'blocked')).toHaveLength(1);
 
-    const admins = await db.select().from(users).where(eq(users.role, 'admin'));
-    expect(admins).toHaveLength(1);
+    expect(await countVerifiedAdmins()).toBe(1);
+  });
+});
+
+describe('roles deadlock races on real PostgreSQL', () => {
+  it('races changeRole against DELETE of the other admin across 20 rounds without 40P01 deadlock', async () => {
+    for (let round = 0; round < 20; round++) {
+      await resetTwoAdmins();
+      const [roleRes, delRes] = await runOnTwoConnections(
+        (cdb) => changeRole(cdb, adminA, { userId: adminB.id, role: 'customer' }),
+        (cdb) => deleteUserExpectingLastAdmin(cdb, adminA.id),
+      );
+      if (!roleRes.ok) {
+        expect(['UNAUTHENTICATED', 'FORBIDDEN', 'LAST_ADMIN']).toContain(roleRes.error);
+      }
+      expect(['ok', 'blocked']).toContain(delRes);
+      expect(await countVerifiedAdmins()).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('races self-demotion changeRole against DELETE of the other admin across 20 rounds without 40P01 deadlock', async () => {
+    for (let round = 0; round < 20; round++) {
+      await resetTwoAdmins();
+      const [roleRes, delRes] = await runOnTwoConnections(
+        (cdb) => changeRole(cdb, adminA, { userId: adminA.id, role: 'customer' }),
+        (cdb) => deleteUserExpectingLastAdmin(cdb, adminB.id),
+      );
+      if (!roleRes.ok) {
+        expect(['LAST_ADMIN']).toContain(roleRes.error);
+      }
+      expect(['ok', 'blocked']).toContain(delRes);
+      expect(await countVerifiedAdmins()).toBeGreaterThanOrEqual(1);
+    }
   });
 });
