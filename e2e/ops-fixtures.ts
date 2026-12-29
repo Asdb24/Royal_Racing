@@ -1,12 +1,10 @@
 import crypto from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import type { Page } from '@playwright/test';
-import { expect } from '@playwright/test';
 import pg from 'pg';
 import { signTicket } from '../src/modules/tickets/qr';
 import { disposableDatabaseUrl, serverSecret, SHOTS_DIR, SITE_URL } from './support/environment';
-import { extractActionUrl, waitForMail } from './support/mailbox';
+
+export { grantAdminCli, randomAccount, signUpVerifyAndSignIn } from './admin-helpers';
 
 export const OPS_DB_URL = disposableDatabaseUrl();
 export const OPS_BASE_URL = SITE_URL;
@@ -14,44 +12,6 @@ export const OPS_SCREENSHOT_DIR = path.join(SHOTS_DIR, 'ops');
 
 export function readOpsTicketSecret(): string {
   return serverSecret('TICKET_SECRET');
-}
-
-export function randomAccount(prefix = 'ops') {
-  const token = crypto.randomBytes(6).toString('hex');
-  return {
-    name: `Ops ${prefix} ${token}`,
-    email: `${prefix}-${token}@royal-test.example`,
-    password: `Pw-${crypto.randomBytes(8).toString('hex')}!`,
-  };
-}
-
-export async function signUpVerifyAndSignIn(
-  page: Page,
-  account: { name: string; email: string; password: string },
-  prefix = '',
-): Promise<void> {
-  await page.goto(`${prefix}/sign-up`);
-  await page.locator('#signup-name').fill(account.name);
-  await page.locator('#signup-email').fill(account.email);
-  await page.locator('#signup-password').fill(account.password);
-  await page.locator('form button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/verify\?sent=1/);
-  const mail = await waitForMail(account.email, 'verify-email');
-  const url = extractActionUrl(mail, 'verify-email');
-  await page.goto(url);
-  await expect(page.getByRole('banner')).toBeVisible();
-}
-
-export function grantAdminCli(email: string): string {
-  return execFileSync(
-    process.execPath,
-    ['--import', './scripts/ts-loader.mjs', 'scripts/admin-grant.mjs', email],
-    {
-      env: { ...process.env, DATABASE_URL: OPS_DB_URL },
-      encoding: 'utf8',
-      timeout: 15_000,
-    },
-  );
 }
 
 export async function withOpsDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
@@ -67,6 +27,7 @@ export async function withOpsDb<T>(fn: (client: pg.Client) => Promise<T>): Promi
 export interface SeededOpsFixture {
   raceDayId: number;
   raceDaySlug: string;
+  onDate: string;
   venueNameEn: string;
   otherDayId: number;
   otherDaySlug: string;
@@ -96,6 +57,11 @@ function makeTicketCode(): string {
   return `T${Array.from(bytes, (b) => chars[b % chars.length]).join('')}`;
 }
 
+const seeded: SeededOpsFixture[] = [];
+
+/** Far enough ahead that the real race days, which other specs buy from, always come first. */
+const DAYS_AHEAD = 180;
+
 async function ensureVenueDay(client: pg.Client, country: 'JP' | 'US', tag: string, gateOpen: boolean) {
   const slug = `ops-e2e-${tag}-${crypto.randomBytes(3).toString('hex')}`;
   const isJp = country === 'JP';
@@ -105,7 +71,7 @@ async function ensureVenueDay(client: pg.Client, country: 'JP' | 'US', tag: stri
      RETURNING id, name_en`,
     [
       `${slug}-v`,
-      isJp ? `Ops Tokyo ${tag}` : `Ops Churchill ${tag}`,
+      isJp ? `Ops Tokyo ${tag}` : `Ops Kentucky ${tag}`,
       isJp ? `テスト東京${tag}` : null,
       country,
       isJp ? 'Tokyo' : 'Kentucky',
@@ -127,11 +93,12 @@ async function ensureVenueDay(client: pg.Client, country: 'JP' | 'US', tag: stri
      SELECT $1, 1, 'A', g, 'standard' FROM generate_series(1, 4) g ORDER BY g RETURNING id`,
     [standId],
   );
-  const dayRes = await client.query<{ id: number; slug: string }>(
+  const dayRes = await client.query<{ id: number; slug: string; on_date: string }>(
     `INSERT INTO race_days (slug, venue_id, on_date, first_race_at, status, date_status, gate_open)
-     VALUES ($1, $2, $3, now() + interval '30 days', 'on_sale', 'confirmed', $4)
-     RETURNING id, slug`,
-    [slug, venueId, isJp ? '2027-07-04' : '2027-07-11', gateOpen],
+     SELECT $1, id, current_date + $3::int, (current_date + $3::int + time '13:00') AT TIME ZONE timezone, 'on_sale', 'confirmed', $4
+     FROM venues WHERE id = $2
+     RETURNING id, slug, on_date::text`,
+    [slug, venueId, DAYS_AHEAD, gateOpen],
   );
   const raceDayId = dayRes.rows[0]!.id;
   const currency = isJp ? 'JPY' : 'USD';
@@ -144,6 +111,7 @@ async function ensureVenueDay(client: pg.Client, country: 'JP' | 'US', tag: stri
     venueNameEn: venueRes.rows[0]!.name_en,
     raceDayId,
     raceDaySlug: dayRes.rows[0]!.slug,
+    onDate: dayRes.rows[0]!.on_date,
     standId,
     seatIds: seatRes.rows.map((r) => r.id),
     currency: currency as 'USD' | 'JPY',
@@ -172,7 +140,7 @@ function buildFixtureInvoiceSnapshot(
       kind: 'ticket', raceName: { en: 'Ops Stakes', ja: 'テスト特別', vi: 'Ops Stakes' },
       venueName: { en: dayA.venueNameEn, ja: dayA.venueNameEn, vi: dayA.venueNameEn },
       standName: { en: 'Finish stand', ja: 'ゴール前スタンド', vi: 'Khán đài vạch đích' },
-      raceDate: '2027-07-04', seatLabels: ['A1', 'A2'], unitMinor: dayA.priceMinor, quantity: 2, totalMinor,
+      raceDate: dayA.onDate, seatLabels: ['A1', 'A2'], unitMinor: dayA.priceMinor, quantity: 2, totalMinor,
     }],
     totals: { netMinor, taxMinor, taxRateBps, totalMinor, currency: dayA.currency },
     payment: {
@@ -284,9 +252,10 @@ export async function seedOpsFixtureForEmail(buyerEmail: string, tag: string): P
     const dayB = await ensureVenueDay(client, 'US', `${tag}b`, false);
     const ord = await seedPaidOrderWithInvoice(client, userId, buyerEmail, dayA);
     const extra = await seedOtherDayTicketAndRecovery(client, userId, dayA, dayB, ord.orderId, ord.orderCode, ord.paymentId);
-    return {
+    const fixture: SeededOpsFixture = {
       raceDayId: dayA.raceDayId,
       raceDaySlug: dayA.raceDaySlug,
+      onDate: dayA.onDate,
       venueNameEn: dayA.venueNameEn,
       otherDayId: dayB.raceDayId,
       otherDaySlug: dayB.raceDaySlug,
@@ -303,5 +272,25 @@ export async function seedOpsFixtureForEmail(buyerEmail: string, tag: string): P
       failedRefundId: extra.failedRefundId,
       deadJobId: extra.deadJobId,
     };
+    seeded.push(fixture);
+    return fixture;
+  });
+}
+
+/**
+ * Takes the days a test seeded out of every list that other specs read. Invoices can never be
+ * deleted, so the orders stay, and the days become finished ones.
+ */
+export async function retireSeededDays(): Promise<void> {
+  const days = seeded.flatMap((fx) => [fx.raceDayId, fx.otherDayId]);
+  const jobs = seeded.map((fx) => fx.deadJobId);
+  seeded.length = 0;
+  if (days.length === 0) return;
+  await withOpsDb(async (client) => {
+    await client.query(
+      `UPDATE race_days SET status = 'finished', gate_open = false WHERE id = ANY($1) AND status <> 'cancelled'`,
+      [days],
+    );
+    await client.query('DELETE FROM outbox WHERE id = ANY($1)', [jobs]);
   });
 }

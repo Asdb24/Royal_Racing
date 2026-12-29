@@ -2,12 +2,15 @@ import { expect, test } from '@playwright/test';
 import {
   grantAdminCli,
   randomAccount,
+  retireSeededDays,
   seedOpsFixtureForEmail,
   signUpVerifyAndSignIn,
   withOpsDb,
 } from './ops-fixtures';
 
 test.describe.configure({ timeout: 120_000 });
+
+test.afterEach(retireSeededDays);
 
 test('gate permissions, camera Permissions-Policy scoping, and 404 isolation', async ({
   browser,

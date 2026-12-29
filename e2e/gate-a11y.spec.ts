@@ -1,71 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
   grantAdminCli,
   OPS_SCREENSHOT_DIR,
   randomAccount,
+  retireSeededDays,
   seedOpsFixtureForEmail,
   signUpVerifyAndSignIn,
+  type SeededOpsFixture,
 } from './ops-fixtures';
-
-const AXE_TAGS = [
-  'wcag2a',
-  'wcag2aa',
-  'wcag2aaa',
-  'wcag21a',
-  'wcag21aa',
-  'wcag22aa',
-  'best-practice',
-] as const;
+import { expectAxeClean, expectNoSidewaysScroll, expectReadableAndTappable } from './support/admin-page-checks';
 
 test.describe.configure({ timeout: 240_000 });
+
+test.afterEach(retireSeededDays);
 
 test.beforeAll(() => {
   fs.mkdirSync(OPS_SCREENSHOT_DIR, { recursive: true });
 });
-
-async function assertMinFontAndTargets(page: Page, contextLabel: string): Promise<void> {
-  const smallTexts = await page.evaluate(() => {
-    const main = document.querySelector('main');
-    if (!main) return [];
-    const out: Array<{ text: string; size: number }> = [];
-    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-      const text = node.textContent?.trim() ?? '';
-      if (!text) continue;
-      const el = node.parentElement;
-      if (!el) continue;
-      const style = getComputedStyle(el);
-      if (style.display === 'none' || style.visibility === 'hidden') continue;
-      if (el.closest('.sr-only')) continue;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) continue;
-      const size = Number.parseFloat(style.fontSize);
-      if (size < 16) out.push({ text: text.slice(0, 40), size });
-    }
-    return out;
-  });
-  expect(smallTexts, `fontSize >= 16 on ${contextLabel}`).toEqual([]);
-
-  const smallTargets = await page.evaluate(() => {
-    const els = [
-      ...document.querySelectorAll(
-        'main a, main button, main input:not([type="hidden"]):not([type="checkbox"]), main select',
-      ),
-    ];
-    return els
-      .map((el) => ({
-        text: (el.textContent || el.getAttribute('name') || '').trim().slice(0, 30),
-        height: el.getBoundingClientRect().height,
-        width: el.getBoundingClientRect().width,
-      }))
-      .filter((item) => item.width > 0 && item.height > 0 && item.height < 44);
-  });
-  expect(smallTargets, `target height >= 44 on ${contextLabel}`).toEqual([]);
-}
 
 async function auditRouteMatrix(page: Page, routes: Array<{ path: string; shot: string }>) {
   for (const prefix of ['', '/ja', '/vi'] as const) {
@@ -77,13 +30,11 @@ async function auditRouteMatrix(page: Page, routes: Array<{ path: string; shot: 
         await page.goto(fullPath);
         if (r.shot === 'gate-scanner') {
           await expect(page.locator('#gate-camera-heading').locator('..').locator('button')).toBeEnabled({ timeout: 15_000 });
-          await page.waitForTimeout(250);
         }
-        const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-        expect(fits, `no overflow at ${width}px on ${fullPath}`).toBe(true);
-        await assertMinFontAndTargets(page, `${fullPath} (${width}px)`);
-        const axe = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
-        expect(axe.violations, `axe AAA normal on ${fullPath} (${width}px)`).toEqual([]);
+        const label = `${fullPath} (${width}px)`;
+        await expectNoSidewaysScroll(page, label);
+        await expectReadableAndTappable(page, label);
+        await expectAxeClean(page, label);
         const saveShot =
           ((loc === 'en' || loc === 'vi') && width === 390) ||
           (loc === 'en' && width === 1440) ||
@@ -92,10 +43,46 @@ async function auditRouteMatrix(page: Page, routes: Array<{ path: string; shot: 
           await page.screenshot({ path: path.join(OPS_SCREENSHOT_DIR, `${loc}-${width}-${r.shot}.png`), fullPage: true });
         }
         await page.evaluate(() => { document.documentElement.dataset.contrast = 'high'; });
-        const hcAxe = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
-        expect(hcAxe.violations, `axe AAA high-contrast on ${fullPath} (${width}px)`).toEqual([]);
+        await expectAxeClean(page, `${label}, high contrast`);
         await page.evaluate(() => { delete document.documentElement.dataset.contrast; });
       }
+    }
+  }
+}
+
+async function scan(page: Page, code: string) {
+  await page.locator('#gate-ticket-code').fill(code);
+  await page.locator('main form button[type="submit"]').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+}
+
+/** Every answer a guard can get, on the smallest phone and in every language. */
+async function auditScanResults(page: Page, fx: SeededOpsFixture) {
+  const gate = `/gate?day=${fx.raceDaySlug}&gate=Main+Gate`;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(gate);
+  await expect(page.locator('main button', { hasText: /Start camera/i })).toBeEnabled({ timeout: 15_000 });
+  await scan(page, fx.validQr);
+  await expect(page.getByRole('dialog')).toContainText('Admit guest');
+  await expectAxeClean(page, 'gate result ADMITTED');
+  await page.screenshot({ path: path.join(OPS_SCREENSHOT_DIR, 'en-390-gate-admitted.png') });
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const answers = { used: fx.validQr, 'wrong-day': fx.wrongDayQr, 'out-of-date': fx.staleQr, cancelled: fx.cancelledTicketCode, unreadable: 'not a ticket' };
+  for (const locale of ['en', 'ja', 'vi']) {
+    await page.goto(locale === 'en' ? gate : `/${locale}${gate}`);
+    await page.waitForFunction(() => document.documentElement.dataset.motionReady === '1');
+    for (const [name, code] of Object.entries(answers)) {
+      const label = `gate result ${name}, ${locale}, 320px`;
+      await scan(page, code);
+      await expectAxeClean(page, label);
+      await expectNoSidewaysScroll(page, label);
+      await page.screenshot({ path: path.join(OPS_SCREENSHOT_DIR, `${locale}-320-gate-${name}.png`) });
+      await page.evaluate(() => { document.documentElement.dataset.contrast = 'high'; });
+      await expectAxeClean(page, `${label}, high contrast`);
+      await page.evaluate(() => { delete document.documentElement.dataset.contrast; });
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
     }
   }
 }
@@ -126,25 +113,10 @@ test('admin orders, cancel, recovery, and gate pages pass axe AAA across 3 local
   await page.setViewportSize({ width: 320, height: 800 });
   for (const r of routes) {
     await page.goto(r.path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `320px ${r.path}`).toBe(true);
+    await expectNoSidewaysScroll(page, `${r.path} (320px)`);
   }
   await auditRouteMatrix(page, routes);
 
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/gate?day=${fx.raceDaySlug}&gate=Main+Gate`);
-  await expect(page.locator('main button', { hasText: /Start camera/i })).toBeEnabled({ timeout: 15_000 });
-  await page.locator('#gate-ticket-code').fill(fx.validQr);
-  await page.locator('main form button[type="submit"]').click();
-  await expect(page.locator('[role="dialog"]')).toContainText('Admit guest');
-  expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations, 'ADMITTED axe').toEqual([]);
-  await page.screenshot({ path: path.join(OPS_SCREENSHOT_DIR, 'en-390-gate-admitted.png') });
-  await page.keyboard.press('Escape');
-
-  await page.locator('#gate-ticket-code').fill(fx.validQr);
-  await page.locator('main form button[type="submit"]').click();
-  await expect(page.locator('[role="dialog"]')).toContainText('Already used');
-  expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations, 'ALREADY_USED axe').toEqual([]);
-  await page.screenshot({ path: path.join(OPS_SCREENSHOT_DIR, 'en-390-gate-already-used.png') });
-
+  await auditScanResults(page, fx);
   expect(consoleErrors).toEqual([]);
 });

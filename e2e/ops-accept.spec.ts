@@ -2,6 +2,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import {
   grantAdminCli,
   randomAccount,
+  retireSeededDays,
   seedOpsFixtureForEmail,
   signUpVerifyAndSignIn,
   type SeededOpsFixture,
@@ -9,8 +10,10 @@ import {
 
 test.describe.configure({ timeout: 180_000 });
 
-async function assertEmailWrapsCleanly(page: Page, orderCode: string, email: string) {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test.afterEach(retireSeededDays);
+
+async function assertEmailWrapsCleanly(page: Page, orderCode: string, email: string, width: number) {
+  await page.setViewportSize({ width, height: 900 });
   await page.goto(`/admin/orders?q=${orderCode}`);
   const hasMidWordBreak = await page.evaluate((targetEmail) => {
     const paragraphs = [...document.querySelectorAll('main ul p')];
@@ -28,7 +31,7 @@ async function assertEmailWrapsCleanly(page: Page, orderCode: string, email: str
     }
     return broken;
   }, email);
-  expect(hasMidWordBreak).toEqual([]);
+  expect(hasMidWordBreak, `email at ${width}px`).toEqual([]);
 }
 
 async function assertFriendlyRaceDayFilter(
@@ -39,9 +42,9 @@ async function assertFriendlyRaceDayFilter(
 ) {
   await page.goto(`/admin/orders?raceDay=${encodeURIComponent(fx.venueNameEn)}`);
   await expect(page.locator('main')).toContainText(fx.orderCode);
-  await page.goto('/admin/orders?raceDay=2027-07-04');
+  await page.goto(`/admin/orders?raceDay=${fx.onDate}`);
   await expect(page.locator('main')).toContainText(fx.orderCode);
-  await page.goto(`/admin/orders?raceDay=${encodeURIComponent(`${fx.venueNameEn} 2027-07-04`)}`);
+  await page.goto(`/admin/orders?raceDay=${encodeURIComponent(`${fx.venueNameEn} ${fx.onDate}`)}`);
   await expect(page.locator('main')).toContainText(fx.orderCode);
 
   const cookies = await ctx.cookies();
@@ -49,7 +52,7 @@ async function assertFriendlyRaceDayFilter(
   await noJsCtx.addCookies(cookies);
   const noJsPage = await noJsCtx.newPage();
   await noJsPage.goto('/admin/orders');
-  await noJsPage.locator('input[name="raceDay"]').fill(`${fx.venueNameEn} 2027-07-04`);
+  await noJsPage.locator('input[name="raceDay"]').fill(`${fx.venueNameEn} ${fx.onDate}`);
   await noJsPage.locator('form[role="search"] button[type="submit"]').click();
   await expect(noJsPage.locator('main')).toContainText(fx.orderCode);
   await noJsCtx.close();
@@ -94,7 +97,7 @@ test('acceptance checks: recovery anchor, orders link, friendly filter, borders,
   await viewOrdersLink.click();
   await expect(page.locator('main')).toContainText(fx.orderCode);
 
-  await assertEmailWrapsCleanly(page, fx.orderCode, buyer.email);
+  for (const width of [390, 1440]) await assertEmailWrapsCleanly(page, fx.orderCode, buyer.email, width);
   await assertFriendlyRaceDayFilter(browser, ctx, page, fx);
   await ctx.close();
 });
@@ -130,7 +133,6 @@ test('all admin and gate pages fit at 320px width with largest text size', async
     await page.evaluate(() => {
       document.documentElement.dataset.size = 'largest';
     });
-    await page.waitForTimeout(80);
     const metrics = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,

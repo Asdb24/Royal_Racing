@@ -17,7 +17,9 @@ async function withDb<T>(fn: (client: pg.Client) => Promise<T>): Promise<T> {
 async function cleanupTestEntities(tag: string) {
   await withDb(async (c) => {
     await c.query(`DELETE FROM races WHERE season = 2029 AND series_id IN (SELECT id FROM race_series WHERE slug LIKE $1)`, [`e2e-${tag}-%`]);
-    await c.query(`DELETE FROM race_days WHERE slug LIKE $1`, [`tokyo-2029-%`]);
+    await c.query(
+      `DELETE FROM race_days rd WHERE rd.slug = 'tokyo-2029-05-27' AND NOT EXISTS (SELECT 1 FROM races r WHERE r.race_day_id = rd.id)`,
+    );
     await c.query(`DELETE FROM race_series WHERE slug LIKE $1`, [`e2e-${tag}-%`]);
     await c.query(`DELETE FROM venue_events WHERE title_en LIKE $1`, [`%${tag}%`]);
     await c.query(`DELETE FROM horses WHERE slug LIKE $1`, [`e2e-horse-${tag}%`]);
@@ -178,9 +180,6 @@ test('admin content CRUD, cache refresh, stale conflict, CSV season import, and 
       await noJsPage.locator('#horse-wins').fill('6');
       await noJsPage.locator('main form button[type="submit"]').click();
       await expect(noJsPage.locator('main [role="status"]')).toContainText(/Saved horse/i);
-
-      await noJsPage.goto('/admin/recovery?refundPage=1&jobPage=1');
-      await expect(noJsPage.locator('main h1')).toBeVisible();
     } finally {
       await noJsCtx.close();
     }
@@ -191,6 +190,7 @@ test('admin content CRUD, cache refresh, stale conflict, CSV season import, and 
 
 test('recovery page paginates in DB with plain-language copy and collapsible technical details', async ({
   page,
+  browser,
 }) => {
   const tag = Date.now().toString(36);
   const admin = randomAccount('rec');
@@ -198,11 +198,12 @@ test('recovery page paginates in DB with plain-language copy and collapsible tec
     await signUpVerifyAndSignIn(page, admin);
     grantAdminCli(admin.email);
     await withDb(async (c) => {
+      // The newest come first, so old ones leave the first page to the job another spec retries.
       const vals: string[] = [];
       for (let i = 1; i <= 23; i++) {
-        vals.push(`('order_paid_mail', '{"orderId": 1}'::jsonb, 'e2e-rec-${tag}-${i}', 8, 'RAW_SMTP_ERROR_CODE_${i}')`);
+        vals.push(`('order_paid_mail', '{"orderId": 1}'::jsonb, 'e2e-rec-${tag}-${i}', 8, 'RAW_SMTP_ERROR_CODE_${i}', now() - interval '1 year')`);
       }
-      await c.query(`INSERT INTO outbox (kind, payload, dedupe_key, attempts, last_error) VALUES ${vals.join(',')}`);
+      await c.query(`INSERT INTO outbox (kind, payload, dedupe_key, attempts, last_error, created_at) VALUES ${vals.join(',')}`);
     });
 
     await page.goto('/admin/recovery');
@@ -216,6 +217,22 @@ test('recovery page paginates in DB with plain-language copy and collapsible tec
     // Pagination link to page 2 works.
     await page.getByRole('link', { name: /^Next$/i }).click();
     await expect(page).toHaveURL(/jobPage=2/);
+
+    const noJs = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      await noJs.addCookies(await page.context().cookies());
+      const plain = await noJs.newPage();
+      await plain.goto('/admin/recovery');
+      const jobs = plain.locator('section[aria-labelledby="dead-jobs-heading"]');
+      const firstPage = await jobs.locator('input[name="jobId"]').evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value));
+      await jobs.getByRole('link', { name: /^Next$/i }).click();
+      await expect(plain).toHaveURL(/jobPage=2/);
+      const secondPage = await jobs.locator('input[name="jobId"]').evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value));
+      expect(secondPage.length).toBeGreaterThan(0);
+      expect(secondPage.filter((id) => firstPage.includes(id))).toEqual([]);
+    } finally {
+      await noJs.close();
+    }
   } finally {
     await cleanupTestEntities(tag);
   }

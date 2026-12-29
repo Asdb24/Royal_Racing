@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { disposableDatabaseUrl } from './support/environment';
 import { extractActionUrl, waitForMail } from './support/mailbox';
 
-export const ADMIN_DB_URL =
-  process.env.DATABASE_URL || 'postgres://royal:royal@127.0.0.1:5434/rr_admin';
+export const ADMIN_DB_URL = disposableDatabaseUrl();
 
 export function randomAccount(prefix = 'adm') {
   const token = crypto.randomBytes(6).toString('hex');

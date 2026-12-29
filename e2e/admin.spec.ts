@@ -1,9 +1,31 @@
 import { expect, test } from '@playwright/test';
-import { grantAdminCli, randomAccount, signUpVerifyAndSignIn } from './admin-helpers';
+import pg from 'pg';
+import { ADMIN_DB_URL, grantAdminCli, randomAccount, signUpVerifyAndSignIn } from './admin-helpers';
 
 const adminRoutes = ['/admin', '/admin/race-days', '/admin/settings', '/admin/users', '/admin/audit'] as const;
 
 test.describe.configure({ timeout: 90_000 });
+
+async function query<Row extends pg.QueryResultRow>(sql: string, params: unknown[] = []): Promise<Row[]> {
+  const client = new pg.Client({ connectionString: ADMIN_DB_URL, connectionTimeoutMillis: 10_000 });
+  await client.connect();
+  try {
+    return (await client.query<Row>(sql, params)).rows;
+  } finally {
+    await client.end();
+  }
+}
+
+// A test that stops halfway must not leave its booking rules behind for the next run.
+let rules: Array<{ key: string; value: string }> = [];
+test.beforeAll(async () => {
+  rules = await query('SELECT key, value::text AS value FROM settings');
+});
+test.afterAll(async () => {
+  for (const { key, value } of rules) {
+    await query('UPDATE settings SET value = $2::jsonb, version = version + 1 WHERE key = $1 AND value <> $2::jsonb', [key, value]);
+  }
+});
 
 test('returns 404, noindex, and private cache headers for anonymous and non-admin users', async ({
   browser,
@@ -103,26 +125,38 @@ test('race day list filtering, invalid money rejection, and valid stand price sa
   await page.locator('main a', { hasText: 'Manage' }).first().click();
   await expect(page).toHaveURL(/\/admin\/race-days\//);
 
-  const firstInput = page.locator('main input[name^="price_"]').first();
+  const prices = page.locator('section[aria-labelledby="stand-prices-heading"]');
+  const firstInput = prices.locator('input[name^="price_"]').first();
   const original = await firstInput.inputValue();
 
   for (const bad of ['12.345', '-1', '1e9']) {
     await firstInput.fill(bad);
-    await page.locator('main form button[type="submit"]').last().click();
-    await expect(page.locator('main [role="alert"]')).toBeVisible();
+    await prices.getByRole('button', { name: /save stand prices/i }).click();
+    await expect(prices.locator('[role="alert"]').first()).not.toBeEmpty();
     await expect(firstInput).toHaveValue(bad);
   }
 
-  await firstInput.fill(original || '45.00');
-  await page.locator('main form button[type="submit"]').last().click();
-  await expect(page.locator('main form').last().locator('[role="status"]')).toBeVisible();
+  expect(original).toMatch(/^\d+(\.\d\d)?$/);
+  const savePrice = async (value: string) => {
+    await firstInput.fill(value);
+    await prices.getByRole('button', { name: /save stand prices/i }).click();
+    await expect(prices.locator('[role="status"]')).toContainText(/Saved price/i);
+    await page.reload();
+    await expect(firstInput).toHaveValue(value);
+  };
+  const changed = (Number(original) + 1.25).toFixed(2);
+  try {
+    await savePrice(changed);
+  } finally {
+    await savePrice(original);
+  }
 
   // Verify JPY rejects decimals without silent rounding.
   await page.goto('/admin/race-days?country=JP');
   await page.locator('main a', { hasText: 'Manage' }).first().click();
   const jpInput = page.locator('main input[name^="price_"]').first();
   await jpInput.fill('4000.5');
-  await page.locator('main form button[type="submit"]').last().click();
+  await prices.getByRole('button', { name: /save stand prices/i }).click();
   await expect(page.locator('main [role="alert"]')).toContainText('JPY');
   await expect(jpInput).toHaveValue('4000.5');
 });
