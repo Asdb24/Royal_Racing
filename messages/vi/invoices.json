@@ -1,0 +1,30 @@
+{
+  "invoices": {
+    "verify": {
+      "metaTitle": "Kiểm tra hoá đơn | Royal Racing",
+      "metaDescription": "Trang kiểm tra công khai cho hoá đơn hoặc phiếu điều chỉnh demo của Royal Racing.",
+      "heading": "Kiểm tra hoá đơn",
+      "intro": "Trang này xác nhận số hoá đơn, ngày lập, tổng tiền và trạng thái hiện tại. Tên và email người mua luôn được ẩn.",
+      "demoNotice": "Bản DEMO, không có giá trị thuế. Chứng từ này chỉ dùng để minh hoạ.",
+      "kind": {
+        "invoice": "Hoá đơn",
+        "adjustment": "Phiếu điều chỉnh"
+      },
+      "fields": {
+        "number": "Số chứng từ",
+        "type": "Loại chứng từ",
+        "originalNumber": "Hoá đơn gốc",
+        "issuedAt": "Ngày lập",
+        "total": "Tổng cộng",
+        "status": "Trạng thái"
+      },
+      "status": {
+        "paid": "Đã thanh toán",
+        "partially_refunded": "Hoàn một phần",
+        "refunded": "Đã hoàn tiền"
+      },
+      "verifiedBadge": "Chữ ký hợp lệ",
+      "backHome": "Trang chủ"
+    }
+  }
+}

@@ -237,19 +237,19 @@ describe('H1, H2, M3, L3 catalog query fixes', () => {
 });
 
 describe('M3 and L3 venue detail query fixes', () => {
-  it('M3: returns currency matching lowest price_minor in getVenue LATERAL stand query', async () => {
+  it('M3: returns the lowest price with the venue currency in getVenue', async () => {
     const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, 'nakayama-2027-06-10'));
     const [venue] = await db.select().from(venues).where(eq(venues.slug, 'nakayama'));
     const venueStands = await db.select().from(stands).where(eq(stands.venueId, venue!.id));
     await db.delete(raceDayStands).where(eq(raceDayStands.raceDayId, day!.id));
     await db.insert(raceDayStands).values([
-      { raceDayId: day!.id, standId: venueStands[0]!.id, priceMinor: 5000, currency: 'JPY' },
-      { raceDayId: day!.id, standId: venueStands[1]!.id, priceMinor: 1000, currency: 'USD' },
+      { raceDayId: day!.id, standId: venueStands[0]!.id, venueId: venue!.id, priceMinor: 5000, currency: 'JPY' },
+      { raceDayId: day!.id, standId: venueStands[1]!.id, venueId: venue!.id, priceMinor: 1000, currency: 'JPY' },
     ]);
     const detail = await getVenue(db, 'nakayama', { now: new Date('2027-03-01T00:00:00Z') });
     const target = detail?.upcomingRaceDays.find((d) => d.slug === 'nakayama-2027-06-10');
     expect(target?.minPriceMinor).toBe(1000);
-    expect(target?.currency).toBe('USD');
+    expect(target?.currency).toBe('JPY');
   });
 
   it('L3: includes silk fields on event horses in getVenue', async () => {

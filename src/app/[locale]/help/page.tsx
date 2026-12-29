@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { loadPublicBookingLimits } from '@/lib/page-data';
 import { buttonClasses } from '@/ui/button';
 import { Reveal } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
@@ -28,7 +29,10 @@ export async function generateMetadata({
 }
 
 export default async function HelpPage() {
-  const t = await getTranslations('help');
+  const [t, limits] = await Promise.all([
+    getTranslations('help'),
+    loadPublicBookingLimits(),
+  ]);
 
   return (
     <PageTransition>
@@ -46,7 +50,7 @@ export default async function HelpPage() {
             <h2 id="help-steps" className="text-[1.4rem] font-semibold text-ink">
               {t('stepsHeading')}
             </h2>
-            <p className="mt-3 text-ink">{t('stepsBody')}</p>
+            <p className="mt-3 text-ink">{t('stepsBody', { minutes: limits.holdMinutes })}</p>
           </section>
 
           <Reveal variant="draw" className="mt-10 border-t border-rule">

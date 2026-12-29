@@ -1,4 +1,5 @@
 export { resolveRaceDayDateStatus, type DateStatus } from './date-status';
+export { loadDefaultRefundPolicy } from './default-refund-policy';
 export { listFeaturedRaceDays } from './featured';
 export {
   escapeLikePattern,

@@ -166,8 +166,8 @@ describe('enriched upcoming race days in getVenue (item 2)', () => {
 
     await db.delete(raceDayStands).where(eq(raceDayStands.raceDayId, epsDay!.id));
     await db.insert(raceDayStands).values([
-      { raceDayId: epsDay!.id, standId: epsStands[0]!.id, priceMinor: 4000, currency: 'JPY' },
-      { raceDayId: epsDay!.id, standId: epsStands[1]!.id, priceMinor: 2000, currency: 'JPY' },
+      { venueId: eps!.id, raceDayId: epsDay!.id, standId: epsStands[0]!.id, priceMinor: 4000, currency: 'JPY' },
+      { venueId: eps!.id, raceDayId: epsDay!.id, standId: epsStands[1]!.id, priceMinor: 2000, currency: 'JPY' },
     ]);
 
     await seedExtraUpcomingDays(eps!.id);

@@ -18,6 +18,9 @@ const SHARED_FILES = [
   'src/ui/motion/reveal.tsx',
   'src/ui/motion/scroll-scene.tsx',
   'src/ui/motion/split-heading.tsx',
+  'src/ui/tickets/ticket-pass.tsx',
+  'src/ui/tickets/cancel-ticket-dialog.tsx',
+  'src/ui/orders/order-ticket-reveal.tsx',
   'src/app/[locale]/glossary/page.tsx',
   'src/ui/silk.tsx',
   'src/ui/filter-form.tsx',
@@ -40,6 +43,10 @@ describe('shared component 16px font floor', () => {
     const source = readRel(rel).replace(/<rt\b[^>]*>/g, '<rt>');
     expect(source).not.toMatch(/\btext-(?:xs|sm)\b/);
     expect(source).not.toMatch(/text-\[0\.(?:[0-7]\d*|8[0-8]\d*)(?:rem|em)\]/);
+  });
+
+  it.each(['xs', 'sm'])('text-%s never renders below 16px', (size) => {
+    expect(readRel('src/app/styles/tokens.css')).toMatch(new RegExp(`--text-${size}: max\\(16px, `));
   });
 
   it('base.css keeps .rr-term-popover font-size >= 16px', () => {

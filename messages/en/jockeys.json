@@ -7,7 +7,7 @@
     "heading": "Jockeys",
     "intro": "Browse jockeys from Japan and the United States and follow links to the horses they rode.",
     "backToList": "All jockeys",
-    "resultsCount": "Showing {from} to {to} of {total} jockeys",
+    "resultsCount": "Showing {from} to {to} of {total, plural, one {# jockey} other {# jockeys}}",
     "resultsCountEmpty": "0 jockeys match your filters",
     "filters": {
       "heading": "Filter jockeys",

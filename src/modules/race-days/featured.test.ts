@@ -102,7 +102,7 @@ describe('C5: listFeaturedRaceDays empty-stands fallback', () => {
       .returning();
     const [templateDay] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-11-28'));
     const templateStands = await db.select().from(raceDayStands).where(eq(raceDayStands.raceDayId, templateDay!.id));
-    await db.insert(raceDayStands).values(templateStands.map((s) => ({ raceDayId: laterDay!.id, standId: s.standId, priceMinor: s.priceMinor, currency: s.currency })));
+    await db.insert(raceDayStands).values(templateStands.map((s) => ({ raceDayId: laterDay!.id, standId: s.standId, venueId: s.venueId, priceMinor: s.priceMinor, currency: s.currency })));
     await db.insert(races).values({ seriesId: series!.id, raceDayId: laterDay!.id, season: 2028, surface: 'turf', distanceM: 2000, dateStatus: 'confirmed', sourceGroup: 'jra-graded', sourceUrl: 'https://jra.jp/1-2028' });
 
     const featured = await listFeaturedRaceDays(db, { now: new Date('2027-01-01T00:00:00Z') });

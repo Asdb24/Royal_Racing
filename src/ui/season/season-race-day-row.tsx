@@ -6,7 +6,7 @@ import { formatRaceDate, formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
 import { formatMoney } from '@/lib/money';
 import type { DayMinPrice } from '@/lib/season-data';
-import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueListItem } from '@/modules/catalog';
 import type { RaceListItem } from '@/modules/race-days';
@@ -80,7 +80,7 @@ function RaceRowEntry({
       <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-[0.92rem] text-muted tabular-nums">
         <span>{t(`surfaces.${race.surface}`)}</span>
         <span>{formatDistance(race.distanceM, locale, { country: day.country })}</span>
-        {start ? <span>{start.local} {tzAbbr}{start.viewer ? ` (${start.viewer})` : ''}</span> : null}
+        {start ? <span>{start.local} {tzAbbr}{start.viewer ? ` (${t('viewerTime', { time: formatViewerTimeWithZone(race.startsAt!, locale, start.viewer) })})` : ''}</span> : null}
       </p>
     </li>
   );
@@ -117,8 +117,7 @@ export function SeasonRaceDayRow({
     standCount: dayPrice ? 1 : 0,
     onDate: day.onDate,
     timezone: day.timezone,
-    now,
-  });
+  }, { now });
   const ctaText = day.races.length > 1 ? t('openRaceDayMulti', { count: day.races.length }) : t('openRaceDay');
   const statusLabel = saleState.listStatusBadge ? t(`statuses.${saleState.listStatusBadge}`) : null;
   const rowStyle = waveSlot !== undefined ? ({ '--rr-row-slot': waveSlot } as CSSProperties) : undefined;

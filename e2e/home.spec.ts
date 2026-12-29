@@ -117,7 +117,8 @@ test('đổi sang Arima Kinen chạy thuận chiều trên cỏ và bấm khán 
   await expect(stage.getByRole('link', { name: /Main stand/ })).toContainText('¥12,000');
 
   await stage.getByRole('link', { name: /Main stand/ }).click();
-  await expect(page).toHaveURL(/\/race-days\/nakayama-\d{4}-\d{2}-\d{2}#stand-main/);
+  await expect(page).toHaveURL(/\/race-days\/nakayama-\d{4}-\d{2}-\d{2}\?stand=main#stand-main$/);
+  await expect(page.getByRole('radio', { name: /^Main stand/ })).toBeChecked();
 });
 
 test('bộ lọc quốc gia chạy không cần JavaScript và chịu được tham số lạ', async ({ browser }) => {
@@ -154,7 +155,7 @@ test('mô tả cảnh rõ ràng, canvas aria-hidden, chỉ thông báo con về 
 test('mở trang có đường rào tự vẽ một lần mỗi lượt vào, chữ và nút dùng được ngay', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByTestId('race-stage').getByRole('link', { name: 'See race day' })).toBeVisible();
+  await expect(page.getByTestId('race-stage').getByRole('link', { name: 'Choose seats' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('rr_track_drawn'))).toBe('1');
 });
 

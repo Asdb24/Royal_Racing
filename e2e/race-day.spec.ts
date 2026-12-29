@@ -55,20 +55,21 @@ test('Churchill Downs Derby Day promotes main race, uses single StandPicker, for
 
   // Only one stand list (not duplicated below diagram)
   expect(await page.locator('#stand-main').count()).toBe(1);
-  expect(await page.locator('ul[aria-label="Chọn khán đài"] button').count()).toBe(4);
+  expect(await page.locator('main input[type="radio"][value="main"]').count()).toBe(1);
+  expect(await page.locator('[id^="stand-"][data-stand-code]').count()).toBe(4);
 
   // Interactive bidirectional sync between stand row and diagram footprint
-  const finishBtn = page.locator('#stand-finish button');
+  const finishRadio = page.locator('#stand-finish input[type="radio"]');
   await expect(async () => {
-    await finishBtn.click();
-    await expect(finishBtn).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+    await finishRadio.click();
+    await expect(finishRadio).toBeChecked({ timeout: 500 });
   }).toPass({ timeout: 10_000 });
-  await expect(page.locator('[data-stand-code="finish"]')).toHaveAttribute('data-selected', 'true');
+  await expect(page.locator('#stand-finish')).toHaveAttribute('data-selected', 'true');
 
   // Reverse sync: clicking SVG stand block updates row button and diagram selection
   await page.locator('svg a[href="#stand-main"]').click();
-  await expect(page.locator('#stand-main button')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-stand-code="main"]')).toHaveAttribute('data-selected', 'true');
+  await expect(page.locator('#stand-main input[type="radio"]')).toBeChecked();
+  await expect(page.locator('#stand-main')).toHaveAttribute('data-selected', 'true');
 
   // Program table & headline order
   const scheduleHtml = await page.locator('section[aria-labelledby="schedule-heading"]').innerHTML();
@@ -97,13 +98,13 @@ test('Tokyo Derby Day, peak day, provisional day, Indiana, and DST days render a
   expect((await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: path.join(SHOT_DIR, 'race-day-tokyo-ja-1440.png'), fullPage: true });
 
-  await page.goto('/vi/race-days/belmont-park-2027-04-03');
+  await page.goto('/vi/race-days/belmont-park-2027-12-04');
   await expect(page.getByText('Dự kiến').first()).toBeVisible();
 
   await page.goto('/vi/race-days/horseshoe-indianapolis-2027-07-10');
   await expect(page.getByText(/Giờ miền Đông \(EDT\)/)).toBeVisible();
 
-  await page.goto('/vi/race-days/santa-anita-2027-03-14');
+  await page.goto('/vi/race-days/santa-anita-2027-10-24');
   await expect(page.getByText(/PDT/).first()).toBeVisible();
 });
 
@@ -141,7 +142,7 @@ test('Obihiro, Meadowlands, and Kasamatsu race days render labels, track diagram
   mkdirSync(SHOT_DIR, { recursive: true });
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/race-days/obihiro-2027-01-02');
+  await page.goto('/race-days/obihiro-2027-12-29');
   await expect(page.getByText('BG1').first()).toBeVisible();
   await expect(page.getByText("Ban'ei").first()).toBeVisible();
   await expect(page.getByText("200 m straight Ban'ei course with two hills")).toBeVisible();

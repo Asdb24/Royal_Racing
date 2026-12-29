@@ -1,5 +1,6 @@
 import type { Db } from '@/db/client';
 import { imports } from '@/db/schema';
+import { writeAddOns, type AddOnPlan, type ExistingAddOnsState } from './add-ons';
 import {
   writeHorseJockeys,
   type HorseJockeyPlan,
@@ -27,7 +28,7 @@ import {
   type ExistingVenueEvents,
   type VenueEventPlan,
 } from './venue-events';
-import { assertNoFutureOnSaleDays, writeVenues, type ExistingVenues, type VenuePlan } from './venues';
+import { assertNoFutureOpenDays, writeVenues, type ExistingVenues, type VenuePlan } from './venues';
 
 export interface PlannedImport {
   existingVenues: ExistingVenues | null;
@@ -47,6 +48,8 @@ export interface PlannedImport {
   horseJockeyPlan: HorseJockeyPlan | null;
   existingVenueEvents: ExistingVenueEvents | null;
   venueEventPlan: VenueEventPlan | null;
+  existingAddOns?: ExistingAddOnsState | null;
+  addOnPlan?: AddOnPlan | null;
   fileReports: FileImportReport[];
   hasMissing: boolean;
 }
@@ -85,7 +88,7 @@ export async function writeAllEntities(
   opts?: {
     skipImportsLog?: boolean;
     clearMissingSeriesMeta?: boolean;
-    /** The caller still has races to remove and runs `assertNoFutureOnSaleDays` itself. */
+    /** The caller still has races to remove and runs `assertNoFutureOpenDays` itself. */
     skipVenueStatusCheck?: boolean;
   },
 ): Promise<void> {
@@ -116,12 +119,15 @@ export async function writeAllEntities(
     await syncRaceDayDateStatuses(tx);
   }
   if (!opts?.skipVenueStatusCheck && planned.venuePlan && planned.existingVenues) {
-    await assertNoFutureOnSaleDays(tx, planned.venuePlan, planned.existingVenues, nowIso);
+    await assertNoFutureOpenDays(tx, planned.venuePlan, planned.existingVenues, nowIso);
   }
   if (planned.raceSeriesPlan) {
     await writeRaceSeriesMeta(tx, planned.raceSeriesPlan, opts?.clearMissingSeriesMeta === true);
   }
   await writeCatalogEntities(tx, planned, writtenVenues);
+  if (planned.addOnPlan && planned.existingAddOns && data.addOns) {
+    await writeAddOns(tx, planned.addOnPlan, data.addOns, planned.existingAddOns);
+  }
   if (!opts?.skipImportsLog && planned.fileReports.length > 0) {
     await tx.insert(imports).values(
       planned.fileReports.map((rep) => ({

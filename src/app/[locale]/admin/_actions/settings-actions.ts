@@ -1,0 +1,171 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
+import { db } from '@/db/client';
+import { localizedPath } from '@/i18n/paths';
+import {
+  requireActor,
+  updateSettings,
+  type AdminSettingsValues,
+  type SettingsFieldKey,
+} from '@/modules/admin';
+import {
+  makeAdminError,
+  makeAdminSuccess,
+  readAdminFormString,
+  readAdminLocale,
+  type AdminActionState,
+  type AdminFieldError,
+} from './types';
+import { readActionViewer } from './viewer';
+
+const FIELD_INPUT_IDS: Record<SettingsFieldKey, string> = {
+  holdMinutes: 'setting-hold-minutes',
+  holdExtensions: 'setting-hold-extensions',
+  ticketsPerDay: 'setting-tickets-per-day',
+  salesCloseMinutes: 'setting-sales-close-minutes',
+  refundFullHours: 'setting-refund-full-hours',
+  refundPartialHours: 'setting-refund-partial-hours',
+  refundPartialBps: 'setting-refund-partial-percent',
+};
+
+const FORM_FIELDS = [
+  { key: 'holdMinutes', name: 'holdMinutes', multiplier: 1 },
+  { key: 'holdExtensions', name: 'holdExtensions', multiplier: 1 },
+  { key: 'ticketsPerDay', name: 'ticketsPerDay', multiplier: 1 },
+  { key: 'salesCloseMinutes', name: 'salesCloseMinutes', multiplier: 1 },
+  { key: 'refundFullHours', name: 'refundFullHours', multiplier: 1 },
+  { key: 'refundPartialHours', name: 'refundPartialHours', multiplier: 1 },
+  { key: 'refundPartialBps', name: 'refundPartialPercent', multiplier: 100 },
+] as const;
+
+function parseWholeInt(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!/^-?\d+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+function parseFormValues(formData: FormData): {
+  rawValues: Record<string, string>;
+  parsed: AdminSettingsValues;
+  parseErrors: Array<{ key: SettingsFieldKey; fieldId: string }>;
+} {
+  const rawValues: Record<string, string> = {};
+  const parseErrors: Array<{ key: SettingsFieldKey; fieldId: string }> = [];
+  const parsed: AdminSettingsValues = {
+    holdMinutes: 0,
+    holdExtensions: 0,
+    ticketsPerDay: 0,
+    salesCloseMinutes: 0,
+    refundFullHours: 0,
+    refundPartialHours: 0,
+    refundPartialBps: 0,
+  };
+
+  for (const field of FORM_FIELDS) {
+    const raw = readAdminFormString(formData, field.name);
+    rawValues[field.name] = raw;
+    const num = parseWholeInt(raw);
+    if (num === null) {
+      parseErrors.push({ key: field.key, fieldId: FIELD_INPUT_IDS[field.key] });
+    } else {
+      parsed[field.key] = num * field.multiplier;
+    }
+  }
+
+  return { rawValues, parsed, parseErrors };
+}
+
+function mapSettingsError(
+  prev: AdminActionState,
+  error: Exclude<Awaited<ReturnType<typeof updateSettings>>, { ok: true }>['error'],
+  rawValues: Record<string, string>,
+  msgs: {
+    unauthenticated: string;
+    unauthorized: string;
+    stale: string;
+    byCode: (code: 'INVALID_INTEGER' | 'OUT_OF_RANGE' | 'PARTIAL_AFTER_FULL') => string;
+  },
+): AdminActionState {
+  if (error === 'UNAUTHENTICATED') {
+    return makeAdminError(prev, [{ message: msgs.unauthenticated }], { values: rawValues });
+  }
+  if (error === 'FORBIDDEN') {
+    return makeAdminError(prev, [{ message: msgs.unauthorized }], { values: rawValues });
+  }
+  if (error.code === 'STALE') {
+    return makeAdminError(prev, [{ message: msgs.stale }], {
+      values: rawValues,
+      stale: true,
+    });
+  }
+  const errs: AdminFieldError[] = [];
+  for (const [k, code] of Object.entries(error.fields)) {
+    const fieldKey = k as SettingsFieldKey;
+    if (!code) continue;
+    errs.push({ fieldId: FIELD_INPUT_IDS[fieldKey], message: msgs.byCode(code) });
+  }
+  return makeAdminError(prev, errs, { values: rawValues });
+}
+
+function formatSavedSettingsValues(values: AdminSettingsValues): Record<string, string> {
+  return {
+    holdMinutes: String(values.holdMinutes),
+    holdExtensions: String(values.holdExtensions),
+    ticketsPerDay: String(values.ticketsPerDay),
+    salesCloseMinutes: String(values.salesCloseMinutes),
+    refundFullHours: String(values.refundFullHours),
+    refundPartialHours: String(values.refundPartialHours),
+    refundPartialPercent: String(Math.round(values.refundPartialBps / 100)),
+  };
+}
+
+export async function saveSettingsAction(
+  prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const locale = readAdminLocale(formData);
+  const tShared = await getTranslations({ locale, namespace: 'admin.shared' });
+  const t = await getTranslations({ locale, namespace: 'admin.settings' });
+  const msgs = {
+    unauthenticated: tShared('unauthenticated'),
+    unauthorized: tShared('unauthorized'),
+    stale: tShared('staleNotice'),
+    byCode: (code: 'INVALID_INTEGER' | 'OUT_OF_RANGE' | 'PARTIAL_AFTER_FULL') =>
+      t(`errors.${code}`),
+  };
+  const viewer = await readActionViewer();
+  const auth = await requireActor(db(), viewer, 'admin');
+  if (!auth.ok) {
+    return mapSettingsError(prev, auth.error, {}, msgs);
+  }
+
+  const { rawValues, parsed, parseErrors } = parseFormValues(formData);
+  const expectedVersion = parseWholeInt(readAdminFormString(formData, 'version'));
+  if (expectedVersion === null || expectedVersion < 1) {
+    return mapSettingsError(prev, { code: 'STALE' }, rawValues, msgs);
+  }
+
+  if (parseErrors.length > 0) {
+    const fieldErrs = parseErrors.map((e) => ({
+      fieldId: e.fieldId,
+      message: t('errors.INVALID_INTEGER'),
+    }));
+    return makeAdminError(prev, fieldErrs, { values: rawValues });
+  }
+
+  const result = await updateSettings(db(), viewer, { expectedVersion, values: parsed });
+  if (!result.ok) {
+    return mapSettingsError(prev, result.error, rawValues, msgs);
+  }
+
+  revalidatePath(localizedPath(locale, '/admin/settings'));
+  revalidatePath(localizedPath(locale, '/admin'));
+  revalidatePath(localizedPath(locale, '/admin/audit'));
+  return makeAdminSuccess(prev, t('savedMessage', { version: result.value.version }), {
+    version: result.value.version,
+    values: formatSavedSettingsValues(result.value.values),
+  });
+}

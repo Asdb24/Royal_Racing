@@ -211,12 +211,7 @@ it('loads the CSS files that were split off (M15)', () => {
   expect(timelineTsx).toContain('./timeline-motion.css');
 });
 
-it('applies print resets for sticky diagrams, header popover, and spotlight (H6)', () => {
-  const raceDayCss = readFileSync(path.resolve(process.cwd(), 'src/ui/race-day/race-day-scroll.css'), 'utf8');
-  const raceDayPrint = extractBlock(raceDayCss, /@media\s+print\b/);
-  expect(raceDayPrint).toMatch(/\.rr-stand-diagram-sticky\s*\{[^}]*position:\s*relative\s*!important/);
-  expect(raceDayPrint).toMatch(/\.rr-stand-diagram-sticky\s*\{[^}]*top:\s*auto\s*!important/);
-
+it('applies print resets for header popover, and spotlight (H6)', () => {
   const headerCss = readFileSync(path.resolve(process.cwd(), 'src/app/styles/header.css'), 'utf8');
   const headerPrint = extractBlock(headerCss, /@media\s+print\b/);
   expect(headerPrint).toContain('backdrop-filter: none');

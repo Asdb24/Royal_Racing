@@ -1,6 +1,6 @@
 import { eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { raceDays, races, venues } from '@/db/schema';
+import { raceDayAddOns, raceDays, races, venues } from '@/db/schema';
 import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import { isRaceDayLocked, type RaceDayStatus } from './race-day-lock';
@@ -125,6 +125,7 @@ async function reconcileEmptyDays(tx: Db, emptyIds: readonly number[]): Promise<
       .where(inArray(raceDays.id, batch));
   }
   for (const batch of chunks(toDelete)) {
+    await tx.delete(raceDayAddOns).where(inArray(raceDayAddOns.raceDayId, batch));
     await tx.delete(raceDays).where(inArray(raceDays.id, batch));
   }
 }

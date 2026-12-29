@@ -1,0 +1,7 @@
+{
+  "loadError": {
+    "title": "Could not load data",
+    "body": "The service could not be reached right now. Wait a moment and try again.",
+    "retry": "Try again"
+  }
+}

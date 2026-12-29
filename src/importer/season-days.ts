@@ -1,24 +1,11 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { raceDays, raceDayStands } from '@/db/schema';
-import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
+import { raceDays } from '@/db/schema';
+import { loadDefaultRefundPolicy, resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
+import type { RefundPolicy } from '@/modules/tickets';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import type { LoadedSeasonFile } from './types';
-import type { DEFAULT_STANDS, StandRecord, VenueRecord } from './venues';
-
-const DEMO_PRICES: Record<
-  'US' | 'JP',
-  { currency: 'USD' | 'JPY'; prices: Record<(typeof DEFAULT_STANDS)[number]['code'], number> }
-> = {
-  US: {
-    currency: 'USD',
-    prices: { bend: 4500, main: 12000, finish: 28000, standing: 2500 },
-  },
-  JP: {
-    currency: 'JPY',
-    prices: { bend: 4000, main: 12000, finish: 30000, standing: 2000 },
-  },
-};
+import type { VenueRecord } from './venues';
 
 export interface ExistingRaceForDayAgg {
   seriesSlug: string;
@@ -98,7 +85,7 @@ export function aggregateRaceDays(
   return dayAgg;
 }
 
-function buildRaceDayValues(agg: RaceDayAggregate) {
+function buildRaceDayValues(agg: RaceDayAggregate, refundPolicy: RefundPolicy) {
   const defaultTime = defaultOpeningTime(agg.country);
   const candidates = [sqlLocalTimestamp(agg.onDate, defaultTime, agg.timezone)];
   if (agg.earliestIncomingStartLocal !== null) {
@@ -117,6 +104,7 @@ function buildRaceDayValues(agg: RaceDayAggregate) {
     timeEstimated: true,
     status: 'on_sale' as const,
     dateStatus: resolveRaceDayDateStatus(agg.dateStatuses),
+    refundPolicy,
   };
 }
 
@@ -164,6 +152,7 @@ export async function upsertRaceDays(
     return raceDayIdByKey;
   }
 
+  const refundPolicy = await loadDefaultRefundPolicy(tx);
   const venueSlugById = new Map<number, string>();
   const dayEntries = [...dayAgg.entries()];
   const normalEntries: [string, RaceDayAggregate][] = [];
@@ -182,7 +171,7 @@ export async function upsertRaceDays(
     recordReturned(
       await tx
         .insert(raceDays)
-        .values(batch.map(([, agg]) => buildRaceDayValues(agg)))
+        .values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy)))
         .onConflictDoUpdate({
           target: [raceDays.venueId, raceDays.onDate],
           set: {
@@ -199,7 +188,7 @@ export async function upsertRaceDays(
     recordReturned(
       await tx
         .insert(raceDays)
-        .values(batch.map(([, agg]) => buildRaceDayValues(agg)))
+        .values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy)))
         .onConflictDoUpdate({
           target: [raceDays.venueId, raceDays.onDate],
           set: { dateStatus: sql`excluded.date_status` },
@@ -212,43 +201,3 @@ export async function upsertRaceDays(
   await fillMissingRaceDayIds(tx, dayEntries, raceDayIdByKey, venueSlugById);
   return raceDayIdByKey;
 }
-
-export async function seedRaceDayStands(
-  tx: Db,
-  dayKeys: ReadonlySet<string>,
-  venueBySlug: ReadonlyMap<string, VenueRecord>,
-  raceDayIdByKey: ReadonlyMap<string, number>,
-  standsByVenueId: ReadonlyMap<number, readonly StandRecord[]>,
-): Promise<void> {
-  if (dayKeys.size === 0) return;
-
-  const values: Array<{
-    raceDayId: number;
-    standId: number;
-    priceMinor: number;
-    currency: 'USD' | 'JPY';
-  }> = [];
-
-  for (const key of dayKeys) {
-    const sep = key.indexOf('|');
-    const venueSlug = key.slice(0, sep);
-    const venue = venueBySlug.get(venueSlug)!;
-    const dayId = raceDayIdByKey.get(key)!;
-    const venueStands = standsByVenueId.get(venue.id) ?? [];
-    const pricing = DEMO_PRICES[venue.country];
-    for (const stand of venueStands) {
-      values.push({
-        raceDayId: dayId,
-        standId: stand.id,
-        priceMinor: pricing.prices[stand.code],
-        currency: pricing.currency,
-      });
-    }
-  }
-
-  for (const batch of chunks(values)) {
-    await tx.insert(raceDayStands).values(batch).onConflictDoNothing();
-  }
-}
-
-

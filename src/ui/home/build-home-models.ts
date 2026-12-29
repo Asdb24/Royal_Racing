@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatStart } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
 import { formatMoney } from '@/lib/money';
+import { formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueDetail, VenueEventItem } from '@/modules/catalog';
 import type { FeaturedRaceDay } from '@/modules/race-days';
@@ -49,6 +50,7 @@ export function buildStageDays(
   days: readonly FeaturedRaceDay[],
   locale: Locale,
   labels: HomeStandLabels,
+  canSellBySlug: Readonly<Record<string, boolean>> = {},
   now: Date = new Date(),
 ): StageDayView[] {
   return days.map((day) => {
@@ -63,8 +65,7 @@ export function buildStageDays(
       standCount: day.stands.length,
       onDate: day.onDate,
       timezone: day.venue.timezone,
-      now,
-    });
+    }, { now });
     const direction = day.venue.direction === 'right' ? 'right' : 'left';
     const surface = day.surface === 'turf' ? 'turf' : 'dirt';
     const raceProper = resolveProperName({ nameEn: day.raceNameEn, nameJa: day.raceNameJa, locale });
@@ -89,7 +90,7 @@ export function buildStageDays(
       localGrade: day.localGrade ?? null,
       dateText: formatRaceDate(day.onDate, locale),
       timeLocal: start.local,
-      timeViewer: start.viewer,
+      timeViewer: start.viewer ? formatViewerTimeWithZone(day.firstRaceAt, locale, start.viewer) : null,
       distanceText: formatDistance(day.distanceM, locale, { country: day.venue.country }),
       isTentative: day.dateStatus === 'tentative' || day.raceDayDateStatus === 'tentative',
       timeEstimated: day.timeEstimated,
@@ -97,6 +98,7 @@ export function buildStageDays(
         saleState.showReferencePrices && minStand
           ? labels.fromPrice(formatMoney(minStand.priceMinor, minStand.currency, locale))
           : null,
+      canSell: canSellBySlug[day.raceDaySlug] ?? false,
       stands: buildStands(day, locale, labels, saleState.showReferencePrices),
     };
   });

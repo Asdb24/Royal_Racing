@@ -107,7 +107,7 @@ describe('H2, M2, M3 season-data fixes', () => {
       venueId: draftVenue!.id, code: 'main', kind: 'reserved', capacity: 100, covered: true, trackView: 'finish',
     }).returning();
     await db.insert(raceDayStands).values({
-      raceDayId: draftDay!.id, standId: draftStand!.id, priceMinor: 100, currency: 'USD',
+      raceDayId: draftDay!.id, standId: draftStand!.id, venueId: draftVenue!.id, priceMinor: 100, currency: 'USD',
     });
     const [series] = await db.insert(raceSeries).values({ slug: 'draft-only-race', nameEn: 'Draft Only Race' }).returning();
     await db.insert(races).values({
@@ -122,7 +122,10 @@ describe('H2, M2, M3 season-data fixes', () => {
     const nanPage = await querySeasonRaces(db, { page: Number.NaN }, 2027, { now });
     expect(nanPage.page).toBe(1);
 
+    await db.delete(races).where(eq(races.seriesId, series!.id));
     await db.delete(raceSeries).where(eq(raceSeries.id, series!.id));
+    await db.delete(raceDays).where(eq(raceDays.id, draftDay!.id));
+    await db.delete(stands).where(eq(stands.id, draftStand!.id));
     await db.delete(venues).where(eq(venues.id, draftVenue!.id));
   });
 });
@@ -160,13 +163,16 @@ describe('M2 and M3 season-data fixes', () => {
     expect(biggest.some((d) => d.venueSlug === 'closed-g1-venue')).toBe(false);
     expect(biggest.some((d) => d.raceDaySlug === 'tokyo-2027-12-29')).toBe(false);
 
+    await db.delete(races).where(eq(races.seriesId, finSeries!.id));
     await db.delete(raceSeries).where(eq(raceSeries.id, finSeries!.id));
     await db.delete(raceDays).where(eq(raceDays.id, finishedDay!.id));
+    await db.delete(races).where(eq(races.seriesId, series!.id));
     await db.delete(raceSeries).where(eq(raceSeries.id, series!.id));
+    await db.delete(raceDays).where(eq(raceDays.id, closedDay!.id));
     await db.delete(venues).where(eq(venues.id, closedVenue!.id));
   });
 
-  it('M3: pairs min priceMinor with its own currency in queryDayMinPrices', async () => {
+  it('M3: returns the lowest price with the venue currency in queryDayMinPrices', async () => {
     const [tokyo] = await db.select().from(venues).where(eq(venues.slug, 'tokyo'));
     const [day] = await db.insert(raceDays).values({
       slug: 'tokyo-2027-12-31', venueId: tokyo!.id, onDate: '2027-12-31',
@@ -174,11 +180,11 @@ describe('M2 and M3 season-data fixes', () => {
     }).returning();
     const venueStands = await db.select().from(stands).where(eq(stands.venueId, tokyo!.id));
     await db.insert(raceDayStands).values([
-      { raceDayId: day!.id, standId: venueStands[0]!.id, priceMinor: 5000, currency: 'JPY' },
-      { raceDayId: day!.id, standId: venueStands[1]!.id, priceMinor: 1000, currency: 'USD' },
+      { raceDayId: day!.id, standId: venueStands[0]!.id, venueId: tokyo!.id, priceMinor: 5000, currency: 'JPY' },
+      { raceDayId: day!.id, standId: venueStands[1]!.id, venueId: tokyo!.id, priceMinor: 1000, currency: 'JPY' },
     ]);
     const prices = await queryDayMinPrices(db, ['tokyo-2027-12-31']);
-    expect(prices['tokyo-2027-12-31']).toEqual({ priceMinor: 1000, currency: 'USD' });
+    expect(prices['tokyo-2027-12-31']).toEqual({ priceMinor: 1000, currency: 'JPY' });
     await db.delete(raceDays).where(eq(raceDays.id, day!.id));
   });
 });

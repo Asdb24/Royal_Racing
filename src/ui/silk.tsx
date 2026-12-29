@@ -1,5 +1,6 @@
-import { useId, ViewTransition } from 'react';
+import { useId } from 'react';
 import { useTranslations } from 'next-intl';
+import { SharedElement } from './shared-element';
 
 export type SilkPattern = 'chevron' | 'hoop' | 'diamond' | 'spot';
 
@@ -159,7 +160,7 @@ export function Silk({
   );
 
   const wrappedSvg = transitionSlug ? (
-    <ViewTransition name={`silk-${transitionSlug}`}>{svg}</ViewTransition>
+    <SharedElement name={`silk-${transitionSlug}`}>{svg}</SharedElement>
   ) : (
     svg
   );

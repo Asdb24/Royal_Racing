@@ -1,0 +1,131 @@
+import { desc, eq, sql } from 'drizzle-orm';
+import type { Db } from '@/db/client';
+import { auditLogs, users } from '@/db/schema';
+import type { Result, Viewer } from '@/modules/identity';
+import { requireActor } from './actor';
+import type { AuditListResult, AuditLogInput, AuditLogItem } from './types';
+
+const AUDIT_PAGE_SIZE = 25;
+
+const SENSITIVE_KEY_RE =
+  /password|token|secret|email|apikey|authorization|cookie|privatekey/i;
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date);
+}
+
+function isSensitiveKey(key: string): boolean {
+  const normalized = key.replace(/[_-]/g, '');
+  return SENSITIVE_KEY_RE.test(normalized);
+}
+
+function sanitizeValue(value: unknown, seen: WeakSet<object>): unknown {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (Array.isArray(value)) {
+    if (seen.has(value)) return '[Circular]';
+    seen.add(value);
+    return value.map((item) => sanitizeValue(item, seen));
+  }
+  if (isPlainRecord(value)) {
+    return sanitizeRecordInternal(value, seen);
+  }
+  return value;
+}
+
+function sanitizeRecordInternal(
+  input: Record<string, unknown>,
+  seen: WeakSet<object>,
+): Record<string, unknown> {
+  if (seen.has(input)) return { circular: true };
+  seen.add(input);
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (isSensitiveKey(key)) continue;
+    out[key] = sanitizeValue(value, seen);
+  }
+  return out;
+}
+
+export function sanitizeAuditObject(
+  input: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  if (!input) return null;
+  return sanitizeRecordInternal(input, new WeakSet<object>());
+}
+
+export async function recordAudit(tx: Db, input: AuditLogInput): Promise<void> {
+  await tx.insert(auditLogs).values({
+    actorId: input.actorId,
+    action: input.action,
+    entity: input.entity,
+    entityId: input.entityId,
+    before: sanitizeAuditObject(input.before),
+    after: sanitizeAuditObject(input.after),
+  });
+}
+
+export async function queryAuditRows(
+  db: Db,
+  opts: { entity?: string; limit: number; offset: number },
+): Promise<AuditLogItem[]> {
+  const whereClause = opts.entity ? eq(auditLogs.entity, opts.entity) : undefined;
+  const rows = await db
+    .select({
+      id: auditLogs.id,
+      actorId: auditLogs.actorId,
+      actorName: users.name,
+      action: auditLogs.action,
+      entity: auditLogs.entity,
+      entityId: auditLogs.entityId,
+      before: auditLogs.before,
+      after: auditLogs.after,
+      createdAt: auditLogs.createdAt,
+    })
+    .from(auditLogs)
+    .leftJoin(users, eq(auditLogs.actorId, users.id))
+    .where(whereClause)
+    .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
+    .limit(opts.limit)
+    .offset(opts.offset);
+
+  return rows.map((row) => ({
+    ...row,
+    actorName: row.actorName ?? null,
+    before: row.before ?? null,
+    after: row.after ?? null,
+  }));
+}
+
+export async function listAudit(
+  db: Db,
+  actor: Viewer | null,
+  filter: { entity?: string; page?: number } = {},
+): Promise<Result<AuditListResult, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+  const auth = await requireActor(db, actor, 'admin');
+  if (!auth.ok) return auth;
+
+  const entity = filter.entity?.trim() || undefined;
+  const whereClause = entity ? eq(auditLogs.entity, entity) : undefined;
+  const [countRow] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(auditLogs)
+    .where(whereClause);
+
+  const total = Number(countRow?.total ?? 0);
+  if (total === 0) {
+    return { ok: true, value: { items: [], total: 0, page: 1, pages: 1 } };
+  }
+
+  const pages = Math.max(1, Math.ceil(total / AUDIT_PAGE_SIZE));
+  const rawPage = filter.page ?? 1;
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
+  const items = await queryAuditRows(db, {
+    entity,
+    limit: AUDIT_PAGE_SIZE,
+    offset: (page - 1) * AUDIT_PAGE_SIZE,
+  });
+
+  return { ok: true, value: { items, total, page, pages } };
+}

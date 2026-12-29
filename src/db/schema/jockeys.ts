@@ -16,7 +16,13 @@ export const jockeys = pgTable(
     noteVi: text().notNull(),
     sourceUrl: text().notNull(),
   },
-  (table) => [check('jockeys_source_url_http', sql`${table.sourceUrl} ~ '^https?://'`)],
+  (table) => [
+    check('jockeys_source_url_http', sql`${table.sourceUrl} ~ '^https?://[^/\\s]+\\S*$'`),
+    check(
+      'jockeys_text_non_empty',
+      sql`btrim(${table.slug}) <> '' AND btrim(${table.name}) <> '' AND (${table.nameJa} IS NULL OR btrim(${table.nameJa}) <> '') AND btrim(${table.noteEn}) <> '' AND btrim(${table.noteJa}) <> '' AND btrim(${table.noteVi}) <> ''`,
+    ),
+  ],
 );
 
 export const horseJockeys = pgTable(

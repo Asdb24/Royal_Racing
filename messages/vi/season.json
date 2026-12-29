@@ -14,6 +14,7 @@
     "demoPricesNote": "Giá hiển thị là giá tham khảo demo.",
     "highlightAria": "{race} tại {venue}, {date}, {price}",
     "fromPrice": "Từ {price}",
+    "viewerTime": "Giờ Việt Nam: {time}",
     "statuses": {
       "cancelled": "Đã huỷ",
       "closed": "Ngừng bán",
@@ -85,7 +86,7 @@
     "emptyBody": "Không tìm thấy giải nào theo điều kiện hiện tại. Hãy xoá bộ lọc hoặc xem tất cả ngày trong mùa.",
     "clearFilters": "Xoá bộ lọc",
     "count": "{count, plural, =0 {Không có giải nào} other {# giải}}",
-    "showingRange": "Hiển thị {start} đến {end} trên {total} giải",
+    "showingRange": "Hiển thị {start} đến {end} trên {total, number} giải",
     "mapHeading": "Bản đồ trường đua",
     "listHeading": "Danh sách giải",
     "openRaceDay": "Xem ngày đua",

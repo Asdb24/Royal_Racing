@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { normalizeSearchText } from '@/db/text';
+import { addOnRowSchema } from './add-ons-schema';
 import { readCsvWithLines, type ParsedCsvRow } from './csv';
 import { normalizeJapaneseRaceName } from './normalize-ja';
 import { raceSeriesRowSchema } from './race-series';
@@ -231,6 +232,14 @@ export function loadImportDir(dir: string): LoadedImportData {
     { keyOf: (r) => `${r.horse_slug}|${r.jockey_slug}`, label: 'liên kết ngựa-nài' },
   );
   const venueEventFiles = loadVenueEventFiles(dir);
+  const addOns = loadNormalizedCsv(
+    dir,
+    'add-ons.csv',
+    addOnRowSchema,
+    (r) => ({ ...r, name_en: normalizeSearchText(r.name_en) }),
+    { keyOf: (r) => r.slug, label: 'slug dịch vụ thêm' },
+  );
+  if (addOns) assertUnique(addOns, 'add-ons.csv', (r) => `${r.kind}|${r.name_en}`, 'dịch vụ thêm');
 
-  return { venues, seasonFiles, raceSeries, horses, horseTitles, jockeys, horseJockeys, venueEventFiles };
+  return { venues, seasonFiles, raceSeries, horses, horseTitles, jockeys, horseJockeys, venueEventFiles, addOns };
 }

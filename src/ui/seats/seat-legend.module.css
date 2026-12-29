@@ -1,0 +1,22 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: max(16px, 0.94rem);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendIcon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}

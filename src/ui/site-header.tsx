@@ -1,22 +1,36 @@
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { AccountHeaderLink } from '@/ui/account/account-header-link';
 import { HeaderNav, MobileMenu, type NavItem } from '@/ui/header-nav';
 import { LocaleSwitch } from '@/ui/locale-switch';
 import { Logo } from '@/ui/logo';
 import { StickyHeader } from '@/ui/sticky-header';
 
-export async function SiteHeader({
-  skipLabel,
-  accountSlot,
-}: {
-  skipLabel: string;
-  accountSlot?: React.ReactNode;
-}) {
+async function resolveSignedIn(headerList: Headers): Promise<boolean> {
+  const cookieStore = await cookies();
+  const hasSessionCookie = Boolean(
+    cookieStore.get('better-auth.session_token')?.value ||
+      cookieStore.get('__Secure-better-auth.session_token')?.value,
+  );
+  if (!hasSessionCookie) return false;
+  try {
+    const [{ db }, { getViewer }] = await Promise.all([
+      import('@/db/client'),
+      import('@/modules/identity'),
+    ]);
+    return (await getViewer(db(), headerList)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
   const [t, headerList] = await Promise.all([
     getTranslations('nav'),
     headers(),
   ]);
+  const signedIn = await resolveSignedIn(headerList);
 
   const initialPathname = headerList.get('x-rr-pathname') || '/';
   const initialSearch = headerList.get('x-rr-search') || '';
@@ -52,17 +66,36 @@ export async function SiteHeader({
           <HeaderNav items={items} mainAria={t('mainAria')} />
 
           <div className="rr-header-actions">
+            <div className="rr-header-account">
+              <AccountHeaderLink
+                signedIn={signedIn}
+                signInLabel={t('signIn')}
+                accountLabel={t('account')}
+                initialPathname={initialPathname}
+                initialSearch={initialSearch}
+                variant="header"
+              />
+            </div>
             <LocaleSwitch
               initialPathname={initialPathname}
               initialSearch={initialSearch}
             />
-            {accountSlot ? <div className="rr-account-slot">{accountSlot}</div> : null}
           </div>
 
           <MobileMenu
             items={items}
             menuLabel={t('mobileMenu')}
             mainAria={t('mainAria')}
+            account={
+              <AccountHeaderLink
+                signedIn={signedIn}
+                signInLabel={t('signIn')}
+                accountLabel={t('account')}
+                initialPathname={initialPathname}
+                initialSearch={initialSearch}
+                variant="drawer"
+              />
+            }
           />
         </div>
       </div>

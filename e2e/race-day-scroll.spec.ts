@@ -50,7 +50,7 @@ test('scrolling through stands highlights matching track segments and renders ve
 
   for (const code of ['bend', 'main', 'finish', 'standing'] as const) {
     await page.locator(`#stand-${code}`).scrollIntoViewIfNeeded();
-    await page.locator(`#stand-${code} button`).hover();
+    await page.locator(`#stand-${code}`).hover();
     await expect(stage).toHaveAttribute('data-highlight-stand', code);
   }
 
@@ -58,7 +58,7 @@ test('scrolling through stands highlights matching track segments and renders ve
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/vi/race-days/churchill-downs-2027-05-01');
   const overlayBox = await page.locator('.rr-track-overlay').boundingBox();
-  const courseBox = await page.locator('.rr-stand-diagram-sticky svg').first().boundingBox();
+  const courseBox = await page.locator('.rr-stand-stage svg').first().boundingBox();
   expect(overlayBox).not.toBeNull();
   expect(courseBox).not.toBeNull();
   expect(Math.abs(overlayBox!.y - courseBox!.y)).toBeLessThanOrEqual(2);
@@ -68,7 +68,8 @@ test('scrolling through stands highlights matching track segments and renders ve
 test('Obihiro straight 200m and Meadowlands harness render accurate copy and local grade popover', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  await page.goto('/race-days/obihiro-2027-01-02');
+  await page.goto('/race-days/obihiro-2027-12-29');
+  await waitForMotionReady(page);
   const obEn = await page.locator('main').innerText();
   expect(obEn).not.toContain('Bend stand');
   expect(obEn).not.toContain('final turn');
@@ -78,12 +79,12 @@ test('Obihiro straight 200m and Meadowlands harness render accurate copy and loc
   await expect(page.locator('.rr-local-grade-popover:popover-open')).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await page.goto('/ja/race-days/obihiro-2027-01-02');
+  await page.goto('/ja/race-days/obihiro-2027-12-29');
   const obJa = await page.locator('main').innerText();
   expect(obJa).not.toContain('コーナースタンド');
   expect(obJa).not.toContain('回り方向');
 
-  await page.goto('/vi/race-days/obihiro-2027-01-02');
+  await page.goto('/vi/race-days/obihiro-2027-12-29');
   const obVi = await page.locator('main').innerText();
   expect(obVi).not.toContain('Khán đài Khúc cua');
   expect(obVi.toLowerCase()).not.toContain('khúc cua');
@@ -137,9 +138,9 @@ test('race day passes axe AAA at 390/1440 and 320px reflow across 3 locales', as
     '/race-days/churchill-downs-2027-05-01',
     '/ja/race-days/churchill-downs-2027-05-01',
     '/vi/race-days/churchill-downs-2027-05-01',
-    '/race-days/obihiro-2027-01-02',
-    '/ja/race-days/obihiro-2027-01-02',
-    '/vi/race-days/obihiro-2027-01-02',
+    '/race-days/obihiro-2027-12-29',
+    '/ja/race-days/obihiro-2027-12-29',
+    '/vi/race-days/obihiro-2027-12-29',
     '/race-days/meadowlands-2027-07-03',
   ];
 

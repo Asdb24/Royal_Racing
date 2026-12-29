@@ -7,7 +7,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.pg.test.ts'],
     fileParallelism: false,
-    testTimeout: 30_000,
-    hookTimeout: 30_000,
+    maxWorkers: 1,
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
   },
 });

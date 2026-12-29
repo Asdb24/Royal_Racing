@@ -1,10 +1,13 @@
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 
 const isWin = process.platform === 'win32';
 const npmCmd = isWin ? 'npm.cmd' : 'npm';
 const composeDatabaseUrl = `postgres://royal:royal@127.0.0.1:${process.env.PG_PORT || 5433}`;
-const testDatabase = 'royal_ci_test';
+const unitTestDatabase = 'royal_ci_test';
+// The selling specs only touch databases whose name starts with rr_test_.
+const browserTestDatabase = 'rr_test_e2e';
 const defaultSiteUrl = 'http://127.0.0.1:3100';
 
 /**
@@ -91,34 +94,56 @@ async function runInOrder(results, steps) {
   }
 }
 
+/** Fresh secrets for this run only: Docker Compose and the app refuse to start without them. */
+function withRunSecrets() {
+  const env = { ...process.env };
+  for (const name of ['AUTH_SECRET', 'TICKET_SECRET', 'PAYMENT_SIMULATOR_SECRET', 'JOBS_SECRET']) {
+    env[name] ||= crypto.randomBytes(32).toString('base64url');
+  }
+  return env;
+}
+
+function buildOnlyEnv() {
+  const env = { ...process.env };
+  for (const name of [
+    'DATABASE_URL', 'SITE_URL', 'AUTH_SECRET', 'TICKET_SECRET', 'PAYMENT_SIMULATOR_SECRET',
+    'JOBS_SECRET', 'SMTP_URL', 'MAIL_FROM', 'TRUSTED_PROXIES',
+  ]) {
+    delete env[name];
+  }
+  return env;
+}
+
 function sequentialSteps() {
-  const buildEnv = { ...process.env };
-  delete buildEnv.DATABASE_URL;
-  delete buildEnv.SITE_URL;
+  const runEnv = withRunSecrets();
   const appEnv = {
-    ...process.env,
-    DATABASE_URL: process.env.DATABASE_URL || `${composeDatabaseUrl}/royal`,
+    ...runEnv,
+    DATABASE_URL: `${composeDatabaseUrl}/${browserTestDatabase}`,
     SITE_URL: process.env.SITE_URL || defaultSiteUrl,
     PLAYWRIGHT_SKIP_BUILD: '1',
   };
-  const pgEnv = { ...process.env, TEST_DATABASE_URL: `${composeDatabaseUrl}/${testDatabase}` };
-  // The PostgreSQL tests empty their tables, so they get a database of their own.
-  const recreateTestDb = [
+  const pgEnv = { ...process.env, TEST_DATABASE_URL: `${composeDatabaseUrl}/${unitTestDatabase}` };
+  // Both suites change or empty tables, so each gets a database of its own.
+  const recreateTestDbs = [
     'compose', 'exec', '-T', 'db', 'psql', '-U', 'royal', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1',
-    '-c', `DROP DATABASE IF EXISTS ${testDatabase} WITH (FORCE)`,
-    '-c', `CREATE DATABASE ${testDatabase}`,
+    ...[unitTestDatabase, browserTestDatabase].flatMap((name) => [
+      '-c', `DROP DATABASE IF EXISTS ${name} WITH (FORCE)`,
+      '-c', `CREATE DATABASE ${name}`,
+    ]),
   ];
   /** @param {string} name @param {string[]} args @param {NodeJS.ProcessEnv} env */
   const npmStep = (name, args, env) => ({ name, command: npmCmd, args: ['run', ...args], env });
   return [
-    npmStep('build', ['build'], buildEnv),
-    { name: 'db:up', command: 'docker', args: ['compose', 'up', '-d', '--wait', 'db'], env: process.env },
-    { name: 'db:test', command: 'docker', args: recreateTestDb, env: process.env },
+    npmStep('build', ['build'], buildOnlyEnv()),
+    { name: 'db:up', command: 'docker', args: ['compose', 'up', '-d', '--wait', 'db'], env: runEnv },
+    { name: 'db:test', command: 'docker', args: recreateTestDbs, env: runEnv },
     npmStep('test:pg', ['test:pg'], pgEnv),
     npmStep('db:setup', ['db:setup'], appEnv),
-    npmStep('e2e', ['e2e', '--', '--grep-invert', '4x.CPU'], appEnv),
+    npmStep('e2e', ['e2e', '--', '--project=chromium', '--grep-invert', '4x.CPU'], appEnv),
+    // Changes the booking rules, so it runs after the specs that rely on them.
+    npmStep('e2e:rules', ['e2e', '--', '--project=booking-rules', '--no-deps'], appEnv),
     // Frame timing is only meaningful when nothing else runs beside it.
-    npmStep('e2e:smooth', ['e2e', '--', '--workers=1', '--grep', '4x.CPU'], appEnv),
+    npmStep('e2e:smooth', ['e2e', '--', '--project=chromium', '--workers=1', '--grep', '4x.CPU'], appEnv),
   ];
 }
 

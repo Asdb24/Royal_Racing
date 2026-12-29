@@ -9,6 +9,7 @@ export function StraightCourseSvg({
   decorative,
   standLabels,
   standCodes,
+  disabledStandCodes,
   activeStand,
   selectedStand,
   onStandHover,
@@ -21,6 +22,7 @@ export function StraightCourseSvg({
   decorative: boolean;
   standLabels?: Partial<Record<StandCode, string>>;
   standCodes?: readonly StandCode[];
+  disabledStandCodes?: ReadonlySet<StandCode>;
   activeStand?: StandCode | null;
   selectedStand?: StandCode | null;
   onStandHover?: (code: StandCode | null) => void;
@@ -59,6 +61,7 @@ export function StraightCourseSvg({
         <CourseStandFootprints
           codes={standCodes}
           labels={standLabels}
+          disabledCodes={disabledStandCodes}
           activeStand={activeStand}
           selectedStand={selectedStand}
           onStandHover={onStandHover}

@@ -11,6 +11,7 @@ import { MotionRuntime } from '@/ui/motion';
 import { RouteAnnouncer } from '@/ui/route-announcer';
 import { SiteFooter } from '@/ui/site-footer';
 import { SiteHeader } from '@/ui/site-header';
+import { HoldBarSlot } from './race-days/[slug]/hold-bar-slot';
 
 export async function generateMetadata({
   params,
@@ -62,6 +63,7 @@ export default async function LocaleLayout({
             {children}
           </main>
           <SiteFooter initialPrefs={prefs} />
+          <HoldBarSlot locale={locale} />
         </div>
       </ViewTransition>
     </NextIntlClientProvider>
