@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays, raceDayStands, stands } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
-import { lockAndVerifyActor, requireActor } from '../actor';
+import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
 import type { Currency, RaceDayStatus, StandPriceInput, UpdatePricesError } from '../types';
 import { MAX_PRICE_MINOR } from './money';

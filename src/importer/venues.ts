@@ -35,6 +35,7 @@ export interface VenuePlan {
   toWrite: ParsedCsvRow<VenueRow>[];
   changedTimezoneSlugs: Set<string>;
   changedTimezones: Map<string, { oldTimezone: string; newTimezone: string }>;
+  adminConflicts: Array<{ key: string; line: number }>;
 }
 
 export interface WrittenVenues {
@@ -83,12 +84,14 @@ export async function readVenues(db: Db): Promise<ExistingVenues> {
 export function planVenues(
   existing: ExistingVenues,
   incoming: readonly ParsedCsvRow<VenueRow>[],
+  opts?: { overwriteAdminEdits?: boolean },
 ): VenuePlan {
   const incomingSlugs = new Set(incoming.map((r) => r.data.slug));
   const missing = [...existing.bySlug.keys()].filter((s) => !incomingSlugs.has(s)).sort();
   const toWrite: ParsedCsvRow<VenueRow>[] = [];
   const changedTimezoneSlugs = new Set<string>();
   const changedTimezones = new Map<string, { oldTimezone: string; newTimezone: string }>();
+  const adminConflicts: Array<{ key: string; line: number }> = [];
   let added = 0;
   let changed = 0;
 
@@ -98,6 +101,10 @@ export function planVenues(
       added++;
       toWrite.push(entry);
     } else if (isVenueChanged(cur, entry.data)) {
+      if (cur.editedByAdminAt !== null && !opts?.overwriteAdminEdits) {
+        adminConflicts.push({ key: entry.data.slug, line: entry.line });
+        continue;
+      }
       changed++;
       toWrite.push(entry);
       if (cur.timezone !== entry.data.timezone) {
@@ -110,7 +117,7 @@ export function planVenues(
     }
   }
 
-  return { added, changed, missing, toWrite, changedTimezoneSlugs, changedTimezones };
+  return { added, changed, missing, toWrite, changedTimezoneSlugs, changedTimezones, adminConflicts };
 }
 
 async function ensureDefaultStands(
@@ -172,6 +179,8 @@ const VENUE_UPDATE_SET = {
   status: sql`excluded.status`,
   circumferenceM: sql`excluded.circumference_m`,
   sourceUrl: sql`excluded.source_url`,
+  version: sql`${venues.version} + 1`,
+  editedByAdminAt: sql`NULL`,
 };
 
 function toVenueValues(r: VenueRow) {

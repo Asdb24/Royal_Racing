@@ -165,12 +165,15 @@ describe('audit fixes round 2: superseded mismatch, int4 bound, and race day iso
     const [pPoison] = await db.select().from(payments).where(eq(payments.gatewayRef, 'p_poison'));
     // Force Refund invariant violation on order 1 only
     await db.insert(refunds).values({
-      paymentId: pPoison!.id, orderId: h1.value.orderId, amountMinor: 40000, reason: 'admin', key: 'poison_ref_1', status: 'succeeded',
+      paymentId: pPoison!.id, orderId: h1.value.orderId, amountMinor: 40000, reason: 'admin', key: 'poison_ref_1', status: 'succeeded', succeededAt: new Date(),
     });
 
     const admin = await seedAdminActor(db);
     const cancelRes = await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'weather' });
-    expect(cancelRes).toEqual({ ok: true, value: { expiredOrders: 0, refundedOrders: 1, refundedMinor: 30000 } });
+    expect(cancelRes).toEqual({ ok: true, value: {
+        expiredOrders: 0, refundedOrders: 1, refundedMinor: 30000, remainingPendingOrders: 0, remainingPaidOrders: 1,
+      },
+    });
     expect((await db.select().from(orders).where(eq(orders.id, h2.value.orderId)))[0]?.status).toBe('refunded');
   });
 

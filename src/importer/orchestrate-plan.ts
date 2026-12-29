@@ -1,5 +1,6 @@
 import type { Db } from '@/db/client';
 import { planAddOns, readAddOnsState } from './add-ons';
+import { throwImporterIssues } from './format-vi';
 import { planHorseJockeys, readHorseJockeys } from './horse-jockeys';
 import { planHorses, planHorseTitles, readHorseTitles } from './horses';
 import { planJockeys } from './jockeys';
@@ -10,8 +11,15 @@ import { validateMovedRaceDays } from './season-move-guard';
 import { planSeasons, readSeasons } from './seasons';
 import type { FileImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents } from './venue-events';
-import { missingRaceKeys, validateVenueTransitions } from './venue-transitions';
+import { missingRaceKeys, throwVenueTransitionIssues, validateVenueTransitions } from './venue-transitions';
 import { planVenues } from './venues';
+
+export interface PlanOptions {
+  retireMissing: boolean;
+  overwriteAdminEdits: boolean;
+  /** Set by a run that writes: keeps sales out of the days whose races move. */
+  lockMovedDays: boolean;
+}
 
 function pushSimpleReport(
   reports: FileImportReport[],
@@ -36,10 +44,10 @@ async function planOptionalAddOns(
   return { existingAddOns, addOnPlan };
 }
 
-async function planEventFiles(db: Db, data: LoadedImportData, retireMissing: boolean) {
+async function planEventFiles(db: Db, data: LoadedImportData, opts: PlanOptions) {
   if (data.venueEventFiles.length === 0) return { existingVenueEvents: null, venueEventPlan: null };
   const existingVenueEvents = await readVenueEvents(db);
-  const venueEventPlan = planVenueEvents(existingVenueEvents, data.venueEventFiles, { retireMissing });
+  const venueEventPlan = planVenueEvents(existingVenueEvents, data.venueEventFiles, opts);
   return { existingVenueEvents, venueEventPlan };
 }
 
@@ -61,10 +69,10 @@ async function planVenuesAndSeasons(
   db: Db,
   data: LoadedImportData,
   ctx: BaseContext,
-  nowIso: string | undefined,
-  retireMissing: boolean,
+  nowIso: string,
+  opts: PlanOptions,
 ) {
-  const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
+  const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues, opts) : null;
   const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
   const seasonPlan = existingSeasons
     ? await planSeasons(
@@ -76,21 +84,15 @@ async function planVenuesAndSeasons(
         ctx.existingVenues?.timezoneBySlug,
       )
     : null;
-  const moveErrors = await validateMovedRaceDays(db, seasonPlan?.movedRaceDays ?? []);
-  if (moveErrors.length > 0) throw new Error(moveErrors.join('\n'));
+  const moveIssues = await validateMovedRaceDays(db, seasonPlan?.movedRaceDays ?? [], { lock: opts.lockMovedDays });
+  if (moveIssues.length > 0) throwImporterIssues(moveIssues);
   if (venuePlan && ctx.existingVenues) {
-    const errors = await validateVenueTransitions(
-      db,
-      venuePlan,
-      ctx.existingVenues,
-      nowIso ?? new Date().toISOString(),
-      {
-        seasonFiles: data.seasonFiles,
-        existingSeasons,
-        retiringRaceKeys: retireMissing ? missingRaceKeys(seasonPlan) : new Set(),
-      },
-    );
-    if (errors.length > 0) throw new Error(errors.join('\n'));
+    const issues = await validateVenueTransitions(db, venuePlan, ctx.existingVenues, nowIso, {
+      seasonFiles: data.seasonFiles,
+      existingSeasons,
+      retiringRaceKeys: opts.retireMissing ? missingRaceKeys(seasonPlan) : new Set(),
+    });
+    throwVenueTransitionIssues(issues);
   }
   return { venuePlan, existingSeasons, seasonPlan };
 }
@@ -98,14 +100,13 @@ async function planVenuesAndSeasons(
 export async function planAllEntities(
   db: Db,
   data: LoadedImportData,
-  nowIso?: string,
-  opts?: { retireMissing?: boolean },
+  nowIso: string,
+  opts: PlanOptions,
 ): Promise<PlannedImport> {
-  const retireMissing = opts?.retireMissing === true;
-  const ctx = await loadAndValidateContext(db, data, retireMissing);
+  const ctx = await loadAndValidateContext(db, data, opts.retireMissing);
   const fileReports: FileImportReport[] = [];
 
-  const venueSeason = await planVenuesAndSeasons(db, data, ctx, nowIso, retireMissing);
+  const venueSeason = await planVenuesAndSeasons(db, data, ctx, nowIso, opts);
   const { venuePlan, existingSeasons, seasonPlan } = venueSeason;
   pushSimpleReport(fileReports, 'venues.csv', venuePlan);
   if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
@@ -116,21 +117,21 @@ export async function planAllEntities(
       : null;
   pushSimpleReport(fileReports, 'race-series.csv', raceSeriesPlan);
 
-  const horsePlan = data.horses && ctx.existingHorses ? planHorses(ctx.existingHorses, data.horses) : null;
+  const horsePlan = data.horses && ctx.existingHorses ? planHorses(ctx.existingHorses, data.horses, opts) : null;
   pushSimpleReport(fileReports, 'horses.csv', horsePlan);
 
   const existingHorseTitles = data.horseTitles ? await readHorseTitles(db) : null;
   const horseTitlePlan = existingHorseTitles && data.horseTitles ? planHorseTitles(existingHorseTitles, data.horseTitles) : null;
   pushSimpleReport(fileReports, 'horse-titles.csv', horseTitlePlan);
 
-  const jockeyPlan = data.jockeys && ctx.existingJockeys ? planJockeys(ctx.existingJockeys, data.jockeys) : null;
+  const jockeyPlan = data.jockeys && ctx.existingJockeys ? planJockeys(ctx.existingJockeys, data.jockeys, opts) : null;
   pushSimpleReport(fileReports, 'jockeys.csv', jockeyPlan);
 
   const existingHorseJockeys = data.horseJockeys ? await readHorseJockeys(db) : null;
   const horseJockeyPlan = existingHorseJockeys && data.horseJockeys ? planHorseJockeys(existingHorseJockeys, data.horseJockeys) : null;
   pushSimpleReport(fileReports, 'horse-jockeys.csv', horseJockeyPlan);
 
-  const { existingVenueEvents, venueEventPlan } = await planEventFiles(db, data, retireMissing);
+  const { existingVenueEvents, venueEventPlan } = await planEventFiles(db, data, opts);
   if (venueEventPlan) fileReports.push(...venueEventPlan.filePlans.map((fp) => fp.report));
 
   const newDayCount = countNewRaceDays(existingSeasons, seasonPlan);

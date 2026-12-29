@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { outbox } from '@/db/schema';
-import { archivedGatewayRefs } from './refund-refs';
+import { archivedGatewayRefs, refundTimesFor } from './refund-refs';
 import { OUTBOX_MAX_ATTEMPTS } from './run';
 import type { OutboxKind } from './types';
 
@@ -92,7 +92,7 @@ async function applyRemoteToRefundTx(
     const status = remote.result.status === 'succeeded' ? 'succeeded' : 'sent';
     await tdb.execute(sql`
       UPDATE refunds
-      SET status = ${status}::refund_status, failure_confirmed = false,
+      SET status = ${status}::refund_status, failure_confirmed = false, ${refundTimesFor(status)},
           previous_gateway_refs = CASE
             WHEN gateway_ref IS NULL OR gateway_ref = ${remote.result.ref} THEN previous_gateway_refs
             WHEN gateway_ref = ANY(previous_gateway_refs) THEN previous_gateway_refs

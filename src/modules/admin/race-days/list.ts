@@ -3,7 +3,7 @@ import { queryRows, type Db } from '@/db/client';
 import { raceDays, venues } from '@/db/schema';
 import { escapeLikePattern } from '@/modules/race-days';
 import type { Result, Viewer } from '@/modules/identity';
-import { requireActor } from '../actor';
+import { requireActor } from '@/modules/access';
 import type { AdminRaceDayListResult, AdminRaceDaySummary, Country, Currency, RaceDayStatus } from '../types';
 
 const RACE_DAY_PAGE_SIZE = 25;

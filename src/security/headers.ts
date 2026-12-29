@@ -6,10 +6,13 @@ export interface HeaderEntry {
 export interface SecurityHeaderOptions {
   nonce?: string;
   isDev?: boolean;
+  allowCamera?: boolean;
   isHttps?: boolean;
 }
 
 const PERMISSIONS_POLICY_VALUE = 'camera=(), microphone=(), geolocation=()';
+
+const PERMISSIONS_POLICY_GATE_VALUE = 'camera=(self), microphone=(), geolocation=()';
 
 const REFERRER_POLICY_VALUE = 'strict-origin-when-cross-origin';
 
@@ -48,7 +51,10 @@ export function buildSecurityHeaders(options: SecurityHeaderOptions = {}): Heade
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
     { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
     { key: 'Referrer-Policy', value: REFERRER_POLICY_VALUE },
-    { key: 'Permissions-Policy', value: PERMISSIONS_POLICY_VALUE },
+    {
+      key: 'Permissions-Policy',
+      value: options.allowCamera ? PERMISSIONS_POLICY_GATE_VALUE : PERMISSIONS_POLICY_VALUE,
+    },
   ];
   if (!isDev && isHttps) {
     headers.push({ key: 'Strict-Transport-Security', value: HSTS_VALUE });

@@ -2,6 +2,7 @@ import { inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
 import { chunks } from './batch';
+import type { ImporterIssue } from './errors';
 
 export interface MovedRaceDayRef {
   raceDayId: number;
@@ -11,13 +12,15 @@ export interface MovedRaceDayRef {
 }
 
 /**
- * Race days that somebody has paid for, is paying for, or holds a seat on. The
- * rows are locked first, so no sale can slip in between this check and the write.
+ * Race days that somebody has paid for, is paying for, or holds a seat on. A run
+ * that writes locks the rows first, so no sale can slip in before the write.
  */
-async function findSoldRaceDaySlugs(db: Db, dayIds: readonly number[]): Promise<Map<number, string>> {
+async function findSoldRaceDaySlugs(db: Db, dayIds: readonly number[], lock: boolean): Promise<Map<number, string>> {
   const sold = new Map<number, string>();
   for (const batch of chunks(dayIds)) {
-    await db.select({ id: raceDays.id }).from(raceDays).where(inArray(raceDays.id, batch)).orderBy(raceDays.id).for('update');
+    if (lock) {
+      await db.select({ id: raceDays.id }).from(raceDays).where(inArray(raceDays.id, batch)).orderBy(raceDays.id).for('update');
+    }
     const ids = sql.join(batch.map((id) => sql`${id}::int`), sql`, `);
     const rows = await queryRows<{ id: number; slug: string }>(
       db,
@@ -39,14 +42,18 @@ async function findSoldRaceDaySlugs(db: Db, dayIds: readonly number[]): Promise<
  * A race on a day with sales stays where it is. Moving the last one would cancel
  * the day and refund everybody, and moving another one changes what they paid to see.
  */
-export async function validateMovedRaceDays(db: Db, moved: readonly MovedRaceDayRef[]): Promise<string[]> {
+export async function validateMovedRaceDays(
+  db: Db,
+  moved: readonly MovedRaceDayRef[],
+  opts: { lock?: boolean } = {},
+): Promise<ImporterIssue[]> {
   if (moved.length === 0) return [];
   const dayIds = [...new Set(moved.map((m) => m.raceDayId))].sort((a, b) => a - b);
-  const sold = await findSoldRaceDaySlugs(db, dayIds);
-  return moved.flatMap((m) => {
+  const sold = await findSoldRaceDaySlugs(db, dayIds, opts.lock === true);
+  return moved.flatMap((m): ImporterIssue[] => {
     const daySlug = sold.get(m.raceDayId);
     return daySlug === undefined
       ? []
-      : [`${m.file} dòng ${m.line}: không thể đổi ngày hoặc trường đua của giải "${m.raceSlug}" vì ngày đua ${daySlug} đã có vé, đơn hàng hoặc ghế đang giữ; hãy hủy ngày đua trong trang quản trị trước`];
+      : [{ code: 'RACE_DAY_HAS_ORDERS', file: m.file, line: m.line, raceSlug: m.raceSlug, daySlug }];
   });
 }

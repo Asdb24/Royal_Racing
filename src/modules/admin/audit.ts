@@ -2,7 +2,7 @@ import { desc, eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { auditLogs, users } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
-import { requireActor } from './actor';
+import { requireActor } from '@/modules/access';
 import type { AuditListResult, AuditLogInput, AuditLogItem } from './types';
 
 const AUDIT_PAGE_SIZE = 25;

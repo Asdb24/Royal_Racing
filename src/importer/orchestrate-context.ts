@@ -1,4 +1,5 @@
 import type { Db } from '@/db/client';
+import { throwImporterIssues } from './format-vi';
 import { validateHorseJockeyRefs } from './horse-jockeys';
 import { readHorses, validateHorseTitleRefs, type ExistingHorses } from './horses';
 import { readJockeys, type ExistingJockeys } from './jockeys';
@@ -70,7 +71,7 @@ export async function loadAndValidateContext(
     data.jockeys ? data.jockeys.map((r) => r.data.slug) : null,
     retireMissing,
   );
-  const errors = [
+  const issues = [
     ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug),
     ...(data.raceSeries && existingSeriesMeta
       ? validateRaceSeriesRefs(data.raceSeries, seriesSlugs, existingSeriesMeta, retireMissing)
@@ -79,6 +80,6 @@ export async function loadAndValidateContext(
     ...(data.horseJockeys ? validateHorseJockeyRefs(data.horseJockeys, horseSlugs, jockeySlugs) : []),
     ...validateVenueEventRefs(data.venueEventFiles, countryBySlug, horseSlugs),
   ];
-  if (errors.length > 0) throw new Error(errors.join('\n'));
+  if (issues.length > 0) throwImporterIssues(issues);
   return { existingVenues, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
 }

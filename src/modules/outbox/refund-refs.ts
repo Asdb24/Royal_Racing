@@ -10,3 +10,10 @@ export function archivedGatewayRefs(foundRef: string | null): SQL {
     WHERE old.ref IS NOT NULL AND old.ref <> ALL(previous_gateway_refs)
   )`;
 }
+
+/** Columns that record when a refund reached the customer or was last refused. */
+export function refundTimesFor(status: 'sent' | 'succeeded' | 'failed'): SQL {
+  if (status === 'succeeded') return sql`succeeded_at = COALESCE(succeeded_at, clock_timestamp())`;
+  if (status === 'failed') return sql`succeeded_at = NULL, last_failed_at = clock_timestamp()`;
+  return sql`succeeded_at = succeeded_at`;
+}

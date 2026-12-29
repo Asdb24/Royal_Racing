@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { outbox } from '@/db/schema';
-import { lockAndVerifyActor, requireActor } from '@/modules/admin';
+import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import type { Viewer } from '@/modules/identity';
 import {
   prepareDeadRefundCheck,
@@ -45,15 +45,61 @@ export type RetryDeadJobResult =
   | { ok: true; value: { id: number; kind: OutboxKind } }
   | { ok: false; error: RetryDeadJobError };
 
-export async function listDeadJobs(db: Db): Promise<DeadOutboxJob[]> {
+export interface RetryDeadJobHooks {
+  /** Runs in the transaction that changed the job, also when its refund turned out to be paid. */
+  onChangeTx?: (tdb: Db, change: { kind: OutboxKind; status: 'queued' | 'done' }) => Promise<void>;
+}
+
+export interface DeadJobsPageResult {
+  items: DeadOutboxJob[];
+  total: number;
+  page: number;
+  pages: number;
+}
+
+const DEFAULT_DEAD_JOBS_PAGE_SIZE = 20;
+
+function deadJobsSelect(db: Db) {
   return db
     .select({
-      id: outbox.id, kind: outbox.kind, payload: outbox.payload, dedupeKey: outbox.dedupeKey,
-      attempts: outbox.attempts, lastError: outbox.lastError, nextAttemptAt: outbox.nextAttemptAt, createdAt: outbox.createdAt,
+      id: outbox.id,
+      kind: outbox.kind,
+      payload: outbox.payload,
+      dedupeKey: outbox.dedupeKey,
+      attempts: outbox.attempts,
+      lastError: outbox.lastError,
+      nextAttemptAt: outbox.nextAttemptAt,
+      createdAt: outbox.createdAt,
     })
     .from(outbox)
     .where(and(isNull(outbox.doneAt), gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS)))
     .orderBy(desc(outbox.createdAt), desc(outbox.id));
+}
+
+export async function listDeadJobs(db: Db): Promise<DeadOutboxJob[]> {
+  return deadJobsSelect(db);
+}
+
+export async function listDeadJobsPage(
+  db: Db,
+  opts: { page?: number; pageSize?: number } = {},
+): Promise<DeadJobsPageResult> {
+  const pageSize = Math.max(1, Math.min(Math.trunc(opts.pageSize ?? DEFAULT_DEAD_JOBS_PAGE_SIZE), 100));
+  const [countRow] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(outbox)
+    .where(and(isNull(outbox.doneAt), gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS)));
+  const total = Number(countRow?.total ?? 0);
+  if (total === 0) {
+    return { items: [], total: 0, page: 1, pages: 1 };
+  }
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const rawPage = opts.page ?? 1;
+  const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
+  const items = await deadJobsSelect(db)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  return { items, total, page, pages };
 }
 
 export async function retryDeadJob(
@@ -61,6 +107,7 @@ export async function retryDeadJob(
   actor: Viewer | null,
   jobId: number,
   gateways?: RefundLookupRegistry,
+  hooks?: RetryDeadJobHooks,
 ): Promise<RetryDeadJobResult> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
@@ -86,12 +133,16 @@ export async function retryDeadJob(
     }
     if (row.kind === 'send_refund') {
       const outcome = await reconcileLockedDeadRefund(tdb, jobId, row.payload, checked);
+      if (outcome === 'REFUND_ALREADY_SUCCEEDED' || outcome === 'REFUND_STILL_PENDING') {
+        await hooks?.onChangeTx?.(tdb, { kind: row.kind, status: 'done' });
+      }
       if (outcome !== 'OK') return { ok: false as const, error: outcome };
     }
     await tdb
       .update(outbox)
       .set({ attempts: 0, nextAttemptAt: sql`clock_timestamp()`, lockedUntil: null, lastError: null })
       .where(eq(outbox.id, jobId));
+    await hooks?.onChangeTx?.(tdb, { kind: row.kind, status: 'queued' });
     return { ok: true as const, value: { id: Number(row.id), kind: row.kind } };
   });
 }

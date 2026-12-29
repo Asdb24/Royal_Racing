@@ -7,9 +7,12 @@ import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { formatRaceDate, formatShortDate, formatStart, formatTimeZoneAbbr } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
-import { getAdminRaceDay, requireActor } from '@/modules/admin';
+import { requireActor } from '@/modules/access';
+import { getAdminRaceDay } from '@/modules/admin';
 import { getViewer } from '@/modules/identity';
+import { buttonClasses } from '@/ui/button';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { RaceDayGatePanel } from '@/ui/admin/race-day-gate-panel';
 import { RaceDayStatusPanel } from '@/ui/admin/race-day-status-panel';
 import { StandPricesForm } from '@/ui/admin/stand-prices-form';
 import { AdminProperName } from '@/ui/admin/admin-proper-name';
@@ -68,12 +71,18 @@ export default async function AdminRaceDayDetailPage({
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/admin/race-days"
           className="inline-flex min-h-[44px] items-center text-base font-medium text-ink underline hover:text-turf"
         >
           {t('backLink')}
+        </Link>
+        <Link
+          href={`/admin/orders?raceDay=${encodeURIComponent(day.slug)}`}
+          className={buttonClasses('quiet')}
+        >
+          {t('viewOrdersLink', { count: day.totalOrderCount })}
         </Link>
       </div>
 
@@ -129,6 +138,7 @@ export default async function AdminRaceDayDetailPage({
       </section>
 
       <RaceDayStatusPanel day={day} />
+      <RaceDayGatePanel day={day} />
       <StandPricesForm day={day} />
     </div>
   );

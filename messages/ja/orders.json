@@ -77,6 +77,8 @@
       "succeeded": "返金済み",
       "failed": "要確認"
     },
+    "refundCompletedOn": "{date}に返金完了",
+    "refundNoTimeRecorded": "時刻記録なし",
     "documentsHeading": "請求書・調整票",
     "documentsHint": "PDFは現在表示中の言語で作成されます。",
     "downloadInvoice": "請求書 {number} をダウンロード（PDF）",

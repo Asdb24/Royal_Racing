@@ -1,11 +1,21 @@
 import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceDayStands } from '@/db/schema';
+import type { VenueTransitionIssue } from './errors';
+import { throwImporterIssues } from './format-vi';
 import { raceDayLockCutoffDate, type RaceDayStatus } from './race-day-lock';
+import type { VenueRow } from './rows';
 import type { ExistingSeasons, VenueRefMeta } from './season-read';
 import type { SeasonPlan } from './seasons';
 import type { LoadedImportData, LoadedSeasonFile } from './types';
 import type { ExistingVenues, VenuePlan } from './venues';
+
+type ExistingVenue = ExistingVenues['bySlug'] extends ReadonlyMap<string, infer V> ? V : never;
+
+export interface LineVenueTransitionIssue {
+  line: number;
+  issue: VenueTransitionIssue;
+}
 
 /** Sales can be closed days before the races, and ticket holders still come. */
 const STILL_TO_BE_RUN: readonly RaceDayStatus[] = ['on_sale', 'closed'];
@@ -96,41 +106,60 @@ async function countFutureOpenDays(
   return future?.count ?? 0;
 }
 
+async function findOpenDaysIssue(
+  db: Db,
+  r: VenueRow,
+  cur: ExistingVenue,
+  nowIso: string,
+  seasonCtx?: VenueTransitionSeasonCtx,
+): Promise<VenueTransitionIssue | null> {
+  if (cur.status === r.status || (r.status !== 'closed' && r.status !== 'suspended')) return null;
+  const cutoff = raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso);
+  const departing = seasonCtx ? findDepartingFutureOpenDayIds(r.slug, cutoff, seasonCtx) : [];
+  const count = await countFutureOpenDays(db, cur.id, cutoff, departing);
+  if (count === 0) return null;
+  return { code: 'VENUE_HAS_FUTURE_OPEN_DAYS', venueSlug: r.slug, targetStatus: r.status, count };
+}
+
+async function findPricedStandsIssue(db: Db, r: VenueRow, cur: ExistingVenue): Promise<VenueTransitionIssue | null> {
+  if (cur.country === r.country) return null;
+  const [standCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(raceDayStands)
+    .innerJoin(raceDays, eq(raceDayStands.raceDayId, raceDays.id))
+    .where(eq(raceDays.venueId, cur.id));
+  const count = standCount?.count ?? 0;
+  if (count === 0) return null;
+  return {
+    code: 'VENUE_COUNTRY_HAS_PRICED_STANDS',
+    venueSlug: r.slug,
+    fromCountry: cur.country,
+    toCountry: r.country,
+    count,
+  };
+}
+
 export async function validateVenueTransitions(
   db: Db,
   venuePlan: VenuePlan,
   existing: ExistingVenues,
   nowIso: string,
   seasonCtx?: VenueTransitionSeasonCtx,
-): Promise<string[]> {
-  const errors: string[] = [];
-  for (const entry of venuePlan.toWrite) {
-    const r = entry.data;
-    const cur = existing.bySlug.get(r.slug);
+): Promise<LineVenueTransitionIssue[]> {
+  const issues: LineVenueTransitionIssue[] = [];
+  for (const { line, data } of venuePlan.toWrite) {
+    const cur = existing.bySlug.get(data.slug);
     if (!cur) continue;
-    if (cur.status !== r.status && (r.status === 'closed' || r.status === 'suspended')) {
-      const cutoff = raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso);
-      const departing = seasonCtx ? findDepartingFutureOpenDayIds(r.slug, cutoff, seasonCtx) : [];
-      const count = await countFutureOpenDays(db, cur.id, cutoff, departing);
-      if (count > 0) {
-        errors.push(`venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${count} ngày đua on_sale hoặc closed trong tương lai`);
-      }
-    }
-    if (cur.country !== r.country) {
-      const [standCount] = await db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(raceDayStands)
-        .innerJoin(raceDays, eq(raceDayStands.raceDayId, raceDays.id))
-        .where(eq(raceDays.venueId, cur.id));
-      if ((standCount?.count ?? 0) > 0) {
-        errors.push(
-          `venues.csv dòng ${entry.line}: không thể đổi country của "${r.slug}" từ ${cur.country} ` +
-            `sang ${r.country} khi đã có ${standCount!.count} mức giá khán đài`,
-        );
-      }
-    }
+    const openDays = await findOpenDaysIssue(db, data, cur, nowIso, seasonCtx);
+    if (openDays) issues.push({ line, issue: openDays });
+    const priced = await findPricedStandsIssue(db, data, cur);
+    if (priced) issues.push({ line, issue: priced });
   }
-  return errors;
+  return issues;
+}
+
+export function throwVenueTransitionIssues(issues: readonly LineVenueTransitionIssue[]): void {
+  if (issues.length > 0) throwImporterIssues(issues.map(({ line, issue }) => ({ ...issue, file: 'venues.csv', line })));
 }
 
 export async function assertNoFutureOpenDays(
@@ -139,15 +168,11 @@ export async function assertNoFutureOpenDays(
   existing: ExistingVenues,
   nowIso: string,
 ): Promise<void> {
-  const errors: string[] = [];
-  for (const entry of venuePlan.toWrite) {
-    const r = entry.data;
-    const cur = existing.bySlug.get(r.slug);
-    if (!cur || cur.status === r.status || (r.status !== 'closed' && r.status !== 'suspended')) continue;
-    const count = await countFutureOpenDays(db, cur.id, raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso), []);
-    if (count > 0) {
-      errors.push(`venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${count} ngày đua on_sale hoặc closed trong tương lai`);
-    }
+  const issues: LineVenueTransitionIssue[] = [];
+  for (const { line, data } of venuePlan.toWrite) {
+    const cur = existing.bySlug.get(data.slug);
+    const issue = cur ? await findOpenDaysIssue(db, data, cur, nowIso) : null;
+    if (issue) issues.push({ line, issue });
   }
-  if (errors.length > 0) throw new Error(errors.join('\n'));
+  throwVenueTransitionIssues(issues);
 }

@@ -3,7 +3,7 @@ import { queryRows, type Db } from '@/db/client';
 import { users } from '@/db/schema';
 import { escapeLikePattern } from '@/modules/race-days';
 import type { Locale, Result, Role, Viewer } from '@/modules/identity';
-import { requireActor, verifyActorRow } from './actor';
+import { requireActor, verifyActorRow } from '@/modules/access';
 import { recordAudit } from './audit';
 import type { AdminUserListResult, AdminUserSummary, ChangeRoleError } from './types';
 

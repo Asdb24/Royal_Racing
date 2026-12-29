@@ -1,0 +1,132 @@
+import { Fragment } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import type { Locale } from '@/i18n/routing';
+import { formatShortDate } from '@/lib/dates';
+import { formatMoney } from '@/lib/money';
+import type { AdminOrderSummary } from '@/modules/admin';
+import { buttonClasses } from '@/ui/button';
+import { AdminProperName } from './admin-proper-name';
+
+function BreakableEmail({ email }: { email: string }) {
+  const parts = email.split(/([@.])/);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        part === '@' || part === '.' ? (
+          <Fragment key={idx}>
+            {part}
+            <wbr />
+          </Fragment>
+        ) : (
+          <Fragment key={idx}>{part}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+const GRID_COLS =
+  'min-[960px]:grid min-[960px]:grid-cols-[8.5rem_minmax(0,1.65fr)_minmax(0,1.1fr)_8.5rem_7rem_6rem] min-[960px]:gap-4';
+
+export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
+  const locale = useLocale() as Locale;
+  const t = useTranslations('admin.orders');
+  const tStatus = useTranslations('admin.orderStatus');
+  const tShared = useTranslations('admin.shared');
+
+  if (items.length === 0) {
+    return (
+      <p className="border-y border-rule py-8 text-base text-muted">
+        {t('noResults')}
+      </p>
+    );
+  }
+
+  return (
+    <div className="border-t border-rule">
+      <div
+        aria-hidden="true"
+        className={`hidden border-b border-rule py-3 text-[0.9rem] font-semibold text-muted ${GRID_COLS}`}
+      >
+        <span>{t('table.code')}</span>
+        <span>{t('table.buyer')}</span>
+        <span>{t('table.raceDay')}</span>
+        <span>{t('table.status')}</span>
+        <span>{t('table.total')}</span>
+        <span>{t('table.action')}</span>
+      </div>
+      <ul className="list-none p-0">
+        {items.map((item) => (
+          <li
+            key={item.id}
+            className={`grid grid-cols-1 gap-3 border-b border-rule py-4 min-[960px]:items-center ${GRID_COLS}`}
+          >
+            <div className="min-w-0">
+              <p className="font-semibold text-ink tabular-nums">{item.code}</p>
+              <time
+                dateTime={item.createdAt.toISOString()}
+                className="block text-[0.9rem] text-muted tabular-nums"
+              >
+                {formatShortDate(item.createdAt.toISOString().slice(0, 10), locale)}
+              </time>
+            </div>
+
+            <div className="min-w-0">
+              <p className="break-words text-base text-ink" dir="auto">
+                {item.buyerName ?? tShared('emptyDash')}
+              </p>
+              <p className="break-words text-[0.9rem] text-muted">
+                {item.buyerEmail ? (
+                  <BreakableEmail email={item.buyerEmail} />
+                ) : (
+                  tShared('emptyDash')
+                )}
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <p className="break-words text-base text-ink">
+                <AdminProperName
+                  nameEn={item.venueNameEn}
+                  nameJa={item.venueNameJa}
+                  locale={locale}
+                />
+              </p>
+              <p className="text-[0.9rem] text-muted tabular-nums">
+                {formatShortDate(item.onDate, locale)}
+                {' · '}
+                {t('ticketCount', { count: item.ticketCount })}
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-base font-medium text-ink">
+                {tStatus(item.status)}
+              </p>
+              {item.refundCount > 0 ? (
+                <p className="text-[0.9rem] text-muted tabular-nums">
+                  {t('refundCount', { count: item.refundCount })}
+                </p>
+              ) : null}
+            </div>
+
+            <p className="text-base font-semibold text-ink tabular-nums">
+              {formatMoney(item.totalMinor, item.currency, locale)}
+            </p>
+
+            <div>
+              <Link
+                href={`/admin/orders/${item.code}`}
+                aria-label={`${t('viewLink')} ${item.code}`}
+                className={`${buttonClasses('quiet')} w-full min-[960px]:w-auto`}
+              >
+                {t('viewLink')}
+              </Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

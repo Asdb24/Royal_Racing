@@ -30,5 +30,6 @@ export interface RunOutboxResult {
 export interface RunJobsResult {
   expiredOrders: number;
   cancelledRaceDays: number;
+  cleanedImportPreviews: number;
   outbox: RunOutboxResult;
 }

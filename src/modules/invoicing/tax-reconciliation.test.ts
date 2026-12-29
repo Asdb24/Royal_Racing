@@ -59,6 +59,7 @@ async function createRefundAndAdjustment(input: {
     reason: 'customer',
     key: input.key,
     status: 'succeeded',
+    succeededAt: new Date(),
   }).returning();
   return issueAdjustment(db, ref!.id, {
     reason: REASON,
