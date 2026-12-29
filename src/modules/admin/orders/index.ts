@@ -6,7 +6,14 @@ export {
   adminRetryFailedRefund,
   getAdminRecoveryData,
   type AdminRecoveryData,
+  type AdminRecoveryQueryOptions,
+  type RecoveryPageMeta,
 } from './recovery';
+export {
+  describeDeadJob,
+  describeFailedRefund,
+  type PlainRecoveryDescription,
+} from './recovery-describe';
 export { adminRefundOrder } from './refund';
 export { computeAdminRefundPreview, type RefundPreviewInput } from './refund-preview';
 export { buildOrderTimeline, type BuildOrderTimelineInput } from './timeline';

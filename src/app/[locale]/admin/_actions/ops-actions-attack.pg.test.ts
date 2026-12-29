@@ -258,7 +258,7 @@ describe('cancelRaceDayAction incomplete warning path', () => {
     const minAuditId = Number(maxRows[0]?.max_id ?? 0);
 
     // Turning the seeded partial refund into succeeded triggers 1000 + 4000 > 4000 inside refundRemainingOrderTx.
-    await db.update(refunds).set({ status: 'succeeded' }).where(eq(refunds.id, failedRefundId));
+    await db.update(refunds).set({ status: 'succeeded', succeededAt: new Date() }).where(eq(refunds.id, failedRefundId));
     state.viewer = {
       id: 'u-anchor',
       name: 'Anchor Admin',

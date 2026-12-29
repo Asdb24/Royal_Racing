@@ -40,7 +40,19 @@ export async function buildAdminMetadata(
     | 'admin.orders'
     | 'admin.orderDetail'
     | 'admin.cancelRaceDay'
-    | 'admin.recovery',
+    | 'admin.recovery'
+    | 'admin.content.venuesPage'
+    | 'admin.content.venuesNew'
+    | 'admin.content.venuesEdit'
+    | 'admin.content.eventsNew'
+    | 'admin.content.eventsEdit'
+    | 'admin.content.horsesPage'
+    | 'admin.content.horsesNew'
+    | 'admin.content.horsesEdit'
+    | 'admin.content.jockeysPage'
+    | 'admin.content.jockeysNew'
+    | 'admin.content.jockeysEdit'
+    | 'admin.import',
   opts?: { title?: string; description?: string },
 ): Promise<Metadata> {
   const headerList = await headers();

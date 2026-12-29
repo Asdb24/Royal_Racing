@@ -77,6 +77,8 @@
       "succeeded": "Đã hoàn tiền",
       "failed": "Cần kiểm tra"
     },
+    "refundCompletedOn": "Hoàn xong ngày {date}",
+    "refundNoTimeRecorded": "Không có giờ ghi lại",
     "documentsHeading": "Hoá đơn và phiếu điều chỉnh",
     "documentsHint": "File PDF tải về theo đúng ngôn ngữ bạn đang xem.",
     "downloadInvoice": "Tải hoá đơn {number} (PDF)",

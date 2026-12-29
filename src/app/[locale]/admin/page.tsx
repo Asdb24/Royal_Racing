@@ -118,6 +118,27 @@ export default async function AdminOverviewPage({
         </section>
       </div>
 
+      <section aria-labelledby="overview-content-heading" className="border-t border-rule pt-6">
+        <h2 id="overview-content-heading" className="text-[1.4rem] font-semibold text-ink">
+          {t('contentHeading')}
+        </h2>
+        <p className="mt-1 text-base text-muted">{t('contentIntro')}</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href="/admin/venues" className={buttonClasses('quiet')}>
+            {t('openVenues')}
+          </Link>
+          <Link href="/admin/horses" className={buttonClasses('quiet')}>
+            {t('openHorses')}
+          </Link>
+          <Link href="/admin/jockeys" className={buttonClasses('quiet')}>
+            {t('openJockeys')}
+          </Link>
+          <Link href="/admin/import" className={buttonClasses('quiet')}>
+            {t('openImport')}
+          </Link>
+        </div>
+      </section>
+
       <section aria-labelledby="overview-recovery-heading" className="border-t border-rule pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>

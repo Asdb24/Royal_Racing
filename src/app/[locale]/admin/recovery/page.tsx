@@ -4,10 +4,20 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { routing } from '@/i18n/routing';
-import { getAdminRecoveryData } from '@/modules/admin';
+import {
+  describeDeadJob,
+  describeFailedRefund,
+  getAdminRecoveryData,
+  type PlainRecoveryDescription,
+} from '@/modules/admin';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { RecoveryLists } from '@/ui/admin/recovery-lists';
-import { buildAdminMetadata, requireAdminPage } from '../admin-page-data';
+import {
+  buildAdminMetadata,
+  firstParam,
+  parsePageParam,
+  requireAdminPage,
+} from '../admin-page-data';
 
 export async function generateMetadata({
   params,
@@ -21,18 +31,37 @@ export async function generateMetadata({
 
 export default async function AdminRecoveryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { locale: rawLocale } = await params;
+  const [{ locale: rawLocale }, query] = await Promise.all([params, searchParams]);
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   const viewer = await requireAdminPage();
-  const result = await getAdminRecoveryData(db(), viewer);
+  const rawRefundPage = firstParam(query.refundPage);
+  const refundPage = rawRefundPage !== undefined ? parsePageParam(rawRefundPage) : undefined;
+  const rawRefundId = firstParam(query.refundId);
+  const refundId = rawRefundId && /^\d+$/.test(rawRefundId) ? Number(rawRefundId) : undefined;
+  const jobPage = parsePageParam(firstParam(query.jobPage));
+
+  const result = await getAdminRecoveryData(db(), viewer, {
+    refundPage,
+    refundId,
+    jobPage,
+    pageSize: 20,
+  });
   if (!result.ok) {
     notFound();
   }
 
   const t = await getTranslations({ locale, namespace: 'admin.recovery' });
+  const refundDescriptions: Record<number, PlainRecoveryDescription> = Object.fromEntries(
+    result.value.failedRefunds.map((refund) => [refund.id, describeFailedRefund(refund.reason)]),
+  );
+  const jobDescriptions: Record<number, PlainRecoveryDescription> = Object.fromEntries(
+    result.value.deadJobs.map((job) => [job.id, describeDeadJob(job)]),
+  );
 
   return (
     <div className="flex flex-col gap-8">
@@ -49,7 +78,11 @@ export default async function AdminRecoveryPage({
         orders={t('impactOrders')}
       />
 
-      <RecoveryLists data={result.value} />
+      <RecoveryLists
+        data={result.value}
+        refundDescriptions={refundDescriptions}
+        jobDescriptions={jobDescriptions}
+      />
     </div>
   );
 }

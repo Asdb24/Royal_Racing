@@ -6,6 +6,11 @@ export interface AdminFieldError {
   message: string;
 }
 
+export interface StaleValueItem {
+  label: string;
+  value: string;
+}
+
 export interface AdminActionState {
   attemptId: number;
   status: 'idle' | 'error' | 'warning' | 'success';
@@ -15,6 +20,8 @@ export interface AdminActionState {
   values?: Record<string, string>;
   version?: number;
   stale?: boolean;
+  latestValues?: StaleValueItem[];
+  createdSlug?: string;
 }
 
 export const INITIAL_ADMIN_ACTION_STATE: AdminActionState = {
@@ -37,7 +44,7 @@ export function readAdminLocale(formData: FormData): Locale {
 export function makeAdminError(
   prev: AdminActionState,
   errors: AdminFieldError[],
-  opts?: { values?: Record<string, string>; stale?: boolean },
+  opts?: { values?: Record<string, string>; stale?: boolean; latestValues?: StaleValueItem[] },
 ): AdminActionState {
   const fieldErrors: Record<string, string> = {};
   for (const err of errors) {
@@ -52,6 +59,7 @@ export function makeAdminError(
     fieldErrors,
     values: opts?.values,
     stale: opts?.stale,
+    latestValues: opts?.latestValues,
     version: prev.version,
   };
 }
@@ -75,7 +83,7 @@ export function makeAdminWarning(
 export function makeAdminSuccess(
   prev: AdminActionState,
   message: string,
-  opts?: { values?: Record<string, string>; version?: number },
+  opts?: { values?: Record<string, string>; version?: number; createdSlug?: string },
 ): AdminActionState {
   return {
     attemptId: prev.attemptId + 1,
@@ -85,5 +93,6 @@ export function makeAdminSuccess(
     fieldErrors: {},
     values: opts?.values,
     version: opts?.version ?? prev.version,
+    createdSlug: opts?.createdSlug,
   };
 }

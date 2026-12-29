@@ -75,8 +75,8 @@ test('acceptance checks: recovery anchor, orders link, friendly filter, borders,
   }
 
   await page.goto(`/admin/orders/${fx.orderCode}`);
-  await page.locator(`main a[href="/admin/recovery#refund-${fx.failedRefundId}"]`).click();
-  await expect(page).toHaveURL(new RegExp(`/admin/recovery#refund-${fx.failedRefundId}$`));
+  await page.locator(`main a[href="/admin/recovery?refundId=${fx.failedRefundId}#refund-${fx.failedRefundId}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/recovery\\?refundId=${fx.failedRefundId}#refund-${fx.failedRefundId}$`));
   await expect(page.locator(`#refund-${fx.failedRefundId}`)).toBeFocused({ timeout: 10_000 });
   await page.locator(`#refund-${fx.failedRefundId} a[href="/admin/orders/${fx.orderCode}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/admin/orders/${fx.orderCode}$`));

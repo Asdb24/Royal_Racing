@@ -9,7 +9,11 @@
       "recovery": "Recovery",
       "settings": "Settings",
       "users": "Users",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "venues": "Venues",
+      "horses": "Horses",
+      "jockeys": "Jockeys",
+      "import": "Import CSV"
     },
     "shared": {
       "working": "Saving...",
@@ -76,7 +80,13 @@
       "recoveryHeading": "Recovery queue",
       "recoverySummary": "{refunds, plural, one {# failed refund} other {# failed refunds}} · {jobs, plural, one {# dead background job} other {# dead background jobs}}",
       "openRecovery": "Open recovery",
-      "noAudit": "No admin changes have been recorded yet."
+      "noAudit": "No admin changes have been recorded yet.",
+      "contentHeading": "Content and season import",
+      "contentIntro": "Edit racecourses, historical events, horses, and jockeys, or import a season CSV with preview before saving.",
+      "openVenues": "Manage venues",
+      "openHorses": "Manage horses",
+      "openJockeys": "Manage jockeys",
+      "openImport": "Import season CSV"
     },
     "settings": {
       "metaTitle": "Booking rules · Admin · Royal Racing",
@@ -163,7 +173,12 @@
         "race_day": "Race days",
         "order": "Orders",
         "refund": "Refunds",
-        "outbox": "Background jobs"
+        "outbox": "Background jobs",
+        "venue": "Venues",
+        "venue_event": "Historical events",
+        "horse": "Horses",
+        "jockey": "Jockeys",
+        "import": "CSV imports"
       },
       "actions": {
         "settings_update": "Updated booking rules",
@@ -177,7 +192,16 @@
         "race_day_cancel_complete": "Completed race day cancellation",
         "order_refund": "Issued admin refund",
         "refund_retry": "Retried failed refund",
-        "outbox_retry": "Retried dead job"
+        "outbox_retry": "Retried dead job",
+        "venue_create": "Added venue",
+        "venue_update": "Updated venue",
+        "venue_event_create": "Added historical event",
+        "venue_event_update": "Updated historical event",
+        "horse_create": "Added horse",
+        "horse_update": "Updated horse",
+        "jockey_create": "Added jockey",
+        "jockey_update": "Updated jockey",
+        "import_commit": "Committed CSV import"
       },
       "systemActor": "Server command (admin:grant)",
       "unknownActor": "Former account",
@@ -389,7 +413,9 @@
         "ticket_checked_in": "Ticket scanned at gate",
         "ticket_cancelled": "Ticket cancelled",
         "refund_created": "Refund created",
-        "adjustment_issued": "Adjustment invoice issued"
+        "adjustment_issued": "Adjustment invoice issued",
+        "refund_failed": "Refund failed",
+        "refund_succeeded": "Refund completed"
       },
       "errors": {
         "NOT_FOUND": "This order no longer exists.",
@@ -398,7 +424,10 @@
         "ALREADY_REFUNDED": "An admin refund has already been issued for this order.",
         "NOT_REFUNDABLE": "This order cannot be refunded in its current state.",
         "AMOUNT_CHANGED": "The refundable amount changed to {amount}. Review and confirm again."
-      }
+      },
+      "noTimeRecorded": "No time recorded",
+      "refundSucceededAtLabel": "Refund completed",
+      "refundFailedAtLabel": "Last failure"
     },
     "cancelRaceDay": {
       "metaTitle": "Cancel race day · Admin · Royal Racing",
@@ -476,6 +505,442 @@
         "NOT_FOUND": "That item no longer exists.",
         "NOT_FAILED": "This refund is no longer in a failed state.",
         "NOT_DEAD": "This job is no longer stopped or its linked refund changed state."
+      },
+      "lastFailedAtLabel": "Last failed: {time}",
+      "noTimeRecorded": "No time recorded",
+      "technicalDetailsLabel": "Technical details",
+      "keyLabel": "Request key",
+      "gatewayRefLabel": "Gateway ref",
+      "noteLabel": "Internal note",
+      "errorCodeLabel": "Error detail",
+      "plainRefunds": {
+        "customer": {
+          "what": "A customer cancellation refund did not complete at the payment gateway.",
+          "action": "Check gateway status, then click Retry refund. The same key prevents double payout."
+        },
+        "admin": {
+          "what": "An admin refund did not complete at the payment gateway.",
+          "action": "Check gateway status, then click Retry refund."
+        },
+        "race_day_cancelled": {
+          "what": "A race day cancellation refund did not complete at the payment gateway.",
+          "action": "Retry after confirming gateway availability so the customer receives their full refund."
+        },
+        "late_payment": {
+          "what": "An automatic late-payment refund did not complete at the payment gateway.",
+          "action": "Retry after confirming gateway availability so the payment is returned."
+        },
+        "amount_mismatch": {
+          "what": "An automatic amount-mismatch refund did not complete at the payment gateway.",
+          "action": "Retry after checking the payment record."
+        }
+      },
+      "plainJobs": {
+        "order_paid_mail": {
+          "what": "The order confirmation email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job to send the ticket email."
+        },
+        "late_refund_mail": {
+          "what": "The late-payment refund email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job to notify the customer."
+        },
+        "ticket_cancelled_mail": {
+          "what": "The ticket cancellation email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job to send the adjustment note."
+        },
+        "send_refund": {
+          "what": "Sending the refund request to the payment gateway stopped after repeated failures.",
+          "action": "Confirm gateway availability, then click Retry job."
+        },
+        "expire_payment": {
+          "what": "Closing an expired checkout session stopped after repeated failures.",
+          "action": "Check gateway connectivity, then click Retry job."
+        }
+      },
+      "failedRefundsPaginationNav": "Failed refunds pages",
+      "deadJobsPaginationNav": "Stopped background jobs pages"
+    },
+    "content": {
+      "filterButton": "Filter",
+      "searchLabel": "Search by name or slug",
+      "searchPlaceholder": "Tokyo or derby",
+      "totalCount": "{count, plural, one {# record} other {# records}}",
+      "noResults": "No records match the current filter.",
+      "noEvents": "No historical events recorded for this venue yet.",
+      "editLink": "Edit",
+      "addVenueLink": "Add venue",
+      "addHorseLink": "Add horse",
+      "addJockeyLink": "Add jockey",
+      "addEventLink": "Add historical event",
+      "backToVenues": "Back to venues",
+      "backToVenue": "Back to {venue}",
+      "backToHorses": "Back to horses",
+      "backToJockeys": "Back to jockeys",
+      "viewPublicPage": "View public page",
+      "openCreatedLink": "Open saved record",
+      "versionLabel": "Current version: {version}",
+      "eventsHeading": "Historical events ({count})",
+      "createVenueButton": "Add venue",
+      "saveVenueButton": "Save venue",
+      "createEventButton": "Add event",
+      "saveEventButton": "Save event",
+      "createHorseButton": "Add horse",
+      "saveHorseButton": "Save horse",
+      "createJockeyButton": "Add jockey",
+      "saveJockeyButton": "Save jockey",
+      "venueCreated": "Added venue {name}.",
+      "venueSaved": "Saved venue changes (version {version}).",
+      "eventCreated": "Added historical event {title}.",
+      "eventSaved": "Saved historical event (version {version}).",
+      "horseCreated": "Added horse {name}.",
+      "horseSaved": "Saved horse changes (version {version}).",
+      "jockeyCreated": "Added jockey {name}.",
+      "jockeySaved": "Saved jockey changes (version {version}).",
+      "staleHeading": "Someone else saved changes first",
+      "staleBody": "Your typed text is kept below. Review the latest saved values, reload if needed, and save again.",
+      "venuesPage": {
+        "metaTitle": "Venues · Admin · Royal Racing",
+        "metaDescription": "Search, add, and edit racecourses and their historical timelines.",
+        "heading": "Venues",
+        "intro": "Edit venue details and historical events. Slugs cannot be changed after creation.",
+        "impactWhat": "Venue details, timezone, operational status, and public course pages.",
+        "impactWho": "Visitors browsing venues, schedules, and future race days.",
+        "impactOrders": "Existing tickets and past finished race days keep their original timestamps."
+      },
+      "venuesNew": {
+        "metaTitle": "Add venue · Admin · Royal Racing",
+        "metaDescription": "Create a new racecourse record.",
+        "heading": "Add venue",
+        "intro": "Create a new racecourse. Default stands and seats are created automatically."
+      },
+      "venuesEdit": {
+        "metaTitle": "Edit venue · Admin · Royal Racing",
+        "metaDescription": "Update racecourse details and historical events.",
+        "intro": "Changes update the public page right away. There is no delete button."
+      },
+      "eventsNew": {
+        "metaTitle": "Add historical event · Admin · Royal Racing",
+        "metaDescription": "Add a sourced historical event to a venue.",
+        "heading": "Add historical event",
+        "intro": "Every historical event requires a valid http or https source link without credentials."
+      },
+      "eventsEdit": {
+        "metaTitle": "Edit historical event · Admin · Royal Racing",
+        "metaDescription": "Edit a sourced historical event.",
+        "intro": "Update the sourced text in all three languages. Changes appear immediately on the public page."
+      },
+      "horsesPage": {
+        "metaTitle": "Horses · Admin · Royal Racing",
+        "metaDescription": "Search, add, and edit horse profiles.",
+        "heading": "Horses",
+        "intro": "Manage horse profiles and racing records. Slugs cannot be changed.",
+        "impactWhat": "Horse names, career records, silks, and legend status.",
+        "impactWho": "Visitors browsing the horse directory and venue timelines.",
+        "impactOrders": "Editing horse records never affects existing orders or tickets."
+      },
+      "horsesNew": {
+        "metaTitle": "Add horse · Admin · Royal Racing",
+        "metaDescription": "Create a horse profile.",
+        "heading": "Add horse",
+        "intro": "Provide a valid source URL and hex colors for the illustrated silks."
+      },
+      "horsesEdit": {
+        "metaTitle": "Edit horse · Admin · Royal Racing",
+        "metaDescription": "Update a horse profile.",
+        "intro": "Changes appear right away on the public page."
+      },
+      "jockeysPage": {
+        "metaTitle": "Jockeys · Admin · Royal Racing",
+        "metaDescription": "Search, add, and edit jockey profiles.",
+        "heading": "Jockeys",
+        "intro": "Manage jockey profiles in all three languages. Slugs cannot be changed.",
+        "impactWhat": "Jockey names, country, and profile notes.",
+        "impactWho": "Visitors browsing the jockey directory and horse links.",
+        "impactOrders": "Editing jockey records never affects existing orders or tickets."
+      },
+      "jockeysNew": {
+        "metaTitle": "Add jockey · Admin · Royal Racing",
+        "metaDescription": "Create a jockey profile.",
+        "heading": "Add jockey",
+        "intro": "Provide notes in English, Japanese, and Vietnamese plus a valid source URL."
+      },
+      "jockeysEdit": {
+        "metaTitle": "Edit jockey · Admin · Royal Racing",
+        "metaDescription": "Update a jockey profile.",
+        "intro": "Changes appear right away on the public page."
+      },
+      "fields": {
+        "version": "Version",
+        "slug": "Slug",
+        "name": "Name",
+        "name_en": "Name (English)",
+        "name_ja": "Name (Japanese)",
+        "country": "Country",
+        "region": "Region / State / Prefecture",
+        "timezone": "IANA timezone",
+        "lat": "Latitude",
+        "lng": "Longitude",
+        "surface": "Surface",
+        "direction": "Direction",
+        "discipline": "Discipline",
+        "organiser": "Organiser",
+        "status": "Status",
+        "circumference_m": "Circumference (m)",
+        "source_url": "Source URL",
+        "year": "Year",
+        "on_date": "Exact date (optional)",
+        "kind": "Event type",
+        "title_en": "Title (English)",
+        "title_ja": "Title (Japanese)",
+        "title_vi": "Title (Vietnamese)",
+        "summary_en": "Summary (English)",
+        "summary_ja": "Summary (Japanese)",
+        "summary_vi": "Summary (Vietnamese)",
+        "body_en": "Details (English)",
+        "body_ja": "Details (Japanese)",
+        "body_vi": "Details (Vietnamese)",
+        "featured": "Featured on timeline",
+        "horse_slugs": "Linked horse slugs",
+        "foaled_year": "Foaled year",
+        "sex": "Sex",
+        "starts": "Starts",
+        "wins": "Wins",
+        "record": "Record",
+        "record_as_of": "Record date",
+        "active": "Currently active",
+        "legend": "Legend / Hall of Fame",
+        "silk_pattern": "Silk pattern",
+        "silk_color_a": "Primary silk color",
+        "silk_color_b": "Secondary silk color",
+        "note_en": "Note (English)",
+        "note_ja": "Note (Japanese)",
+        "note_vi": "Note (Vietnamese)"
+      },
+      "hints": {
+        "slug": "Lowercase ASCII letters, numbers, and hyphens only.",
+        "slugImmutable": "Slug cannot be changed after creation.",
+        "timezone": "Example: Asia/Tokyo or America/Kentucky/Louisville.",
+        "sourceUrl": "Must start with http:// or https:// with no username or password.",
+        "date": "Format YYYY-MM-DD.",
+        "horseSlugs": "Separate multiple slugs with semicolons (;).",
+        "hex": "Six-digit hex color such as #14553A."
+      },
+      "options": {
+        "country": {
+          "JP": "Japan",
+          "US": "United States"
+        },
+        "direction": {
+          "left": "Left-handed",
+          "right": "Right-handed",
+          "straight": "Straight"
+        },
+        "surface": {
+          "dirt": "Dirt",
+          "turf": "Turf",
+          "synthetic": "Synthetic"
+        },
+        "discipline": {
+          "gallop": "Flat / Jump",
+          "harness": "Harness",
+          "banei": "Draft (Banei)"
+        },
+        "venueStatus": {
+          "active": "Active",
+          "seasonal": "Seasonal",
+          "suspended": "Suspended",
+          "closed": "Closed"
+        },
+        "eventKind": {
+          "founding": "Founding",
+          "record": "Record",
+          "victory": "Victory",
+          "shock": "Notable incident",
+          "building": "Renovation"
+        },
+        "sex": {
+          "horse": "Colt / Horse",
+          "mare": "Filly / Mare",
+          "gelding": "Gelding"
+        },
+        "silk": {
+          "chevron": "Chevron",
+          "hoop": "Hoop",
+          "diamond": "Diamond",
+          "spot": "Spot"
+        },
+        "bool": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "errors": {
+        "NOT_FOUND": "This record no longer exists.",
+        "DUPLICATE_SLUG": "Another record already uses this slug.",
+        "DUPLICATE_EVENT": "An event with this venue, year, and English title already exists.",
+        "STALE": "Someone else saved changes while this page was open. Review the latest values below before saving again."
+      }
+    },
+    "import": {
+      "metaTitle": "Import CSV · Admin · Royal Racing",
+      "metaDescription": "Upload, validate, preview, and commit seasonal or catalog CSV files.",
+      "heading": "Import data from CSV",
+      "intro": "Upload a UTF-8 CSV file in three steps: choose and validate, review the preview, then commit safely.",
+      "impactWhat": "Adds or updates records in the selected dataset only after you confirm Step 3.",
+      "impactWho": "Visitors see new seasons and updated content right after commit without restarting the server.",
+      "impactOrders": "Existing tickets and orders are protected. Moving a race date with sold tickets is blocked.",
+      "step1Heading": "Step 1: Choose dataset and CSV file",
+      "step1Intro": "Limit: 5 MB and 5,000 rows, UTF-8 encoded. Preview never writes to the database.",
+      "datasetLabel": "Dataset type",
+      "seasonLabel": "Season year",
+      "seasonHintRequired": "Required for race season files (for example 2029).",
+      "seasonHintOptional": "Ignored for venues, horses, jockeys, and events.",
+      "fileLabel": "CSV file (UTF-8)",
+      "fileHint": "Max 5 MB, 5,000 rows. Formulas starting with =, +, -, or @ are treated strictly as plain text.",
+      "retireMissingLabel": "Retire rows missing from this file (blocked if referenced by orders, tickets, or links)",
+      "overwriteAdminLabel": "Allow overwriting rows previously edited by an admin",
+      "previewButton": "Validate and preview",
+      "downloadTemplateButton": "Download {type} template",
+      "allTemplatesTitle": "Download templates for all dataset types",
+      "columnGuideTitle": "Column guide for {type}",
+      "colName": "Column",
+      "colRequired": "Required",
+      "colDescription": "Explanation",
+      "colExample": "Example",
+      "yes": "Yes",
+      "no": "No",
+      "step2Heading": "Step 2: Review preview (nothing written yet)",
+      "step2Intro": "Target file: {file}. Fix every error or conflict before saving.",
+      "countTotal": "Rows in file",
+      "countAdded": "To add",
+      "countChanged": "To update",
+      "countUnchanged": "Unchanged",
+      "countMissing": "Missing from file",
+      "missingBlockedHeading": "{count} existing rows are missing from this file",
+      "missingBlockedBody": "Import stops by default so nothing is removed accidentally. Add those rows back, or re-run preview with Retire missing checked.",
+      "errorsHeading": "{count} validation errors found",
+      "errorLine": "Line {line}",
+      "errorFileLevel": "File error",
+      "errorColumn": "Column {column}",
+      "errorFixLabel": "How to fix",
+      "adminConflictsHeading": "{count} rows were edited by an admin",
+      "adminConflictsIntro": "These rows differ from your CSV and will not be overwritten automatically. Check \"Allow overwriting rows previously edited by an admin\" in Step 1 only if you intend to replace them.",
+      "blockedHeading": "{count} rows cannot be retired",
+      "sampleRowsTitle": "Preview first {count} valid rows",
+      "step3Heading": "Step 3: Commit this exact preview",
+      "step3Intro": "This preview expires in 30 minutes, can be used once, and only works for your account.",
+      "hashLabel": "Verified file hash",
+      "retireConfirmLabel": "Type {count} to confirm retiring missing rows",
+      "retireConfirmHint": "Enter exactly {count} to unlock saving.",
+      "commitButton": "Commit import",
+      "commitSuccessHeading": "Import completed",
+      "commitSuccess": "Saved {file}: {added} added, {changed} updated, {retired} retired. Public pages are refreshed.",
+      "viewSeasonLink": "View season calendar",
+      "viewAuditLink": "View import audit log",
+      "previewReady": "Validation passed. Review the counts below and commit when ready.",
+      "previewBlocked": "Fix the reported errors or conflicts before committing.",
+      "datasets": {
+        "jra-graded": "Season: JRA graded (Japan)",
+        "jra-listed": "Season: JRA listed (Japan)",
+        "nar-dirt": "Season: NAR dirt graded (Japan)",
+        "nar-local": "Season: NAR local (Japan)",
+        "banei": "Season: Banei draft (Japan)",
+        "us-graded": "Season: US graded",
+        "us-listed": "Season: US listed",
+        "us-harness": "Season: US harness",
+        "venues": "Venues",
+        "horses": "Horses",
+        "horse-titles": "Horse titles",
+        "jockeys": "Jockeys",
+        "horse-jockeys": "Horse-jockey links",
+        "venue-events-jp": "Historical events (Japan)",
+        "venue-events-us": "Historical events (US)",
+        "race-series": "Race series metadata"
+      },
+      "columns": {
+        "slug": "Unique lowercase ID with hyphens only.",
+        "name_en": "Display name in English.",
+        "name_ja": "Display name in Japanese (optional).",
+        "name": "Display name.",
+        "venue_slug": "Existing venue slug.",
+        "on_date": "Race or event date in YYYY-MM-DD.",
+        "date_status": "confirmed or tentative.",
+        "grade": "G1, G2, G3, L, or empty.",
+        "pending_grade": "G1, G2, G3, or empty.",
+        "local_grade": "Local grade text or empty.",
+        "surface": "turf, dirt, synthetic, or jump (venue: join with ;).",
+        "distance_m": "Distance in meters (1 to 10000).",
+        "obstacle": "true only when surface is jump, otherwise false.",
+        "start_local": "Optional local start time HH:MM.",
+        "source_url": "Required http:// or https:// URL without credentials.",
+        "country": "JP or US.",
+        "region": "State, prefecture, or region.",
+        "timezone": "Valid IANA timezone name.",
+        "lat": "Latitude from -90 to 90.",
+        "lng": "Longitude from -180 to 180.",
+        "direction": "left, right, or straight.",
+        "discipline": "gallop, harness, or banei (join multiple with ;).",
+        "organiser": "JRA, NAR, or US.",
+        "status": "active, seasonal, suspended, or closed.",
+        "circumference_m": "Optional track circumference in meters.",
+        "horse_slug": "Existing horse slug.",
+        "jockey_slug": "Existing jockey slug.",
+        "title_en": "Title in English.",
+        "title_ja": "Title in Japanese.",
+        "title_vi": "Title in Vietnamese.",
+        "year": "Four-digit year (1700 to 2100).",
+        "note_en": "Short bio in English.",
+        "note_ja": "Short bio in Japanese.",
+        "note_vi": "Short bio in Vietnamese.",
+        "foaled_year": "Birth year (1700 to 2100).",
+        "sex": "horse, mare, or gelding.",
+        "starts": "Total starts (0 to 1000).",
+        "wins": "Total wins (must not exceed starts).",
+        "record_as_of": "Date YYYY-MM-DD (required if active=true).",
+        "active": "true or false.",
+        "legend": "true or false.",
+        "silk_pattern": "chevron, hoop, diamond, or spot.",
+        "silk_color_a": "Primary hex color #RRGGBB.",
+        "silk_color_b": "Secondary hex color #RRGGBB.",
+        "kind": "founding, record, victory, shock, or building.",
+        "summary_en": "Short summary in English.",
+        "summary_ja": "Short summary in Japanese.",
+        "summary_vi": "Short summary in Vietnamese.",
+        "body_en": "Full text in English.",
+        "body_ja": "Full text in Japanese.",
+        "body_vi": "Full text in Vietnamese.",
+        "featured": "true or false.",
+        "horse_slugs": "Optional linked horse slugs separated by ;.",
+        "featured_rank": "Optional positive integer.",
+        "date_rule": "Optional date rule name.",
+        "anchor_slug": "Optional anchor race series slug."
+      },
+      "errors": {
+        "FILE_REQUIRED": "Choose a CSV file to upload.",
+        "FILE_TOO_LARGE": "File exceeds the 5 MB limit.",
+        "INVALID_DATASET": "Select a valid dataset type.",
+        "INVALID_SEASON": "Enter a valid four-digit season year (2000 to 2100).",
+        "PREVIEW_NOT_FOUND": "This preview could not be found. Run preview again.",
+        "EXPIRED": "This preview expired (30 minute limit). Upload and preview again.",
+        "ALREADY_USED": "This preview was already committed once.",
+        "HASH_MISMATCH": "File verification hash did not match. Run preview again.",
+        "DATA_CHANGED_SINCE_PREVIEW": "Database records changed after your preview. Run preview again to inspect the latest counts.",
+        "RETIRE_CONFIRM_MISMATCH": "Enter exactly {count} to confirm retiring missing rows.",
+        "RETIRE_BLOCKED": "{count} missing rows are referenced and cannot be retired. No changes were saved.",
+        "ADMIN_CONFLICT": "{count} rows were edited by an admin. No changes were saved."
+      },
+      "missingMoreCount": "...and {count} more missing rows.",
+      "fixHints": {
+        "EMPTY_FILE": "Upload a UTF-8 CSV file with a header and at least one data row.",
+        "FILE_TOO_LARGE": "Split the CSV into smaller files under 5 MB.",
+        "INVALID_UTF8": "Export or save the CSV file using UTF-8 encoding.",
+        "BINARY_FILE": "Upload a plain text UTF-8 CSV without binary bytes or NUL characters.",
+        "TOO_MANY_ROWS": "Split the CSV into batches of 5,000 rows or fewer.",
+        "CSV_SYNTAX": "Close every double quote and escape embedded double quotes as \"\".",
+        "HEADER_ERROR": "Match the column headers exactly to the sample CSV template.",
+        "ROW_VALIDATION": "Update this cell to match the format shown in the column guide.",
+        "DUPLICATE_KEY": "Keep only one row with this unique key in the file.",
+        "REF_ERROR": "Check the referenced slug, status, or existing bookings before importing again."
       }
     }
   }
