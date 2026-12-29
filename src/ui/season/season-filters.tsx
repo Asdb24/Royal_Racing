@@ -1,6 +1,5 @@
 import { useId } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import { formatMonthHeading } from '@/lib/dates';
@@ -12,6 +11,7 @@ import {
 } from '@/lib/season-params';
 import { Button, buttonClasses } from '@/ui/button';
 import { formatRegion } from '@/ui/courses/region-names';
+import { FilterFocusLink } from '@/ui/filter-focus-link';
 import { SeasonDisciplineGuide } from './season-discipline-guide';
 import { SeasonFormEnhancer } from './season-form-enhancer';
 import { SeasonResponsiveDetails } from './season-responsive-details';
@@ -82,6 +82,15 @@ function toControlValues(params: SeasonQueryParams): Record<string, string> {
   };
 }
 
+function toNavSignature(params: SeasonQueryParams, activeSeason: number): string {
+  return JSON.stringify({
+    ...toControlValues(params),
+    season: String(activeSeason),
+    view: params.view === 'all' ? 'all' : '',
+    page: String(params.page),
+  });
+}
+
 export function SeasonFilters({ params, activeSeason, regions }: SeasonFiltersProps) {
   const t = useTranslations('season');
   const tFilter = useTranslations('common.filter');
@@ -112,7 +121,11 @@ export function SeasonFilters({ params, activeSeason, regions }: SeasonFiltersPr
       : t('filters.toggle');
 
   return (
-    <SeasonFormEnhancer values={toControlValues(params)}>
+    <SeasonFormEnhancer
+      values={toControlValues(params)}
+      navSignature={toNavSignature(params, activeSeason)}
+      regions={regions}
+    >
       <form
         method="get"
         action={localizedPath(locale, '/season')}
@@ -218,9 +231,13 @@ export function SeasonFilters({ params, activeSeason, regions }: SeasonFiltersPr
                 {tFilter('apply')}
               </Button>
               {active ? (
-                <Link href={resetHref} className={buttonClasses('quiet')}>
+                <FilterFocusLink
+                  href={resetHref}
+                  focusIntent={{ kind: 'search' }}
+                  className={buttonClasses('quiet')}
+                >
                   {t('clearFilters')}
-                </Link>
+                </FilterFocusLink>
               ) : null}
             </div>
           </div>

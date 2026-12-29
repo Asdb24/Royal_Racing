@@ -49,8 +49,8 @@ export function parseVenueFilters(
     result.country = country;
   }
 
-  const region = firstString(params.region)?.replaceAll('\u0000', '').trim();
-  if (region && region.length <= 80) {
+  const region = sanitizeTextInput(firstString(params.region), 80);
+  if (region) {
     result.region = region;
   }
 
