@@ -2,7 +2,6 @@
   "gate": {
     "metaTitle": "Soát vé tại cổng · Royal Racing",
     "metaDescription": "Quét mã QR hoặc nhập mã vé để kiểm tra vào cổng.",
-    "heading": "Soát vé tại cổng",
     "shift": {
       "heading": "Chọn ca trực cổng",
       "intro": "Chọn ngày đua đang mở cổng và cổng bạn phụ trách.",
@@ -37,7 +36,6 @@
       "hint": "Hướng camera sau vào mã QR của khách.",
       "starting": "Đang mở camera...",
       "scanning": "Đang tìm mã QR...",
-      "switching": "Không dùng được camera. Hãy nhập mã vé ở ô bên dưới.",
       "errors": {
         "insecureContext": "Camera cần kết nối HTTPS an toàn. Vui lòng nhập mã vé bên dưới.",
         "noCamera": "Không tìm thấy camera trên thiết bị này. Vui lòng nhập mã vé bên dưới.",
@@ -54,10 +52,10 @@
       "checking": "Đang kiểm tra..."
     },
     "stands": {
-      "bend": "Khán đài khúc cua",
+      "bend": "Khán đài góc cua",
       "main": "Khán đài chính",
       "finish": "Khán đài đích",
-      "standing": "Vé đứng tự do"
+      "standing": "Khu vé đứng"
     },
     "result": {
       "admitted": {
@@ -97,7 +95,7 @@
       "authError": {
         "title": "Tạm dừng soát vé",
         "UNAUTHENTICATED": "Vui lòng đăng nhập lại để tiếp tục soát vé.",
-        "FORBIDDEN": "Tài khoản của bạn không còn quyền nhân viên cổng.",
+        "FORBIDDEN": "Tài khoản của bạn không còn quyền nhân viên soát vé.",
         "GATE_NOT_OPEN": "Cổng này đã đóng. Hãy chọn một ngày đua đang mở.",
         "RACE_DAY_NOT_FOUND": "Không tìm thấy ngày đua này.",
         "INVALID_GATE": "Vui lòng nhập tên cổng hợp lệ."
@@ -106,9 +104,10 @@
         "code": "Mã vé",
         "stand": "Khán đài",
         "seat": "Ghế",
-        "generalAdmission": "Vé đứng tự do",
+        "generalAdmission": "Vé đứng",
         "gate": "Cổng",
-        "checkedInAt": "Giờ kiểm tra"
+        "checkedInAt": "Giờ kiểm tra",
+        "viewerTime": "Giờ Việt Nam: {time}"
       },
       "next": "Quét vé tiếp theo"
     }

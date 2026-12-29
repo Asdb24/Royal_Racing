@@ -12,8 +12,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import type { GateDayStats } from '@/modules/gate';
 import { buttonClasses } from '@/ui/button';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { GateCameraScanner } from './gate-camera-scanner';
 import { readGatePref, triggerGateFeedback, writeGatePref } from './gate-feedback';
+import { createClientScanId, pickScanId, shouldClearGateCode, type UnansweredScan } from './gate-helpers';
 import { GateResultOverlay } from './gate-result-overlay';
 import { GateShiftHeader } from './gate-shift-header';
 import type { GateActionState, GateNetworkError } from './types';
@@ -56,6 +58,7 @@ function GateManualForm({
     <section aria-labelledby="gate-manual-heading" className="flex flex-col gap-3 rounded-[6px] border border-rule bg-surface p-4">
       <h2 id="gate-manual-heading" className="text-[1.125rem] font-semibold text-ink">{t('heading')}</h2>
       <form action={formAction} onSubmit={onSubmit} className="flex flex-col gap-3">
+        <KeepEarlyInput />
         <input type="hidden" name="raceDayId" value={String(statsId)} />
         <input type="hidden" name="slug" value={slug} />
         <input type="hidden" name="gate" value={gateName} />
@@ -96,16 +99,22 @@ export function GateScannerScreen({
   const [clientPending, setClientPending] = useState(false);
   const [networkError, setNetworkError] = useState<GateNetworkError | null>(null);
   const [dismissedSeq, setDismissedSeq] = useState(0);
-  const [codeValue, setCodeValue] = useState('');
+  const [scanIdOverride, setScanIdOverride] = useState<string | null>(null);
+  const [unanswered, setUnanswered] = useState<UnansweredScan | null>(null);
+  const [codeValue, setCodeValue] = useState(() =>
+    ssrState.status !== 'idle' && !shouldClearGateCode(ssrState) ? ssrState.lastSubmittedCode : '',
+  );
   const [soundOverride, setSoundOverride] = useState<boolean | null>(null);
   const [vibrateOverride, setVibrateOverride] = useState<boolean | null>(null);
 
   const soundOn = soundOverride ?? (hydrated ? readGatePref('sound', true) : true);
   const vibrateOn = vibrateOverride ?? (hydrated ? readGatePref('vibrate', true) : true);
   const activeState = !hydrated ? ssrState : clientState.seq > 0 ? clientState : ssrState;
+  const currentScanId = scanIdOverride ?? activeState.nextScanId;
   const stats = activeState.stats ?? initialStats;
   const pending = hydrated ? clientPending : ssrPending;
   const hasVisibleResult = networkError !== null || (activeState.status !== 'idle' && (activeState.outcome !== null || activeState.authError !== null) && (!hydrated || activeState.seq !== dismissedSeq));
+  const summaryText = hasVisibleResult ? summarizeOutcome(t, activeState, networkError) : '';
 
   const focusManualInput = useCallback(() => { window.setTimeout(() => inputRef.current?.focus(), 30); }, []);
 
@@ -122,7 +131,11 @@ export function GateScannerScreen({
       fd.set('raceDayId', String(stats.id)); fd.set('slug', stats.slug); fd.set('gate', gateName);
       fd.set('code', rawCode); fd.set('scanId', scanId); fd.set('locale', locale);
       const next = await action(activeState, fd);
-      setNetworkError(null); setClientState(next); setCodeValue('');
+      setNetworkError(null);
+      setClientState(next);
+      setScanIdOverride(null);
+      setUnanswered(null);
+      setCodeValue(shouldClearGateCode(next) ? '' : next.lastSubmittedCode);
       triggerGateFeedback(next.outcome?.status === 'ADMITTED' ? 'admitted' : 'rejected', { sound: soundOn, vibrate: vibrateOn });
     } catch {
       setNetworkError((prev) => ({ code: rawCode, scanId, seq: (prev?.seq ?? 0) + 1 }));
@@ -131,36 +144,42 @@ export function GateScannerScreen({
   }, [action, activeState, clientPending, gateName, locale, soundOn, stats.id, stats.slug, vibrateOn]);
 
   const handleDismiss = useCallback(() => {
-    if (networkError) setNetworkError(null); else setDismissedSeq(activeState.seq);
+    if (networkError) {
+      setUnanswered({ code: networkError.code, scanId: networkError.scanId });
+      setNetworkError(null);
+      setScanIdOverride(createClientScanId());
+    } else {
+      setDismissedSeq(activeState.seq);
+    }
     focusManualInput();
   }, [activeState.seq, focusManualInput, networkError]);
 
-  const handleDecoded = useCallback((raw: string) => { void submitScan(raw, activeState.nextScanId); }, [activeState.nextScanId, submitScan]);
+  const submitCode = useCallback((raw: string) => { void submitScan(raw, pickScanId(raw, currentScanId, unanswered)); }, [currentScanId, submitScan, unanswered]);
   const handleRetry = useCallback(() => { if (networkError) void submitScan(networkError.code, networkError.scanId); }, [networkError, submitScan]);
 
   return (
     <div className="mx-auto flex w-full max-w-[520px] min-w-0 flex-col gap-5">
       <div role="status" aria-live="polite" className="sr-only">
-        {hasVisibleResult ? summarizeOutcome(t, activeState, networkError) : ''}
+        {hydrated && hasVisibleResult ? '' : summaryText}
       </div>
       {hasVisibleResult ? (
         <GateResultOverlay
           outcome={activeState.outcome} authError={activeState.authError} networkError={networkError}
           gateName={gateName} venueTimezone={stats.venueTimezone} mode={hydrated ? 'overlay' : 'inline'}
-          resetHref={resetHref} retrying={pending} onDismiss={handleDismiss} onRetry={handleRetry}
+          resetHref={resetHref} retrying={pending} summaryText={summaryText} onDismiss={handleDismiss} onRetry={handleRetry}
         />
       ) : null}
       <div inert={hydrated && hasVisibleResult} className="flex flex-col gap-5">
         <GateShiftHeader
           stats={stats} gateName={gateName} soundOn={soundOn} vibrateOn={vibrateOn}
-          hideStatusRole={hasVisibleResult}
+          hideStatusRole={hasVisibleResult} togglesDisabled={!hydrated}
           onToggleSound={() => { const n = !soundOn; setSoundOverride(n); writeGatePref('sound', n); }}
           onToggleVibrate={() => { const n = !vibrateOn; setVibrateOverride(n); writeGatePref('vibrate', n); }}
         />
-        <GateCameraScanner disabled={!hydrated || pending || hasVisibleResult} onDecoded={handleDecoded} onFallbackToManual={focusManualInput} />
+        <GateCameraScanner disabled={!hydrated || pending || hasVisibleResult} onDecoded={submitCode} onFallbackToManual={focusManualInput} />
         <GateManualForm
-          inputRef={inputRef} formAction={formAction} onSubmit={(e) => { e.preventDefault(); void submitScan(codeValue, activeState.nextScanId); }}
-          statsId={stats.id} slug={stats.slug} gateName={gateName} scanId={activeState.nextScanId}
+          inputRef={inputRef} formAction={formAction} onSubmit={(e) => { e.preventDefault(); submitCode(codeValue); }}
+          statsId={stats.id} slug={stats.slug} gateName={gateName} scanId={currentScanId}
           locale={locale} codeValue={codeValue} onCodeChange={setCodeValue} pending={pending}
         />
       </div>
