@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { INITIAL_EXTEND_HOLD_STATE } from '@/app/[locale]/checkout/[code]/action-types';
 import { extendHoldAction } from '@/app/[locale]/checkout/[code]/actions';
 import type { Locale } from '@/i18n/routing';
+import { viewerTimeZone } from '@/lib/dates';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import { Button } from '@/ui/button';
 import {
@@ -33,7 +34,7 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-function formatDeadlineTime(iso: string, timezone: string, locale: Locale): string {
+function formatDeadlineTime(iso: string, timezone: string, locale: Locale) {
   const date = new Date(iso);
   const clock = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale === 'ja' ? 'ja-JP' : 'vi-VN', {
     timeZone: timezone,
@@ -41,7 +42,7 @@ function formatDeadlineTime(iso: string, timezone: string, locale: Locale): stri
     minute: '2-digit',
     hourCycle: 'h23',
   }).format(date);
-  return `${clock} ${formatReadableTimeZoneAbbr(date, timezone, locale)}`;
+  return { clock, withZone: `${clock} ${formatReadableTimeZoneAbbr(date, timezone, locale)}` };
 }
 
 export function HoldCountdown({
@@ -85,7 +86,8 @@ export function HoldCountdown({
 
   const isUrgent = isUrgentCountdown(remainingSeconds);
   const remainingExtensions = Math.max(0, maxExtensions - extensionsUsed);
-  const deadlineText = formatDeadlineTime(expiresAtIso, timezone, locale);
+  const atVenue = formatDeadlineTime(expiresAtIso, timezone, locale);
+  const atHome = formatDeadlineTime(expiresAtIso, viewerTimeZone(locale), locale);
 
   return (
     <div
@@ -105,24 +107,20 @@ export function HoldCountdown({
         {isExpired ? t('holdExpired') : formatClock(remainingSeconds)}
       </p>
       <p className="mt-1 text-sm text-muted">
-        {t('holdUntil', { time: deadlineText })}
+        {t('holdUntil', { time: atVenue.withZone })}
+        {atHome.clock === atVenue.clock ? null : ` · ${t('viewerTimeLabel', { time: atHome.withZone })}`}
       </p>
 
-      {isUrgent ? (
-        <p role="status" className="mt-2 text-sm font-medium text-finish">
-          {t('holdExpiringSoon')}
-        </p>
-      ) : null}
-
-      {extState.message ? (
-        <p
-          role={extState.status === 'error' ? 'alert' : 'status'}
-          className={`mt-2 text-sm font-medium ${
-            extState.status === 'error' ? 'text-finish' : 'text-ink'
-          }`}
-        >
-          {extState.message}
-        </p>
+      <div role="status">
+        {isUrgent ? (
+          <p className="mt-2 text-sm font-medium text-finish">{t('holdExpiringSoon')}</p>
+        ) : null}
+        {extState.message && extState.status !== 'error' ? (
+          <p className="mt-2 text-sm font-medium text-ink">{extState.message}</p>
+        ) : null}
+      </div>
+      {extState.message && extState.status === 'error' ? (
+        <p role="alert" className="mt-2 text-sm font-medium text-finish">{extState.message}</p>
       ) : null}
 
       {isExpired ? null : (

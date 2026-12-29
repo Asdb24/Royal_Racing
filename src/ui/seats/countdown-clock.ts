@@ -7,35 +7,44 @@ export interface ClockAnchor {
   valid: boolean;
 }
 
-const arrivalByRender = new Map<string, { perfMs: number; wallMs: number }>();
+type ServerInstant = Date | string | number;
+
+const arrivalByRender = new Map<number, { perfMs: number; wallMs: number }>();
+
+/** Remembers when a server answer first reached this page. */
+export function noteRenderArrival(renderedAt: ServerInstant, nowPerfMs: number, nowWallMs: number) {
+  const key = toEpochMs(renderedAt);
+  const arrival = arrivalByRender.get(key) ?? { perfMs: nowPerfMs, wallMs: nowWallMs };
+  arrivalByRender.set(key, arrival);
+  return arrival;
+}
 
 /**
  * Anchor for a deadline drawn by the server. Back and Forward can bring the same render back,
  * so time counts from its first arrival and not from the latest mount.
  */
 export function anchorRenderedDeadline(
-  expiresAt: string,
-  renderedAt: string,
+  expiresAt: ServerInstant,
+  renderedAt: ServerInstant,
   nowPerfMs: number,
   nowWallMs: number,
 ): ClockAnchor {
-  const arrival = arrivalByRender.get(renderedAt) ?? { perfMs: nowPerfMs, wallMs: nowWallMs };
-  arrivalByRender.set(renderedAt, arrival);
+  const arrival = noteRenderArrival(renderedAt, nowPerfMs, nowWallMs);
   return createClockAnchor(expiresAt, renderedAt, arrival.perfMs, arrival.wallMs);
 }
 
 const FIVE_MIN_SECONDS = 300;
 const TWO_MIN_SECONDS = 120;
 
-function toEpochMs(value: Date | string | number): number {
+function toEpochMs(value: ServerInstant): number {
   if (value instanceof Date) return value.getTime();
   if (typeof value === 'number') return Number.isFinite(value) ? value : Number.NaN;
   return Date.parse(value);
 }
 
 export function createClockAnchor(
-  expiresAt: Date | string | number,
-  serverTime: Date | string | number,
+  expiresAt: ServerInstant,
+  serverTime: ServerInstant,
   nowPerfMs: number,
   nowWallMs: number,
 ): ClockAnchor {

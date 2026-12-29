@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   computeRemainingSeconds,
+  anchorRenderedDeadline,
   createClockAnchor,
   formatMmSs,
   isUrgentCountdown,
@@ -144,7 +145,7 @@ export function CountdownRail({
   }, [expiresKey, pairKey]);
 
   useEffect(() => {
-    const anchor = createClockAnchor(expiresKey, serverKey, performance.now(), Date.now());
+    const anchor = anchorRenderedDeadline(expiresKey, serverKey, performance.now(), Date.now());
     anchorRef.current = anchor;
     const startSecs = computeRemainingSeconds(anchor, performance.now(), Date.now());
     if (startSecs > 300) {

@@ -16,6 +16,7 @@ export interface StandingPickerProps {
   labels: FullSeatMessages['booking'];
   submitting: boolean;
   errorMessage: string | null;
+  statusMessage: string | null;
   viewerState: 'guest' | 'unverified' | 'verified';
   verifyHref: string;
   onHold: (count: number) => void;
@@ -35,6 +36,7 @@ export function StandingPicker({
   labels,
   submitting,
   errorMessage,
+  statusMessage,
   viewerState,
   verifyHref,
   onHold,
@@ -104,7 +106,10 @@ export function StandingPicker({
               type="button"
               disabled={submitting}
               aria-busy={submitting ? 'true' : undefined}
-              onClick={() => onHold(effectiveCount)}
+              onClick={() => {
+                setCount(effectiveCount);
+                onHold(effectiveCount);
+              }}
               className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-ink px-6 text-base font-semibold text-paper hover:bg-turf disabled:opacity-60"
             >
               {submitting ? labels.holdingAction : labels.standingHoldAction}
@@ -127,6 +132,11 @@ export function StandingPicker({
           {errorMessage}
         </p>
       ) : null}
+      <div role="status">
+        {statusMessage ? (
+          <p className="mt-4 border-l-4 border-ink bg-mist px-4 py-3 font-medium text-ink">{statusMessage}</p>
+        ) : null}
+      </div>
     </div>
   );
 }

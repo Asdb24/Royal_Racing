@@ -75,6 +75,7 @@ export interface SeatBookingWorkspaceProps {
   onHoldStanding: (count: number) => void;
   onTogglePause: () => void;
   onRefreshNow: () => void;
+  standingHeld: number;
   standingCount: number;
   onStandingCountChange: (count: number) => void;
   reservedCheckoutHref: string | null;
@@ -108,12 +109,13 @@ export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
             standName={activeStand.name}
             priceMinor={activeStand.priceMinor}
             currency={activeStand.currency}
-            freeCount={activeStand.freeCount}
+            freeCount={activeStand.freeCount + props.standingHeld}
             maxTickets={props.maxTickets}
             locale={props.locale}
             labels={labels.booking}
             submitting={props.submitting}
             errorMessage={props.errorMsg}
+            statusMessage={props.statusMsg}
             viewerState={props.viewerState}
             verifyHref={props.verifyHref}
             onHold={props.onHoldStanding}

@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
-import { computeRemainingSeconds, createClockAnchor, type ClockAnchor } from './countdown-clock';
 import { CountdownRail } from './countdown-rail';
 import { formatMoneyMinor } from './format-money';
 import { seatKey } from './geometry';
@@ -10,7 +9,9 @@ import styles from './hold-bar.module.css';
 import { formatLabel, getSeatLabels } from './labels';
 import { isHoldBarHiddenPath } from './hold-bar-path';
 import type { CurrencyCode, SeatLocale, StandCode } from './types';
-import { broadcastHoldChange, useHoldBarOffset, useHoldBarSync } from './use-hold-bar-sync';
+import { offerHold, publishHold } from './hold-store';
+import { holdKey, secondsLeftOnHold, useNewestHold } from './use-hold';
+import { useHoldBarOffset, useHoldPoll, type CheckActiveHold } from './use-hold-bar-sync';
 
 export interface HoldBarOrder {
   orderId: number;
@@ -36,10 +37,7 @@ export interface HoldBarProps {
     | { ok: true; serverTime: string }
     | { ok: false; error: string }
   >;
-  onCheckActiveHold?: () => Promise<
-    | { active: true; order: HoldBarOrder; serverTime: string }
-    | { active: false; serverTime: string }
-  >;
+  onCheckActiveHold?: CheckActiveHold;
 }
 
 function isHiddenRoute(pathname: string): boolean {
@@ -60,81 +58,52 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
   const pathname = usePathname();
   const labels = getSeatLabels(locale);
   const barRef = useRef<HTMLElement | null>(null);
-  const anchorRef = useRef<ClockAnchor | null>(null);
-  const [order, setOrder] = useState<HoldBarOrder | null>(initialOrder);
-  const [serverTime, setServerTime] = useState<string>(initialServerTime ?? '');
-  const [expired, setExpired] = useState(false);
+  const { order, serverTime } = useNewestHold(initialOrder, initialServerTime);
+  const [endedKey, setEndedKey] = useState<string | null>(null);
+  const [error, setError] = useState<{ key: string; text: string } | null>(null);
   const [busy, setBusy] = useState<'extend' | 'release' | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const key = order ? holdKey(order) : '';
+  const expired = endedKey === key && order !== null;
+  const errorMsg = error?.key === key ? error.text : null;
   const hidden = isHiddenRoute(pathname);
-  const visible = Boolean(order) && !hidden;
-  const serverSyncKey = `${initialOrder?.orderId ?? ''}|${initialOrder?.expiresAt ?? ''}|${initialServerTime ?? ''}`;
-  const [prevServerSyncKey, setPrevServerSyncKey] = useState(serverSyncKey);
-  if (serverSyncKey !== prevServerSyncKey) {
-    setPrevServerSyncKey(serverSyncKey);
-    setOrder(initialOrder);
-    setServerTime(initialServerTime ?? '');
-    setExpired(false);
-    setErrorMsg(null);
-  }
-
-  useEffect(() => {
-    if (!order) {
-      anchorRef.current = null;
-      return;
-    }
-    anchorRef.current = createClockAnchor(
-      order.expiresAt,
-      serverTime || order.expiresAt,
-      performance.now(),
-      Date.now(),
-    );
-  }, [order, serverTime]);
-
-  const applyUpdate = (nextOrder: HoldBarOrder | null, nextTime: string) => {
-    setOrder(nextOrder); setServerTime(nextTime); setExpired(false); setErrorMsg(null);
-  };
+  const visible = order !== null && !hidden;
+  // Checkout and payment pages are drawn without the hold, so the first page after them has to ask.
+  const unknown = !order && !serverTime && !hidden;
 
   useHoldBarOffset(visible, barRef);
-  useHoldBarSync({
-    active: visible,
-    renderedAt: initialServerTime ?? '',
-    onUpdate: applyUpdate,
-    onExpire: (nextTime) => { setExpired(true); setServerTime(nextTime); },
+  useHoldPoll({
+    active: visible || unknown,
+    orderId: order?.orderId ?? null,
+    onRanOut: () => setEndedKey(key),
     onCheckActiveHold,
   });
 
   if (!order || hidden) return null;
 
-  const isLiveExpired = () => {
-    const anchor =
-      anchorRef.current ??
-      createClockAnchor(order.expiresAt, serverTime || Date.now(), performance.now(), Date.now());
-    return computeRemainingSeconds(anchor, performance.now(), Date.now()) <= 0;
-  };
+  const showError = (text: string) => setError({ key, text });
 
   async function handleExtend() {
     if (!order || !onExtendHold || busy) return;
-    setBusy('extend'); setErrorMsg(null);
+    setBusy('extend'); setError(null);
     try {
       const res = await onExtendHold({ orderId: order.orderId });
-      if (res.ok) { applyUpdate(res.order, res.serverTime); broadcastHoldChange(res.order, res.serverTime); }
-      else if (res.error === 'EXPIRED') { setExpired(true); setErrorMsg(labels.holdBar.extendErrorExpired); }
-      else if (res.error === 'NO_EXTENSIONS_LEFT') setErrorMsg(labels.holdBar.extendErrorLimit);
-      else setErrorMsg(labels.holdBar.extendErrorGeneric);
-    } catch { setErrorMsg(labels.holdBar.extendErrorGeneric); }
+      if (res.ok) publishHold({ order: res.order, serverTime: res.serverTime });
+      else if (res.error === 'EXPIRED') { setEndedKey(key); showError(labels.holdBar.extendErrorExpired); }
+      else if (res.error === 'NO_EXTENSIONS_LEFT') showError(labels.holdBar.extendErrorLimit);
+      else showError(labels.holdBar.extendErrorGeneric);
+    } catch { showError(labels.holdBar.extendErrorGeneric); }
     finally { setBusy(null); }
   }
 
   async function handleRelease() {
     if (!order || !onReleaseHold || busy) return;
-    setBusy('release'); setErrorMsg(null);
+    setBusy('release'); setError(null);
     try {
       const res = await onReleaseHold({ orderId: order.orderId });
-      if (res.ok) { applyUpdate(null, res.serverTime); broadcastHoldChange(null, res.serverTime); }
-      else setErrorMsg(labels.holdBar.releaseErrorGeneric);
-    } catch { setErrorMsg(labels.holdBar.releaseErrorGeneric); }
+      if (res.ok) publishHold({ order: null, serverTime: res.serverTime });
+      else showError(labels.holdBar.releaseErrorGeneric);
+    } catch { showError(labels.holdBar.releaseErrorGeneric); }
     finally { setBusy(null); }
   }
 
@@ -151,7 +120,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
           totalDurationSeconds={order.holdDurationSeconds}
           extensionsLeft={expired ? 0 : order.extensionsLeft}
           hideExtendButton
-          onExpire={() => setExpired(true)}
+          onExpire={() => setEndedKey(key)}
           labels={{ ...labels.countdown, extendAction: labels.holdBar.extendAction }}
         />
         <div className={styles.holdBarInfo}>
@@ -166,7 +135,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
             </button>
           ) : null}
           {expired ? (
-            <Link href={order.raceDaySlug ? `/race-days/${order.raceDaySlug}` : '/season'} className={styles.holdBarCheckout} onClick={() => setOrder(null)}>
+            <Link href={order.raceDaySlug ? `/race-days/${order.raceDaySlug}` : '/season'} className={styles.holdBarCheckout} onClick={() => offerHold({ order: null, serverTime })}>
               {labels.holdBar.chooseAgainLink}
             </Link>
           ) : (
@@ -175,7 +144,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
               prefetch={false}
               className={styles.holdBarCheckout}
               onClick={(ev) => {
-                if (expired || isLiveExpired()) { ev.preventDefault(); setExpired(true); setErrorMsg(labels.holdBar.expiredStatus); }
+                if (secondsLeftOnHold(order, serverTime) <= 0) { ev.preventDefault(); setEndedKey(key); showError(labels.holdBar.expiredStatus); }
               }}
             >
               {labels.holdBar.checkoutAction}
