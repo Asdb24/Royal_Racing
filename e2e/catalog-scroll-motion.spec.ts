@@ -20,25 +20,25 @@ async function installSilkViewTransitionSpy(page: Page): Promise<void> {
   await page.evaluate(() => {
     const win = window as unknown as {
       __rrVtCalls: number;
-      __rrSilkVtNames: string[];
+      __rrSilkVtOld: string[];
+      __rrSilkVtNew: string[];
     };
     win.__rrVtCalls = 0;
-    win.__rrSilkVtNames = [];
+    win.__rrSilkVtOld = [];
+    win.__rrSilkVtNew = [];
     const orig = document.startViewTransition?.bind(document);
     if (!orig) return;
     document.startViewTransition = (...args: Parameters<typeof document.startViewTransition>) => {
       win.__rrVtCalls += 1;
-      for (const el of document.querySelectorAll('[data-flip-list="horses"] svg, main svg')) {
-        const name = getComputedStyle(el).viewTransitionName;
-        if (name && name !== 'none') win.__rrSilkVtNames.push(name);
-      }
       const vt = orig(...args);
       vt.ready
         .then(() => {
           for (const anim of document.getAnimations()) {
             const pseudo = (anim.effect as KeyframeEffect | null)?.pseudoElement ?? '';
-            const match = pseudo.match(/^::view-transition-(?:group|old|new)\(([^)]+)\)$/);
-            if (match?.[1]) win.__rrSilkVtNames.push(match[1]);
+            const match = pseudo.match(/^::view-transition-(old|new)\(([^)]+)\)$/);
+            if (!match?.[1] || !match[2] || !match[2].startsWith('silk-')) continue;
+            if (match[1] === 'old') win.__rrSilkVtOld.push(match[2]);
+            else win.__rrSilkVtNew.push(match[2]);
           }
         })
         .catch(() => undefined);
@@ -226,13 +226,13 @@ test('lists stagger max 6, glide on client filter without full reload, and keep 
       page.evaluate(() => (window as unknown as { __rrVtCalls: number }).__rrVtCalls),
     )
     .toBeGreaterThan(0);
-  const silkNames = await page.evaluate(() =>
-    ((window as unknown as { __rrSilkVtNames: string[] }).__rrSilkVtNames ?? []).filter((name) =>
-      /^silk-/.test(name),
-    ),
-  );
-  expect(silkNames.length, 'expected active silk-* viewTransitionName during navigation').toBeGreaterThan(0);
-  expect(silkNames[0]).toMatch(/^silk-/);
+  const vtNames = await page.evaluate(() => {
+    const win = window as unknown as { __rrSilkVtOld: string[]; __rrSilkVtNew: string[] };
+    return { oldNames: win.__rrSilkVtOld ?? [], newNames: win.__rrSilkVtNew ?? [] };
+  });
+  expect(vtNames.oldNames.length, 'expected active ::view-transition-old(silk-*)').toBeGreaterThan(0);
+  expect(vtNames.newNames.length, 'expected active ::view-transition-new(silk-*)').toBeGreaterThan(0);
+  expect(vtNames.oldNames.some((name) => vtNames.newNames.includes(name))).toBe(true);
 
   await page.goto('/horses/deep-impact');
   await expect(page.locator('main')).toContainText('Deep Impact');
