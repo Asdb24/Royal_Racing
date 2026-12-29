@@ -143,6 +143,11 @@ export function formatRaceDate(onDate: string, locale: Locale): string {
   return `${weekday}, ${dd}/${mm}/${year}`;
 }
 
+/** The calendar date at `at` in a time zone, as `YYYY-MM-DD`. */
+export function dateInZone(at: Date, timeZone: string): string {
+  return extractParts(at, timeZone).dateKey;
+}
+
 export function formatShortDate(onDate: string, locale: Locale): string {
   const { year, month, day, ms } = parseYmdUtc(onDate);
   if (locale === 'en') {

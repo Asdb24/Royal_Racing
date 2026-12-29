@@ -39,8 +39,8 @@
       "cancelled": "Đã huỷ"
     },
     "cancelledStamp": "Đã huỷ",
-    "cancelledAt": "Đã huỷ lúc {date}",
-    "usedAt": "Đã vào cổng lúc {date}",
+    "cancelledAt": "Đã huỷ ngày {date}",
+    "usedAt": "Đã vào cổng ngày {date}",
     "addToCalendar": "Thêm vào lịch",
     "downloadInvoice": "Tải hoá đơn {number}",
     "downloadAdjustment": "Tải phiếu điều chỉnh {number}",
