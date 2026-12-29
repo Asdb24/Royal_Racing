@@ -8,6 +8,7 @@ import {
   evaluateRaceDayOpen,
   isPositiveInt4,
   loadStandPrices,
+  lockOpenPaymentsForOrder,
   lockPendingOrder,
   lockRaceDayForShare,
   lockSeatsInOrder,
@@ -102,6 +103,8 @@ async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldO
     throw new RollbackError<HoldError>({ code: 'EMAIL_NOT_VERIFIED' });
   }
   const pending = await lockPendingOrder(tdb, input.userId);
+  // Canonical lock order: race_days -> users -> orders -> payments -> seats
+  const openPayments = pending ? await lockOpenPaymentsForOrder(tdb, pending.id) : [];
   await lockSeatsInOrder(tdb, pending?.seatIds ?? []);
   const now = await readClockTimestamp(tdb);
   const limits = await getLimits(tdb);
@@ -117,7 +120,7 @@ async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldO
   }
 
   // Release the user's own pending hold before SKIP LOCKED selection so their released seats are visible to NOT EXISTS.
-  await releaseLockedPendingOrder(tdb, pending, now);
+  await releaseLockedPendingOrder(tdb, pending, now, openPayments);
   if (!(await checkOrderRateLimit(tdb, input.userId, now))) {
     throw new RollbackError<HoldError>({ code: 'TOO_MANY_REQUESTS' });
   }

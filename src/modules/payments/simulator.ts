@@ -76,6 +76,7 @@ function mapPaymentEvent(evt: z.infer<typeof simulatorEventSchema>) {
 export interface SimulatorGatewayOptions {
   secret: string; siteUrl: string; toleranceSeconds?: number; now?: () => Date;
   onRefund?: (input: { chargeRef: string; amountMinor: number; currency: Currency; key: string }) => Promise<{ ref: string; status: 'sent' | 'succeeded' | 'failed' }>;
+  onGetRefund?: (ref: string) => Promise<{ ref: string; status: 'sent' | 'succeeded' | 'failed' } | null>;
   onFindRefundByKey?: (input: { chargeRef: string; key: string }) => Promise<{ ref: string; status: 'sent' | 'succeeded' | 'failed' } | null>;
 }
 
@@ -122,6 +123,13 @@ export function createSimulatorGateway(options: SimulatorGatewayOptions): Paymen
       const created = { ref: `sim_re_${input.key}`, status: 'succeeded' as const };
       refundStore.set(key, created);
       return created;
+    },
+    async getRefund(ref) {
+      if (options.onGetRefund) return options.onGetRefund(ref);
+      for (const entry of refundStore.values()) {
+        if (entry.ref === ref) return entry;
+      }
+      return null;
     },
     async findRefundByKey(input) {
       if (options.onFindRefundByKey) return options.onFindRefundByKey(input);

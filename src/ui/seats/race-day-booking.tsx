@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { BestSeatsPicker } from './best-seats-picker';
 import type { HoldBarOrder } from './hold-bar';
 import { mapHoldErrorText } from './hold-error-text';
@@ -46,6 +47,7 @@ export interface RaceDayBookingProps {
   direction: TrackDirection;
   discipline: TrackDiscipline;
   maxTickets: number;
+  holdMinutes?: number;
   initialStandCode: StandCode;
   initialStands: readonly AvailabilityStandDto[];
   initialSeats: readonly AvailabilitySeatDto[];
@@ -70,7 +72,7 @@ export interface RaceDayBookingProps {
 export function RaceDayBooking(props: RaceDayBookingProps) {
   const {
     raceDayId, slug, locale, standsMeta, standIdByCode, trackViews,
-    surface, direction, discipline, maxTickets, initialStandCode,
+    surface, direction, discipline, maxTickets, holdMinutes = DEFAULT_BOOKING_LIMITS.holdMinutes, initialStandCode,
     initialStands, initialSeats, initialServerTime, initialSalesStatus,
     initialSeatIds = [], initialErrorCode = null, initialTakenIds = [],
     initialHoldOrder = null, initialHoldServerTime = null,
@@ -99,6 +101,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
           { code: initialErrorCode, seatIds: [...initialTakenIds] },
           initialSeats.map((s) => ({ ...s, block: 1 })),
           labels,
+          maxTickets,
         )
       : null,
   );
@@ -114,6 +117,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
     initialSeats,
     standsMeta,
     draftTakenTemplate: labels.booking.draftTakenNotice,
+    maxTickets,
     setFilters,
     setSelectedStand,
     setSelectedIds,
@@ -121,7 +125,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
     refreshAvailability: poll.refresh,
   });
 
-  useUrlSync({ slug, stand: selectedStand, seatIds: selectedIds, filters, enabled: canBook });
+  useUrlSync({ slug, stand: selectedStand, seatIds: selectedIds, filters, enabled: canBook, maxTickets });
 
   const mergedStands = useMemo<StandSummary[]>(() => {
     const byCode = new Map(poll.stands.map((s) => [s.standCode, s]));
@@ -211,10 +215,10 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
       {canBook ? (
         <>
           <StandCompare stands={mergedStands} compareCodes={compareCodes} surface={surface} direction={direction} discipline={discipline} locale={locale} labels={labels} onSelectStand={handleSelectStand} onRemoveCompare={toggleCompare} />
-          <BestSeatsPicker stands={mergedStands} currency={primaryCurrency} locale={locale} labels={labels.bestSeats} submitting={handlers.bestSubmitting} message={handlers.bestMsg} onSubmit={handlers.handleBestSeats} />
+          <BestSeatsPicker stands={mergedStands} currency={primaryCurrency} locale={locale} labels={labels.bestSeats} maxTickets={maxTickets} submitting={handlers.bestSubmitting} message={handlers.bestMsg} onSubmit={handlers.handleBestSeats} />
           <SeatBookingWorkspace
             activeStand={activeStand} displaySeats={displaySeats} selectedIdSet={selectedIdSet} selectedSeatItems={selectedSeatItems}
-            activeSeat={activeSeat} surface={surface} direction={direction} discipline={discipline} maxTickets={maxTickets}
+            activeSeat={activeSeat} surface={surface} direction={direction} discipline={discipline} maxTickets={maxTickets} holdMinutes={holdMinutes}
             locale={locale} labels={labels} submitting={handlers.submitting} errorMsg={errorMsg} statusMsg={statusMsg}
             viewerState={viewerState} verifyHref={verifyHref} offline={poll.offline} paused={poll.paused} refreshing={poll.refreshing}
             onToggleSeat={handleToggleSeat} onActiveSeatChange={setActiveSeat}

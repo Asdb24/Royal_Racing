@@ -35,6 +35,20 @@ function isPrivateNoIndexPath(normalizedPath?: string): boolean {
   return (
     normalizedPath === '/admin' ||
     normalizedPath.startsWith('/admin/') ||
+    normalizedPath === '/account' ||
+    normalizedPath.startsWith('/account/') ||
+    normalizedPath === '/sign-in' ||
+    normalizedPath.startsWith('/sign-in/') ||
+    normalizedPath === '/sign-up' ||
+    normalizedPath.startsWith('/sign-up/') ||
+    normalizedPath === '/verify' ||
+    normalizedPath.startsWith('/verify/') ||
+    normalizedPath === '/forgot' ||
+    normalizedPath.startsWith('/forgot/') ||
+    normalizedPath === '/reset' ||
+    normalizedPath.startsWith('/reset/') ||
+    normalizedPath === '/race-days' ||
+    normalizedPath.startsWith('/race-days/') ||
     normalizedPath === '/checkout' ||
     normalizedPath.startsWith('/checkout/') ||
     normalizedPath === '/orders' ||

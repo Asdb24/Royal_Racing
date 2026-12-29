@@ -2,7 +2,8 @@ import type { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { env } from '@/env';
 import { createOutboxHandlers, createSmtpMailer } from '@/modules/mail';
-import { buildPaymentGateways, cancelRaceDay } from '@/modules/payments';
+import { collectSecretsToRedact } from '@/modules/outbox';
+import { buildPaymentGateways, reconcileCancelledRaceDay } from '@/modules/payments';
 import { handleJobsRequest } from './jobs-response';
 
 export const dynamic = 'force-dynamic';
@@ -25,21 +26,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     jobsDeps: {
       handlers,
       cancelRaceDay: async (raceDayId) => {
-        await cancelRaceDay(database, {
+        await reconcileCancelledRaceDay(database, {
           raceDayId,
-          actorId: 'system:jobs',
           note: 'Automatic refund for cancelled race day',
         });
       },
-      secretsToRedact: [
-        config.DATABASE_URL,
-        config.SMTP_URL,
-        config.TICKET_SECRET,
-        config.PAYMENT_SIMULATOR_SECRET,
-        config.JOBS_SECRET,
-        config.STRIPE_SECRET_KEY ?? '',
-        config.STRIPE_WEBHOOK_SECRET ?? '',
-      ],
+      secretsToRedact: collectSecretsToRedact(config),
     },
   });
 }

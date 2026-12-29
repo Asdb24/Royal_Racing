@@ -8,6 +8,7 @@ import {
   getCachedHorses,
   getCachedVenue,
   getPageDb,
+  loadPublicBookingLimits,
 } from '@/lib/page-data';
 import { loadCanSellBySlug } from './home-can-sell';
 import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
@@ -49,11 +50,12 @@ export async function generateMetadata({
 }
 
 async function loadHomeData(locale: Locale) {
-  const [featuredRaw, usHorses, jpHorses, currentSeason] = await Promise.all([
+  const [featuredRaw, usHorses, jpHorses, currentSeason, limits] = await Promise.all([
     getCachedFeaturedRaceDays(),
     getCachedHorses({ country: 'US', sort: 'wins' }),
     getCachedHorses({ country: 'JP', sort: 'wins' }),
     getCachedCurrentSeasonSummary(),
+    loadPublicBookingLimits(),
   ]);
 
   const spotlightSlug = featuredRaw[0]?.venue.slug;
@@ -66,7 +68,7 @@ async function loadHomeData(locale: Locale) {
       )
     : {};
 
-  return { featuredRaw, usHorses, jpHorses, currentSeason, spotlightVenue, canSellBySlug, locale };
+  return { featuredRaw, usHorses, jpHorses, currentSeason, spotlightVenue, canSellBySlug, limits, locale };
 }
 
 export default async function HomePage({ params, searchParams }: HomePageProps) {
@@ -171,7 +173,7 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
           seasonRaceCount={data.currentSeason?.raceCount ?? 0}
         />
 
-        <HowToBuySection />
+        <HowToBuySection holdMinutes={data.limits.holdMinutes} />
 
         {spotlight ? <HistorySpotlight spotlight={spotlight} /> : null}
       </div>

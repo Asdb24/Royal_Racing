@@ -70,6 +70,14 @@
       "errorTooLate": "It is too late to self-cancel this ticket.",
       "errorRaceDayCancelled": "This race day was cancelled. A 100% refund is issued automatically.",
       "errorNotFound": "This ticket could not be found."
+    },
+    "cancelPage": {
+      "metaTitle": "Cancel ticket | Royal Racing",
+      "heading": "Cancel ticket {code}",
+      "backToTickets": "Back to my tickets",
+      "venueDateLine": "{venue}, {date}",
+      "conditionsHeading": "Refund conditions",
+      "cannotCancelHeading": "This ticket cannot be cancelled"
     }
   }
 }

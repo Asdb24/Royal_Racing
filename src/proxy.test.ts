@@ -52,7 +52,9 @@ describe('proxy', () => {
       expectSecurityHeaders(response);
     }
   });
+});
 
+describe('proxy private noindex headers', () => {
   it('sets noindex and private no-store headers on private commerce routes in all locales', () => {
     const paths = [
       '/checkout/RR23456789',
@@ -70,6 +72,27 @@ describe('proxy', () => {
       '/invoices/verify/sample-token',
       '/ja/invoices/verify/sample-token',
       '/vi/invoices/verify/sample-token',
+      '/account',
+      '/ja/account',
+      '/vi/account',
+      '/sign-in',
+      '/ja/sign-in',
+      '/vi/sign-in',
+      '/sign-up',
+      '/ja/sign-up',
+      '/vi/sign-up',
+      '/verify',
+      '/ja/verify',
+      '/vi/verify',
+      '/forgot',
+      '/ja/forgot',
+      '/vi/forgot',
+      '/reset',
+      '/ja/reset',
+      '/vi/reset',
+      '/race-days/tokyo-2027-05-30',
+      '/ja/race-days/tokyo-2027-05-30',
+      '/vi/race-days/tokyo-2027-05-30',
     ] as const;
 
     for (const path of paths) {

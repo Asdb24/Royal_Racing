@@ -77,7 +77,7 @@ export async function listAdminUsers(
   const [adminRow] = await db
     .select({ total: sql<number>`count(*)::int` })
     .from(users)
-    .where(eq(users.role, 'admin'));
+    .where(and(eq(users.role, 'admin'), eq(users.emailVerified, true)));
 
   const total = Number(counts?.total ?? 0);
   const adminCount = Number(adminRow?.total ?? 0);
@@ -145,13 +145,9 @@ async function runChangeRoleTx(
 ): Promise<AdminUserSummary> {
   if (!actor?.id) throw new RoleRollbackError('UNAUTHENTICATED');
 
-  // Acquire advisory lock before user row locks when changing role to avoid deadlock with trigger.
-  if (input.role !== 'admin') {
-    await tdb.execute(sql`SELECT pg_advisory_xact_lock(${ADMIN_ROLE_LOCK_KEY})`);
-  }
-
   const ids = [...new Set([actor.id, input.userId])].sort();
   const idList = sql.join(ids.map((id) => sql`${id}::text`), sql`, `);
+  // Lock users rows before advisory lock to match AFTER trigger zz_prevent_last_admin_removal.
   const locked = await queryRows<LockedUserRow>(
     tdb,
     sql`
@@ -172,6 +168,7 @@ async function runChangeRoleTx(
   }
   if (target.role === input.role) return toSummary(target);
   if (target.role === 'admin' && input.role !== 'admin') {
+    await tdb.execute(sql`SELECT pg_advisory_xact_lock(${ADMIN_ROLE_LOCK_KEY})`);
     await ensureCanDemoteAdmin(tdb, target.id);
   }
 

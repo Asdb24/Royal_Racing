@@ -1,6 +1,7 @@
 import { inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { settings } from '@/db/schema';
+import { BOOKING_LIMIT_BOUNDS, DEFAULT_BOOKING_LIMITS } from '@/modules/booking';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from './actor';
 import { recordAudit } from './audit';
@@ -44,10 +45,10 @@ export function toRefundPolicy(values: AdminSettingsValues): RefundPolicy {
 }
 
 export const DEFAULT_SETTINGS: AdminSettingsValues = {
-  holdMinutes: 10,
-  holdExtensions: 2,
-  ticketsPerDay: 6,
-  salesCloseMinutes: 60,
+  holdMinutes: DEFAULT_BOOKING_LIMITS.holdMinutes,
+  holdExtensions: DEFAULT_BOOKING_LIMITS.holdExtensions,
+  ticketsPerDay: DEFAULT_BOOKING_LIMITS.ticketsPerDay,
+  salesCloseMinutes: DEFAULT_BOOKING_LIMITS.salesCloseMinutes,
   refundFullHours: 168,
   refundPartialHours: 48,
   refundPartialBps: 5000,
@@ -56,10 +57,10 @@ export const DEFAULT_SETTINGS: AdminSettingsValues = {
 const FIELD_KEYS = Object.keys(DEFAULT_SETTINGS) as SettingsFieldKey[];
 
 const BOUNDS: Record<SettingsFieldKey, { min: number; max: number }> = {
-  holdMinutes: { min: 1, max: 120 },
-  holdExtensions: { min: 0, max: 10 },
-  ticketsPerDay: { min: 1, max: 20 },
-  salesCloseMinutes: { min: 0, max: 1440 },
+  holdMinutes: BOOKING_LIMIT_BOUNDS.holdMinutes,
+  holdExtensions: BOOKING_LIMIT_BOUNDS.holdExtensions,
+  ticketsPerDay: BOOKING_LIMIT_BOUNDS.ticketsPerDay,
+  salesCloseMinutes: BOOKING_LIMIT_BOUNDS.salesCloseMinutes,
   refundFullHours: { min: 1, max: 8760 },
   refundPartialHours: { min: 0, max: 8760 },
   refundPartialBps: { min: 0, max: 10000 },

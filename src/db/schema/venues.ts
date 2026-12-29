@@ -66,7 +66,7 @@ export const venues = pgTable(
     ),
     check(
       'venues_disciplines_valid',
-      sql`cardinality(${table.disciplines}) > 0 AND array_position(${table.disciplines}, NULL) IS NULL AND cardinality(${table.disciplines}) <= 3 AND (cardinality(${table.disciplines}) < 2 OR ${table.disciplines}[1] <> ${table.disciplines}[2]) AND (cardinality(${table.disciplines}) < 3 OR (${table.disciplines}[1] <> ${table.disciplines}[3] AND ${table.disciplines}[2] <> ${table.disciplines}[3]))`,
+      sql`array_ndims(${table.disciplines}) = 1 AND cardinality(${table.disciplines}) > 0 AND array_position(${table.disciplines}, NULL) IS NULL AND cardinality(${table.disciplines}) <= 3 AND (cardinality(${table.disciplines}) < 2 OR ${table.disciplines}[1] <> ${table.disciplines}[2]) AND (cardinality(${table.disciplines}) < 3 OR (${table.disciplines}[1] <> ${table.disciplines}[3] AND ${table.disciplines}[2] <> ${table.disciplines}[3]))`,
     ),
     check(
       'venues_circumference_positive',

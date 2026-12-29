@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef } from 'react';
+import { BOOKING_LIMIT_BOUNDS } from '@/lib/booking-limits';
 import { seatKey } from './geometry';
 import { formatLabel } from './labels';
 import {
@@ -11,6 +12,8 @@ import {
 import type { StandCode, StandSummary } from './types';
 import type { AvailabilitySeatDto } from './use-availability-poll';
 
+const DEFAULT_DRAFT_LIMIT: number = BOOKING_LIMIT_BOUNDS.ticketsPerDay.max;
+
 function draftStorageKey(slug: string): string {
   return `rr_seat_draft:${slug}`;
 }
@@ -20,7 +23,7 @@ export interface StoredSeatDraft {
   seatIds: number[];
 }
 
-export function readStoredSeatDraft(slug: string): StoredSeatDraft | null {
+export function readStoredSeatDraft(slug: string, maxTickets = DEFAULT_DRAFT_LIMIT): StoredSeatDraft | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.sessionStorage.getItem(draftStorageKey(slug));
@@ -34,14 +37,21 @@ export function readStoredSeatDraft(slug: string): StoredSeatDraft | null {
     if (!validStand || !Array.isArray(parsed.seatIds)) return null;
     return {
       stand: parsed.stand!,
-      seatIds: parsed.seatIds.filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0).slice(0, 6),
+      seatIds: parsed.seatIds
+        .filter((id): id is number => typeof id === 'number' && Number.isInteger(id) && id > 0)
+        .slice(0, Math.max(1, maxTickets)),
     };
   } catch {
     return null;
   }
 }
 
-export function saveStoredSeatDraft(slug: string, stand: StandCode, seatIds: readonly number[]): void {
+export function saveStoredSeatDraft(
+  slug: string,
+  stand: StandCode,
+  seatIds: readonly number[],
+  maxTickets = DEFAULT_DRAFT_LIMIT,
+): void {
   if (typeof window === 'undefined') return;
   try {
     if (seatIds.length === 0) {
@@ -49,7 +59,7 @@ export function saveStoredSeatDraft(slug: string, stand: StandCode, seatIds: rea
     } else {
       window.sessionStorage.setItem(
         draftStorageKey(slug),
-        JSON.stringify({ stand, seatIds: seatIds.slice(0, 6) }),
+        JSON.stringify({ stand, seatIds: seatIds.slice(0, Math.max(1, maxTickets)) }),
       );
     }
   } catch {
@@ -63,12 +73,14 @@ export function useUrlSync({
   seatIds,
   filters,
   enabled,
+  maxTickets = DEFAULT_DRAFT_LIMIT,
 }: {
   slug: string;
   stand: StandCode;
   seatIds: readonly number[];
   filters: StandFilterState;
   enabled: boolean;
+  maxTickets?: number;
 }) {
   const syncUrl = useCallback(() => {
     if (!enabled || typeof window === 'undefined') return;
@@ -85,8 +97,8 @@ export function useUrlSync({
 
   useEffect(() => {
     syncUrl();
-    saveStoredSeatDraft(slug, stand, seatIds);
-  }, [syncUrl, slug, stand, seatIds]);
+    saveStoredSeatDraft(slug, stand, seatIds, maxTickets);
+  }, [syncUrl, slug, stand, seatIds, maxTickets]);
 }
 
 export function readInitialFilters(): StandFilterState {
@@ -96,7 +108,7 @@ export function readInitialFilters(): StandFilterState {
   return parseStandFiltersFromSearch(window.location.search);
 }
 
-export function readInitialSeatIdsFromUrl(): number[] {
+export function readInitialSeatIdsFromUrl(maxTickets = DEFAULT_DRAFT_LIMIT): number[] {
   if (typeof window === 'undefined') return [];
   const raw = new URLSearchParams(window.location.search).get('seats');
   if (!raw) return [];
@@ -105,7 +117,7 @@ export function readInitialSeatIdsFromUrl(): number[] {
       .split(',')
       .map((part) => Number.parseInt(part.trim(), 10))
       .filter((n) => Number.isInteger(n) && n > 0),
-  )].slice(0, 6);
+  )].slice(0, Math.max(1, maxTickets));
 }
 
 function isStandCode(raw: string | null): raw is StandCode {
@@ -118,6 +130,7 @@ interface DraftSyncOpts {
   initialSeats: readonly AvailabilitySeatDto[];
   standsMeta: readonly StandSummary[];
   draftTakenTemplate: string;
+  maxTickets?: number;
   setFilters: (next: StandFilterState) => void;
   setSelectedStand: (code: StandCode) => void;
   setSelectedIds: (ids: number[]) => void;
@@ -148,8 +161,8 @@ function applyInitialSeatDraft(opts: DraftSyncOpts): void {
   const urlStand = new URLSearchParams(window.location.search).get('stand');
   const hashStand = window.location.hash.replace(/^#stand-/, '');
   const hasUrlStand = isStandCode(urlStand) || isStandCode(hashStand);
-  const fromUrl = readInitialSeatIdsFromUrl();
-  const stored = readStoredSeatDraft(opts.slug);
+  const fromUrl = readInitialSeatIdsFromUrl(opts.maxTickets);
+  const stored = readStoredSeatDraft(opts.slug, opts.maxTickets);
 
   if (
     !hasUrlStand &&

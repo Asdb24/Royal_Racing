@@ -4,6 +4,7 @@ import { orderItems, orders, seatClaims, seats, stands } from '@/db/schema';
 import {
   evaluateHeldOrderRaceDay,
   isPositiveInt4,
+  lockOpenPaymentsForOrder,
   lockRaceDayForShare,
   lockSeatsInOrder,
   lockUserForHold,
@@ -86,6 +87,8 @@ export async function releaseOrder(
       const row = rows[0];
       if (!row) throw new RollbackError<'NOT_FOUND'>('NOT_FOUND');
 
+      // Canonical lock order: users -> orders -> payments -> seats
+      const openPayments = await lockOpenPaymentsForOrder(tdb, Number(row.id));
       const itemRows = await queryRows<{ seat_id: number }>(
         tdb,
         sql`SELECT seat_id FROM order_items WHERE order_id = ${input.orderId}`,
@@ -96,6 +99,7 @@ export async function releaseOrder(
         tdb,
         { id: Number(row.id), expiresAt: new Date(row.expires_at) },
         now,
+        openPayments,
       );
     });
     return { ok: true, value: undefined };
@@ -186,35 +190,4 @@ export async function extendHold(
     }
     throw err;
   }
-}
-
-export async function releaseUserHolds(db: Db, userId: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    const tdb = tx as unknown as Db;
-    await tdb.execute(sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`);
-    const rows = await queryRows<{ id: number; expires_at: Date | string }>(
-      tdb,
-      sql`
-        SELECT id, expires_at
-        FROM orders
-        WHERE user_id = ${userId} AND status = 'pending'
-        ORDER BY id
-        FOR UPDATE
-      `,
-    );
-    const pendingRows = rows.map((r) => ({ id: Number(r.id), expiresAt: new Date(r.expires_at) }));
-    if (pendingRows.length === 0) return;
-
-    const idList = sql.join(pendingRows.map((p) => sql`${p.id}::int`), sql`, `);
-    const itemRows = await queryRows<{ seat_id: number }>(
-      tdb,
-      sql`SELECT seat_id FROM order_items WHERE order_id IN (${idList})`,
-    );
-    await lockSeatsInOrder(tdb, itemRows.map((r) => Number(r.seat_id)));
-    const now = await readClockTimestamp(tdb);
-
-    for (const pending of pendingRows) {
-      await releaseLockedPendingOrder(tdb, pending, now);
-    }
-  });
 }

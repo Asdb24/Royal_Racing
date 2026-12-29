@@ -130,9 +130,9 @@ function measureRow(
     height,
     titleLines,
     subtitleLines,
-    unitText: formatInvoiceMoney(line.unitMinor, currency),
+    unitText: formatInvoiceMoney(line.unitMinor, currency, locale),
     qtyText: String(line.quantity),
-    amountText: formatInvoiceMoney(line.totalMinor, currency),
+    amountText: formatInvoiceMoney(line.totalMinor, currency, locale),
   };
 }
 
@@ -180,7 +180,7 @@ export function planInvoiceLayout(
   const reasonBlock = buildReasonBlock(invoice, locale, dividerY, measure, clean);
   const metaStartY = reasonBlock ? reasonBlock.y + reasonBlock.height + 16 : dividerY + 16;
   const firstTableY = metaStartY + 18 + maxMetaLines * LAYOUT_METRICS.bodyLineStep + 20;
-  const columns = resolveTableColumns(invoice, measure);
+  const columns = resolveTableColumns(invoice, locale, measure);
   const measuredRows = invoice.snapshot.lines.map((line) =>
     measureRow(line, locale, invoice.snapshot.totals.currency, measure, clean, columns.descW),
   );

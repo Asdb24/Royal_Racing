@@ -89,6 +89,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
   padding: 8px 14px;
   border: 3px double var(--color-finish);
   border-radius: 4px;
@@ -97,6 +98,9 @@
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: 0.04em;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   transform: rotate(-5deg);
 }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { formatMoneyMinor } from './format-money';
 import type { FullSeatMessages } from './labels';
 import type { CurrencyCode, SeatLocale, StandCode, StandSummary } from './types';
@@ -10,6 +11,7 @@ export interface BestSeatsPickerProps {
   currency: CurrencyCode;
   locale: SeatLocale;
   labels: FullSeatMessages['bestSeats'];
+  maxTickets?: number;
   submitting: boolean;
   message: { kind: 'error' | 'success'; text: string; suggestion?: string } | null;
   onSubmit: (input: {
@@ -25,6 +27,7 @@ export function BestSeatsPicker({
   currency,
   locale,
   labels,
+  maxTickets = DEFAULT_BOOKING_LIMITS.ticketsPerDay,
   submitting,
   message,
   onSubmit,
@@ -32,8 +35,9 @@ export function BestSeatsPicker({
   const idPrefix = useId();
   const reservedStands = stands.filter((s) => s.kind === 'reserved');
   const priceOptions = [...new Set(reservedStands.map((s) => s.priceMinor))].sort((a, b) => a - b);
+  const partyOptions = Array.from({ length: Math.max(1, maxTickets) }, (_, i) => i + 1);
 
-  const [count, setCount] = useState(2);
+  const [count, setCount] = useState(Math.min(2, partyOptions.length));
   const [maxPrice, setMaxPrice] = useState('');
   const [standCode, setStandCode] = useState('');
   const [wheelchair, setWheelchair] = useState(false);
@@ -73,7 +77,7 @@ export function BestSeatsPicker({
             onChange={(ev) => setCount(Number.parseInt(ev.target.value, 10))}
             className="min-h-[44px] w-full max-w-full rounded-[6px] border border-field bg-surface px-3 text-base text-ink"
           >
-            {[1, 2, 3, 4, 5, 6].map((n) => (
+            {partyOptions.map((n) => (
               <option key={n} value={n}>{n}</option>
             ))}
           </select>

@@ -2,6 +2,9 @@ export {
   listDeadJobs,
   retryDeadJob,
   type DeadOutboxJob,
+  type RefundLookupGateway,
+  type RefundLookupGatewayResult,
+  type RefundLookupRegistry,
   type RetryDeadJobResult,
 } from './dead-jobs';
 export { enqueue } from './enqueue';
@@ -17,7 +20,11 @@ export {
   retryDelayMinutesForAttempt,
   runOutbox,
 } from './run';
-export { sanitizeErrorMessage } from './sanitize-error';
+export {
+  collectSecretsToRedact,
+  sanitizeErrorMessage,
+  type SecretConfig,
+} from './sanitize-error';
 export type {
   EnqueueInput,
   OutboxHandler,

@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
@@ -9,17 +10,25 @@ import {
 } from 'drizzle-orm/pg-core';
 import { localeEnum, userRoleEnum } from './enums';
 
-export const users = pgTable('users', {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-  emailVerified: boolean().notNull().default(false),
-  image: text(),
-  role: userRoleEnum().notNull().default('customer'),
-  locale: localeEnum().notNull().default('en'),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
+export const users = pgTable(
+  'users',
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean().notNull().default(false),
+    image: text(),
+    role: userRoleEnum().notNull().default('customer'),
+    locale: localeEnum().notNull().default('en'),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('users_verified_admins_idx')
+      .on(table.id)
+      .where(sql`${table.role} = 'admin' AND ${table.emailVerified} = true`),
+  ],
+);
 
 export const sessions = pgTable(
   'sessions',

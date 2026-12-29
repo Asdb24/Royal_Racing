@@ -70,7 +70,7 @@
     "verified4": "Khi chuyển trang, tiêu điểm (focus) tự chuyển tới tiêu đề mới để trình đọc màn hình đọc tên trang.",
     "verified5": "Bảng tuỳ chọn ở chân trang cho phép phóng to chữ, bật tương phản mạnh hoặc tắt chuyển động. Lựa chọn được lưu bằng cookie nên khi tải lại trang không bị chớp đổi giao diện.",
     "limitsHeading": "Ngoại lệ và giới hạn hiện tại",
-    "limit1": "Ghế được giữ trong 10 phút để tránh bị giữ chỗ quá lâu. Đây là ngoại lệ đã biết của tiêu chí WCAG 2.2.3 (Không giới hạn thời gian). Hệ thống báo khi còn 2 phút và cho phép gia hạn thêm 10 phút, tối đa hai lần.",
+    "limit1": "Ghế được giữ trong {minutes} phút để tránh bị giữ chỗ quá lâu. Đây là ngoại lệ đã biết của tiêu chí WCAG 2.2.3 (Không giới hạn thời gian). Hệ thống báo khi còn 2 phút và cho phép gia hạn thêm {minutes} phút, tối đa {extensions} lần.",
     "limit2": "Hiện chúng tôi mới kiểm tra tự động bằng axe-core và Chromium. Chúng tôi chỉ công bố đạt chuẩn AAA đầy đủ sau khi có người khuyết tật kiểm thử thực tế với NVDA hoặc VoiceOver.",
     "backHome": "Trang chủ"
   },
@@ -80,7 +80,7 @@
     "heading": "Trợ giúp",
     "intro": "Mục Trợ giúp luôn nằm ở cùng một vị trí trên mọi trang để bạn dễ tìm lại bất cứ lúc nào.",
     "stepsHeading": "Quy trình mua vé",
-    "stepsBody": "Khi lịch mùa giải mở, bạn chọn ngày đua rồi xem trước góc nhìn từ từng ghế. Sau khi chọn chỗ, bạn xem lại toàn bộ đơn hàng trước khi thanh toán. Ghế được giữ 10 phút và có thể gia hạn.",
+    "stepsBody": "Khi lịch mùa giải mở, bạn chọn ngày đua rồi xem trước góc nhìn từ từng ghế. Sau khi chọn chỗ, bạn xem lại toàn bộ đơn hàng trước khi thanh toán. Ghế được giữ {minutes} phút và có thể gia hạn.",
     "displayHeading": "Chỉnh hiển thị cho dễ đọc",
     "displayBody": "Kéo xuống chân trang để chọn cỡ chữ, bật tương phản mạnh hoặc tắt chuyển động. Trình duyệt sẽ tự lưu lựa chọn này cho các lần xem sau.",
     "keyboardHeading": "Bàn phím và đổi ngôn ngữ",

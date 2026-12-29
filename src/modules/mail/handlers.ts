@@ -61,7 +61,7 @@ async function handleOrderPaidMail(deps: OutboxHandlerDeps, payload: Record<stri
   const attachments = await buildPaidOrderAttachments(deps, order, inv, ticketRows[0]);
   const content = orderPaidMail(order.locale, {
     name: order.userName, orderCode: order.code, invoiceNumber: inv?.number ?? '',
-    totalFormatted: formatInvoiceMoney(order.totalMinor, order.currency),
+    totalFormatted: formatInvoiceMoney(order.totalMinor, order.currency, order.locale),
     venueName: order.locale === 'ja' ? (order.venueNameJa ?? order.venueNameEn) : order.venueNameEn,
     raceDate: order.onDate, ticketCodes: ticketRows.map((t) => t.code), ticketsUrl: localeUrl(deps.siteUrl, order.locale, '/tickets'),
   });
@@ -75,7 +75,7 @@ async function handleLateRefundMail(deps: OutboxHandlerDeps, payload: Record<str
   if (!order) return;
   const currency = payload.currency === 'JPY' ? 'JPY' : 'USD';
   const content = lateRefundMail(order.locale, {
-    name: order.userName, orderCode: order.code, amountFormatted: formatInvoiceMoney(Number(payload.amountMinor), currency),
+    name: order.userName, orderCode: order.code, amountFormatted: formatInvoiceMoney(Number(payload.amountMinor), currency, order.locale),
     reason: typeof payload.reason === 'string' ? payload.reason : 'seats_taken', ordersUrl: localeUrl(deps.siteUrl, order.locale, `/orders/${order.code}`),
   });
   await deps.mailer.send({ to: order.userEmail, ...content });
@@ -102,7 +102,7 @@ async function handleTicketCancelledMail(deps: OutboxHandlerDeps, payload: Recor
   const currency = payload.currency === 'JPY' ? 'JPY' : 'USD';
   const content = ticketCancelledMail(order.locale, {
     name: order.userName, orderCode: order.code, ticketCode: String(payload.ticketCode ?? ''),
-    refundFormatted: formatInvoiceMoney(Number(payload.refundMinor ?? 0), currency), adjustmentNumber, ticketsUrl: localeUrl(deps.siteUrl, order.locale, '/tickets'),
+    refundFormatted: formatInvoiceMoney(Number(payload.refundMinor ?? 0), currency, order.locale), adjustmentNumber, ticketsUrl: localeUrl(deps.siteUrl, order.locale, '/tickets'),
   });
   await deps.mailer.send({ to: order.userEmail, ...content, attachments });
 }

@@ -6,6 +6,7 @@ import {
   evaluateRaceDayOpen,
   isPositiveInt4,
   loadStandPrices,
+  lockOpenPaymentsForOrder,
   lockPendingOrder,
   lockRaceDayForShare,
   lockSeatsInOrder,
@@ -99,6 +100,8 @@ async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder
     throw new RollbackError<HoldError>({ code: 'EMAIL_NOT_VERIFIED' });
   }
   const pending = await lockPendingOrder(tdb, input.userId);
+  // Canonical lock order: race_days -> users -> orders -> payments -> seats
+  const openPayments = pending ? await lockOpenPaymentsForOrder(tdb, pending.id) : [];
   const lockedSeats = await lockSeatsInOrder(tdb, [...(pending?.seatIds ?? []), ...input.seatIds]);
   const now = await readClockTimestamp(tdb);
   const limits = await getLimits(tdb);
@@ -113,7 +116,7 @@ async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder
     input.seatIds,
     lockedSeats,
   );
-  await releaseLockedPendingOrder(tdb, pending, now);
+  await releaseLockedPendingOrder(tdb, pending, now, openPayments);
   if (!(await checkOrderRateLimit(tdb, input.userId, now))) {
     throw new RollbackError<HoldError>({ code: 'TOO_MANY_REQUESTS' });
   }

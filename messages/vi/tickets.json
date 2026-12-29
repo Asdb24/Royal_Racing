@@ -70,6 +70,14 @@
       "errorTooLate": "Đã quá hạn tự huỷ vé.",
       "errorRaceDayCancelled": "Ngày đua đã bị huỷ nên hệ thống tự hoàn 100%.",
       "errorNotFound": "Không tìm thấy vé này."
+    },
+    "cancelPage": {
+      "metaTitle": "Huỷ vé | Royal Racing",
+      "heading": "Huỷ vé {code}",
+      "backToTickets": "Quay lại vé của tôi",
+      "venueDateLine": "{venue}, {date}",
+      "conditionsHeading": "Điều kiện hoàn tiền",
+      "cannotCancelHeading": "Không thể huỷ vé này"
     }
   }
 }

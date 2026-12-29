@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/money';
 import type { Currency, Locale } from '../snapshot';
 
 const EN_MONTHS = [
@@ -15,24 +16,12 @@ const VI_WEEKDAYS = [
   'Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy',
 ] as const;
 
-function groupDigits(digits: string): string {
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
-export function formatInvoiceMoney(minor: number, currency: Currency): string {
-  if (!Number.isSafeInteger(minor)) {
-    throw new RangeError('minor must be a safe integer');
-  }
-  const big = BigInt(minor);
-  const sign = big < 0n ? '-' : '';
-  const abs = big < 0n ? -big : big;
-
-  if (currency === 'JPY') {
-    return `${sign}¥${groupDigits(abs.toString())}`;
-  }
-  const whole = abs / 100n;
-  const cents = (abs % 100n).toString().padStart(2, '0');
-  return `${sign}$${groupDigits(whole.toString())}.${cents}`;
+export function formatInvoiceMoney(
+  minor: number,
+  currency: Currency,
+  locale: Locale = 'en',
+): string {
+  return formatMoney(minor, currency, locale);
 }
 
 export function formatInvoiceDate(date: Date, locale: Locale): string {

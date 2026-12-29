@@ -64,33 +64,37 @@ async function readBoundedBody(request: Request, maxBytes: number): Promise<stri
   return Buffer.concat(chunks, totalBytes).toString('utf8');
 }
 
+function jsonNoStore(body: unknown, status: number): NextResponse {
+  return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+}
+
 export async function POST(request: Request): Promise<NextResponse> {
   if (!secretsMatch(readRevalidateSecret(), request.headers.get('x-revalidate-secret'))) {
-    return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    return jsonNoStore({ error: 'forbidden' }, 403);
   }
 
   const raw = await readBoundedBody(request, MAX_BODY_BYTES);
   if (raw === null) {
-    return NextResponse.json({ error: 'payload_too_large' }, { status: 413 });
+    return jsonNoStore({ error: 'payload_too_large' }, 413);
   }
 
   let body: unknown = {};
   if (raw.trim().length > 0) {
     if (!isJsonContentType(request.headers.get('content-type'))) {
-      return NextResponse.json({ error: 'unsupported_media_type' }, { status: 415 });
+      return jsonNoStore({ error: 'unsupported_media_type' }, 415);
     }
     try {
       body = JSON.parse(raw);
     } catch {
-      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
+      return jsonNoStore({ error: 'invalid_json' }, 400);
     }
   }
 
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: 'invalid_tags' }, { status: 400 });
+    return jsonNoStore({ error: 'invalid_tags' }, 400);
   }
 
   const revalidated = revalidateContentTags(parsed.data.tags);
-  return NextResponse.json({ revalidated }, { status: 200 });
+  return jsonNoStore({ revalidated }, 200);
 }

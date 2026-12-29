@@ -176,15 +176,24 @@ it('splits and validates optional TRUSTED_PROXIES entries', () => {
   }
 });
 
-it('trims REVALIDATE_SECRET and treats blank or whitespace-only as undefined', () => {
+it('trims REVALIDATE_SECRET, rejects short/placeholder/duplicate values, and treats blank as undefined', () => {
+  const validReval = 'r'.repeat(32);
   expect(
-    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: '  my-secret  ' }).REVALIDATE_SECRET,
-  ).toBe('my-secret');
+    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: `  ${validReval}  ` }).REVALIDATE_SECRET,
+  ).toBe(validReval);
   expect(
-    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: '   ' })
-      .REVALIDATE_SECRET,
+    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: '   ' }).REVALIDATE_SECRET,
   ).toBeUndefined();
-  expect(readRevalidateSecret({ REVALIDATE_SECRET: '  tok  ' })).toBe('tok');
+  expect(() => parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: 'short' })).toThrow(/REVALIDATE_SECRET/);
+  expect(() =>
+    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: 'change-me-0123456789abcdefghijkl' }),
+  ).toThrow(/REVALIDATE_SECRET/);
+  expect(() =>
+    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: SECRETS.AUTH_SECRET }),
+  ).toThrow(/REVALIDATE_SECRET.*distinct/i);
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: `  ${validReval}  ` })).toBe(validReval);
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: '  tok  ' })).toBeUndefined();
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: validReval, AUTH_SECRET: validReval })).toBeUndefined();
   expect(readRevalidateSecret({ REVALIDATE_SECRET: '   ' })).toBeUndefined();
   expect(readRevalidateSecret({})).toBeUndefined();
 });

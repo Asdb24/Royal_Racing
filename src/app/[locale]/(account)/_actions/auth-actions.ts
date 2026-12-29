@@ -1,9 +1,13 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { getTranslations } from 'next-intl/server';
+import { db } from '@/db/client';
 import { env } from '@/env';
 import { localizedPath } from '@/i18n/paths';
+import { handleDuplicateSignUp } from '@/modules/identity';
+import { createSmtpMailer } from '@/modules/mail';
 import { callAuthApi } from './auth-bridge';
 import { buildVerifyCallbackUrl, resolvePostAuthPath } from './next-target';
 import {
@@ -34,13 +38,24 @@ function collectPasswordErrors(
   tErr: Awaited<ReturnType<typeof getTranslations<'account.errors'>>>,
 ): FormFieldError[] {
   if (password.length === 0) return [{ fieldId, message: tErr('passwordRequired') }];
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    return [{ fieldId, message: tErr('passwordTooShort') }];
-  }
-  if (password.length > MAX_PASSWORD_LENGTH) {
-    return [{ fieldId, message: tErr('passwordTooLong') }];
-  }
+  if (password.length < MIN_PASSWORD_LENGTH) return [{ fieldId, message: tErr('passwordTooShort') }];
+  if (password.length > MAX_PASSWORD_LENGTH) return [{ fieldId, message: tErr('passwordTooLong') }];
   return [];
+}
+
+function redirectToVerify(locale: ReturnType<typeof readLocale>, rawNext: string): never {
+  const params = new URLSearchParams({ sent: '1' });
+  if (rawNext) params.set('next', resolvePostAuthPath(rawNext, locale));
+  redirect(`${localizedPath(locale, '/verify')}?${params.toString()}`);
+}
+
+function rateLimitedState(
+  prev: AccountActionState,
+  tErr: Awaited<ReturnType<typeof getTranslations<'account.errors'>>>,
+  retryAfterSeconds: number | null,
+  values?: AccountActionState['values'],
+): AccountActionState {
+  return makeErrorState(prev, [{ message: tErr('rateLimited', { seconds: retryAfterSeconds ?? 60 }) }], values);
 }
 
 export async function signInAction(
@@ -57,34 +72,15 @@ export async function signInAction(
 
   const errors: FormFieldError[] = [];
   if (!email) errors.push({ fieldId: 'signin-email', message: tErr('emailRequired') });
-  else if (!isValidEmail(email)) {
-    errors.push({ fieldId: 'signin-email', message: tErr('emailInvalid') });
-  }
+  else if (!isValidEmail(email)) errors.push({ fieldId: 'signin-email', message: tErr('emailInvalid') });
   if (!password) errors.push({ fieldId: 'signin-password', message: tErr('passwordRequired') });
   if (errors.length > 0) return makeErrorState(prev, errors, values);
 
-  const res = await callAuthApi('/sign-in/email', {
-    method: 'POST',
-    body: { email, password },
-  });
-
-  if (res.status === 200) {
-    redirect(resolvePostAuthPath(rawNext, locale));
-  }
-  if (res.status === 429) {
-    return makeErrorState(
-      prev,
-      [{ message: tErr('rateLimited', { seconds: res.retryAfterSeconds ?? 60 }) }],
-      values,
-    );
-  }
+  const res = await callAuthApi('/sign-in/email', { method: 'POST', body: { email, password } });
+  if (res.status === 200) redirect(resolvePostAuthPath(rawNext, locale));
+  if (res.status === 429) return rateLimitedState(prev, tErr, res.retryAfterSeconds, values);
   if (res.status === 403 && readErrorCode(res.data) === 'EMAIL_NOT_VERIFIED') {
-    return makeErrorState(
-      prev,
-      [{ message: tErr('emailNotVerified') }],
-      values,
-      email,
-    );
+    return makeErrorState(prev, [{ message: tErr('emailNotVerified') }], values, email);
   }
   if (res.status === 400 && readErrorCode(res.data) === 'PASSWORD_TOO_LONG') {
     return makeErrorState(prev, [{ fieldId: 'signin-password', message: tErr('passwordTooLong') }], values);
@@ -108,39 +104,28 @@ export async function signUpAction(
 
   const errors: FormFieldError[] = [];
   if (!name) errors.push({ fieldId: 'signup-name', message: tErr('nameRequired') });
-  else if ([...name].length > MAX_NAME_LENGTH) {
-    errors.push({ fieldId: 'signup-name', message: tErr('nameTooLong') });
-  }
+  else if ([...name].length > MAX_NAME_LENGTH) errors.push({ fieldId: 'signup-name', message: tErr('nameTooLong') });
   if (!email) errors.push({ fieldId: 'signup-email', message: tErr('emailRequired') });
-  else if (!isValidEmail(email)) {
-    errors.push({ fieldId: 'signup-email', message: tErr('emailInvalid') });
-  }
+  else if (!isValidEmail(email)) errors.push({ fieldId: 'signup-email', message: tErr('emailInvalid') });
   errors.push(...collectPasswordErrors(password, 'signup-password', tErr));
   if (errors.length > 0) return makeErrorState(prev, errors, values);
 
   const res = await callAuthApi('/sign-up/email', {
     method: 'POST',
-    body: {
-      name,
-      email,
-      password,
-      locale,
-      callbackURL: buildVerifyCallbackUrl(locale, rawNext),
-    },
+    body: { name, email, password, locale, callbackURL: buildVerifyCallbackUrl(locale, rawNext) },
   });
-
-  if (res.status === 200) {
-    const params = new URLSearchParams({ sent: '1' });
-    if (rawNext) params.set('next', resolvePostAuthPath(rawNext, locale));
-    redirect(`${localizedPath(locale, '/verify')}?${params.toString()}`);
-  }
-  if (res.status === 429) {
-    return makeErrorState(
-      prev,
-      [{ message: tErr('rateLimited', { seconds: res.retryAfterSeconds ?? 60 }) }],
-      values,
+  if (res.status === 200) redirectToVerify(locale, rawNext);
+  const errorCode = readErrorCode(res.data);
+  if ((res.status === 400 || res.status === 422) && errorCode?.startsWith('USER_ALREADY_EXISTS')) {
+    const cfg = env();
+    await handleDuplicateSignUp(
+      db(),
+      { mailer: createSmtpMailer({ smtpUrl: cfg.SMTP_URL, from: cfg.MAIL_FROM }), background: (work) => after(() => work) },
+      { email, password, siteUrl: cfg.SITE_URL },
     );
+    redirectToVerify(locale, rawNext);
   }
+  if (res.status === 429) return rateLimitedState(prev, tErr, res.retryAfterSeconds, values);
   return makeErrorState(prev, [{ message: tErr('genericError') }], values);
 }
 
@@ -157,28 +142,14 @@ export async function resendVerificationAction(
   const values = { email: rawEmail.trim() };
 
   if (!email) return makeErrorState(prev, [{ fieldId: 'verify-email', message: tErr('emailRequired') }], values);
-  if (!isValidEmail(email)) {
-    return makeErrorState(prev, [{ fieldId: 'verify-email', message: tErr('emailInvalid') }], values);
-  }
+  if (!isValidEmail(email)) return makeErrorState(prev, [{ fieldId: 'verify-email', message: tErr('emailInvalid') }], values);
 
   const res = await callAuthApi('/send-verification-email', {
     method: 'POST',
-    body: {
-      email,
-      callbackURL: buildVerifyCallbackUrl(locale, rawNext),
-    },
+    body: { email, callbackURL: buildVerifyCallbackUrl(locale, rawNext) },
   });
-
-  if (res.status === 429) {
-    return makeErrorState(
-      prev,
-      [{ message: tErr('rateLimited', { seconds: res.retryAfterSeconds ?? 60 }) }],
-      values,
-    );
-  }
-  if (res.status >= 500) {
-    return makeErrorState(prev, [{ message: tErr('genericError') }], values);
-  }
+  if (res.status === 429) return rateLimitedState(prev, tErr, res.retryAfterSeconds, values);
+  if (res.status >= 500) return makeErrorState(prev, [{ message: tErr('genericError') }], values);
   return makeSuccessState(prev, tVerify('resendSuccess'), values);
 }
 
@@ -194,28 +165,14 @@ export async function forgotPasswordAction(
   const values = { email: rawEmail.trim() };
 
   if (!email) return makeErrorState(prev, [{ fieldId: 'forgot-email', message: tErr('emailRequired') }], values);
-  if (!isValidEmail(email)) {
-    return makeErrorState(prev, [{ fieldId: 'forgot-email', message: tErr('emailInvalid') }], values);
-  }
+  if (!isValidEmail(email)) return makeErrorState(prev, [{ fieldId: 'forgot-email', message: tErr('emailInvalid') }], values);
 
   const res = await callAuthApi('/request-password-reset', {
     method: 'POST',
-    body: {
-      email,
-      redirectTo: `${env().SITE_URL}${localizedPath(locale, '/reset')}`,
-    },
+    body: { email, redirectTo: `${env().SITE_URL}${localizedPath(locale, '/reset')}` },
   });
-
-  if (res.status === 429) {
-    return makeErrorState(
-      prev,
-      [{ message: tErr('rateLimited', { seconds: res.retryAfterSeconds ?? 60 }) }],
-      values,
-    );
-  }
-  if (res.status >= 500) {
-    return makeErrorState(prev, [{ message: tErr('genericError') }], values);
-  }
+  if (res.status === 429) return rateLimitedState(prev, tErr, res.retryAfterSeconds, values);
+  if (res.status >= 500) return makeErrorState(prev, [{ message: tErr('genericError') }], values);
   return makeSuccessState(prev, tForgot('sentBody'), values);
 }
 
@@ -228,24 +185,12 @@ export async function resetPasswordAction(
   const token = readFormString(formData, 'token').trim();
   const newPassword = readFormString(formData, 'newPassword');
 
-  if (!token) {
-    return makeErrorState(prev, [{ message: tErr('invalidToken') }]);
-  }
+  if (!token) return makeErrorState(prev, [{ message: tErr('invalidToken') }]);
   const pwErrors = collectPasswordErrors(newPassword, 'reset-password', tErr);
   if (pwErrors.length > 0) return makeErrorState(prev, pwErrors);
 
-  const res = await callAuthApi('/reset-password', {
-    method: 'POST',
-    body: { token, newPassword },
-  });
-
-  if (res.status === 200) {
-    redirect(`${localizedPath(locale, '/sign-in')}?reset=1`);
-  }
-  if (res.status === 429) {
-    return makeErrorState(prev, [
-      { message: tErr('rateLimited', { seconds: res.retryAfterSeconds ?? 60 }) },
-    ]);
-  }
+  const res = await callAuthApi('/reset-password', { method: 'POST', body: { token, newPassword } });
+  if (res.status === 200) redirect(`${localizedPath(locale, '/sign-in')}?reset=1`);
+  if (res.status === 429) return rateLimitedState(prev, tErr, res.retryAfterSeconds);
   return makeErrorState(prev, [{ message: tErr('invalidToken') }]);
 }
