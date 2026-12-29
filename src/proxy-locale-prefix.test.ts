@@ -40,7 +40,7 @@ describe('proxy with the real next-intl middleware', () => {
   it('drops internal headers a visitor sends to /api', async () => {
     const response = await proxy(
       new NextRequest('http://localhost:3170/api/nonexistent', {
-        headers: { 'x-nonce': 'spoofed', 'x-rr-locale': 'ja', 'x-rr-search': 'evil=1', accept: 'text/html' },
+        headers: { 'x-nonce': 'spoofed', 'x-next-intl-locale': 'ja', 'x-rr-locale': 'ja', 'x-rr-search': 'evil=1', accept: 'text/html' },
       }),
     );
     const kept = (response.headers.get('x-middleware-override-headers') ?? '').split(',');

@@ -10,12 +10,12 @@ const FOUND = [{ ok: 1 }];
 
 async function load() {
   vi.resetModules();
-  const [{ entityExistsForPath }, cache] = await Promise.all([
+  const [{ entityExistsForPath, MAX_RUNNING_QUERIES }, cache] = await Promise.all([
     import('./entity-exists'),
     import('./entity-exists-cache'),
   ]);
   cache.clearEntityExistsCache();
-  return { entityExistsForPath, cache };
+  return { entityExistsForPath, MAX_RUNNING_QUERIES, cache };
 }
 
 beforeEach(() => {
@@ -89,6 +89,42 @@ describe('entityExistsForPath', () => {
     limitMock.mockResolvedValue([]);
     await vi.advanceTimersByTimeAsync(5_001);
     expect(await entityExistsForPath('/jockeys/nobody')).toBe(false);
+  });
+});
+
+describe('entityExistsForPath under load', () => {
+  it('runs a few queries at a time, counting the ones nobody waits for any more', async () => {
+    const { entityExistsForPath, MAX_RUNNING_QUERIES } = await load();
+    const settle: ((rows: unknown[]) => void)[] = [];
+    limitMock.mockImplementation(() => new Promise((resolve) => { settle.push(resolve); }));
+    const scan = Array.from({ length: 25 }, (_, i) => entityExistsForPath(`/venues/scan-${i}`));
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect((await Promise.all(scan)).every(Boolean)).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(MAX_RUNNING_QUERIES);
+
+    await vi.advanceTimersByTimeAsync(5_001);
+    expect(await entityExistsForPath('/venues/scan-30')).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(MAX_RUNNING_QUERIES);
+
+    for (const answer of settle) answer([]);
+    await vi.advanceTimersByTimeAsync(0);
+    limitMock.mockResolvedValue([]);
+    expect(await entityExistsForPath('/venues/scan-31')).toBe(false);
+  });
+
+  it('asks again when the catalogue changed while a query was running', async () => {
+    const { entityExistsForPath, cache } = await load();
+    let answerOld: (rows: unknown[]) => void = () => {};
+    limitMock.mockReturnValueOnce(new Promise((resolve) => { answerOld = resolve; }));
+    const before = entityExistsForPath('/horses/newcomer');
+    await vi.advanceTimersByTimeAsync(0);
+
+    cache.clearEntityExistsCache();
+    expect(await entityExistsForPath('/horses/newcomer')).toBe(true);
+    answerOld([]);
+    expect(await before).toBe(false);
+    expect(await entityExistsForPath('/horses/newcomer')).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(2);
   });
 });
 

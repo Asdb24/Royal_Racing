@@ -303,9 +303,21 @@ describe('display-prefs-store ordering between tabs (UI-1 / UI-5 / UI-6)', () =>
     const notified = vi.fn();
     const unsub = store.subscribeDisplayPrefs(notified);
     store.updateDisplayPrefs({ motion: 'off' });
+    expect(mutationQueued).toBe(false);
     await Promise.resolve();
     expect(notified).toHaveBeenCalledTimes(1);
-    expect(mutationQueued).toBe(false);
+    unsub();
+  });
+
+  it('leaves the cookie alone when the second copy of a change arrives late', async () => {
+    const store = await import('./display-prefs-store');
+    const unsub = store.subscribeDisplayPrefs(() => {});
+    const change = motionFrom(100, 'other');
+    receive(change);
+    const newer = `rr_prefs=${encodeURIComponent('size=normal&contrast=high&motion=off')}`;
+    cookieValue = newer;
+    receive(change);
+    expect(cookieValue).toBe(newer);
     unsub();
   });
 });
