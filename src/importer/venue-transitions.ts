@@ -112,10 +112,15 @@ async function findOpenDaysIssue(
   cur: ExistingVenue,
   nowIso: string,
   seasonCtx?: VenueTransitionSeasonCtx,
+  excludeDayIds?: readonly number[],
 ): Promise<VenueTransitionIssue | null> {
   if (cur.status === r.status || (r.status !== 'closed' && r.status !== 'suspended')) return null;
   const cutoff = raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso);
-  const departing = seasonCtx ? findDepartingFutureOpenDayIds(r.slug, cutoff, seasonCtx) : [];
+  const departing = excludeDayIds
+    ? [...excludeDayIds]
+    : seasonCtx
+      ? findDepartingFutureOpenDayIds(r.slug, cutoff, seasonCtx)
+      : [];
   const count = await countFutureOpenDays(db, cur.id, cutoff, departing);
   if (count === 0) return null;
   return { code: 'VENUE_HAS_FUTURE_OPEN_DAYS', venueSlug: r.slug, targetStatus: r.status, count };
@@ -167,11 +172,12 @@ export async function assertNoFutureOpenDays(
   venuePlan: VenuePlan,
   existing: ExistingVenues,
   nowIso: string,
+  excludeDayIds?: readonly number[],
 ): Promise<void> {
   const issues: LineVenueTransitionIssue[] = [];
   for (const { line, data } of venuePlan.toWrite) {
     const cur = existing.bySlug.get(data.slug);
-    const issue = cur ? await findOpenDaysIssue(db, data, cur, nowIso) : null;
+    const issue = cur ? await findOpenDaysIssue(db, data, cur, nowIso, undefined, excludeDayIds) : null;
     if (issue) issues.push({ line, issue });
   }
   throwVenueTransitionIssues(issues);

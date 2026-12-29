@@ -71,6 +71,15 @@ function snapshotsMatch(
   return true;
 }
 
+async function stopSelling(tdb: Db, raceDayId: number, status: RaceDayStatus): Promise<void> {
+  // A resumed cancellation changes nothing on the day, so open admin forms stay valid.
+  const version = status === 'cancelled' ? {} : { version: sql`${raceDays.version} + 1` };
+  await tdb
+    .update(raceDays)
+    .set({ status: 'cancelled', gateOpen: false, ...version })
+    .where(eq(raceDays.id, raceDayId));
+}
+
 async function beginCancelRaceDayTx(
   tdb: Db,
   actor: Viewer | null,
@@ -114,10 +123,7 @@ async function beginCancelRaceDayTx(
     }
   }
 
-  await tdb
-    .update(raceDays)
-    .set({ status: 'cancelled', gateOpen: false })
-    .where(eq(raceDays.id, Number(row.id)));
+  await stopSelling(tdb, Number(row.id), row.status);
   await recordAudit(tdb, {
     actorId: auth.value.id,
     action: 'race_day.cancel_start',

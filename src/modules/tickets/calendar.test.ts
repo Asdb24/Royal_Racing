@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ticketCalendar, type CalendarTicket } from './calendar';
 
 const derbyTicket: CalendarTicket = {
@@ -30,18 +30,38 @@ function unfoldIcs(ics: string): string {
 }
 
 describe('ticketCalendar core RFC 5545 output', () => {
-  it('contains exact UTC DTSTART required by the plan', () => {
-    const ics = ticketCalendar(derbyTicket, 'ja');
+  it('contains exact UTC DTSTART required by the plan and DTSTAMP/SEQUENCE from generation time', () => {
+    const generatedAt = new Date('2026-12-30T01:00:00.000Z');
+    const ics = ticketCalendar({ ...derbyTicket, generatedAt }, 'ja');
     expect(ics).toContain('DTSTART:20270501T150000Z');
     expect(ics).toContain('DTEND:20270501T170000Z');
-    expect(ics).toContain('DTSTAMP:20270501T150000Z');
+    expect(ics).toContain('DTSTAMP:20261230T010000Z');
+    expect(ics).toMatch(/SEQUENCE:\d+\r\n/);
     expect(ics).toContain('UID:ticket-T-DERBY0001@royal-racing.example');
   });
 
-  it('uses CRLF line endings and deterministic output', () => {
-    const first = ticketCalendar(derbyTicket, 'en');
-    const second = ticketCalendar(derbyTicket, 'en');
+  it('uses current clock for DTSTAMP and increases SEQUENCE when generated later', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-30T01:00:00.000Z'));
+      const earlier = ticketCalendar(derbyTicket, 'en');
+      vi.setSystemTime(new Date('2026-12-30T02:00:00.000Z'));
+      const later = ticketCalendar(derbyTicket, 'en');
+      const seq = (ics: string) => Number(ics.match(/SEQUENCE:(\d+)/)?.[1]);
+      expect(earlier).toContain('DTSTAMP:20261230T010000Z');
+      expect(later).toContain('DTSTAMP:20261230T020000Z');
+      expect(seq(later)).toBeGreaterThan(seq(earlier));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('uses CRLF line endings and deterministic output for the same generatedAt', () => {
+    const generatedAt = new Date('2026-12-30T01:00:00.000Z');
+    const first = ticketCalendar({ ...derbyTicket, generatedAt, sequence: 3 }, 'en');
+    const second = ticketCalendar({ ...derbyTicket, generatedAt, sequence: 3 }, 'en');
     expect(first).toBe(second);
+    expect(first).toContain('SEQUENCE:3\r\n');
     expect(first).toMatch(/^BEGIN:VCALENDAR\r\n/);
     expect(first).toMatch(/END:VCALENDAR\r\n$/);
     const bareLf = first.replace(/\r\n/g, '');
@@ -189,6 +209,15 @@ describe('ticketCalendar input validation', () => {
     ).toThrow(RangeError);
     expect(() =>
       ticketCalendar({ ...derbyTicket, code: '\r\n' }, 'en'),
+    ).toThrow(RangeError);
+    expect(() =>
+      ticketCalendar({ ...derbyTicket, generatedAt: new Date(NaN) }, 'en'),
+    ).toThrow(RangeError);
+    expect(() =>
+      ticketCalendar({ ...derbyTicket, sequence: -1 }, 'en'),
+    ).toThrow(RangeError);
+    expect(() =>
+      ticketCalendar({ ...derbyTicket, sequence: 1.5 }, 'en'),
     ).toThrow(RangeError);
   });
 });

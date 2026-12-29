@@ -1,12 +1,14 @@
 import { and, asc, eq, or, sql, type SQL } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { getPgErrorCode } from '@/db/error';
+import { isPgId } from '@/db/int4';
 import { escapeLikePattern } from '@/db/like';
-import { venues } from '@/db/schema';
+import { raceDays, raceDayStands, venues } from '@/db/schema';
 import { normalizeSearchText } from '@/db/text';
 import { lockImporter } from '@/importer/lock';
-import { venueRowSchema, type VenueRow } from '@/importer/rows';
+import { venueRowSchema } from '@/importer/rows';
 import { recalculateVenueTimezones } from '@/importer/timezone-recalc';
+import { isVenueCurrencyFkError } from '@/importer/venue-currency-fk';
 import { validateVenueTransitions } from '@/importer/venue-transitions';
 import { readVenues, writeVenues } from '@/importer/venues';
 import type { Result, Viewer } from '@/modules/identity';
@@ -25,56 +27,14 @@ import {
   type VenueStatus,
 } from './types';
 import { loadVenueEventRowsByVenueId } from './venue-events';
+import {
+  buildVenueRowFromDb,
+  normalizeParsedVenue,
+  toVenueComparable,
+  toVenueRowValues,
+} from './venue-mappers';
 
 const PAGE_SIZE = 25;
-
-function toVenueComparable(v: AdminVenueRow | VenueRow): Record<string, unknown> {
-  if ('nameEn' in v) {
-    return {
-      nameEn: v.nameEn, nameJa: v.nameJa, country: v.country, region: v.region,
-      timezone: v.timezone, lat: v.lat, lng: v.lng, surface: v.surface,
-      direction: v.direction, disciplines: v.disciplines, organiser: v.organiser,
-      status: v.status, circumferenceM: v.circumferenceM, sourceUrl: v.sourceUrl,
-    };
-  }
-  return {
-    nameEn: v.name_en, nameJa: v.name_ja, country: v.country, region: v.region,
-    timezone: v.timezone, lat: v.lat, lng: v.lng, surface: v.surface,
-    direction: v.direction, disciplines: v.discipline, organiser: v.organiser,
-    status: v.status, circumferenceM: v.circumference_m, sourceUrl: v.source_url,
-  };
-}
-
-function normalizeParsedVenue(v: VenueRow): VenueRow {
-  const nameJa = v.name_ja === null ? null : normalizeSearchText(v.name_ja);
-  return {
-    ...v,
-    name_en: normalizeSearchText(v.name_en),
-    name_ja: nameJa && nameJa.length > 0 ? nameJa : null,
-    region: normalizeSearchText(v.region),
-  };
-}
-
-function toVenueRowValues(r: VenueRow) {
-  return {
-    slug: r.slug, nameEn: r.name_en, nameJa: r.name_ja, country: r.country,
-    region: r.region, timezone: r.timezone, lat: r.lat, lng: r.lng,
-    surface: r.surface, direction: r.direction, disciplines: r.discipline,
-    organiser: r.organiser, status: r.status, circumferenceM: r.circumference_m,
-    sourceUrl: r.source_url,
-  };
-}
-
-function buildVenueRowFromDb(row: typeof venues.$inferSelect): AdminVenueRow {
-  return {
-    id: row.id, slug: row.slug, nameEn: row.nameEn, nameJa: row.nameJa,
-    country: row.country, region: row.region, timezone: row.timezone,
-    lat: row.lat, lng: row.lng, surface: row.surface, direction: row.direction,
-    disciplines: row.disciplines, organiser: row.organiser, status: row.status,
-    circumferenceM: row.circumferenceM, sourceUrl: row.sourceUrl,
-    version: row.version, editedByAdminAt: row.editedByAdminAt,
-  };
-}
 
 export async function listAdminVenues(
   db: Db,
@@ -166,13 +126,14 @@ export async function createAdminVenue(
   }
 }
 
-/** A new time zone moves the race days and a new status depends on them. Other edits leave them alone. */
+/** A new time zone moves the race days, and a new status or country depends on them. Other edits leave them alone. */
 async function lockRaceDaysOfChangedVenue(tdb: Db, id: number, input: VenueRawInput): Promise<void> {
   await tdb.execute(sql`
     SELECT rd.id FROM race_days rd
     WHERE rd.status <> 'finished' AND rd.venue_id = (
       SELECT v.id FROM venues v
-      WHERE v.id = ${id}::int AND (v.timezone <> ${input.timezone.trim()} OR v.status::text <> ${input.status.trim()})
+      WHERE v.id = ${id}::int
+        AND (v.timezone <> ${input.timezone.trim()} OR v.status::text <> ${input.status.trim()} OR v.country::text <> ${input.country.trim()})
     )
     ORDER BY rd.id FOR UPDATE
   `);
@@ -230,6 +191,34 @@ async function runUpdateVenueTx(
   return buildVenueRowFromDb(saved!);
 }
 
+async function buildVenueCurrencyConflict(
+  db: Db,
+  id: number,
+  targetCountry: string,
+): Promise<ContentMutationError<AdminVenueRow>> {
+  const [cur] = await db
+    .select({ slug: venues.slug, country: venues.country })
+    .from(venues)
+    .where(eq(venues.id, id));
+  const [standCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(raceDayStands)
+    .innerJoin(raceDays, eq(raceDayStands.raceDayId, raceDays.id))
+    .where(eq(raceDays.venueId, id));
+  const fromCountry: Country = cur?.country ?? 'JP';
+  const toCountry: Country = targetCountry.trim() === 'US' ? 'US' : 'JP';
+  return {
+    code: 'TRANSITION_BLOCKED',
+    reasons: [{
+      code: 'VENUE_COUNTRY_HAS_PRICED_STANDS',
+      venueSlug: cur?.slug ?? String(id),
+      fromCountry,
+      toCountry,
+      count: Math.max(1, Number(standCount?.count ?? 0)),
+    }],
+  };
+}
+
 export async function updateAdminVenue(
   db: Db,
   actor: Viewer | null,
@@ -237,10 +226,14 @@ export async function updateAdminVenue(
 ): Promise<Result<AdminVenueRow, ContentMutationError<AdminVenueRow>>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
+  if (!isPgId(params.id)) return { ok: false, error: 'NOT_FOUND' };
   try {
     return { ok: true, value: await db.transaction((tx) => runUpdateVenueTx(tx as unknown as Db, actor, params)) };
   } catch (err) {
     if (err instanceof ContentRollbackError) return { ok: false, error: err.payload };
+    if (isVenueCurrencyFkError(err)) {
+      return { ok: false, error: await buildVenueCurrencyConflict(db, params.id, params.input.country) };
+    }
     throw err;
   }
 }

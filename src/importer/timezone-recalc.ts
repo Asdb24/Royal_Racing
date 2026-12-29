@@ -31,7 +31,7 @@ export async function recalculateVenueTimezones(
       UPDATE race_days
       SET first_race_at = (first_race_at AT TIME ZONE ${change.oldTimezone}) AT TIME ZONE ${change.newTimezone}
       WHERE venue_id = ${venue.id}::int
-        AND status <> 'finished'
+        AND status NOT IN ('finished', 'cancelled')
         AND on_date >= ${cutoff}::date
     `);
 
@@ -41,7 +41,7 @@ export async function recalculateVenueTimezones(
       FROM race_days
       WHERE races.race_day_id = race_days.id
         AND race_days.venue_id = ${venue.id}::int
-        AND race_days.status <> 'finished'
+        AND race_days.status NOT IN ('finished', 'cancelled')
         AND race_days.on_date >= ${cutoff}::date
         AND races.starts_at IS NOT NULL
     `);

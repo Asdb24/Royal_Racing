@@ -187,3 +187,22 @@ describe('IMP-1: correcting the timezone without a season file', () => {
     await expect(assertNoFutureOpenDays(db, plan, existing, nowIso)).rejects.toThrow(/1 ngày đua on_sale/);
   });
 });
+
+describe('F14: cancelled race days during timezone correction', () => {
+  it('skips cancelled race days and their races when a venue timezone changes', async () => {
+    writeVenue(dir, 'tokyo', 'Asia/Tokyo', 'JP');
+    writeTokyoRace('2027-06-20');
+    await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
+    await db.update(raceDays).set({ status: 'cancelled' }).where(eq(raceDays.slug, 'tokyo-2027-06-20'));
+    const [dayBefore] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-06-20'));
+    const [raceBefore] = await db.select().from(races);
+
+    fs.rmSync(path.join(dir, TOKYO_SEASON));
+    writeVenue(dir, 'tokyo', 'America/New_York', 'JP');
+    expect((await importAll(db, dir, { write: true, now: MIDNIGHT_NOW })).ok).toBe(true);
+    const [dayAfter] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-06-20'));
+    const [raceAfter] = await db.select().from(races);
+    expect(dayAfter?.firstRaceAt.toISOString()).toBe(dayBefore?.firstRaceAt.toISOString());
+    expect(raceAfter?.startsAt?.toISOString()).toBe(raceBefore?.startsAt?.toISOString());
+  });
+});

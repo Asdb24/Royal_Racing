@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
 import { loadDefaultRefundPolicy, resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
@@ -141,6 +141,35 @@ async function fillMissingRaceDayIds(
   }
 }
 
+async function lockAndSortRaceDayEntries(
+  tx: Db,
+  dayEntries: readonly [string, RaceDayAggregate][],
+  knownDayIdsByKey: ReadonlyMap<string, number>,
+): Promise<[string, RaceDayAggregate][]> {
+  const existingIds = [
+    ...new Set(
+      dayEntries
+        .map(([key]) => knownDayIdsByKey.get(key))
+        .filter((id): id is number => id !== undefined),
+    ),
+  ].sort((a, b) => a - b);
+  for (const batch of chunks(existingIds)) {
+    await tx
+      .select({ id: raceDays.id })
+      .from(raceDays)
+      .where(inArray(raceDays.id, batch))
+      .orderBy(asc(raceDays.id))
+      .for('update');
+  }
+  return [...dayEntries].sort(([keyA, aggA], [keyB, aggB]) => {
+    const idA = knownDayIdsByKey.get(keyA) ?? Number.MAX_SAFE_INTEGER;
+    const idB = knownDayIdsByKey.get(keyB) ?? Number.MAX_SAFE_INTEGER;
+    if (idA !== idB) return idA - idB;
+    if (aggA.venueId !== aggB.venueId) return aggA.venueId - aggB.venueId;
+    return aggA.onDate.localeCompare(aggB.onDate);
+  });
+}
+
 export async function upsertRaceDays(
   tx: Db,
   dayAgg: ReadonlyMap<string, RaceDayAggregate>,
@@ -154,7 +183,7 @@ export async function upsertRaceDays(
 
   const refundPolicy = await loadDefaultRefundPolicy(tx);
   const venueSlugById = new Map<number, string>();
-  const dayEntries = [...dayAgg.entries()];
+  const dayEntries = await lockAndSortRaceDayEntries(tx, [...dayAgg.entries()], knownDayIdsByKey);
   const normalEntries: [string, RaceDayAggregate][] = [];
   const lockedEntries: [string, RaceDayAggregate][] = [];
   for (const entry of dayEntries) {
