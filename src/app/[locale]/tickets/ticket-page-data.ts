@@ -44,7 +44,7 @@ export async function loadTicketsPageData(userId: string): Promise<{
   const database = db();
   const now = new Date();
   const secret = env().TICKET_SECRET;
-  const items = await listTickets(database, userId, { ticketSecret: secret, now });
+  const items = await listTickets(database, userId, { ticketSecret: secret });
   if (items.length === 0) return { tickets: [], nowIso: now.toISOString() };
 
   const raceDayIds = [...new Set(items.map((t) => t.raceDayId))];

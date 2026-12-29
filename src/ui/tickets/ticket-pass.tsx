@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { EnrichedTicketItem } from '@/app/[locale]/tickets/ticket-page-data';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { formatRaceDate, formatShortDate, formatStart } from '@/lib/dates';
+import { dateInZone, formatRaceDate, formatShortDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { standNameKey } from '@/lib/stand-names';
@@ -193,7 +193,7 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
         </dl>
         {isCancelled && ticket.cancelledAt ? (
           <p className="text-[max(16px,0.9rem)] text-muted">
-            {t('cancelledAt', { date: formatShortDate(ticket.cancelledAt.toISOString().slice(0, 10), locale) })}
+            {t('cancelledAt', { date: formatShortDate(dateInZone(ticket.cancelledAt, ticket.venueTimezone), locale) })}
           </p>
         ) : null}
         {unavailableNote ? <p className="text-[max(16px,0.9rem)] text-muted">{unavailableNote}</p> : null}
