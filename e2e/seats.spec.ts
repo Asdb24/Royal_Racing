@@ -122,7 +122,7 @@ test('4. selecting 7th seat alerts limit and blocks selection', async ({ browser
     await selectSeatOnMap(page, k);
   }
   await page.locator('[data-seat-key="E12"]').click();
-  await expect(page.locator('[role="alert"]').first()).toContainText('6 seats');
+  await expect(page.locator('[role="alert"]:not(:empty)').first()).toContainText('6 seats');
   await expect(page.locator('[data-seat-key="E12"]')).toHaveAttribute('aria-pressed', 'false');
   await ctx.close();
 });
