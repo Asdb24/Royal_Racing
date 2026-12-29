@@ -55,7 +55,7 @@ function MultiCheckGroup({
       aria-describedby={error ? `venue-${name}-error` : undefined}
       className="flex flex-col gap-2 focus-visible:outline-[3px] focus-visible:outline-ink"
     >
-      <legend className="text-base font-medium text-ink">{legend} *</legend>
+      <legend className="mb-2 text-base font-medium text-ink">{legend} *</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => (
           <label

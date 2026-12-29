@@ -68,7 +68,7 @@ function GateManualForm({
           placeholder={t('placeholder')} autoComplete="off" autoCapitalize="characters"
           spellCheck={false} inputMode="text" maxLength={512}
           aria-describedby="gate-manual-hint"
-          className="min-h-[52px] w-full min-w-0 rounded-[6px] border-2 border-ink bg-paper px-3 font-mono text-[1.125rem] text-ink"
+          className="min-h-[52px] w-full min-w-0 rounded-[6px] border-2 border-ink bg-paper px-3 font-mono text-[1.125rem] text-ink placeholder:text-muted"
         />
         <p id="gate-manual-hint" className="text-base text-muted">{t('hint')}</p>
         <button type="submit" disabled={pending} className={`${buttonClasses('primary')} min-h-[52px] w-full text-[1.125rem]`}>

@@ -39,6 +39,7 @@ export default async function AdminJockeysPage({
   const res = await listAdminJockeys(db(), viewer, { q, country, page });
   if (!res.ok) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.content' });
+  const tCatalog = await getTranslations({ locale, namespace: 'jockeys' });
 
   return (
     <div className="flex flex-col gap-8">
@@ -55,7 +56,7 @@ export default async function AdminJockeysPage({
         submitLabel={t('filterButton')}
         hasActiveFilters={Boolean(q || country)}
         fields={[
-          { kind: 'search', name: 'q', label: t('searchLabel'), placeholder: t('searchPlaceholder'), value: q },
+          { kind: 'search', name: 'q', label: t('searchLabel'), placeholder: tCatalog('filters.searchPlaceholder'), value: q },
           { kind: 'select', name: 'country', label: t('fields.country'), value: country, options: [{ value: 'JP', label: t('options.country.JP') }, { value: 'US', label: t('options.country.US') }] },
         ]}
       />

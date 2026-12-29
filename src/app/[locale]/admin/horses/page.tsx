@@ -41,6 +41,7 @@ export default async function AdminHorsesPage({
   const res = await listAdminHorses(db(), viewer, { q, country, legend, page });
   if (!res.ok) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.content' });
+  const tCatalog = await getTranslations({ locale, namespace: 'horses' });
 
   return (
     <div className="flex flex-col gap-8">
@@ -57,7 +58,7 @@ export default async function AdminHorsesPage({
         submitLabel={t('filterButton')}
         hasActiveFilters={Boolean(q || country || legend !== undefined)}
         fields={[
-          { kind: 'search', name: 'q', label: t('searchLabel'), placeholder: t('searchPlaceholder'), value: q },
+          { kind: 'search', name: 'q', label: t('searchLabel'), placeholder: tCatalog('filters.searchPlaceholder'), value: q },
           { kind: 'select', name: 'country', label: t('fields.country'), value: country, options: [{ value: 'JP', label: t('options.country.JP') }, { value: 'US', label: t('options.country.US') }] },
           { kind: 'select', name: 'legend', label: t('fields.legend'), value: rawLegend || undefined, options: [{ value: 'true', label: t('options.bool.yes') }, { value: 'false', label: t('options.bool.no') }] },
         ]}
