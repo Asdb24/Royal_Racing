@@ -1,3 +1,5 @@
+import { sanitizeTextInput } from '@/lib/cache-keys';
+
 export const HORSE_PAGE_SIZE = 24;
 
 export type HorseCountry = 'US' | 'JP';
@@ -51,7 +53,7 @@ export function parseHorseFilters(
     result.legend = true;
   }
 
-  const q = firstString(params.q)?.replaceAll('\u0000', '').trim().slice(0, 80);
+  const q = sanitizeTextInput(firstString(params.q), 80);
   if (q) {
     result.q = q;
   }

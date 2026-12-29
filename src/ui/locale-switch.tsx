@@ -1,14 +1,12 @@
 'use client';
 
 import {
-  Suspense,
   useEffect,
   useId,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
@@ -18,6 +16,7 @@ import { LOCALE_LABEL_KEY, computePopoverPosition } from '@/ui/locale-switch-hel
 import {
   getUrlHashServerSnapshot,
   getUrlHashSnapshot,
+  getUrlQuerySnapshot,
   subscribeUrlHash,
 } from '@/ui/url-hash';
 
@@ -152,42 +151,6 @@ function LocaleSwitchInner({
   );
 }
 
-function LocaleSwitchClient({
-  pathname,
-  currentLocale,
-  labels,
-  ariaLabel,
-  codeLabel,
-  buttonAriaLabel,
-}: {
-  pathname: string;
-  currentLocale: string;
-  labels: Record<Locale, string>;
-  ariaLabel: string;
-  codeLabel: string;
-  buttonAriaLabel: string;
-}) {
-  const searchParams = useSearchParams();
-  const hash = useSyncExternalStore(
-    subscribeUrlHash,
-    getUrlHashSnapshot,
-    getUrlHashServerSnapshot,
-  );
-
-  return (
-    <LocaleSwitchInner
-      pathname={pathname}
-      query={searchParams.toString()}
-      hash={hash}
-      currentLocale={currentLocale}
-      labels={labels}
-      ariaLabel={ariaLabel}
-      codeLabel={codeLabel}
-      buttonAriaLabel={buttonAriaLabel}
-    />
-  );
-}
-
 export function LocaleSwitch({
   initialPathname = '/',
   initialSearch = '',
@@ -198,37 +161,31 @@ export function LocaleSwitch({
   const locale = useLocale();
   const clientPathname = usePathname();
   const pathname = clientPathname || initialPathname;
+  const query = useSyncExternalStore(
+    subscribeUrlHash,
+    getUrlQuerySnapshot,
+    () => initialSearch,
+  );
+  const hash = useSyncExternalStore(
+    subscribeUrlHash,
+    getUrlHashSnapshot,
+    getUrlHashServerSnapshot,
+  );
   const t = useTranslations('nav');
   const labels = Object.fromEntries(
     routing.locales.map((code) => [code, t(LOCALE_LABEL_KEY[code])]),
   ) as Record<Locale, string>;
-  const ariaLabel = t('languageAria');
-  const codeLabel = t('languageCode');
-  const buttonAriaLabel = t('languageButton');
 
   return (
-    <Suspense
-      fallback={
-        <LocaleSwitchInner
-          pathname={pathname}
-          query={initialSearch}
-          hash=""
-          currentLocale={locale}
-          labels={labels}
-          ariaLabel={ariaLabel}
-          codeLabel={codeLabel}
-          buttonAriaLabel={buttonAriaLabel}
-        />
-      }
-    >
-      <LocaleSwitchClient
-        pathname={pathname}
-        currentLocale={locale}
-        labels={labels}
-        ariaLabel={ariaLabel}
-        codeLabel={codeLabel}
-        buttonAriaLabel={buttonAriaLabel}
-      />
-    </Suspense>
+    <LocaleSwitchInner
+      pathname={pathname}
+      query={query}
+      hash={hash}
+      currentLocale={locale}
+      labels={labels}
+      ariaLabel={t('languageAria')}
+      codeLabel={t('languageCode')}
+      buttonAriaLabel={t('languageButton')}
+    />
   );
 }

@@ -25,7 +25,7 @@ function isRouteActive(currentPath: string, href: string): boolean {
 function navLinkClasses(active: boolean, mobile: boolean): string {
   const base = mobile
     ? 'inline-flex min-h-[44px] min-w-[44px] w-fit self-start items-center border-b-2 py-2 text-base whitespace-nowrap'
-    : 'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border-t-2 border-b-2 border-t-transparent text-base whitespace-nowrap';
+    : 'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center border-b-2 pt-[2px] text-base whitespace-nowrap';
   const motion =
     'transition-[border-color,color] duration-[var(--motion-fast)] ease-[var(--ease-rail)]';
 

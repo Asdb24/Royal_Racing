@@ -36,7 +36,7 @@ export function measureYearBar(yearBar: HTMLElement | null, root: HTMLElement): 
   };
 }
 
-export function scrollPillIntoBarView(bar: YearBarCache, index: number): void {
+function scrollPillIntoBarView(bar: YearBarCache, index: number): void {
   if (!bar.list || bar.maxScroll <= 4 || index < 0 || index >= bar.pillCenters.length) return;
   const target = bar.pillCenters[index]! - bar.listWidth / 2;
   const next = Math.max(0, Math.min(bar.maxScroll, Math.round(target)));
@@ -67,6 +67,13 @@ export function syncYearBarActive(bar: YearBarCache | null, activeYear: string |
   scrollPillIntoBarView(bar, nextIdx);
 }
 
+export function resolveYearFromHash(hash: string, bar: YearBarCache): string | null {
+  const match = /^#year-(\d+)$/.exec(hash);
+  if (!match) return null;
+  const year = match[1]!;
+  return bar.pills.some((pill) => pill.dataset.year === year) ? year : null;
+}
+
 export function syncYearBarChrome(
   bar: YearBarCache | null,
   siteHeader: HTMLElement | null,
@@ -74,11 +81,9 @@ export function syncYearBarChrome(
   scrollY: number,
 ): void {
   if (!bar) return;
-  const headerVisible = siteHeader ? siteHeader.dataset.hidden !== 'true' : false;
-  const rawShift = headerVisible
-    ? Math.max(0, Math.min(headerHeight, Math.round(scrollY + headerHeight - bar.top)))
-    : 0;
   const isStuck = scrollY >= bar.top;
+  const headerVisible = siteHeader ? siteHeader.dataset.hidden !== 'true' : false;
+  const rawShift = isStuck && headerVisible ? Math.max(0, Math.round(headerHeight)) : 0;
   const showOffset = rawShift > 0;
 
   if (bar.stuck !== isStuck) {
@@ -133,5 +138,38 @@ export function attachYearBarKeyboard(getBar: () => YearBarCache | null): () => 
   return () => {
     list.removeEventListener('keydown', onKeyDown);
     list.removeEventListener('focusin', onFocusIn);
+  };
+}
+
+export function attachManualYearSync(
+  yearBarEl: HTMLElement | null,
+  getBar: () => YearBarCache | null,
+  onSelect: (year: string) => void,
+): () => void {
+  const applyFromHash = () => {
+    const bar = getBar();
+    if (!bar) return;
+    const year = resolveYearFromHash(window.location.hash, bar);
+    if (year) {
+      syncYearBarActive(bar, year);
+      onSelect(year);
+    }
+  };
+
+  const onPillClick = (event: MouseEvent) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-year]');
+    const year = link?.dataset.year;
+    const bar = getBar();
+    if (!year || !bar) return;
+    syncYearBarActive(bar, year);
+    onSelect(year);
+  };
+
+  applyFromHash();
+  yearBarEl?.addEventListener('click', onPillClick);
+  window.addEventListener('hashchange', applyFromHash);
+  return () => {
+    yearBarEl?.removeEventListener('click', onPillClick);
+    window.removeEventListener('hashchange', applyFromHash);
   };
 }

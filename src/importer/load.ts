@@ -19,12 +19,17 @@ import {
 } from './rows';
 import type { LoadedImportData, LoadedSeasonFile, LoadedVenueEventFile } from './types';
 
-function readOptionalFile(fullPath: string): string | null {
+function readOptionalFile(fullPath: string, relFile: string): string | null {
   if (!fs.existsSync(fullPath)) {
     return null;
   }
   const buf = fs.readFileSync(fullPath);
-  return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    throw new Error(`${relFile}: lỗi giải mã UTF-8 (${message})`);
+  }
 }
 
 function assertUnique<T>(
@@ -55,7 +60,7 @@ function normalizeOptional(value: string | null): string | null {
   return normalized.length === 0 ? null : normalized;
 }
 
-export function normalizeRaceRows(rows: readonly ParsedCsvRow<RaceRow>[]): ParsedCsvRow<RaceRow>[] {
+function normalizeRaceRows(rows: readonly ParsedCsvRow<RaceRow>[]): ParsedCsvRow<RaceRow>[] {
   return rows.map((entry) => ({
     line: entry.line,
     data: {
@@ -84,9 +89,9 @@ function loadSeasonYearFiles(seasonsRoot: string, yearName: string): LoadedSeaso
   >;
 
   for (const filename of filenames) {
-    const text = readOptionalFile(path.join(yearDir, filename));
-    if (text === null) continue;
     const relFile = `seasons/${yearName}/${filename}`;
+    const text = readOptionalFile(path.join(yearDir, filename), relFile);
+    if (text === null) continue;
     const parsed = normalizeRaceRows(readCsvWithLines(text, raceRowSchema, relFile));
 
     for (const entry of parsed) {
@@ -144,7 +149,7 @@ function loadVenueEventFiles(dir: string): LoadedVenueEventFile[] {
   const eventDupErrors: string[] = [];
 
   for (const filename of VENUE_EVENT_FILENAMES) {
-    const text = readOptionalFile(path.join(dir, filename));
+    const text = readOptionalFile(path.join(dir, filename), filename);
     if (text === null) continue;
     const rows = readCsvWithLines(text, venueEventRowSchema, filename);
     for (const entry of rows) {
@@ -172,7 +177,7 @@ function loadNormalizedCsv<T>(
   transform: (row: T) => T,
   unique?: { keyOf: (row: T) => string; label: string },
 ): ParsedCsvRow<T>[] | null {
-  const text = readOptionalFile(path.join(dir, filename));
+  const text = readOptionalFile(path.join(dir, filename), filename);
   if (text === null) return null;
   const rows = readCsvWithLines(text, schema, filename).map((e) => ({
     line: e.line,

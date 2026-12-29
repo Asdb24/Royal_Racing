@@ -35,7 +35,8 @@ export function SeasonHighlights({ items, now }: SeasonHighlightsProps) {
       <div aria-hidden="true" className="rr-highlights-rail mt-2" />
       <ul className="rr-highlights-list relative flex w-full max-w-full list-none flex-nowrap overflow-x-auto border-b border-rule p-0 scroll-px-4">
         {items.map((item) => {
-          const dateText = formatShortDateRange(item.onDate, item.endDate, locale);
+          const displayDate = item.headlineDate ?? item.onDate;
+          const dateText = formatShortDateRange(displayDate, null, locale);
           const effectiveEndDate = item.endDate ?? item.onDate;
           const isPast = todayIso !== null && effectiveEndDate < todayIso;
           const priceText = !isPast && item.minPrice
@@ -58,7 +59,7 @@ export function SeasonHighlights({ items, now }: SeasonHighlightsProps) {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <time
-                      dateTime={item.onDate}
+                      dateTime={displayDate}
                       className="whitespace-nowrap text-[0.9rem] font-medium text-muted tabular-nums"
                     >
                       {dateText}

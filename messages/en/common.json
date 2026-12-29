@@ -47,10 +47,11 @@
     "navigatedTo": "Loaded {page}"
   },
   "notFound": {
-    "metaTitle": "Page not found — Royal Racing",
+    "metaTitle": "Page not found | Royal Racing",
     "metaDescription": "The requested page could not be found on Royal Racing.",
     "heading": "Page not found",
     "description": "We could not find that address. Return to the home page or open the help page.",
+    "backSeason": "Browse season schedule",
     "backHome": "Home",
     "helpLink": "Help"
   },

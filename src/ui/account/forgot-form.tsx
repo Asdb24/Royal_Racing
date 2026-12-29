@@ -33,7 +33,7 @@ export function ForgotForm() {
       <FormStatusBanner
         message={
           state.status === 'success' && state.message
-            ? `${t('sentTitle')} — ${state.message}`
+            ? `${t('sentTitle')}: ${state.message}`
             : undefined
         }
       />

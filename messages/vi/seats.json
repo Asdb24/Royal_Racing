@@ -10,7 +10,7 @@
       "seatAriaNoPrice": "{stand}, hàng {row}, ghế {number}, {type}, {state}",
       "zoomLabel": "Xem theo khu",
       "zoomAll": "Cả dãy",
-      "zoomBlock": "{start}–{end}",
+      "zoomBlock": "{start} đến {end}",
       "keyboardHint": "Dùng phím mũi tên để di chuyển giữa các ghế, Home/End để về đầu hoặc cuối hàng, Enter hoặc Space để chọn.",
       "empty": "Khán đài này hiện không có ghế nào.",
       "unavailableAnnounce": "Ghế {seat} {state}, không thể chọn.",
@@ -19,9 +19,9 @@
       "prevBlock": "Nhóm trước",
       "nextBlock": "Nhóm sau",
       "minimapAria": "Sơ đồ thu nhỏ khán đài, chọn cụm ghế",
-      "minimapBlockAria": "Ghế {start}–{end}, còn {free} ghế trống",
+      "minimapBlockAria": "Ghế {start} đến {end}, còn {free} ghế trống",
       "overviewTapHint": "Chạm vào một cụm để phóng to và chọn ghế.",
-      "zoomBlockHeading": "Ghế {start}–{end}",
+      "zoomBlockHeading": "Ghế {start} đến {end}",
       "blockChangedAnnounce": "Đang xem ghế {start} đến {end}."
     },
     "legend": {

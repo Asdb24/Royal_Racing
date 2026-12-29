@@ -18,7 +18,7 @@
       "unauthorized": "You do not have permission to perform this action.",
       "unauthenticated": "Your session has expired. Please sign in again.",
       "genericError": "Something went wrong. No changes were saved.",
-      "emptyDash": "—",
+      "emptyDash": "-",
       "impactHeading": "What this change affects",
       "impactWhatLabel": "What changes",
       "impactWhoLabel": "Who is affected",
@@ -47,7 +47,7 @@
       "openAir": "Open air"
     },
     "overview": {
-      "metaTitle": "Admin overview — Royal Racing",
+      "metaTitle": "Admin overview · Royal Racing",
       "metaDescription": "Manage race days, prices, booking rules, roles, and audit logs.",
       "heading": "Operations overview",
       "intro": "Manage ticket sales, prices, booking rules, and staff access. Every saved change is recorded in the audit log.",
@@ -65,7 +65,7 @@
       "noAudit": "No admin changes have been recorded yet."
     },
     "settings": {
-      "metaTitle": "Booking rules — Admin — Royal Racing",
+      "metaTitle": "Booking rules · Admin · Royal Racing",
       "metaDescription": "Update hold limits, sales close timing, and default refund policy.",
       "heading": "Booking rules and default refund policy",
       "intro": "Adjust seat hold timing, ticket limits, and the default refund rules used when new race days go on sale.",
@@ -99,7 +99,7 @@
       }
     },
     "users": {
-      "metaTitle": "Users and roles — Admin — Royal Racing",
+      "metaTitle": "Users and roles · Admin · Royal Racing",
       "metaDescription": "Assign customer, gate staff, or admin roles to verified accounts.",
       "heading": "Users and roles",
       "intro": "Assign access roles to accounts. Every role change takes effect on the user's next request, even if they already have a page open.",
@@ -134,7 +134,7 @@
       }
     },
     "audit": {
-      "metaTitle": "Audit log — Admin — Royal Racing",
+      "metaTitle": "Audit log · Admin · Royal Racing",
       "metaDescription": "Review append-only records of every administrative change.",
       "heading": "Audit log",
       "intro": "Read-only history of administrative changes. Entries cannot be edited or deleted, and passwords, tokens, and email addresses are never stored here.",
@@ -169,7 +169,7 @@
       "afterLabel": "After"
     },
     "raceDays": {
-      "metaTitle": "Race days — Admin — Royal Racing",
+      "metaTitle": "Race days · Admin · Royal Racing",
       "metaDescription": "Browse race days, seat inventory, sale status, and ticket pricing.",
       "heading": "Race days and pricing",
       "intro": "Check seat inventory, open or close sales, and update stand prices for each race day.",
@@ -202,7 +202,7 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "Manage race day — Admin — Royal Racing",
+      "metaTitle": "Manage race day · Admin · Royal Racing",
       "metaDescription": "Update sales status and stand ticket prices for one race day.",
       "backLink": "Back to race days",
       "heading": "Manage race day",

@@ -9,6 +9,7 @@ export interface RenderableMapMarker {
   anchorX: number;
   anchorY: number;
   radius: number;
+  hitRadius: number;
   href: string;
 }
 
@@ -101,6 +102,13 @@ export function CountrySvgMap({
               aria-current={isSelected ? 'true' : undefined}
             >
               <title>{label}</title>
+              <circle
+                cx={marker.x}
+                cy={marker.y}
+                r={marker.hitRadius}
+                fill="transparent"
+                className="rr-map-hit"
+              />
               {isSelected ? (
                 <circle
                   cx={marker.x}

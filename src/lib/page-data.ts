@@ -7,6 +7,7 @@ import {
   getVenue,
   listHorses,
   listJockeys,
+  listJockeysWithHorses,
   listVenues,
 } from '@/modules/catalog';
 import {
@@ -184,6 +185,19 @@ export async function getCachedJockeys(opts?: { country?: Country; q?: string })
   await connection();
   if (opts?.q?.trim()) return listJockeys(db(), opts);
   return reviveDates(await cachedJockeysTuple(normalizeCountry(opts?.country) ?? ''));
+}
+
+const cachedJockeysWithHorsesTuple = unstable_cache(
+  async (countryKey: string) =>
+    listJockeysWithHorses(db(), countryKey ? { country: countryKey as Country } : undefined),
+  ['list-jockeys-with-horses'],
+  { tags: ['horses'], revalidate: DEFAULT_REVALIDATE_SECONDS },
+);
+
+export async function getCachedJockeysWithHorses(opts?: { country?: Country; q?: string }) {
+  await connection();
+  if (opts?.q?.trim()) return listJockeysWithHorses(db(), opts);
+  return reviveDates(await cachedJockeysWithHorsesTuple(normalizeCountry(opts?.country) ?? ''));
 }
 
 export const getCachedJockey = cachedNonNullBySlug(

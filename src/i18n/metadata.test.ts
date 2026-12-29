@@ -71,7 +71,7 @@ it('builds canonical and hreflang alternates for nested pages', () => {
   const meta = buildPageMetadata({
     locale: 'ja',
     pathname: '/glossary',
-    title: '用語解説 — Royal Racing',
+    title: '用語解説 | Royal Racing',
     description: 'Glossary JA',
     siteUrl: 'https://tickets.royalracing.example',
   });

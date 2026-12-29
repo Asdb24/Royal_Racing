@@ -97,7 +97,7 @@ export default async function GlossaryPage() {
             >
               <dt className="text-[1.2rem] font-semibold text-ink">
                 <GlossaryTermText term={t(`items.${key}.term`)} isJapanese={isJapanese} />
-                <span className="mt-0.5 block text-sm font-normal text-muted">
+                <span className="mt-0.5 block text-[0.92rem] font-normal text-muted">
                   {t(`items.${key}.note`)}
                 </span>
               </dt>

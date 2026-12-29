@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const HTTP_URL_RE = /^https?:\/\/\S+$/;
+const BAD_URL_CHARS_RE = /[\u0000-\u001f\u007f"<>]/;
+const DECIMAL_NUMBER_RE = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+const PG_INT4_MAX = 2_147_483_647;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 export const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -38,22 +40,45 @@ function isValidTimezone(tz: string): boolean {
   }
 }
 
+function isValidHttpUrl(value: string): boolean {
+  if (value.length === 0 || value !== value.trim() || /\s/.test(value) || BAD_URL_CHARS_RE.test(value)) {
+    return false;
+  }
+  try {
+    const url = new URL(value);
+    return (
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      url.hostname.length > 0 &&
+      url.hostname !== '.' &&
+      url.username === '' &&
+      url.password === ''
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const slugSchema = z
   .string()
   .regex(SLUG_RE, 'slug phải chỉ gồm chữ thường ASCII, số và gạch nối');
 
 export const nonEmptyText = z
   .string()
-  .refine((v) => v.trim().length > 0, 'không được để trống');
+  .refine((v) => !v.includes('\u0000'), 'không được chứa ký tự NUL')
+  .transform((v) => v.trim())
+  .refine((v) => v.length > 0, 'không được để trống');
 
-export const optionalText = z.string().transform((v) => {
-  const trimmed = v.trim();
-  return trimmed.length === 0 ? null : v;
-});
+export const optionalText = z
+  .string()
+  .refine((v) => !v.includes('\u0000'), 'không được chứa ký tự NUL')
+  .transform((v) => {
+    const trimmed = v.trim();
+    return trimmed.length === 0 ? null : trimmed;
+  });
 
 export const httpUrlSchema = z
   .string()
-  .regex(HTTP_URL_RE, 'source_url phải bắt đầu bằng http:// hoặc https://');
+  .refine(isValidHttpUrl, 'source_url phải là URL http:// hoặc https:// hợp lệ');
 
 export const dateSchema = z
   .string()
@@ -74,7 +99,11 @@ export const boolSchema = z.enum(['true', 'false']).transform((v) => v === 'true
 export const finiteNumber = (label: string, min: number, max: number) =>
   z
     .string()
-    .refine((v) => v.trim() !== '' && Number.isFinite(Number(v)), `${label} phải là số hợp lệ`)
+    .transform((v) => v.trim())
+    .refine(
+      (v) => DECIMAL_NUMBER_RE.test(v) && Number.isFinite(Number(v)),
+      `${label} phải là số hợp lệ`,
+    )
     .transform((v) => Number(v))
     .refine((n) => n >= min && n <= max, `${label} phải nằm trong [${min}, ${max}]`);
 
@@ -91,7 +120,10 @@ export const optionalPositiveInt = (label: string) =>
     .transform((v) => v.trim())
     .refine((v) => v === '' || /^\d+$/.test(v), `${label} phải trống hoặc là số nguyên dương`)
     .transform((v) => (v === '' ? null : Number(v)))
-    .refine((n) => n === null || n > 0, `${label} phải lớn hơn 0`);
+    .refine(
+      (n) => n === null || (Number.isSafeInteger(n) && n > 0 && n <= PG_INT4_MAX),
+      `${label} phải nằm trong [1, ${PG_INT4_MAX}]`,
+    );
 
 export const optionalTimeSchema = z
   .string()

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { parseDatabaseEnv, parseEnv } from './env';
+import { parseDatabaseEnv, parseEnv, readRevalidateSecret } from './env';
 
 const VALID_DB = 'postgres://royal:royal@localhost:5433/royal';
 const VALID_SITE = 'https://royal.example';
@@ -174,4 +174,17 @@ it('splits and validates optional TRUSTED_PROXIES entries', () => {
   for (const bad of ['not-an-ip', '10.0.0.999', '10.0.0.0/33', '2001:db8::/129', '::ffff:10.0.0.0/24']) {
     expect(() => parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: `127.0.0.1, ${bad}` })).toThrow(/TRUSTED_PROXIES/);
   }
+});
+
+it('trims REVALIDATE_SECRET and treats blank or whitespace-only as undefined', () => {
+  expect(
+    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: '  my-secret  ' }).REVALIDATE_SECRET,
+  ).toBe('my-secret');
+  expect(
+    parseEnv({ ...VALID_ENV, REVALIDATE_SECRET: '   ' })
+      .REVALIDATE_SECRET,
+  ).toBeUndefined();
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: '  tok  ' })).toBe('tok');
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: '   ' })).toBeUndefined();
+  expect(readRevalidateSecret({})).toBeUndefined();
 });

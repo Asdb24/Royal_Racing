@@ -1,9 +1,10 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceDayStands, races } from '@/db/schema';
 import { resolveRaceDayDateStatus, type DateStatus } from './date-status';
 
-export const PROJECT_BATCH_SIZE = 250;
+const PROJECT_BATCH_SIZE = 250;
+const TERMINAL_DAY_STATUSES = new Set<string>(['cancelled', 'closed', 'finished']);
 
 export type StandPriceRow = {
   raceDayId: number;
@@ -32,6 +33,7 @@ type ExistingTargetDay = {
   onDate: string;
   firstRaceAt: Date;
   timeEstimated: boolean;
+  status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
   dateStatus: 'confirmed' | 'tentative';
 };
 
@@ -72,28 +74,17 @@ export async function loadPricesBySrcDay(
   return pricesBySrcDay;
 }
 
-async function loadExistingTargetDays(
-  db: Db,
-  dayEntries: readonly DayEntry[],
-): Promise<Map<string, ExistingTargetDay>> {
+async function loadExistingTargetDays(db: Db, dayEntries: readonly DayEntry[]): Promise<Map<string, ExistingTargetDay>> {
   const byKey = new Map<string, ExistingTargetDay>();
-  const targetSlugs = dayEntries.map(([, meta]) => `${meta.venueSlug}-${meta.targetDate}`);
-  for (const batch of chunks(targetSlugs)) {
-    const rows = await db
-      .select({
-        id: raceDays.id,
-        slug: raceDays.slug,
-        venueId: raceDays.venueId,
-        onDate: raceDays.onDate,
-        firstRaceAt: raceDays.firstRaceAt,
-        timeEstimated: raceDays.timeEstimated,
-        dateStatus: raceDays.dateStatus,
-      })
-      .from(raceDays)
-      .where(inArray(raceDays.slug, batch));
-    for (const row of rows) {
-      byKey.set(`${row.venueId}|${row.onDate}`, row);
-    }
+  const cols = {
+    id: raceDays.id, slug: raceDays.slug, venueId: raceDays.venueId, onDate: raceDays.onDate,
+    firstRaceAt: raceDays.firstRaceAt, timeEstimated: raceDays.timeEstimated, status: raceDays.status, dateStatus: raceDays.dateStatus,
+  };
+  for (const batch of chunks(dayEntries)) {
+    const slugs = batch.map(([, meta]) => `${meta.venueSlug}-${meta.targetDate}`);
+    const conds = batch.map(([, m]) => and(eq(raceDays.venueId, m.venueId), eq(raceDays.onDate, m.targetDate)));
+    const rows = await db.select(cols).from(raceDays).where(or(inArray(raceDays.slug, slugs), ...conds));
+    for (const row of rows) byKey.set(`${row.venueId}|${row.onDate}`, row);
   }
   return byKey;
 }
@@ -196,8 +187,18 @@ export async function upsertTargetRaceDays(
 ): Promise<Map<string, number>> {
   const existingByKey = await loadExistingTargetDays(db, dayEntries);
   const toInsert = dayEntries.filter(([key]) => !existingByKey.has(key));
+  const activeExisting = new Map<string, ExistingTargetDay>();
+  const skippedKeys = new Set<string>();
   const targetDayIdByKey = new Map<string, number>();
   for (const [key, existing] of existingByKey) {
+    if (TERMINAL_DAY_STATUSES.has(existing.status)) {
+      skippedKeys.add(key);
+      warnings.push(
+        `Warning: ${existing.slug} has terminal status "${existing.status}"; skipping projected races and keeping day unchanged.`,
+      );
+      continue;
+    }
+    activeExisting.set(key, existing);
     targetDayIdByKey.set(key, existing.id);
   }
 
@@ -213,32 +214,21 @@ export async function upsertTargetRaceDays(
           ];
           const firstRaceAt = candidates.length === 1 ? candidates[0]! : sql`LEAST(${sql.join(candidates, sql`, `)})`;
           return {
-            slug: `${meta.venueSlug}-${meta.targetDate}`,
-            venueId: meta.venueId,
-            onDate: meta.targetDate,
-            firstRaceAt,
-            timeEstimated: true,
-            status: 'on_sale' as const,
-            dateStatus: resolveRaceDayDateStatus(['tentative']),
+            slug: `${meta.venueSlug}-${meta.targetDate}`, venueId: meta.venueId, onDate: meta.targetDate,
+            firstRaceAt, timeEstimated: true, status: 'on_sale' as const, dateStatus: resolveRaceDayDateStatus(['tentative']),
           };
         }),
       )
       .onConflictDoNothing();
   }
 
-  await reconcileExistingTargetDays(db, existingByKey, dayEntries, warnings);
+  await reconcileExistingTargetDays(db, activeExisting, dayEntries, warnings);
 
-  const unresolved = dayEntries.filter(([key]) => !targetDayIdByKey.has(key));
+  const unresolved = dayEntries.filter(([key]) => !targetDayIdByKey.has(key) && !skippedKeys.has(key));
   if (unresolved.length > 0) {
     const insertedByKey = await loadExistingTargetDays(db, unresolved);
-    for (const [key, row] of insertedByKey) targetDayIdByKey.set(key, row.id);
-    for (const [key, meta] of unresolved) {
-      if (targetDayIdByKey.has(key)) continue;
-      const [fallback] = await db
-        .select({ id: raceDays.id })
-        .from(raceDays)
-        .where(and(eq(raceDays.venueId, meta.venueId), eq(raceDays.onDate, meta.targetDate)));
-      targetDayIdByKey.set(key, fallback!.id);
+    for (const [key, row] of insertedByKey) {
+      if (!TERMINAL_DAY_STATUSES.has(row.status)) targetDayIdByKey.set(key, row.id);
     }
   }
   return targetDayIdByKey;

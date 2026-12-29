@@ -1,6 +1,6 @@
 {
   "tickets": {
-    "metaTitle": "My tickets — Royal Racing",
+    "metaTitle": "My tickets | Royal Racing",
     "metaDescription": "View your upcoming, past, and cancelled race day tickets with QR codes, calendar downloads, and invoices.",
     "heading": "My tickets",
     "intro": "Show the QR code at the gate or print your passes on A4 paper. Open tickets remain readable if you lose your connection.",
@@ -52,7 +52,7 @@
     "cancelUnavailableUsed": "Already scanned at the gate.",
     "cancelDialog": {
       "title": "Cancel ticket {code}?",
-      "seatSummary": "{race} — {stand}, {seat}",
+      "seatSummary": "{race}: {stand}, {seat}",
       "refundAmountLabel": "Refund amount",
       "refundPercentNote": "{percent}% of ticket price according to the race day refund policy.",
       "addOnsIncluded": "This is your last valid ticket on this order. Active add-ons ({amount}) will also be refunded at {percent}%.",

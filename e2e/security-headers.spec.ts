@@ -26,6 +26,9 @@ test('every response includes required security headers and hides internal heade
     }
 
     expect(headers['x-content-type-options'], `nosniff on ${path}`).toBe('nosniff');
+    expect(headers['x-frame-options'], `x-frame-options on ${path}`).toBe('DENY');
+    expect(headers['cross-origin-opener-policy'], `coop on ${path}`).toBe('same-origin');
+    expect(headers['cross-origin-resource-policy'], `corp on ${path}`).toBe('same-origin');
     expect(headers['referrer-policy'], `referrer-policy on ${path}`).toBe(
       'strict-origin-when-cross-origin',
     );

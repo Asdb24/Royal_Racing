@@ -1,5 +1,11 @@
 export { getHorse, listHorses } from './horses';
-export { getJockey, listJockeys } from './jockeys';
+export {
+  getJockey,
+  listJockeyHorsesByIds,
+  listJockeys,
+  listJockeysWithHorses,
+  type JockeyLinkedHorse,
+} from './jockeys';
 export {
   getVenue,
   listVenues,

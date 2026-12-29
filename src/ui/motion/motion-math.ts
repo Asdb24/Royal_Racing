@@ -1,12 +1,12 @@
 import type { Locale } from '@/i18n/routing';
 
 export const MAX_SCROLL_SCENE_VH = 250;
-export const MIN_SCROLL_SCENE_VH = 140;
-export const DEFAULT_SCROLL_SCENE_VH = 220;
+const MIN_SCROLL_SCENE_VH = 140;
+const DEFAULT_SCROLL_SCENE_VH = 220;
 export const MAX_PARALLAX_PX = 40;
-export const DEFAULT_PARALLAX_PX = 24;
+const DEFAULT_PARALLAX_PX = 24;
 export const MAX_STAGGER_ITEMS = 6;
-export const SCENE_INTRO_END = 0.22;
+const SCENE_INTRO_END = 0.22;
 
 const CJK_CHAR_RE = /[\u3000-\u9FFF\uF900-\uFAFF]/;
 

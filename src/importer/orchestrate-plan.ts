@@ -1,0 +1,141 @@
+import type { Db } from '@/db/client';
+import { planAddOns, readAddOnsState } from './add-ons';
+import { planHorseJockeys, readHorseJockeys } from './horse-jockeys';
+import { planHorses, planHorseTitles, readHorseTitles } from './horses';
+import { planJockeys } from './jockeys';
+import { loadAndValidateContext } from './orchestrate-context';
+import type { PlannedImport } from './orchestrate-write';
+import { planRaceSeriesMeta } from './race-series';
+import { planSeasons, readSeasons } from './seasons';
+import type { FileImportReport, LoadedImportData } from './types';
+import { planVenueEvents, readVenueEvents } from './venue-events';
+import { validateVenueTransitions } from './venue-transitions';
+import { planVenues, type ExistingVenues } from './venues';
+
+function pushSimpleReport(
+  reports: FileImportReport[],
+  file: string,
+  plan: { added: number; changed: number; missing: string[] } | null,
+): void {
+  if (plan) {
+    reports.push({ file, added: plan.added, changed: plan.changed, missing: plan.missing });
+  }
+}
+
+async function planOptionalAddOns(
+  db: Db,
+  rows: LoadedImportData['addOns'],
+  existingDaysCount: number | undefined,
+  fileReports: FileImportReport[],
+) {
+  if (!rows || rows.length === 0) return { existingAddOns: null, addOnPlan: null };
+  const existingAddOns = await readAddOnsState(db);
+  const addOnPlan = planAddOns(existingAddOns, rows, existingDaysCount);
+  fileReports.push(addOnPlan.report);
+  return { existingAddOns, addOnPlan };
+}
+
+async function planEventFiles(db: Db, data: LoadedImportData, retireMissing: boolean) {
+  if (data.venueEventFiles.length === 0) return { existingVenueEvents: null, venueEventPlan: null };
+  const existingVenueEvents = await readVenueEvents(db);
+  const venueEventPlan = planVenueEvents(existingVenueEvents, data.venueEventFiles, { retireMissing });
+  return { existingVenueEvents, venueEventPlan };
+}
+
+function countNewRaceDays(
+  existing: Awaited<ReturnType<typeof readSeasons>> | null,
+  plan: Awaited<ReturnType<typeof planSeasons>> | null,
+): number {
+  const newKeys = new Set<string>();
+  for (const file of plan?.filePlans ?? []) {
+    for (const race of file.racesToUpsert) {
+      const key = `${race.data.venue_slug}|${race.data.on_date}`;
+      if (!existing?.dayIdByKey.has(key)) newKeys.add(key);
+    }
+  }
+  return newKeys.size;
+}
+
+async function planCheckedVenues(
+  db: Db,
+  data: LoadedImportData,
+  existingVenues: ExistingVenues | null,
+  nowIso: string = new Date().toISOString(),
+) {
+  if (!data.venues || !existingVenues) return null;
+  const plan = planVenues(existingVenues, data.venues);
+  const errors = await validateVenueTransitions(db, plan, existingVenues, nowIso);
+  if (errors.length > 0) throw new Error(errors.join('\n'));
+  return plan;
+}
+
+export async function planAllEntities(
+  db: Db,
+  data: LoadedImportData,
+  nowIso?: string,
+  opts?: { retireMissing?: boolean },
+): Promise<PlannedImport> {
+  const retireMissing = opts?.retireMissing === true;
+  const ctx = await loadAndValidateContext(db, data, retireMissing);
+  const fileReports: FileImportReport[] = [];
+
+  const venuePlan = await planCheckedVenues(db, data, ctx.existingVenues, nowIso);
+  pushSimpleReport(fileReports, 'venues.csv', venuePlan);
+
+  const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
+  const seasonPlan = existingSeasons
+    ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, nowIso)
+    : null;
+  if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
+
+  const raceSeriesPlan =
+    data.raceSeries && ctx.existingSeriesMeta
+      ? planRaceSeriesMeta(ctx.existingSeriesMeta, data.raceSeries)
+      : null;
+  pushSimpleReport(fileReports, 'race-series.csv', raceSeriesPlan);
+
+  const horsePlan = data.horses && ctx.existingHorses ? planHorses(ctx.existingHorses, data.horses) : null;
+  pushSimpleReport(fileReports, 'horses.csv', horsePlan);
+
+  const existingHorseTitles = data.horseTitles ? await readHorseTitles(db) : null;
+  const horseTitlePlan = existingHorseTitles && data.horseTitles ? planHorseTitles(existingHorseTitles, data.horseTitles) : null;
+  pushSimpleReport(fileReports, 'horse-titles.csv', horseTitlePlan);
+
+  const jockeyPlan = data.jockeys && ctx.existingJockeys ? planJockeys(ctx.existingJockeys, data.jockeys) : null;
+  pushSimpleReport(fileReports, 'jockeys.csv', jockeyPlan);
+
+  const existingHorseJockeys = data.horseJockeys ? await readHorseJockeys(db) : null;
+  const horseJockeyPlan = existingHorseJockeys && data.horseJockeys ? planHorseJockeys(existingHorseJockeys, data.horseJockeys) : null;
+  pushSimpleReport(fileReports, 'horse-jockeys.csv', horseJockeyPlan);
+
+  const { existingVenueEvents, venueEventPlan } = await planEventFiles(db, data, retireMissing);
+  if (venueEventPlan) fileReports.push(...venueEventPlan.filePlans.map((fp) => fp.report));
+
+  const newDayCount = countNewRaceDays(existingSeasons, seasonPlan);
+  const { existingAddOns, addOnPlan } = await planOptionalAddOns(
+    db,
+    data.addOns,
+    newDayCount > 0 && existingSeasons ? existingSeasons.dayIdByKey.size + newDayCount : undefined,
+    fileReports,
+  );
+
+  return {
+    ...ctx,
+    venuePlan,
+    existingSeasons,
+    seasonPlan,
+    raceSeriesPlan,
+    horsePlan,
+    existingHorseTitles,
+    horseTitlePlan,
+    jockeyPlan,
+    existingHorseJockeyCount: existingHorseJockeys?.size ?? 0,
+    horseJockeyPlan,
+    existingVenueEvents,
+    venueEventPlan,
+    existingAddOns,
+    addOnPlan,
+    fileReports,
+    hasMissing: fileReports.some((f) => f.missing.length > 0),
+  };
+}

@@ -1,6 +1,6 @@
 {
   "orders": {
-    "metaTitle": "Order {code} — Royal Racing",
+    "metaTitle": "Order {code} | Royal Racing",
     "metaDescription": "Live status, issued tickets, refunds, and downloadable invoices for your Royal Racing order.",
     "heading": "Order {code}",
     "demoNotice": "This is a demo order. No real money is charged.",
@@ -89,7 +89,7 @@
       "standing": "General Admission"
     },
     "simulator": {
-      "metaTitle": "Demo payment page - Royal Racing",
+      "metaTitle": "Demo payment page | Royal Racing",
       "metaDescription": "Simulated payment page for Royal Racing demo orders.",
       "externalBadge": "Demo payment page",
       "processorName": "DemoPay",

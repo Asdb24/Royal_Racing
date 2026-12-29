@@ -16,6 +16,7 @@ import {
 } from './map-geometry-data';
 import {
   buildSvgPathFromRings,
+  computeMarkerHitRadii,
   detectActiveUsInsets,
   JAPAN_MAP_SIZE,
   markerRadiusForCount,
@@ -50,6 +51,7 @@ function buildMarkers(
   project: (lat: number, lng: number) => ProjectedPoint | null,
   bounds: { width: number; height: number; padding: number },
   params: SeasonQueryParams,
+  maxHitRadius: number,
 ): RenderableMapMarker[] {
   const inputs: Array<{ venue: SeasonMapVenue; x: number; y: number; radius: number }> = [];
   for (const venue of venues) {
@@ -61,8 +63,9 @@ function buildMarkers(
     inputs.map((item) => ({ slug: item.venue.slug, x: item.x, y: item.y, radius: item.radius })),
     bounds,
   );
+  const hitRadii = computeMarkerHitRadii(resolved, maxHitRadius);
   const bySlug = new Map(inputs.map((item) => [item.venue.slug, item.venue]));
-  return resolved.map((pos) => {
+  return resolved.map((pos, index) => {
     const venue = bySlug.get(pos.slug)!;
     return {
       venue,
@@ -71,6 +74,7 @@ function buildMarkers(
       anchorX: pos.anchorX,
       anchorY: pos.anchorY,
       radius: pos.radius,
+      hitRadius: hitRadii[index] ?? pos.radius,
       href: buildSeasonHref(params, { country: venue.country, region: venue.region, page: 1 }),
     };
   });
@@ -88,10 +92,10 @@ export function SeasonMap({ venues, params }: SeasonMapProps) {
   const usHeight = hasAnyInset ? US_MAP_SIZE.height : US_CONTIGUOUS_MAP_HEIGHT;
 
   const usMarkers = showUs
-    ? buildMarkers(usVenues, projectUsAlbers, { width: US_MAP_SIZE.width, height: usHeight, padding: 14 }, params)
+    ? buildMarkers(usVenues, projectUsAlbers, { width: US_MAP_SIZE.width, height: usHeight, padding: 14 }, params, 28)
     : [];
   const jpMarkers = showJp
-    ? buildMarkers(jpVenues, projectJapanMercator, { ...JAPAN_MAP_SIZE, padding: 14 }, params)
+    ? buildMarkers(jpVenues, projectJapanMercator, { ...JAPAN_MAP_SIZE, padding: 14 }, params, 22)
     : [];
 
   return (

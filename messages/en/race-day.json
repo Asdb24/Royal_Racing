@@ -1,6 +1,6 @@
 {
   "raceDay": {
-    "metaTitle": "Race day — Royal Racing",
+    "metaTitle": "Race day | Royal Racing",
     "metaDescription": "Race schedule, post times, stands, and demo reference prices for this race day.",
     "backToSeason": "Back to season",
     "countries": {
@@ -89,7 +89,7 @@
       "rail": "Close to the rail as horses and sulkies sprint down the stretch"
     },
     "localGrades": {
-      "explainAria": "{grade} — Local tier details",
+      "explainAria": "{grade}: Local tier details",
       "readGlossary": "Read in glossary",
       "close": "Close",
       "families": {

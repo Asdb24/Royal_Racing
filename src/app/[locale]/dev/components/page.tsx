@@ -25,7 +25,7 @@ export async function generateMetadata({
   const copy = SHOWCASE_COPY[resolvedLocale];
 
   return {
-    title: `${copy.title} — Royal Racing`,
+    title: `${copy.title} | Royal Racing`,
     description: copy.intro,
     robots: { index: false, follow: false },
   };

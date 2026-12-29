@@ -48,9 +48,9 @@ function wrapHtml(locale: MailLocale, paragraphs: string[], footer: string): str
 }
 
 const DEMO_FOOTER: Record<MailLocale, string> = {
-  en: 'DEMO — Portfolio project. No real tickets or payments.',
-  ja: 'DEMO — ポートフォリオ用デモサイトです。実際の販売・決済ではありません。',
-  vi: 'DEMO — Bản demo portfolio. Không bán vé hoặc thu tiền thật.',
+  en: 'DEMO: Portfolio project. No real tickets or payments.',
+  ja: 'DEMO: ポートフォリオ用デモサイトです。実際の販売・決済ではありません。',
+  vi: 'DEMO: Bản demo portfolio. Không bán vé hoặc thu tiền thật.',
 };
 
 const LATE_REASON_TEXT: Record<MailLocale, Record<string, string>> = {

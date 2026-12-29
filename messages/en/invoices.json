@@ -1,7 +1,7 @@
 {
   "invoices": {
     "verify": {
-      "metaTitle": "Verify invoice — Royal Racing",
+      "metaTitle": "Verify invoice | Royal Racing",
       "metaDescription": "Public verification check for a Royal Racing demo invoice or adjustment note.",
       "heading": "Invoice verification",
       "intro": "This record confirms the invoice number, issue date, total amount, and current payment status. Buyer name and email are never shown here.",
