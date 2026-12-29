@@ -47,7 +47,7 @@
       "heading": "Enter ticket code",
       "label": "Ticket code",
       "placeholder": "T23456789ABC",
-      "hint": "Paste or type the 12-character ticket code or signed QR text.",
+      "hint": "Paste or type the 12-character ticket code or QR code text.",
       "submit": "Check ticket",
       "checking": "Checking..."
     },

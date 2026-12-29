@@ -56,6 +56,7 @@ export function GateShiftPicker({
       ) : (
         <form
           method="get"
+          noValidate
           className="flex flex-col gap-6 rounded-[6px] border border-rule bg-surface p-5"
         >
           <div className="flex flex-col gap-2">
@@ -112,7 +113,7 @@ export function GateShiftPicker({
               <p
                 id="gate-shift-name-error"
                 role="alert"
-                className="mt-0.5 flex items-start gap-1.5 text-[max(16px,0.9rem)] font-medium text-finish"
+                className="mt-0.5 flex items-start gap-1.5 text-sm font-medium text-finish"
               >
                 <svg
                   aria-hidden="true"

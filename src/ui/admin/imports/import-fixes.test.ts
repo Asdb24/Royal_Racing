@@ -10,6 +10,7 @@ import { ImportColumnGuide } from './import-column-guide';
 import { ImportErrorList } from './import-error-list';
 import { resolveImportFocusTargetId } from './import-focus';
 import { ImportPreviewPanel } from './import-preview-panel';
+import { ImportStatusRegion } from './import-workflow';
 
 const Provider = NextIntlClientProvider as unknown as ComponentType<
   Omit<ComponentProps<typeof NextIntlClientProvider>, 'children'> & { children?: ReactNode }
@@ -130,5 +131,50 @@ describe('import component a11y and input preservation (A11Y-1, A11Y-9, FORM-5)'
     const retirePreview = makePreview({ canCommit: true, retireMissing: true, summary: { file: 'jra-graded.csv', added: 0, changed: 0, unchanged: 0, missing: ['r1', 'r2'], totalRows: 1 } });
     const retireHtml = await renderEn(createElement(ImportPreviewPanel, { preview: retirePreview, commitAction: vi.fn(), retireConfirmError: 'Enter exactly 2 to confirm retiring missing rows.', retireConfirmDefaultValue: '99' }));
     expect(retireHtml).toMatch(/id="import-retire-confirm"[^>]*value="99"/);
+  });
+});
+
+describe('import alert removal and status region live control (A11Y-NEW-3)', () => {
+  it('omits role="alert" on conditionally mounted import error and missing-rows blocks', async () => {
+    const errorPreview = makePreview({
+      canCommit: false,
+      retireMissing: false,
+      summary: { file: 'jra-graded.csv', added: 0, changed: 0, unchanged: 0, missing: ['old-race'], totalRows: 0 },
+      errors: [{ code: 'EMPTY_FILE' }],
+      adminConflicts: [{ file: 'venues.csv', line: 2, key: 'tokyo', table: 'venues' }],
+      blocked: [{ code: 'RETIRE_ADMIN_PROTECTED', file: 'venues.csv', key: 'kyoto', table: 'venues', referencedBy: ['admin'] }],
+    });
+    const listHtml = await renderEn(createElement(ImportErrorList, { preview: errorPreview }));
+    expect(listHtml).not.toContain('role="alert"');
+
+    const panelHtml = await renderEn(createElement(ImportPreviewPanel, { preview: errorPreview, commitAction: vi.fn() }));
+    expect(panelHtml).not.toContain('role="alert"');
+  });
+
+  it('silences live region only during client commit focus and wires aria-describedby', async () => {
+    const ssrHtml = await renderEn(
+      createElement(ImportStatusRegion, {
+        isCommitted: true,
+        commitMessage: 'Saved jra-graded.csv',
+        previewCanCommit: false,
+        silenceCommitLive: false,
+      }),
+    );
+    expect(ssrHtml).toContain('role="status"');
+    expect(ssrHtml).toContain('aria-live="polite"');
+    expect(ssrHtml).toMatch(/id="import-commit-success-heading"[^>]*aria-describedby="import-commit-success-body"/);
+    expect(ssrHtml).toContain('id="import-commit-success-body"');
+
+    const clientHtml = await renderEn(
+      createElement(ImportStatusRegion, {
+        isCommitted: true,
+        commitMessage: 'Saved jra-graded.csv',
+        previewCanCommit: false,
+        silenceCommitLive: true,
+      }),
+    );
+    expect(clientHtml).toContain('role="status"');
+    expect(clientHtml).toContain('aria-live="off"');
+    expect(clientHtml).toMatch(/id="import-commit-success-heading"[^>]*aria-describedby="import-commit-success-body"/);
   });
 });

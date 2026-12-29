@@ -82,7 +82,7 @@ export function AdminPagination({
         </Link>
       ) : null}
 
-      <span className="ml-2 text-[0.9rem] text-muted tabular-nums">
+      <span className="ml-2 text-sm text-muted tabular-nums">
         {t('status', { page: current, pages })}
       </span>
     </nav>

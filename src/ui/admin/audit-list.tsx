@@ -87,6 +87,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
   const tOrderStatus = useTranslations('admin.orderStatus');
   const tRefundStatus = useTranslations('admin.orderDetail.refundStatus');
   const tJobKinds = useTranslations('admin.recovery.jobKinds');
+  const tContent = useTranslations('admin.content');
 
   const safeAuditT = makeSafeTranslator(t);
   const technicalLabel = safeAuditT('technicalDetailsLabel');
@@ -99,6 +100,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
     tOrderStatus: makeSimpleTranslator(tOrderStatus),
     tRefundStatus: makeSimpleTranslator(tRefundStatus),
     tJobKinds: makeSimpleTranslator(tJobKinds),
+    tContent: makeSimpleTranslator(tContent),
   };
 
   if (items.length === 0) {
@@ -189,7 +191,10 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
                   <p className="break-all text-sm text-muted">
                     {item.entity} #{item.entityId}
                   </p>
-                  <pre className="mt-2 overflow-x-auto text-sm text-muted">
+                  <pre
+                    tabIndex={0}
+                    className="mt-2 overflow-x-auto text-sm text-muted focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
                     {formatRawPayload(item)}
                   </pre>
                 </CollapsiblePanel>

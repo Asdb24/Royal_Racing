@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { INITIAL_IMPORT_ACTION_STATE } from '@/app/[locale]/admin/_actions/import-action-state';
 import {
@@ -19,59 +19,58 @@ import { ImportColumnGuide } from './import-column-guide';
 import { resolveImportFocusTargetId } from './import-focus';
 import { ImportPreviewPanel } from './import-preview-panel';
 
-function ImportStatusRegion({
+const SUBSCRIBE_NOOP = () => () => {};
+const GET_CLIENT_MOUNTED = () => true;
+const GET_SERVER_MOUNTED = () => false;
+
+export function ImportStatusRegion({
   isCommitted,
   commitMessage,
   previewMessage,
   previewCanCommit,
+  silenceCommitLive = false,
 }: {
   isCommitted: boolean;
   commitMessage?: string;
   previewMessage?: string;
   previewCanCommit: boolean;
+  silenceCommitLive?: boolean;
 }) {
   const t = useTranslations('admin.import');
+  const className = isCommitted
+    ? 'rounded-[6px] border-2 border-turf bg-surface p-5 space-y-3'
+    : previewMessage && previewCanCommit
+      ? 'rounded-[6px] border border-turf bg-surface px-4 py-3 text-base font-medium text-ink'
+      : 'sr-only';
 
-  if (isCommitted) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="rounded-[6px] border-2 border-turf bg-surface p-5 space-y-3"
-      >
-        <h2
-          id="import-commit-success-heading"
-          tabIndex={-1}
-          className="text-[1.25rem] font-semibold text-ink focus-visible:outline-[3px] focus-visible:outline-ink"
-        >
-          {t('commitSuccessHeading')}
-        </h2>
-        <p className="text-base text-ink">{commitMessage}</p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/season" className={buttonClasses('primary')}>{t('viewSeasonLink')}</Link>
-          <Link href="/admin/audit?entity=import" className={buttonClasses('quiet')}>{t('viewAuditLink')}</Link>
-        </div>
-      </div>
-    );
-  }
-
-  if (previewMessage) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className={previewCanCommit
-          ? 'rounded-[6px] border border-turf bg-surface px-4 py-3 text-base font-medium text-ink'
-          : 'sr-only'}
-      >
-        {previewMessage}
-      </div>
-    );
-  }
-
-  return <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" />;
+  return (
+    <div
+      role="status"
+      aria-live={isCommitted && silenceCommitLive ? 'off' : 'polite'}
+      aria-atomic="true"
+      className={className}
+    >
+      {isCommitted ? (
+        <>
+          <h2
+            id="import-commit-success-heading"
+            tabIndex={-1}
+            aria-describedby={commitMessage ? 'import-commit-success-body' : undefined}
+            className="text-[1.25rem] font-semibold text-ink focus-visible:outline-[3px] focus-visible:outline-ink"
+          >
+            {t('commitSuccessHeading')}
+          </h2>
+          <p id="import-commit-success-body" className="text-base text-ink">{commitMessage}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/season" className={buttonClasses('primary')}>{t('viewSeasonLink')}</Link>
+            <Link href="/admin/audit?entity=import" className={buttonClasses('quiet')}>{t('viewAuditLink')}</Link>
+          </div>
+        </>
+      ) : (
+        previewMessage ?? ''
+      )}
+    </div>
+  );
 }
 
 function TemplateLinks({ datasets }: { datasets: readonly DatasetMeta[] }) {
@@ -100,6 +99,8 @@ export function ImportWorkflow({ datasets, defaultSeason }: {
   const tShared = useTranslations('admin.shared');
   const [previewState, previewAction] = useActionState(previewImportAction, INITIAL_IMPORT_ACTION_STATE);
   const [commitState, commitAction] = useActionState(commitImportAction, INITIAL_IMPORT_ACTION_STATE);
+  const mounted = useSyncExternalStore(SUBSCRIBE_NOOP, GET_CLIENT_MOUNTED, GET_SERVER_MOUNTED);
+  const [initialCommitAttempt] = useState(commitState.attemptId);
   const initialDataset = datasets.find((d) => d.type === previewState.values?.datasetType)?.type
     ?? datasets[0]?.type
     ?? 'jra-graded';
@@ -138,6 +139,7 @@ export function ImportWorkflow({ datasets, defaultSeason }: {
         commitMessage={commitState.message}
         previewMessage={previewStatusMessage}
         previewCanCommit={Boolean(activePreview?.canCommit)}
+        silenceCommitLive={mounted && isCommitted && commitState.attemptId !== initialCommitAttempt}
       />
 
       <div

@@ -47,7 +47,7 @@
       "heading": "Nhập mã vé",
       "label": "Mã vé",
       "placeholder": "T23456789ABC",
-      "hint": "Dán hoặc nhập mã vé 12 ký tự hoặc chuỗi QR đã ký.",
+      "hint": "Dán hoặc nhập mã vé 12 ký tự hoặc chuỗi mã QR.",
       "submit": "Kiểm tra vé",
       "checking": "Đang kiểm tra..."
     },

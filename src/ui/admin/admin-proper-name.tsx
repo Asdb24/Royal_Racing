@@ -27,8 +27,8 @@ export function AdminProperName({
   const needsPrimaryLangAttr = resolved.primaryLang !== (locale ?? currentLocale);
   const secondaryClasses =
     layout === 'stacked'
-      ? 'mt-0.5 block text-[0.9rem] font-normal text-muted'
-      : 'mt-0.5 block text-[0.9rem] font-normal text-muted min-[900px]:mt-0 min-[900px]:ml-2 min-[900px]:inline';
+      ? 'mt-0.5 block text-sm font-normal text-muted'
+      : 'mt-0.5 block text-sm font-normal text-muted min-[900px]:mt-0 min-[900px]:ml-2 min-[900px]:inline';
 
   return (
     <span className={className}>
