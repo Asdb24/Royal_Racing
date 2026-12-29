@@ -22,12 +22,12 @@ export {
   RESERVED_BLOCKS_PER_ROW,
   RESERVED_SEATS_PER_ROW,
 } from './layout';
+export { BOOKING_LIMIT_BOUNDS, DEFAULT_BOOKING_LIMITS } from './limit-defaults';
 export { getLimits } from './limits';
 export {
   extendHold,
   getActiveOrder,
   releaseOrder,
-  releaseUserHolds,
 } from './order-lifecycle';
 export type {
   BookingLimits,

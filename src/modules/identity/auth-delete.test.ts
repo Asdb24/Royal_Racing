@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import {
   orders,
+  outbox,
+  payments,
   raceDays,
   raceDayStands,
   seatClaims,
@@ -14,6 +16,7 @@ import {
 import { createTestDbWithClient } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import { createAuth } from './auth';
+import { getSharedAuth } from './runtime';
 
 const TEST_SECRET = 'delete-test-secret-0123456789abcdefgh';
 const SITE_URL = 'http://localhost:3000';
@@ -153,5 +156,68 @@ describe('identity atomic account deletion', () => {
     expect(await db.select().from(seatClaims)).toHaveLength(0);
     const orderRows = await db.select().from(orders);
     expect(orderRows.every((o) => o.userId === null && o.status === 'cancelled')).toBe(true);
+  });
+});
+
+describe('identity deletion via getSharedAuth()', () => {
+  it('releases holds and expires open payments via real getSharedAuth() trigger without beforeDeleteUser', async () => {
+    const { db } = await createTestDbWithClient();
+    const world = await seedBookingWorld(db);
+    const auth = getSharedAuth(db, { secret: TEST_SECRET, siteUrl: SITE_URL });
+    const post = (path: string, body: Record<string, unknown>, headers?: HeadersInit) => {
+      const merged = new Headers(headers);
+      if (!merged.has('content-type')) merged.set('content-type', 'application/json');
+      return auth.handler(
+        new Request(`${SITE_URL}/api/auth${path}`, {
+          method: 'POST',
+          headers: merged,
+          body: JSON.stringify(body),
+        }),
+      );
+    };
+
+    expect(
+      (await post('/sign-up/email', { name: 'Bob', email: 'bob@example.com', password: PASSWORD })).status,
+    ).toBe(200);
+    await db.update(users).set({ emailVerified: true }).where(eq(users.email, 'bob@example.com'));
+    const [bob] = await db.select().from(users).where(eq(users.email, 'bob@example.com'));
+    const signInRes = await post('/sign-in/email', { email: 'bob@example.com', password: PASSWORD });
+    expect(signInRes.status).toBe(200);
+
+    const held = await holdSeats(db, {
+      userId: bob!.id,
+      raceDayId: world.raceDayId,
+      seatIds: [world.seat1],
+      locale: 'en',
+    });
+    expect(held.ok).toBe(true);
+    if (!held.ok) return;
+
+    const [pay] = await db
+      .insert(payments)
+      .values({
+        orderId: held.value.orderId,
+        gateway: 'simulator',
+        gatewayRef: 'sim_del_open_1',
+        amountMinor: 30000,
+        currency: 'JPY',
+        status: 'open',
+      })
+      .returning();
+
+    const delRes = await post('/delete-user', { password: PASSWORD }, cookieHeader(signInRes));
+    expect(delRes.status).toBe(200);
+    expect(await db.select().from(users).where(eq(users.id, bob!.id))).toHaveLength(0);
+    expect(await db.select().from(seatClaims)).toHaveLength(0);
+
+    const [orderRow] = await db.select().from(orders).where(eq(orders.id, held.value.orderId));
+    expect(orderRow?.userId).toBeNull();
+    expect(orderRow?.status).toBe('cancelled');
+
+    const [payRow] = await db.select().from(payments).where(eq(payments.id, pay!.id));
+    expect(payRow?.status).toBe('expired');
+
+    const outboxRows = await db.select().from(outbox);
+    expect(outboxRows.some((r) => r.kind === 'expire_payment' && r.dedupeKey === `expire_payment:${pay!.id}`)).toBe(true);
   });
 });
