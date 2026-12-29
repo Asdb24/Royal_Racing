@@ -6,6 +6,7 @@ import {
   type LockedTicketRow,
   type StaffRow,
 } from './check-in-queries';
+import type { ParsedScanCode } from './parse-code';
 import type { CheckInAuthError, CheckInInvalidReason, CheckInOutcome } from './types';
 
 const MAX_GATE_LEN = 64;
@@ -30,6 +31,28 @@ export function checkStaff(row: StaffRow | undefined): CheckInAuthError | null {
     return 'FORBIDDEN';
   }
   return null;
+}
+
+/** Why this code cannot be a ticket for anybody, or null when it names a ticket that still stands. */
+export function invalidReasonFor(parsed: ParsedScanCode, ticket: LockedTicketRow | undefined): CheckInInvalidReason | null {
+  if (!parsed.ok) return parsed.reason;
+  if (!ticket) return 'TICKET_NOT_FOUND';
+  if (parsed.fromQr && parsed.qrVersion !== Number(ticket.qr_version)) return 'STALE_QR';
+  if (ticket.status === 'cancelled') return 'TICKET_CANCELLED';
+  return null;
+}
+
+/** A repeat is the same person sending the same code at the same gate again, after a lost answer. */
+export function isRepeatOfScan(
+  scan: CheckInScanRow,
+  now: { staffId: string; raceDayId: number; gate: string; ticketId: number | null; reason: CheckInInvalidReason | null },
+): boolean {
+  const samePlace = scan.staff_id === now.staffId && Number(scan.race_day_id) === now.raceDayId && scan.gate === now.gate;
+  const sameTicket = (scan.ticket_id === null ? null : Number(scan.ticket_id)) === now.ticketId;
+  if (!samePlace || !sameTicket) return false;
+  if (scan.result === 'invalid') return scan.reason === now.reason;
+  // The ticket may have been cancelled since the first answer.
+  return now.reason === null || now.reason === 'TICKET_CANCELLED';
 }
 
 export async function replayStoredScan(

@@ -96,7 +96,7 @@ async function markRaceDayCancelledWithActor(
     if (!txAuth.ok) return txAuth.error;
     if (!locked || locked.status === 'finished') return 'NOT_FOUND';
     if (locked.status !== 'cancelled') {
-      await tdb.execute(sql`UPDATE race_days SET status = 'cancelled' WHERE id = ${raceDayId}`);
+      await tdb.execute(sql`UPDATE race_days SET status = 'cancelled', gate_open = false WHERE id = ${raceDayId}`);
     }
     return 'OK';
   });

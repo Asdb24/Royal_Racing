@@ -17,6 +17,8 @@ import {
 } from './check-in-queries';
 import {
   checkStaff,
+  invalidReasonFor,
+  isRepeatOfScan,
   normalizeGate,
   normalizeScanId,
   replayStoredScan,
@@ -56,14 +58,7 @@ async function recordInvalid(
   });
   if (!inserted && ctx.scanId !== null) {
     const existing = await findScanIdRow(tdb, ctx.scanId);
-    if (
-      existing &&
-      existing.staff_id === ctx.staffId &&
-      Number(existing.race_day_id) === ctx.raceDayId &&
-      existing.ticket_id === null
-    ) {
-      return replayStoredScan(tdb, existing, undefined);
-    }
+    if (existing && isRepeatOfScan(existing, ctx)) return { status: 'INVALID', reason: ctx.reason };
     await insertCheckInRow(tdb, {
       ticketId: ctx.ticketId,
       raceDayId: ctx.raceDayId,
@@ -114,19 +109,11 @@ async function evaluateAndRecord(
     now: Date;
   },
 ): Promise<CheckInOutcome> {
-  if (!ctx.parsed.ok) {
-    return recordInvalid(tdb, { ...ctx, ticketId: null, reason: ctx.parsed.reason });
-  }
-  if (!ctx.ticket) {
-    return recordInvalid(tdb, { ...ctx, ticketId: null, reason: 'TICKET_NOT_FOUND' });
+  const reason = invalidReasonFor(ctx.parsed, ctx.ticket);
+  if (reason !== null || !ctx.ticket) {
+    return recordInvalid(tdb, { ...ctx, ticketId: ctx.ticket ? Number(ctx.ticket.id) : null, reason: reason ?? 'TICKET_NOT_FOUND' });
   }
   const ticketId = Number(ctx.ticket.id);
-  if (ctx.parsed.fromQr && ctx.parsed.qrVersion !== Number(ctx.ticket.qr_version)) {
-    return recordInvalid(tdb, { ...ctx, ticketId, reason: 'STALE_QR' });
-  }
-  if (ctx.ticket.status === 'cancelled') {
-    return recordInvalid(tdb, { ...ctx, ticketId, reason: 'TICKET_CANCELLED' });
-  }
   const summary = toTicketSummary(ctx.ticket);
   if (Number(ctx.ticket.race_day_id) !== ctx.raceDayId) {
     await insertScanRowSafely(tdb, {
@@ -186,13 +173,8 @@ async function runCheckInTx(
   if (params.scanId !== null) {
     const existing = await findScanIdRow(tdb, params.scanId);
     if (existing) {
-      const existingTicketId = existing.ticket_id === null ? null : Number(existing.ticket_id);
-      const lockedTicketId = ticket ? Number(ticket.id) : null;
-      if (
-        existing.staff_id === params.staffId &&
-        Number(existing.race_day_id) === params.raceDayId &&
-        existingTicketId === lockedTicketId
-      ) {
+      const ticketId = ticket ? Number(ticket.id) : null;
+      if (isRepeatOfScan(existing, { ...params, ticketId, reason: invalidReasonFor(params.parsed, ticket) })) {
         return replayStoredScan(tdb, existing, ticket);
       }
       effectiveScanId = null;

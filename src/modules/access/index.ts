@@ -57,15 +57,10 @@ export async function requireActor(
   return verifyActorRow(row, roles);
 }
 
-export async function lockAndVerifyActor(
-  tx: Db,
-  viewer: Viewer | null,
-  ...roles: Role[]
-): Promise<Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
-  if (!viewer?.id) {
-    return { ok: false, error: 'UNAUTHENTICATED' };
-  }
-  const rows = await queryRows<{
+type UserLock = 'FOR SHARE' | 'FOR UPDATE';
+
+async function lockUserRow(tx: Db, id: string, lock: UserLock): Promise<FreshUserRow | undefined> {
+  const [row] = await queryRows<{
     id: string;
     name: string;
     email: string;
@@ -74,25 +69,36 @@ export async function lockAndVerifyActor(
     locale: Locale;
   }>(
     tx,
-    sql`
-      SELECT id, name, email, email_verified, role, locale
-      FROM users
-      WHERE id = ${viewer.id}
-      FOR SHARE
-    `,
+    sql`SELECT id, name, email, email_verified, role, locale FROM users WHERE id = ${id} ${sql.raw(lock)}`,
   );
-  const raw = rows[0];
-  return verifyActorRow(
-    raw
-      ? {
-          id: raw.id,
-          name: raw.name,
-          email: raw.email,
-          emailVerified: raw.email_verified,
-          role: raw.role,
-          locale: raw.locale,
-        }
-      : undefined,
-    roles,
-  );
+  return row && { id: row.id, name: row.name, email: row.email, emailVerified: row.email_verified, role: row.role, locale: row.locale };
+}
+
+export async function lockAndVerifyActor(
+  tx: Db,
+  viewer: Viewer | null,
+  ...roles: Role[]
+): Promise<Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+  if (!viewer?.id) {
+    return { ok: false, error: 'UNAUTHENTICATED' };
+  }
+  return verifyActorRow(await lockUserRow(tx, viewer.id, 'FOR SHARE'), roles);
+}
+
+/**
+ * Locks the buyer of an order and the person acting on it, in id order. The actor's row is only
+ * shared: taking it for update after a shared lock makes two refunds by one admin wait for each other.
+ */
+export async function lockBuyerAndVerifyActor(
+  tx: Db,
+  actorId: string,
+  buyerId: string | null,
+  ...roles: Role[]
+): Promise<Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+  let actorRow: FreshUserRow | undefined;
+  for (const id of [...new Set([actorId, buyerId ?? actorId])].sort()) {
+    const row = await lockUserRow(tx, id, id === buyerId ? 'FOR UPDATE' : 'FOR SHARE');
+    if (id === actorId) actorRow = row;
+  }
+  return verifyActorRow(actorRow, roles);
 }

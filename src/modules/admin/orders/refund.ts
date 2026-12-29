@@ -1,8 +1,8 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import type { Locale, Result, Role, Viewer } from '@/modules/identity';
+import type { Result, Viewer } from '@/modules/identity';
 import { refundOrder, selectSettlingPayment } from '@/modules/payments';
-import { requireActor, verifyActorRow } from '@/modules/access';
+import { lockBuyerAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
 import type { Currency } from '../types';
 import { computeAdminRefundPreview } from './refund-preview';
@@ -22,46 +22,6 @@ class RefundRollbackError extends Error {
     super('Refund rollback');
     this.payload = payload;
   }
-}
-
-interface LockedUserRow {
-  id: string;
-  name: string;
-  email: string;
-  email_verified: boolean;
-  role: Role;
-  locale: Locale;
-}
-
-async function lockUsersAndVerifyAdmin(
-  tdb: Db,
-  actorId: string,
-  buyerId: string | null,
-): Promise<Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
-  const ids = [...new Set(buyerId ? [actorId, buyerId] : [actorId])].sort();
-  const rows: LockedUserRow[] = [];
-  for (const id of ids) {
-    const mode = buyerId !== null && id === buyerId ? sql`FOR UPDATE` : sql`FOR SHARE`;
-    const found = await queryRows<LockedUserRow>(
-      tdb,
-      sql`SELECT id, name, email, email_verified, role, locale FROM users WHERE id = ${id} ${mode}`,
-    );
-    if (found[0]) rows.push(found[0]);
-  }
-  const actorRow = rows.find((r) => r.id === actorId);
-  return verifyActorRow(
-    actorRow
-      ? {
-          id: actorRow.id,
-          name: actorRow.name,
-          email: actorRow.email,
-          emailVerified: actorRow.email_verified,
-          role: actorRow.role,
-          locale: actorRow.locale,
-        }
-      : undefined,
-    ['admin'],
-  );
 }
 
 async function lockOrderAndRows(tdb: Db, orderId: number) {
@@ -141,7 +101,7 @@ async function runAdminRefundTx(
   if (ref) {
     await tdb.execute(sql`SELECT id FROM race_days WHERE id = ${Number(ref.race_day_id)} FOR SHARE`);
   }
-  const auth = await lockUsersAndVerifyAdmin(tdb, actor.id, ref?.user_id ?? null);
+  const auth = await lockBuyerAndVerifyActor(tdb, actor.id, ref?.user_id ?? null, 'admin');
   if (!auth.ok) throw new RefundRollbackError(auth.error);
   if (!ref) throw new RefundRollbackError('NOT_FOUND');
 

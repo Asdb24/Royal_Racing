@@ -205,6 +205,7 @@ export type ChangeStatusError =
   | 'INVALID_TRANSITION'
   | 'STALE_STATUS'
   | 'PAST_CUTOFF'
+  | 'VENUE_INACTIVE'
   | 'NO_PRICES'
   | 'BEFORE_FIRST_RACE';
 

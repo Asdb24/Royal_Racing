@@ -1,13 +1,12 @@
-import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { collectAdminEditConflicts } from './admin-edit-guard';
+import { lockImporter } from './lock';
 import { planAllEntities } from './orchestrate-plan';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
 import { DryRunRollback, logImports, runRetireTx } from './retire-run';
 import { validateMaxRetireOption } from './retire-safety';
 import type { AdminEditConflict, FileImportReport, ImportReport, LoadedImportData } from './types';
 
-export const IMPORTER_LOCK_KEY = 728391045;
 export { writeAllEntities, type PlannedImport };
 
 export interface RunImportOptions {
@@ -36,7 +35,7 @@ export async function runImportInTx(
   const overwriteAdminEdits = opts.overwriteAdminEdits === true;
   const nowIso = (opts.now ?? new Date()).toISOString();
 
-  await tdb.execute(sql`SELECT pg_advisory_xact_lock(${IMPORTER_LOCK_KEY})`);
+  await lockImporter(tdb);
   const planned = await planAllEntities(tdb, data, nowIso, {
     retireMissing,
     overwriteAdminEdits,

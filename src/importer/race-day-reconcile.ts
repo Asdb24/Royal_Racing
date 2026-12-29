@@ -121,7 +121,7 @@ async function reconcileEmptyDays(tx: Db, emptyIds: readonly number[]): Promise<
   for (const batch of chunks(toCancel)) {
     await tx
       .update(raceDays)
-      .set({ status: 'cancelled' })
+      .set({ status: 'cancelled', gateOpen: false })
       .where(inArray(raceDays.id, batch));
   }
   for (const batch of chunks(toDelete)) {

@@ -4,6 +4,7 @@ import { getPgErrorCode } from '@/db/error';
 import { escapeLikePattern } from '@/db/like';
 import { venues } from '@/db/schema';
 import { normalizeSearchText } from '@/db/text';
+import { lockImporter } from '@/importer/lock';
 import { venueRowSchema, type VenueRow } from '@/importer/rows';
 import { recalculateVenueTimezones } from '@/importer/timezone-recalc';
 import { validateVenueTransitions } from '@/importer/venue-transitions';
@@ -170,12 +171,17 @@ async function runUpdateVenueTx(
   actor: Viewer | null,
   params: { id: number; expectedVersion: number; input: VenueRawInput },
 ): Promise<AdminVenueRow> {
+  // An import must not add race days on sale while the racecourse closes.
+  await lockImporter(tdb);
   // Canonical lock order with booking/payments: race_days -> users -> venues
-  const preVenue = await queryRows<{ id: number; timezone: string }>(
+  const [before] = await queryRows<{ timezone: string; status: VenueStatus }>(
     tdb,
-    sql`SELECT id, timezone FROM venues WHERE id = ${params.id}`,
+    sql`SELECT timezone, status FROM venues WHERE id = ${params.id}`,
   );
-  if (preVenue.length > 0 && params.input.timezone.trim() !== preVenue[0]!.timezone) {
+  const touchesRaceDays =
+    before !== undefined &&
+    (params.input.timezone.trim() !== before.timezone || params.input.status.trim() !== before.status);
+  if (touchesRaceDays) {
     await tdb.execute(sql`
       SELECT id FROM race_days
       WHERE venue_id = ${params.id}::int AND status <> 'finished'

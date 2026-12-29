@@ -1,3 +1,4 @@
+import { sanitizeErrorMessage } from '@/modules/outbox';
 import type { GatewayRefundResult, PaymentGateway } from './gateways';
 
 export type RefundGatewayCheckResult =
@@ -5,7 +6,7 @@ export type RefundGatewayCheckResult =
   | { state: 'not_found' }
   | { state: 'lookup_unavailable' };
 
-export async function inspectRefundOnGateway(
+async function lookUpRefund(
   gateway: Pick<PaymentGateway, 'getRefund' | 'findRefundByKey'>,
   input: { gatewayRef: string | null; chargeRef: string; key: string },
 ): Promise<RefundGatewayCheckResult> {
@@ -22,4 +23,16 @@ export async function inspectRefundOnGateway(
   }
   if (!checked) return { state: 'lookup_unavailable' };
   return { state: 'not_found' };
+}
+
+/** A gateway that does not answer says nothing about the refund, so nothing may be sent again yet. */
+export async function inspectRefundOnGateway(
+  ...args: Parameters<typeof lookUpRefund>
+): Promise<RefundGatewayCheckResult> {
+  try {
+    return await lookUpRefund(...args);
+  } catch (err) {
+    console.error('Refund lookup failed:', sanitizeErrorMessage(err, []));
+    return { state: 'lookup_unavailable' };
+  }
 }

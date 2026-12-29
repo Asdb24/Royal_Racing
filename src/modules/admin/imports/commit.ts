@@ -2,7 +2,8 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { importPreviews } from '@/db/schema';
 import { ImporterValidationError } from '@/importer/errors';
-import { IMPORTER_LOCK_KEY, runImportInTx } from '@/importer/orchestrate';
+import { lockImporter } from '@/importer/lock';
+import { runImportInTx } from '@/importer/orchestrate';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
@@ -146,7 +147,7 @@ async function runCommitTx(
   input: { token: string; expectedHash: string; confirmRetireCount?: number },
   hooks?: CommitCsvImportHooks,
 ): Promise<CommitCsvImportResult> {
-  await tdb.execute(sql`SELECT pg_advisory_xact_lock(${IMPORTER_LOCK_KEY})`);
+  await lockImporter(tdb);
   // Canonical lock order with booking/payments: race_days -> users -> import_previews
   await prelockRaceDaysForImport(tdb, input.token);
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');

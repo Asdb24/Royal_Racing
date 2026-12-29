@@ -318,6 +318,7 @@
         "NOT_FOUND": "Ngày đua này không còn tồn tại.",
         "INVALID_TRANSITION": "Không được chuyển sang trạng thái đó từ trạng thái hiện tại.",
         "STALE_STATUS": "Có người khác vừa đổi trạng thái ngày đua. Hãy tải lại trang trước khi thử lại.",
+        "VENUE_INACTIVE": "Trường đua này đang đóng cửa hoặc tạm ngưng. Hãy đổi trạng thái trường đua trước khi mở bán.",
         "PAST_CUTOFF": "Đã qua giờ đóng bán nên không thể mở bán ngày đua này.",
         "NO_PRICES": "Hãy đặt giá cho ít nhất một khán đài trước khi mở bán.",
         "LOCKED_STATUS": "Không thể sửa giá của ngày đua đã kết thúc hoặc đã huỷ.",

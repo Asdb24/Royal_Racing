@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { outbox } from '@/db/schema';
 import { archivedGatewayRefs, refundTimesFor } from './refund-refs';
+import { sanitizeErrorMessage } from './sanitize-error';
 import { OUTBOX_MAX_ATTEMPTS } from './run';
 import type { OutboxKind } from './types';
 
@@ -36,7 +37,7 @@ export interface RefundSnapshot {
 const formatRefundKey = (key: string, keyVersion: number) =>
   keyVersion <= 1 ? key : `${key}:retry:${keyVersion}`;
 
-async function checkRemoteRefund(
+async function lookUpRemoteRefund(
   snap: RefundSnapshot,
   gateways: RefundLookupRegistry | undefined,
 ): Promise<RemoteRefundCheck> {
@@ -57,6 +58,16 @@ async function checkRemoteRefund(
     if (byKey) return { state: 'found', result: byKey };
   }
   return checked ? { state: 'not_found' } : { state: 'lookup_unavailable' };
+}
+
+/** A gateway that does not answer says nothing about the refund, so nothing may be sent again yet. */
+async function checkRemoteRefund(...args: Parameters<typeof lookUpRemoteRefund>): Promise<RemoteRefundCheck> {
+  try {
+    return await lookUpRemoteRefund(...args);
+  } catch (err) {
+    console.error('Refund lookup failed:', sanitizeErrorMessage(err, []));
+    return { state: 'lookup_unavailable' };
+  }
 }
 
 export async function prepareDeadRefundCheck(

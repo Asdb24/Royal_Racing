@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Db } from '@/db/client';
 import { orders, raceDays, seats, stands, tickets, venues } from '@/db/schema';
 import { standDisplayName } from '@/lib/stand-names';
+import { requireActor } from '@/modules/access';
 import type { Viewer } from '@/modules/identity';
 import { loadPrimaryRaceName } from '@/modules/invoicing';
 import { ticketCalendar, type CalendarLocale } from '@/modules/tickets';
@@ -46,7 +47,8 @@ export async function handleTicketCalendarRequest(
   }
   const row = await loadCalendarTicketRow(deps.db, context.code);
   const isOwner = row !== null && row.holderId === deps.viewer.id && row.ownerId === deps.viewer.id;
-  if (!row || (deps.viewer.role !== 'admin' && !isOwner) || row.status === 'cancelled') return notFound();
+  const mayRead = isOwner || (await requireActor(deps.db, deps.viewer, 'admin')).ok;
+  if (!row || !mayRead || row.status === 'cancelled') return notFound();
 
   const venueName = { en: row.venueNameEn, ja: row.venueNameJa ?? row.venueNameEn, vi: row.venueNameEn };
   const raceName = await loadPrimaryRaceName(deps.db, row.raceDayId, venueName);

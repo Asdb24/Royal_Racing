@@ -318,6 +318,7 @@
         "NOT_FOUND": "This race day no longer exists.",
         "INVALID_TRANSITION": "That status change is not allowed from the current state.",
         "STALE_STATUS": "Someone else changed the status of this race day. Reload before trying again.",
+        "VENUE_INACTIVE": "This racecourse is closed or suspended. Reopen it before you open a race day for sale.",
         "PAST_CUTOFF": "The sales cutoff time has already passed, so this race day cannot be opened for sale.",
         "NO_PRICES": "Set at least one stand price before opening this race day for sale.",
         "LOCKED_STATUS": "Finished or cancelled race days cannot have their prices edited.",
