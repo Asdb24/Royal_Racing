@@ -70,6 +70,18 @@ function FilterSelectField({
   );
 }
 
+function toControlValues(params: SeasonQueryParams): Record<string, string> {
+  return {
+    q: params.q ?? '',
+    country: params.country ?? '',
+    region: params.region ?? '',
+    month: params.month === undefined ? '' : String(params.month),
+    grade: params.grade ?? '',
+    discipline: params.discipline ?? '',
+    surface: params.surface ?? '',
+  };
+}
+
 export function SeasonFilters({ params, activeSeason, regions }: SeasonFiltersProps) {
   const t = useTranslations('season');
   const tFilter = useTranslations('common.filter');
@@ -100,7 +112,7 @@ export function SeasonFilters({ params, activeSeason, regions }: SeasonFiltersPr
       : t('filters.toggle');
 
   return (
-    <SeasonFormEnhancer>
+    <SeasonFormEnhancer values={toControlValues(params)}>
       <form
         method="get"
         action={localizedPath(locale, '/season')}
