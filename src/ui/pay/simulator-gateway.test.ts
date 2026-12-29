@@ -7,7 +7,7 @@ import { loadMessages } from '@/i18n/messages';
 import { SimulatorGateway } from './simulator-gateway';
 
 vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode; [key: string]: unknown }) =>
     createElement('a', { href, ...rest }, children),
 }));
@@ -49,5 +49,17 @@ describe('Item 3: non-technical demo payment gateway', () => {
     expect(detailsMatch![2]).toContain('sim_99_RRDEMO1234');
     expect(detailsMatch![2]).toContain('/api/webhooks/simulator');
     expect(detailsMatch![2]).toContain('payment.succeeded');
+  });
+
+  it('U-16: renders closed-session panel with return links when paymentStatus is no longer open', async () => {
+    const messages = await loadMessages('en');
+    const html = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' },
+        createElement(SimulatorGateway, { session: { ...SESSION, paymentStatus: 'succeeded' }, locale: 'en' }),
+      ),
+    );
+    expect(html).not.toContain('name="outcome"');
+    expect(html).toContain('href="/orders/RRDEMO1234"');
+    expect(html).toContain('href="/checkout/RRDEMO1234"');
   });
 });

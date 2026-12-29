@@ -39,12 +39,13 @@ export interface SummaryMetrics {
 
 export function resolveTableColumns(
   invoice: Invoice,
+  locale: Locale,
   measure: TextMeasurer,
 ): TableColumns {
   const currency = invoice.snapshot.totals.currency;
   const totals = invoice.snapshot.totals;
   const minUnitW = invoice.snapshot.lines.reduce(
-    (max, line) => Math.max(max, Math.ceil(measure(formatInvoiceMoney(line.unitMinor, currency), LAYOUT_METRICS.utilityFontSize) + 2)),
+    (max, line) => Math.max(max, Math.ceil(measure(formatInvoiceMoney(line.unitMinor, currency, locale), LAYOUT_METRICS.utilityFontSize) + 2)),
     TABLE_COLUMNS.unitW,
   );
   const minQtyW = invoice.snapshot.lines.reduce(
@@ -52,10 +53,10 @@ export function resolveTableColumns(
     TABLE_COLUMNS.qtyW,
   );
   const amountTexts = [
-    ...invoice.snapshot.lines.map((line) => formatInvoiceMoney(line.totalMinor, currency)),
-    formatInvoiceMoney(totals.netMinor, currency),
-    formatInvoiceMoney(totals.taxMinor, currency),
-    formatInvoiceMoney(totals.totalMinor, currency),
+    ...invoice.snapshot.lines.map((line) => formatInvoiceMoney(line.totalMinor, currency, locale)),
+    formatInvoiceMoney(totals.netMinor, currency, locale),
+    formatInvoiceMoney(totals.taxMinor, currency, locale),
+    formatInvoiceMoney(totals.totalMinor, currency, locale),
   ];
   const minAmountW = amountTexts.reduce(
     (max, text) => Math.max(max, Math.ceil(measure(text, LAYOUT_METRICS.utilityFontSize, true) + 2)),
@@ -138,13 +139,13 @@ export function buildSummary(
     bottomY: topY + m.height,
     policyLines: m.policyLines,
     subtotalLabel: labels.subtotalLabel,
-    subtotalValue: formatInvoiceMoney(totals.netMinor, totals.currency),
+    subtotalValue: formatInvoiceMoney(totals.netMinor, totals.currency, locale),
     taxLabel: formatTaxLabel(totals.taxRateBps, locale),
-    taxValue: formatInvoiceMoney(totals.taxMinor, totals.currency),
+    taxValue: formatInvoiceMoney(totals.taxMinor, totals.currency, locale),
     totalLabel: `${isAdj ? labels.adjustmentTotalLabel : labels.totalLabel} (${totals.currency})`,
-    totalValue: formatInvoiceMoney(totals.totalMinor, totals.currency),
+    totalValue: formatInvoiceMoney(totals.totalMinor, totals.currency, locale),
     paidLabel: isAdj ? labels.refundedTotalLabel : labels.paidTotalLabel,
-    paidValue: formatInvoiceMoney(totals.totalMinor, totals.currency),
+    paidValue: formatInvoiceMoney(totals.totalMinor, totals.currency, locale),
     verifyDividerY: topY + m.verifyDividerOffsetY,
     qrBoxSize: LAYOUT_METRICS.qrBoxSize,
     qrX: A4_PAGE.margin,

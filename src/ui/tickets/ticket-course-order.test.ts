@@ -56,7 +56,7 @@ function makeChurchillTicket(): EnrichedTicketItem {
     invoiceNumbers: [],
     invoiceLinks: [],
     partialBeforeHours: 48,
-    refundQuote: { allowed: true, refundMinor: 15000, bps: 10000, reason: 'full' },
+    refundQuote: { allowed: true, amountMinor: 15000, bps: 10000 },
   } as unknown as EnrichedTicketItem;
 }
 
