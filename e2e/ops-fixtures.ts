@@ -262,8 +262,8 @@ async function seedOtherDayTicketAndRecovery(
     [wrongDayTicketCode, ordB.rows[0]!.id, oiB.rows[0]!.id, dayB.raceDayId, dayB.seatIds[0]!, userId],
   );
   const refRes = await client.query<{ id: number }>(
-    `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status, attempt, failure_confirmed)
-     VALUES ($1, $2, $3, 'customer', $4, 'failed', 1, true) RETURNING id`,
+    `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status, attempt, failure_confirmed, last_failed_at)
+     VALUES ($1, $2, $3, 'customer', $4, 'failed', 1, true, now()) RETURNING id`,
     [paymentId, orderId, dayA.priceMinor, `e2e-fail-${orderCode}`],
   );
   const jobRes = await client.query<{ id: number }>(

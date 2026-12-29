@@ -70,7 +70,7 @@ export function StandFinder({
             type="checkbox"
             checked={filters.coveredOnly}
             onChange={(ev) => onChange({ ...filters, coveredOnly: ev.target.checked })}
-            className="h-5 w-5 accent-ink"
+            className="h-5 w-5 shrink-0 accent-ink"
           />
           <span>{labels.coveredOnly}</span>
         </label>
@@ -80,7 +80,7 @@ export function StandFinder({
             type="checkbox"
             checked={filters.finishViewOnly}
             onChange={(ev) => onChange({ ...filters, finishViewOnly: ev.target.checked })}
-            className="h-5 w-5 accent-ink"
+            className="h-5 w-5 shrink-0 accent-ink"
           />
           <span>{labels.finishViewOnly}</span>
         </label>
@@ -90,7 +90,7 @@ export function StandFinder({
             type="checkbox"
             checked={filters.availableOnly}
             onChange={(ev) => onChange({ ...filters, availableOnly: ev.target.checked })}
-            className="h-5 w-5 accent-ink"
+            className="h-5 w-5 shrink-0 accent-ink"
           />
           <span>{labels.availableOnly}</span>
         </label>
@@ -100,7 +100,7 @@ export function StandFinder({
             type="checkbox"
             checked={filters.wheelchairOnly}
             onChange={(ev) => onChange({ ...filters, wheelchairOnly: ev.target.checked })}
-            className="h-5 w-5 accent-ink"
+            className="h-5 w-5 shrink-0 accent-ink"
           />
           <span>{labels.wheelchairOnly}</span>
         </label>

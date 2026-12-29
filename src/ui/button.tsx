@@ -4,7 +4,7 @@ export type ButtonVariant = 'primary' | 'quiet';
 
 export function buttonClasses(variant: ButtonVariant = 'primary'): string {
   const base =
-    'inline-flex items-center justify-center rounded-[6px] border font-medium transition-[background-color,color,border-color,transform] duration-[var(--motion-fast)] ease-[var(--ease-rail)] motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted';
+    'inline-flex items-center justify-center rounded-[6px] border py-2 text-center font-medium transition-[background-color,color,border-color,transform] duration-[var(--motion-fast)] ease-[var(--ease-rail)] motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted';
 
   if (variant === 'quiet') {
     return `${base} min-h-[44px] border-ink bg-transparent px-5 text-ink hover:bg-mist`;
