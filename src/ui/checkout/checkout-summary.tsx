@@ -17,6 +17,7 @@ export interface CheckoutSummaryProps {
   addOnsCount: number;
   addOnsSubtotalMinor: number;
   totalMinor: number;
+  onExpiredChange: (expired: boolean) => void;
 }
 
 function formatWindow(
@@ -43,6 +44,7 @@ export function CheckoutSummary({
   addOnsCount,
   addOnsSubtotalMinor,
   totalMinor,
+  onExpiredChange,
 }: CheckoutSummaryProps) {
   const t = useTranslations('checkout');
   const taxMinor = includedTaxMinor(totalMinor, data.order.taxRateBps);
@@ -54,7 +56,7 @@ export function CheckoutSummary({
   return (
     <aside
       aria-labelledby="checkout-summary-heading"
-      className="space-y-4 min-[960px]:sticky min-[960px]:top-24"
+      className="space-y-4 min-[960px]:sticky min-[960px]:top-24 print:static"
     >
       <HoldCountdown
         orderId={data.order.id}
@@ -65,6 +67,7 @@ export function CheckoutSummary({
         extensionsUsed={data.order.extensions}
         maxExtensions={data.maxExtensions}
         timezone={data.order.raceDay.venueTimezone}
+        onExpiredChange={onExpiredChange}
       />
 
       <div className="rounded-[6px] border border-rule bg-surface p-5">

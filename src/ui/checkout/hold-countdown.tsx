@@ -23,6 +23,7 @@ export interface HoldCountdownProps {
   extensionsUsed: number;
   maxExtensions: number;
   timezone: string;
+  onExpiredChange: (expired: boolean) => void;
 }
 
 function formatClock(totalSeconds: number): string {
@@ -52,6 +53,7 @@ export function HoldCountdown({
   extensionsUsed,
   maxExtensions,
   timezone,
+  onExpiredChange,
 }: HoldCountdownProps) {
   const t = useTranslations('checkout');
   const [extState, extAction, extPending] = useActionState(
@@ -79,6 +81,8 @@ export function HoldCountdown({
   }, [expiresAtIso, renderedAtIso]);
 
   const isExpired = remainingSeconds <= 0;
+  useEffect(() => onExpiredChange(isExpired), [isExpired, onExpiredChange]);
+
   const isUrgent = isUrgentCountdown(remainingSeconds);
   const remainingExtensions = Math.max(0, maxExtensions - extensionsUsed);
   const deadlineText = formatDeadlineTime(expiresAtIso, timezone, locale);
@@ -121,28 +125,30 @@ export function HoldCountdown({
         </p>
       ) : null}
 
-      <div className="mt-3">
-        {remainingExtensions > 0 && !isExpired ? (
-          <form action={extAction} className="space-y-1.5">
-            <input type="hidden" name="locale" value={locale} />
-            <input type="hidden" name="orderId" value={String(orderId)} />
-            <input type="hidden" name="orderCode" value={orderCode} />
-            <Button
-              type="submit"
-              variant="quiet"
-              disabled={extPending}
-              className="w-full"
-            >
-              {extPending ? t('extendHoldPending') : t('extendHold')}
-            </Button>
-            <p className="text-sm text-muted">
-              {t('extendHoldRemaining', { count: remainingExtensions })}
-            </p>
-          </form>
-        ) : (
-          <p className="text-sm text-muted">{t('extendHoldMax')}</p>
-        )}
-      </div>
+      {isExpired ? null : (
+        <div className="mt-3">
+          {remainingExtensions > 0 ? (
+            <form action={extAction} className="space-y-1.5">
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="orderId" value={String(orderId)} />
+              <input type="hidden" name="orderCode" value={orderCode} />
+              <Button
+                type="submit"
+                variant="quiet"
+                disabled={extPending}
+                className="w-full"
+              >
+                {extPending ? t('extendHoldPending') : t('extendHold')}
+              </Button>
+              <p className="text-sm text-muted">
+                {t('extendHoldRemaining', { count: remainingExtensions })}
+              </p>
+            </form>
+          ) : (
+            <p className="text-sm text-muted">{t('extendHoldMax')}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

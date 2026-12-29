@@ -52,6 +52,8 @@
     "taxIncludedNote": "Đã gồm thuế {tax} ({rate}%).",
     "holdHeading": "Thời gian giữ ghế còn lại",
     "holdExpired": "Đã hết giờ giữ ghế",
+    "holdEndedBody": "Ghế đã được nhả ra và bạn chưa bị trừ tiền. Ghế có thể vẫn còn trống: hãy chọn lại để giữ lượt mới.",
+    "chooseSeatsAgain": "Chọn lại ghế",
     "holdUntil": "Giữ tới {time}",
     "holdExpiringSoon": "Còn dưới 2 phút. Bạn có thể gia hạn thêm 10 phút nếu cần.",
     "extendHold": "Gia hạn 10 phút",

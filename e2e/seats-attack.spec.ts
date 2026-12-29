@@ -11,7 +11,7 @@ import {
   withDb,
 } from './seats-fixture';
 
-const DAY_SLUG = 'churchill-downs-2027-04-30';
+const DAY_SLUG = 'churchill-downs-2027-11-27';
 const OTHER_DAY_SLUG = 'tokyo-2027-05-30';
 
 test.beforeEach(async () => {
@@ -134,13 +134,14 @@ test('attack 4, 5 & 6: globe switch before and after hold, Back button, and expi
   await waitHydrated(page);
   await expect(page.getByTestId('hold-bar')).toHaveAttribute('data-order-code', code);
 
-  // Expire right before clicking checkout link -> guard blocks navigation
+  // The hold ends just before the click: checkout must not offer to take payment
   await setOrderRemainingSeconds(code, -1);
   await page.getByTestId('hold-bar').getByRole('link', { name: 'Đi tới thanh toán' }).click();
-  await page.waitForTimeout(500);
-  const bar = page.getByTestId('hold-bar');
-  await expect(bar).toHaveAttribute('data-expired', 'true', { timeout: 12_000 });
-  await expect(bar.getByRole('link', { name: 'Chọn lại ghế' })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/vi/checkout/${code}`));
+  await expect(page.getByRole('alert').getByText('Đã hết giờ giữ ghế')).toBeVisible();
+  await expect(page.getByTestId('checkout-pay-button')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Chọn lại ghế' }).click();
+  await expect(page).toHaveURL(new RegExp(`/vi/race-days/${DAY_SLUG}`));
   await ctx.close();
 });
 
