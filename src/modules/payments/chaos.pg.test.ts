@@ -9,7 +9,7 @@ import { cancelTicket } from '@/modules/tickets';
 import { startCheckout } from './checkout';
 import { cancelRaceDay } from './refunds';
 import { settlePayment } from './settle';
-import { expireOrderInDb, makeSucceededEvent, resetPhase4State } from './settle-test-fixtures';
+import { expireOrderInDb, makeSucceededEvent, resetPhase4State, seedAdminActor } from './settle-test-fixtures';
 import { createSimulatorGateway } from './simulator';
 
 const SEED = Number(process.env.CHAOS_SEED ?? 20261228);
@@ -107,7 +107,10 @@ async function runChaosAction(rng: () => number, poolSeats: number[], tracked: T
     if (q) await cancelTicket(db, { userId: ord.userId, ticketCode: t.code, expectedAmountMinor: Number(q.expected) });
     return;
   }
-  if (step > 120) await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'chaos-admin', note: 'Chaos cancel' });
+  if (step > 120) {
+    const admin = await seedAdminActor(db, 'chaos-admin');
+    await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'Chaos cancel' });
+  }
 }
 
 describe('chaos stress invariants', () => {

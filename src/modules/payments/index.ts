@@ -43,12 +43,16 @@ export {
   cancelRaceDay,
   dispatchRefundToGateway,
   listFailedRefunds,
+  reconcileCancelledRaceDay,
   refundOrder,
   retryFailedRefund,
   type CancelRaceDayHooks,
   type CancelRaceDayResult,
   type FailedRefundView,
   type RefundOrderResult,
+  type RefundWebhookOutcome,
+  type RetryFailedRefundError,
+  type RetryFailedRefundResult,
 } from './refunds';
 export { buildPaymentGateways } from './runtime';
 export { selectSettlingPayment, type SettlingPayment } from './settling-payment';

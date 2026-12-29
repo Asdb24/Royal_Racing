@@ -3,8 +3,8 @@ import { queryRows, type Db } from '@/db/client';
 import { invoices, payments, refunds } from '@/db/schema';
 import { allocateInvoiceNumber } from './numbering';
 import { parseInvoiceSnapshot, type Currency, type InvoiceKind, type InvoiceLine, type InvoiceSnapshot, type LocalizedText } from './snapshot';
-import { buildNegativeTotals, loadInvoiceLines, loadOrderHeaderForInvoice, loadSellerInfo, paymentMethodLabel } from './snapshot-builder';
-import { splitTax } from './tax';
+import { loadInvoiceLines, loadOrderHeaderForInvoice, loadSellerInfo, paymentMethodLabel } from './snapshot-builder';
+import { computeAdjustmentTaxSplit, splitTax } from './tax';
 
 export interface StoredInvoice {
   id: number; number: string; year: number; seq: number; kind: InvoiceKind;
@@ -67,7 +67,33 @@ export async function issueAdjustment(tx: Db, refundId: number, input: IssueAdju
   if (!refund) throw new Error(`Refund ${refundId} not found when issuing adjustment`);
   const [original] = await tx.select().from(invoices).where(sql`${invoices.orderId} = ${refund.orderId} AND ${invoices.kind} = 'invoice'`);
   if (!original) throw new Error(`Original invoice not found for order ${refund.orderId}`);
-  const totals = buildNegativeTotals(-Math.abs(input.amountMinor), original.snapshot.totals.taxRateBps, original.currency);
+  const priorAdjustments = await tx
+    .select({ totalMinor: invoices.totalMinor, snapshot: invoices.snapshot })
+    .from(invoices)
+    .where(sql`${invoices.originalId} = ${original.id} AND ${invoices.kind} = 'adjustment'`);
+  let priorRefundedTotalMinor = 0;
+  let priorRefundedTaxMinor = 0;
+  for (const prior of priorAdjustments) {
+    priorRefundedTotalMinor += Math.abs(prior.totalMinor);
+    priorRefundedTaxMinor += Math.abs(prior.snapshot.totals.taxMinor);
+  }
+  const absAmount = Math.abs(input.amountMinor);
+  const taxRateBps = original.snapshot.totals.taxRateBps;
+  const split = computeAdjustmentTaxSplit({
+    amountMinor: absAmount,
+    originalTotalMinor: original.totalMinor,
+    originalTaxMinor: original.snapshot.totals.taxMinor,
+    priorRefundedTotalMinor,
+    priorRefundedTaxMinor,
+    rateBps: taxRateBps,
+  });
+  const totals = {
+    netMinor: split.netMinor === 0 ? 0 : -split.netMinor,
+    taxMinor: split.taxMinor === 0 ? 0 : -split.taxMinor,
+    taxRateBps,
+    totalMinor: absAmount === 0 ? 0 : -absAmount,
+    currency: original.currency,
+  };
   const snapshot = parseInvoiceSnapshot({
     orderCode: original.snapshot.orderCode, seller: original.snapshot.seller, buyer: original.snapshot.buyer,
     lines: input.lines, totals, payment: { ...original.snapshot.payment, status: input.paymentStatus },

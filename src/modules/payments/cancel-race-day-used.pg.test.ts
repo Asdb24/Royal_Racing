@@ -10,7 +10,7 @@ import { cancelTicket } from '@/modules/tickets';
 import { startCheckout } from './checkout';
 import { cancelRaceDay, refundOrder } from './refunds';
 import { settlePayment } from './settle';
-import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State } from './settle-test-fixtures';
+import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State, seedAdminActor } from './settle-test-fixtures';
 import { createSimulatorGateway } from './simulator';
 
 let pgDb: PgTestDb;
@@ -67,7 +67,8 @@ describe('cancelRaceDay used tickets and concurrent cancellations', () => {
       .set({ status: 'used', usedAt: presetUsedAt })
       .where(eq(tickets.id, purchase.ticketRows[0]!.id));
 
-    await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'weather' });
+    const admin = await seedAdminActor(db);
+    await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'weather' });
     expect(await totalRefunded(purchase.order.orderId)).toBe(60000);
 
     const after = await db.select().from(tickets).where(eq(tickets.orderId, purchase.order.orderId));
@@ -79,7 +80,7 @@ describe('cancelRaceDay used tickets and concurrent cancellations', () => {
     expect(tValid?.usedAt).toBeNull();
 
     // Re-running cancelRaceDay must not refund again
-    await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'rerun' });
+    await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'rerun' });
     expect(await totalRefunded(purchase.order.orderId)).toBe(60000);
   });
 
@@ -89,12 +90,13 @@ describe('cancelRaceDay used tickets and concurrent cancellations', () => {
     await db.update(tickets).set({ status: 'used' }).where(eq(tickets.id, usedOnly.ticketRows[0]!.id));
     await db.update(tickets).set({ status: 'used' }).where(eq(tickets.id, mixed.ticketRows[0]!.id));
 
+    const admin = await seedAdminActor(db);
     // Admin refund MUST still skip used tickets
-    expect(await refundOrder(db, { orderId: usedOnly.order.orderId, actorId: 'admin', note: 'skip used' })).toEqual({
+    expect(await refundOrder(db, admin, { orderId: usedOnly.order.orderId, note: 'skip used' })).toEqual({
       ok: false,
       error: 'NOT_REFUNDABLE',
     });
-    expect(await refundOrder(db, { orderId: mixed.order.orderId, actorId: 'admin', note: 'valid only' })).toMatchObject({
+    expect(await refundOrder(db, admin, { orderId: mixed.order.orderId, note: 'valid only' })).toMatchObject({
       ok: true,
       value: { refundMinor: 30000 },
     });
@@ -102,7 +104,7 @@ describe('cancelRaceDay used tickets and concurrent cancellations', () => {
     await db.update(raceDays).set({ status: 'cancelled' }).where(eq(raceDays.id, fx.raceDayId));
     expect(await findCancelledRaceDaysNeedingRefund(db)).toEqual([fx.raceDayId]);
 
-    await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'day cancelled' });
+    await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'day cancelled' });
     expect(await findCancelledRaceDaysNeedingRefund(db)).toEqual([]);
     expect(await totalRefunded(usedOnly.order.orderId)).toBe(30000);
     expect(await totalRefunded(mixed.order.orderId)).toBe(60000);
@@ -126,12 +128,13 @@ describe('admin partial refund add-on isolation', () => {
     const ts = await db.select().from(tickets).where(eq(tickets.orderId, held.value.orderId));
     await db.update(tickets).set({ status: 'used' }).where(eq(tickets.id, ts[0]!.id));
 
-    expect(await refundOrder(db, { orderId: held.value.orderId, actorId: 'admin', note: 'partial only' })).toMatchObject({
+    const admin = await seedAdminActor(db);
+    expect(await refundOrder(db, admin, { orderId: held.value.orderId, note: 'partial only' })).toMatchObject({
       ok: true, value: { refundMinor: 30000 },
     });
     expect((await db.select().from(orderAddOns))[0]?.cancelledAt).toBeNull();
 
-    await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'cancel day' });
+    await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'cancel day' });
     expect((await db.select().from(orderAddOns))[0]?.cancelledAt).not.toBeNull();
     expect(await totalRefunded(held.value.orderId)).toBe(62000);
   });
@@ -143,6 +146,7 @@ describe('concurrent cancellation and duplicate payment races', () => {
     for (let i = 0; i < 6; i++) {
       purchases.push(await buySeats(i, [i * 2, i * 2 + 1]));
     }
+    const admin = await seedAdminActor(db);
     await race(pgDb.pool, 30, async (cdb, idx) => {
       const p = purchases[idx % 6]!;
       const action = Math.floor(idx / 6);
@@ -150,9 +154,9 @@ describe('concurrent cancellation and duplicate payment races', () => {
         return cancelTicket(cdb, { userId: p.userId, ticketCode: p.ticketRows[action]!.code, expectedAmountMinor: 30000 });
       }
       if (action === 2) {
-        return refundOrder(cdb, { orderId: p.order.orderId, actorId: 'admin', note: 'concurrent admin' });
+        return refundOrder(cdb, admin, { orderId: p.order.orderId, note: 'concurrent admin' });
       }
-      return cancelRaceDay(cdb, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'concurrent day cancel' });
+      return cancelRaceDay(cdb, admin, { raceDayId: fx.raceDayId, note: 'concurrent day cancel' });
     });
 
     for (const p of purchases) {

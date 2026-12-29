@@ -10,7 +10,7 @@ import { dbNow, seedBookingFixture, type BookingPgFixture } from '@/modules/book
 import { cancelTicket } from '@/modules/tickets';
 import { cancelRaceDay } from './refunds';
 import { settlePayment } from './settle';
-import { makeSucceededEvent, resetPhase4State } from './settle-test-fixtures';
+import { makeSucceededEvent, resetPhase4State, seedAdminActor } from './settle-test-fixtures';
 
 let pgDb: PgTestDb;
 let db: Db;
@@ -62,6 +62,7 @@ describe('canonical lock order deadlock freedom', () => {
       const cdb = drizzle(client, { schema, casing: 'snake_case' }) as unknown as Db;
       try { await fn(cdb); } catch (err) { if (isDeadlockError(err)) deadlocks.push(err); else throw err; } finally { client.release(); }
     };
+    const admin = await seedAdminActor(db);
     const { openRefs, ticketTargets } = await seedDeadlockTargets(seatsPool);
     await Promise.all([
       ...openRefs.map((o, i) => withConn(async (cdb) => { await settlePayment(cdb, makeSucceededEvent({ eventId: `dl_go_${i}`, gatewayRef: o.ref, amountMinor: o.amount })); })),
@@ -71,7 +72,7 @@ describe('canonical lock order deadlock freedom', () => {
       })),
       withConn(async (cdb) => { await cdb.delete(users).where(eq(users.id, fx.userIds[3]!)); }),
       withConn(async (cdb) => { await cdb.delete(users).where(eq(users.id, fx.userIds[4]!)); }),
-      withConn(async (cdb) => { await cancelRaceDay(cdb, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'deadlock drill' }); }),
+      withConn(async (cdb) => { await cancelRaceDay(cdb, admin, { raceDayId: fx.raceDayId, note: 'deadlock drill' }); }),
     ]);
     expect(deadlocks).toHaveLength(0);
     const dup = Number((await queryRows<{ c: number }>(db, sql`SELECT count(*)::int AS c FROM (SELECT race_day_id, seat_id FROM tickets WHERE status <> 'cancelled' GROUP BY race_day_id, seat_id HAVING count(*) > 1) x`))[0]!.c);

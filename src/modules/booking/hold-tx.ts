@@ -145,39 +145,46 @@ export function assertRaceDayOpen(status: 'OPEN' | 'NOT_FOUND' | 'CLOSED'): void
   }
 }
 
-export async function releaseLockedPendingOrder(
+export interface LockedOpenPayment {
+  id: number;
+  gateway: 'stripe' | 'simulator';
+  gatewayRef: string;
+}
+
+export async function lockOpenPaymentsForOrder(
   tx: Db,
-  pending: { id: number; expiresAt: Date } | null,
-  now: Date,
-): Promise<void> {
-  if (!pending) return;
-  const openPayments = await queryRows<{
+  orderId: number,
+): Promise<LockedOpenPayment[]> {
+  const rows = await queryRows<{
     id: number;
     gateway: 'stripe' | 'simulator';
     gateway_ref: string;
   }>(
     tx,
-    sql`
-      SELECT id, gateway, gateway_ref
-      FROM payments
-      WHERE order_id = ${pending.id} AND status = 'open'
-      ORDER BY id
-      FOR UPDATE
-    `,
+    sql`SELECT id, gateway, gateway_ref FROM payments WHERE order_id = ${orderId} AND status = 'open' ORDER BY id FOR UPDATE`,
   );
+  return rows.map((p) => ({
+    id: Number(p.id),
+    gateway: p.gateway,
+    gatewayRef: p.gateway_ref,
+  }));
+}
+
+export async function releaseLockedPendingOrder(
+  tx: Db,
+  pending: { id: number; expiresAt: Date } | null,
+  now: Date,
+  openPayments: readonly LockedOpenPayment[],
+): Promise<void> {
+  if (!pending) return;
   for (const payment of openPayments) {
-    const paymentId = Number(payment.id);
-    await tx.update(payments).set({ status: 'expired' }).where(eq(payments.id, paymentId));
+    await tx.update(payments).set({ status: 'expired' }).where(eq(payments.id, payment.id));
     await tx
       .insert(outbox)
       .values({
         kind: 'expire_payment',
-        payload: {
-          paymentId,
-          gateway: payment.gateway,
-          gatewayRef: payment.gateway_ref,
-        },
-        dedupeKey: `expire_payment:${paymentId}`,
+        payload: { paymentId: payment.id, gateway: payment.gateway, gatewayRef: payment.gatewayRef },
+        dedupeKey: `expire_payment:${payment.id}`,
       })
       .onConflictDoNothing({ target: outbox.dedupeKey });
   }
