@@ -1,0 +1,51 @@
+import { NextRequest } from 'next/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const { entityExistsForPathMock } = vi.hoisted(() => ({
+  entityExistsForPathMock: vi.fn<(pathname: string) => Promise<boolean>>(async () => true),
+}));
+
+vi.mock('./lib/entity-exists', () => ({ entityExistsForPath: entityExistsForPathMock }));
+
+import proxy from './proxy';
+
+afterEach(() => {
+  entityExistsForPathMock.mockReset();
+  entityExistsForPathMock.mockResolvedValue(true);
+});
+
+describe('proxy with the real next-intl middleware', () => {
+  it('sends a wrongly cased language prefix to the lower-case address, missing or not', async () => {
+    for (const exists of [true, false]) {
+      entityExistsForPathMock.mockResolvedValue(exists);
+      for (const [from, to] of [
+        ['/JA/venues/nonexistent?page=2', '/ja/venues/nonexistent?page=2'],
+        ['/Vi/horses/nonexistent/', '/vi/horses/nonexistent'],
+        ['/JA', '/ja'],
+      ] as const) {
+        const response = await proxy(new NextRequest(`http://localhost:3170${from}`));
+        expect(response.status, from).toBe(308);
+        const location = new URL(response.headers.get('location') ?? '');
+        expect(`${location.pathname}${location.search}`, from).toBe(to);
+        expect(response.headers.get('x-middleware-rewrite'), from).toBeNull();
+      }
+    }
+  });
+
+  it('does not touch addresses that only start like a language', async () => {
+    const response = await proxy(new NextRequest('http://localhost:3170/JAPAN'));
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('drops internal headers a visitor sends to /api', async () => {
+    const response = await proxy(
+      new NextRequest('http://localhost:3170/api/nonexistent', {
+        headers: { 'x-nonce': 'spoofed', 'x-rr-locale': 'ja', 'x-rr-search': 'evil=1', accept: 'text/html' },
+      }),
+    );
+    const kept = (response.headers.get('x-middleware-override-headers') ?? '').split(',');
+    expect(kept).toContain('accept');
+    expect(kept.filter((name) => name.startsWith('x-'))).toEqual([]);
+    expect(response.headers.get('content-security-policy')).toContain("'nonce-");
+  });
+});

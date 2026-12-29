@@ -1,0 +1,115 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { limitMock } = vi.hoisted(() => ({ limitMock: vi.fn<() => Promise<unknown[]>>() }));
+
+vi.mock('@/db/client', () => ({
+  db: () => ({ select: () => ({ from: () => ({ where: () => ({ limit: limitMock }) }) }) }),
+}));
+
+const FOUND = [{ ok: 1 }];
+
+async function load() {
+  vi.resetModules();
+  const [{ entityExistsForPath }, cache] = await Promise.all([
+    import('./entity-exists'),
+    import('./entity-exists-cache'),
+  ]);
+  cache.clearEntityExistsCache();
+  return { entityExistsForPath, cache };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2027-01-01T00:00:00Z') });
+  vi.stubEnv('DATABASE_URL', 'postgres://unused');
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  limitMock.mockReset();
+  limitMock.mockResolvedValue(FOUND);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe('entityExistsForPath', () => {
+  it('leaves other addresses alone and rejects unreadable slugs without a query', async () => {
+    const { entityExistsForPath } = await load();
+    expect(await entityExistsForPath('/season')).toBe(true);
+    expect(await entityExistsForPath('/venues')).toBe(true);
+    expect(await entityExistsForPath('/venues/tokyo/history')).toBe(true);
+    expect(await entityExistsForPath('/venues/%00')).toBe(false);
+    expect(limitMock).not.toHaveBeenCalled();
+  });
+
+  it('asks the database once for simultaneous and repeated requests, until the answer expires', async () => {
+    const { entityExistsForPath, cache } = await load();
+    const answers = await Promise.all(
+      Array.from({ length: 30 }, () => entityExistsForPath('/venues/tokyo')),
+    );
+    expect(answers.every(Boolean)).toBe(true);
+    await entityExistsForPath('/venues/TOKYO');
+    expect(limitMock).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(cache.EXISTS_TTL_MS + 1);
+    await entityExistsForPath('/venues/tokyo');
+    expect(limitMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('forgets a missing address sooner, so a newly published one appears', async () => {
+    const { entityExistsForPath, cache } = await load();
+    limitMock.mockResolvedValue([]);
+    expect(await entityExistsForPath('/horses/newcomer')).toBe(false);
+    expect(await entityExistsForPath('/horses/newcomer')).toBe(false);
+    expect(limitMock).toHaveBeenCalledTimes(1);
+
+    limitMock.mockResolvedValue(FOUND);
+    vi.advanceTimersByTime(cache.MISSING_TTL_MS + 1);
+    expect(await entityExistsForPath('/horses/newcomer')).toBe(true);
+  });
+
+  it('gives up on a silent database, lets the page answer, and stops asking for a while', async () => {
+    const { entityExistsForPath } = await load();
+    limitMock.mockReturnValue(new Promise(() => {}));
+    const first = entityExistsForPath('/venues/tokyo');
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(await first).toBe(true);
+    expect(await entityExistsForPath('/venues/nakayama')).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(1);
+
+    limitMock.mockResolvedValue([]);
+    await vi.advanceTimersByTimeAsync(5_001);
+    expect(await entityExistsForPath('/venues/nakayama')).toBe(false);
+  });
+
+  it('fails open on a database error and does not remember that answer', async () => {
+    const { entityExistsForPath } = await load();
+    limitMock.mockRejectedValueOnce(new Error('connection refused'));
+    expect(await entityExistsForPath('/jockeys/nobody')).toBe(true);
+    limitMock.mockResolvedValue([]);
+    await vi.advanceTimersByTimeAsync(5_001);
+    expect(await entityExistsForPath('/jockeys/nobody')).toBe(false);
+  });
+});
+
+describe('entity-exists cache', () => {
+  it('drops answers from queries that started before the catalogue changed', async () => {
+    const { cache } = await load();
+    const generation = cache.entityExistsGeneration();
+    cache.clearEntityExistsCache();
+    cache.rememberEntityExists('venues/tokyo', false, generation);
+    expect(cache.readEntityExists('venues/tokyo')).toBeUndefined();
+  });
+
+  it('stays bounded, and invented addresses never push out real ones', async () => {
+    const { cache } = await load();
+    const generation = cache.entityExistsGeneration();
+    cache.rememberEntityExists('venues/tokyo', true, generation);
+    for (let i = 0; i <= cache.MAX_ENTRIES; i += 1) {
+      cache.rememberEntityExists(`venues/scan-${i}`, false, generation);
+    }
+    expect(cache.readEntityExists('venues/tokyo')).toBe(true);
+    expect(cache.readEntityExists('venues/scan-0')).toBeUndefined();
+    expect(cache.readEntityExists(`venues/scan-${cache.MAX_ENTRIES}`)).toBe(false);
+  });
+});
