@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
+import { loadImportDir } from './load';
 import { importAll } from './plan';
 import { RACES_HEADER, VENUES_HEADER, writeFixtureFile } from './test-fixtures';
+import { assertNoFutureOpenDays, planVenues, readVenues } from './venues';
 
 const MIDNIGHT_NOW = new Date('2027-05-01T02:00:00Z');
 
@@ -167,5 +169,21 @@ describe('IMP-1: correcting the timezone without a season file', () => {
     const attempt = importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
     await expect(attempt).rejects.toThrow(/1 ngày đua on_sale/);
     expect((await db.select().from(venues))[0]?.status).toBe('active');
+  });
+
+  it('refuses a venue change at the end of the write when a race day opened after it was planned', async () => {
+    writeVenue(dir, 'tokyo', 'Asia/Tokyo', 'JP');
+    writeTokyoRace('2027-06-20');
+    await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
+    await db.update(raceDays).set({ status: 'finished' });
+    const existing = await readVenues(db);
+    const file = path.join(dir, 'venues.csv');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(',active,', ',closed,'));
+    const plan = planVenues(existing, loadImportDir(dir).venues!);
+
+    const nowIso = MIDNIGHT_NOW.toISOString();
+    await expect(assertNoFutureOpenDays(db, plan, existing, nowIso)).resolves.toBeUndefined();
+    await db.update(raceDays).set({ status: 'closed' });
+    await expect(assertNoFutureOpenDays(db, plan, existing, nowIso)).rejects.toThrow(/1 ngày đua on_sale/);
   });
 });
