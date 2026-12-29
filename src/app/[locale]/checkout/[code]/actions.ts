@@ -9,7 +9,7 @@ import { db } from '@/db/client';
 import { env } from '@/env';
 import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
-import { extendHold } from '@/modules/booking';
+import { extendHold, getLimits } from '@/modules/booking';
 import { getViewer } from '@/modules/identity';
 import {
   buildPaymentGateways,
@@ -172,9 +172,10 @@ export async function extendHoldAction(
   if (!result.ok) {
     return { status: 'error', message: t('errors.EXTEND_FAILED') };
   }
+  const limits = await getLimits(db());
   revalidatePath(localizedPath(locale, `/checkout/${orderCode}`));
   return {
     status: 'success',
-    message: t('extendHoldSuccess'),
+    message: t('extendHoldSuccess', { minutes: limits.holdMinutes }),
   };
 }

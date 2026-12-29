@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { loadPublicBookingLimits } from '@/lib/page-data';
 import { buttonClasses } from '@/ui/button';
 import { Reveal } from '@/ui/motion';
 import { PageTransition } from '@/ui/page-transition';
@@ -31,7 +32,10 @@ export async function generateMetadata({
 }
 
 export default async function AccessibilityPage() {
-  const t = await getTranslations('accessibility');
+  const [t, limits] = await Promise.all([
+    getTranslations('accessibility'),
+    loadPublicBookingLimits(),
+  ]);
 
   return (
     <PageTransition>
@@ -66,7 +70,7 @@ export default async function AccessibilityPage() {
               {t('limitsHeading')}
             </h2>
             <ul className="mt-5 list-disc space-y-3 pl-6 text-ink">
-              <li>{t('limit1')}</li>
+              <li>{t('limit1', { minutes: limits.holdMinutes, extensions: limits.holdExtensions })}</li>
               <li>{t('limit2')}</li>
             </ul>
           </Reveal>

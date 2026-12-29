@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { SEAT_ROWS, seatKey } from './geometry';
 import { formatLabel, type SeatLabels } from './labels';
 import { SeatChipIcon } from './seat-glyphs';
@@ -59,7 +60,7 @@ export function SeatList({
   currency = 'USD',
   locale,
   labels,
-  maxSeats = 6,
+  maxSeats = DEFAULT_BOOKING_LIMITS.ticketsPerDay,
   activeSeat = null,
   onToggleSeat,
   onActiveSeatChange,

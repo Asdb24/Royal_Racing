@@ -1,3 +1,4 @@
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { seatKey } from './geometry';
 import { formatLabel, type FullSeatMessages } from './labels';
 import type { SeatItem } from './types';
@@ -6,6 +7,7 @@ export function mapHoldErrorText(
   err: { code: string; seatIds?: number[]; limit?: number; have?: number },
   seats: readonly SeatItem[],
   labels: FullSeatMessages,
+  defaultLimit = DEFAULT_BOOKING_LIMITS.ticketsPerDay,
 ): string {
   const b = labels.booking;
   switch (err.code) {
@@ -19,7 +21,7 @@ export function mapHoldErrorText(
       return formatLabel(b.seatsTakenError, { seats: names || '—' });
     }
     case 'LIMIT_EXCEEDED':
-      return formatLabel(b.limitExceededError, { limit: err.limit ?? 6, have: err.have ?? 0 });
+      return formatLabel(b.limitExceededError, { limit: err.limit ?? defaultLimit, have: err.have ?? 0 });
     case 'COMPANION_NEEDS_WHEELCHAIR':
       return b.companionError;
     case 'SALES_CLOSED':

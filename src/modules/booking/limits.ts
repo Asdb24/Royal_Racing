@@ -1,6 +1,7 @@
 import { inArray } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { settings } from '@/db/schema';
+import { BOOKING_LIMIT_BOUNDS, DEFAULT_BOOKING_LIMITS } from './limit-defaults';
 import type { BookingLimits } from './types';
 
 const LIMIT_KEYS = [
@@ -9,13 +10,6 @@ const LIMIT_KEYS = [
   'sales_close_minutes',
   'hold_extensions',
 ] as const;
-
-const DEFAULTS: Record<(typeof LIMIT_KEYS)[number], number> = {
-  hold_minutes: 10,
-  tickets_per_day: 6,
-  sales_close_minutes: 60,
-  hold_extensions: 2,
-};
 
 function readIntSetting(raw: unknown, key: string, fallback: number, min: number): number {
   if (raw === undefined) {
@@ -39,24 +33,29 @@ export async function getLimits(db: Db): Promise<BookingLimits> {
   }
 
   return {
-    holdMinutes: readIntSetting(values.get('hold_minutes'), 'hold_minutes', DEFAULTS.hold_minutes, 1),
+    holdMinutes: readIntSetting(
+      values.get('hold_minutes'),
+      'hold_minutes',
+      DEFAULT_BOOKING_LIMITS.holdMinutes,
+      BOOKING_LIMIT_BOUNDS.holdMinutes.min,
+    ),
     ticketsPerDay: readIntSetting(
       values.get('tickets_per_day'),
       'tickets_per_day',
-      DEFAULTS.tickets_per_day,
-      1,
+      DEFAULT_BOOKING_LIMITS.ticketsPerDay,
+      BOOKING_LIMIT_BOUNDS.ticketsPerDay.min,
     ),
     salesCloseMinutes: readIntSetting(
       values.get('sales_close_minutes'),
       'sales_close_minutes',
-      DEFAULTS.sales_close_minutes,
-      0,
+      DEFAULT_BOOKING_LIMITS.salesCloseMinutes,
+      BOOKING_LIMIT_BOUNDS.salesCloseMinutes.min,
     ),
     holdExtensions: readIntSetting(
       values.get('hold_extensions'),
       'hold_extensions',
-      DEFAULTS.hold_extensions,
-      0,
+      DEFAULT_BOOKING_LIMITS.holdExtensions,
+      BOOKING_LIMIT_BOUNDS.holdExtensions.min,
     ),
   };
 }
