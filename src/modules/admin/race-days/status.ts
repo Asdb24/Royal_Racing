@@ -59,12 +59,21 @@ async function snapshotPolicyForSale(
   return day.status === 'draft' ? toRefundPolicy(settingsSnap.values) : day.refund_policy;
 }
 
+/** Shares the venue row, so nobody can close the racecourse while one of its days goes on sale. */
+async function requireOpenVenue(tdb: Db, raceDayId: number): Promise<void> {
+  const [venue] = await queryRows<{ status: string }>(
+    tdb,
+    sql`SELECT status FROM venues WHERE id = (SELECT venue_id FROM race_days WHERE id = ${raceDayId}) FOR SHARE`,
+  );
+  if (venue?.status === 'closed' || venue?.status === 'suspended') throw new StatusRollbackError('VENUE_INACTIVE');
+}
+
 async function runChangeStatusTx(
   tdb: Db,
   actor: Viewer | null,
   input: { raceDayId: number; from: RaceDayStatus; to: RaceDayStatus },
 ): Promise<ChangeRaceDayStatusResult> {
-  // Lock order: race_days FIRST, then users.
+  // Lock order: race_days, then users, then the venue.
   const dayRows = await queryRows<{
     id: number;
     status: RaceDayStatus;
@@ -99,6 +108,7 @@ async function runChangeStatusTx(
     }
   }
 
+  if (input.to === 'on_sale') await requireOpenVenue(tdb, day.id);
   const nextPolicy =
     input.to === 'on_sale' ? await snapshotPolicyForSale(tdb, day) : day.refund_policy;
   const nextVersion = Number(day.version) + 1;

@@ -2,6 +2,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { orderAddOns, orders, refunds, seatClaims, tickets } from '@/db/schema';
 import { standDisplayName, type TrackDirection } from '@/lib/stand-names';
+import { lockBuyerAndVerifyActor } from '@/modules/access';
 import { issueAdjustment, loadPrimaryRaceName, type InvoiceLine, type LocalizedText } from '@/modules/invoicing';
 import { enqueue } from '@/modules/outbox';
 import {
@@ -46,17 +47,11 @@ async function lockUsersAndVerifyActor(
   actorId: string | undefined,
   orderUserId: string | null,
 ): Promise<'OK' | 'UNAUTHENTICATED' | 'FORBIDDEN'> {
-  const userIds = [...new Set([...(actorId ? [actorId] : []), ...(orderUserId ? [orderUserId] : [])])].sort();
-  if (userIds.length === 0) return actorId ? 'UNAUTHENTICATED' : 'OK';
-  const idList = sql.join(userIds.map((id) => sql`${id}`), sql`, `);
-  const locked = await queryRows<{ id: string; email_verified: boolean; role: string }>(
-    tdb,
-    sql`SELECT id, email_verified, role FROM users WHERE id IN (${idList}) ORDER BY id FOR UPDATE`,
-  );
-  if (!actorId) return 'OK';
-  const actorRow = locked.find((u) => u.id === actorId);
-  if (!actorRow) return 'UNAUTHENTICATED';
-  if (!actorRow.email_verified || actorRow.role !== 'admin') return 'FORBIDDEN';
+  if (actorId) {
+    const auth = await lockBuyerAndVerifyActor(tdb, actorId, orderUserId, 'admin');
+    return auth.ok ? 'OK' : auth.error;
+  }
+  if (orderUserId) await tdb.execute(sql`SELECT id FROM users WHERE id = ${orderUserId} FOR UPDATE`);
   return 'OK';
 }
 

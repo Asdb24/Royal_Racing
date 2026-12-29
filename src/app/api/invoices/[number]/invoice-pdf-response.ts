@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import type { Db } from '@/db/client';
+import { requireActor } from '@/modules/access';
 import type { Viewer } from '@/modules/identity';
 import { getInvoiceForViewer, renderInvoicePdf, type Locale } from '@/modules/invoicing';
 
@@ -38,9 +39,10 @@ export async function handleInvoicePdfRequest(
     locale = parsed.data;
   }
 
+  const isAdmin = (await requireActor(deps.db, deps.viewer, 'admin')).ok;
   const invoice = await getInvoiceForViewer(deps.db, {
     number: context.number,
-    viewer: { id: deps.viewer.id, role: deps.viewer.role },
+    viewer: { id: deps.viewer.id, role: isAdmin ? 'admin' : 'customer' },
   });
   if (!invoice) return notFoundResponse();
 
