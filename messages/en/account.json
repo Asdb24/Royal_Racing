@@ -23,7 +23,7 @@
       "invalidCredentials": "Email or password is incorrect. Check both and try again.",
       "emailNotVerified": "Confirm your email before signing in. Open the link we sent to your inbox, or send a new link below.",
       "emailNotVerifiedAction": "Send a new verification email",
-      "rateLimited": "Too many attempts. Wait {seconds} seconds and try again.",
+      "rateLimited": "Too many attempts. Wait {seconds, plural, one {# second} other {# seconds}} and try again.",
       "invalidCurrentPassword": "Your current password is incorrect. Check it and try again.",
       "invalidToken": "This link has expired or was already used. Request a new link to continue.",
       "sessionExpired": "Your session ended. Sign in again to continue where you left off.",
