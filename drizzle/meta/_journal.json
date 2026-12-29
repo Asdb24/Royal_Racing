@@ -85,6 +85,13 @@
       "when": 1798500000000,
       "tag": "0011_unify_seller_address",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798528792296,
+      "tag": "0012_review_fixes",
+      "breakpoints": true
     }
   ]
 }

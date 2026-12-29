@@ -54,6 +54,9 @@ export const invoices = pgTable(
       .on(table.refundId)
       .where(sql`${table.refundId} IS NOT NULL`),
     index('invoices_order_idx').on(table.orderId),
+    index('invoices_original_id_idx')
+      .on(table.originalId)
+      .where(sql`${table.originalId} IS NOT NULL`),
     check('invoices_number_format', sql`${table.number} ~ '^RR-[0-9]{4}-[0-9]{6}$'`),
     check('invoices_year_range', sql`${table.year} BETWEEN 2000 AND 9999`),
     check('invoices_seq_positive', sql`${table.seq} >= 1`),

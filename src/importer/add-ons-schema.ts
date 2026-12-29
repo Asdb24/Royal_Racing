@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { addOnKindEnum } from '@/db/schema';
 
+const INT4_MAX = 2_147_483_647;
+
 const nonEmptyTrimmed = z
   .string()
   .transform((v) => v.trim())
@@ -11,14 +13,18 @@ const positiveInt = z
   .trim()
   .regex(/^\d+$/, { message: 'phải là số nguyên dương' })
   .transform((v) => Number(v))
-  .refine((n) => Number.isSafeInteger(n) && n > 0, { message: 'phải lớn hơn 0' });
+  .refine((n) => Number.isSafeInteger(n) && n > 0 && n <= INT4_MAX, {
+    message: `phải trong khoảng 1..${INT4_MAX}`,
+  });
 
 const nonNegativeInt = z
   .string()
   .trim()
   .regex(/^\d+$/, { message: 'phải là số nguyên không âm' })
   .transform((v) => Number(v))
-  .refine((n) => Number.isSafeInteger(n) && n >= 0, { message: 'phải lớn hơn hoặc bằng 0' });
+  .refine((n) => Number.isSafeInteger(n) && n >= 0 && n <= INT4_MAX, {
+    message: `phải trong khoảng 0..${INT4_MAX}`,
+  });
 
 export const addOnRowSchema = z.object({
   slug: z

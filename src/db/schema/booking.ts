@@ -8,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import {
@@ -68,11 +69,16 @@ export const orders = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    unique('orders_id_currency_unique').on(table.id, table.currency),
     uniqueIndex('orders_user_pending_unique')
       .on(table.userId)
       .where(sql`${table.status} = 'pending'`),
     index('orders_user_created_idx').on(table.userId, table.createdAt),
     index('orders_race_day_idx').on(table.raceDayId),
+    index('orders_race_day_status_idx').on(table.raceDayId, table.status),
+    index('orders_pending_expires_idx')
+      .on(table.expiresAt, table.id)
+      .where(sql`${table.status} = 'pending'`),
     check(
       'orders_code_format',
       sql`${table.code} ~ '^RR[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$'`,
