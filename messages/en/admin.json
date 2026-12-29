@@ -759,6 +759,7 @@
       },
       "fields": {
         "version": "Version",
+        "venue_slug": "Venue",
         "slug": "Page address",
         "name": "Name",
         "name_en": "Name (English)",
@@ -954,7 +955,7 @@
       "errorColumn": "Column {column}",
       "errorFixLabel": "How to fix",
       "adminConflictsHeading": "{count} rows were edited by an admin",
-      "adminConflictsIntro": "These rows differ from your CSV and will not be overwritten automatically. Check \"Allow overwriting rows previously edited by an admin\" in Step 1 only if you intend to replace them.",
+      "adminConflictsIntro": "These rows differ from your CSV and will not be overwritten automatically. To replace them on purpose, tick \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again.",
       "blockedHeading": "{count} rows cannot be retired",
       "sampleRowsTitle": "Preview first {count} valid rows",
       "step3Heading": "Step 3: Commit this exact preview",

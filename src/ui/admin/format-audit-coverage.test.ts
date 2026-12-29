@@ -194,7 +194,13 @@ function extractKeysFromExpr(expr: ts.Expression, sf: ts.SourceFile, entity: str
       venue_event: 'toEventComparable',
     };
     const fn = fnMap[entity];
-    if (fn) for (const k of extractFnReturnKeys(sf, fn)) out.add(k);
+    if (fn) {
+      // The venue mapper lives in its own file, next to the one that writes the audit row.
+      const mappers = path.join(path.dirname(sf.fileName), 'venue-mappers.ts');
+      const keys = extractFnReturnKeys(entity === 'venue' ? parseTs(mappers) : sf, fn);
+      if (keys.length === 0) throw new Error(`No fields found in ${fn}`);
+      for (const k of keys) out.add(k);
+    }
     return;
   }
   if (ts.isIdentifier(expr) && (expr.text === 'diffBefore' || expr.text === 'diffAfter')) {

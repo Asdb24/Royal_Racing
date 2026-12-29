@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { AdminActionState } from '@/app/[locale]/admin/_actions/types';
-import { localizedPath } from '@/i18n/paths';
+import { localizedHref } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import type { AdminUserSummary } from '@/modules/admin';
 import type { Role } from '@/modules/identity';
@@ -124,7 +124,7 @@ export function UserRoleRow({
   const showConfirmWarning =
     state.status === 'warning' && pendingConfirmRole === role && Boolean(state.message);
   const isDemotingAdmin = user.role === 'admin' && pendingConfirmRole !== 'admin';
-  const resolvedReloadHref = localizedPath(locale as Locale, reloadHref ?? '/admin/users');
+  const resolvedReloadHref = localizedHref(locale as Locale, reloadHref ?? '/admin/users');
 
   return (
     <li className="border-b border-rule py-5">

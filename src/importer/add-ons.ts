@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { addOns, raceDayAddOns, raceDays, venues } from '@/db/schema';
 import type { AddOnRow } from './add-ons-schema';
@@ -159,7 +159,8 @@ export async function writeAddOns(
   const allDays = await tx
     .select({ raceDayId: raceDays.id, country: venues.country })
     .from(raceDays)
-    .innerJoin(venues, eq(raceDays.venueId, venues.id));
+    .innerJoin(venues, eq(raceDays.venueId, venues.id))
+    .orderBy(asc(raceDays.id));
   const values = buildRaceDayAddOnValues(rows, allDays, idByKey, existing.seededPairs);
   for (const batch of chunks(values, 500)) {
     await tx.insert(raceDayAddOns).values(batch).onConflictDoNothing();

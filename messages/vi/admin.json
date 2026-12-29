@@ -759,6 +759,7 @@
       },
       "fields": {
         "version": "Phiên bản",
+        "venue_slug": "Trường đua",
         "slug": "Địa chỉ trang",
         "name": "Tên",
         "name_en": "Tên (tiếng Anh)",

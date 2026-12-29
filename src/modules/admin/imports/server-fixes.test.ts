@@ -142,10 +142,13 @@ describe('NEW-2: country change lock, venue FOR SHARE, and FK 23503 handling', (
     expect(upd.ok).toBe(true);
     expect(prelockSql).toContain('v.country::text <>');
 
+    // A price typed in yen before the move must not be saved as the same number of dollars.
+    const prices = [{ standId: stand!.id, priceMinor: 5000 }];
+    expect(await updateStandPrices(db, admin, { raceDayId: day!.id, expectedVersion: day!.version, prices }))
+      .toMatchObject({ ok: false, error: { code: 'STALE' } });
+
     spy.queries.length = 0;
-    const priceRes = await updateStandPrices(db, admin, {
-      raceDayId: day!.id, expectedVersion: day!.version, prices: [{ standId: stand!.id, priceMinor: 5000 }],
-    });
+    const priceRes = await updateStandPrices(db, admin, { raceDayId: day!.id, expectedVersion: day!.version + 1, prices });
     spy.restore();
 
     expect(priceRes.ok).toBe(true);

@@ -9,6 +9,7 @@ import { lockImporter } from '@/importer/lock';
 import { venueRowSchema } from '@/importer/rows';
 import { recalculateVenueTimezones } from '@/importer/timezone-recalc';
 import { isVenueCurrencyFkError } from '@/importer/venue-currency-fk';
+import { bumpVersionsAfterCountryChange } from '@/importer/venue-country-version';
 import { validateVenueTransitions } from '@/importer/venue-transitions';
 import { readVenues, writeVenues } from '@/importer/venues';
 import type { Result, Viewer } from '@/modules/identity';
@@ -184,6 +185,7 @@ async function runUpdateVenueTx(
     .set({ ...toVenueRowValues(next), version: current.version + 1, editedByAdminAt: sql`clock_timestamp()` })
     .where(eq(venues.id, current.id))
     .returning();
+  if (current.country !== next.country) await bumpVersionsAfterCountryChange(tdb, [current.slug]);
   if (current.timezone !== next.timezone) {
     await recalculateVenueTimezones(tdb, new Map([[current.slug, { oldTimezone: current.timezone, newTimezone: next.timezone }]]), new Map([[saved!.slug, saved!]]), nowIso);
   }

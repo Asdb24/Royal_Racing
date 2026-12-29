@@ -23,7 +23,7 @@ function actionBtnClasses(kind: 'WRONG_DAY' | 'OTHER'): string {
   if (kind === 'WRONG_DAY') {
     return 'inline-flex min-h-[52px] w-full items-center justify-center rounded-[6px] border-2 border-ink bg-ink px-6 text-[1.125rem] font-semibold text-paper hover:bg-turf focus-visible:outline-ink';
   }
-  return 'inline-flex min-h-[52px] w-full items-center justify-center rounded-[6px] border-2 border-paper bg-paper px-6 text-[1.125rem] font-semibold text-ink hover:bg-mist focus-visible:outline-paper';
+  return 'inline-flex min-h-[52px] w-full items-center justify-center rounded-[6px] border-2 border-paper bg-paper px-6 text-[1.125rem] font-semibold text-ink hover:bg-mist focus-visible:outline-paper aria-disabled:cursor-wait aria-disabled:border-dashed aria-disabled:bg-mist';
 }
 
 function DetailRow({ label, value, valueLang }: { label: string; value: ReactNode; valueLang?: string }) {

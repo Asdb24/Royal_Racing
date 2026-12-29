@@ -759,6 +759,7 @@
       },
       "fields": {
         "version": "版",
+        "venue_slug": "競馬場",
         "slug": "ページアドレス",
         "name": "名前",
         "name_en": "英語名",
