@@ -96,7 +96,6 @@ function isNavigatingLinkClick(event: MouseEvent): boolean {
   const link = event.target.closest('a[href]');
   if (!link) return false;
   if (link.hasAttribute('download')) return false;
-  if (link.getAttribute('aria-current') === 'page') return false;
   const target = link.getAttribute('target');
   if (target && target !== '_self') return false;
   const href = (link.getAttribute('href') ?? '').trim().toLowerCase();
@@ -109,7 +108,14 @@ function isNavigatingLinkClick(event: MouseEvent): boolean {
   ) {
     return false;
   }
-  return true;
+  return !isCurrentAddress((link as HTMLAnchorElement).href);
+}
+
+/** A link to exactly this address opens nothing new, so what was typed must stay. */
+function isCurrentAddress(href: string): boolean {
+  const { origin, pathname, search } = new URL(href, window.location.href);
+  const current = window.location;
+  return origin === current.origin && pathname === current.pathname && search === current.search;
 }
 
 function createSyncHandlers(

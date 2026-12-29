@@ -10,8 +10,11 @@ import {
 
 const QUERY_BUDGET_MS = 1_500;
 const PAUSE_AFTER_FAILURE_MS = 5_000;
+/** Half the connection pool, so invented addresses never starve the pages themselves. */
+export const MAX_RUNNING_QUERIES = 5;
 
 let pausedUntil = 0;
+let runningQueries = 0;
 const pending = new Map<string, Promise<boolean>>();
 
 type EntitySection = 'venues' | 'horses' | 'jockeys' | 'race-days';
@@ -81,6 +84,14 @@ async function queryEntityExists(section: EntitySection, slug: string): Promise<
   return rows.length > 0;
 }
 
+/** Counts a query until PostgreSQL answers, also when nobody waits for the answer any more. */
+function countedQuery(section: EntitySection, slug: string): Promise<boolean> {
+  runningQueries += 1;
+  return queryEntityExists(section, slug).finally(() => {
+    runningQueries -= 1;
+  });
+}
+
 async function withinBudget<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const budget = new Promise<never>((_, reject) => {
@@ -99,7 +110,7 @@ async function withinBudget<T>(work: Promise<T>): Promise<T> {
 async function lookUp(section: EntitySection, slug: string, key: string): Promise<boolean> {
   const generation = entityExistsGeneration();
   try {
-    const exists = await withinBudget(queryEntityExists(section, slug));
+    const exists = await withinBudget(countedQuery(section, slug));
     rememberEntityExists(key, exists, generation);
     return exists;
   } catch (error) {
@@ -128,10 +139,13 @@ export async function entityExistsForPath(strippedPathname: string): Promise<boo
   if (cached !== undefined) return cached;
   if (Date.now() < pausedUntil) return true;
 
-  let lookup = pending.get(key);
+  // A request made after the catalogue changed must not wait for a query from before.
+  const pendingKey = `${entityExistsGeneration()}:${key}`;
+  let lookup = pending.get(pendingKey);
   if (!lookup) {
-    lookup = lookUp(route.section, slug, key).finally(() => pending.delete(key));
-    pending.set(key, lookup);
+    if (runningQueries >= MAX_RUNNING_QUERIES) return true;
+    lookup = lookUp(route.section, slug, key).finally(() => pending.delete(pendingKey));
+    pending.set(pendingKey, lookup);
   }
   return lookup;
 }

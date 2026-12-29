@@ -247,9 +247,10 @@ test('M14: #year-1990 updates readout, modes are independent, and End key clears
       await yearBar.locator('a[data-year]').first().click();
       // Leave the year bar first: there, End moves between years instead of scrolling the page.
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-      await page.keyboard.press('End');
       const lastYear = await yearBar.locator('a[data-year]').last().getAttribute('data-year');
-      await expect(page.locator('[data-testid="timeline-active-year"]')).toHaveText(lastYear!);
+      await page.keyboard.press('End');
+      // Shorter than the 900 ms a clicked year stays put, so End itself must let go of it.
+      await expect(page.locator('[data-testid="timeline-active-year"]')).toHaveText(lastYear!, { timeout: 700 });
     }
     await context.close();
   }
