@@ -73,6 +73,16 @@ test('a choice that was never applied does not survive a filter change', async (
   await expect(field(page, 'discipline')).toHaveValue('');
 });
 
+test('the menu link for this page also drops a search that was typed but not sent', async ({ page }) => {
+  await page.goto('/season?country=JP&q=Derby');
+  await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '1');
+  const search = page.locator('input[name="q"]');
+  await search.fill('Kyoto');
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Race days' }).click();
+  await expect(page).toHaveURL(/\/season$/);
+  await expect(search).toHaveValue('');
+});
+
 test('switching country drops a region from the previous country on form and server (F1)', async ({ page }) => {
   await openFiltered(page, '/season?season=2027&country=US&region=New+York');
   await field(page, 'country').selectOption('JP');
