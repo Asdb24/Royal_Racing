@@ -20,6 +20,7 @@ export function db(): Db {
       connectionString: databaseEnv().DATABASE_URL,
       connectionTimeoutMillis: 5000,
       statement_timeout: 30_000,
+      query_timeout: 35_000,
       idle_in_transaction_session_timeout: 30_000,
     });
     pool.on('error', (error) => {

@@ -127,9 +127,18 @@ describe('M2: buildStageDays price visibility', () => {
       details: { bend: 'd', main: 'd', finish: 'd', standing: 'd' },
       fromPrice: (p: string) => `From ${p}`,
     };
-    const [closedView] = buildStageDays([sampleDay], 'en', labels);
+    const futureNow = new Date('2027-05-01T00:00:00Z');
+    const pastNow = new Date('2027-06-01T00:00:00Z');
+    const [closedView] = buildStageDays([sampleDay], 'en', labels, {}, futureNow);
     expect(closedView?.fromPriceText).toBeNull();
-    const [openView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels);
+    expect(closedView?.stands[0]?.priceText).toBeNull();
+
+    const [pastOpenView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, {}, pastNow);
+    expect(pastOpenView?.fromPriceText).toBeNull();
+    expect(pastOpenView?.stands[0]?.priceText).toBeNull();
+
+    const [openView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, {}, futureNow);
     expect(openView?.fromPriceText).toBe('From ¥5,000');
+    expect(openView?.stands[0]?.priceText).toBe('¥5,000');
   });
 });

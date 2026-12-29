@@ -31,9 +31,10 @@ export async function measureScrollFrames(
   );
 }
 
-/** A run without motion that drops more frames than this was disturbed by another program. */
+/** A run without motion that drops more frames than this was disturbed or is genuinely slow. */
 const CALM_SLOW_RATIO = 0.05;
 const MAX_RUNS = 41;
+const MAX_DURATION_MS = 140_000;
 
 async function slowFrameRatio(
   browser: Browser,
@@ -56,20 +57,45 @@ async function slowFrameRatio(
 
 /**
  * Share of slow frames that motion adds to a full scroll under a 4x CPU throttle, one value per round.
- * Each run with motion sits between two runs without it. When either of those drops frames too, the
- * machine was busy and the round says nothing about the page, so it is measured again.
+ * Each run with motion sits between two calm runs without it. A noisy `after` run is never reused as
+ * the next round's `before`, so the next round re-measures a calm baseline first.
  */
-export async function motionCostPerRound(browser: Browser, path: string, rounds = 5): Promise<number[]> {
+export async function motionCostPerRound(
+  browser: Browser,
+  path: string,
+  rounds = 5,
+  maxDurationMs = MAX_DURATION_MS,
+): Promise<number[]> {
+  const startedAt = Date.now();
   const extra: number[] = [];
-  let before = await slowFrameRatio(browser, path, 'reduce');
-  for (let runs = 1; runs + 2 <= MAX_RUNS && extra.length < rounds; runs += 2) {
+  let runs = 0;
+  let before: number | null = null;
+
+  while (extra.length < rounds && runs < MAX_RUNS && Date.now() - startedAt < maxDurationMs) {
+    if (before === null) {
+      const candidate = await slowFrameRatio(browser, path, 'reduce');
+      runs += 1;
+      if (candidate <= CALM_SLOW_RATIO) before = candidate;
+      continue;
+    }
+    if (runs + 2 > MAX_RUNS || Date.now() - startedAt >= maxDurationMs) break;
     const moving = await slowFrameRatio(browser, path, 'no-preference');
     const after = await slowFrameRatio(browser, path, 'reduce');
-    if (Math.max(before, after) <= CALM_SLOW_RATIO) extra.push(moving - (before + after) / 2);
-    before = after;
+    runs += 2;
+    if (after <= CALM_SLOW_RATIO) {
+      extra.push(moving - (before + after) / 2);
+      before = after;
+    } else {
+      before = null;
+    }
   }
+
   if (extra.length < rounds) {
-    throw new Error(`Machine too busy to measure ${path}: ${extra.length} of ${rounds} calm rounds`);
+    const elapsed = Date.now() - startedAt;
+    throw new Error(
+      `Could not collect ${rounds} calm rounds for ${path} (${extra.length}/${rounds} in ${runs} runs, ${elapsed}ms): ` +
+        `either the machine is too busy or the page itself drops more than ${CALM_SLOW_RATIO * 100}% of frames even with reducedMotion: 'reduce'.`,
+    );
   }
   return extra;
 }

@@ -14,6 +14,7 @@ import {
 } from './cache-keys';
 import { reviveDates } from './cache-tags';
 import { getCachedVenues } from './page-data';
+import { resolveCanonicalRegion } from './region-match';
 import { queryBiggestRaceDays } from './season-highlights-query';
 import { toSeasonFilters, type SeasonQueryParams } from './season-params';
 import {
@@ -70,6 +71,7 @@ export interface SeasonPageData {
   mapVenues: SeasonMapVenue[];
   venuesBySlug: Record<string, VenueListItem>;
   regions: SeasonRegionOption[];
+  appliedRegion: string | undefined;
 }
 
 const cachedAvailableSeasons = unstable_cache(
@@ -217,17 +219,8 @@ export async function getCachedSeasonPageData(params: SeasonQueryParams): Promis
   const regions = buildRegionOptions(allVenues);
   const biggestPromise = safeSkip(cachedBiggestDaysTuple(String(activeSeason), normalized.country ?? ''), []);
 
-  const lowerRegion = normalized.regionRaw?.toLowerCase();
-  const canonicalRegion = lowerRegion
-    ? allVenues.find((v) => v.region.toLowerCase() === lowerRegion)?.region ?? null
-    : undefined;
-  if (canonicalRegion === null) {
-    return {
-      races: EMPTY_RACE_RESULT, seasons, activeSeason, activeSeasonInfo,
-      biggestRaceDays: await biggestPromise, dayPricesBySlug: {},
-      mapVenues: [], venuesBySlug, regions,
-    };
-  }
+  // An unknown region is ignored, as on /venues: a mistyped link still shows races.
+  const canonicalRegion = resolveCanonicalRegion(allVenues, normalized.country, normalized.regionRaw).region;
 
   const sanitized: SeasonQueryParams = {
     ...toFiniteRaceFilters(normalized, canonicalRegion, normalized.requestedPage),
@@ -251,6 +244,6 @@ export async function getCachedSeasonPageData(params: SeasonQueryParams): Promis
   return {
     races, seasons, activeSeason, activeSeasonInfo, biggestRaceDays,
     dayPricesBySlug, mapVenues: buildMapVenues(allVenues, countRows, normalized.country),
-    venuesBySlug, regions,
+    venuesBySlug, regions, appliedRegion: canonicalRegion,
   };
 }

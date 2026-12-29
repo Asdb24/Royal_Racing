@@ -25,12 +25,12 @@ export async function generateMetadata({
   ]);
 
   if (!jockey) {
-    return buildPageMetadata({
-      locale: resolvedLocale,
-      pathname: `/jockeys/${slug}`,
-      title: t('notFoundTitle'),
-      description: t('metaDescription'),
-    });
+    const tNotFound = await getTranslations({ locale: resolvedLocale, namespace: 'notFound' });
+    return {
+      title: tNotFound('metaTitle'),
+      description: tNotFound('metaDescription'),
+      robots: { index: false, follow: false },
+    };
   }
 
   const name = resolveProperName({
@@ -41,7 +41,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     locale: resolvedLocale,
-    pathname: `/jockeys/${slug}`,
+    pathname: `/jockeys/${jockey.slug}`,
     title: t('detailMetaTitle', { name }),
     description: t('detailMetaDescription', { name }),
   });

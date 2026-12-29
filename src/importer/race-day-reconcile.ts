@@ -3,17 +3,24 @@ import type { Db } from '@/db/client';
 import { raceDayAddOns, raceDays, races, venues } from '@/db/schema';
 import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
+import { isRaceDayLocked, type RaceDayStatus } from './race-day-lock';
 import { findReferencedRaceDayIds } from './race-day-refs';
 
 interface DepartedDayRow {
   id: number;
+  venueSlug: string;
   onDate: string;
   firstRaceAt: Date;
   timeEstimated: boolean;
   dateStatus: 'confirmed' | 'tentative';
-  status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
+  status: RaceDayStatus;
   country: 'US' | 'JP';
   timezone: string;
+}
+
+export interface ReconcileDayLockOptions {
+  nowIso?: string;
+  oldTimezoneBySlug?: ReadonlyMap<string, string>;
 }
 
 interface RemainingAgg {
@@ -28,6 +35,7 @@ async function loadDepartedDays(tx: Db, ids: readonly number[]): Promise<Departe
     const rows = await tx
       .select({
         id: raceDays.id,
+        venueSlug: venues.slug,
         onDate: raceDays.onDate,
         firstRaceAt: raceDays.firstRaceAt,
         timeEstimated: raceDays.timeEstimated,
@@ -74,9 +82,14 @@ async function loadRemainingAggByDay(
   return byDay;
 }
 
-async function updateOccupiedDay(tx: Db, day: DepartedDayRow, agg: RemainingAgg): Promise<void> {
+async function updateOccupiedDay(
+  tx: Db,
+  day: DepartedDayRow,
+  agg: RemainingAgg,
+  locked: boolean,
+): Promise<void> {
   const nextDateStatus = resolveRaceDayDateStatus(agg.dateStatuses);
-  if (!day.timeEstimated) {
+  if (locked || !day.timeEstimated) {
     if (day.dateStatus !== nextDateStatus) {
       await tx.update(raceDays).set({ dateStatus: nextDateStatus }).where(eq(raceDays.id, day.id));
     }
@@ -120,6 +133,7 @@ async function reconcileEmptyDays(tx: Db, emptyIds: readonly number[]): Promise<
 export async function reconcileDepartedRaceDays(
   tx: Db,
   oldRaceDayIds: ReadonlySet<number>,
+  opts?: ReconcileDayLockOptions,
 ): Promise<void> {
   if (oldRaceDayIds.size === 0) return;
   const ids = [...oldRaceDayIds];
@@ -130,12 +144,19 @@ export async function reconcileDepartedRaceDays(
   const emptyIds: number[] = [];
 
   for (const day of days) {
+    const locked = isRaceDayLocked({
+      onDate: day.onDate,
+      status: day.status,
+      oldTimezone: opts?.oldTimezoneBySlug?.get(day.venueSlug) ?? day.timezone,
+      newTimezone: day.timezone,
+      nowIso: opts?.nowIso,
+    });
     const agg = remainingByDay.get(day.id);
     if (!agg || agg.count === 0) {
-      emptyIds.push(day.id);
+      if (!locked) emptyIds.push(day.id);
       continue;
     }
-    await updateOccupiedDay(tx, day, agg);
+    await updateOccupiedDay(tx, day, agg, locked);
   }
 
   await reconcileEmptyDays(tx, emptyIds);

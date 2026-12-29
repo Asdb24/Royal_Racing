@@ -17,6 +17,7 @@ import {
   getUrlHashServerSnapshot,
   getUrlHashSnapshot,
   getUrlQuerySnapshot,
+  notifyUrlChange,
   subscribeUrlHash,
 } from '@/ui/url-hash';
 
@@ -78,6 +79,7 @@ function LocaleSwitchInner({
       setIsOpen(open);
       if (open) {
         navigatingRef.current = false;
+        notifyUrlChange();
         reposition();
         window.addEventListener('resize', reposition, { passive: true });
         window.addEventListener('scroll', reposition, { passive: true });
@@ -120,7 +122,10 @@ function LocaleSwitchInner({
         aria-haspopup="true"
         aria-expanded={isOpen}
         aria-controls={popoverId}
+        onFocus={notifyUrlChange}
+        onPointerDown={notifyUrlChange}
         onKeyDown={(event) => {
+          notifyUrlChange();
           if (event.key === 'ArrowDown') {
             event.preventDefault();
             popoverRef.current?.showPopover?.();

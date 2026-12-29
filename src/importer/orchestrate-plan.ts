@@ -3,14 +3,14 @@ import { planAddOns, readAddOnsState } from './add-ons';
 import { planHorseJockeys, readHorseJockeys } from './horse-jockeys';
 import { planHorses, planHorseTitles, readHorseTitles } from './horses';
 import { planJockeys } from './jockeys';
-import { loadAndValidateContext } from './orchestrate-context';
+import { loadAndValidateContext, type BaseContext } from './orchestrate-context';
 import type { PlannedImport } from './orchestrate-write';
 import { planRaceSeriesMeta } from './race-series';
 import { planSeasons, readSeasons } from './seasons';
 import type { FileImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents } from './venue-events';
-import { validateVenueTransitions } from './venue-transitions';
-import { planVenues, type ExistingVenues } from './venues';
+import { missingRaceKeys, validateVenueTransitions } from './venue-transitions';
+import { planVenues } from './venues';
 
 function pushSimpleReport(
   reports: FileImportReport[],
@@ -56,17 +56,40 @@ function countNewRaceDays(
   return newKeys.size;
 }
 
-async function planCheckedVenues(
+async function planVenuesAndSeasons(
   db: Db,
   data: LoadedImportData,
-  existingVenues: ExistingVenues | null,
-  nowIso: string = new Date().toISOString(),
+  ctx: BaseContext,
+  nowIso: string | undefined,
+  retireMissing: boolean,
 ) {
-  if (!data.venues || !existingVenues) return null;
-  const plan = planVenues(existingVenues, data.venues);
-  const errors = await validateVenueTransitions(db, plan, existingVenues, nowIso);
-  if (errors.length > 0) throw new Error(errors.join('\n'));
-  return plan;
+  const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues) : null;
+  const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
+  const seasonPlan = existingSeasons
+    ? await planSeasons(
+        db,
+        existingSeasons,
+        data.seasonFiles,
+        ctx.timezoneBySlug,
+        nowIso,
+        ctx.existingVenues?.timezoneBySlug,
+      )
+    : null;
+  if (venuePlan && ctx.existingVenues) {
+    const errors = await validateVenueTransitions(
+      db,
+      venuePlan,
+      ctx.existingVenues,
+      nowIso ?? new Date().toISOString(),
+      {
+        seasonFiles: data.seasonFiles,
+        existingSeasons,
+        retiringRaceKeys: retireMissing ? missingRaceKeys(seasonPlan) : new Set(),
+      },
+    );
+    if (errors.length > 0) throw new Error(errors.join('\n'));
+  }
+  return { venuePlan, existingSeasons, seasonPlan };
 }
 
 export async function planAllEntities(
@@ -79,13 +102,9 @@ export async function planAllEntities(
   const ctx = await loadAndValidateContext(db, data, retireMissing);
   const fileReports: FileImportReport[] = [];
 
-  const venuePlan = await planCheckedVenues(db, data, ctx.existingVenues, nowIso);
+  const venueSeason = await planVenuesAndSeasons(db, data, ctx, nowIso, retireMissing);
+  const { venuePlan, existingSeasons, seasonPlan } = venueSeason;
   pushSimpleReport(fileReports, 'venues.csv', venuePlan);
-
-  const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
-  const seasonPlan = existingSeasons
-    ? await planSeasons(db, existingSeasons, data.seasonFiles, ctx.timezoneBySlug, nowIso)
-    : null;
   if (seasonPlan) fileReports.push(...seasonPlan.filePlans.map((fp) => fp.report));
 
   const raceSeriesPlan =
@@ -121,9 +140,7 @@ export async function planAllEntities(
 
   return {
     ...ctx,
-    venuePlan,
-    existingSeasons,
-    seasonPlan,
+    ...venueSeason,
     raceSeriesPlan,
     horsePlan,
     existingHorseTitles,

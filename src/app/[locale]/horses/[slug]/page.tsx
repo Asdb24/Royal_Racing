@@ -30,12 +30,12 @@ export async function generateMetadata({
   ]);
 
   if (!horse) {
-    return buildPageMetadata({
-      locale: resolvedLocale,
-      pathname: `/horses/${slug}`,
-      title: t('notFoundTitle'),
-      description: t('metaDescription'),
-    });
+    const tNotFound = await getTranslations({ locale: resolvedLocale, namespace: 'notFound' });
+    return {
+      title: tNotFound('metaTitle'),
+      description: tNotFound('metaDescription'),
+      robots: { index: false, follow: false },
+    };
   }
 
   const name = resolveProperName({
@@ -46,7 +46,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     locale: resolvedLocale,
-    pathname: `/horses/${slug}`,
+    pathname: `/horses/${horse.slug}`,
     title: t('detailMetaTitle', { name }),
     description: t('detailMetaDescription', { name }),
   });

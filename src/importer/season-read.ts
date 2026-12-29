@@ -2,10 +2,11 @@ import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import { chunks } from './batch';
+import { isRaceDayLocked, type RaceDayStatus } from './race-day-lock';
 import { DISCIPLINE_BY_SOURCE_GROUP, type Discipline, type RaceRow, type SourceGroup } from './rows';
 import type { LoadedSeasonFile } from './types';
 
-export type RaceDayStatus = 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
+export { isRaceDayLocked, type RaceDayStatus };
 
 export interface ExistingRace {
   id: number;
@@ -46,28 +47,6 @@ export interface ExistingSeasons {
   dayStatusByKey: Map<string, RaceDayStatus>;
 }
 
-function todayInTz(nowIso: string, tz: string): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: tz,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date(nowIso));
-  const y = parts.find((p) => p.type === 'year')!.value;
-  const m = parts.find((p) => p.type === 'month')!.value;
-  const d = parts.find((p) => p.type === 'day')!.value;
-  return `${y}-${m}-${d}`;
-}
-
-export function isLockedPastDay(
-  onDate: string,
-  status: RaceDayStatus,
-  tz: string,
-  nowIso?: string,
-): boolean {
-  return status === 'finished' || (nowIso !== undefined && onDate < todayInTz(nowIso, tz));
-}
-
 export async function readSeasons(db: Db): Promise<ExistingSeasons> {
   const existingRaces = await db
     .select({
@@ -98,14 +77,20 @@ export async function readSeasons(db: Db): Promise<ExistingSeasons> {
     .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
     .innerJoin(venues, eq(raceDays.venueId, venues.id));
 
+  const existingDays = await db
+    .select({ id: raceDays.id, onDate: raceDays.onDate, status: raceDays.status, venueSlug: venues.slug })
+    .from(raceDays)
+    .innerJoin(venues, eq(raceDays.venueId, venues.id));
   const existingSeries = await db.select().from(raceSeries);
   const raceByKey = new Map<string, ExistingRace>();
   const dayIdByKey = new Map<string, number>();
   const dayStatusByKey = new Map<string, RaceDayStatus>();
+  for (const d of existingDays) {
+    dayIdByKey.set(`${d.venueSlug}|${d.onDate}`, d.id);
+    dayStatusByKey.set(`${d.venueSlug}|${d.onDate}`, d.status);
+  }
   for (const r of existingRaces) {
     raceByKey.set(`${r.seriesSlug}|${r.season}`, r);
-    dayIdByKey.set(`${r.venueSlug}|${r.onDate}`, r.raceDayId);
-    dayStatusByKey.set(`${r.venueSlug}|${r.onDate}`, r.raceDayStatus);
   }
 
   const seriesBySlug = new Map<string, ExistingSeries>();
@@ -156,6 +141,7 @@ export async function checkStartsAtChanges(
   existing: ExistingSeasons,
   venueTimezoneBySlug: ReadonlyMap<string, string>,
   nowIso?: string,
+  oldTimezoneBySlug: ReadonlyMap<string, string> = venueTimezoneBySlug,
 ): Promise<Map<string, boolean>> {
   const checks: Array<{ key: string; onDate: string; startLocal: string; timezone: string; curIso: string }> = [];
   const changedByKey = new Map<string, boolean>();
@@ -164,17 +150,19 @@ export async function checkStartsAtChanges(
     for (const { data: r } of sf.rows) {
       const key = `${r.slug}|${sf.season}`;
       const cur = existing.raceByKey.get(key);
-      if (!cur || r.start_local === null || cur.startsAt === null) continue;
-      const timezone = venueTimezoneBySlug.get(r.venue_slug)!;
+      if (!cur) continue;
+      const newTimezone = venueTimezoneBySlug.get(r.venue_slug)!;
+      const oldTimezone = oldTimezoneBySlug.get(cur.venueSlug) ?? newTimezone;
       if (
         cur.venueSlug === r.venue_slug &&
         cur.onDate === r.on_date &&
-        isLockedPastDay(cur.onDate, cur.raceDayStatus, timezone, nowIso)
+        isRaceDayLocked({ onDate: cur.onDate, status: cur.raceDayStatus, oldTimezone, newTimezone, nowIso })
       ) {
         changedByKey.set(key, false);
         continue;
       }
-      checks.push({ key, onDate: r.on_date, startLocal: r.start_local, timezone, curIso: cur.startsAt.toISOString() });
+      if (r.start_local === null || cur.startsAt === null) continue;
+      checks.push({ key, onDate: r.on_date, startLocal: r.start_local, timezone: newTimezone, curIso: cur.startsAt.toISOString() });
     }
   }
 

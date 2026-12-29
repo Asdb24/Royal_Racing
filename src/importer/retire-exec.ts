@@ -19,7 +19,7 @@ import {
   findReferencingSourcesViaChild,
   loadIncomingForeignKeys,
 } from './fk-refs';
-import { reconcileDepartedRaceDays } from './race-day-reconcile';
+import { reconcileDepartedRaceDays, type ReconcileDayLockOptions } from './race-day-reconcile';
 import {
   buildRaceBlock,
   findDayExternalRefs,
@@ -132,6 +132,7 @@ async function retireRaces(
   items: readonly RetireRaceItem[],
   mainRaceByDay: ReadonlyMap<number, MainRaceMeta>,
   blocked: RetireBlock[],
+  lockOpts?: ReconcileDayLockOptions,
 ): Promise<void> {
   if (items.length === 0) return;
   const raceRefs = await findReferencingSourcesById(tx, fk.edges, fk.currentSchema, 'races', items.map((i) => i.id));
@@ -152,7 +153,7 @@ async function retireRaces(
   for (const batch of chunks(unblocked.map((i) => i.id))) {
     await tx.delete(races).where(inArray(races.id, batch));
   }
-  await reconcileDepartedRaceDays(tx, new Set(unblocked.map((i) => i.raceDayId)));
+  await reconcileDepartedRaceDays(tx, new Set(unblocked.map((i) => i.raceDayId)), lockOpts);
   await cleanupEmptyRaceSeries(tx, fk, [...new Set(unblocked.map((i) => i.seriesId))], unblocked, blocked);
 }
 
@@ -212,6 +213,7 @@ export async function executeRetirements(
   tx: Db,
   targets: RetireTargets,
   mainRaceByDay: ReadonlyMap<number, MainRaceMeta>,
+  lockOpts?: ReconcileDayLockOptions,
 ): Promise<RetireBlock[]> {
   const fk = await loadIncomingForeignKeys(tx);
   const blocked: RetireBlock[] = [];
@@ -228,7 +230,7 @@ export async function executeRetirements(
     { excludeInternal: new Set(['venue_event_horses']), children: [{ table: 'venue_event_horses', parentCol: 'event_id' }] },
     blocked,
   );
-  await retireRaces(tx, fk, targets.races, mainRaceByDay, blocked);
+  await retireRaces(tx, fk, targets.races, mainRaceByDay, blocked, lockOpts);
   await retireById(
     tx, fk, 'jockeys', targets.jockeys,
     async (ids) => { await tx.delete(jockeys).where(inArray(jockeys.id, ids)); },
