@@ -58,14 +58,14 @@ export default async function VenuesPage({
       ? await listVenues(await getPageDb(), { sort: filters.sort })
       : await getCachedVenues();
 
+  const allRegionPairs = allVenues.map((v) => ({ country: v.country, region: v.region }));
   const regionOptions = extractRegionOptions(allVenues, filters.country)
     .map((region) => ({ value: region, label: formatRegion(region, locale) }))
     .sort((a, b) => a.label.localeCompare(b.label, locale));
 
-  const validRegion =
-    filters.region && regionOptions.some((r) => r.value.toLowerCase() === filters.region?.toLowerCase())
-      ? filters.region
-      : undefined;
+  const validRegion = filters.region
+    ? regionOptions.find((r) => r.value.toLowerCase() === filters.region?.toLowerCase())?.value
+    : undefined;
   const effectiveFilters = { ...filters, region: validRegion };
   const filtered = filterVenues(allVenues, effectiveFilters);
   const paginated = paginateVenues(filtered, effectiveFilters.page);
@@ -108,6 +108,8 @@ export default async function VenuesPage({
         <CatalogFilterForm
           action="/venues"
           flipListId="venues"
+          page={paginated.page}
+          regions={allRegionPairs}
           heading={t('filters.heading')}
           fields={fields}
           activeSecondaryCount={activeSecondaryCount}
@@ -117,7 +119,7 @@ export default async function VenuesPage({
           className="mt-4 min-[768px]:mt-8"
         />
 
-        <p role="status" aria-live="polite" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
+        <p role="status" aria-live="polite" aria-atomic="true" className="mt-4 text-[0.9rem] text-muted tabular-nums min-[768px]:mt-6">
           {paginated.total === 0
             ? t('resultsCountEmpty')
             : t('resultsCount', {
