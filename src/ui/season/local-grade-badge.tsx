@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, type FocusEvent } from 'react';
+import { useEffect, useId, useRef, type FocusEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import {
@@ -19,6 +19,13 @@ export interface LocalGradeBadgeProps {
   className?: string;
 }
 
+/** Someone arriving with the keyboard gets the explanation at once; a mouse user clicks for it. */
+function openForKeyboard(button: HTMLButtonElement, popover: HTMLElement | null): void {
+  if (!popover || typeof popover.showPopover !== 'function') return;
+  if (!button.matches(':focus-visible') || popover.matches(':popover-open')) return;
+  popover.showPopover({ source: button });
+}
+
 export function LocalGradeBadge({
   grade,
   localGrade = null,
@@ -32,6 +39,16 @@ export function LocalGradeBadge({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLSpanElement>(null);
   const trimmedLocal = localGrade?.trim() ?? '';
+
+  // React drops focus events while a page transition starts, and before the page has loaded.
+  useEffect(() => {
+    const button = buttonRef.current;
+    if (!button) return;
+    const open = () => openForKeyboard(button, popoverRef.current);
+    if (document.activeElement === button) open();
+    button.addEventListener('focus', open);
+    return () => button.removeEventListener('focus', open);
+  }, []);
 
   if (grade !== null || trimmedLocal.length === 0) {
     return (
@@ -51,30 +68,6 @@ export function LocalGradeBadge({
   const family = classifyLocalGrade(trimmedLocal);
   const explanation = t(`localGrades.families.${family}`);
   const explainAria = t('localGrades.explainAria', { grade: trimmedLocal });
-
-  function handleFocus(event: FocusEvent<HTMLButtonElement>) {
-    const btn = event.currentTarget;
-    const pop = popoverRef.current;
-    if (!pop || typeof pop.showPopover !== 'function') return;
-    let isKeyboard = false;
-    try {
-      isKeyboard = btn.matches(':focus-visible');
-    } catch {
-      isKeyboard = false;
-    }
-    if (!isKeyboard) return;
-    try {
-      if (!pop.matches(':popover-open')) {
-        (pop as HTMLElement & { showPopover: (opts?: { source?: HTMLElement }) => void }).showPopover({ source: btn });
-      }
-    } catch {
-      try {
-        if (!pop.matches(':popover-open')) pop.showPopover();
-      } catch {
-        // Ignore if popover API throws in older engines
-      }
-    }
-  }
 
   function handleBlur(event: FocusEvent<HTMLElement>) {
     const next = event.relatedTarget as Node | null;
@@ -103,7 +96,6 @@ export function LocalGradeBadge({
         popoverTarget={popoverId}
         aria-controls={popoverId}
         aria-label={explainAria}
-        onFocus={handleFocus}
         className="rr-local-grade-btn group inline-flex min-h-[44px] min-w-[44px] -my-2 cursor-pointer items-center justify-center rounded-[4px] border-0 bg-transparent px-0.5 text-ink"
       >
         <span className="inline-flex min-h-[28px] items-center gap-1 rounded-[4px] border border-dashed border-field bg-surface px-2.5 py-0.5 text-[0.92rem] leading-tight font-medium text-ink tabular-nums group-hover:bg-mist">

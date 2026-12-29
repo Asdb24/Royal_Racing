@@ -132,10 +132,25 @@ function getSeatKeyFromDomTarget(target: EventTarget | null): string | null {
 export function useSeatRowHighlight(
   validSeats: readonly SeatItem[],
   selectedIds: ReadonlySet<number | string>,
-  onFocusExtra?: (event: FocusEvent<SVGSVGElement>) => void,
 ) {
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
+
+  // React drops events while a page transition starts, and before the page has loaded.
+  // Listening to the browser itself keeps the lit row in step with the focused seat.
+  useEffect(() => {
+    const followFocus = () => {
+      const key = getSeatKeyFromDomTarget(document.activeElement);
+      if (key) setFocusedKey(key);
+    };
+    const timer = window.setTimeout(followFocus, 0);
+    document.addEventListener('focusin', followFocus);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('focusin', followFocus);
+    };
+  }, []);
+
   const onPointerMove = useCallback((event: PointerEvent<SVGSVGElement>) => {
     const key = getSeatKeyFromDomTarget(event.target);
     setHoveredKey((prev) => (prev === key ? prev : key));
@@ -143,11 +158,6 @@ export function useSeatRowHighlight(
   const onBlur = useCallback((event: FocusEvent<SVGSVGElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusedKey(null);
   }, []);
-  const onFocus = useCallback((event: FocusEvent<SVGSVGElement>) => {
-    onFocusExtra?.(event);
-    const key = getSeatKeyFromDomTarget(event.target);
-    if (key) setFocusedKey(key);
-  }, [onFocusExtra]);
   const highlightedRows = useMemo(() => {
     const rows = new Set<string>();
     const hPos = hoveredKey ? SEAT_LAYOUT.byKey.get(hoveredKey) : undefined;
@@ -158,5 +168,5 @@ export function useSeatRowHighlight(
     return rows;
   }, [hoveredKey, focusedKey, validSeats, selectedIds]);
   const clearHover = useCallback(() => setHoveredKey(null), []);
-  return { highlightedRows, onPointerMove, onBlur, onFocus, clearHover };
+  return { highlightedRows, onPointerMove, onBlur, clearHover };
 }
