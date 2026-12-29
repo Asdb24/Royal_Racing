@@ -121,7 +121,8 @@ test('cancel dialog shows exact refund, handles AMOUNT_CHANGED, fades QR, and ca
     await page.goto('/tickets');
 
     const card = page.locator(`[data-ticket-code="${bought.ticketCode}"]`);
-    await card.getByRole('button', { name: 'Cancel ticket' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '1');
+    await card.getByRole('link', { name: 'Cancel ticket' }).click();
     const dialog = card.locator('dialog');
     await expect(dialog).toBeVisible();
     await page.screenshot({ path: `${SHOTS_DIR}/tickets-cancel-dialog-en-1440.png` });
@@ -161,6 +162,38 @@ test('cancel dialog shows exact refund, handles AMOUNT_CHANGED, fades QR, and ca
     );
     expect(Number(totals.rows[0]!.refunded)).toBeGreaterThan(0);
     expect(Number(totals.rows[0]!.refunded)).toBeLessThanOrEqual(Number(totals.rows[0]!.paid));
+  } finally {
+    await pool.end();
+  }
+});
+
+test('a ticket can be cancelled with scripts turned off', async ({ browser, page }) => {
+  const { pool, db } = await openPayDb();
+  try {
+    const bought = await buyOneTicket(page, pool, db, 'en', 'USD', 20);
+    const plain = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState() });
+    const plainPage = await plain.newPage();
+    await plainPage.goto('/tickets');
+    await plainPage.locator(`[data-ticket-code="${bought.ticketCode}"]`).getByRole('link', { name: 'Cancel ticket' }).click();
+    await expect(plainPage.getByRole('heading', { level: 1 })).toContainText(bought.ticketCode);
+
+    const confirm = plainPage.locator('main form button[type="submit"]');
+    const { rows } = await pool.query<{ first_race_at: Date }>('SELECT first_race_at FROM race_days WHERE id = $1', [bought.raceDay.raceDayId]);
+    try {
+      await pool.query(`UPDATE race_days SET first_race_at = now() + interval '5 days' WHERE id = $1`, [bought.raceDay.raceDayId]);
+      await confirm.click();
+      await expect(plainPage.locator('main [role="alert"]')).toContainText('Refund amount updated');
+      await expect(plainPage.locator('main')).toContainText('50%');
+      await confirm.click();
+    } finally {
+      await pool.query('UPDATE race_days SET first_race_at = $2 WHERE id = $1', [bought.raceDay.raceDayId, rows[0]!.first_race_at]);
+    }
+    await expect(plainPage).toHaveURL(new RegExp(`/tickets\\?cancelled=${bought.ticketCode}$`));
+    await expect(plainPage.locator(`[data-ticket-code="${bought.ticketCode}"]`)).toHaveAttribute('data-ticket-status', 'cancelled');
+    const refund = await pool.query<{ amount_minor: number }>('SELECT amount_minor FROM refunds WHERE order_id = $1', [bought.held.orderId]);
+    expect(refund.rows).toHaveLength(1);
+    expect(refund.rows[0]!.amount_minor).toBeGreaterThan(0);
+    await plain.close();
   } finally {
     await pool.end();
   }

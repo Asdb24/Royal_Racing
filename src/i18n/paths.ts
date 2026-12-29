@@ -17,3 +17,9 @@ export function localizedPath(locale: Locale, pathname: string): string {
   }
   return clean === '/' ? `/${locale}` : `/${locale}${clean}`;
 }
+
+/** Like `localizedPath`, for an address that carries a query. */
+export function localizedHref(locale: Locale, href: string): string {
+  const [pathname = '/', query] = href.split('?', 2);
+  return query ? `${localizedPath(locale, pathname)}?${query}` : localizedPath(locale, pathname);
+}

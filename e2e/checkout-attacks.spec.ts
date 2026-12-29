@@ -74,7 +74,7 @@ test('5x rapid Pay click, Back from gateway, declined then retry, and duplicate 
     await expect(page.locator('main')).toContainText('bị từ chối');
     await page.getByRole('link', { name: 'Thử thanh toán lại' }).click();
     await expect(page).toHaveURL(new RegExp(`/vi/checkout/${held.orderCode}`), { timeout: 20_000 });
-    await expect(page.locator('main [role="alert"]')).toContainText('bị từ chối');
+    await expect(page.locator('main [role="alert"]:not(:empty)')).toContainText('bị từ chối');
     await page.getByTestId('checkout-pay-button').click();
     await expect(page).toHaveURL(/\/vi\/pay\/simulator\//, { timeout: 20_000 });
     const gatewayRef = decodeURIComponent(
@@ -136,7 +136,7 @@ test('hold expiry preserves typed billing details, and late payment when seat ta
     await pageA.locator('#billing-tax-id').fill('0312345678');
     await pool.query(`UPDATE orders SET expires_at = clock_timestamp() - interval '5 seconds' WHERE id = $1`, [heldA.orderId]);
     await pageA.getByTestId('checkout-pay-button').click();
-    await expect(pageA.locator('main [role="alert"]')).toContainText('hết giờ');
+    await expect(pageA.locator('main [role="alert"]:not(:empty)')).toContainText('hết giờ');
     await expect(pageA.locator('#billing-company')).toHaveValue('Công ty Giữ Chữ');
     await expect(pageA.locator('#billing-tax-id')).toHaveValue('0312345678');
 
@@ -190,7 +190,7 @@ test('direct checkout tampering (negative qty, wrong race day add-on) is rejecte
       form.appendChild(neg);
     }, otherAddOn.raceDayAddOnId);
     await page.getByTestId('checkout-pay-button').click();
-    await expect(page.locator('main [role="alert"]')).toBeVisible();
+    await expect(page.locator('main [role="alert"]:not(:empty)')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/checkout/${held.orderCode}`));
 
     // Foreign add-on with positive quantity must also be rejected
@@ -199,7 +199,7 @@ test('direct checkout tampering (negative qty, wrong race day add-on) is rejecte
       input.value = '1';
     }, otherAddOn.raceDayAddOnId);
     await page.getByTestId('checkout-pay-button').click();
-    await expect(page.locator('main [role="alert"]')).toBeVisible();
+    await expect(page.locator('main [role="alert"]:not(:empty)')).toBeVisible();
     const orderAddOns = await pool.query('SELECT count(*)::int AS c FROM order_add_ons WHERE order_id = $1', [held.orderId]);
     expect(orderAddOns.rows[0].c).toBe(0);
   } finally {
@@ -306,7 +306,7 @@ async function assertCrossUserOrderAndSimTampering(
     (document.querySelector('form input[name="orderCode"]') as HTMLInputElement).value = targetCode;
   }, heldA.orderCode);
   await pageB.getByTestId('checkout-pay-button').click();
-  await expect(pageB.locator('main [role="alert"]')).toBeVisible({ timeout: 15_000 });
+  await expect(pageB.locator('main [role="alert"]:not(:empty)')).toBeVisible({ timeout: 15_000 });
   const payCountA = await pool.query<{ c: string }>(`SELECT count(*)::text AS c FROM payments WHERE order_id = $1`, [heldA.orderId]);
   expect(Number(payCountA.rows[0]!.c)).toBe(1);
 
@@ -330,7 +330,7 @@ async function assertCrossUserOrderAndSimTampering(
     (document.querySelector('form input[name="gatewayRef"]') as HTMLInputElement).value = targetRef;
   }, refA);
   await pageB.locator('button[name="outcome"][value="succeeded"]').click();
-  await expect(pageB.locator('main [role="alert"]')).toBeVisible({ timeout: 15_000 });
+  await expect(pageB.locator('main [role="alert"]:not(:empty)')).toBeVisible({ timeout: 15_000 });
   const payStatusA = await pool.query<{ status: string }>('SELECT status FROM payments WHERE gateway_ref = $1', [refA]);
   expect(payStatusA.rows[0]!.status).toBe('open');
 }
@@ -374,7 +374,7 @@ test('direct Server Action tampering against another user records is rejected', 
 
     await buySingleTicket(pageB, db, userB.id, raceDay.raceDayId, raceDay.seatIds[3]!);
     await pageB.goto('/tickets');
-    await pageB.getByRole('button', { name: 'Cancel ticket' }).first().click();
+    await pageB.getByRole('link', { name: 'Cancel ticket' }).first().click();
     const dialog = pageB.locator('dialog').first();
     await expect(dialog).toBeVisible();
     await dialog.evaluate((dlg, targetCode) => {

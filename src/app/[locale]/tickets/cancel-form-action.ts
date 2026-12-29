@@ -7,7 +7,7 @@ import { after } from 'next/server';
 import { hasLocale } from 'next-intl';
 import { db, type Db } from '@/db/client';
 import { env } from '@/env';
-import { localizedPath } from '@/i18n/paths';
+import { localizedHref, localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
 import { getViewer } from '@/modules/identity';
 import { createOutboxHandlers, createSmtpMailer } from '@/modules/mail';
@@ -127,5 +127,5 @@ export async function cancelTicketFormAction(formData: FormData): Promise<void> 
     scheduleOutboxAfterCancel();
     revalidatePath(localizedPath(locale, '/tickets'));
   }
-  redirect(localizedPath(locale, outcome.path));
+  redirect(localizedHref(locale, outcome.path));
 }

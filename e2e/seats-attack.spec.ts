@@ -47,7 +47,7 @@ test('attack 1: 30 concurrent browsers race for the exact same seat cluster -> e
     await Promise.all(
       pages.map((p) =>
         expect(
-          p.getByTestId('hold-bar').or(p.locator('[data-testid="seat-summary-panel"] [role="alert"]')),
+          p.getByTestId('hold-bar').or(p.locator('[data-testid="seat-summary-panel"] [role="alert"]:not(:empty)')),
         ).toBeVisible({ timeout: 30_000 }),
       ),
     );
