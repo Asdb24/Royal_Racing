@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatShortDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
+import { standNameKey } from '@/lib/stand-names';
 import { buttonClasses } from '@/ui/button';
 import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import { CancelTicketDialog } from './cancel-ticket-dialog';
@@ -131,7 +132,7 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
   const venueTitle = locale === 'ja' ? (ticket.venueNameJa ?? ticket.venueNameEn) : ticket.venueNameEn;
   const start = formatStart(ticket.firstRaceAt, ticket.venueTimezone, locale);
   const tzAbbr = formatReadableTimeZoneAbbr(ticket.firstRaceAt, ticket.venueTimezone, locale);
-  const standName = t(`stands.${ticket.standCode}`);
+  const standName = useTranslations('common.course')(standNameKey(ticket.standCode, ticket.venueDirection));
   const seatText = ticket.standKind === 'reserved' && ticket.seatLabel ? ticket.seatLabel : t('generalAdmission');
   const isRaceDayCancelled = ticket.raceDayStatus === 'cancelled';
   const isCancelled = justCancelled || ticket.status === 'cancelled' || isRaceDayCancelled;
@@ -174,8 +175,12 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
             <p className="mt-1.5 text-base font-medium text-ink">{venueTitle}</p>
             <p className="mt-0.5 text-base text-muted">
               {formatRaceDate(ticket.onDate, locale)} · {t('localTime', { time: start.local, tz: tzAbbr })}
-              {start.viewer ? ` · ${t('viewerTime', { time: formatViewerTimeWithZone(ticket.firstRaceAt, locale, start.viewer) })}` : ''}
             </p>
+            {start.viewer ? (
+              <p className="text-base text-muted">
+                {t('viewerTime', { time: formatViewerTimeWithZone(ticket.firstRaceAt, locale, start.viewer) })}
+              </p>
+            ) : null}
           </div>
           <div className="hidden shrink-0 min-[460px]:block">
             <Course surfaceOrder={sourcedSurfaceOrder(ticket.venueSlug)} surfaces={ticket.venueSurface} direction={ticket.venueDirection} size="mini" decorative />

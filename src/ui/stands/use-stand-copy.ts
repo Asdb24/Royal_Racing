@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatNumber } from '@/lib/numbers';
+import { standNameKey } from '@/lib/stand-names';
 import type { CourseDirection, StandCode } from '@/ui/course';
 
 type ViewKey = 'bend' | 'main' | 'finish' | 'rail';
@@ -42,7 +43,7 @@ export function useStandCopy(
     const count = formatNumber(stand.capacity, locale);
     const reserved = stand.kind === 'reserved';
     return {
-      name: tCourse(`${isStraight ? 'straightStands' : 'stands'}.${stand.code}`),
+      name: tCourse(standNameKey(stand.code, direction)),
       kind: t(reserved ? 'standReserved' : 'standGeneral'),
       capacity: t(reserved ? 'standCapacityReserved' : 'standCapacityGeneral', { count }),
       roof: t(stand.covered ? 'coveredYes' : 'coveredNo'),

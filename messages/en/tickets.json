@@ -48,7 +48,7 @@
     "cancelButton": "Cancel ticket",
     "cancelUnavailableOrganiser": "Race day cancelled. A 100% refund is handled automatically.",
     "cancelUnavailableFinished": "Race day finished. Self-cancellation is closed.",
-    "cancelUnavailableTooLate": "Under {hours} hours before first race. Self-cancellation is closed.",
+    "cancelUnavailableTooLate": "Under {hours, plural, one {# hour} other {# hours}} before first race. Self-cancellation is closed.",
     "cancelUnavailableUsed": "Already scanned at the gate.",
     "cancelDialog": {
       "title": "Cancel ticket {code}?",
@@ -70,12 +70,6 @@
       "errorTooLate": "It is too late to self-cancel this ticket.",
       "errorRaceDayCancelled": "This race day was cancelled. A 100% refund is issued automatically.",
       "errorNotFound": "This ticket could not be found."
-    },
-    "stands": {
-      "bend": "Turn Stand",
-      "main": "Main Grandstand",
-      "finish": "Finish Line Stand",
-      "standing": "General Admission"
     }
   }
 }

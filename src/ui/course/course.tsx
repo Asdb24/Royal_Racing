@@ -1,6 +1,7 @@
 import { ViewTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { standNameKey } from '@/lib/stand-names';
 import {
   BASE_OVAL_RADIUS,
   buildOvalRingPath,
@@ -164,10 +165,9 @@ export function Course({
   const accessibleLabel = label ?? t('label', { surface: surfaceText, direction: directionText });
   const standCodes = stands?.map((s) => s.code);
   const disabledStandCodes = new Set(stands?.filter((s) => s.disabled).map((s) => s.code) ?? []);
-  const standNames = direction === 'straight' ? 'straightStands' : 'stands';
   const standLabels: Partial<Record<StandCode, string>> = {};
   for (const stand of stands ?? []) {
-    standLabels[stand.code] = stand.label ?? t(`${standNames}.${stand.code}`);
+    standLabels[stand.code] = stand.label ?? t(standNameKey(stand.code, direction));
   }
 
   const diagram =
@@ -221,7 +221,7 @@ export function Course({
           {stands.map((stand) => (
             <li key={stand.code}>
               <Link href={stand.href} className="flex h-full min-h-[64px] flex-col justify-between border-t-[6px] border-ink pt-3.5 pb-2 text-ink no-underline hover:underline">
-                <span className="text-[1.1rem] font-semibold">{stand.label ?? t(`${standNames}.${stand.code}`)}</span>
+                <span className="text-[1.1rem] font-semibold">{stand.label ?? t(standNameKey(stand.code, direction))}</span>
                 {stand.detail ? <span className="mt-1 text-base text-muted">{stand.detail}</span> : null}
                 {stand.priceText ? <span className="mt-2 font-semibold tabular-nums">{stand.priceText}</span> : null}
               </Link>

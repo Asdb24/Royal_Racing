@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { loadPrimaryRaceName, standDisplayName, type InvoiceLine, type LocalizedText } from '@/modules/invoicing';
+import { standDisplayName, type TrackDirection } from '@/lib/stand-names';
+import { loadPrimaryRaceName, type InvoiceLine, type LocalizedText } from '@/modules/invoicing';
 import { selectSettlingPayment } from '@/modules/payments/settling-payment';
 import { quoteRefund, type RefundPolicy, type RefundQuote } from './refund-policy';
 
@@ -20,7 +21,7 @@ export interface ActiveAddOnRow {
 }
 
 export interface TicketCancelContext {
-  raceDayId: number; raceDayStatus: RaceDayStatus; onDate: string; firstRaceAt: Date; policy: RefundPolicy;
+  raceDayId: number; raceDayStatus: RaceDayStatus; onDate: string; direction: TrackDirection; firstRaceAt: Date; policy: RefundPolicy;
   venueName: LocalizedText; raceName: LocalizedText; orderId: number; currency: 'USD' | 'JPY';
   targetTicket: {
     id: number; code: string; seatId: number; status: 'valid' | 'used' | 'cancelled';
@@ -66,8 +67,8 @@ export async function lockTicketCancelContext(tdb: Db, ticketCode: string, userI
   if (!ref) throw new CancelRollback('NOT_FOUND');
 
   // Canonical lock order: race_days -> users -> orders -> payments -> seats -> tickets
-  const day = (await queryRows<{ status: RaceDayStatus; on_date: string; first_race_at: Date | string; refund_policy: RefundPolicy; venue_name_en: string; venue_name_ja: string | null }>(
-    tdb, sql`SELECT rd.status, rd.on_date, rd.first_race_at, rd.refund_policy, v.name_en AS venue_name_en, v.name_ja AS venue_name_ja FROM race_days rd JOIN venues v ON v.id = rd.venue_id WHERE rd.id = ${ref.race_day_id} FOR SHARE OF rd`,
+  const day = (await queryRows<{ status: RaceDayStatus; on_date: string; direction: TrackDirection; first_race_at: Date | string; refund_policy: RefundPolicy; venue_name_en: string; venue_name_ja: string | null }>(
+    tdb, sql`SELECT rd.status, rd.on_date, v.direction, rd.first_race_at, rd.refund_policy, v.name_en AS venue_name_en, v.name_ja AS venue_name_ja FROM race_days rd JOIN venues v ON v.id = rd.venue_id WHERE rd.id = ${ref.race_day_id} FOR SHARE OF rd`,
   ))[0]!;
   await tdb.execute(sql`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`);
   const order = (await queryRows<{ id: number; user_id: string | null; currency: 'USD' | 'JPY'; total_minor: number }>(
@@ -90,7 +91,7 @@ export async function lockTicketCancelContext(tdb: Db, ticketCode: string, userI
   const venueName: LocalizedText = { en: day.venue_name_en, ja: day.venue_name_ja ?? day.venue_name_en, vi: day.venue_name_en };
   const raceName = await loadPrimaryRaceName(tdb, Number(ref.race_day_id), venueName);
   return {
-    raceDayId: Number(ref.race_day_id), raceDayStatus: day.status, onDate: day.on_date, firstRaceAt: new Date(day.first_race_at), policy: day.refund_policy,
+    raceDayId: Number(ref.race_day_id), raceDayStatus: day.status, onDate: day.on_date, direction: day.direction, firstRaceAt: new Date(day.first_race_at), policy: day.refund_policy,
     venueName, raceName,
     orderId: Number(order.id), currency: order.currency,
     targetTicket: {
@@ -110,7 +111,7 @@ export function buildCancellationQuote(ctx: TicketCancelContext) {
   const lines: InvoiceLine[] = [];
   if (ticketQuote.amountMinor > 0) {
     lines.push({
-      kind: 'ticket', raceName: ctx.raceName, venueName: ctx.venueName, standName: standDisplayName(ctx.targetTicket.standCode),
+      kind: 'ticket', raceName: ctx.raceName, venueName: ctx.venueName, standName: standDisplayName(ctx.targetTicket.standCode, ctx.direction),
       raceDate: ctx.onDate, seatLabels: ctx.targetTicket.standKind === 'reserved' ? [`${ctx.targetTicket.row}${ctx.targetTicket.number}`] : [],
       unitMinor: -ticketQuote.amountMinor, quantity: 1, totalMinor: -ticketQuote.amountMinor,
     });

@@ -82,12 +82,6 @@
     "downloadInvoice": "Download invoice {number} (PDF)",
     "downloadAdjustment": "Download adjustment note {number} (PDF)",
     "documentsEmpty": "No invoice has been issued for this order yet.",
-    "stands": {
-      "bend": "Turn Stand",
-      "main": "Main Grandstand",
-      "finish": "Finish Line Stand",
-      "standing": "General Admission"
-    },
     "simulator": {
       "metaTitle": "Demo payment page | Royal Racing",
       "metaDescription": "Simulated payment page for Royal Racing demo orders.",

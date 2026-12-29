@@ -3,8 +3,9 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import type { Db } from '@/db/client';
 import { orders, raceDays, seats, stands, tickets, venues } from '@/db/schema';
+import { standDisplayName } from '@/lib/stand-names';
 import type { Viewer } from '@/modules/identity';
-import { loadPrimaryRaceName, standDisplayName } from '@/modules/invoicing';
+import { loadPrimaryRaceName } from '@/modules/invoicing';
 import { ticketCalendar, type CalendarLocale } from '@/modules/tickets';
 
 const localeParamSchema = z.enum(['en', 'ja', 'vi']);
@@ -16,7 +17,7 @@ async function loadCalendarTicketRow(database: Db, code: string) {
       code: tickets.code, status: tickets.status, holderId: tickets.holderId, ownerId: orders.userId,
       orderCode: orders.code, raceDayId: raceDays.id, startsAt: raceDays.firstRaceAt,
       venueNameEn: venues.nameEn, venueNameJa: venues.nameJa, venueRegion: venues.region,
-      venueTimezone: venues.timezone, standCode: stands.code, standKind: stands.kind,
+      venueTimezone: venues.timezone, venueDirection: venues.direction, standCode: stands.code, standKind: stands.kind,
       row: seats.row, number: seats.number,
     })
     .from(tickets).innerJoin(orders, eq(tickets.orderId, orders.id))
@@ -51,7 +52,7 @@ export async function handleTicketCalendarRequest(
   const raceName = await loadPrimaryRaceName(deps.db, row.raceDayId, venueName);
   const ics = ticketCalendar({
     code: row.code, raceName, venueName, venueRegion: row.venueRegion, venueTimezone: row.venueTimezone,
-    standName: standDisplayName(row.standCode), seatLabel: row.standKind === 'reserved' ? `${row.row}${row.number}` : null,
+    standName: standDisplayName(row.standCode, row.venueDirection), seatLabel: row.standKind === 'reserved' ? `${row.row}${row.number}` : null,
     startsAt: row.startsAt, orderCode: row.orderCode,
   }, locale);
 

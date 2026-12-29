@@ -10,6 +10,7 @@ import { cancelTicketAction } from '@/app/[locale]/tickets/actions';
 import type { EnrichedTicketItem } from '@/app/[locale]/tickets/ticket-page-data';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
+import { standNameKey } from '@/lib/stand-names';
 import type { TicketRefundQuote } from '@/modules/tickets';
 import { Button } from '@/ui/button';
 
@@ -40,7 +41,7 @@ function CancelDialogBody({
 }) {
   const t = useTranslations('tickets');
   const raceTitle = locale === 'ja' ? (ticket.raceNameJa ?? ticket.raceNameEn) : ticket.raceNameEn;
-  const standName = t(`stands.${ticket.standCode}`);
+  const standName = useTranslations('common.course')(standNameKey(ticket.standCode, ticket.venueDirection));
   const summaryText =
     ticket.standKind === 'reserved' && ticket.seatLabel
       ? t('cancelDialog.seatSummary', { race: raceTitle, stand: standName, seat: ticket.seatLabel })
