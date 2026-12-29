@@ -82,7 +82,12 @@ export async function writeAllEntities(
   data: LoadedImportData,
   planned: PlannedImport,
   nowIso: string = new Date().toISOString(),
-  opts?: { skipImportsLog?: boolean; clearMissingSeriesMeta?: boolean },
+  opts?: {
+    skipImportsLog?: boolean;
+    clearMissingSeriesMeta?: boolean;
+    /** The caller still has races to remove and runs `assertNoFutureOnSaleDays` itself. */
+    skipVenueStatusCheck?: boolean;
+  },
 ): Promise<void> {
   const ensureStands = data.venues !== null || data.seasonFiles.length > 0;
   const writtenVenues = planned.existingVenues
@@ -110,7 +115,7 @@ export async function writeAllEntities(
     );
     await syncRaceDayDateStatuses(tx);
   }
-  if (planned.venuePlan && planned.existingVenues) {
+  if (!opts?.skipVenueStatusCheck && planned.venuePlan && planned.existingVenues) {
     await assertNoFutureOnSaleDays(tx, planned.venuePlan, planned.existingVenues, nowIso);
   }
   if (planned.raceSeriesPlan) {

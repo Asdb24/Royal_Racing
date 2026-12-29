@@ -3,6 +3,7 @@ import type { Db } from '@/db/client';
 import { raceDays, raceDayStands } from '@/db/schema';
 import { raceDayLockCutoffDate } from './race-day-lock';
 import type { ExistingSeasons, VenueRefMeta } from './season-read';
+import type { SeasonPlan } from './seasons';
 import type { LoadedImportData, LoadedSeasonFile } from './types';
 import type { ExistingVenues, VenuePlan } from './venues';
 
@@ -28,9 +29,17 @@ export function buildVenueRefMaps(
   return { countryBySlug, timezoneBySlug, venueMetaBySlug };
 }
 
+export function missingRaceKeys(seasonPlan: SeasonPlan | null): Set<string> {
+  return new Set(
+    seasonPlan?.filePlans.flatMap((fp) => fp.report.missing.map((slug) => `${slug}|${fp.season}`)),
+  );
+}
+
 export interface VenueTransitionSeasonCtx {
   seasonFiles: readonly LoadedSeasonFile[];
   existingSeasons: ExistingSeasons | null;
+  /** `slug|season` of the races this run removes with `--retire-missing`. */
+  retiringRaceKeys: ReadonlySet<string>;
 }
 
 function findDepartingFutureOnSaleDayIds(
@@ -47,18 +56,20 @@ function findDepartingFutureOnSaleDayIds(
       incomingDayKeys.add(`${r.venue_slug}|${r.on_date}`);
     }
   }
-  const byDay = new Map<number, { onDate: string; total: number; moved: number }>();
+  const byDay = new Map<number, { onDate: string; total: number; leaving: number }>();
   for (const er of ctx.existingSeasons.races) {
     if (er.venueSlug !== venueSlug || er.raceDayStatus !== 'on_sale' || er.onDate < cutoff) continue;
-    const rec = byDay.get(er.raceDayId) ?? { onDate: er.onDate, total: 0, moved: 0 };
+    const rec = byDay.get(er.raceDayId) ?? { onDate: er.onDate, total: 0, leaving: 0 };
     rec.total++;
-    const next = incomingByKey.get(`${er.seriesSlug}|${er.season}`);
-    if (next && (next.venueSlug !== er.venueSlug || next.onDate !== er.onDate)) rec.moved++;
+    const raceKey = `${er.seriesSlug}|${er.season}`;
+    const next = incomingByKey.get(raceKey);
+    const moved = next !== undefined && (next.venueSlug !== er.venueSlug || next.onDate !== er.onDate);
+    if (moved || ctx.retiringRaceKeys.has(raceKey)) rec.leaving++;
     byDay.set(er.raceDayId, rec);
   }
   const departing: number[] = [];
   for (const [dayId, rec] of byDay) {
-    if (rec.total > 0 && rec.moved === rec.total && !incomingDayKeys.has(`${venueSlug}|${rec.onDate}`)) {
+    if (rec.total > 0 && rec.leaving === rec.total && !incomingDayKeys.has(`${venueSlug}|${rec.onDate}`)) {
       departing.push(dayId);
     }
   }
@@ -94,7 +105,7 @@ export async function validateVenueTransitions(
     const cur = existing.bySlug.get(r.slug);
     if (!cur) continue;
     if (cur.status !== r.status && (r.status === 'closed' || r.status === 'suspended')) {
-      const cutoff = raceDayLockCutoffDate(cur.timezone, nowIso);
+      const cutoff = raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso);
       const departing = seasonCtx ? findDepartingFutureOnSaleDayIds(r.slug, cutoff, seasonCtx) : [];
       const count = await countFutureOnSaleDays(db, cur.id, cutoff, departing);
       if (count > 0) {
@@ -129,7 +140,7 @@ export async function assertNoFutureOnSaleDays(
     const r = entry.data;
     const cur = existing.bySlug.get(r.slug);
     if (!cur || cur.status === r.status || (r.status !== 'closed' && r.status !== 'suspended')) continue;
-    const count = await countFutureOnSaleDays(db, cur.id, raceDayLockCutoffDate(cur.timezone, nowIso), []);
+    const count = await countFutureOnSaleDays(db, cur.id, raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso), []);
     if (count > 0) {
       errors.push(`venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${count} ngày đua on_sale trong tương lai`);
     }

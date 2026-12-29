@@ -61,7 +61,7 @@ function isLockedExistingRace(cur: ExistingRace, r: RaceRow, lockCtx: SeasonPlan
   if (cur.venueSlug !== r.venue_slug || cur.onDate !== r.on_date) return false;
   const newTz = lockCtx.newTimezoneBySlug.get(r.venue_slug);
   const oldTz = lockCtx.oldTimezoneBySlug.get(cur.venueSlug) ?? newTz;
-  if (oldTz === undefined) return false;
+  if (oldTz === undefined || newTz === undefined) return false;
   return isRaceDayLocked({
     onDate: cur.onDate,
     status: cur.raceDayStatus,

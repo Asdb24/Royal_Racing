@@ -74,14 +74,17 @@ describe('isRaceDayLocked matrix', () => {
   it('computes todayInTz and cutoff across UTC midnight', () => {
     expect(todayInTz(MIDNIGHT_NOW_ISO, 'Asia/Tokyo')).toBe('2027-05-01');
     expect(todayInTz(MIDNIGHT_NOW_ISO, 'America/New_York')).toBe('2027-04-30');
-    expect(raceDayLockCutoffDate('Asia/Tokyo', MIDNIGHT_NOW_ISO)).toBe('2027-05-01');
-    expect(raceDayLockCutoffDate('America/New_York', MIDNIGHT_NOW_ISO)).toBe('2027-04-30');
+    const cutoff = (oldTz: string, newTz: string) => raceDayLockCutoffDate(oldTz, newTz, MIDNIGHT_NOW_ISO);
+    expect(cutoff('Asia/Tokyo', 'Asia/Tokyo')).toBe('2027-05-01');
+    expect(cutoff('America/New_York', 'America/New_York')).toBe('2027-04-30');
+    expect(cutoff('Asia/Tokyo', 'America/New_York')).toBe('2027-04-30');
+    expect(cutoff('America/New_York', 'Asia/Tokyo')).toBe('2027-04-30');
   });
 
   const tzCases = [
     { label: 'none (Tokyo)', oldTz: 'Asia/Tokyo', newTz: 'Asia/Tokyo', cutoff: '2027-05-01' },
     { label: 'none (NY)', oldTz: 'America/New_York', newTz: 'America/New_York', cutoff: '2027-04-30' },
-    { label: 'Tokyo->NY', oldTz: 'Asia/Tokyo', newTz: 'America/New_York', cutoff: '2027-05-01' },
+    { label: 'Tokyo->NY', oldTz: 'Asia/Tokyo', newTz: 'America/New_York', cutoff: '2027-04-30' },
     { label: 'NY->Tokyo', oldTz: 'America/New_York', newTz: 'Asia/Tokyo', cutoff: '2027-04-30' },
   ] as const;
 
@@ -152,14 +155,14 @@ describe('C1: reconcileDepartedRaceDays protects locked finished and past days',
       'seasons/2027/jra-graded.csv',
       [
         RACES_HEADER,
-        'early-race,Early Race,,alpha,2027-04-30,confirmed,G2,,turf,1600,false,07:00,https://example.com/e',
-        'late-race,Late Race,,alpha,2027-04-30,confirmed,G1,,turf,2000,false,15:00,https://example.com/l',
+        'early-race,Early Race,,alpha,2027-04-29,confirmed,G2,,turf,1600,false,07:00,https://example.com/e',
+        'late-race,Late Race,,alpha,2027-04-29,confirmed,G1,,turf,2000,false,15:00,https://example.com/l',
       ].join('\n') + '\n',
     );
     await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
-    const [dayBefore] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-04-30'));
+    const [dayBefore] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-04-29'));
 
-    // Tokyo -> NY across UTC midnight: 2027-04-30 is locked by oldTimezone (Asia/Tokyo)
+    // Tokyo -> NY across UTC midnight: 2027-04-29 is past in both zones
     writeTwoVenues(dir, 'America/New_York', 'America/New_York', 'JP', 'US');
     writeFixtureFile(
       dir,
@@ -167,13 +170,13 @@ describe('C1: reconcileDepartedRaceDays protects locked finished and past days',
       [
         RACES_HEADER,
         'early-race,Early Race,,beta,2027-06-11,confirmed,G2,,turf,1600,false,13:00,https://example.com/e',
-        'late-race,Late Race,,alpha,2027-04-30,confirmed,G1,,turf,2000,false,15:00,https://example.com/l',
+        'late-race,Late Race,,alpha,2027-04-29,confirmed,G1,,turf,2000,false,15:00,https://example.com/l',
       ].join('\n') + '\n',
     );
     const res = await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
     expect(res.ok).toBe(true);
 
-    const [dayAfter] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-04-30'));
+    const [dayAfter] = await db.select().from(raceDays).where(eq(raceDays.slug, 'alpha-2027-04-29'));
     expect(dayAfter?.firstRaceAt.toISOString()).toBe(dayBefore?.firstRaceAt.toISOString());
   });
 });
@@ -212,13 +215,13 @@ describe('C1: reconcileDepartedRaceDays keeps emptied locked days', () => {
   });
 });
 
-describe('C2: timezone-recalc uses oldTimezone cutoff across UTC midnight', () => {
-  it('Tokyo->NY at 2027-05-01T02:00:00Z does not shift 2027-04-30 race', async () => {
+describe('C2 / IMP-1: correcting a timezone across UTC midnight', () => {
+  it('Tokyo->NY keeps a day that is past in both zones, now and on the next import', async () => {
     writeVenue(dir, 'tokyo', 'Asia/Tokyo', 'JP');
     writeFixtureFile(
       dir,
       'seasons/2027/jra-graded.csv',
-      [RACES_HEADER, 'apr-race,Apr Race,,tokyo,2027-04-30,confirmed,G1,,turf,2000,false,15:00,https://example.com/a'].join('\n') + '\n',
+      [RACES_HEADER, 'apr-race,Apr Race,,tokyo,2027-04-29,confirmed,G1,,turf,2000,false,15:00,https://example.com/a'].join('\n') + '\n',
     );
     await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
     const [raceBefore] = await db
@@ -226,18 +229,51 @@ describe('C2: timezone-recalc uses oldTimezone cutoff across UTC midnight', () =
       .from(races)
       .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
       .where(and(eq(raceSeries.slug, 'apr-race'), eq(races.season, 2027)));
-    const [dayBefore] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-04-30'));
+    const [dayBefore] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-04-29'));
 
     writeVenue(dir, 'tokyo', 'America/New_York', 'JP');
     expect((await importAll(db, dir, { write: true, now: MIDNIGHT_NOW })).ok).toBe(true);
+    const again = await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
+    expect(again.files.every((f) => f.changed === 0 && f.added === 0)).toBe(true);
     const [raceAfter] = await db
       .select({ startsAt: races.startsAt })
       .from(races)
       .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
       .where(and(eq(raceSeries.slug, 'apr-race'), eq(races.season, 2027)));
-    const [dayAfter] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-04-30'));
+    const [dayAfter] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2027-04-29'));
     expect(raceAfter?.startsAt?.toISOString()).toBe(raceBefore?.startsAt?.toISOString());
     expect(dayAfter?.firstRaceAt.toISOString()).toBe(dayBefore?.firstRaceAt.toISOString());
+  });
+});
+
+describe('IMP-1: a day still under way in the corrected timezone', () => {
+  it('Tokyo->NY moves the day under way in New York once, and importing again changes nothing', async () => {
+    writeVenue(dir, 'tokyo', 'Asia/Tokyo', 'JP');
+    writeFixtureFile(
+      dir,
+      'seasons/2027/jra-graded.csv',
+      [RACES_HEADER, 'apr-race,Apr Race,,tokyo,2027-04-30,confirmed,G1,,turf,2000,false,15:00,https://example.com/a'].join('\n') + '\n',
+    );
+    await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
+    const readTimes = async () => {
+      const [race] = await db.select({ startsAt: races.startsAt }).from(races);
+      const [day] = await db.select().from(raceDays);
+      return { startsAt: race?.startsAt?.toISOString(), firstRaceAt: day?.firstRaceAt.toISOString(), status: day?.status };
+    };
+
+    writeVenue(dir, 'tokyo', 'America/New_York', 'JP');
+    expect((await importAll(db, dir, { write: true, now: MIDNIGHT_NOW })).ok).toBe(true);
+    const corrected = await readTimes();
+    // 15:00 in New York (UTC-4); the day opens at 10:00
+    expect(corrected).toEqual({
+      startsAt: '2027-04-30T19:00:00.000Z',
+      firstRaceAt: '2027-04-30T14:00:00.000Z',
+      status: 'on_sale',
+    });
+
+    const again = await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
+    expect(again.files.every((f) => f.changed === 0 && f.added === 0)).toBe(true);
+    expect(await readTimes()).toEqual(corrected);
   });
 
   it('NY->Tokyo at 2027-05-01T02:00:00Z shifts 2027-04-30 race once and is idempotent', async () => {
@@ -289,15 +325,15 @@ describe('C3: clearing or setting start_local on locked race preserves starts_at
       'seasons/2027/us-graded.csv',
       [
         RACES_HEADER,
-        'past-with-time,Past Time,,churchill,2027-04-10,confirmed,G2,,dirt,1600,false,,https://example.com/t1',
-        'past-null-time,Past Null,,churchill,2027-04-10,confirmed,G3,,dirt,1800,false,16:00,https://example.com/t2',
-        'fin-with-time,Fin Time,,churchill,2027-06-20,confirmed,G1,,dirt,2000,false,,https://example.com/t3',
-        'fin-null-time,Fin Null,,churchill,2027-06-20,confirmed,G2,,dirt,1600,false,16:00,https://example.com/t4',
+        'past-with-time,Past Time,,churchill,2027-04-10,confirmed,G2,,dirt,1600,false,,https://example.com/t1-new',
+        'past-null-time,Past Null,,churchill,2027-04-10,confirmed,G3,,dirt,1800,false,16:00,https://example.com/t2-new',
+        'fin-with-time,Fin Time,,churchill,2027-06-20,confirmed,G1,,dirt,2000,false,,https://example.com/t3-new',
+        'fin-null-time,Fin Null,,churchill,2027-06-20,confirmed,G2,,dirt,1600,false,16:00,https://example.com/t4-new',
       ].join('\n') + '\n',
     );
     const res = await importAll(db, dir, { write: true, now: MIDNIGHT_NOW });
     expect(res.ok).toBe(true);
-    expect(res.files.find((f) => f.file === 'seasons/2027/us-graded.csv')?.changed).toBe(0);
+    expect(res.files.find((f) => f.file === 'seasons/2027/us-graded.csv')?.changed).toBe(4);
 
     const rows = await db
       .select({ slug: raceSeries.slug, startsAt: races.startsAt })
