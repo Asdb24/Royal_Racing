@@ -66,6 +66,21 @@ describe('admin role management and last-admin protection', () => {
     expect(await changeRole(db, admin1, { userId: 'missing', role: 'gate' })).toEqual({ ok: false, error: 'NOT_FOUND' });
   });
 
+  it('rejects stale expectedRole with ROLE_CHANGED and preserves backward compatibility', async () => {
+    expect(await changeRole(db, admin1, { userId: 'u-cust', role: 'gate', expectedRole: 'admin' })).toEqual({
+      ok: false,
+      error: 'ROLE_CHANGED',
+    });
+    const [unchanged] = await db.select({ role: users.role }).from(users).where(eq(users.id, 'u-cust'));
+    expect(unchanged?.role).toBe('customer');
+    expect(await db.select().from(auditLogs)).toHaveLength(0);
+
+    expect((await changeRole(db, admin1, { userId: 'u-cust', role: 'gate', expectedRole: 'customer' })).ok).toBe(true);
+    expect((await changeRole(db, admin1, { userId: 'u-cust', role: 'customer' })).ok).toBe(true);
+    const [finalRow] = await db.select({ role: users.role }).from(users).where(eq(users.id, 'u-cust'));
+    expect(finalRow?.role).toBe('customer');
+  });
+
   it('blocks the last admin from self-demoting or deleting their account', async () => {
     expect(await changeRole(db, admin1, { userId: admin1.id, role: 'customer' })).toEqual({ ok: false, error: 'LAST_ADMIN' });
     let deleteErr: unknown;

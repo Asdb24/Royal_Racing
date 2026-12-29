@@ -1,15 +1,29 @@
 'use client';
 
-import { useActionState, useId } from 'react';
+import { useActionState, useState, useSyncExternalStore, type RefObject } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { cancelRaceDayAction } from '@/app/[locale]/admin/_actions/order-actions';
+import { cancelRaceDayAction } from '@/app/[locale]/admin/_actions/cancel-race-day-action';
 import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
-import type { CancelRaceDayPreview } from '@/modules/admin';
-import { SubmitButton } from '@/ui/account/submit-button';
+import type { CancelRaceDayCurrencyTotal, CancelRaceDayPreview } from '@/modules/admin';
+import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { AdminSubmitButton } from './admin-submit-button';
 import { useAdminFormFocus } from './use-admin-form-focus';
+
+const SUBSCRIBE_NOOP = () => () => {};
+const GET_CLIENT_MOUNTED = () => true;
+const GET_SERVER_MOUNTED = () => false;
+
+export function serializeExpectedTotals(
+  totals: readonly CancelRaceDayCurrencyTotal[],
+): string {
+  return [...totals]
+    .sort((a, b) => a.currency.localeCompare(b.currency))
+    .map((row) => `${row.currency}:${row.amountMinor}`)
+    .join(',');
+}
 
 function CancelPreviewSection({ preview }: { preview: CancelRaceDayPreview }) {
   const locale = useLocale() as Locale;
@@ -22,28 +36,16 @@ function CancelPreviewSection({ preview }: { preview: CancelRaceDayPreview }) {
       </h2>
 
       {preview.isResuming ? (
-        <p className="mt-3 rounded-[6px] border-2 border-finish bg-surface p-4 text-base font-medium text-finish">
+        <p className="mt-3 rounded-[6px] border border-ink bg-mist p-4 text-base font-medium text-ink">
           {t('resumeNotice')}
         </p>
       ) : null}
 
       <dl className="mt-4 divide-y divide-rule border-y border-rule">
-        <div className="flex items-center justify-between gap-4 py-3 text-base">
-          <dt className="text-muted">{t('pendingOrdersLabel')}</dt>
-          <dd className="font-semibold text-ink tabular-nums">{preview.pendingOrders}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-4 py-3 text-base">
-          <dt className="text-muted">{t('refundableOrdersLabel')}</dt>
-          <dd className="font-semibold text-ink tabular-nums">{preview.refundableOrders}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-4 py-3 text-base">
-          <dt className="text-muted">{t('refundableTicketsLabel')}</dt>
-          <dd className="font-semibold text-ink tabular-nums">{preview.refundableTickets}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-4 py-3 text-base">
-          <dt className="text-muted">{t('activeAddOnsLabel')}</dt>
-          <dd className="font-semibold text-ink tabular-nums">{preview.activeAddOns}</dd>
-        </div>
+        <div className="flex items-center justify-between gap-4 py-3 text-base"><dt className="text-muted">{t('pendingOrdersLabel')}</dt><dd className="font-semibold text-ink tabular-nums">{preview.pendingOrders}</dd></div>
+        <div className="flex items-center justify-between gap-4 py-3 text-base"><dt className="text-muted">{t('refundableOrdersLabel')}</dt><dd className="font-semibold text-ink tabular-nums">{preview.refundableOrders}</dd></div>
+        <div className="flex items-center justify-between gap-4 py-3 text-base"><dt className="text-muted">{t('refundableTicketsLabel')}</dt><dd className="font-semibold text-ink tabular-nums">{preview.refundableTickets}</dd></div>
+        <div className="flex items-center justify-between gap-4 py-3 text-base"><dt className="text-muted">{t('activeAddOnsLabel')}</dt><dd className="font-semibold text-ink tabular-nums">{preview.activeAddOns}</dd></div>
       </dl>
 
       {preview.totalsByCurrency.length > 0 ? (
@@ -77,30 +79,46 @@ function CancelIncompleteBanner({
   bannerRef,
 }: {
   heading: string;
-  message: string;
-  bannerRef: React.RefObject<HTMLDivElement | null>;
+  message?: string;
+  bannerRef?: RefObject<HTMLDivElement | null>;
 }) {
+  const mounted = useSyncExternalStore(
+    SUBSCRIBE_NOOP,
+    GET_CLIENT_MOUNTED,
+    GET_SERVER_MOUNTED,
+  );
+  const [initialMessage] = useState(message);
+  const active = Boolean(message);
+  const silenceLive = mounted && active && message !== initialMessage;
+
   return (
     <div
       ref={bannerRef}
+      data-rr-form-warning=""
       tabIndex={-1}
       role="alert"
-      className="rounded-[6px] border-2 border-finish bg-surface p-4 text-ink"
+      aria-live={silenceLive ? 'off' : 'assertive'}
+      aria-atomic="true"
+      className={active ? 'rounded-[6px] border-2 border-finish bg-surface p-4 text-ink' : 'sr-only'}
     >
-      <p className="flex items-start gap-2 font-semibold text-finish">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          className="mt-[0.2em] h-4 w-4 shrink-0 fill-none stroke-current"
-          strokeWidth="1.75"
-        >
-          <path d="M8 2 1.5 13.5h13L8 2Z" strokeLinejoin="round" />
-          <path d="M8 6v4" strokeLinecap="round" />
-          <circle cx="8" cy="11.7" r="0.6" className="fill-current stroke-none" />
-        </svg>
-        <span>{heading}</span>
-      </p>
-      <p className="mt-2 text-base text-ink">{message}</p>
+      {active ? (
+        <>
+          <p className="flex items-start gap-2 font-semibold text-finish">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 16 16"
+              className="mt-[0.2em] h-4 w-4 shrink-0 fill-none stroke-current"
+              strokeWidth="1.75"
+            >
+              <path d="M8 2 1.5 13.5h13L8 2Z" strokeLinejoin="round" />
+              <path d="M8 6v4" strokeLinecap="round" />
+              <circle cx="8" cy="11.7" r="0.6" className="fill-current stroke-none" />
+            </svg>
+            <span>{heading}</span>
+          </p>
+          <p className="mt-2 text-base text-ink">{message}</p>
+        </>
+      ) : null}
     </div>
   );
 }
@@ -111,8 +129,6 @@ export function CancelRaceDayForm({ preview }: { preview: CancelRaceDayPreview }
   const tShared = useTranslations('admin.shared');
   const confirmId = 'cancel-venue-confirm';
   const noteId = 'cancel-race-day-note';
-  const confirmHintId = `rr-cancel-confirm-hint-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  const noteHintId = `rr-cancel-note-hint-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const [state, formAction] = useActionState(
     cancelRaceDayAction,
     INITIAL_ADMIN_ACTION_STATE,
@@ -121,20 +137,30 @@ export function CancelRaceDayForm({ preview }: { preview: CancelRaceDayPreview }
   const confirmError = state.fieldErrors[confirmId];
   const noteError = state.fieldErrors[noteId];
 
+  const activePreview: CancelRaceDayPreview = state.cancelPreview
+    ? { ...preview, ...state.cancelPreview }
+    : preview;
+  const expectedTotals = serializeExpectedTotals(activePreview.totalsByCurrency);
+
   const expectedVenueName =
     locale === 'ja' && preview.venue.nameJa ? preview.venue.nameJa : preview.venue.nameEn;
 
+  const confirmLabel = t('confirmLabel', { venue: expectedVenueName });
+  const noteLabel = t('noteLabel');
+  const submitLabel = preview.isResuming
+    ? t('resumeButton')
+    : state.values?.previewChanged === 'true'
+      ? t('confirmUpdatedButton')
+      : t('submitButton');
+
   return (
     <div className="flex flex-col gap-6">
-      <CancelPreviewSection preview={preview} />
+      <CancelPreviewSection preview={activePreview} />
       <FormStatusBanner message={state.status === 'success' ? state.message : undefined} />
-      {state.status === 'warning' && state.message ? (
-        <CancelIncompleteBanner
-          heading={t('cancelIncompleteHeading')}
-          message={state.message}
-          bannerRef={summaryRef}
-        />
-      ) : null}
+      <CancelIncompleteBanner
+        heading={t('cancelIncompleteHeading')}
+        message={state.status === 'warning' ? state.message : undefined}
+      />
 
       {!preview.canCancel ? (
         <p className="rounded-[6px] border border-rule bg-surface p-4 text-base text-muted">
@@ -145,25 +171,30 @@ export function CancelRaceDayForm({ preview }: { preview: CancelRaceDayPreview }
       ) : (
         <form
           action={formAction}
+          noValidate
           className="flex flex-col gap-5 rounded-[6px] border border-rule bg-surface p-5"
         >
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="raceDayId" value={String(preview.raceDay.id)} />
           <input type="hidden" name="slug" value={preview.raceDay.slug} />
+          <input type="hidden" name="expectedPendingOrders" value={String(activePreview.pendingOrders)} />
+          <input type="hidden" name="expectedRefundableOrders" value={String(activePreview.refundableOrders)} />
+          <input type="hidden" name="expectedTotals" value={expectedTotals} />
 
           <FormErrorSummary
             title={tShared('errorSummaryTitle')}
             errors={state.errors}
-            summaryRef={state.status === 'error' ? summaryRef : undefined}
+            summaryRef={summaryRef}
+            fieldLabels={{ [confirmId]: confirmLabel, [noteId]: noteLabel }}
           />
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={confirmId} className="text-[0.9rem] font-medium text-ink">
-              {t('confirmLabel', { venue: expectedVenueName })} *
-            </label>
-            <p id={confirmHintId} className="text-[0.9rem] text-muted">
-              {t('confirmHint', { venue: expectedVenueName })}
-            </p>
+          <Field
+            id={confirmId}
+            label={confirmLabel}
+            hint={t('confirmHint', { venue: expectedVenueName })}
+            error={confirmError}
+            required
+          >
             <input
               id={confirmId}
               type="text"
@@ -172,23 +203,21 @@ export function CancelRaceDayForm({ preview }: { preview: CancelRaceDayPreview }
               autoComplete="off"
               defaultValue={state.values?.confirmVenueName ?? ''}
               aria-invalid={Boolean(confirmError) || undefined}
-              aria-describedby={confirmError ? `${confirmHintId} ${confirmId}-error` : confirmHintId}
-              className="min-h-[48px] w-full rounded-[6px] border border-field bg-paper px-3.5 text-base text-ink"
+              aria-describedby={fieldDescribedBy(confirmId, {
+                hasHint: true,
+                hasError: Boolean(confirmError),
+              })}
+              className={inputClasses(Boolean(confirmError))}
             />
-            {confirmError ? (
-              <p id={`${confirmId}-error`} className="text-[0.9rem] font-medium text-finish">
-                {confirmError}
-              </p>
-            ) : null}
-          </div>
+          </Field>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={noteId} className="text-[0.9rem] font-medium text-ink">
-              {t('noteLabel')} *
-            </label>
-            <p id={noteHintId} className="text-[0.9rem] text-muted">
-              {t('noteHint')}
-            </p>
+          <Field
+            id={noteId}
+            label={noteLabel}
+            hint={t('noteHint')}
+            error={noteError}
+            required
+          >
             <textarea
               id={noteId}
               name="note"
@@ -197,19 +226,17 @@ export function CancelRaceDayForm({ preview }: { preview: CancelRaceDayPreview }
               maxLength={500}
               defaultValue={state.values?.note ?? ''}
               aria-invalid={Boolean(noteError) || undefined}
-              aria-describedby={noteError ? `${noteHintId} ${noteId}-error` : noteHintId}
-              className="min-h-[96px] w-full rounded-[6px] border border-field bg-paper px-3.5 py-2.5 text-base text-ink"
+              aria-describedby={fieldDescribedBy(noteId, {
+                hasHint: true,
+                hasError: Boolean(noteError),
+              })}
+              className={`${inputClasses(Boolean(noteError))} min-h-[96px]`}
             />
-            {noteError ? (
-              <p id={`${noteId}-error`} className="text-[0.9rem] font-medium text-finish">
-                {noteError}
-              </p>
-            ) : null}
-          </div>
+          </Field>
 
           <div>
-            <SubmitButton
-              label={preview.isResuming ? t('resumeButton') : t('submitButton')}
+            <AdminSubmitButton
+              label={submitLabel}
               pendingLabel={tShared('working')}
               variant="danger"
             />

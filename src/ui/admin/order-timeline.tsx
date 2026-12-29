@@ -2,16 +2,23 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { OrderTimelineEvent } from '@/modules/admin';
+import { formatOperationalDateTime } from './format-operational-time';
 
-function formatUtcDateTime(date: Date): string {
-  return `${date.toISOString().replace('T', ' ').slice(0, 19)} UTC`;
-}
+const PAYMENT_EVENT_KINDS = new Set([
+  'payment_started',
+  'payment_succeeded',
+  'payment_declined',
+  'payment_expired',
+]);
 
 function localizeEventDetail(
   event: OrderTimelineEvent,
   t: ReturnType<typeof useTranslations<'admin.orderDetail'>>,
   tRecovery: ReturnType<typeof useTranslations<'admin.recovery'>>,
 ): string {
+  if (PAYMENT_EVENT_KINDS.has(event.kind) && event.gateway) {
+    return t(`paymentGateways.${event.gateway}` as 'paymentGateways.stripe');
+  }
   if (
     event.kind === 'refund_created' ||
     event.kind === 'refund_failed' ||
@@ -52,7 +59,7 @@ export function OrderTimeline({ events }: { events: readonly OrderTimelineEvent[
               dateTime={event.at.toISOString()}
               className="text-base text-muted tabular-nums"
             >
-              {formatUtcDateTime(event.at)}
+              {formatOperationalDateTime(event.at, locale)}
             </time>
           ) : (
             <span className="text-base text-muted">{t('noTimeRecorded')}</span>

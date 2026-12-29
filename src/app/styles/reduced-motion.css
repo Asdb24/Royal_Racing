@@ -59,6 +59,13 @@
     transition-duration: 0.01ms !important;
   }
 
+  button,
+  .rr-btn {
+    transform: none !important;
+    scale: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -139,6 +146,13 @@ html[data-motion='off'] .rr-lang-popover {
 }
 
 html[data-motion='off'] .rr-course-scene-step {
+  transition-duration: 0.01ms !important;
+}
+
+html[data-motion='off'] button,
+html[data-motion='off'] .rr-btn {
+  transform: none !important;
+  scale: none !important;
   transition-duration: 0.01ms !important;
 }
 

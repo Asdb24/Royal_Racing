@@ -145,7 +145,7 @@ export default async function AdminOverviewPage({
             <h2 id="overview-recovery-heading" className="text-[1.4rem] font-semibold text-ink">
               {t('recoveryHeading')}
             </h2>
-            <p className="mt-1 text-[0.9rem] text-muted">
+            <p className="mt-1 text-sm text-muted">
               {t('recoverySummary', {
                 refunds: data.failedRefundCount,
                 jobs: data.deadJobCount,
@@ -164,7 +164,7 @@ export default async function AdminOverviewPage({
             <h2 id="overview-audit-heading" className="text-[1.4rem] font-semibold text-ink">
               {t('auditHeading')}
             </h2>
-            <p className="mt-1 text-[0.9rem] text-muted tabular-nums">
+            <p className="mt-1 text-sm text-muted tabular-nums">
               {t('auditCount', { count: data.auditTotal })}
             </p>
           </div>

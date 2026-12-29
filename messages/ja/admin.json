@@ -34,7 +34,9 @@
       "impactHeading": "この変更の影響範囲",
       "impactWhatLabel": "変更内容",
       "impactWhoLabel": "対象",
-      "impactOrdersLabel": "既存の注文"
+      "impactOrdersLabel": "既存の注文",
+      "staleHeading": "他の管理者が先に更新しました",
+      "staleBody": "入力した内容は保持されています。最新の保存内容を確認し、必要に応じて再読み込みしてから保存してください。"
     },
     "status": {
       "draft": "下書き",
@@ -57,7 +59,7 @@
       "admin": "管理者"
     },
     "stands": {
-      "bend": "コーナー席",
+      "bend": "コーナースタンド",
       "main": "メインスタンド",
       "finish": "ゴール前スタンド",
       "standing": "立ち見エリア",
@@ -102,7 +104,6 @@
       "impactWhat": "仮押さえ時間、延長回数、1アカウントあたりの上限枚数、発売締切時間、返金ルールの初期値。",
       "impactWho": "保存後に新しく仮押さえするお客様と、これから発売する下書きの開催日。",
       "impactOrders": "すでに仮押さえ中の注文期限や、すでに発売中の開催日の返金ルールは変わりません。",
-      "versionLabel": "現在のバージョン: {version}",
       "holdSectionHeading": "仮押さえと購入上限",
       "refundSectionHeading": "今後の発売に使う返金ルール",
       "refundNote": "各開催日は初めて発売した時点の返金ルールを保存します。あとからここを変えても、発売済みの開催日や購入済みのチケットには影響しません。",
@@ -124,7 +125,7 @@
       "savedMessage": "販売設定を保存しました。今後の仮押さえと発売に適用されます。",
       "errors": {
         "INVALID_INTEGER": "整数で入力してください。",
-        "OUT_OF_RANGE": "指定された範囲内の数値を入力してください。",
+        "OUT_OF_RANGE": "この項目の下に表示されている範囲内の整数を入力してください。",
         "PARTIAL_AFTER_FULL": "一部返金の時間は全額返金の時間以下にしてください。"
       }
     },
@@ -153,21 +154,28 @@
         "name": "アカウント",
         "email": "メールアドレス",
         "verification": "認証状態",
-        "role": "権限",
-        "action": "更新"
+        "role": "権限"
       },
       "errors": {
         "NOT_FOUND": "対象のアカウントが見つかりません。",
         "INVALID_ROLE": "正しい権限を選択してください。",
         "UNVERIFIED_USER": "メール認証が済んでいないアカウントには入場係や管理者を付与できません。",
-        "LAST_ADMIN": "管理者は最低1人必要です。先に別の認証済みアカウントを管理者にしてください。"
-      }
+        "LAST_ADMIN": "管理者は最低1人必要です。先に別の認証済みアカウントを管理者にしてください。",
+        "ROLE_CHANGED": "この画面を開いている間に権限が変更されました。ページを再読み込みし、現在の権限を確認してからやり直してください。"
+      },
+      "youBadge": "自分",
+      "confirmPromoteAdmin": "管理者権限の付与を確認してください。管理者は注文、返金、料金、販売設定、ユーザー権限を変更できます。",
+      "confirmDemoteAdmin": "{role} への変更を確認してください。このアカウントは次の操作から管理者権限を失います。",
+      "confirmDemoteSelf": "ご自身の権限を {role} に変更することを確認してください。すぐに管理者権限を失い、管理画面から移動します。",
+      "confirmPromoteButton": "管理者権限を付与する",
+      "confirmDemoteButton": "権限変更を確定する",
+      "cancelConfirmButton": "キャンセル"
     },
     "audit": {
       "metaTitle": "操作履歴 · 管理 · Royal Racing",
       "metaDescription": "管理操作の追記専用ログを確認します。",
       "heading": "操作履歴",
-      "intro": "すべての管理操作の履歴です。編集や削除はできず、パスワード・トークン・メールアドレスは保存されません。",
+      "intro": "すべての管理操作の履歴です。編集や削除はできず、パスワード・認証情報・メールアドレスは保存されません。",
       "impactWhat": "閲覧専用です。この画面からデータが変更されることはありません。",
       "impactWho": "どの管理者またはサーバーコマンドが、どの項目を変更したかを確認できます。",
       "impactOrders": "既存の注文には影響しません。",
@@ -189,7 +197,7 @@
       "actions": {
         "settings_update": "販売設定を更新",
         "user_change_role": "ユーザー権限を変更",
-        "user_grant_admin_cli": "CLIから管理者を付与",
+        "user_grant_admin_cli": "サーバーコマンドで管理者を付与",
         "race_day_status": "開催日の販売状態を変更",
         "race_day_prices": "スタンド料金を更新",
         "race_day_gate_open": "入場受付の状態を変更",
@@ -209,18 +217,64 @@
         "jockey_update": "騎手を更新",
         "import_commit": "CSV取込を実行"
       },
-      "systemActor": "サーバーコマンド (admin:grant)",
+      "systemActor": "サーバーコマンド",
       "unknownActor": "削除済みアカウント",
       "noResults": "条件に一致する履歴はありません。",
       "table": {
-        "time": "日時 (UTC)",
+        "time": "日時",
         "actor": "操作者",
         "action": "操作内容",
         "target": "対象ID",
         "changes": "変更前 → 変更後"
       },
       "beforeLabel": "前",
-      "afterLabel": "後"
+      "afterLabel": "後",
+      "technicalDetailsLabel": "技術詳細",
+      "emptyValue": "-",
+      "policySummary": "{fullHours}時間前まで全額、{partialHours}時間前まで{percent}%",
+      "boolYes": "はい",
+      "boolNo": "いいえ",
+      "gateOpen": "受付中",
+      "gateClosed": "受付停止",
+      "outboxStatus": {
+        "queued": "待機中",
+        "done": "完了"
+      },
+      "fields": {
+        "holdMinutes": "仮押さえ時間（分）",
+        "holdExtensions": "延長回数",
+        "ticketsPerDay": "1日あたりの上限枚数",
+        "salesCloseMinutes": "発売締切（分前）",
+        "refundFullHours": "全額返金枠（時間）",
+        "refundPartialHours": "一部返金枠（時間）",
+        "refundPartialBps": "一部返金率",
+        "refundPolicy": "返金ルール",
+        "status": "状態",
+        "role": "権限",
+        "gateOpen": "入場受付",
+        "refundMinor": "返金額",
+        "refundedMinor": "返金合計",
+        "refundId": "返金ID",
+        "currency": "通貨",
+        "note": "内部メモ",
+        "resuming": "中止処理の再開",
+        "expiredOrders": "解放した未払い注文",
+        "refundedOrders": "返金した支払済み注文",
+        "remainingPendingOrders": "残りの未払い注文",
+        "remainingPaidOrders": "残りの支払済み注文",
+        "actorRevokedDuringRun": "処理中に権限変更あり",
+        "kind": "処理の種類",
+        "attempt": "試行回数",
+        "bend": "コーナースタンド",
+        "main": "メインスタンド",
+        "finish": "ゴール前スタンド",
+        "standing": "立ち見エリア",
+        "name": "名前",
+        "nameEn": "英語名",
+        "nameJa": "日本語名",
+        "country": "国",
+        "version": "版"
+      }
     },
     "raceDays": {
       "metaTitle": "開催日管理 · 管理 · Royal Racing",
@@ -260,7 +314,6 @@
       "metaDescription": "開催日の販売状態とスタンド料金を編集します。",
       "backLink": "開催日一覧へ戻る",
       "viewOrdersLink": "この開催日の注文を見る（{count} 件）",
-      "heading": "開催日の管理",
       "intro": "販売状態の切り替えと各スタンドの料金を編集します。既存の注文は購入時の価格のまま維持されます。",
       "impactWhat": "販売状態（{status}）と {currency} 建てのスタンド料金。",
       "impactWho": "この開催日を閲覧・予約するお客様。",
@@ -272,7 +325,6 @@
       "policyPending": "まだ固定されていません。発売を開始すると現在の初期値（{fullHours} 時間前まで全額、{partialHours} 時間前まで {percent}%、それ以降は返金不可）が記録されます。",
       "statusHeading": "販売状態の変更",
       "currentStatusLabel": "現在の状態: {status}",
-      "statusVersionLabel": "バージョン: {version}",
       "statusTransitions": {
         "on_sale": "発売を開始する",
         "closed": "販売を停止する",
@@ -316,7 +368,7 @@
       "noStands": "この競馬場にはスタンドが登録されていません。",
       "errors": {
         "NOT_FOUND": "この開催日は見つかりません。",
-        "INVALID_TRANSITION": "現在の状態からはその変更はできません。",
+        "INVALID_TRANSITION": "現在の状態からはその変更はできません。ページを再読み込みし、表示された操作から選んでください。",
         "STALE_STATUS": "別の管理者が販売状態を変更しました。再読み込みしてから操作してください。",
         "VENUE_INACTIVE": "この競馬場は閉鎖中または休止中です。先に競馬場の状態を変更してから、発売を開始してください。",
         "PAST_CUTOFF": "発売締切を過ぎているため、発売を開始できません。",
@@ -324,9 +376,16 @@
         "LOCKED_STATUS": "開催終了または中止の開催日は料金を変更できません。",
         "FORMAT": "数字で入力してください（USDのみ小数点可。カンマや通貨記号は使えません）。",
         "TOO_PRECISE": "{currency} ではこれより細かい小数は使えません。自動的な丸めは行いません。",
-        "OUT_OF_RANGE": "0より大きく上限以下の金額を入力してください。",
-        "BEFORE_FIRST_RACE": "第1レースの発走時刻前は開催終了に変更できません。"
-      }
+        "OUT_OF_RANGE": "0より大きく {max} 以下の金額を入力してください。",
+        "BEFORE_FIRST_RACE": "第1レースの発走時刻前は開催終了に変更できません。",
+        "NO_PRICE_ENTERED": "保存する前に、少なくとも1つのスタンド料金を入力してください。",
+        "FORMAT_USD": "数字と小数点（最大2桁）でUSD金額を入力してください（例: 45 または 45.50）。カンマや通貨記号は使えません。",
+        "FORMAT_JPY": "数字のみで円金額を整数で入力してください（例: 4000）。小数点・カンマ・通貨記号は使えません。"
+      },
+      "confirmFinishHeading": "開催終了にする操作を確認してください",
+      "confirmFinishBody": "開催終了にすると状態と料金が完全に固定されます。その後は再開や開催中止はできません。",
+      "confirmFinishGateWarning": "入場ゲートは現在受付中です。確定すると直ちに受付を停止します。",
+      "confirmFinishButton": "開催終了を確定する"
     },
     "orders": {
       "metaTitle": "注文管理 · 管理 · Royal Racing",
@@ -368,7 +427,6 @@
       "refundAmountLabel": "返金予定額: {amount}",
       "refundScopeWithAddOns": "有効なチケット {tickets} 枚とオプション {addOns} 件が対象です。",
       "refundScopeWithoutAddOns": "有効なチケット {tickets} 枚が対象です。入場済みのチケットが {usedTickets} 枚あるためオプションは含みません。",
-      "refundAmountUpdatedNotice": "画面を開いている間に返金可能額が変更されました。最新の金額（{amount}）を確認し、もう一度送信してください。",
       "refundNoteLabel": "内部メモ（お客様には表示されません）",
       "refundNoteHint": "必須。管理画面と操作履歴にのみ保存されます（500文字以内）。",
       "refundSubmitButton": "{amount} を返金する",
@@ -429,12 +487,16 @@
         "NOTE_REQUIRED": "返金理由の内部メモを入力してください。",
         "NOTE_TOO_LONG": "内部メモは500文字以内で入力してください。",
         "ALREADY_REFUNDED": "この注文はすでに管理者返金済みです。",
-        "NOT_REFUNDABLE": "現在の状態では返金できません。",
+        "NOT_REFUNDABLE": "現在の状態では返金できません。チケットとオプションの状態を確認し、ページを再読み込みしてください。",
         "AMOUNT_CHANGED": "返金可能額が {amount} に変わりました。金額を確認して再度実行してください。"
       },
       "noTimeRecorded": "時刻記録なし",
       "refundSucceededAtLabel": "返金完了",
-      "refundFailedAtLabel": "最終失敗"
+      "refundFailedAtLabel": "最終失敗",
+      "paymentGateways": {
+        "stripe": "カード決済（Stripe）",
+        "simulator": "テスト決済"
+      }
     },
     "cancelRaceDay": {
       "metaTitle": "開催中止 · 管理 · Royal Racing",
@@ -470,8 +532,10 @@
         "NOTE_REQUIRED": "中止理由を入力してください。",
         "NOTE_TOO_LONG": "理由は500文字以内で入力してください。",
         "ALREADY_FINISHED": "開催終了の開催日は中止できません。",
-        "CONFIRMATION_MISMATCH": "入力された競馬場名が一致しません。"
-      }
+        "CONFIRMATION_MISMATCH": "入力された競馬場名が一致しません。上に表示されている競馬場名を正確に入力してください。",
+        "PREVIEW_CHANGED": "画面を開いている間に注文または返金総額が変わりました。上の最新の内容を確認し、もう一度送信してください。"
+      },
+      "confirmUpdatedButton": "更新後の件数で開催中止を確定する"
     },
     "recovery": {
       "metaTitle": "復旧キュー · 管理 · Royal Racing",
@@ -568,7 +632,9 @@
         }
       },
       "failedRefundsPaginationNav": "失敗した返金のページ切り替え",
-      "deadJobsPaginationNav": "停止したバックグラウンド処理のページ切り替え"
+      "deadJobsPaginationNav": "停止したバックグラウンド処理のページ切り替え",
+      "createdAtLabel": "作成日時: {time}",
+      "orderLinkLabel": "注文 {code}"
     },
     "content": {
       "filterButton": "絞り込む",

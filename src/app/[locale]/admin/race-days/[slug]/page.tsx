@@ -5,8 +5,9 @@ import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { formatRaceDate, formatShortDate, formatStart, formatTimeZoneAbbr } from '@/lib/dates';
+import { formatRaceDate, formatShortDate, formatStart, viewerTimeZone } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
+import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import { requireActor } from '@/modules/access';
 import { getAdminRaceDay } from '@/modules/admin';
 import { getViewer } from '@/modules/identity';
@@ -43,7 +44,7 @@ export async function generateMetadata({
   }).primary;
   const dateLabel = formatShortDate(dayRes.value.onDate, resolved);
   return buildAdminMetadata(resolved, `/admin/race-days/${slug}`, 'admin.raceDayDetail', {
-    title: `${venueLabel} · ${dateLabel} | Royal Racing`,
+    title: `${venueLabel} · ${dateLabel} · Royal Racing`,
   });
 }
 
@@ -66,8 +67,14 @@ export default async function AdminRaceDayDetailPage({
     getTranslations({ locale, namespace: 'admin.status' }),
   ]);
 
+  const venueLabel = resolveProperName({
+    nameEn: day.venueNameEn,
+    nameJa: day.venueNameJa,
+    locale,
+  }).primary;
   const start = formatStart(day.firstRaceAt, day.timezone, locale);
-  const tzAbbr = formatTimeZoneAbbr(day.firstRaceAt, day.timezone, locale);
+  const tzAbbr = formatReadableTimeZoneAbbr(day.firstRaceAt, day.timezone, locale);
+  const viewerTzAbbr = formatReadableTimeZoneAbbr(day.firstRaceAt, viewerTimeZone(locale), locale);
 
   return (
     <div className="flex flex-col gap-8">
@@ -79,7 +86,7 @@ export default async function AdminRaceDayDetailPage({
           {t('backLink')}
         </Link>
         <Link
-          href={`/admin/orders?raceDay=${encodeURIComponent(day.slug)}`}
+          href={`/admin/orders?raceDay=${encodeURIComponent(`${venueLabel} ${day.onDate}`)}`}
           className={buttonClasses('quiet')}
         >
           {t('viewOrdersLink', { count: day.totalOrderCount })}
@@ -99,7 +106,7 @@ export default async function AdminRaceDayDetailPage({
           {start.viewer ? (
             <>
               {' '}
-              <span className="whitespace-nowrap">({start.viewer})</span>
+              <span className="whitespace-nowrap">({start.viewer} {viewerTzAbbr})</span>
             </>
           ) : null}
         </p>
@@ -128,7 +135,7 @@ export default async function AdminRaceDayDetailPage({
                 <span className="font-medium text-ink">
                   <AdminProperName nameEn={race.nameEn} nameJa={race.nameJa} locale={locale} />
                 </span>
-                <span className="text-[0.9rem] text-muted tabular-nums">
+                <span className="text-sm text-muted tabular-nums">
                   {[race.grade ?? race.localGrade, formatDistance(race.distanceM, locale, { country: day.country })].filter(Boolean).join(' · ')}
                 </span>
               </li>

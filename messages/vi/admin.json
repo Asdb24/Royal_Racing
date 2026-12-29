@@ -34,7 +34,9 @@
       "impactHeading": "Việc này ảnh hưởng gì",
       "impactWhatLabel": "Thay đổi gì",
       "impactWhoLabel": "Ảnh hưởng ai",
-      "impactOrdersLabel": "Đơn đang có"
+      "impactOrdersLabel": "Đơn đang có",
+      "staleHeading": "Có người khác vừa lưu thay đổi trước",
+      "staleBody": "Nội dung bạn đã nhập vẫn được giữ lại. Hãy xem giá trị mới nhất, tải lại nếu cần rồi lưu lại."
     },
     "status": {
       "draft": "Nháp",
@@ -57,7 +59,7 @@
       "admin": "Quản trị"
     },
     "stands": {
-      "bend": "Khán đài góc cua",
+      "bend": "Khán đài khúc cua",
       "main": "Khán đài chính",
       "finish": "Khán đài đích",
       "standing": "Khu vé đứng",
@@ -102,7 +104,6 @@
       "impactWhat": "Số phút giữ ghế, số lần gia hạn, số vé tối đa, giờ đóng bán và chính sách hoàn mặc định.",
       "impactWho": "Khách bắt đầu giữ ghế mới sau khi bạn lưu, và các ngày đua đang ở trạng thái nháp mở bán sau đó.",
       "impactOrders": "Đơn đang giữ ghế vẫn giữ nguyên hạn cũ. Ngày đua đã mở bán vẫn giữ chính sách hoàn đã chụp lúc mở bán.",
-      "versionLabel": "Phiên bản hiện tại: {version}",
       "holdSectionHeading": "Giữ ghế và giới hạn mua",
       "refundSectionHeading": "Chính sách hoàn vé mặc định cho đợt mở bán sau",
       "refundNote": "Mỗi ngày đua sẽ sao chép các con số này ở lần mở bán đầu tiên. Đổi về sau không làm thay đổi vé đã mua hay ngày đã mở bán.",
@@ -124,7 +125,7 @@
       "savedMessage": "Đã lưu quy tắc bán vé. Lượt giữ ghế mới và ngày đua mở bán sau sẽ dùng mức này.",
       "errors": {
         "INVALID_INTEGER": "Hãy nhập số nguyên.",
-        "OUT_OF_RANGE": "Giá trị nằm ngoài khoảng cho phép.",
+        "OUT_OF_RANGE": "Hãy nhập số nguyên nằm trong khoảng hiển thị dưới ô này.",
         "PARTIAL_AFTER_FULL": "Mốc hoàn một phần không được dài hơn mốc hoàn 100%."
       }
     },
@@ -153,21 +154,28 @@
         "name": "Tài khoản",
         "email": "Email",
         "verification": "Trạng thái email",
-        "role": "Vai trò",
-        "action": "Cập nhật"
+        "role": "Vai trò"
       },
       "errors": {
         "NOT_FOUND": "Tài khoản này không còn tồn tại.",
         "INVALID_ROLE": "Chọn một vai trò hợp lệ.",
         "UNVERIFIED_USER": "Chỉ tài khoản đã xác minh email mới được cấp quyền soát vé hoặc quản trị.",
-        "LAST_ADMIN": "Phải còn ít nhất một quản trị. Hãy nâng một tài khoản đã xác minh khác trước."
-      }
+        "LAST_ADMIN": "Phải còn ít nhất một quản trị. Hãy nâng một tài khoản đã xác minh khác trước.",
+        "ROLE_CHANGED": "Vai trò của tài khoản này vừa đổi khi trang đang mở. Hãy tải lại trang và kiểm tra vai trò hiện tại trước khi cập nhật lại."
+      },
+      "youBadge": "Bạn",
+      "confirmPromoteAdmin": "Xác nhận cấp quyền quản trị. Quản trị viên có thể quản lý đơn hàng, hoàn tiền, giá vé, cài đặt bán và vai trò người dùng.",
+      "confirmDemoteAdmin": "Xác nhận đổi sang {role}. Tài khoản này sẽ mất quyền quản trị ngay ở thao tác kế tiếp.",
+      "confirmDemoteSelf": "Xác nhận đổi vai trò của chính bạn sang {role}. Bạn sẽ mất quyền quản trị ngay và rời khỏi trang quản trị.",
+      "confirmPromoteButton": "Xác nhận cấp quản trị",
+      "confirmDemoteButton": "Xác nhận đổi vai trò",
+      "cancelConfirmButton": "Huỷ"
     },
     "audit": {
       "metaTitle": "Nhật ký · Quản trị · Royal Racing",
       "metaDescription": "Xem lịch sử chỉ thêm của mọi thay đổi quản trị.",
       "heading": "Nhật ký thao tác",
-      "intro": "Lịch sử chỉ đọc của các thay đổi quản trị. Dòng nhật ký không thể sửa hay xoá, và không bao giờ lưu mật khẩu, token hay email.",
+      "intro": "Lịch sử chỉ đọc của các thay đổi quản trị. Dòng nhật ký không thể sửa hay xoá, và không bao giờ lưu mật khẩu, mã truy cập hay email.",
       "impactWhat": "Trang này chỉ để xem, không thay đổi dữ liệu.",
       "impactWho": "Cho biết quản trị nào hoặc lệnh máy chủ nào đã đổi từng trường.",
       "impactOrders": "Xem nhật ký không ảnh hưởng đơn hàng đang có.",
@@ -189,7 +197,7 @@
       "actions": {
         "settings_update": "Cập nhật quy tắc bán vé",
         "user_change_role": "Đổi vai trò người dùng",
-        "user_grant_admin_cli": "Cấp quyền quản trị bằng CLI",
+        "user_grant_admin_cli": "Cấp quyền quản trị bằng lệnh máy chủ",
         "race_day_status": "Đổi trạng thái ngày đua",
         "race_day_prices": "Cập nhật giá khán đài",
         "race_day_gate_open": "Đổi trạng thái mở cổng soát vé",
@@ -209,18 +217,64 @@
         "jockey_update": "Cập nhật nài",
         "import_commit": "Ghi dữ liệu CSV"
       },
-      "systemActor": "Lệnh máy chủ (admin:grant)",
+      "systemActor": "Lệnh máy chủ",
       "unknownActor": "Tài khoản đã xoá",
       "noResults": "Không có dòng nhật ký nào khớp bộ lọc.",
       "table": {
-        "time": "Thời gian (UTC)",
+        "time": "Thời gian",
         "actor": "Người thực hiện",
         "action": "Thao tác",
         "target": "Mã mục tiêu",
         "changes": "Trước → Sau"
       },
       "beforeLabel": "Trước",
-      "afterLabel": "Sau"
+      "afterLabel": "Sau",
+      "technicalDetailsLabel": "Chi tiết kỹ thuật",
+      "emptyValue": "-",
+      "policySummary": "Hoàn 100% trước {fullHours}g, {percent}% trước {partialHours}g",
+      "boolYes": "Có",
+      "boolNo": "Không",
+      "gateOpen": "Đang mở",
+      "gateClosed": "Đang đóng",
+      "outboxStatus": {
+        "queued": "Đang chờ",
+        "done": "Xong"
+      },
+      "fields": {
+        "holdMinutes": "Thời gian giữ ghế (phút)",
+        "holdExtensions": "Số lần gia hạn",
+        "ticketsPerDay": "Số vé tối đa/ngày",
+        "salesCloseMinutes": "Ngừng bán (phút trước đua đầu)",
+        "refundFullHours": "Mốc hoàn 100% (giờ)",
+        "refundPartialHours": "Mốc hoàn một phần (giờ)",
+        "refundPartialBps": "Tỉ lệ hoàn một phần",
+        "refundPolicy": "Chính sách hoàn vé",
+        "status": "Trạng thái",
+        "role": "Vai trò",
+        "gateOpen": "Cổng soát vé",
+        "refundMinor": "Số tiền hoàn",
+        "refundedMinor": "Tổng đã hoàn",
+        "refundId": "Mã hoàn tiền",
+        "currency": "Tiền tệ",
+        "note": "Ghi chú nội bộ",
+        "resuming": "Tiếp tục huỷ",
+        "expiredOrders": "Đơn chờ đã giải phóng",
+        "refundedOrders": "Đơn đã trả đã hoàn",
+        "remainingPendingOrders": "Đơn chờ còn lại",
+        "remainingPaidOrders": "Đơn đã trả còn lại",
+        "actorRevokedDuringRun": "Bị thu quyền khi đang chạy",
+        "kind": "Loại tác vụ",
+        "attempt": "Lần thử",
+        "bend": "Khán đài khúc cua",
+        "main": "Khán đài chính",
+        "finish": "Khán đài đích",
+        "standing": "Khu vé đứng",
+        "name": "Tên",
+        "nameEn": "Tên (tiếng Anh)",
+        "nameJa": "Tên (tiếng Nhật)",
+        "country": "Quốc gia",
+        "version": "Phiên bản"
+      }
     },
     "raceDays": {
       "metaTitle": "Ngày đua · Quản trị · Royal Racing",
@@ -260,7 +314,6 @@
       "metaDescription": "Chuyển trạng thái bán và sửa giá từng khán đài của một ngày đua.",
       "backLink": "Quay lại danh sách ngày đua",
       "viewOrdersLink": "Xem đơn của ngày này ({count})",
-      "heading": "Quản lý ngày đua",
       "intro": "Bật hoặc tạm đóng bán vé và chỉnh giá từng khán đài. Đơn đã giữ hoặc đã trả vẫn giữ nguyên giá cũ.",
       "impactWhat": "Trạng thái bán ({status}) và giá vé theo {currency}.",
       "impactWho": "Khách đang xem hoặc đặt vé cho ngày đua này.",
@@ -272,7 +325,6 @@
       "policyPending": "Chưa khoá. Khi mở bán sẽ sao chép mức mặc định hiện tại: hoàn 100% trước {fullHours} giờ, hoàn {percent}% đến {partialHours} giờ, không hoàn dưới {partialHours} giờ.",
       "statusHeading": "Trạng thái bán",
       "currentStatusLabel": "Trạng thái hiện tại: {status}",
-      "statusVersionLabel": "Phiên bản bản ghi: {version}",
       "statusTransitions": {
         "on_sale": "Mở bán",
         "closed": "Tạm đóng bán",
@@ -316,7 +368,7 @@
       "noStands": "Trường đua này chưa có khán đài nào.",
       "errors": {
         "NOT_FOUND": "Ngày đua này không còn tồn tại.",
-        "INVALID_TRANSITION": "Không được chuyển sang trạng thái đó từ trạng thái hiện tại.",
+        "INVALID_TRANSITION": "Không thể chuyển sang trạng thái đó lúc này. Hãy tải lại trang và chọn một thao tác đang khả dụng.",
         "STALE_STATUS": "Có người khác vừa đổi trạng thái ngày đua. Hãy tải lại trang trước khi thử lại.",
         "VENUE_INACTIVE": "Trường đua này đang đóng cửa hoặc tạm ngưng. Hãy đổi trạng thái trường đua trước khi mở bán.",
         "PAST_CUTOFF": "Đã qua giờ đóng bán nên không thể mở bán ngày đua này.",
@@ -324,9 +376,16 @@
         "LOCKED_STATUS": "Không thể sửa giá của ngày đua đã kết thúc hoặc đã huỷ.",
         "FORMAT": "Nhập số hợp lệ (với USD được dùng dấu chấm thập phân; không dùng dấu phẩy hoặc ký hiệu tiền tệ).",
         "TOO_PRECISE": "Số chữ số lẻ vượt quá mức của {currency}. Hệ thống không tự làm tròn.",
-        "OUT_OF_RANGE": "Nhập số lớn hơn 0 và nằm trong mức tối đa cho phép.",
-        "BEFORE_FIRST_RACE": "Không thể đánh dấu kết thúc trước giờ bắt đầu cuộc đua đầu."
-      }
+        "OUT_OF_RANGE": "Nhập số tiền lớn hơn 0 và không quá {max}.",
+        "BEFORE_FIRST_RACE": "Không thể đánh dấu kết thúc trước giờ bắt đầu cuộc đua đầu.",
+        "NO_PRICE_ENTERED": "Hãy nhập giá cho ít nhất một khán đài trước khi lưu.",
+        "FORMAT_USD": "Nhập số tiền USD bằng chữ số và tối đa 2 chữ số lẻ (ví dụ 45 hoặc 45.50). Không dùng dấu phẩy hoặc ký hiệu tiền tệ.",
+        "FORMAT_JPY": "Nhập số tiền yên nguyên chỉ bằng chữ số (ví dụ 4000). Không dùng dấu thập phân, dấu phẩy hoặc ký hiệu tiền tệ."
+      },
+      "confirmFinishHeading": "Xác nhận đánh dấu ngày đua đã kết thúc",
+      "confirmFinishBody": "Đánh dấu kết thúc sẽ khoá vĩnh viễn trạng thái và giá vé. Sau đó không thể mở lại hay huỷ ngày đua.",
+      "confirmFinishGateWarning": "Cổng soát vé đang mở và sẽ đóng ngay khi bạn xác nhận.",
+      "confirmFinishButton": "Xác nhận kết thúc ngày đua"
     },
     "orders": {
       "metaTitle": "Đơn hàng · Quản trị · Royal Racing",
@@ -368,7 +427,6 @@
       "refundAmountLabel": "Số tiền có thể hoàn: {amount}",
       "refundScopeWithAddOns": "Gồm {tickets} vé hợp lệ và {addOns} dịch vụ kèm còn hiệu lực.",
       "refundScopeWithoutAddOns": "Gồm {tickets} vé hợp lệ. Không tính dịch vụ kèm vì đã có {usedTickets} vé đã dùng.",
-      "refundAmountUpdatedNotice": "Số tiền hoàn vừa thay đổi khi bạn mở trang. Hãy kiểm tra số tiền mới ({amount}) rồi bấm xác nhận lại.",
       "refundNoteLabel": "Lý do nội bộ (không gửi cho khách)",
       "refundNoteHint": "Bắt buộc. Chỉ hiển thị trong trang quản trị và nhật ký (tối đa 500 ký tự).",
       "refundSubmitButton": "Hoàn {amount}",
@@ -429,12 +487,16 @@
         "NOTE_REQUIRED": "Hãy nhập lý do nội bộ trước khi hoàn tiền.",
         "NOTE_TOO_LONG": "Lý do nội bộ không quá 500 ký tự.",
         "ALREADY_REFUNDED": "Đơn này đã được hoàn tiền từ quản trị.",
-        "NOT_REFUNDABLE": "Trạng thái hiện tại không cho phép hoàn tiền.",
+        "NOT_REFUNDABLE": "Trạng thái hiện tại không cho phép hoàn tiền. Hãy kiểm tra trạng thái vé, dịch vụ kèm rồi tải lại trang.",
         "AMOUNT_CHANGED": "Số tiền hoàn vừa đổi thành {amount}. Hãy kiểm tra và xác nhận lại."
       },
       "noTimeRecorded": "Không có giờ ghi lại",
       "refundSucceededAtLabel": "Hoàn xong lúc",
-      "refundFailedAtLabel": "Lỗi gần nhất"
+      "refundFailedAtLabel": "Lỗi gần nhất",
+      "paymentGateways": {
+        "stripe": "Thanh toán thẻ (Stripe)",
+        "simulator": "Thanh toán thử nghiệm"
+      }
     },
     "cancelRaceDay": {
       "metaTitle": "Huỷ ngày đua · Quản trị · Royal Racing",
@@ -470,8 +532,10 @@
         "NOTE_REQUIRED": "Hãy nhập lý do nội bộ trước khi huỷ.",
         "NOTE_TOO_LONG": "Lý do không quá 500 ký tự.",
         "ALREADY_FINISHED": "Không thể huỷ ngày đua đã kết thúc.",
-        "CONFIRMATION_MISMATCH": "Tên trường đua bạn nhập không khớp."
-      }
+        "CONFIRMATION_MISMATCH": "Tên trường đua bạn nhập không khớp. Hãy nhập chính xác tên trường đua hiển thị ở trên.",
+        "PREVIEW_CHANGED": "Đơn hàng hoặc tổng tiền hoàn vừa thay đổi khi trang đang mở. Hãy kiểm tra số liệu mới ở trên rồi gửi lại để xác nhận."
+      },
+      "confirmUpdatedButton": "Xác nhận huỷ với số liệu mới"
     },
     "recovery": {
       "metaTitle": "Khôi phục · Quản trị · Royal Racing",
@@ -568,7 +632,9 @@
         }
       },
       "failedRefundsPaginationNav": "Phân trang hoàn tiền thất bại",
-      "deadJobsPaginationNav": "Phân trang tác vụ nền đã dừng"
+      "deadJobsPaginationNav": "Phân trang tác vụ nền đã dừng",
+      "createdAtLabel": "Tạo lúc: {time}",
+      "orderLinkLabel": "Đơn {code}"
     },
     "content": {
       "filterButton": "Lọc",

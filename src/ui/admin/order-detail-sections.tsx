@@ -3,6 +3,8 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { AdminOrderDetail } from '@/modules/admin';
+import { buttonClasses } from '@/ui/button';
+import { formatOperationalDateTime } from './format-operational-time';
 
 export function OrderTicketsSection({ order }: { order: AdminOrderDetail }) {
   const locale = useLocale() as Locale;
@@ -26,7 +28,7 @@ export function OrderTicketsSection({ order }: { order: AdminOrderDetail }) {
                 {' · '}
                 <span className="text-ink">{tStand(ticket.standCode)}</span>
                 {ticket.standKind === 'reserved' ? ` ${ticket.row}${ticket.number}` : ''}
-                <p className="text-[0.9rem] text-muted" dir="auto">
+                <p className="text-sm text-muted" dir="auto">
                   {t(`ticketStatus.${ticket.status}` as 'ticketStatus.valid')}
                   {ticket.admittedGate
                     ? ` · ${t('checkedInBadge', {
@@ -130,12 +132,12 @@ export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
                   {formatMoney(ref.amountMinor, ref.currency, locale)} · {t(`refundStatus.${ref.status}` as 'refundStatus.queued')}
                 </span>
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="text-[0.9rem] text-muted">{tRecovery(`refundReasons.${ref.reason}` as 'refundReasons.admin')}</span>
+                  <span className="text-sm text-muted">{tRecovery(`refundReasons.${ref.reason}` as 'refundReasons.admin')}</span>
                   {ref.status === 'failed' ? (
                     <Link
                       href={`/admin/recovery?refundId=${ref.id}#refund-${ref.id}`}
                       aria-label={`${t('openInRecovery')} #${ref.id}`}
-                      className="inline-flex min-h-[44px] items-center rounded-[6px] border border-finish bg-surface px-3 text-[0.9rem] font-medium text-finish underline hover:bg-mist"
+                      className={buttonClasses('quiet')}
                     >
                       {t('openInRecovery')}
                     </Link>
@@ -146,14 +148,14 @@ export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
                 <p className="text-base text-muted tabular-nums">
                   {t('refundSucceededAtLabel')}:{' '}
                   {ref.succeededAt
-                    ? `${ref.succeededAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`
+                    ? formatOperationalDateTime(ref.succeededAt, locale)
                     : t('noTimeRecorded')}
                 </p>
               ) : null}
               {ref.lastFailedAt ? (
                 <p className="text-base text-muted tabular-nums">
                   {t('refundFailedAtLabel')}:{' '}
-                  {`${ref.lastFailedAt.toISOString().replace('T', ' ').slice(0, 19)} UTC`}
+                  {formatOperationalDateTime(ref.lastFailedAt, locale)}
                 </p>
               ) : ref.status === 'failed' ? (
                 <p className="text-base text-muted">
@@ -161,7 +163,7 @@ export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
                 </p>
               ) : null}
               {ref.note ? (
-                <p className="break-words text-[0.9rem] text-muted" dir="auto">
+                <p className="break-words text-sm text-muted" dir="auto">
                   {t('internalNotePrefix')}: {ref.note}
                 </p>
               ) : null}

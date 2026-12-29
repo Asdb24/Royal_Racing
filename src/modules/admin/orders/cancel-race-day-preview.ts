@@ -4,7 +4,11 @@ import { raceDays, venues } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
 import { requireActor } from '@/modules/access';
 import type { Currency, RaceDayStatus } from '../types';
-import type { CancelRaceDayCurrencyTotal, CancelRaceDayPreview } from './types';
+import type {
+  CancelRaceDayCurrencyTotal,
+  CancelRaceDayPreview,
+  CancelRaceDaySnapshot,
+} from './types';
 
 const MAX_PG_INT4 = 2_147_483_647;
 
@@ -126,6 +130,15 @@ async function fetchTotalsByCurrency(
     ticketCount: Number(r.ticket_count),
     amountMinor: Number(r.amount_minor),
   }));
+}
+
+export async function fetchCancelOrderSnapshot(
+  db: Db,
+  raceDayId: number,
+): Promise<CancelRaceDaySnapshot> {
+  const counts = await fetchOrderCounts(db, raceDayId);
+  const totalsByCurrency = await fetchTotalsByCurrency(db, raceDayId);
+  return { ...counts, totalsByCurrency };
 }
 
 export async function previewCancelRaceDay(

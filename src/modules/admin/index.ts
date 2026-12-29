@@ -1,6 +1,7 @@
 export { listAudit, recordAudit, sanitizeAuditObject } from './audit';
 export { grantAdminByEmail, type GrantAdminResult } from './grant';
 export { getAdminOverview } from './overview';
+export { checkRoleChange } from './role-change-check';
 export { changeRole, listAdminUsers } from './roles';
 export {
   DEFAULT_SETTINGS,
@@ -58,7 +59,9 @@ export {
   type AdminRefundOrderResult,
   type BuildOrderTimelineInput,
   type CancelRaceDayCurrencyTotal,
+  type CancelRaceDayExpectedSnapshot,
   type CancelRaceDayPreview,
+  type CancelRaceDaySnapshot,
   type OrderStatus,
   type OrderTimelineEvent,
   type OrderTimelineEventKind,

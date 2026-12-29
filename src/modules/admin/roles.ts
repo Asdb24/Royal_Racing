@@ -141,7 +141,7 @@ function verifyLockedActor(row: LockedUserRow | undefined) {
 async function runChangeRoleTx(
   tdb: Db,
   actor: Viewer | null,
-  input: { userId: string; role: Role },
+  input: { userId: string; role: Role; expectedRole?: Role },
 ): Promise<AdminUserSummary> {
   if (!actor?.id) throw new RoleRollbackError('UNAUTHENTICATED');
 
@@ -163,6 +163,13 @@ async function runChangeRoleTx(
 
   const target = byId.get(input.userId);
   if (!target) throw new RoleRollbackError('NOT_FOUND');
+  if (
+    input.expectedRole !== undefined &&
+    VALID_ROLES.has(input.expectedRole) &&
+    target.role !== input.expectedRole
+  ) {
+    throw new RoleRollbackError('ROLE_CHANGED');
+  }
   if (input.role !== 'customer' && !target.email_verified) {
     throw new RoleRollbackError('UNVERIFIED_USER');
   }
@@ -190,7 +197,7 @@ async function runChangeRoleTx(
 export async function changeRole(
   db: Db,
   actor: Viewer | null,
-  input: { userId: string; role: Role },
+  input: { userId: string; role: Role; expectedRole?: Role },
 ): Promise<Result<AdminUserSummary, ChangeRoleError>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
