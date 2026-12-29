@@ -6,6 +6,7 @@ import { changePasswordAction } from '@/app/[locale]/(account)/_actions/profile-
 import { INITIAL_ACTION_STATE } from '@/app/[locale]/(account)/_actions/types';
 import { Field } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { PasswordInput } from './password-input';
 import { SubmitButton } from './submit-button';
 import { useFormFocus } from './use-form-focus';
@@ -37,6 +38,7 @@ export function ChangePasswordForm({
 
   return (
     <form action={formAction} noValidate className="mt-5 flex flex-col gap-5">
+      <KeepEarlyInput />
       <input type="hidden" name="locale" value={locale} />
 
       <FormErrorSummary

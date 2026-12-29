@@ -10,6 +10,7 @@ import type { Locale } from '@/i18n/routing';
 import type { Gateway } from '@/modules/payments';
 import { buttonClasses } from '@/ui/button';
 import { FormErrorSummary } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { CheckoutSummary } from './checkout-summary';
 import { SectionBilling } from './section-billing';
 import { SectionReviewPay } from './section-review-pay';
@@ -142,6 +143,7 @@ export function CheckoutForm({ data, locale }: CheckoutFormProps) {
         ) : null}
 
         <form action={formAction} noValidate className="space-y-10">
+          <KeepEarlyInput />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="orderCode" value={data.order.code} />
 

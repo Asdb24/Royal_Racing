@@ -129,11 +129,13 @@ test('venue detail settles diagram, highlights 4 stands on scroll, uses places c
   const seenStands = new Set<string>();
   for (const frac of [0.08, 0.32, 0.58, 0.88]) {
     await page.evaluate((y) => window.scrollTo(0, y), Math.round(startY + (endY - startY) * frac));
-    await page.waitForTimeout(100);
-    const active = await showcase.locator('[data-active-stand]').getAttribute('data-active-stand');
-    if (active) seenStands.add(active);
+    await expect
+      .poll(async () => {
+        const active = await showcase.locator('[data-active-stand]').getAttribute('data-active-stand');
+        return active !== null && !seenStands.has(active) && Boolean(seenStands.add(active));
+      }, { message: `a new stand is highlighted at ${frac}` })
+      .toBe(true);
   }
-  expect(seenStands.size).toBe(4);
 
   await page.goto('/vi/venues/tokyo');
   await expect(page.locator('#venue-stand-standing')).toContainText('200 chỗ');

@@ -6,6 +6,7 @@ import { resendVerificationAction } from '@/app/[locale]/(account)/_actions/auth
 import { INITIAL_ACTION_STATE } from '@/app/[locale]/(account)/_actions/types';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { SubmitButton } from './submit-button';
 import { useFormFocus } from './use-form-focus';
 
@@ -23,6 +24,7 @@ export function VerifyResendForm({ nextPath }: { nextPath: string }) {
 
   return (
     <form action={formAction} noValidate className="mt-4 flex flex-col gap-4">
+      <KeepEarlyInput />
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={nextPath} />
 

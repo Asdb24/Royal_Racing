@@ -137,7 +137,7 @@ async function runTicketsAndCancelChecks(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/ja/tickets');
   const card = page.locator('article[data-ticket-code]').first();
-  await card.getByRole('button', { name: 'チケットをキャンセル' }).click();
+  await card.getByRole('link', { name: 'チケットをキャンセル' }).click();
   const dialog = card.locator('dialog');
   await expect(dialog).toBeVisible();
   await assertNoSmallText(page, 'article[data-ticket-code] dialog *');
