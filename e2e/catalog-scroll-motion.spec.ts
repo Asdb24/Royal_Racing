@@ -223,7 +223,10 @@ test('lists stagger max 6, glide on client filter without full reload, and keep 
   await expect(page).toHaveURL(/\/horses\/[^/]+$/);
   await expect
     .poll(() =>
-      page.evaluate(() => (window as unknown as { __rrVtCalls: number }).__rrVtCalls),
+      page.evaluate(() => {
+        const win = window as unknown as { __rrSilkVtOld?: string[]; __rrSilkVtNew?: string[] };
+        return Math.min(win.__rrSilkVtOld?.length ?? 0, win.__rrSilkVtNew?.length ?? 0);
+      }),
     )
     .toBeGreaterThan(0);
   const vtNames = await page.evaluate(() => {

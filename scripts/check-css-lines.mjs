@@ -33,6 +33,8 @@ function stripCssComments(source) {
       if (ch === '*' && next === '/') {
         inComment = false;
         i += 1;
+      } else if (ch === '\n') {
+        out += ch;
       }
       continue;
     }
@@ -44,6 +46,11 @@ function stripCssComments(source) {
       } else if (ch === quote) {
         quote = '';
       }
+      continue;
+    }
+    if (ch === '\\' && next !== undefined) {
+      out += ch + next;
+      i += 1;
       continue;
     }
     if (ch === '/' && next === '*') {
