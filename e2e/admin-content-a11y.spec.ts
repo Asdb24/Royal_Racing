@@ -92,7 +92,7 @@ test('new admin content, import, and recovery pages pass axe AAA at 320/390/1440
     document.documentElement.dataset.size = 'largest';
   });
   await page.locator('main form button[type="submit"]').first().click();
-  await expect(page.locator('main [role="alert"]')).toBeVisible();
+  await expect(page.locator('#import-action-alert')).toHaveText(/\S/);
   await expectNoSidewaysScroll(page, 'import error, largest text');
   await expectAxeClean(page, 'import error, high contrast and largest text');
 });

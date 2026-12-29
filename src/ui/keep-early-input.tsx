@@ -2,10 +2,12 @@
 
 import { useLayoutEffect, useRef } from 'react';
 import { captureEarlyInput } from './early-input';
+import { keepChosenOptions } from './keep-chosen-options';
 
 /**
  * Put this inside a form. On a slow connection people fill the form in before its scripts arrive,
- * and React would put its own starting values back on the first re-render.
+ * and React would put its own starting values back on the first re-render. It does the same to
+ * selects, checkboxes and radios after every submit.
  */
 export function KeepEarlyInput() {
   const marker = useRef<HTMLSpanElement>(null);
@@ -19,8 +21,11 @@ export function KeepEarlyInput() {
     queueMicrotask(() => {
       if (!cancelled) replay();
     });
+    const form = scope.closest('form');
+    const stopKeeping = form ? keepChosenOptions(form) : undefined;
     return () => {
       cancelled = true;
+      stopKeeping?.();
     };
   }, []);
 

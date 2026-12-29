@@ -92,7 +92,7 @@ test('acceptance checks: recovery anchor, orders link, friendly filter, borders,
   expect(doubleBorderCount).toBe(0);
 
   await page.goto(`/admin/race-days/${fx.raceDaySlug}`);
-  const viewOrdersLink = page.locator(`main a[href="/admin/orders?raceDay=${fx.raceDaySlug}"]`);
+  const viewOrdersLink = page.locator('main a[href^="/admin/orders?raceDay="]');
   await expect(viewOrdersLink).toContainText('(1)');
   await viewOrdersLink.click();
   await expect(page.locator('main')).toContainText(fx.orderCode);

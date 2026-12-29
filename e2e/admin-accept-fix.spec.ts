@@ -84,7 +84,7 @@ async function checkVenueTransitionAndCopy(page: Page, venueSlug: string) {
     await expect(page.locator('main')).not.toContainText(/Current version:|Phiên bản hiện tại:|現在の版:/);
     await page.locator('#venue-status').selectOption('closed');
     await page.locator('main form button[type="submit"]').first().click();
-    const alert = page.locator('main [role="alert"]').first();
+    const alert = page.locator('main [role="alert"]').filter({ hasText: /\S/ }).first();
     await expect(alert).toBeVisible();
     const alertText = (await alert.textContent()) ?? '';
     await assertNoLangLeak(loc, alertText, `${loc} venue transition`);

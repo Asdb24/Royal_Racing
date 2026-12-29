@@ -161,7 +161,7 @@ test('gate check-in handles valid QR, repeat, wrong day, tampered/stale/cancelle
   await soundBtn.click();
   await expect(soundBtn).toHaveAttribute('aria-pressed', prevPressed === 'true' ? 'false' : 'true');
   await page.locator('main button', { hasText: /Start camera/i }).click();
-  await expect(page.locator('#gate-camera-error, [data-testid="gate-camera-fallback"], main [role="alert"]').first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('#gate-camera-error')).toHaveText(/\S/, { timeout: 10_000 });
   await expect(page.locator('#gate-ticket-code')).toBeFocused({ timeout: 5_000 });
 
   await assertOfflineAndDuplicateRetry(ctx, page, fx, buyer.email);

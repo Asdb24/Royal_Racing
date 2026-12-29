@@ -121,7 +121,7 @@ export const MOTION_SHOWCASE_COPY: Record<Locale, MotionShowcaseCopy> = {
     standBendSentence: '最後の直線へ馬群が広がる第4コーナー付近を見渡せます。',
     standMainName: 'メインスタンド',
     standMainSentence: 'コース全体と向正面まで広く見通せます。',
-    standFinishName: 'ゴールスタンド',
+    standFinishName: 'ゴール前スタンド',
     standFinishSentence: '決勝線の正面で接戦の瞬間を見られます。',
     standStandingName: '立ち見エリア',
     standStandingSentence: 'ラチ沿いから直線の迫力を間近に感じられます。',
