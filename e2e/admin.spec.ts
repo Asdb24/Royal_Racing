@@ -133,6 +133,7 @@ test('race day list filtering, invalid money rejection, and valid stand price sa
     await firstInput.fill(bad);
     await prices.getByRole('button', { name: /save stand prices/i }).click();
     await expect(prices.locator('[role="alert"]').first()).not.toBeEmpty();
+    await expect(firstInput).toBeFocused();
     await expect(firstInput).toHaveValue(bad);
   }
 
@@ -157,7 +158,7 @@ test('race day list filtering, invalid money rejection, and valid stand price sa
   const jpInput = page.locator('main input[name^="price_"]').first();
   await jpInput.fill('4000.5');
   await prices.getByRole('button', { name: /save stand prices/i }).click();
-  await expect(page.locator('main [role="alert"]')).toContainText('JPY');
+  await expect(prices.locator('[role="alert"]').first()).toContainText('JPY');
   await expect(jpInput).toHaveValue('4000.5');
 });
 
@@ -179,21 +180,30 @@ test('demoting an admin blocks their next admin request immediately and works wi
   await pageA.goto(`/admin/users?q=${encodeURIComponent(adminB.email)}`);
   const roleSelectId = await pageA.locator('main select[id^="user-role-"]').first().getAttribute('id');
   const roleSelect = pageA.locator(`#${roleSelectId!}`);
+  const saveRole = pageA.getByRole('button', { name: 'Update role' });
+  // Giving or taking away admin access is asked about first, and the question takes the focus.
+  const saveAndConfirm = async (confirmLabel: string, chosenRole: string) => {
+    await saveRole.click();
+    const question = pageA.locator('[data-rr-form-warning]');
+    await expect(question).toBeFocused();
+    await expect(roleSelect).toHaveValue(chosenRole);
+    await question.getByRole('button', { name: confirmLabel }).click();
+  };
   await roleSelect.selectOption('gate');
-  await pageA.locator('main li button[type="submit"]').first().click();
+  await saveRole.click();
   await expect(pageA.locator('main [role="status"]')).toContainText('Gate staff');
   expect((await pageB.goto('/admin'))?.status()).toBe(404);
 
   // Promote B via UI, verify B can open /admin/users.
   await roleSelect.selectOption('admin');
-  await pageA.locator('main li button[type="submit"]').first().click();
+  await saveAndConfirm('Confirm admin access', 'admin');
   await expect(pageA.locator('main [role="status"]')).toContainText('Admin');
 
   expect((await pageB.goto('/admin/users'))?.status()).toBe(200);
 
   // Demote B back to customer; B's next request to /admin must return 404.
-  await pageA.locator('main select[id^="user-role-"]').first().selectOption('customer');
-  await pageA.locator('main li button[type="submit"]').first().click();
+  await roleSelect.selectOption('customer');
+  await saveAndConfirm('Confirm role change', 'customer');
   await expect(pageA.locator('main [role="status"]')).toContainText('Customer');
 
   expect((await pageB.goto('/admin'))?.status()).toBe(404);

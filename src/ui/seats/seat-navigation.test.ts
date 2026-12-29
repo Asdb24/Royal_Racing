@@ -75,8 +75,8 @@ describe('formatSeatAriaLabel', () => {
     expect(enLabel).toContain('$280');
     expect(enLabel).toContain('sold');
 
-    const jaLabel = formatSeatAriaLabel(makeSeat('E', 9, 'held'), 'ゴールスタンド', 30000, 'JPY', 'ja', getSeatLabels('ja'));
-    expect(jaLabel).toContain('ゴールスタンド');
+    const jaLabel = formatSeatAriaLabel(makeSeat('E', 9, 'held'), 'ゴール前スタンド', 30000, 'JPY', 'ja', getSeatLabels('ja'));
+    expect(jaLabel).toContain('ゴール前スタンド');
     expect(jaLabel).toContain('E列9番');
     expect(jaLabel).toContain('¥30,000');
     expect(jaLabel).toContain('確保中');

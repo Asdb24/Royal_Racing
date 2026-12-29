@@ -5,7 +5,20 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag2aaa', 'wcag21a', 'wcag21aa', 'wcag2
 const MIN_FONT_PX = 16;
 const MIN_TARGET_PX = 44;
 
+/** A button that has just become usable is still changing colour, and axe would measure the colour in between. */
+async function waitForSettledColours(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    document.getAnimations().every(
+      (animation) =>
+        animation.playState !== 'running' ||
+        animation.timeline !== document.timeline ||
+        animation.effect?.getComputedTiming().endTime === Infinity,
+    ),
+  );
+}
+
 export async function expectAxeClean(page: Page, label: string): Promise<void> {
+  await waitForSettledColours(page);
   const result = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
   expect(result.violations, `axe AAA on ${label}`).toEqual([]);
 }

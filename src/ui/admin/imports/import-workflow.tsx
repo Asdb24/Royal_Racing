@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { INITIAL_IMPORT_ACTION_STATE } from '@/app/[locale]/admin/_actions/import-action-state';
 import {
@@ -110,7 +110,6 @@ export function ImportWorkflow({ datasets, defaultSeason }: {
 
   const meta = datasets.find((d) => d.type === datasetType) ?? datasets[0]!;
   const datasetLabel = t(`datasets.${datasetType}` as 'datasets.jra-graded');
-  const selectRef = useRef<HTMLSelectElement>(null);
   const commitIsLatest = commitState.updatedAt > previewState.updatedAt;
   const activePreview = commitIsLatest ? commitState.preview : previewState.preview;
   const isCommitted = commitIsLatest && commitState.phase === 'committed' && Boolean(commitState.committed);
@@ -121,13 +120,6 @@ export function ImportWorkflow({ datasets, defaultSeason }: {
   const previewStatusMessage = !commitIsLatest && previewState.phase === 'previewed'
     ? previewState.message
     : undefined;
-
-  useEffect(() => {
-    if (previewState.attemptId === 0) return;
-    if (selectRef.current && selectRef.current.value !== datasetType) {
-      selectRef.current.value = datasetType;
-    }
-  }, [datasetType, previewState.attemptId]);
 
   useEffect(() => {
     const targetId = resolveImportFocusTargetId({
@@ -168,7 +160,6 @@ export function ImportWorkflow({ datasets, defaultSeason }: {
           <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-2">
             <Field id="import-dataset" label={t('datasetLabel')} required>
               <select
-                ref={selectRef}
                 id="import-dataset"
                 name="datasetType"
                 value={datasetType}

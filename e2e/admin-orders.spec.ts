@@ -126,8 +126,10 @@ test('admin cancels race day with preview & venue confirmation, retries recovery
   });
   await page.goto(`/admin/race-days/${fx.otherDaySlug}`);
   await expect(page.locator('main')).toContainText('the first race has not started');
-  await page.locator('main button[type="submit"]', { hasText: /Mark as finished/i }).click();
-  await expect(page.locator('main [role="alert"]')).toContainText(/before the first race/i);
+  await page.locator('summary', { hasText: 'Mark as finished' }).click();
+  await page.getByRole('button', { name: 'Confirm finish race day' }).click();
+  const statusPanel = page.locator('section[aria-labelledby="race-day-status-heading"]');
+  await expect(statusPanel.locator('[role="alert"]').first()).toContainText(/before the first race/i);
 
   // Recovery page shows plain-language explanations and retry buttons work.
   await page.goto('/admin/recovery');
@@ -144,6 +146,7 @@ test('admin cancels race day with preview & venue confirmation, retries recovery
   await page.locator('#cancel-race-day-note').fill('Severe storm warning');
   await page.locator('main form button[type="submit"]').click();
   await expect(page.locator('#cancel-venue-confirm-error')).toBeVisible();
+  await expect(page.locator('#cancel-venue-confirm')).toBeFocused();
 
   await page.locator('#cancel-venue-confirm').fill(fx.venueNameEn);
   await page.locator('#cancel-race-day-note').fill('Severe storm warning');
