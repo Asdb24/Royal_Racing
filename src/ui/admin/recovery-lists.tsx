@@ -1,25 +1,22 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   retryDeadJobAction,
   retryFailedRefundAction,
-} from '@/app/[locale]/admin/_actions/order-actions';
+} from '@/app/[locale]/admin/_actions/recovery-actions';
 import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { AdminRecoveryData, PlainRecoveryDescription } from '@/modules/admin';
-import { SubmitButton } from '@/ui/account/submit-button';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { AdminSubmitButton } from './admin-submit-button';
 import { CollapsiblePanel } from './collapsible-panel';
+import { formatOperationalDateTime } from './format-operational-time';
 import { RecoveryPagination } from './recovery-pagination';
 import { useAdminFormFocus } from './use-admin-form-focus';
-
-function formatUtc(date: Date): string {
-  return `${date.toISOString().replace('T', ' ').slice(0, 19)} UTC`;
-}
 
 function FailedRefundsSection({
   data,
@@ -34,25 +31,34 @@ function FailedRefundsSection({
   const [state, formAction] = useActionState(retryFailedRefundAction, INITIAL_ADMIN_ACTION_STATE);
   const summaryRef = useAdminFormFocus(state);
   const [highlightedRefundId, setHighlightedRefundId] = useState<number | null>(data.highlightedRefundId ?? null);
+  const lastFocusedIdRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const syncHighlight = () => {
+    let cancelled = false;
+    const applyHighlight = () => {
+      if (cancelled) return;
       const match = /^#refund-(\d+)$/.exec(window.location.hash);
       const id = match ? Number.parseInt(match[1]!, 10) : (data.highlightedRefundId ?? null);
       if (id === null || !Number.isInteger(id)) {
+        lastFocusedIdRef.current = null;
         setHighlightedRefundId(null);
         return;
       }
       setHighlightedRefundId(id);
+      if (id === lastFocusedIdRef.current) return;
       const target = document.getElementById(`refund-${id}`);
       if (target instanceof HTMLElement) {
+        lastFocusedIdRef.current = id;
         target.scrollIntoView({ block: 'center' });
         target.focus({ preventScroll: true });
       }
     };
-    syncHighlight();
-    window.addEventListener('hashchange', syncHighlight);
-    return () => window.removeEventListener('hashchange', syncHighlight);
+    queueMicrotask(applyHighlight);
+    window.addEventListener('hashchange', applyHighlight);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('hashchange', applyHighlight);
+    };
   }, [data.failedRefunds, data.highlightedRefundId]);
 
   return (
@@ -96,7 +102,7 @@ function FailedRefundsSection({
                     {t('attemptLabel', { attempt: refund.attempt })}
                     {' · '}
                     {refund.lastFailedAt
-                      ? t('lastFailedAtLabel', { time: formatUtc(refund.lastFailedAt) })
+                      ? t('lastFailedAtLabel', { time: formatOperationalDateTime(refund.lastFailedAt, locale) })
                       : t('noTimeRecorded')}
                   </p>
                   <div className="pt-1">
@@ -112,7 +118,7 @@ function FailedRefundsSection({
                 <form action={formAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="refundId" value={String(refund.id)} />
-                  <SubmitButton label={t('retryRefundButton')} pendingLabel={tShared('working')} ariaLabel={`${t('retryRefundButton')} #${refund.id}`} variant="primary" />
+                  <AdminSubmitButton label={t('retryRefundButton')} pendingLabel={tShared('working')} ariaLabel={`${t('retryRefundButton')} #${refund.id}`} variant="primary" />
                 </form>
               </li>
             );
@@ -138,7 +144,7 @@ function DeadJobsSection({
   data: AdminRecoveryData;
   jobDescriptions: Record<number, PlainRecoveryDescription>;
 }) {
-  const locale = useLocale();
+  const locale = useLocale() as Locale;
   const t = useTranslations('admin.recovery');
   const tShared = useTranslations('admin.shared');
   const [state, formAction] = useActionState(retryDeadJobAction, INITIAL_ADMIN_ACTION_STATE);
@@ -162,15 +168,31 @@ function DeadJobsSection({
               summaryKey: `plainJobs.${job.kind}.what`,
               actionKey: `plainJobs.${job.kind}.action`,
             };
+            const orderCode = data.deadJobOrderCodes?.[job.id];
             return (
               <li key={job.id} className="flex flex-col gap-3 py-4 min-[768px]:flex-row min-[768px]:items-start min-[768px]:justify-between">
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <p className="text-base font-semibold text-ink tabular-nums">
                     {t(`jobKinds.${job.kind}` as 'jobKinds.order_paid_mail')} · #{job.id}
+                    {orderCode ? (
+                      <>
+                        {' · '}
+                        <Link
+                          href={`/admin/orders/${orderCode}`}
+                          className="inline-flex min-h-[44px] items-center underline hover:text-turf"
+                        >
+                          {t('orderLinkLabel', { code: orderCode })}
+                        </Link>
+                      </>
+                    ) : null}
                   </p>
                   <p className="text-base text-ink">{t(plain.summaryKey as 'plainJobs.order_paid_mail.what')}</p>
                   <p className="text-base text-muted">{t(plain.actionKey as 'plainJobs.order_paid_mail.action')}</p>
-                  <p className="text-base text-muted tabular-nums">{t('attemptsLabel', { attempts: job.attempts })}</p>
+                  <p className="text-base text-muted tabular-nums">
+                    {t('attemptsLabel', { attempts: job.attempts })}
+                    {' · '}
+                    {t('createdAtLabel', { time: formatOperationalDateTime(job.createdAt, locale) })}
+                  </p>
                   <div className="pt-1">
                     <CollapsiblePanel title={t('technicalDetailsLabel')}>
                       <dl className="space-y-1 text-base">
@@ -183,7 +205,7 @@ function DeadJobsSection({
                 <form action={formAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="jobId" value={String(job.id)} />
-                  <SubmitButton label={t('retryJobButton')} pendingLabel={tShared('working')} ariaLabel={`${t('retryJobButton')} #${job.id}`} variant="primary" />
+                  <AdminSubmitButton label={t('retryJobButton')} pendingLabel={tShared('working')} ariaLabel={`${t('retryJobButton')} #${job.id}`} variant="primary" />
                 </form>
               </li>
             );

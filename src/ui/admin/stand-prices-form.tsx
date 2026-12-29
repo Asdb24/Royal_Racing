@@ -1,18 +1,18 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { updateStandPricesAction } from '@/app/[locale]/admin/_actions/race-day-actions';
+import { updateStandPricesAction } from '@/app/[locale]/admin/_actions/stand-prices-action';
 import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import type { AdminRaceDayDetail } from '@/modules/admin';
-import { KeepEarlyInput } from '@/ui/keep-early-input';
-import { formatMoneyInput } from './format-money-input';
-import { SubmitButton } from '@/ui/account/submit-button';
-import { buttonClasses } from '@/ui/button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
+import { AdminStaleBox } from './admin-stale-box';
+import { AdminSubmitButton } from './admin-submit-button';
+import { formatMoneyInput } from './format-money-input';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
 function initialPriceValues(day: AdminRaceDayDetail): Record<string, string> {
@@ -36,9 +36,34 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
     ...initialPriceValues(day),
     ...(state.values ?? {}),
   }));
+  const lastSyncedAttemptRef = useRef(0);
   const summaryRef = useAdminFormFocus(state);
   const currentVersion = Math.max(day.version, state.version ?? 0);
   const isLocked = day.status === 'finished' || day.status === 'cancelled';
+
+  useEffect(() => {
+    if (state.status !== 'success') return;
+    if (state.attemptId === lastSyncedAttemptRef.current) return;
+    let cancelled = false;
+    const next = { ...initialPriceValues(day), ...(state.values ?? {}) };
+    queueMicrotask(() => {
+      if (!cancelled) {
+        lastSyncedAttemptRef.current = state.attemptId;
+        setValues(next);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [state.attemptId, state.status, state.values, day]);
+
+  const fieldLabels: Record<string, string> = {};
+  for (const stand of day.stands) {
+    fieldLabels[`price-stand-${stand.standId}`] = t('priceLabel', {
+      stand: tStands(stand.code),
+      currency: day.currency,
+    });
+  }
 
   return (
     <section
@@ -48,7 +73,7 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
       <h2 id="stand-prices-heading" className="text-[1.4rem] font-semibold text-ink">
         {t('pricesHeading', { currency: day.currency })}
       </h2>
-      <p className="rr-prose text-[0.9rem] text-muted">
+      <p className="rr-prose text-sm text-muted">
         {day.currency === 'USD' ? t('pricesIntroUsd') : t('pricesIntroJpy')}
       </p>
 
@@ -71,19 +96,19 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
             title={tShared('errorSummaryTitle')}
             errors={state.errors}
             summaryRef={summaryRef}
+            fieldLabels={fieldLabels}
           />
           <FormStatusBanner message={state.status === 'success' ? state.message : undefined} />
 
-      {state.stale ? (
-        <div>
-          <a
-            href={localizedPath(locale as Locale, `/admin/race-days/${day.slug}`)}
-            className={buttonClasses('quiet')}
-          >
-            {tShared('reloadPage')}
-          </a>
-        </div>
-      ) : null}
+          {state.stale ? (
+            <AdminStaleBox
+              heading={tShared('staleHeading')}
+              body={tShared('staleBody')}
+              latestValues={state.latestValues}
+              reloadHref={localizedPath(locale as Locale, `/admin/race-days/${day.slug}`)}
+              reloadLabel={tShared('reloadPage')}
+            />
+          ) : null}
 
           <div className="divide-y divide-rule border-y border-rule">
             {day.stands.map((stand) => {
@@ -107,7 +132,7 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
                 >
                   <div className="min-w-0">
                     <p className="text-base font-semibold text-ink">{standLabel}</p>
-                    <p className="mt-1 text-[0.9rem] text-muted tabular-nums">{meta}</p>
+                    <p className="mt-1 text-sm text-muted tabular-nums">{meta}</p>
                   </div>
                   <Field
                     id={fieldId}
@@ -136,7 +161,7 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
 
           {!isLocked ? (
             <div>
-              <SubmitButton label={t('savePrices')} pendingLabel={tShared('working')} />
+              <AdminSubmitButton label={t('savePrices')} pendingLabel={tShared('working')} />
             </div>
           ) : null}
         </form>

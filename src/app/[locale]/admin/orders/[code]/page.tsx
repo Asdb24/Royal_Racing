@@ -88,7 +88,7 @@ export default async function AdminOrderDetailPage({
           {' · '}
           {formatRaceDate(order.raceDay.onDate, locale)}
         </p>
-        <p className="text-[0.9rem] text-muted" dir="auto">
+        <p className="text-sm text-muted" dir="auto">
           {t('buyerLine', {
             name: order.buyer.name ?? tShared('emptyDash'),
             email: order.buyer.email ?? tShared('emptyDash'),

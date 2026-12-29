@@ -34,7 +34,9 @@
       "impactHeading": "What this change affects",
       "impactWhatLabel": "What changes",
       "impactWhoLabel": "Who is affected",
-      "impactOrdersLabel": "Existing orders"
+      "impactOrdersLabel": "Existing orders",
+      "staleHeading": "Someone else saved changes first",
+      "staleBody": "Your entries are still here. Review the latest saved values, reload if needed, and save again."
     },
     "status": {
       "draft": "Draft",
@@ -84,7 +86,7 @@
       "openUsers": "Manage roles",
       "openAudit": "View full audit log",
       "recoveryHeading": "Recovery queue",
-      "recoverySummary": "{refunds, plural, one {# failed refund} other {# failed refunds}} · {jobs, plural, one {# dead background job} other {# dead background jobs}}",
+      "recoverySummary": "{refunds, plural, one {# failed refund} other {# failed refunds}} · {jobs, plural, one {# stopped background job} other {# stopped background jobs}}",
       "openRecovery": "Open recovery",
       "noAudit": "No admin changes have been recorded yet.",
       "contentHeading": "Content and season import",
@@ -102,7 +104,6 @@
       "impactWhat": "Seat hold duration, extensions, max tickets per account, sales close lead time, and default refund rules.",
       "impactWho": "Customers starting a new seat hold after you save, and draft race days opened for sale later.",
       "impactOrders": "Orders already holding seats keep their current expiry time. Race days already on sale keep their saved refund policy.",
-      "versionLabel": "Current version: {version}",
       "holdSectionHeading": "Seat holds and purchase limits",
       "refundSectionHeading": "Default refund policy for future sales",
       "refundNote": "Each race day copies these numbers the first time it opens for sale. Changing them later does not alter existing tickets or open race days.",
@@ -124,7 +125,7 @@
       "savedMessage": "Saved booking rules. New holds and future race days will use these values.",
       "errors": {
         "INVALID_INTEGER": "Enter a whole number.",
-        "OUT_OF_RANGE": "Value is outside the allowed range.",
+        "OUT_OF_RANGE": "Enter a whole number within the range shown under this field.",
         "PARTIAL_AFTER_FULL": "Partial refund window cannot be longer than the 100% refund window."
       }
     },
@@ -153,23 +154,30 @@
         "name": "Account",
         "email": "Email",
         "verification": "Email status",
-        "role": "Role",
-        "action": "Update"
+        "role": "Role"
       },
       "errors": {
         "NOT_FOUND": "That account no longer exists.",
         "INVALID_ROLE": "Choose a valid role.",
         "UNVERIFIED_USER": "Only accounts with a verified email can be granted gate staff or admin access.",
-        "LAST_ADMIN": "At least one admin must remain. Promote another verified account before demoting this one."
-      }
+        "LAST_ADMIN": "At least one admin must remain. Promote another verified account before demoting this one.",
+        "ROLE_CHANGED": "This account role changed while the page was open. Reload the page and review the current role before updating again."
+      },
+      "youBadge": "You",
+      "confirmPromoteAdmin": "Confirm admin access. Admins can manage orders, refunds, stand prices, booking rules, and user roles.",
+      "confirmDemoteAdmin": "Confirm role change to {role}. This account will lose admin access immediately on its next request.",
+      "confirmDemoteSelf": "Confirm changing your own role to {role}. You will lose admin access immediately and leave the admin pages.",
+      "confirmPromoteButton": "Confirm admin access",
+      "confirmDemoteButton": "Confirm role change",
+      "cancelConfirmButton": "Cancel"
     },
     "audit": {
       "metaTitle": "Audit log · Admin · Royal Racing",
       "metaDescription": "Review append-only records of every administrative change.",
       "heading": "Audit log",
-      "intro": "Read-only history of administrative changes. Entries cannot be edited or deleted, and passwords, tokens, and email addresses are never stored here.",
+      "intro": "Read-only history of administrative changes. Entries cannot be edited or deleted, and passwords, access codes, and email addresses are never stored here.",
       "impactWhat": "Nothing changes on this page. It is read-only.",
-      "impactWho": "Shows which admin (or server CLI) made each change and which fields changed.",
+      "impactWho": "Shows which admin (or server command) made each change and which fields changed.",
       "impactOrders": "Existing orders are not affected by viewing this log.",
       "entityFilterLabel": "Area",
       "filterButton": "Filter log",
@@ -189,7 +197,7 @@
       "actions": {
         "settings_update": "Updated booking rules",
         "user_change_role": "Changed user role",
-        "user_grant_admin_cli": "Promoted admin via CLI",
+        "user_grant_admin_cli": "Promoted admin via server command",
         "race_day_status": "Changed race day status",
         "race_day_prices": "Updated stand prices",
         "race_day_gate_open": "Changed check-in gate status",
@@ -198,7 +206,7 @@
         "race_day_cancel_complete": "Completed race day cancellation",
         "order_refund": "Issued admin refund",
         "refund_retry": "Retried failed refund",
-        "outbox_retry": "Retried dead job",
+        "outbox_retry": "Retried stopped job",
         "venue_create": "Added venue",
         "venue_update": "Updated venue",
         "venue_event_create": "Added historical event",
@@ -209,18 +217,64 @@
         "jockey_update": "Updated jockey",
         "import_commit": "Committed CSV import"
       },
-      "systemActor": "Server command (admin:grant)",
+      "systemActor": "Server command",
       "unknownActor": "Former account",
       "noResults": "No audit entries match the selected filter.",
       "table": {
-        "time": "Time (UTC)",
+        "time": "Time",
         "actor": "Changed by",
         "action": "Action",
         "target": "Target",
         "changes": "Before → After"
       },
       "beforeLabel": "Before",
-      "afterLabel": "After"
+      "afterLabel": "After",
+      "technicalDetailsLabel": "Technical details",
+      "emptyValue": "-",
+      "policySummary": "{fullHours}h full, {partialHours}h partial ({percent}%)",
+      "boolYes": "Yes",
+      "boolNo": "No",
+      "gateOpen": "Open",
+      "gateClosed": "Closed",
+      "outboxStatus": {
+        "queued": "Queued",
+        "done": "Done"
+      },
+      "fields": {
+        "holdMinutes": "Hold duration (min)",
+        "holdExtensions": "Hold extensions",
+        "ticketsPerDay": "Max tickets per day",
+        "salesCloseMinutes": "Sales close (min before first race)",
+        "refundFullHours": "100% refund window (h)",
+        "refundPartialHours": "Partial refund window (h)",
+        "refundPartialBps": "Partial refund rate",
+        "refundPolicy": "Refund policy",
+        "status": "Status",
+        "role": "Role",
+        "gateOpen": "Check-in gate",
+        "refundMinor": "Refund amount",
+        "refundedMinor": "Refunded total",
+        "refundId": "Refund ID",
+        "currency": "Currency",
+        "note": "Internal note",
+        "resuming": "Resuming cancellation",
+        "expiredOrders": "Expired pending orders",
+        "refundedOrders": "Refunded paid orders",
+        "remainingPendingOrders": "Remaining pending orders",
+        "remainingPaidOrders": "Remaining paid orders",
+        "actorRevokedDuringRun": "Access revoked during run",
+        "kind": "Job type",
+        "attempt": "Attempt",
+        "bend": "Bend stand",
+        "main": "Main stand",
+        "finish": "Finish stand",
+        "standing": "Standing area",
+        "name": "Name",
+        "nameEn": "Name (English)",
+        "nameJa": "Name (Japanese)",
+        "country": "Country",
+        "version": "Version"
+      }
     },
     "raceDays": {
       "metaTitle": "Race days · Admin · Royal Racing",
@@ -260,7 +314,6 @@
       "metaDescription": "Update sales status and stand ticket prices for one race day.",
       "backLink": "Back to race days",
       "viewOrdersLink": "View orders for this day ({count})",
-      "heading": "Manage race day",
       "intro": "Control whether tickets are on sale and set the price for each stand. Existing held or paid orders keep their captured prices.",
       "impactWhat": "Sales status ({status}) and stand prices in {currency}.",
       "impactWho": "Customers viewing or booking this race day.",
@@ -272,7 +325,6 @@
       "policyPending": "Not locked yet. Opening this race day for sale will copy the current defaults: 100% refund over {fullHours}h before first race, {percent}% from {fullHours}h down to {partialHours}h, no refund under {partialHours}h.",
       "statusHeading": "Sales status",
       "currentStatusLabel": "Current status: {status}",
-      "statusVersionLabel": "Record version: {version}",
       "statusTransitions": {
         "on_sale": "Open for sale",
         "closed": "Close sales",
@@ -285,7 +337,7 @@
       },
       "reopenLabel": "Reopen for sale",
       "statusLockedNote": "This race day is {status}. Status and prices can no longer be edited here.",
-      "cancelNote": "Canceling a race day requires reviewing the refund preview and typing the venue name to confirm.",
+      "cancelNote": "Cancelling a race day requires reviewing the refund preview and typing the venue name to confirm.",
       "cancelRaceDayLink": "Cancel race day",
       "resumeCancelLink": "Resume cancellation",
       "blockedNoPrices": "Cannot open for sale yet: set a price for at least one stand below.",
@@ -316,16 +368,23 @@
       "noStands": "No stands are configured for this venue.",
       "errors": {
         "NOT_FOUND": "This race day no longer exists.",
-        "INVALID_TRANSITION": "That status change is not allowed from the current state.",
+        "INVALID_TRANSITION": "That status change is not allowed right now. Reload the page and choose one of the available actions.",
         "STALE_STATUS": "Someone else changed the status of this race day. Reload before trying again.",
         "PAST_CUTOFF": "The sales cutoff time has already passed, so this race day cannot be opened for sale.",
         "NO_PRICES": "Set at least one stand price before opening this race day for sale.",
         "LOCKED_STATUS": "Finished or cancelled race days cannot have their prices edited.",
         "FORMAT": "Enter a valid amount using digits and, for USD, a decimal point (no commas or currency symbols, e.g. 45 or 45.50).",
         "TOO_PRECISE": "Too many decimal places for {currency}. Values are never rounded automatically.",
-        "OUT_OF_RANGE": "Enter an amount greater than 0 and within the allowed maximum.",
-        "BEFORE_FIRST_RACE": "This race day cannot be marked as finished before the first race starts."
-      }
+        "OUT_OF_RANGE": "Enter an amount greater than 0 and up to {max}.",
+        "BEFORE_FIRST_RACE": "This race day cannot be marked as finished before the first race starts.",
+        "NO_PRICE_ENTERED": "Enter at least one stand price before saving.",
+        "FORMAT_USD": "Enter a valid USD amount using digits and up to 2 decimal places (for example 45 or 45.50). Do not use commas or currency symbols.",
+        "FORMAT_JPY": "Enter a whole yen amount using digits only (for example 4000). Do not use decimals, commas, or currency symbols."
+      },
+      "confirmFinishHeading": "Confirm marking this race day as finished",
+      "confirmFinishBody": "Marking this race day as finished locks its status and prices permanently. It cannot be reopened or cancelled afterwards.",
+      "confirmFinishGateWarning": "The check-in gate is currently open and will close immediately when you confirm.",
+      "confirmFinishButton": "Confirm finish race day"
     },
     "orders": {
       "metaTitle": "Orders · Admin · Royal Racing",
@@ -367,7 +426,6 @@
       "refundAmountLabel": "Refundable amount: {amount}",
       "refundScopeWithAddOns": "Includes {tickets, plural, one {# valid ticket} other {# valid tickets}} and {addOns, plural, one {# active add-on} other {# active add-ons}}.",
       "refundScopeWithoutAddOns": "Includes {tickets, plural, one {# valid ticket} other {# valid tickets}}. Add-ons are excluded because {usedTickets, plural, one {# ticket is} other {# tickets are}} already used.",
-      "refundAmountUpdatedNotice": "The refundable amount changed while this page was open. Review the updated amount ({amount}) and submit again to confirm.",
       "refundNoteLabel": "Internal reason (not shown to customer)",
       "refundNoteHint": "Required. Stored only in admin details and the audit log (max 500 characters).",
       "refundSubmitButton": "Issue refund of {amount}",
@@ -428,12 +486,16 @@
         "NOTE_REQUIRED": "Enter an internal reason before issuing a refund.",
         "NOTE_TOO_LONG": "Internal reason must be 500 characters or fewer.",
         "ALREADY_REFUNDED": "An admin refund has already been issued for this order.",
-        "NOT_REFUNDABLE": "This order cannot be refunded in its current state.",
+        "NOT_REFUNDABLE": "This order cannot be refunded in its current state. Check ticket and add-on status, then reload the page.",
         "AMOUNT_CHANGED": "The refundable amount changed to {amount}. Review and confirm again."
       },
       "noTimeRecorded": "No time recorded",
       "refundSucceededAtLabel": "Refund completed",
-      "refundFailedAtLabel": "Last failure"
+      "refundFailedAtLabel": "Last failure",
+      "paymentGateways": {
+        "stripe": "Card payment (Stripe)",
+        "simulator": "Test payment"
+      }
     },
     "cancelRaceDay": {
       "metaTitle": "Cancel race day · Admin · Royal Racing",
@@ -441,7 +503,7 @@
       "backLink": "Back to race day",
       "heading": "Cancel race day",
       "resumeHeading": "Resume race day cancellation",
-      "intro": "Canceling closes the check-in gate immediately, releases pending holds, and refunds all remaining tickets and add-ons at 100%.",
+      "intro": "Cancelling closes the check-in gate immediately, releases pending holds, and refunds all remaining tickets and add-ons at 100%.",
       "impactWhat": "Race day status changes to cancelled and the check-in gate closes.",
       "impactWho": "Every customer with a pending or paid order on this race day.",
       "impactOrders": "{pending, plural, one {# pending order} other {# pending orders}} will be released and {refundable, plural, one {# paid order} other {# paid orders}} will be refunded.",
@@ -466,15 +528,17 @@
       "cancelIncomplete": "Processed {expired, plural, one {# pending order} other {# pending orders}} and {refunded, plural, one {# paid order} other {# paid orders}}. Remaining: {remainingPending, plural, one {# pending order} other {# pending orders}} and {remainingPaid, plural, one {# paid order} other {# paid orders}}. Click Resume cancellation below to finish.",
       "errors": {
         "NOT_FOUND": "This race day no longer exists.",
-        "NOTE_REQUIRED": "Enter an internal reason before canceling the race day.",
+        "NOTE_REQUIRED": "Enter an internal reason before cancelling the race day.",
         "NOTE_TOO_LONG": "Internal reason must be 500 characters or fewer.",
         "ALREADY_FINISHED": "Finished race days cannot be cancelled.",
-        "CONFIRMATION_MISMATCH": "The venue name you typed does not match this race day."
-      }
+        "CONFIRMATION_MISMATCH": "The venue name you typed does not match. Type the exact venue name shown above.",
+        "PREVIEW_CHANGED": "Orders or refund totals changed while this page was open. Review the updated figures above and submit again to confirm."
+      },
+      "confirmUpdatedButton": "Confirm cancellation with updated figures"
     },
     "recovery": {
       "metaTitle": "Recovery queue · Admin · Royal Racing",
-      "metaDescription": "Inspect and retry failed refunds and dead background jobs.",
+      "metaDescription": "Inspect and retry failed refunds and stopped background jobs.",
       "heading": "Recovery queue",
       "intro": "Safely retry refunds that failed at the payment gateway or background tasks that stopped after repeated errors.",
       "impactWhat": "Re-queues selected failed refunds or stopped background jobs.",
@@ -567,7 +631,9 @@
         }
       },
       "failedRefundsPaginationNav": "Failed refunds pages",
-      "deadJobsPaginationNav": "Stopped background jobs pages"
+      "deadJobsPaginationNav": "Stopped background jobs pages",
+      "createdAtLabel": "Created: {time}",
+      "orderLinkLabel": "Order {code}"
     },
     "content": {
       "filterButton": "Filter",

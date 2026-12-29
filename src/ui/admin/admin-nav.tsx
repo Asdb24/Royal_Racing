@@ -73,8 +73,8 @@ function DesktopAdminNav({ pathname }: { pathname: string }) {
                       aria-current={isActive ? 'page' : undefined}
                       className={
                         isActive
-                          ? 'inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 border-ink text-base font-semibold text-ink no-underline'
-                          : 'inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 border-transparent text-base font-normal text-ink no-underline hover:border-field'
+                          ? 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center whitespace-nowrap border-b-2 border-ink text-base font-semibold text-ink no-underline'
+                          : 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center whitespace-nowrap border-b-2 border-transparent text-base font-normal text-ink no-underline hover:border-field'
                       }
                     >
                       {t(item.key)}

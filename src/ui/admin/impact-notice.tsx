@@ -17,15 +17,15 @@ export function ImpactNotice({ what, who, orders }: ImpactNoticeProps) {
       <dl className="grid grid-cols-1 gap-3 text-base min-[900px]:grid-cols-3 min-[900px]:gap-6">
         <div className="min-w-0">
           <dt className="font-semibold text-ink">{t('impactWhatLabel')}</dt>
-          <dd className="mt-0.5 text-[0.9rem] text-muted">{what}</dd>
+          <dd className="mt-0.5 text-sm text-muted">{what}</dd>
         </div>
         <div className="min-w-0">
           <dt className="font-semibold text-ink">{t('impactWhoLabel')}</dt>
-          <dd className="mt-0.5 text-[0.9rem] text-muted">{who}</dd>
+          <dd className="mt-0.5 text-sm text-muted">{who}</dd>
         </div>
         <div className="min-w-0">
           <dt className="font-semibold text-ink">{t('impactOrdersLabel')}</dt>
-          <dd className="mt-0.5 text-[0.9rem] text-muted">{orders}</dd>
+          <dd className="mt-0.5 text-sm text-muted">{orders}</dd>
         </div>
       </dl>
     </aside>

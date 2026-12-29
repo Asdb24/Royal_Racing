@@ -7,11 +7,11 @@ import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types'
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import type { AdminSettingsSnapshot } from '@/modules/admin';
-import { SubmitButton } from '@/ui/account/submit-button';
-import { buttonClasses } from '@/ui/button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
 import { KeepEarlyInput } from '@/ui/keep-early-input';
+import { AdminStaleBox } from './admin-stale-box';
+import { AdminSubmitButton } from './admin-submit-button';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
 interface NumericFieldSpec {
@@ -53,11 +53,16 @@ export function SettingsForm({ initial }: { initial: AdminSettingsSnapshot }) {
   const t = useTranslations('admin.settings');
   const tShared = useTranslations('admin.shared');
   const [state, formAction] = useActionState(saveSettingsAction, INITIAL_ADMIN_ACTION_STATE);
-  const [values, setValues] = useState<Record<string, string>>(
-    () => state.values ?? initialFormValues(initial),
-  );
+  const [values, setValues] = useState<Record<string, string>>(() => ({
+    ...initialFormValues(initial),
+    ...(state.values ?? {}),
+  }));
   const summaryRef = useAdminFormFocus(state);
   const currentVersion = Math.max(initial.version, state.version ?? 0);
+  const fieldLabels: Record<string, string> = {};
+  for (const spec of [...HOLD_FIELDS, ...REFUND_FIELDS]) {
+    fieldLabels[spec.id] = t(spec.labelKey as 'holdMinutesLabel');
+  }
 
   const renderField = (spec: NumericFieldSpec) => {
     const error = state.fieldErrors[spec.id];
@@ -101,18 +106,18 @@ export function SettingsForm({ initial }: { initial: AdminSettingsSnapshot }) {
         title={tShared('errorSummaryTitle')}
         errors={state.errors}
         summaryRef={summaryRef}
+        fieldLabels={fieldLabels}
       />
       <FormStatusBanner message={state.status === 'success' ? state.message : undefined} />
 
       {state.stale ? (
-        <div>
-          <a
-            href={localizedPath(locale as Locale, '/admin/settings')}
-            className={buttonClasses('quiet')}
-          >
-            {tShared('reloadPage')}
-          </a>
-        </div>
+        <AdminStaleBox
+          heading={tShared('staleHeading')}
+          body={tShared('staleBody')}
+          latestValues={state.latestValues}
+          reloadHref={localizedPath(locale as Locale, '/admin/settings')}
+          reloadLabel={tShared('reloadPage')}
+        />
       ) : null}
 
       <p className="text-base text-muted">{tShared('requiredHint')}</p>
@@ -137,7 +142,7 @@ export function SettingsForm({ initial }: { initial: AdminSettingsSnapshot }) {
       </section>
 
       <div className="pt-2">
-        <SubmitButton label={t('saveButton')} pendingLabel={tShared('working')} />
+        <AdminSubmitButton label={t('saveButton')} pendingLabel={tShared('working')} />
       </div>
     </form>
   );
