@@ -1,6 +1,6 @@
-import en from '../../messages/en/common.json';
-import ja from '../../messages/ja/common.json';
-import vi from '../../messages/vi/common.json';
+import en from '../../messages/en/common.json' with { type: 'json' };
+import ja from '../../messages/ja/common.json' with { type: 'json' };
+import vi from '../../messages/vi/common.json' with { type: 'json' };
 
 export type StandCode = 'bend' | 'main' | 'finish' | 'standing';
 export type TrackDirection = 'left' | 'right' | 'straight';

@@ -26,6 +26,7 @@ for (const { path, heading, retry } of PAGES) {
     site.cutDatabase();
     await page.goto(site.url + path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading, { timeout: 15_000 });
+    await expect(page).toHaveTitle(/Royal Racing/);
     await expect(page.getByRole('banner')).toBeVisible();
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag2aaa', 'wcag21aa', 'wcag22aa'])
@@ -36,5 +37,6 @@ for (const { path, heading, retry } of PAGES) {
     await page.getByRole('button', { name: retry }).click();
     await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(heading, { timeout: 15_000 });
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page).not.toHaveTitle(new RegExp(heading));
   });
 }

@@ -33,12 +33,8 @@ async function waitUntilReady(url: string, server: ChildProcess): Promise<void> 
   throw new Error('The second site did not start');
 }
 
-/**
- * A second copy of the built site behind its own database connection, so one
- * test can lose the database while the others keep theirs.
- */
-export async function startSiteWithSwitch(): Promise<SiteWithSwitch> {
-  const target = new URL(process.env.DATABASE_URL!);
+/** Passes database traffic through until it is cut. */
+function createRelay(target: URL) {
   const open = new Set<net.Socket>();
   let connected = true;
   const relay = net.createServer((client) => {
@@ -59,9 +55,28 @@ export async function startSiteWithSwitch(): Promise<SiteWithSwitch> {
     client.pipe(upstream).pipe(client);
   });
 
+  return {
+    server: relay,
+    cut() {
+      connected = false;
+      for (const socket of open) socket.destroy();
+    },
+    restore() {
+      connected = true;
+    },
+  };
+}
+
+/**
+ * A second copy of the built site behind its own database connection, so one
+ * test can lose the database while the others keep theirs.
+ */
+export async function startSiteWithSwitch(): Promise<SiteWithSwitch> {
+  const target = new URL(process.env.DATABASE_URL!);
+  const relay = createRelay(target);
   const databaseUrl = new URL(target);
   databaseUrl.hostname = '127.0.0.1';
-  databaseUrl.port = String(await listen(relay));
+  databaseUrl.port = String(await listen(relay.server));
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
   const server = spawn(process.execPath, [path.resolve('.next/standalone/server.js')], {
@@ -79,8 +94,8 @@ export async function startSiteWithSwitch(): Promise<SiteWithSwitch> {
   const stop = async () => {
     const exited = new Promise((resolve) => server.once('exit', resolve));
     if (server.exitCode === null && server.kill()) await exited;
-    for (const socket of open) socket.destroy();
-    await new Promise((resolve) => relay.close(resolve));
+    relay.cut();
+    await new Promise((resolve) => relay.server.close(resolve));
   };
   try {
     await waitUntilReady(url, server);
@@ -90,13 +105,8 @@ export async function startSiteWithSwitch(): Promise<SiteWithSwitch> {
   }
   return {
     url,
-    cutDatabase() {
-      connected = false;
-      for (const socket of open) socket.destroy();
-    },
-    restoreDatabase() {
-      connected = true;
-    },
+    cutDatabase: relay.cut,
+    restoreDatabase: relay.restore,
     stop,
   };
 }
