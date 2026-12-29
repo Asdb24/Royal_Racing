@@ -45,6 +45,10 @@ describe('shared component 16px font floor', () => {
     expect(source).not.toMatch(/text-\[0\.(?:[0-7]\d*|8[0-8]\d*)(?:rem|em)\]/);
   });
 
+  it.each(['xs', 'sm'])('text-%s never renders below 16px', (size) => {
+    expect(readRel('src/app/styles/tokens.css')).toMatch(new RegExp(`--text-${size}: max\\(16px, `));
+  });
+
   it('base.css keeps .rr-term-popover font-size >= 16px', () => {
     const baseCss = readRel('src/app/styles/base.css');
     const block = baseCss.match(/\.rr-term-popover\s*\{[^}]*\}/)?.[0] ?? '';
