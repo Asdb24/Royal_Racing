@@ -168,7 +168,7 @@ export function getDatasetMeta(type: ImportDatasetType): DatasetMeta {
 export function resolveDatasetFilename(type: ImportDatasetType, season?: number): string {
   const meta = getDatasetMeta(type);
   if (meta.requiresSeason) {
-    return `seasons/${season ?? 2028}/${type}.csv`;
+    return season === undefined ? `${type}.csv` : `seasons/${season}/${type}.csv`;
   }
   if (type === 'venue-events-jp') return 'venue-events.csv';
   if (type === 'venue-events-us') return 'venue-events-us.csv';

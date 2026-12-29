@@ -1,29 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
 import type { CheckInAuthError, CheckInOutcome } from '@/modules/gate';
-import { resolveProperName } from '@/ui/proper-name';
+import { ProperName } from '@/ui/proper-name';
+import { formatGateTime } from './gate-helpers';
 import { GateResultIcon } from './gate-icons';
 import type { GateNetworkError } from './types';
-
-const INTL_LOCALES: Record<Locale, string> = { en: 'en-US', ja: 'ja-JP', vi: 'vi-VN' };
-
-function formatGateTime(value: Date | string, locale: Locale, timeZone: string): string {
-  const date = value instanceof Date ? value : new Date(value);
-  try {
-    const formatted = new Intl.DateTimeFormat(INTL_LOCALES[locale], {
-      dateStyle: 'medium',
-      timeStyle: 'medium',
-      timeZone,
-    }).format(date);
-    return `${formatted} (${timeZone})`;
-  } catch {
-    return date.toISOString();
-  }
-}
 
 type ResultKind = 'ADMITTED' | 'ALREADY_USED' | 'WRONG_DAY' | 'INVALID' | 'NETWORK_ERROR' | 'AUTH_ERROR';
 
@@ -41,7 +26,7 @@ function actionBtnClasses(kind: 'WRONG_DAY' | 'OTHER'): string {
   return 'inline-flex min-h-[52px] w-full items-center justify-center rounded-[6px] border-2 border-paper bg-paper px-6 text-[1.125rem] font-semibold text-ink hover:bg-mist focus-visible:outline-paper';
 }
 
-function DetailRow({ label, value, valueLang }: { label: string; value: string; valueLang?: string }) {
+function DetailRow({ label, value, valueLang }: { label: string; value: ReactNode; valueLang?: string }) {
   return (
     <div className="flex flex-col gap-0.5 border-b border-current/25 py-2 min-[400px]:flex-row min-[400px]:items-baseline min-[400px]:justify-between min-[400px]:gap-4">
       <dt className="text-base">{label}</dt>
@@ -65,6 +50,8 @@ function ResultDetails({
 }) {
   const t = useTranslations('gate');
   const locale = useLocale() as Locale;
+  const formatTime = (val: Date | string) =>
+    formatGateTime(val, locale, venueTimezone, (time) => t('result.fields.viewerTime', { time }));
   if (networkError) return <p className="text-[1.125rem] font-medium leading-snug">{t('result.networkError.warning')}</p>;
   if (authError) return <p className="text-[1.125rem] font-medium leading-snug">{t(`result.authError.${authError}`)}</p>;
   if (!outcome) return null;
@@ -77,7 +64,7 @@ function ResultDetails({
           <DetailRow label={t('result.fields.seat')} value={outcome.ticket.seatLabel ?? t('result.fields.generalAdmission')} />
           <DetailRow label={t('result.fields.code')} value={outcome.ticket.code} />
           <DetailRow label={t('result.fields.gate')} value={outcome.gate || gateName} />
-          <DetailRow label={t('result.fields.checkedInAt')} value={formatGateTime(outcome.checkedInAt, locale, venueTimezone)} />
+          <DetailRow label={t('result.fields.checkedInAt')} value={formatTime(outcome.checkedInAt)} />
         </dl>
       </>
     );
@@ -91,20 +78,22 @@ function ResultDetails({
           <DetailRow label={t('result.alreadyUsed.previousGate')} value={outcome.previousGate ?? t('result.alreadyUsed.unknown')} />
           <DetailRow
             label={t('result.alreadyUsed.previousTime')}
-            value={outcome.previousCheckedInAt ? formatGateTime(outcome.previousCheckedInAt, locale, venueTimezone) : t('result.alreadyUsed.unknown')}
+            value={outcome.previousCheckedInAt ? formatTime(outcome.previousCheckedInAt) : t('result.alreadyUsed.unknown')}
           />
         </dl>
       </>
     );
   }
   if (outcome.status === 'WRONG_DAY') {
-    const venue = resolveProperName({ nameEn: outcome.ticket.venueNameEn, nameJa: outcome.ticket.venueNameJa, locale });
     return (
       <>
         <p className="text-[1.125rem] font-medium leading-snug">{t('result.wrongDay.description')}</p>
         <dl className="flex flex-col border-t border-current/25">
           <DetailRow label={t('result.fields.code')} value={outcome.ticket.code} />
-          <DetailRow label={t('result.wrongDay.ticketVenue')} value={venue.primary} valueLang={venue.primaryLang} />
+          <DetailRow
+            label={t('result.wrongDay.ticketVenue')}
+            value={<ProperName nameEn={outcome.ticket.venueNameEn} nameJa={outcome.ticket.venueNameJa} locale={locale} />}
+          />
           <DetailRow label={t('result.wrongDay.ticketDate')} value={formatShortDate(outcome.ticket.onDate, locale)} />
         </dl>
       </>
@@ -147,16 +136,36 @@ function trapOverlayFocus(event: KeyboardEvent, container: HTMLElement | null): 
 }
 
 export function GateResultOverlay({
-  outcome, authError, networkError, gateName, venueTimezone, mode, resetHref, retrying, onDismiss, onRetry,
+  outcome, authError, networkError, gateName, venueTimezone, mode, resetHref, retrying, summaryText, onDismiss, onRetry,
 }: {
   outcome: CheckInOutcome | null; authError: CheckInAuthError | null; networkError: GateNetworkError | null;
   gateName: string; venueTimezone: string; mode: 'overlay' | 'inline'; resetHref: string; retrying: boolean;
-  onDismiss: () => void; onRetry: () => void;
+  summaryText?: string; onDismiss: () => void; onRetry: () => void;
 }) {
   const t = useTranslations('gate');
-  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const kind: ResultKind | null = networkError ? 'NETWORK_ERROR' : authError ? 'AUTH_ERROR' : outcome?.status ?? null;
+  const isOpen = kind !== null;
+
+  useEffect(() => {
+    if (mode !== 'overlay' || !isOpen) return;
+    const dialog = dialogRef.current;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+      dialog.showModal();
+    }
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      if (dialog && dialog.open && typeof dialog.close === 'function') {
+        dialog.close();
+      }
+    };
+  }, [mode, isOpen]);
 
   useEffect(() => {
     if (mode !== 'overlay' || !kind) return;
@@ -170,7 +179,7 @@ export function GateResultOverlay({
         event.preventDefault();
         onDismiss();
       } else {
-        trapOverlayFocus(event, overlayRef.current);
+        trapOverlayFocus(event, dialogRef.current);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -178,13 +187,12 @@ export function GateResultOverlay({
   }, [kind, mode, onDismiss]);
 
   if (!kind) return null;
-  const wrapperCls = mode === 'overlay'
-    ? `fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto p-5 min-[520px]:p-8 ${panelClasses(kind)}`
-    : `flex w-full flex-col gap-5 rounded-[6px] p-5 ${panelClasses(kind)}`;
   const btnStyle = kind === 'WRONG_DAY' ? 'WRONG_DAY' : 'OTHER';
-
-  return (
-    <div ref={overlayRef} role={mode === 'overlay' ? 'dialog' : 'region'} aria-modal={mode === 'overlay' ? true : undefined} aria-labelledby="gate-result-heading" className={wrapperCls}>
+  const body = (
+    <>
+      {mode === 'overlay' && summaryText ? (
+        <p id="gate-result-summary" className="sr-only">{summaryText}</p>
+      ) : null}
       <div className="mx-auto flex w-full max-w-[520px] min-w-0 flex-col gap-5">
         <div className="flex items-center gap-4">
           <GateResultIcon kind={kind} />
@@ -208,6 +216,33 @@ export function GateResultOverlay({
           <a href={resetHref} className={actionBtnClasses(btnStyle)}>{t('result.next')}</a>
         )}
       </div>
+    </>
+  );
+
+  if (mode === 'overlay') {
+    return (
+      <dialog
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-result-heading"
+        aria-describedby={summaryText ? 'gate-result-summary' : undefined}
+        onCancel={(event) => {
+          event.preventDefault();
+          onDismiss();
+        }}
+        className={`inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto p-0 backdrop:bg-ink/80 ${panelClasses(kind)}`}
+      >
+        <div className="flex min-h-full flex-col justify-between p-5 min-[520px]:p-8">
+          {body}
+        </div>
+      </dialog>
+    );
+  }
+
+  return (
+    <div role="region" aria-labelledby="gate-result-heading" className={`flex w-full flex-col gap-5 rounded-[6px] p-5 ${panelClasses(kind)}`}>
+      {body}
     </div>
   );
 }

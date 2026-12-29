@@ -7,6 +7,7 @@ export {
 export {
   createAdminVenueEvent,
   getAdminVenueEvent,
+  parsePositivePgInt4,
   updateAdminVenueEvent,
 } from './venue-events';
 export {

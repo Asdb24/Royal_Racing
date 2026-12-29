@@ -33,7 +33,9 @@ export default async function GatePage({
   ]);
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   const slug = firstParam(sp.day).trim();
-  const gateName = firstParam(sp.gate).trim().slice(0, 64);
+  const rawGate = firstParam(sp.gate);
+  const gateName = rawGate.trim().slice(0, 64);
+  const invalidGateWarning = sp.gate !== undefined && gateName.length === 0;
 
   if (slug && gateName) {
     const statsRes = await getGateRaceDayStats(db(), viewer, slug);
@@ -66,6 +68,7 @@ export default async function GatePage({
       selectedSlug={slug}
       selectedGate={gateName}
       closedWarning={closedWarning}
+      invalidGateWarning={invalidGateWarning}
     />
   );
 }

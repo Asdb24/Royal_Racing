@@ -10,11 +10,13 @@ export function GateShiftPicker({
   selectedSlug,
   selectedGate,
   closedWarning,
+  invalidGateWarning = false,
 }: {
   openDays: OpenGateRaceDay[];
   selectedSlug: string;
   selectedGate: string;
   closedWarning: boolean;
+  invalidGateWarning?: boolean;
 }) {
   const t = useTranslations('gate');
   const locale = useLocale() as Locale;
@@ -26,7 +28,7 @@ export function GateShiftPicker({
   ];
   const defaultDaySlug =
     openDays.find((d) => d.slug === selectedSlug)?.slug ?? openDays[0]?.slug ?? '';
-  const defaultGate = selectedGate.trim() || presets[0]!;
+  const defaultGate = invalidGateWarning ? '' : selectedGate.trim() || presets[0]!;
 
   return (
     <div className="mx-auto flex w-full max-w-[520px] min-w-0 flex-col gap-6">
@@ -95,9 +97,36 @@ export function GateShiftPicker({
               maxLength={64}
               list="gate-presets"
               required
-              aria-describedby="gate-shift-presets-hint"
-              className="min-h-[48px] w-full min-w-0 rounded-[6px] border border-ink bg-paper px-3 text-base text-ink placeholder:text-muted"
+              pattern=".*\S.*"
+              aria-invalid={invalidGateWarning || undefined}
+              aria-describedby={
+                invalidGateWarning
+                  ? 'gate-shift-name-error gate-shift-presets-hint'
+                  : 'gate-shift-presets-hint'
+              }
+              className={`min-h-[48px] w-full min-w-0 rounded-[6px] bg-paper px-3 text-base text-ink placeholder:text-muted ${
+                invalidGateWarning ? 'border-2 border-finish' : 'border border-ink'
+              }`}
             />
+            {invalidGateWarning ? (
+              <p
+                id="gate-shift-name-error"
+                role="alert"
+                className="mt-0.5 flex items-start gap-1.5 text-[max(16px,0.9rem)] font-medium text-finish"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  className="mt-[0.18em] h-4 w-4 shrink-0 fill-none stroke-current"
+                  strokeWidth="1.75"
+                >
+                  <path d="M8 2 1.5 13.5h13L8 2Z" strokeLinejoin="round" />
+                  <path d="M8 6v4" strokeLinecap="round" />
+                  <circle cx="8" cy="11.7" r="0.6" className="fill-current stroke-none" />
+                </svg>
+                <span>{t('result.authError.INVALID_GATE')}</span>
+              </p>
+            ) : null}
             <datalist id="gate-presets">
               {presets.map((preset) => (
                 <option key={preset} value={preset} />

@@ -2,6 +2,68 @@ import type { FieldIssue, VenueTransitionIssue } from '@/modules/admin';
 
 export type AdminTranslator = (key: string, values?: Record<string, string | number>) => string;
 
+const OPTION_KEY_MAP: Readonly<Record<string, string>> = {
+  JP: 'options.country.JP',
+  US: 'options.country.US',
+  dirt: 'options.surface.dirt',
+  turf: 'options.surface.turf',
+  synthetic: 'options.surface.synthetic',
+  jump: 'options.surface.jump',
+  left: 'options.direction.left',
+  right: 'options.direction.right',
+  straight: 'options.direction.straight',
+  gallop: 'options.discipline.gallop',
+  harness: 'options.discipline.harness',
+  banei: 'options.discipline.banei',
+  active: 'options.venueStatus.active',
+  seasonal: 'options.venueStatus.seasonal',
+  suspended: 'options.venueStatus.suspended',
+  closed: 'options.venueStatus.closed',
+  founding: 'options.eventKind.founding',
+  record: 'options.eventKind.record',
+  victory: 'options.eventKind.victory',
+  shock: 'options.eventKind.shock',
+  building: 'options.eventKind.building',
+  horse: 'options.sex.horse',
+  mare: 'options.sex.mare',
+  gelding: 'options.sex.gelding',
+  chevron: 'options.silk.chevron',
+  hoop: 'options.silk.hoop',
+  diamond: 'options.silk.diamond',
+  spot: 'options.silk.spot',
+  JRA: 'options.organiser.JRA',
+  NAR: 'options.organiser.NAR',
+  true: 'options.bool.yes',
+  false: 'options.bool.no',
+};
+
+export function translateCountry(code: string, tContent: AdminTranslator): string {
+  const trimmed = code.trim();
+  if (trimmed === 'JP') return tContent('options.country.JP');
+  if (trimmed === 'US') return tContent('options.country.US');
+  return trimmed;
+}
+
+export function translateOptionToken(token: string, tContent: AdminTranslator): string {
+  const trimmed = token.trim();
+  if (Object.hasOwn(OPTION_KEY_MAP, trimmed)) {
+    return tContent(OPTION_KEY_MAP[trimmed]!);
+  }
+  return trimmed;
+}
+
+export function translateOptionList(raw: string, tContent: AdminTranslator): string {
+  const tokens = raw.split(/[,;]/).map((part) => part.trim()).filter((part) => part.length > 0);
+  if (tokens.length === 0) return raw.trim();
+  const isOrganiserList = tokens.includes('JRA') || tokens.includes('NAR');
+  return tokens
+    .map((tok) => {
+      if (isOrganiserList && tok === 'US') return tContent('options.organiser.US');
+      return translateOptionToken(tok, tContent);
+    })
+    .join(', ');
+}
+
 export function formatFieldIssue(issue: FieldIssue, tContent: AdminTranslator): string {
   switch (issue.code) {
     case 'SLUG_FORMAT': return tContent('validation.SLUG_FORMAT');
@@ -18,10 +80,17 @@ export function formatFieldIssue(issue: FieldIssue, tContent: AdminTranslator): 
     case 'INTEGER_OUT_OF_RANGE': return tContent('validation.INTEGER_OUT_OF_RANGE', { min: issue.min, max: issue.max });
     case 'INVALID_OPTIONAL_POSITIVE_INT': return tContent('validation.INVALID_OPTIONAL_POSITIVE_INT', { max: issue.max });
     case 'INVALID_TIME': return tContent('validation.INVALID_TIME');
-    case 'EMPTY_LIST': return tContent('validation.EMPTY_LIST', { allowed: issue.allowed });
-    case 'INVALID_LIST_VALUE': return tContent('validation.INVALID_LIST_VALUE', { value: issue.value, allowed: issue.allowed });
-    case 'DUPLICATE_LIST_VALUE': return tContent('validation.DUPLICATE_LIST_VALUE', { value: issue.value });
-    case 'INVALID_OPTION': return tContent('validation.INVALID_OPTION', { allowed: issue.allowed });
+    case 'EMPTY_LIST':
+      return tContent('validation.EMPTY_LIST', { allowed: translateOptionList(issue.allowed, tContent) });
+    case 'INVALID_LIST_VALUE':
+      return tContent('validation.INVALID_LIST_VALUE', {
+        value: translateOptionToken(issue.value, tContent),
+        allowed: translateOptionList(issue.allowed, tContent),
+      });
+    case 'DUPLICATE_LIST_VALUE':
+      return tContent('validation.DUPLICATE_LIST_VALUE', { value: translateOptionToken(issue.value, tContent) });
+    case 'INVALID_OPTION':
+      return tContent('validation.INVALID_OPTION', { allowed: translateOptionList(issue.allowed, tContent) });
     case 'OBSTACLE_SURFACE_MISMATCH': return tContent('validation.OBSTACLE_SURFACE_MISMATCH');
     case 'INVALID_HEX_COLOR': return tContent('validation.INVALID_HEX_COLOR');
     case 'WINS_EXCEEDS_STARTS': return tContent('validation.WINS_EXCEEDS_STARTS');
@@ -44,8 +113,8 @@ export function formatVenueTransitionIssue(issue: VenueTransitionIssue, tContent
       });
     case 'VENUE_COUNTRY_HAS_PRICED_STANDS':
       return tContent('transitions.VENUE_COUNTRY_HAS_PRICED_STANDS', {
-        from: issue.fromCountry,
-        to: issue.toCountry,
+        from: translateCountry(issue.fromCountry, tContent),
+        to: translateCountry(issue.toCountry, tContent),
         count: issue.count,
       });
   }

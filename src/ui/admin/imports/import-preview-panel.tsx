@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ImportPreviewResult } from '@/modules/admin';
 import { SubmitButton } from '@/ui/account/submit-button';
@@ -5,14 +8,52 @@ import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { CollapsiblePanel } from '../collapsible-panel';
 import { ImportErrorList } from './import-error-list';
 
+function RetireConfirmField({
+  missingCount,
+  error,
+  defaultValue,
+}: {
+  missingCount: number;
+  error?: string;
+  defaultValue?: string;
+}) {
+  const t = useTranslations('admin.import');
+  const [value, setValue] = useState(defaultValue ?? '');
+
+  return (
+    <Field
+      id="import-retire-confirm"
+      label={t('retireConfirmLabel', { count: missingCount })}
+      hint={t('retireConfirmHint', { count: missingCount })}
+      error={error}
+      required
+    >
+      <input
+        id="import-retire-confirm"
+        name="confirmRetireCount"
+        type="text"
+        inputMode="numeric"
+        required
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={fieldDescribedBy('import-retire-confirm', { hasHint: true, hasError: Boolean(error) })}
+        className={`${inputClasses(Boolean(error))} max-w-[12rem] text-base tabular-nums`}
+      />
+    </Field>
+  );
+}
+
 export function ImportPreviewPanel({
   preview,
   commitAction,
   retireConfirmError,
+  retireConfirmDefaultValue,
 }: {
   preview: ImportPreviewResult;
   commitAction: (payload: FormData) => void;
   retireConfirmError?: string;
+  retireConfirmDefaultValue?: string;
 }) {
   const locale = useLocale();
   const t = useTranslations('admin.import');
@@ -25,7 +66,7 @@ export function ImportPreviewPanel({
   return (
     <section aria-labelledby="import-preview-heading" className="flex flex-col gap-6 border-t border-rule pt-6">
       <div className="space-y-2">
-        <h2 id="import-preview-heading" className="text-[1.4rem] font-semibold text-ink">
+        <h2 id="import-preview-heading" tabIndex={-1} className="text-[1.4rem] font-semibold text-ink focus-visible:outline-[3px] focus-visible:outline-ink">
           {t('step2Heading')}
         </h2>
         <p className="rr-prose text-base text-muted">{t('step2Intro', { dataset: datasetDisplay })}</p>
@@ -41,7 +82,9 @@ export function ImportPreviewPanel({
 
       {hasBlockingMissing ? (
         <div role="alert" className="rounded-[6px] border-2 border-finish bg-surface p-4 text-base text-ink">
-          <p className="font-semibold text-finish">{t('missingBlockedHeading', { count: preview.summary.missing.length })}</p>
+          <p id="import-missing-blocked-heading" tabIndex={-1} className="font-semibold text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
+            {t('missingBlockedHeading', { count: preview.summary.missing.length })}
+          </p>
           <p className="mt-1">{t('missingBlockedBody')}</p>
           <ul className="mt-2 list-disc pl-6 text-muted">
             {preview.summary.missing.slice(0, 20).map((key) => <li key={key} dir="auto">{key}</li>)}
@@ -81,24 +124,12 @@ export function ImportPreviewPanel({
             {t('hashLabel')}: <span className="font-mono">{preview.contentHash.slice(0, 16)}</span>
           </p>
           {needsRetireConfirm ? (
-            <Field
-              id="import-retire-confirm"
-              label={t('retireConfirmLabel', { count: preview.summary.missing.length })}
-              hint={t('retireConfirmHint', { count: preview.summary.missing.length })}
+            <RetireConfirmField
+              key={preview.previewToken}
+              missingCount={preview.summary.missing.length}
               error={retireConfirmError}
-              required
-            >
-              <input
-                id="import-retire-confirm"
-                name="confirmRetireCount"
-                type="text"
-                inputMode="numeric"
-                required
-                aria-invalid={retireConfirmError ? true : undefined}
-                aria-describedby={fieldDescribedBy('import-retire-confirm', { hasHint: true, hasError: Boolean(retireConfirmError) })}
-                className={`${inputClasses(Boolean(retireConfirmError))} max-w-[12rem] text-base tabular-nums`}
-              />
-            </Field>
+              defaultValue={retireConfirmDefaultValue}
+            />
           ) : null}
           <div>
             <SubmitButton label={t('commitButton')} pendingLabel={tShared('working')} variant="primary" />

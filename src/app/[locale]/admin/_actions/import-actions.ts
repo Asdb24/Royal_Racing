@@ -13,7 +13,7 @@ import {
   MAX_IMPORT_BYTES,
   previewCsvImport,
 } from '@/modules/admin';
-import type { ImportActionState } from './import-action-state';
+import type { ImportActionState, ImportSubmittedValues } from './import-action-state';
 import { readAdminFormString, readAdminLocale } from './types';
 import { readActionViewer } from './viewer';
 
@@ -32,6 +32,22 @@ function formatCommitDatasetLabel(
   return season ? `${label} (${season})` : label;
 }
 
+function previewErrorState(
+  prev: ImportActionState,
+  message: string,
+  values: ImportSubmittedValues,
+  fieldErrors?: Record<string, string>,
+): ImportActionState {
+  return {
+    attemptId: prev.attemptId + 1,
+    updatedAt: Date.now(),
+    phase: 'error',
+    message,
+    fieldErrors,
+    values,
+  };
+}
+
 export async function previewImportAction(
   prev: ImportActionState,
   formData: FormData,
@@ -42,42 +58,34 @@ export async function previewImportAction(
   const viewer = await readActionViewer();
 
   const datasetType = readAdminFormString(formData, 'datasetType').trim();
-  const season = parseSeason(readAdminFormString(formData, 'season'));
+  const rawSeason = readAdminFormString(formData, 'season');
+  const season = parseSeason(rawSeason);
   const retireMissing = formData.get('retireMissing') === 'true' || formData.get('retireMissing') === 'on';
   const overwriteAdminEdits = formData.get('overwriteAdminEdits') === 'true' || formData.get('overwriteAdminEdits') === 'on';
+  const submitted: ImportSubmittedValues = { datasetType, season: rawSeason, retireMissing, overwriteAdminEdits };
   const fileEntry = formData.get('file');
 
   if (!(fileEntry instanceof File) || fileEntry.size === 0) {
-    return { attemptId: prev.attemptId + 1, updatedAt: Date.now(), phase: 'error', message: t('errors.FILE_REQUIRED'), fieldErrors: { 'import-file': t('errors.FILE_REQUIRED') } };
+    const msg = t('errors.FILE_REQUIRED');
+    return previewErrorState(prev, msg, submitted, { 'import-file': msg });
   }
   if (fileEntry.size > MAX_IMPORT_BYTES) {
-    return { attemptId: prev.attemptId + 1, updatedAt: Date.now(), phase: 'error', message: t('errors.FILE_TOO_LARGE'), fieldErrors: { 'import-file': t('errors.FILE_TOO_LARGE') } };
+    const msg = t('errors.FILE_TOO_LARGE');
+    return previewErrorState(prev, msg, submitted, { 'import-file': msg });
   }
 
   const bytes = new Uint8Array(await fileEntry.arrayBuffer());
   const result = await previewCsvImport(db(), viewer, {
-    datasetType,
-    season,
-    originalFilename: fileEntry.name,
-    bytes,
-    retireMissing,
-    overwriteAdminEdits,
+    datasetType, season, originalFilename: fileEntry.name, bytes, retireMissing, overwriteAdminEdits,
   });
 
   if (!result.ok) {
-    const msg =
-      result.error === 'UNAUTHENTICATED'
-        ? tShared('unauthenticated')
-        : result.error === 'FORBIDDEN'
-          ? tShared('unauthorized')
-          : t(`errors.${result.error}`);
-    return {
-      attemptId: prev.attemptId + 1,
-      updatedAt: Date.now(),
-      phase: 'error',
-      message: msg,
-      fieldErrors: result.error === 'INVALID_SEASON' ? { 'import-season': msg } : undefined,
-    };
+    const msg = result.error === 'UNAUTHENTICATED'
+      ? tShared('unauthenticated')
+      : result.error === 'FORBIDDEN'
+        ? tShared('unauthorized')
+        : t(`errors.${result.error}`);
+    return previewErrorState(prev, msg, submitted, result.error === 'INVALID_SEASON' ? { 'import-season': msg } : undefined);
   }
 
   return {
@@ -86,6 +94,7 @@ export async function previewImportAction(
     phase: 'previewed',
     preview: result.value,
     message: result.value.canCommit ? t('previewReady') : t('previewBlocked'),
+    values: submitted,
   };
 }
 
@@ -128,6 +137,7 @@ export async function commitImportAction(
       message: formatted.message,
       fieldErrors: formatted.fieldErrors,
       preview: fallbackPreview,
+      values: { confirmRetireCount: rawConfirm },
     };
   }
 
