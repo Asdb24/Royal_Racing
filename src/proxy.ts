@@ -120,7 +120,7 @@ function safeRedirect(request: NextRequest, targetPath: string, nonce: string): 
       nonce,
     );
   }
-  return applySecurityHeaders(NextResponse.redirect(target, 308), nonce);
+  return applySecurityHeaders(NextResponse.redirect(target, 308), nonce, stripLocalePrefix(targetPath));
 }
 
 export default async function proxy(request: NextRequest) {
@@ -172,6 +172,7 @@ export default async function proxy(request: NextRequest) {
         request: { headers: request.headers },
       }),
       nonce,
+      strippedPathname,
     );
   }
 

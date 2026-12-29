@@ -1,8 +1,8 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { raceDays, settings } from '@/db/schema';
-import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
-import { DEFAULT_REFUND_POLICY, type RefundPolicy } from '@/modules/tickets';
+import { raceDays } from '@/db/schema';
+import { loadDefaultRefundPolicy, resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
+import type { RefundPolicy } from '@/modules/tickets';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import type { LoadedSeasonFile } from './types';
 import type { VenueRecord } from './venues';
@@ -85,29 +85,6 @@ export function aggregateRaceDays(
   return dayAgg;
 }
 
-function parsePolicySetting(raw: unknown): RefundPolicy {
-  const c = typeof raw === 'object' && raw !== null ? (raw as Partial<RefundPolicy>) : null;
-  if (
-    c &&
-    typeof c.fullBeforeHours === 'number' &&
-    typeof c.partialBeforeHours === 'number' &&
-    typeof c.partialBps === 'number' &&
-    c.fullBeforeHours >= c.partialBeforeHours &&
-    c.partialBeforeHours >= 0 &&
-    Number.isInteger(c.partialBps) &&
-    c.partialBps >= 0 &&
-    c.partialBps <= 10_000
-  ) {
-    return { fullBeforeHours: c.fullBeforeHours, partialBeforeHours: c.partialBeforeHours, partialBps: c.partialBps };
-  }
-  return DEFAULT_REFUND_POLICY;
-}
-
-async function loadRefundPolicySetting(tx: Db): Promise<RefundPolicy> {
-  const [row] = await tx.select({ value: settings.value }).from(settings).where(eq(settings.key, 'refund_policy'));
-  return parsePolicySetting(row?.value);
-}
-
 function buildRaceDayValues(agg: RaceDayAggregate, refundPolicy: RefundPolicy) {
   const defaultTime = defaultOpeningTime(agg.country);
   const candidates = [sqlLocalTimestamp(agg.onDate, defaultTime, agg.timezone)];
@@ -175,7 +152,7 @@ export async function upsertRaceDays(
     return raceDayIdByKey;
   }
 
-  const refundPolicy = await loadRefundPolicySetting(tx);
+  const refundPolicy = await loadDefaultRefundPolicy(tx);
   const venueSlugById = new Map<number, string>();
   const dayEntries = [...dayAgg.entries()];
   const normalEntries: [string, RaceDayAggregate][] = [];

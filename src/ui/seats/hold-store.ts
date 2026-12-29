@@ -17,6 +17,20 @@ export function latestHold(): HoldSnapshot | null {
   return latest;
 }
 
+/**
+ * Names what happened to an order after its page was drawn, or null when nothing did.
+ * Every further change gets another name, so the page knows that it has to look again.
+ */
+export function changedSinceRender(
+  newest: HoldSnapshot | null,
+  rendered: { orderCode: string; expiresAt: string; renderedAt: string },
+): string | null {
+  if (!newest || newest.serverTime <= rendered.renderedAt) return null;
+  if (!newest.order) return 'released';
+  const { code, expiresAt } = newest.order;
+  return code === rendered.orderCode && expiresAt === rendered.expiresAt ? null : `${code}|${expiresAt}`;
+}
+
 /** Answers can arrive out of order, so the server's own time decides which one is newer. */
 export function offerHold(next: HoldSnapshot): boolean {
   if (!next.serverTime || (latest && next.serverTime < latest.serverTime)) return false;

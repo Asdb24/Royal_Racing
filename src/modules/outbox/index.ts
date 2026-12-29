@@ -14,6 +14,7 @@ export {
   runJobs,
   type RunJobsDeps,
 } from './jobs';
+export { archivedGatewayRefs } from './refund-refs';
 export {
   OUTBOX_LEASE_MINUTES,
   OUTBOX_MAX_ATTEMPTS,

@@ -7,7 +7,7 @@ import type { VenueRow } from './rows';
 import { ensureStandSeats } from './stand-seats';
 
 export {
-  assertNoFutureOnSaleDays,
+  assertNoFutureOpenDays,
   validateVenueTransitions,
   type VenueTransitionSeasonCtx,
 } from './venue-transitions';

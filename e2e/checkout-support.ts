@@ -69,7 +69,7 @@ export async function createVerifiedUserViaAuth(
   return { id, email, password, name };
 }
 
-/** Each parallel worker sells its own race day, so specs never take each other's seats. */
+/** The days are shared out between the parallel workers by id, so specs never take each other's seats. */
 export async function findOpenRaceDay(
   pool: pg.Pool,
   currency: 'USD' | 'JPY',
@@ -91,10 +91,11 @@ export async function findOpenRaceDay(
       AND v.currency = $1
       AND st.kind = 'reserved'
       AND rd.first_race_at > now() + ($2 || ' days')::interval
-    ORDER BY rds.price_minor = max(rds.price_minor) OVER (PARTITION BY rd.id) DESC, rd.first_race_at ASC
-    LIMIT 1 OFFSET $3
+      AND rd.id % $3::int = $4::int
+    ORDER BY rds.price_minor = max(rds.price_minor) OVER (PARTITION BY rd.id) DESC, rd.first_race_at ASC, rd.id ASC
+    LIMIT 1
     `,
-    [currency, minDaysAhead, test.info().parallelIndex],
+    [currency, minDaysAhead, test.info().config.workers, test.info().parallelIndex],
   );
   const row = dayRes.rows[0];
   if (!row) throw new Error(`No on_sale ${currency} race day found`);

@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 /** Unknown API addresses answer in JSON instead of rendering the site's 404 page. */
 function notFound(): NextResponse {
-  return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  return NextResponse.json({ error: 'not_found' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
 }
 
 export {

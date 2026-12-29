@@ -4,7 +4,7 @@ import path from 'node:path';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { raceDays, raceDayStands, raceSeries, races, venues } from '@/db/schema';
+import { raceDays, raceDayStands, raceSeries, races, settings, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { importAll } from '@/importer/plan';
 import { projectSeason } from './project-season';
@@ -130,6 +130,16 @@ describe('projectSeason 2027 -> 2028', () => {
     const srcPrices = await db.select({ priceMinor: raceDayStands.priceMinor }).from(raceDayStands).where(eq(raceDayStands.raceDayId, srcArima!.raceDayId));
     const dstPrices = await db.select({ priceMinor: raceDayStands.priceMinor }).from(raceDayStands).where(eq(raceDayStands.raceDayId, arima!.raceDayId));
     expect(dstPrices.map((p) => p.priceMinor).sort()).toEqual(srcPrices.map((p) => p.priceMinor).sort());
+  });
+
+  it('gives new race days the refund policy that the administrator set', async () => {
+    const refundPolicy = { fullBeforeHours: 72, partialBeforeHours: 24, partialBps: 7500 };
+    await db.insert(settings).values({ key: 'refund_policy', value: refundPolicy })
+      .onConflictDoUpdate({ target: settings.key, set: { value: refundPolicy } });
+    await projectSeason(db, 2027, 2028);
+    const projected = await db.select({ refundPolicy: raceDays.refundPolicy }).from(raceDays).where(sql`${raceDays.onDate} >= '2028-01-01'`);
+    expect(projected.length).toBeGreaterThan(0);
+    for (const day of projected) expect(day.refundPolicy).toEqual(refundPolicy);
   });
 
   it('does not duplicate rows when run a second time', async () => {

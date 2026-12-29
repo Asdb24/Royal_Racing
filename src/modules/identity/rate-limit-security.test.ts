@@ -171,6 +171,30 @@ describe('A-2 tight limits on sensitive password and deletion routes', () => {
   }, 20_000);
 });
 
+describe('limits that do not depend on the address of the visitor', () => {
+  it('stops password guessing with a signed-in session, for that account only', async () => {
+    const h = await createHarness([]);
+    const sessionOf = async (email: string) => {
+      await h.createVerifiedUser(email);
+      return cookieHeader(await h.post('/sign-in/email', { email, password: PASSWORD }));
+    };
+    const [target, other] = [await sessionOf('guess@example.com'), await sessionOf('other@example.com')];
+    const guess = async (path: string, session: Headers) =>
+      (await h.post(path, { currentPassword: 'wrong-password-123', newPassword: 'updated-password-123', password: 'wrong-password-123' }, session)).status;
+    for (const path of ['/change-password', '/delete-user']) {
+      for (let i = 1; i <= 5; i++) expect(await guess(path, target), `${path} ${i}`).not.toBe(429);
+      expect(await guess(path, target), path).toBe(429);
+      expect(await guess(path, other), path).not.toBe(429);
+    }
+  }, 30_000);
+
+  it('never refuses to read the session when the address cannot be resolved', async () => {
+    const h = await createHarness(['10.0.0.1']);
+    for (let i = 1; i <= 101; i++) await h.auth.api.getSession({ headers: new Headers() });
+    expect(await h.auth.api.getSession({ headers: new Headers() })).toBeNull();
+  }, 20_000);
+});
+
 describe('A-7 sign-in IP+email scoping and canonical IP normalization', () => {
   it('normalizes IPv4-mapped IPv6 and uppercase IPv6 in resolveClientIpFromXff', () => {
     expect(resolveClientIpFromXff('::ffff:203.0.113.10, 10.0.0.1', ['10.0.0.1'])).toBe(

@@ -1,11 +1,15 @@
-import { and, eq, notInArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceDayStands } from '@/db/schema';
-import { raceDayLockCutoffDate } from './race-day-lock';
+import { raceDayLockCutoffDate, type RaceDayStatus } from './race-day-lock';
 import type { ExistingSeasons, VenueRefMeta } from './season-read';
 import type { SeasonPlan } from './seasons';
 import type { LoadedImportData, LoadedSeasonFile } from './types';
 import type { ExistingVenues, VenuePlan } from './venues';
+
+/** Sales can be closed days before the races, and ticket holders still come. */
+const STILL_TO_BE_RUN: readonly RaceDayStatus[] = ['on_sale', 'closed'];
+const isStillToBeRun = (status: RaceDayStatus) => STILL_TO_BE_RUN.includes(status);
 
 export function buildVenueRefMaps(
   existingVenues: ExistingVenues | null,
@@ -42,7 +46,7 @@ export interface VenueTransitionSeasonCtx {
   retiringRaceKeys: ReadonlySet<string>;
 }
 
-function findDepartingFutureOnSaleDayIds(
+function findDepartingFutureOpenDayIds(
   venueSlug: string,
   cutoff: string,
   ctx: VenueTransitionSeasonCtx,
@@ -58,7 +62,7 @@ function findDepartingFutureOnSaleDayIds(
   }
   const byDay = new Map<number, { onDate: string; total: number; leaving: number }>();
   for (const er of ctx.existingSeasons.races) {
-    if (er.venueSlug !== venueSlug || er.raceDayStatus !== 'on_sale' || er.onDate < cutoff) continue;
+    if (er.venueSlug !== venueSlug || !isStillToBeRun(er.raceDayStatus) || er.onDate < cutoff) continue;
     const rec = byDay.get(er.raceDayId) ?? { onDate: er.onDate, total: 0, leaving: 0 };
     rec.total++;
     const raceKey = `${er.seriesSlug}|${er.season}`;
@@ -76,7 +80,7 @@ function findDepartingFutureOnSaleDayIds(
   return departing;
 }
 
-async function countFutureOnSaleDays(
+async function countFutureOpenDays(
   db: Db,
   venueId: number,
   cutoff: string,
@@ -84,7 +88,7 @@ async function countFutureOnSaleDays(
 ): Promise<number> {
   const conds = [
     eq(raceDays.venueId, venueId),
-    eq(raceDays.status, 'on_sale'),
+    inArray(raceDays.status, [...STILL_TO_BE_RUN]),
     sql`${raceDays.onDate} >= ${cutoff}::date`,
     ...(excludeDayIds.length > 0 ? [notInArray(raceDays.id, [...excludeDayIds])] : []),
   ];
@@ -106,10 +110,10 @@ export async function validateVenueTransitions(
     if (!cur) continue;
     if (cur.status !== r.status && (r.status === 'closed' || r.status === 'suspended')) {
       const cutoff = raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso);
-      const departing = seasonCtx ? findDepartingFutureOnSaleDayIds(r.slug, cutoff, seasonCtx) : [];
-      const count = await countFutureOnSaleDays(db, cur.id, cutoff, departing);
+      const departing = seasonCtx ? findDepartingFutureOpenDayIds(r.slug, cutoff, seasonCtx) : [];
+      const count = await countFutureOpenDays(db, cur.id, cutoff, departing);
       if (count > 0) {
-        errors.push(`venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${count} ngày đua on_sale trong tương lai`);
+        errors.push(`venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${count} ngày đua on_sale hoặc closed trong tương lai`);
       }
     }
     if (cur.country !== r.country) {
@@ -129,7 +133,7 @@ export async function validateVenueTransitions(
   return errors;
 }
 
-export async function assertNoFutureOnSaleDays(
+export async function assertNoFutureOpenDays(
   db: Db,
   venuePlan: VenuePlan,
   existing: ExistingVenues,
@@ -140,9 +144,9 @@ export async function assertNoFutureOnSaleDays(
     const r = entry.data;
     const cur = existing.bySlug.get(r.slug);
     if (!cur || cur.status === r.status || (r.status !== 'closed' && r.status !== 'suspended')) continue;
-    const count = await countFutureOnSaleDays(db, cur.id, raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso), []);
+    const count = await countFutureOpenDays(db, cur.id, raceDayLockCutoffDate(cur.timezone, r.timezone, nowIso), []);
     if (count > 0) {
-      errors.push(`venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${count} ngày đua on_sale trong tương lai`);
+      errors.push(`venues.csv dòng ${entry.line}: không thể chuyển "${r.slug}" sang ${r.status} khi còn ${count} ngày đua on_sale hoặc closed trong tương lai`);
     }
   }
   if (errors.length > 0) throw new Error(errors.join('\n'));

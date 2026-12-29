@@ -28,7 +28,7 @@ import {
   type ExistingVenueEvents,
   type VenueEventPlan,
 } from './venue-events';
-import { assertNoFutureOnSaleDays, writeVenues, type ExistingVenues, type VenuePlan } from './venues';
+import { assertNoFutureOpenDays, writeVenues, type ExistingVenues, type VenuePlan } from './venues';
 
 export interface PlannedImport {
   existingVenues: ExistingVenues | null;
@@ -88,7 +88,7 @@ export async function writeAllEntities(
   opts?: {
     skipImportsLog?: boolean;
     clearMissingSeriesMeta?: boolean;
-    /** The caller still has races to remove and runs `assertNoFutureOnSaleDays` itself. */
+    /** The caller still has races to remove and runs `assertNoFutureOpenDays` itself. */
     skipVenueStatusCheck?: boolean;
   },
 ): Promise<void> {
@@ -119,7 +119,7 @@ export async function writeAllEntities(
     await syncRaceDayDateStatuses(tx);
   }
   if (!opts?.skipVenueStatusCheck && planned.venuePlan && planned.existingVenues) {
-    await assertNoFutureOnSaleDays(tx, planned.venuePlan, planned.existingVenues, nowIso);
+    await assertNoFutureOpenDays(tx, planned.venuePlan, planned.existingVenues, nowIso);
   }
   if (planned.raceSeriesPlan) {
     await writeRaceSeriesMeta(tx, planned.raceSeriesPlan, opts?.clearMissingSeriesMeta === true);
