@@ -21,9 +21,54 @@ function findCssFiles(dir) {
   return files;
 }
 
+/** @param {string} source @returns {string} */
+function stripCssComments(source) {
+  let out = '';
+  let quote = '';
+  let inComment = false;
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (inComment) {
+      if (ch === '*' && next === '/') {
+        inComment = false;
+        i += 1;
+      } else if (ch === '\n') {
+        out += ch;
+      }
+      continue;
+    }
+    if (quote) {
+      out += ch;
+      if (ch === '\\' && next !== undefined) {
+        out += next;
+        i += 1;
+      } else if (ch === quote) {
+        quote = '';
+      }
+      continue;
+    }
+    if (ch === '\\' && next !== undefined) {
+      out += ch + next;
+      i += 1;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      inComment = true;
+      i += 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 /** @param {string} source @returns {number} */
 function countEffectiveCssLines(source) {
-  const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  const withoutComments = stripCssComments(source);
   return withoutComments
     .split(/\r?\n/)
     .filter((line) => line.trim().length > 0).length;

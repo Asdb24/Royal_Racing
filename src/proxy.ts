@@ -2,9 +2,26 @@ import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { normalizePath } from './i18n/paths';
 import { routing, type Locale } from './i18n/routing';
+import { entityExistsForPath } from './lib/entity-exists';
 import { buildCspHeader, buildSecurityHeaders } from './security/headers';
 
 const intlMiddleware = createMiddleware(routing);
+
+const INTERNAL_REQUEST_HEADERS = [
+  'x-nonce',
+  'x-rr-locale',
+  'x-rr-pathname',
+  'x-rr-search',
+  'x-next-intl-locale',
+] as const;
+
+/** `/JA/venues` -> `/ja/venues`; null when the prefix is absent or already right. */
+function lowercaseLocalePrefix(pathname: string): string | null {
+  const prefix = pathname.split('/', 2)[1] ?? '';
+  const locale = routing.locales.find((item) => item.toLowerCase() === prefix.toLowerCase());
+  if (!locale || locale === prefix) return null;
+  return `/${locale}${pathname.slice(prefix.length + 1)}`;
+}
 
 function stripLocalePrefix(pathname: string): string {
   const lower = pathname.toLowerCase();
@@ -31,12 +48,14 @@ function resolveLocaleFromPath(pathname: string): Locale {
 }
 
 function applySecurityHeaders(response: NextResponse, nonce?: string): NextResponse {
-  const headers = buildSecurityHeaders({
-    nonce,
-    isDev: process.env.NODE_ENV === 'development',
-  });
+  const isDev = process.env.NODE_ENV === 'development';
+  const isHttps = process.env.SITE_URL?.trim().toLowerCase().startsWith('https://') ?? false;
+  const headers = buildSecurityHeaders({ nonce, isDev, isHttps });
   for (const { key, value } of headers) {
     response.headers.set(key, value);
+  }
+  if (isDev || !isHttps) {
+    response.headers.delete('Strict-Transport-Security');
   }
   response.headers.delete('x-rr-pathname');
   response.headers.delete('x-rr-search');
@@ -65,7 +84,7 @@ function safeRedirect(request: NextRequest, targetPath: string, nonce: string): 
   return applySecurityHeaders(NextResponse.redirect(target, 308), nonce);
 }
 
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
 
@@ -79,6 +98,12 @@ export default function proxy(request: NextRequest) {
     );
   }
 
+  if (pathname === '/api' || pathname.startsWith('/api/')) {
+    const headers = new Headers(request.headers);
+    for (const name of INTERNAL_REQUEST_HEADERS) headers.delete(name);
+    return applySecurityHeaders(NextResponse.next({ request: { headers } }), nonce);
+  }
+
   const defaultPrefix = `/${routing.defaultLocale.toLowerCase()}`;
   const lowerPath = pathname.toLowerCase();
   if (lowerPath === defaultPrefix || lowerPath.startsWith(`${defaultPrefix}/`)) {
@@ -88,17 +113,28 @@ export default function proxy(request: NextRequest) {
     return safeRedirect(request, stripped, nonce);
   }
 
-  const canonicalPath = normalizePath(pathname);
+  const canonicalPath = normalizePath(lowercaseLocalePrefix(pathname) ?? pathname);
   if (pathname !== canonicalPath) {
     return safeRedirect(request, canonicalPath, nonce);
   }
 
   const isDev = process.env.NODE_ENV === 'development';
+  const strippedPathname = stripLocalePrefix(pathname);
+  request.headers.delete('x-next-intl-locale');
   request.headers.set('Content-Security-Policy', buildCspHeader({ nonce, isDev }));
-  request.headers.set('x-rr-pathname', stripLocalePrefix(pathname));
+  request.headers.set('x-rr-pathname', strippedPathname);
   request.headers.set('x-rr-search', search.startsWith('?') ? search.slice(1) : search);
   request.headers.set('x-rr-locale', resolveLocaleFromPath(pathname));
   request.headers.set('x-nonce', nonce);
+
+  if (!(await entityExistsForPath(strippedPathname))) {
+    return applySecurityHeaders(
+      NextResponse.rewrite(new URL('/__rr/not-found', request.url), {
+        request: { headers: request.headers },
+      }),
+      nonce,
+    );
+  }
 
   const response = intlMiddleware(request);
   const isRedirect = response.status >= 300 && response.status < 400;
@@ -109,5 +145,5 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api(?:/|$)|_next/static|_next/image|favicon\\.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon\\.ico).*)'],
 };

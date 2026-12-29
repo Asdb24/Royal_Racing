@@ -60,14 +60,7 @@ export const raceRowSchema = z
     pending_grade: z
       .enum(['', 'G1', 'G2', 'G3'])
       .transform((v) => (v === '' ? null : v)),
-    local_grade: z
-      .string()
-      .optional()
-      .transform((v) => {
-        if (v === undefined) return null;
-        const trimmed = v.trim();
-        return trimmed.length === 0 ? null : trimmed;
-      }),
+    local_grade: optionalText.optional().transform((v) => v ?? null),
     surface: z.enum(['dirt', 'turf', 'synthetic', 'jump']),
     distance_m: integerInRange('distance_m', 1, 10000),
     obstacle: boolSchema,

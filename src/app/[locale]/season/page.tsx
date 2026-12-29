@@ -63,7 +63,12 @@ export default async function SeasonPage({
   const { items, total, page, pages } = data.races;
   const rangeStart = total === 0 ? 0 : (page - 1) * SEASON_PAGE_SIZE + 1;
   const rangeEnd = total === 0 ? 0 : Math.min(total, rangeStart + items.length - 1);
-  const currentParams = { ...query, season: data.activeSeason, page };
+  const currentParams = {
+    ...query,
+    region: data.appliedRegion,
+    season: data.activeSeason,
+    page,
+  };
   const now = new Date();
   const groupedMonths = groupRacesByMonthAndDay(items);
   const venueSlugsByMonth: Record<string, string[]> = {};

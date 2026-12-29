@@ -130,16 +130,23 @@ describe('wave 2 importer format and idempotency', () => {
     expect(rmPrices.every((p) => p.currency === 'USD' && p.priceMinor > 0)).toBe(true);
   });
 
-  it('normalizes NUL-only local_grade to null instead of failing DB check constraint', async () => {
+  it('rejects local_grade containing NUL bytes and normalizes whitespace-only local_grade to null', async () => {
     writeFixtureFile(
       dir,
       'seasons/2027/nar-local.csv',
       [LOCAL_HEADER, 'nul-grade,Nul Grade,ヌル,kasamatsu,2027-04-02,tentative,,,\u0000   ,dirt,1400,false,,https://www.kasamatsu-keiba.com'].join('\n') + '\n',
     );
+    await expect(importAll(db, dir, { write: true })).rejects.toThrow(/local_grade.*NUL/i);
+
+    writeFixtureFile(
+      dir,
+      'seasons/2027/nar-local.csv',
+      [LOCAL_HEADER, 'blank-grade,Blank Grade,ブランク,kasamatsu,2027-04-02,tentative,,,   ,dirt,1400,false,,https://www.kasamatsu-keiba.com'].join('\n') + '\n',
+    );
     const rep = await importAll(db, dir, { write: true });
     expect(rep.ok).toBe(true);
     const bySlug = await loadImportedBySlug(db);
-    expect(bySlug.get('nul-grade')).toMatchObject({ grade: null, localGrade: null });
+    expect(bySlug.get('blank-grade')).toMatchObject({ grade: null, localGrade: null });
   });
 });
 

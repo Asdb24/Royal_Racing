@@ -190,6 +190,6 @@ it('contains no em-dash or en-dash characters in any message value (L1)', () => 
 
 it('defines notFound.backSeason across all three locales (M10)', () => {
   expect((groupsByLocale.en.common.notFound as Record<string, string>).backSeason).toBe('Browse season schedule');
-  expect((groupsByLocale.ja.common.notFound as Record<string, string>).backSeason).toBe('シーズン日程を見る');
+  expect((groupsByLocale.ja.common.notFound as Record<string, string>).backSeason).toBe('開催日程を見る');
   expect((groupsByLocale.vi.common.notFound as Record<string, string>).backSeason).toBe('Xem lịch đua mùa giải');
 });

@@ -90,7 +90,7 @@ test('H7: season map hit circles do not overlap, list links meet 44px, and acces
   }
 });
 
-test('H8: DisplayPrefs keeps synchronous rapid clicks and syncs across tabs', async ({ browser }) => {
+test('H8: DisplayPrefs keeps synchronous rapid clicks, concurrent 2-tab edits, and syncs across tabs', async ({ browser }) => {
   const context = await browser.newContext();
   const tab1 = await context.newPage();
   const tab2 = await context.newPage();
@@ -112,19 +112,51 @@ test('H8: DisplayPrefs keeps synchronous rapid clicks and syncs across tabs', as
   await expect(tab1.locator('html')).toHaveAttribute('data-motion', 'off');
   await expect(tab1.locator('html')).toHaveAttribute('data-contrast', 'high');
   await expect(tab1.locator('html')).toHaveAttribute('data-size', 'largest');
-
   await expect(tab2.locator('html')).toHaveAttribute('data-motion', 'off');
   await expect(tab2.locator('html')).toHaveAttribute('data-contrast', 'high');
   await expect(tab2.locator('html')).toHaveAttribute('data-size', 'largest');
-
   await context.close();
+
+  // C10: concurrent different-field edits across two tabs both survive
+  const concurrentCtx = await browser.newContext();
+  const a = await concurrentCtx.newPage();
+  const b = await concurrentCtx.newPage();
+  await a.goto('/');
+  await b.goto('/glossary');
+  await waitForDisplayPrefsHydration(a);
+  await waitForDisplayPrefsHydration(b);
+  await Promise.all([
+    a.evaluate(() => {
+      const el = [...document.querySelectorAll('footer label')].find((l) => l.textContent?.trim() === 'Large') as HTMLElement | undefined;
+      el?.click();
+    }),
+    b.evaluate(() => {
+      const el = [...document.querySelectorAll('footer label')].find((l) => l.textContent?.trim() === 'High contrast') as HTMLElement | undefined;
+      el?.click();
+    }),
+  ]);
+  await expect(a.locator('html')).toHaveAttribute('data-size', 'large');
+  await expect(a.locator('html')).toHaveAttribute('data-contrast', 'high');
+  await expect(b.locator('html')).toHaveAttribute('data-size', 'large');
+  await expect(b.locator('html')).toHaveAttribute('data-contrast', 'high');
+  // Post-merge reload must keep both edits persisted in the cookie (Round 1 P2 #1)
+  await a.reload();
+  await expect(a.locator('html')).toHaveAttribute('data-size', 'large');
+  await expect(a.locator('html')).toHaveAttribute('data-contrast', 'high');
+  await concurrentCtx.close();
 });
 
-test('M10: unknown paths return SSR 404 without __next_error__ and link to /season', async ({ request }) => {
+test('M10: unknown and dynamic entity 404s return localized SSR 404 even with JS off (P1-2 / C22)', async ({ request, browser }) => {
   const cases = [
-    { path: '/does-not-exist', lang: 'en', seasonHref: '/season' },
-    { path: '/ja/does-not-exist', lang: 'ja', seasonHref: '/ja/season' },
-    { path: '/vi/does-not-exist', lang: 'vi', seasonHref: '/vi/season' },
+    { path: '/does-not-exist', lang: 'en', seasonHref: '/season', titlePart: 'Page not found' },
+    { path: '/ja/does-not-exist', lang: 'ja', seasonHref: '/ja/season', titlePart: 'ページが見つかりません' },
+    { path: '/vi/does-not-exist', lang: 'vi', seasonHref: '/vi/season', titlePart: 'Không tìm thấy trang' },
+    { path: '/vi/a/b/c', lang: 'vi', seasonHref: '/vi/season', titlePart: 'Không tìm thấy trang' },
+    { path: '/venues/nonexistent', lang: 'en', seasonHref: '/season', titlePart: 'Page not found' },
+    { path: '/vi/venues/nonexistent', lang: 'vi', seasonHref: '/vi/season', titlePart: 'Không tìm thấy trang' },
+    { path: '/ja/race-days/nonexistent', lang: 'ja', seasonHref: '/ja/season', titlePart: 'ページが見つかりません' },
+    { path: '/vi/horses/nonexistent', lang: 'vi', seasonHref: '/vi/season', titlePart: 'Không tìm thấy trang' },
+    { path: '/ja/jockeys/nonexistent', lang: 'ja', seasonHref: '/ja/season', titlePart: 'ページが見つかりません' },
   ] as const;
 
   for (const item of cases) {
@@ -133,11 +165,26 @@ test('M10: unknown paths return SSR 404 without __next_error__ and link to /seas
     const html = await res.text();
     expect(html, `unexpected __next_error__ on ${item.path}`).not.toContain('__next_error__');
     expect(html, `lang on ${item.path}`).toMatch(new RegExp(`<html[^>]*\\blang="${item.lang}"`));
+    expect(html, `title on ${item.path}`).toContain(item.titlePart);
+    expect(html, `noindex on ${item.path}`).toMatch(/name="robots"[^>]*noindex/);
+    expect(html, `canonical leaked on ${item.path}`).not.toMatch(/rel="canonical"/);
+    expect(html, `hreflang leaked on ${item.path}`).not.toMatch(/rel="alternate"[^>]*hrefLang=/i);
     expect(html, `header on ${item.path}`).toContain('<header');
     expect(html, `main on ${item.path}`).toContain('<main');
     expect(html, `h1 on ${item.path}`).toContain('<h1');
     expect(html, `season link on ${item.path}`).toMatch(new RegExp(`href="${item.seasonHref}(?:[?#"]|$)`));
   }
+
+  const badEnc = await request.get('/ja/%E0%A4%A');
+  expect(badEnc.status()).toBe(400);
+
+  const noJsCtx = await browser.newContext({ javaScriptEnabled: false });
+  const noJsPage = await noJsCtx.newPage();
+  const res = await noJsPage.goto('/vi/venues/nonexistent');
+  expect(res?.status()).toBe(404);
+  await expect(noJsPage.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(noJsPage.locator('h1')).toContainText('Không tìm thấy trang');
+  await noJsCtx.close();
 });
 
 test('M13: no-JS /season has one language trigger, unique IDs, and keeps query on locale switch', async ({ browser }) => {
@@ -166,10 +213,11 @@ test('M13: no-JS /season has one language trigger, unique IDs, and keeps query o
   await context.close();
 });
 
-test('M14: clicking #year-1990 updates timeline active year readout and active pill', async ({ browser }) => {
+test('M14: #year-1990 updates readout, modes are independent, and End key clears hold (C12 / C13)', async ({ browser }) => {
   const modes = [
     { name: 'normal', motionOff: false, reducedMotion: 'no-preference' as const },
-    { name: 'motion-off', motionOff: true, reducedMotion: 'reduce' as const },
+    { name: 'reduced-motion', motionOff: false, reducedMotion: 'reduce' as const },
+    { name: 'stop-motion', motionOff: true, reducedMotion: 'no-preference' as const },
   ];
 
   for (const mode of modes) {
@@ -179,11 +227,8 @@ test('M14: clicking #year-1990 updates timeline active year readout and active p
     });
     const page = await context.newPage();
     await page.goto('/venues/tokyo');
-    if (mode.reducedMotion === 'no-preference') {
-      await waitForMotionReady(page);
-    } else {
-      await waitForDisplayPrefsHydration(page);
-    }
+    if (mode.reducedMotion === 'no-preference') await waitForMotionReady(page);
+    else await waitForDisplayPrefsHydration(page);
     if (mode.motionOff) {
       await waitForDisplayPrefsHydration(page);
       await page.getByText('Stop motion', { exact: true }).click();
@@ -197,8 +242,40 @@ test('M14: clicking #year-1990 updates timeline active year readout and active p
       .locator('.rr-timeline-year-pill[data-active="true"]')
       .evaluateAll((els) => els.map((el) => el.getAttribute('data-year')));
     expect(activeYears, `active pills in ${mode.name}`).toEqual(['1990']);
+
+    if (mode.name === 'normal') {
+      await yearBar.locator('a[data-year]').first().click();
+      // Leave the year bar first: there, End moves between years instead of scrolling the page.
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      const lastYear = await yearBar.locator('a[data-year]').last().getAttribute('data-year');
+      await page.keyboard.press('End');
+      // Shorter than the 900 ms a clicked year stays put, so End itself must let go of it.
+      await expect(page.locator('[data-testid="timeline-active-year"]')).toHaveText(lastYear!, { timeout: 700 });
+    }
     await context.close();
   }
+});
+
+test('C20: LocaleSwitch keeps Enter-submitted query when window.navigation is absent', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await context.addInitScript(() => {
+    Object.defineProperty(window, 'navigation', { configurable: true, value: undefined });
+  });
+  const page = await context.newPage();
+  await page.goto('/season?season=2027', { waitUntil: 'networkidle' });
+  const q = page.locator('form[role="search"] input[name="q"]');
+  await q.fill('Derby');
+  await q.press('Enter');
+  await expect(page).toHaveURL(/q=Derby/);
+  await expect(page.locator('.rr-lang-popover a[hreflang="ja"]')).toHaveAttribute('href', /\/ja\/season\?.*q=Derby/);
+
+  await page.goto('/venues', { waitUntil: 'networkidle' });
+  const vq = page.locator('form[role="search"] input[name="q"]');
+  await vq.fill('Tokyo');
+  await vq.press('Enter');
+  await expect(page).toHaveURL(/q=Tokyo/);
+  await expect(page.locator('.rr-lang-popover a[hreflang="ja"]')).toHaveAttribute('href', /\/ja\/venues\?.*q=Tokyo/);
+  await context.close();
 });
 
 test('L8: 320x256 with largest font keeps site header static without horizontal overflow', async ({ page }) => {

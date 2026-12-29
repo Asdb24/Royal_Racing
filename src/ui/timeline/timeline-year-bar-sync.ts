@@ -81,9 +81,12 @@ export function syncYearBarChrome(
   scrollY: number,
 ): void {
   if (!bar) return;
+  const clampedHeader = Math.max(0, Math.round(headerHeight));
   const isStuck = scrollY >= bar.top;
   const headerVisible = siteHeader ? siteHeader.dataset.hidden !== 'true' : false;
-  const rawShift = isStuck && headerVisible ? Math.max(0, Math.round(headerHeight)) : 0;
+  const rawShift = headerVisible
+    ? Math.max(0, Math.min(clampedHeader, Math.round(scrollY + clampedHeader - bar.top)))
+    : 0;
   const showOffset = rawShift > 0;
 
   if (bar.stuck !== isStuck) {
@@ -157,6 +160,16 @@ export function attachManualYearSync(
   };
 
   const onPillClick = (event: MouseEvent) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
     const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-year]');
     const year = link?.dataset.year;
     const bar = getBar();

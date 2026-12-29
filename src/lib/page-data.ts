@@ -29,6 +29,7 @@ import {
   reviveDates,
   type ContentCacheTag,
 } from './cache-tags';
+import { clearEntityExistsCache } from './entity-exists-cache';
 import { queryCachedRaces } from './race-page-cache';
 
 export { ALL_CONTENT_CACHE_TAGS, CONTENT_CACHE_TAGS, type ContentCacheTag };
@@ -97,6 +98,7 @@ export function revalidateContentTags(
   for (const tag of target) {
     revalidateTag(tag, { expire: 0 });
   }
+  clearEntityExistsCache();
   return target;
 }
 

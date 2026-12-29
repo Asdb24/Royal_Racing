@@ -75,19 +75,28 @@ it('accepts http localhost SITE_URL for local runs', () => {
   });
 });
 
-it('trims REVALIDATE_SECRET and treats blank or whitespace-only as undefined', () => {
+it('trims REVALIDATE_SECRET, enforces min 32 chars, and treats blank as undefined (C26)', () => {
+  const validSecret = 'a'.repeat(32);
   expect(
-    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, REVALIDATE_SECRET: '  my-secret  ' }),
+    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, REVALIDATE_SECRET: `  ${validSecret}  ` }),
   ).toEqual({
     DATABASE_URL: VALID_DB,
     SITE_URL: VALID_SITE,
-    REVALIDATE_SECRET: 'my-secret',
+    REVALIDATE_SECRET: validSecret,
   });
   expect(
     parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, REVALIDATE_SECRET: '   ' })
       .REVALIDATE_SECRET,
   ).toBeUndefined();
-  expect(readRevalidateSecret({ REVALIDATE_SECRET: '  tok  ' })).toBe('tok');
+  expect(() =>
+    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, REVALIDATE_SECRET: 'x' }),
+  ).toThrow(/REVALIDATE_SECRET/);
+  expect(() =>
+    parseEnv({ DATABASE_URL: VALID_DB, SITE_URL: VALID_SITE, REVALIDATE_SECRET: 'x'.repeat(31) }),
+  ).toThrow(/REVALIDATE_SECRET/);
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: `  ${validSecret}  ` })).toBe(validSecret);
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: 'x' })).toBeUndefined();
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: 'x'.repeat(31) })).toBeUndefined();
   expect(readRevalidateSecret({ REVALIDATE_SECRET: '   ' })).toBeUndefined();
   expect(readRevalidateSecret({})).toBeUndefined();
 });
