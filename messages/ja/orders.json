@@ -82,12 +82,6 @@
     "downloadInvoice": "請求書 {number} をダウンロード（PDF）",
     "downloadAdjustment": "調整票 {number} をダウンロード（PDF）",
     "documentsEmpty": "この注文の請求書はまだ発行されていません。",
-    "stands": {
-      "bend": "コーナースタンド",
-      "main": "メインスタンド",
-      "finish": "ゴール前スタンド",
-      "standing": "立ち見エリア"
-    },
     "simulator": {
       "metaTitle": "デモお支払い画面 | Royal Racing",
       "metaDescription": "Royal Racingデモ注文用のお支払い確認画面です。",

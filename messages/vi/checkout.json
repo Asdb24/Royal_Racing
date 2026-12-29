@@ -77,12 +77,6 @@
       "INVALID_INPUT": "Số lượng hoặc thông tin vừa nhập chưa hợp lệ. Hãy kiểm tra lại.",
       "EXTEND_FAILED": "Không gia hạn được. Có thể đơn đã hết giờ hoặc đã dùng hết lượt gia hạn.",
       "GENERIC": "Có lỗi xảy ra khi mở thanh toán. Thông tin bạn đã nhập vẫn được giữ nguyên."
-    },
-    "stands": {
-      "bend": "Khán đài Khúc cua",
-      "main": "Khán đài Chính",
-      "finish": "Khán đài Đích",
-      "standing": "Khu vé đứng"
     }
   }
 }

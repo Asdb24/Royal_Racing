@@ -1,7 +1,8 @@
 import { asc, eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { invoices, orders, raceDays, seats, stands, tickets, users, venues } from '@/db/schema';
-import { formatInvoiceMoney, loadPrimaryRaceName, renderInvoicePdf, standDisplayName, type Locale } from '@/modules/invoicing';
+import { standDisplayName, type StandCode, type TrackDirection } from '@/lib/stand-names';
+import { formatInvoiceMoney, loadPrimaryRaceName, renderInvoicePdf, type Locale } from '@/modules/invoicing';
 import type { OutboxHandlers } from '@/modules/outbox';
 import { dispatchRefundToGateway, getGateway, type PaymentGatewayRegistry } from '@/modules/payments';
 import { ticketCalendar } from '@/modules/tickets';
@@ -17,9 +18,9 @@ const localeUrl = (siteUrl: string, locale: Locale, pathname: string) =>
 
 async function buildPaidOrderAttachments(
   deps: OutboxHandlerDeps,
-  order: { code: string; locale: Locale; raceDayId: number; firstRaceAt: Date; venueNameEn: string; venueNameJa: string | null; venueRegion: string; venueTimezone: string },
+  order: { code: string; locale: Locale; raceDayId: number; firstRaceAt: Date; venueNameEn: string; venueNameJa: string | null; venueRegion: string; venueTimezone: string; venueDirection: TrackDirection },
   inv: typeof invoices.$inferSelect | undefined,
-  firstTicket: { code: string; row: string; number: number; standCode: 'bend' | 'main' | 'finish' | 'standing'; standKind: 'reserved' | 'general' } | undefined,
+  firstTicket: { code: string; row: string; number: number; standCode: StandCode; standKind: 'reserved' | 'general' } | undefined,
 ): Promise<MailAttachment[]> {
   const attachments: MailAttachment[] = [];
   if (inv) {
@@ -34,7 +35,7 @@ async function buildPaidOrderAttachments(
     const raceLoc = await loadPrimaryRaceName(deps.db, order.raceDayId, venueLoc);
     const ics = ticketCalendar({
       code: firstTicket.code, raceName: raceLoc, venueName: venueLoc, venueRegion: order.venueRegion, venueTimezone: order.venueTimezone,
-      standName: standDisplayName(firstTicket.standCode), seatLabel: firstTicket.standKind === 'reserved' ? `${firstTicket.row}${firstTicket.number}` : null,
+      standName: standDisplayName(firstTicket.standCode, order.venueDirection), seatLabel: firstTicket.standKind === 'reserved' ? `${firstTicket.row}${firstTicket.number}` : null,
       startsAt: order.firstRaceAt, orderCode: order.code,
     }, order.locale);
     attachments.push({ filename: `RoyalRacing-${order.code}.ics`, content: ics, contentType: 'text/calendar; charset=utf-8' });
@@ -48,7 +49,7 @@ async function handleOrderPaidMail(deps: OutboxHandlerDeps, payload: Record<stri
     code: orders.code, locale: orders.locale, currency: orders.currency, totalMinor: orders.totalMinor,
     raceDayId: orders.raceDayId, userName: users.name, userEmail: users.email, onDate: raceDays.onDate,
     firstRaceAt: raceDays.firstRaceAt, venueNameEn: venues.nameEn, venueNameJa: venues.nameJa,
-    venueRegion: venues.region, venueTimezone: venues.timezone,
+    venueRegion: venues.region, venueTimezone: venues.timezone, venueDirection: venues.direction,
   }).from(orders).innerJoin(users, eq(orders.userId, users.id)).innerJoin(raceDays, eq(orders.raceDayId, raceDays.id))
     .innerJoin(venues, eq(raceDays.venueId, venues.id)).where(eq(orders.id, orderId));
   if (!order) return;

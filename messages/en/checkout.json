@@ -56,15 +56,15 @@
     "holdExpiringSoon": "Less than 2 minutes left. Extend your hold if you need more time.",
     "extendHold": "Add 10 more minutes",
     "extendHoldPending": "Extending...",
-    "extendHoldRemaining": "{count} extensions left",
+    "extendHoldRemaining": "{count, plural, one {# extension left} other {# extensions left}}",
     "extendHoldMax": "Maximum extensions used.",
     "extendHoldSuccess": "Your hold has been extended by 10 minutes.",
     "refundPolicyHeading": "Refund policy for this race day",
     "refundPolicyFull": "More than {hours}: 100% refund",
     "refundPolicyPartial": "From {from} down to {to}: {percent}% refund",
     "refundPolicyNone": "Under {hours}: no self-cancellation",
-    "refundPolicyDays": "{days} days",
-    "refundPolicyHours": "{hours} hours",
+    "refundPolicyDays": "{days, plural, one {# day} other {# days}}",
+    "refundPolicyHours": "{hours, plural, one {# hour} other {# hours}}",
     "policyNote": "Add-ons follow the same refund rule when you cancel your last valid ticket.",
     "errorSummaryTitle": "Could not start payment",
     "errors": {
@@ -77,12 +77,6 @@
       "INVALID_INPUT": "One of the quantities or fields was invalid. Review your selections and try again.",
       "EXTEND_FAILED": "Could not extend the hold. It may have expired or reached the maximum extensions.",
       "GENERIC": "Something went wrong while starting payment. Your typed details are still here."
-    },
-    "stands": {
-      "bend": "Turn Stand",
-      "main": "Main Grandstand",
-      "finish": "Finish Line Stand",
-      "standing": "General Admission"
     }
   }
 }

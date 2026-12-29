@@ -1,10 +1,10 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { orderAddOns, orders, paymentEvents, refunds, seatClaims, tickets } from '@/db/schema';
+import { standDisplayName, type TrackDirection } from '@/lib/stand-names';
 import {
   issueAdjustment,
   loadPrimaryRaceName,
-  standDisplayName,
   type InvoiceLine,
   type LocalizedText,
 } from '@/modules/invoicing';
@@ -23,7 +23,7 @@ export function formatRefundIdempotencyKey(key: string, keyVersion: number): str
 }
 
 interface RefundLoadContext {
-  raceDayId: number; onDate: string; venueName: LocalizedText; raceName: LocalizedText;
+  raceDayId: number; onDate: string; direction: TrackDirection; venueName: LocalizedText; raceName: LocalizedText;
   orderId: number; userId: string | null; currency: 'USD' | 'JPY';
   succeededPaymentId: number; paymentAmountMinor: number; paymentAlreadyRefundedMinor: number;
   hasRemainingUsedTickets: boolean;
@@ -41,8 +41,8 @@ async function lockRefundOrderContext(tdb: Db, target: RefundOrderTarget): Promi
   const ref = (await queryRows<{ race_day_id: number; user_id: string | null }>(tdb, sql`SELECT race_day_id, user_id FROM orders WHERE id = ${target.orderId}`))[0];
   if (!ref) return { skipped: true, refundId: null };
   // Canonical lock order: race_days -> users -> orders -> payments -> seats -> tickets
-  const day = (await queryRows<{ on_date: string; venue_name_en: string; venue_name_ja: string | null }>(
-    tdb, sql`SELECT rd.on_date, v.name_en AS venue_name_en, v.name_ja AS venue_name_ja FROM race_days rd JOIN venues v ON v.id = rd.venue_id WHERE rd.id = ${ref.race_day_id} FOR SHARE OF rd`,
+  const day = (await queryRows<{ on_date: string; direction: TrackDirection; venue_name_en: string; venue_name_ja: string | null }>(
+    tdb, sql`SELECT rd.on_date, v.direction, v.name_en AS venue_name_en, v.name_ja AS venue_name_ja FROM race_days rd JOIN venues v ON v.id = rd.venue_id WHERE rd.id = ${ref.race_day_id} FOR SHARE OF rd`,
   ))[0]!;
   if (ref.user_id) await tdb.execute(sql`SELECT id FROM users WHERE id = ${ref.user_id} FOR UPDATE`);
   const order = (await queryRows<{ id: number; user_id: string | null; status: string; currency: 'USD' | 'JPY'; total_minor: number }>(
@@ -85,7 +85,7 @@ async function lockRefundOrderContext(tdb: Db, target: RefundOrderTarget): Promi
   const venueName: LocalizedText = { en: day.venue_name_en, ja: day.venue_name_ja ?? day.venue_name_en, vi: day.venue_name_en };
   const raceName = await loadPrimaryRaceName(tdb, Number(ref.race_day_id), venueName);
   return {
-    raceDayId: Number(ref.race_day_id), onDate: day.on_date, venueName, raceName,
+    raceDayId: Number(ref.race_day_id), onDate: day.on_date, direction: day.direction, venueName, raceName,
     orderId: Number(order.id), userId: order.user_id, currency: order.currency,
     succeededPaymentId: settling.id, paymentAmountMinor: settling.amountMinor,
     paymentAlreadyRefundedMinor: settling.refundedMinor,
@@ -101,7 +101,7 @@ async function applyFullOrderCancellation(tdb: Db, ctx: RefundLoadContext): Prom
     const amt = Number(t.price_minor);
     totalRefund += amt;
     lines.push({
-      kind: 'ticket', raceName: ctx.raceName, venueName: ctx.venueName, standName: standDisplayName(t.stand_code),
+      kind: 'ticket', raceName: ctx.raceName, venueName: ctx.venueName, standName: standDisplayName(t.stand_code, ctx.direction),
       raceDate: ctx.onDate, seatLabels: t.stand_kind === 'reserved' ? [`${t.row}${Number(t.number)}`] : [],
       unitMinor: -amt, quantity: 1, totalMinor: -amt,
     });

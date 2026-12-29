@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { OrderPageData } from '@/app/[locale]/orders/[code]/order-page-data';
 import type { Locale } from '@/i18n/routing';
+import { standNameKey } from '@/lib/stand-names';
 import { buttonClasses } from '@/ui/button';
 import { Course, sourcedSurfaceOrder } from '@/ui/course';
 import styles from './order-reveal.module.css';
@@ -21,6 +22,7 @@ export function OrderTicketReveal({
   shouldAnimateOnArrival,
 }: OrderTicketRevealProps) {
   const t = useTranslations('orders');
+  const tCourse = useTranslations('common.course');
   const listRef = useRef<HTMLUListElement | null>(null);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ export function OrderTicketReveal({
         {itemsWithTickets.map((item) => {
           const code = item.ticketCode!;
           const qrUrl = data.ticketQrUrls[code];
-          const standName = t(`stands.${item.standCode}`);
+          const standName = tCourse(standNameKey(item.standCode, data.order.raceDay.venueDirection));
           const seatText =
             item.standKind === 'reserved'
               ? t('seatLabel', { seat: `${item.row}${item.number}` })

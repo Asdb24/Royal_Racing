@@ -6,6 +6,7 @@ import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatStart } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
+import { standNameKey } from '@/lib/stand-names';
 import { inputClasses } from '@/ui/field';
 
 function localizedAddOnName(
@@ -31,6 +32,7 @@ export function SectionSeatsAddOns({
   onChangeQty,
 }: SectionSeatsAddOnsProps) {
   const t = useTranslations('checkout');
+  const tCourse = useTranslations('common.course');
   const raceTitle =
     locale === 'ja' ? (data.raceNameJa ?? data.raceNameEn) : data.raceNameEn;
   const venueTitle =
@@ -77,7 +79,7 @@ export function SectionSeatsAddOns({
         </h3>
         <ul className="mt-3 divide-y divide-rule">
           {data.order.items.map((item) => {
-            const standName = t(`stands.${item.standCode}`);
+            const standName = tCourse(standNameKey(item.standCode, data.order.raceDay.venueDirection));
             const seatLabel =
               item.standKind === 'reserved'
                 ? t('standSeatFormat', {

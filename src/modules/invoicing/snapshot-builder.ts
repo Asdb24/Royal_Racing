@@ -4,6 +4,7 @@ import {
   addOns, orderAddOns, orderItems, orders, raceDayAddOns, raceDays,
   seats, settings, stands, users, venues,
 } from '@/db/schema';
+import { standDisplayName } from '@/lib/stand-names';
 import { loadPrimaryRaceName } from './primary-race';
 import { invoiceSellerSchema, type Currency, type InvoiceLine, type InvoiceSeller, type LocalizedText } from './snapshot';
 import { splitTax } from './tax';
@@ -18,19 +19,11 @@ export const DEFAULT_SELLER_INFO: InvoiceSeller = {
   supportEmail: 'support@royal-racing.example',
 };
 
-const STAND_LABELS: Record<'bend' | 'main' | 'finish' | 'standing', LocalizedText> = {
-  bend: { en: 'Final Bend', ja: '第4コーナー', vi: 'Khúc cua cuối' },
-  main: { en: 'Main Grandstand', ja: 'メインスタンド', vi: 'Khán đài Chính' },
-  finish: { en: 'Finish Line Stand', ja: 'ゴール前スタンド', vi: 'Khán đài Vạch đích' },
-  standing: { en: 'Trackside Standing', ja: '立ち見エリア', vi: 'Khu vé đứng' },
-};
-
 const GATEWAY_METHOD_LABELS: Record<'stripe' | 'simulator', LocalizedText> = {
   stripe: { en: 'Card (Stripe test)', ja: 'カード（Stripeテスト）', vi: 'Thẻ (Stripe thử)' },
   simulator: { en: 'Simulator test card', ja: 'テストカード', vi: 'Thẻ thử giả lập' },
 };
 
-export const standDisplayName = (code: 'bend' | 'main' | 'finish' | 'standing'): LocalizedText => STAND_LABELS[code];
 export const paymentMethodLabel = (gateway: 'stripe' | 'simulator'): LocalizedText => GATEWAY_METHOD_LABELS[gateway];
 
 export async function loadSellerInfo(tx: Db): Promise<InvoiceSeller> {
@@ -57,19 +50,19 @@ export async function loadOrderHeaderForInvoice(tx: Db, orderId: number) {
 }
 
 async function loadTicketLines(tx: Db, orderId: number, raceDate: string, raceName: LocalizedText, venueName: LocalizedText): Promise<InvoiceLine[]> {
-  const rows = await tx.select({ standCode: stands.code, standKind: stands.kind, row: seats.row, number: seats.number, priceMinor: orderItems.priceMinor })
-    .from(orderItems).innerJoin(stands, eq(orderItems.standId, stands.id)).innerJoin(seats, eq(orderItems.seatId, seats.id))
+  const rows = await tx.select({ standCode: stands.code, standKind: stands.kind, row: seats.row, number: seats.number, priceMinor: orderItems.priceMinor, direction: venues.direction })
+    .from(orderItems).innerJoin(stands, eq(orderItems.standId, stands.id)).innerJoin(venues, eq(stands.venueId, venues.id)).innerJoin(seats, eq(orderItems.seatId, seats.id))
     .where(eq(orderItems.orderId, orderId)).orderBy(asc(orderItems.id));
-  const grouped = new Map<string, { standCode: 'bend' | 'main' | 'finish' | 'standing'; unitMinor: number; seatLabels: string[]; count: number }>();
+  const grouped = new Map<string, { standName: LocalizedText; unitMinor: number; seatLabels: string[]; count: number }>();
   for (const item of rows) {
     const key = `${item.standCode}:${item.priceMinor}`;
-    const entry = grouped.get(key) ?? { standCode: item.standCode, unitMinor: item.priceMinor, seatLabels: [], count: 0 };
+    const entry = grouped.get(key) ?? { standName: standDisplayName(item.standCode, item.direction), unitMinor: item.priceMinor, seatLabels: [], count: 0 };
     entry.count++;
     if (item.standKind === 'reserved') entry.seatLabels.push(`${item.row}${item.number}`);
     grouped.set(key, entry);
   }
   return [...grouped.values()].map((g) => ({
-    kind: 'ticket' as const, raceName, venueName, standName: standDisplayName(g.standCode),
+    kind: 'ticket' as const, raceName, venueName, standName: g.standName,
     raceDate, seatLabels: g.seatLabels, unitMinor: g.unitMinor, quantity: g.count, totalMinor: g.unitMinor * g.count,
   }));
 }

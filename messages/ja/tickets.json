@@ -70,12 +70,6 @@
       "errorTooLate": "キャンセル期限を過ぎています。",
       "errorRaceDayCancelled": "この開催日は中止されたため、自動で100%返金されます。",
       "errorNotFound": "チケットが見つかりません。"
-    },
-    "stands": {
-      "bend": "コーナースタンド",
-      "main": "メインスタンド",
-      "finish": "ゴール前スタンド",
-      "standing": "立ち見エリア"
     }
   }
 }

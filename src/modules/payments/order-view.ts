@@ -4,6 +4,7 @@ import {
   addOns, invoices, orderAddOns, orderItems, orders, payments,
   raceDayAddOns, raceDays, refunds, seats, stands, tickets, venues,
 } from '@/db/schema';
+import type { TrackDirection } from '@/lib/stand-names';
 import type { OrderBilling } from '@/db/schema/booking';
 import type { Currency, Gateway, Locale } from './events';
 
@@ -35,7 +36,7 @@ export interface OrderView {
   status: 'pending' | 'paid' | 'expired' | 'cancelled' | 'partially_refunded' | 'refunded';
   currency: Currency; totalMinor: number; addOnsMinor: number; taxRateBps: number;
   locale: Locale; billing: OrderBilling | null; expiresAt: Date; extensions: number; createdAt: Date;
-  raceDay: { id: number; slug: string; onDate: string; firstRaceAt: Date; venueNameEn: string; venueNameJa: string | null; venueTimezone: string };
+  raceDay: { id: number; slug: string; onDate: string; firstRaceAt: Date; venueNameEn: string; venueNameJa: string | null; venueTimezone: string; venueDirection: TrackDirection };
   items: OrderViewItem[]; addOns: OrderViewAddOn[]; payments: OrderViewPayment[];
   refunds: OrderViewRefund[]; invoices: OrderViewInvoice[];
 }
@@ -87,7 +88,7 @@ export async function getOrderView(db: Db, input: { userId: string; code: string
       totalMinor: orders.totalMinor, addOnsMinor: orders.addOnsMinor, taxRateBps: orders.taxRateBps,
       locale: orders.locale, billing: orders.billing, expiresAt: orders.expiresAt, extensions: orders.extensions,
       createdAt: orders.createdAt, raceDayId: raceDays.id, raceDaySlug: raceDays.slug, onDate: raceDays.onDate,
-      firstRaceAt: raceDays.firstRaceAt, venueNameEn: venues.nameEn, venueNameJa: venues.nameJa, venueTimezone: venues.timezone,
+      firstRaceAt: raceDays.firstRaceAt, venueNameEn: venues.nameEn, venueNameJa: venues.nameJa, venueTimezone: venues.timezone, venueDirection: venues.direction,
     })
     .from(orders)
     .innerJoin(raceDays, eq(orders.raceDayId, raceDays.id))
@@ -101,7 +102,7 @@ export async function getOrderView(db: Db, input: { userId: string; code: string
     locale: row.locale, billing: row.billing, expiresAt: row.expiresAt, extensions: row.extensions, createdAt: row.createdAt,
     raceDay: {
       id: row.raceDayId, slug: row.raceDaySlug, onDate: row.onDate, firstRaceAt: row.firstRaceAt,
-      venueNameEn: row.venueNameEn, venueNameJa: row.venueNameJa, venueTimezone: row.venueTimezone,
+      venueNameEn: row.venueNameEn, venueNameJa: row.venueNameJa, venueTimezone: row.venueTimezone, venueDirection: row.venueDirection,
     },
     ...rel,
   };

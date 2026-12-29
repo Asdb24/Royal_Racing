@@ -82,12 +82,6 @@
     "downloadInvoice": "Tải hoá đơn {number} (PDF)",
     "downloadAdjustment": "Tải phiếu điều chỉnh {number} (PDF)",
     "documentsEmpty": "Đơn hàng này chưa có hoá đơn.",
-    "stands": {
-      "bend": "Khán đài Khúc cua",
-      "main": "Khán đài Chính",
-      "finish": "Khán đài Đích",
-      "standing": "Khu vé đứng"
-    },
     "simulator": {
       "metaTitle": "Trang thanh toán thử | Royal Racing",
       "metaDescription": "Trang thanh toán thử dành cho đơn demo Royal Racing.",

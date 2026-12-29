@@ -54,7 +54,6 @@ export {
   toLocalizedRaceName,
   type PrimaryRaceName,
 } from './primary-race';
-export { standDisplayName } from './snapshot-builder';
 export { splitTax, type TaxSplit } from './tax';
 export {
   verifyInvoiceByToken,

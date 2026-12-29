@@ -70,12 +70,6 @@
       "errorTooLate": "Đã quá hạn tự huỷ vé.",
       "errorRaceDayCancelled": "Ngày đua đã bị huỷ nên hệ thống tự hoàn 100%.",
       "errorNotFound": "Không tìm thấy vé này."
-    },
-    "stands": {
-      "bend": "Khán đài Khúc cua",
-      "main": "Khán đài Chính",
-      "finish": "Khán đài Đích",
-      "standing": "Khu vé đứng"
     }
   }
 }
