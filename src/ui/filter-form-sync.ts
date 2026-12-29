@@ -7,7 +7,7 @@ import {
   type CanonicalRegionResolution,
   type RegionPair,
 } from '@/lib/region-match';
-import { consumeFilterFocus } from '@/ui/filter-focus';
+import { cancelFilterFocus, consumeFilterFocus } from '@/ui/filter-focus';
 import { notifyUrlChange } from '@/ui/url-hash';
 
 export {
@@ -96,6 +96,7 @@ function isNavigatingLinkClick(event: MouseEvent): boolean {
   const link = event.target.closest('a[href]');
   if (!link) return false;
   if (link.hasAttribute('download')) return false;
+  if (link.getAttribute('aria-current') === 'page') return false;
   const target = link.getAttribute('target');
   if (target && target !== '_self') return false;
   const href = (link.getAttribute('href') ?? '').trim().toLowerCase();
@@ -147,10 +148,15 @@ function createSyncHandlers(
     onDocClick: (event: MouseEvent) => {
       if (isNavigatingLinkClick(event)) dirtyRef.current.clear();
     },
-    onPopState: () => dirtyRef.current.clear(),
+    onFocusOut: () => composingRef.current.clear(),
+    onPopState: () => {
+      dirtyRef.current.clear();
+      composingRef.current.clear();
+    },
     onPageShow: (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       dirtyRef.current.clear();
+      composingRef.current.clear();
       const form = resolveFormElement(containerRef.current);
       if (form) {
         applyValuesToForm(form, latestValuesRef.current, {
@@ -175,6 +181,7 @@ function attachSyncListeners(
   container.addEventListener('change', h.onChange);
   container.addEventListener('compositionstart', h.onCompStart);
   container.addEventListener('compositionend', h.onCompEnd);
+  container.addEventListener('focusout', h.onFocusOut);
   document.addEventListener('click', h.onDocClick, { passive: true, capture: true });
   window.addEventListener('popstate', h.onPopState);
   window.addEventListener('pageshow', h.onPageShow);
@@ -184,6 +191,7 @@ function attachSyncListeners(
     container.removeEventListener('change', h.onChange);
     container.removeEventListener('compositionstart', h.onCompStart);
     container.removeEventListener('compositionend', h.onCompEnd);
+    container.removeEventListener('focusout', h.onFocusOut);
     document.removeEventListener('click', h.onDocClick, { capture: true });
     window.removeEventListener('popstate', h.onPopState);
     window.removeEventListener('pageshow', h.onPageShow);
@@ -217,7 +225,11 @@ export function useFilterFormSync({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    return attachSyncListeners(container, containerRef, dirtyRef, composingRef, latestValuesRef, regionsRef);
+    const detach = attachSyncListeners(container, containerRef, dirtyRef, composingRef, latestValuesRef, regionsRef);
+    return () => {
+      detach();
+      cancelFilterFocus();
+    };
   }, [containerRef]);
 
   useLayoutEffect(() => {
@@ -245,7 +257,6 @@ export function useFilterFormSync({
           composingFields: composingRef.current,
         });
       }
-      notifyUrlChange();
     },
     [containerRef],
   );

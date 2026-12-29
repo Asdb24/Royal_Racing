@@ -128,7 +128,12 @@ export default async function JockeysPage({
             className="mt-6"
             title={t('emptyTitle')}
             body={t('emptyBody')}
-            action={{ href: '/jockeys', label: t('backToList'), variant: 'quiet' }}
+            action={{
+              href: '/jockeys',
+              label: t('backToList'),
+              variant: 'quiet',
+              focusIntent: { kind: 'search' },
+            }}
           />
         ) : (
           <JockeyList jockeys={details} locale={locale} />
