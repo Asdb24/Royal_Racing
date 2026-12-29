@@ -15,7 +15,6 @@ export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
       {preview.errors.length > 0 ? (
         <section
           aria-labelledby="import-errors-heading"
-          role="alert"
           className="rounded-[6px] border-2 border-finish bg-surface p-5"
         >
           <h3 id="import-errors-heading" tabIndex={-1} className="text-[1.15rem] font-semibold text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
@@ -49,7 +48,6 @@ export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
       {preview.adminConflicts.length > 0 ? (
         <section
           aria-labelledby="import-admin-conflicts-heading"
-          role="alert"
           className="rounded-[6px] border-2 border-finish bg-surface p-5"
         >
           <h3 id="import-admin-conflicts-heading" tabIndex={-1} className="text-[1.15rem] font-semibold text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
@@ -69,7 +67,6 @@ export function ImportErrorList({ preview }: { preview: ImportPreviewResult }) {
       {preview.blocked.length > 0 ? (
         <section
           aria-labelledby="import-blocked-heading"
-          role="alert"
           className="rounded-[6px] border-2 border-finish bg-surface p-5"
         >
           <h3 id="import-blocked-heading" tabIndex={-1} className="text-[1.15rem] font-semibold text-finish focus-visible:outline-[3px] focus-visible:outline-ink">

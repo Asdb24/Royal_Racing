@@ -36,7 +36,7 @@
       "impactWhoLabel": "Ảnh hưởng ai",
       "impactOrdersLabel": "Đơn đang có",
       "staleHeading": "Có người khác vừa lưu thay đổi trước",
-      "staleBody": "Nội dung bạn đã nhập vẫn được giữ lại. Hãy xem giá trị mới nhất, tải lại nếu cần rồi lưu lại."
+      "staleBody": "Nội dung bạn đã nhập vẫn hiện bên dưới để bạn đối chiếu hoặc sao chép. Bạn cần tải lại trang này trước khi lưu lại, rồi nhập lại các thay đổi sau khi tải lại."
     },
     "status": {
       "draft": "Nháp",
@@ -90,14 +90,14 @@
       "openRecovery": "Mở khôi phục",
       "noAudit": "Chưa có thay đổi nào được ghi nhận.",
       "contentHeading": "Nội dung và nhập mùa giải",
-      "contentIntro": "Sửa trường đua, sự kiện lịch sử, ngựa, nài hoặc tải CSV mùa giải để xem trước rồi mới ghi.",
+      "contentIntro": "Sửa trường đua, sự kiện lịch sử, ngựa, nài ngựa hoặc tải CSV mùa giải để xem trước rồi mới ghi.",
       "openVenues": "Quản lý trường đua",
       "openHorses": "Quản lý ngựa",
-      "openJockeys": "Quản lý nài",
+      "openJockeys": "Quản lý nài ngựa",
       "openImport": "Nhập CSV mùa giải"
     },
     "settings": {
-      "metaTitle": "Cấu hình bán | Quản trị | Royal Racing",
+      "metaTitle": "Quy tắc bán vé | Quản trị | Royal Racing",
       "metaDescription": "Sửa thời gian giữ ghế, giới hạn vé và chính sách hoàn vé mặc định.",
       "heading": "Quy tắc giữ ghế và chính sách hoàn mặc định",
       "intro": "Chỉnh thời gian giữ ghế, giới hạn số vé và chính sách hoàn mặc định dùng khi mở bán ngày đua mới.",
@@ -164,7 +164,7 @@
         "ROLE_CHANGED": "Vai trò của tài khoản này vừa đổi khi trang đang mở. Hãy tải lại trang và kiểm tra vai trò hiện tại trước khi cập nhật lại."
       },
       "youBadge": "Bạn",
-      "confirmPromoteAdmin": "Xác nhận cấp quyền quản trị. Quản trị viên có thể quản lý đơn hàng, hoàn tiền, giá vé, cài đặt bán và vai trò người dùng.",
+      "confirmPromoteAdmin": "Xác nhận cấp quyền quản trị. Quản trị viên có thể quản lý đơn hàng, hoàn tiền, giá vé, quy tắc bán vé và vai trò người dùng.",
       "confirmDemoteAdmin": "Xác nhận đổi sang {role}. Tài khoản này sẽ mất quyền quản trị ngay ở thao tác kế tiếp.",
       "confirmDemoteSelf": "Xác nhận đổi vai trò của chính bạn sang {role}. Bạn sẽ mất quyền quản trị ngay và rời khỏi trang quản trị.",
       "confirmPromoteButton": "Xác nhận cấp quản trị",
@@ -191,7 +191,7 @@
         "venue": "Trường đua",
         "venue_event": "Sự kiện lịch sử",
         "horse": "Ngựa",
-        "jockey": "Nài",
+        "jockey": "Nài ngựa",
         "import": "Nhập CSV"
       },
       "actions": {
@@ -213,8 +213,8 @@
         "venue_event_update": "Cập nhật sự kiện lịch sử",
         "horse_create": "Thêm ngựa",
         "horse_update": "Cập nhật ngựa",
-        "jockey_create": "Thêm nài",
-        "jockey_update": "Cập nhật nài",
+        "jockey_create": "Thêm nài ngựa",
+        "jockey_update": "Cập nhật nài ngựa",
         "import_commit": "Ghi dữ liệu CSV"
       },
       "systemActor": "Lệnh máy chủ",
@@ -224,7 +224,7 @@
         "time": "Thời gian",
         "actor": "Người thực hiện",
         "action": "Thao tác",
-        "target": "Mã mục tiêu",
+        "target": "Đối tượng",
         "changes": "Trước → Sau"
       },
       "beforeLabel": "Trước",
@@ -238,7 +238,8 @@
       "gateClosed": "Đang đóng",
       "outboxStatus": {
         "queued": "Đang chờ",
-        "done": "Xong"
+        "done": "Xong",
+        "dead": "Đã dừng"
       },
       "fields": {
         "holdMinutes": "Thời gian giữ ghế (phút)",
@@ -279,11 +280,12 @@
         "changed": "Số dòng đổi",
         "unchanged": "Số dòng giữ nguyên",
         "missing": "Số dòng không có trong tệp",
-        "retired": "Số dòng thu hồi",
-        "retiredKeys": "Mục đã thu hồi",
-        "retireMissing": "Thu hồi dòng không có trong tệp",
+        "retired": "Số dòng đã gỡ",
+        "retiredKeys": "Mục đã gỡ",
+        "retireMissing": "Gỡ dòng không có trong tệp",
         "overwriteAdminEdits": "Ghi đè chỉnh sửa của quản trị viên",
-        "contentHash": "Mã nhận dạng tệp"
+        "contentHash": "Mã nhận dạng tệp",
+        "venueSlug": "Địa chỉ trang trường đua"
       }
     },
     "raceDays": {
@@ -380,11 +382,10 @@
         "NOT_FOUND": "Ngày đua này không còn tồn tại.",
         "INVALID_TRANSITION": "Không thể chuyển sang trạng thái đó lúc này. Hãy tải lại trang và chọn một thao tác đang khả dụng.",
         "STALE_STATUS": "Có người khác vừa đổi trạng thái ngày đua. Hãy tải lại trang trước khi thử lại.",
-        "VENUE_INACTIVE": "Trường đua này đang đóng cửa hoặc tạm ngưng. Hãy đổi trạng thái trường đua trước khi mở bán.",
+        "VENUE_INACTIVE": "Trường đua này đang ở trạng thái đã đóng hoặc tạm đóng. Hãy đổi trạng thái trường đua trước khi mở bán.",
         "PAST_CUTOFF": "Đã qua giờ đóng bán nên không thể mở bán ngày đua này.",
         "NO_PRICES": "Hãy đặt giá cho ít nhất một khán đài trước khi mở bán.",
         "LOCKED_STATUS": "Không thể sửa giá của ngày đua đã kết thúc hoặc đã huỷ.",
-        "FORMAT": "Nhập số hợp lệ (với USD được dùng dấu chấm thập phân; không dùng dấu phẩy hoặc ký hiệu tiền tệ).",
         "TOO_PRECISE": "Số chữ số lẻ vượt quá mức của {currency}. Hệ thống không tự làm tròn.",
         "OUT_OF_RANGE": "Nhập số tiền lớn hơn 0 và không quá {max}.",
         "BEFORE_FIRST_RACE": "Không thể đánh dấu kết thúc trước giờ bắt đầu cuộc đua đầu.",
@@ -684,7 +685,7 @@
       "jockeyCreated": "Đã thêm nài ngựa {name}.",
       "jockeySaved": "Đã lưu thay đổi nài ngựa.",
       "staleHeading": "Dữ liệu đã được người khác sửa trước",
-      "staleBody": "Chữ bạn vừa gõ vẫn được giữ nguyên bên dưới. Xem giá trị mới nhất, tải lại nếu cần rồi lưu lại.",
+      "staleBody": "Nội dung bạn vừa gõ vẫn hiện bên dưới để bạn đối chiếu hoặc sao chép. Bạn cần tải lại trang này trước khi lưu lại, rồi nhập lại các thay đổi sau khi tải lại.",
       "venuesPage": {
         "metaTitle": "Trường đua | Quản trị | Royal Racing",
         "metaDescription": "Tìm, thêm và sửa trường đua cùng dòng thời gian lịch sử.",
@@ -746,14 +747,14 @@
         "impactOrders": "Sửa thông tin nài ngựa không ảnh hưởng đơn hàng hay vé đã bán."
       },
       "jockeysNew": {
-        "metaTitle": "Thêm nài | Quản trị | Royal Racing",
-        "metaDescription": "Tạo hồ sơ nài mới.",
-        "heading": "Thêm nài",
+        "metaTitle": "Thêm nài ngựa | Quản trị | Royal Racing",
+        "metaDescription": "Tạo hồ sơ nài ngựa mới.",
+        "heading": "Thêm nài ngựa",
         "intro": "Nhập ghi chú tiếng Anh, Nhật, Việt và đường dẫn nguồn hợp lệ."
       },
       "jockeysEdit": {
-        "metaTitle": "Sửa nài | Quản trị | Royal Racing",
-        "metaDescription": "Cập nhật hồ sơ nài.",
+        "metaTitle": "Sửa nài ngựa | Quản trị | Royal Racing",
+        "metaDescription": "Cập nhật hồ sơ nài ngựa.",
         "intro": "Lưu xong trang công khai cập nhật ngay."
       },
       "fields": {
@@ -817,7 +818,7 @@
       "options": {
         "country": {
           "JP": "Nhật Bản",
-          "US": "Hoa Kỳ"
+          "US": "Mỹ"
         },
         "direction": {
           "left": "Ngược chiều kim đồng hồ",
@@ -831,7 +832,7 @@
           "jump": "Nhảy rào"
         },
         "organiser": {
-          "JRA": "JRA (Nhật Bản)",
+          "JRA": "JRA (Trung ương Nhật Bản)",
           "NAR": "NAR (Địa phương Nhật Bản)",
           "US": "Các đơn vị tổ chức tại Mỹ"
         },
@@ -873,7 +874,7 @@
         "NOT_FOUND": "Bản ghi này không còn tồn tại.",
         "DUPLICATE_SLUG": "Địa chỉ trang này đã được dùng bởi bản ghi khác.",
         "DUPLICATE_EVENT": "Đã có sự kiện trùng trường đua, năm và tiêu đề tiếng Anh.",
-        "STALE": "Người khác đã lưu trước khi bạn bấm lưu. Xem giá trị mới nhất bên dưới rồi thử lại."
+        "STALE": "Người khác đã lưu trước khi bạn bấm lưu. Hãy tải lại trang để xem giá trị mới nhất trước khi lưu lại."
       },
       "validation": {
         "SLUG_FORMAT": "Chỉ dùng chữ thường không dấu, số và dấu gạch nối.",
@@ -883,7 +884,7 @@
         "INVALID_DATE": "Nhập ngày hợp lệ theo dạng YYYY-MM-DD.",
         "INVALID_OPTIONAL_DATE": "Để trống hoặc nhập ngày hợp lệ theo dạng YYYY-MM-DD.",
         "INVALID_TIMEZONE": "Chọn một múi giờ hợp lệ từ danh sách.",
-        "INVALID_BOOL": "Chọn true hoặc false.",
+        "INVALID_BOOL": "Chọn Có (true) hoặc Không (false).",
         "INVALID_NUMBER": "Nhập một số hợp lệ.",
         "NUMBER_OUT_OF_RANGE": "Nhập số nằm trong khoảng từ {min} đến {max}.",
         "INVALID_INTEGER": "Nhập một số nguyên.",
@@ -894,7 +895,7 @@
         "INVALID_LIST_VALUE": "Giá trị \"{value}\" không hợp lệ. Chỉ nhận: {allowed}.",
         "DUPLICATE_LIST_VALUE": "Bỏ giá trị trùng lặp \"{value}\".",
         "INVALID_OPTION": "Chọn một trong các giá trị: {allowed}.",
-        "OBSTACLE_SURFACE_MISMATCH": "Chỉ bật chạy vượt rào khi mặt sân là nhảy rào.",
+        "OBSTACLE_SURFACE_MISMATCH": "Chỉ bật nhảy rào khi mặt sân là nhảy rào.",
         "INVALID_HEX_COLOR": "Nhập mã màu 6 ký tự như #14553A.",
         "WINS_EXCEEDS_STARTS": "Số trận thắng không được lớn hơn số trận đã đua.",
         "RECORD_DATE_REQUIRED_WHEN_ACTIVE": "Cần nhập ngày cập nhật thành tích khi ngựa còn thi đấu.",
@@ -912,7 +913,7 @@
     },
     "import": {
       "metaTitle": "Nhập CSV | Quản trị | Royal Racing",
-      "metaDescription": "Tải lên, kiểm tra, xem trước và ghi file CSV mùa giải hoặc danh mục.",
+      "metaDescription": "Tải lên, kiểm tra, xem trước và ghi tệp CSV mùa giải hoặc danh mục.",
       "heading": "Nhập dữ liệu bằng CSV",
       "intro": "Thực hiện qua 3 bước rõ ràng: chọn tệp để kiểm tra, xem trước số liệu thay đổi, rồi mới ghi.",
       "impactWhat": "Chỉ thêm hoặc sửa dữ liệu khi bạn xác nhận ở Bước 3.",
@@ -923,7 +924,7 @@
       "datasetLabel": "Loại dữ liệu",
       "seasonLabel": "Năm mùa giải",
       "seasonHintRequired": "Bắt buộc với tệp mùa giải (ví dụ 2029).",
-      "seasonHintOptional": "Bỏ qua với trường đua, ngựa, nài và sự kiện.",
+      "seasonHintOptional": "Bỏ qua với trường đua, ngựa, nài ngựa và sự kiện.",
       "fileLabel": "Tệp CSV (UTF-8)",
       "fileHint": "Tối đa 5 MB, 5.000 dòng. Ô bắt đầu bằng =, +, -, @ chỉ là chữ thường khi hiển thị và xuất.",
       "retireMissingLabel": "Gỡ các dòng thiếu so với tệp này (tự dừng nếu vướng vé, đơn hoặc liên kết)",
@@ -946,19 +947,19 @@
       "countUnchanged": "Giữ nguyên",
       "countMissing": "Thiếu so với hệ thống",
       "missingBlockedHeading": "Có {count} dòng hiện có bị thiếu trong tệp",
-      "missingBlockedBody": "Mặc định hệ thống dừng lại để tránh xoá nhầm. Bổ sung dòng thiếu hoặc bật Gỡ dòng thiếu ở Bước 1.",
+      "missingBlockedBody": "Mặc định hệ thống dừng lại để tránh xoá nhầm. Bổ sung các dòng thiếu, hoặc bật \"Gỡ các dòng thiếu so với tệp này (tự dừng nếu vướng vé, đơn hoặc liên kết)\" ở Bước 1 rồi xem trước lại.",
       "errorsHeading": "Phát hiện {count} lỗi dữ liệu",
       "errorLine": "Dòng {line}",
       "errorFileLevel": "Lỗi tệp",
       "errorColumn": "Cột {column}",
       "errorFixLabel": "Cách sửa",
       "adminConflictsHeading": "Có {count} dòng đã được quản trị viên sửa",
-      "adminConflictsIntro": "Hệ thống không tự ghi đè các dòng này. Chỉ bật ô cho phép ghi đè ở Bước 1 nếu bạn chắc chắn.",
+      "adminConflictsIntro": "Hệ thống không tự ghi đè các dòng này. Chỉ bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 rồi xem trước lại nếu bạn chắc chắn muốn thay thế.",
       "blockedHeading": "Không thể gỡ {count} dòng",
       "sampleRowsTitle": "Xem trước {count} dòng hợp lệ đầu tiên",
       "step3Heading": "Bước 3: Xác nhận ghi đúng bản đã xem trước",
       "step3Intro": "Bản xem trước hết hạn sau 30 phút, chỉ dùng một lần và chỉ người tải lên mới dùng được.",
-      "hashLabel": "Mã băm tệp đã kiểm",
+      "hashLabel": "Mã nhận dạng tệp",
       "retireConfirmLabel": "Nhập lại {count} để xác nhận gỡ dòng thiếu",
       "retireConfirmHint": "Nhập đúng số {count} để mở khoá lưu.",
       "commitButton": "Ghi dữ liệu vào hệ thống",
@@ -980,8 +981,8 @@
         "venues": "Trường đua",
         "horses": "Ngựa",
         "horse-titles": "Danh hiệu ngựa",
-        "jockeys": "Nài",
-        "horse-jockeys": "Liên kết ngựa và nài",
+        "jockeys": "Nài ngựa",
+        "horse-jockeys": "Liên kết ngựa và nài ngựa",
         "venue-events-jp": "Sự kiện lịch sử (Nhật)",
         "venue-events-us": "Sự kiện lịch sử (Mỹ)",
         "race-series": "Thông tin giải đấu"
@@ -1013,7 +1014,7 @@
         "status": "active, seasonal, suspended hoặc closed.",
         "circumference_m": "Chu vi đường đua theo mét (tuỳ chọn).",
         "horse_slug": "Địa chỉ trang của ngựa đã có.",
-        "jockey_slug": "Địa chỉ trang của nài đã có.",
+        "jockey_slug": "Địa chỉ trang của nài ngựa đã có.",
         "title_en": "Tiêu đề tiếng Anh.",
         "title_ja": "Tiêu đề tiếng Nhật.",
         "title_vi": "Tiêu đề tiếng Việt.",
@@ -1052,9 +1053,9 @@
         "PREVIEW_NOT_FOUND": "Không tìm thấy bản xem trước. Vui lòng xem trước lại.",
         "EXPIRED": "Bản xem trước đã hết hạn (30 phút). Vui lòng tải lên lại.",
         "ALREADY_USED": "Bản xem trước này đã được ghi trước đó.",
-        "HASH_MISMATCH": "Mã băm tệp không khớp. Vui lòng xem trước lại.",
+        "HASH_MISMATCH": "Mã nhận dạng tệp không khớp. Vui lòng xem trước lại.",
         "DATA_CHANGED_SINCE_PREVIEW": "Dữ liệu đã thay đổi sau lúc xem trước. Vui lòng xem trước lại.",
-        "MISSING_ROWS": "Đã dừng nhập vì tệp còn thiếu một số dữ liệu đang có trong hệ thống. Bổ sung các dòng thiếu hoặc bật Gỡ dòng thiếu ở Bước 1 rồi xem trước lại.",
+        "MISSING_ROWS": "Đã dừng nhập vì tệp còn thiếu một số dữ liệu đang có trong hệ thống. Bổ sung các dòng thiếu, hoặc bật \"Gỡ các dòng thiếu so với tệp này (tự dừng nếu vướng vé, đơn hoặc liên kết)\" ở Bước 1 rồi xem trước lại.",
         "RETIRE_CONFIRM_MISMATCH": "Nhập đúng số {count} để xác nhận gỡ dòng thiếu.",
         "RETIRE_BLOCKED": "Có {count} dòng thiếu đang được tham chiếu nên không gỡ được. Chưa ghi thay đổi nào. Giữ lại các dòng đó trong tệp hoặc gỡ liên kết trước.",
         "ADMIN_CONFLICT": "Có {count} dòng đã được quản trị viên sửa. Chưa ghi thay đổi nào. Nếu muốn ghi đè, bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 rồi xem trước lại."
@@ -1099,7 +1100,7 @@
         "RETIRE_MAX_EXCEEDED": "{file}: dự định gỡ {retireCount}/{existingCount} dòng, vượt quá giới hạn {maxRetire}.",
         "RETIRE_SAFETY_THRESHOLD": "{file}: dự định gỡ {retireCount}/{existingCount} dòng ({percent}%), vượt ngưỡng an toàn (trên 10 dòng và trên 5%).",
         "RETIRE_RACE_DAY_OVER": "{file} [{key}] thuộc ngày đua {daySlug} đã qua hoặc đã kết thúc nên phải giữ lại.",
-        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] đã được quản trị viên thêm hoặc sửa. Chỉ bật ghi đè chỉnh sửa quản trị nếu bạn thực sự muốn gỡ.",
+        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] đã được quản trị viên thêm hoặc sửa. Chỉ bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 nếu bạn thực sự muốn gỡ.",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] là giải chính của ngày {raceDaySlug} và đang được tham chiếu bởi: {refs}.",
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) đang được tham chiếu bởi: {refs}."
       },
@@ -1113,7 +1114,7 @@
         "race_series": "giải đấu",
         "horses": "ngựa",
         "horse_titles": "danh hiệu ngựa",
-        "horse_jockeys": "liên kết ngựa và nài",
+        "horse_jockeys": "liên kết ngựa và nài ngựa",
         "jockeys": "nài ngựa",
         "venue_events": "sự kiện lịch sử",
         "venue_event_horses": "liên kết sự kiện và ngựa",

@@ -36,7 +36,7 @@
       "impactWhoLabel": "Who is affected",
       "impactOrdersLabel": "Existing orders",
       "staleHeading": "Someone else saved changes first",
-      "staleBody": "Your entries are still here. Review the latest saved values, reload if needed, and save again."
+      "staleBody": "Your entries are still shown below so you can copy them. You must reload this page before saving again, and enter your changes again after reloading."
     },
     "status": {
       "draft": "Draft",
@@ -73,7 +73,7 @@
       "metaDescription": "Manage race days, prices, booking rules, roles, and audit logs.",
       "heading": "Operations overview",
       "intro": "Manage ticket sales, prices, booking rules, and staff access. Every saved change is recorded in the audit log.",
-      "impactWhat": "Nothing changes on this page. It summarizes current counts across the system.",
+      "impactWhat": "Nothing changes on this page. It summarises current counts across the system.",
       "impactWho": "Admins only. Customers and gate staff cannot open these pages.",
       "impactOrders": "Opening links below never changes existing orders until you save a form.",
       "raceDaysHeading": "Race days by status",
@@ -238,7 +238,8 @@
       "gateClosed": "Closed",
       "outboxStatus": {
         "queued": "Queued",
-        "done": "Done"
+        "done": "Done",
+        "dead": "Stopped"
       },
       "fields": {
         "holdMinutes": "Hold duration (min)",
@@ -283,7 +284,8 @@
         "retiredKeys": "Retired entries",
         "retireMissing": "Retire missing rows",
         "overwriteAdminEdits": "Replace admin edits",
-        "contentHash": "File fingerprint"
+        "contentHash": "File fingerprint",
+        "venueSlug": "Venue page address"
       }
     },
     "raceDays": {
@@ -343,7 +345,7 @@
       "statusTransitionHint": {
         "on_sale": "Makes tickets visible and bookable until {minutes} minutes before the first race.",
         "closed": "Stops new holds immediately. Existing orders remain valid. You can reopen before sales cutoff.",
-        "finished": "Finalizes this race day. Prices and status cannot be edited afterward."
+        "finished": "Finalises this race day. Prices and status cannot be edited afterwards."
       },
       "reopenLabel": "Reopen for sale",
       "statusLockedNote": "This race day is {status}. Status and prices can no longer be edited here.",
@@ -384,7 +386,6 @@
         "PAST_CUTOFF": "The sales cutoff time has already passed, so this race day cannot be opened for sale.",
         "NO_PRICES": "Set at least one stand price before opening this race day for sale.",
         "LOCKED_STATUS": "Finished or cancelled race days cannot have their prices edited.",
-        "FORMAT": "Enter a valid amount using digits and, for USD, a decimal point (no commas or currency symbols, e.g. 45 or 45.50).",
         "TOO_PRECISE": "Too many decimal places for {currency}. Values are never rounded automatically.",
         "OUT_OF_RANGE": "Enter an amount greater than 0 and up to {max}.",
         "BEFORE_FIRST_RACE": "This race day cannot be marked as finished before the first race starts.",
@@ -684,7 +685,7 @@
       "jockeyCreated": "Added jockey {name}.",
       "jockeySaved": "Saved jockey changes.",
       "staleHeading": "Someone else saved changes first",
-      "staleBody": "Your typed text is kept below. Review the latest saved values, reload if needed, and save again.",
+      "staleBody": "Your typed text is still shown below so you can copy it. You must reload this page before saving again, and enter your changes again after reloading.",
       "venuesPage": {
         "metaTitle": "Venues | Admin | Royal Racing",
         "metaDescription": "Search, add, and edit racecourses and their historical timelines.",
@@ -729,7 +730,7 @@
         "metaTitle": "Add horse | Admin | Royal Racing",
         "metaDescription": "Create a horse profile.",
         "heading": "Add horse",
-        "intro": "Provide a valid source URL and hex colors for the illustrated silks."
+        "intro": "Provide a valid source URL and hex colours for the illustrated silks."
       },
       "horsesEdit": {
         "metaTitle": "Edit horse | Admin | Royal Racing",
@@ -770,7 +771,7 @@
         "surface": "Surface",
         "direction": "Direction",
         "discipline": "Discipline",
-        "organiser": "Organizer",
+        "organiser": "Organiser",
         "status": "Status",
         "circumference_m": "Circumference (m)",
         "source_url": "Source URL",
@@ -797,8 +798,8 @@
         "active": "Currently active",
         "legend": "Legend / Hall of Fame",
         "silk_pattern": "Silk pattern",
-        "silk_color_a": "Primary silk color",
-        "silk_color_b": "Secondary silk color",
+        "silk_color_a": "Primary silk colour",
+        "silk_color_b": "Secondary silk colour",
         "note_en": "Note (English)",
         "note_ja": "Note (Japanese)",
         "note_vi": "Note (Vietnamese)"
@@ -812,7 +813,7 @@
         "sourceUrl": "Must start with http:// or https:// with no username or password.",
         "date": "Format YYYY-MM-DD.",
         "horseSlugs": "Separate multiple page addresses with semicolons (;).",
-        "hex": "Six-digit hex color such as #14553A."
+        "hex": "Six-digit hex colour such as #14553A."
       },
       "options": {
         "country": {
@@ -833,7 +834,7 @@
         "organiser": {
           "JRA": "JRA (Japan)",
           "NAR": "NAR (Regional Japan)",
-          "US": "U.S. racing operators"
+          "US": "US racing organisers"
         },
         "discipline": {
           "gallop": "Flat / Jump",
@@ -873,7 +874,7 @@
         "NOT_FOUND": "This record no longer exists.",
         "DUPLICATE_SLUG": "Another record already uses this page address.",
         "DUPLICATE_EVENT": "An event with this venue, year, and English title already exists.",
-        "STALE": "Someone else saved changes while this page was open. Review the latest values below before saving again."
+        "STALE": "Someone else saved changes while this page was open. Reload the page to see the latest values before saving again."
       },
       "validation": {
         "SLUG_FORMAT": "Use lowercase letters, numbers, and hyphens only.",
@@ -895,7 +896,7 @@
         "DUPLICATE_LIST_VALUE": "Remove duplicate value \"{value}\".",
         "INVALID_OPTION": "Choose one of: {allowed}.",
         "OBSTACLE_SURFACE_MISMATCH": "Obstacle racing can be enabled only when the surface is jump.",
-        "INVALID_HEX_COLOR": "Enter a six-digit hex color such as #14553A.",
+        "INVALID_HEX_COLOR": "Enter a six-digit hex colour such as #14553A.",
         "WINS_EXCEEDS_STARTS": "Wins cannot exceed starts.",
         "RECORD_DATE_REQUIRED_WHEN_ACTIVE": "Record date is required when the horse is active.",
         "INVALID_HORSE_SLUGS": "Use lowercase letters, numbers, and hyphens separated by semicolons.",
@@ -912,7 +913,7 @@
     },
     "import": {
       "metaTitle": "Import CSV | Admin | Royal Racing",
-      "metaDescription": "Upload, validate, preview, and commit seasonal or catalog CSV files.",
+      "metaDescription": "Upload, validate, preview, and commit seasonal or catalogue CSV files.",
       "heading": "Import data from CSV",
       "intro": "Upload a UTF-8 CSV file in three steps: choose and validate, review the preview, then commit safely.",
       "impactWhat": "Adds or updates records in the selected dataset only after you confirm Step 3.",
@@ -946,7 +947,7 @@
       "countUnchanged": "Unchanged",
       "countMissing": "Missing from file",
       "missingBlockedHeading": "{count} existing rows are missing from this file",
-      "missingBlockedBody": "Import stops by default so nothing is removed accidentally. Add those rows back, or re-run preview with Retire missing checked.",
+      "missingBlockedBody": "Import stops by default so nothing is removed accidentally. Add those rows back, or check \"Retire rows missing from this file (blocked if referenced by orders, tickets, or links)\" in Step 1 and preview again.",
       "errorsHeading": "{count} validation errors found",
       "errorLine": "Line {line}",
       "errorFileLevel": "File error",
@@ -958,7 +959,7 @@
       "sampleRowsTitle": "Preview first {count} valid rows",
       "step3Heading": "Step 3: Commit this exact preview",
       "step3Intro": "This preview expires in 30 minutes, can be used once, and only works for your account.",
-      "hashLabel": "Verified file hash",
+      "hashLabel": "Verified file fingerprint",
       "retireConfirmLabel": "Type {count} to confirm retiring missing rows",
       "retireConfirmHint": "Enter exactly {count} to unlock saving.",
       "commitButton": "Commit import",
@@ -998,7 +999,7 @@
         "pending_grade": "G1, G2, G3, or empty.",
         "local_grade": "Local grade text or empty.",
         "surface": "turf, dirt, synthetic, or jump (venue: join with ;).",
-        "distance_m": "Distance in meters (1 to 10000).",
+        "distance_m": "Distance in metres (1 to 10000).",
         "obstacle": "true only when surface is jump, otherwise false.",
         "start_local": "Optional local start time HH:MM.",
         "source_url": "Required http:// or https:// URL without credentials.",
@@ -1011,7 +1012,7 @@
         "discipline": "gallop, harness, or banei (join multiple with ;).",
         "organiser": "JRA, NAR, or US.",
         "status": "active, seasonal, suspended, or closed.",
-        "circumference_m": "Optional track circumference in meters.",
+        "circumference_m": "Optional track circumference in metres.",
         "horse_slug": "Existing horse page address.",
         "jockey_slug": "Existing jockey page address.",
         "title_en": "Title in English.",
@@ -1029,8 +1030,8 @@
         "active": "true or false.",
         "legend": "true or false.",
         "silk_pattern": "chevron, hoop, diamond, or spot.",
-        "silk_color_a": "Primary hex color #RRGGBB.",
-        "silk_color_b": "Secondary hex color #RRGGBB.",
+        "silk_color_a": "Primary hex colour #RRGGBB.",
+        "silk_color_b": "Secondary hex colour #RRGGBB.",
         "kind": "founding, record, victory, shock, or building.",
         "summary_en": "Short summary in English.",
         "summary_ja": "Short summary in Japanese.",
@@ -1052,9 +1053,9 @@
         "PREVIEW_NOT_FOUND": "This preview could not be found. Run preview again.",
         "EXPIRED": "This preview expired (30 minute limit). Upload and preview again.",
         "ALREADY_USED": "This preview was already committed once.",
-        "HASH_MISMATCH": "File verification hash did not match. Run preview again.",
+        "HASH_MISMATCH": "File fingerprint did not match. Run preview again.",
         "DATA_CHANGED_SINCE_PREVIEW": "Live records changed after your preview. Run preview again to inspect the latest counts.",
-        "MISSING_ROWS": "Import aborted because existing rows are missing from the file. Add those rows back or check Retire missing rows and preview again.",
+        "MISSING_ROWS": "Import stopped because existing rows are missing from the file. Add those rows back, or check \"Retire rows missing from this file (blocked if referenced by orders, tickets, or links)\" in Step 1 and preview again.",
         "RETIRE_CONFIRM_MISMATCH": "Enter exactly {count} to confirm retiring missing rows.",
         "RETIRE_BLOCKED": "{count} missing rows are referenced and cannot be retired. No changes were saved. Keep those rows in the file or remove their references first.",
         "ADMIN_CONFLICT": "{count} rows were edited by an admin. No changes were saved. Check \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again if you intend to replace them."
@@ -1099,7 +1100,7 @@
         "RETIRE_MAX_EXCEEDED": "{file}: would retire {retireCount}/{existingCount} rows, exceeding limit {maxRetire}.",
         "RETIRE_SAFETY_THRESHOLD": "{file}: would retire {retireCount}/{existingCount} rows ({percent}%), exceeding the safety threshold (over 10 rows and 5%).",
         "RETIRE_RACE_DAY_OVER": "{file} [{key}] was on race day {daySlug}, which is finished or already past, so it stays.",
-        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] was added or edited by an admin. Enable overwriting admin edits if you intend to retire it.",
+        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] was added or edited by an admin. Check \"Allow overwriting rows previously edited by an admin\" in Step 1 if you intend to retire it.",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] is the main race of {raceDaySlug} and is referenced by: {refs}.",
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) is referenced by: {refs}."
       },

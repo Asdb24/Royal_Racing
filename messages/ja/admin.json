@@ -25,7 +25,7 @@
       "working": "保存しています…",
       "errorSummaryTitle": "保存する前に次の点をご確認ください",
       "requiredHint": "* の付いた項目は必須です。",
-      "staleNotice": "この画面を開いている間に別の管理者が変更を保存しました。再読み込みして最新の内容を確認してください。",
+      "staleNotice": "この画面を開いている間に別の管理者が変更を保存しました。ページを再読み込みして最新の内容を確認してから、もう一度保存してください。",
       "reloadPage": "最新の情報を読み込む",
       "unauthorized": "この操作を行う権限がありません。",
       "unauthenticated": "ログインの有効期限が切れました。もう一度ログインしてください。",
@@ -36,7 +36,7 @@
       "impactWhoLabel": "対象",
       "impactOrdersLabel": "既存の注文",
       "staleHeading": "他の管理者が先に更新しました",
-      "staleBody": "入力した内容は保持されています。最新の保存内容を確認し、必要に応じて再読み込みしてから保存してください。"
+      "staleBody": "入力した内容は控えとして下に残っています。もう一度保存するにはこのページを再読み込みする必要があり、再読み込み後に入力し直してください。"
     },
     "status": {
       "draft": "下書き",
@@ -179,7 +179,7 @@
       "impactWhat": "閲覧専用です。この画面からデータが変更されることはありません。",
       "impactWho": "どの管理者またはサーバーコマンドが、どの項目を変更したかを確認できます。",
       "impactOrders": "既存の注文には影響しません。",
-      "entityFilterLabel": "対象",
+      "entityFilterLabel": "対象種別",
       "filterButton": "履歴を絞り込む",
       "entities": {
         "settings": "販売設定",
@@ -224,7 +224,7 @@
         "time": "日時",
         "actor": "操作者",
         "action": "操作内容",
-        "target": "対象ID",
+        "target": "対象",
         "changes": "変更前 → 変更後"
       },
       "beforeLabel": "前",
@@ -238,7 +238,8 @@
       "gateClosed": "受付停止",
       "outboxStatus": {
         "queued": "待機中",
-        "done": "完了"
+        "done": "完了",
+        "dead": "停止"
       },
       "fields": {
         "holdMinutes": "仮押さえ時間（分）",
@@ -283,7 +284,8 @@
         "retiredKeys": "廃止した項目",
         "retireMissing": "ファイルにない行を廃止",
         "overwriteAdminEdits": "管理者の編集を上書き",
-        "contentHash": "ファイルの識別値"
+        "contentHash": "ファイルの識別値",
+        "venueSlug": "競馬場のページアドレス"
       }
     },
     "raceDays": {
@@ -329,7 +331,7 @@
       "impactWho": "この開催日を閲覧・予約するお客様。",
       "impactOrders": "現在、有効または仮押さえ中の注文が {count} 件あります。料金を変更してもこれらの注文金額は変わりません。",
       "racesHeading": "この日の対象レース",
-      "noRaces": "登録されている重賞・リステッドレースはありません。",
+      "noRaces": "登録されているレースはありません。",
       "policyHeading": "返金ルール",
       "policySaved": "発売時に固定済み: 第1レースの {fullHours} 時間前までは全額返金、{partialHours} 時間前までは {percent}% 返金、それ以降は返金不可。",
       "policyPending": "まだ固定されていません。発売を開始すると現在の初期値（{fullHours} 時間前まで全額、{partialHours} 時間前まで {percent}%、それ以降は返金不可）が記録されます。",
@@ -384,7 +386,6 @@
         "PAST_CUTOFF": "発売締切を過ぎているため、発売を開始できません。",
         "NO_PRICES": "発売を開始する前に、少なくとも1つのスタンド料金を設定してください。",
         "LOCKED_STATUS": "開催終了または中止の開催日は料金を変更できません。",
-        "FORMAT": "数字で入力してください（USDのみ小数点可。カンマや通貨記号は使えません）。",
         "TOO_PRECISE": "{currency} ではこれより細かい小数は使えません。自動的な丸めは行いません。",
         "OUT_OF_RANGE": "0より大きく {max} 以下の金額を入力してください。",
         "BEFORE_FIRST_RACE": "第1レースの発走時刻前は開催終了に変更できません。",
@@ -545,7 +546,7 @@
         "CONFIRMATION_MISMATCH": "入力された競馬場名が一致しません。上に表示されている競馬場名を正確に入力してください。",
         "PREVIEW_CHANGED": "画面を開いている間に注文または返金総額が変わりました。上の最新の内容を確認し、もう一度送信してください。"
       },
-      "confirmUpdatedButton": "更新後の件数で開催中止を確定する"
+      "confirmUpdatedButton": "更新後の内容で開催中止を確定する"
     },
     "recovery": {
       "metaTitle": "復旧キュー | 管理 | Royal Racing",
@@ -595,7 +596,7 @@
       "technicalDetailsLabel": "技術詳細",
       "keyLabel": "リクエストキー",
       "gatewayRefLabel": "決済参照番号",
-      "noteLabel": "社内メモ",
+      "noteLabel": "内部メモ",
       "errorCodeLabel": "エラー内容",
       "plainRefunds": {
         "customer": {
@@ -684,7 +685,7 @@
       "jockeyCreated": "騎手「{name}」を追加しました。",
       "jockeySaved": "騎手を保存しました。",
       "staleHeading": "他の管理者が先に更新しました",
-      "staleBody": "入力した内容は保持されています。最新の保存内容を確認し、必要に応じて再読み込みしてから保存してください。",
+      "staleBody": "入力した内容は控えとして下に残っています。もう一度保存するにはこのページを再読み込みする必要があり、再読み込み後に入力し直してください。",
       "venuesPage": {
         "metaTitle": "競馬場 | 管理 | Royal Racing",
         "metaDescription": "競馬場と歴史年表の検索・追加・編集を行います。",
@@ -844,7 +845,7 @@
           "active": "稼働中",
           "seasonal": "季節開催",
           "suspended": "休止中",
-          "closed": "廃止"
+          "closed": "閉鎖"
         },
         "eventKind": {
           "founding": "開場・創設",
@@ -873,7 +874,7 @@
         "NOT_FOUND": "対象の項目が見つかりません。",
         "DUPLICATE_SLUG": "同じページアドレスがすでに使われています。",
         "DUPLICATE_EVENT": "同じ競馬場・年・英語タイトルの出来事がすでにあります。",
-        "STALE": "他の管理者が先に更新しました。下の最新値を確認してから再保存してください。"
+        "STALE": "他の管理者が先に更新しました。ページを再読み込みして最新の内容を確認してから、もう一度保存してください。"
       },
       "validation": {
         "SLUG_FORMAT": "半角英小文字、数字、ハイフンのみ使用できます。",
@@ -883,7 +884,7 @@
         "INVALID_DATE": "YYYY-MM-DD 形式で有効な日付を入力してください。",
         "INVALID_OPTIONAL_DATE": "空欄にするか、YYYY-MM-DD 形式で有効な日付を入力してください。",
         "INVALID_TIMEZONE": "一覧から有効なタイムゾーンを選択してください。",
-        "INVALID_BOOL": "true または false を選択してください。",
+        "INVALID_BOOL": "はい（true）またはいいえ（false）を選択してください。",
         "INVALID_NUMBER": "有効な数値を入力してください。",
         "NUMBER_OUT_OF_RANGE": "{min} から {max} の範囲で入力してください。",
         "INVALID_INTEGER": "整数を入力してください。",
@@ -926,7 +927,7 @@
       "seasonHintOptional": "競馬場・馬・騎手・出来事では無視されます。",
       "fileLabel": "CSVファイル (UTF-8)",
       "fileHint": "最大5 MB・5,000行。= + - @ で始まるセルは文字列として安全に扱います。",
-      "retireMissingLabel": "ファイルに無い既存行を廃止対象にする（注文・チケット等で参照中は中止）",
+      "retireMissingLabel": "ファイルにない既存行を廃止対象にする（注文・チケット等で参照中は中止）",
       "overwriteAdminLabel": "管理者が編集済みの行も上書きを許可する",
       "previewButton": "検証してプレビュー",
       "downloadTemplateButton": "{type} のひな形をダウンロード",
@@ -946,7 +947,7 @@
       "countUnchanged": "変更なし",
       "countMissing": "不足行数",
       "missingBlockedHeading": "既存データ {count}件 がCSVに含まれていません",
-      "missingBlockedBody": "誤削除を防ぐため既定では停止します。行を戻すか、手順1で「ファイルに無い既存行を廃止対象にする」を有効にして再確認してください。",
+      "missingBlockedBody": "誤削除を防ぐため既定では停止します。行を戻すか、手順1で「ファイルにない既存行を廃止対象にする（注文・チケット等で参照中は中止）」を選んで再プレビューしてください。",
       "errorsHeading": "検証エラー {count}件",
       "errorLine": "{line}行目",
       "errorFileLevel": "ファイルエラー",
@@ -958,14 +959,14 @@
       "sampleRowsTitle": "有効な先頭 {count}行を表示",
       "step3Heading": "手順3: このプレビューを反映する",
       "step3Intro": "プレビューは30分で失効し、アップロード本人だけ1回だけ実行できます。",
-      "hashLabel": "検証ハッシュ",
+      "hashLabel": "確認済みファイルの識別値",
       "retireConfirmLabel": "廃止件数 {count} を入力して確認",
       "retireConfirmHint": "保存するには正確に {count} と入力してください。",
       "commitButton": "取込を反映する",
       "commitSuccessHeading": "取込が完了しました",
       "commitSuccess": "{file} を反映しました（追加 {added}・更新 {changed}・廃止 {retired}）。公開ページを更新しました。",
       "viewSeasonLink": "シーズン日程を確認",
-      "viewAuditLink": "取込の監査ログを見る",
+      "viewAuditLink": "取込の操作履歴を見る",
       "previewReady": "検証に通過しました。件数を確認して反映できます。",
       "previewBlocked": "エラーまたは競合があるため反映できません。",
       "datasets": {
@@ -1052,9 +1053,9 @@
         "PREVIEW_NOT_FOUND": "プレビューが見つかりません。もう一度プレビューを実行してください。",
         "EXPIRED": "プレビューの有効期限（30分）が切れました。もう一度アップロードしてください。",
         "ALREADY_USED": "このプレビューはすでに反映済みです。",
-        "HASH_MISMATCH": "検証ハッシュが一致しません。もう一度プレビューしてください。",
+        "HASH_MISMATCH": "ファイルの識別値が一致しません。もう一度プレビューしてください。",
         "DATA_CHANGED_SINCE_PREVIEW": "プレビュー後にデータが変更されました。最新の件数を確認し直してください。",
-        "MISSING_ROWS": "既存データがファイルに不足しているため取込を中止しました。不足行をファイルに戻すか、廃止対象を有効にして再プレビューしてください。",
+        "MISSING_ROWS": "既存データがファイルに不足しているため取込を中止しました。不足行をファイルに戻すか、手順1で「ファイルにない既存行を廃止対象にする（注文・チケット等で参照中は中止）」を選んで再プレビューしてください。",
         "RETIRE_CONFIRM_MISMATCH": "確認のため正確に {count} を入力してください。",
         "RETIRE_BLOCKED": "参照中のため廃止できない行が {count}件 あります。変更は保存されませんでした。行をファイルに残すか、先に参照を解除してください。",
         "ADMIN_CONFLICT": "管理者が編集済みの行が {count}件 あります。変更は保存されませんでした。上書きする場合は手順1の「管理者が編集済みの行も上書きを許可する」を選んで再プレビューしてください。"
@@ -1099,7 +1100,7 @@
         "RETIRE_MAX_EXCEEDED": "{file}: {retireCount}/{existingCount} 件の廃止は上限（{maxRetire} 件）を超えています。",
         "RETIRE_SAFETY_THRESHOLD": "{file}: {retireCount}/{existingCount} 件（{percent}%）の廃止は安全基準（10件超かつ5%超）を超えています。",
         "RETIRE_RACE_DAY_OVER": "{file} [{key}] は、終了または日付を過ぎた開催日 {daySlug} のレースのため、廃止できません。",
-        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] は管理者が追加または編集済みです。廃止する場合のみ上書き許可を有効にしてください。",
+        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] は管理者が追加または編集済みです。廃止する場合のみ手順1の「管理者が編集済みの行も上書きを許可する」を選んでください。",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] は開催日 {raceDaySlug} のメインレースであり、次から参照されています: {refs}。",
         "RETIRE_REFERENCED": "{file} [{key}]（{table}）は次から参照されています: {refs}。"
       },

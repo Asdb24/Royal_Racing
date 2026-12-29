@@ -81,7 +81,10 @@ export function ImportPreviewPanel({
       </dl>
 
       {hasBlockingMissing ? (
-        <div role="alert" className="rounded-[6px] border-2 border-finish bg-surface p-4 text-base text-ink">
+        <section
+          aria-labelledby="import-missing-blocked-heading"
+          className="rounded-[6px] border-2 border-finish bg-surface p-4 text-base text-ink"
+        >
           <p id="import-missing-blocked-heading" tabIndex={-1} className="font-semibold text-finish focus-visible:outline-[3px] focus-visible:outline-ink">
             {t('missingBlockedHeading', { count: preview.summary.missing.length })}
           </p>
@@ -94,7 +97,7 @@ export function ImportPreviewPanel({
               {t('missingMoreCount', { count: preview.summary.missing.length - 20 })}
             </p>
           ) : null}
-        </div>
+        </section>
       ) : null}
 
       <ImportErrorList preview={preview} />

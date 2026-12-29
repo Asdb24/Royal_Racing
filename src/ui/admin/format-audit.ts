@@ -1,6 +1,11 @@
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { Currency } from '@/modules/admin';
+import {
+  formatContentArrayValue,
+  formatContentFieldLabel,
+  formatContentScalarValue,
+} from './format-audit-content';
 
 export interface AuditFormatContext {
   locale: Locale;
@@ -13,6 +18,7 @@ export interface AuditFormatContext {
   tOrderStatus?: (key: string) => string;
   tRefundStatus?: (key: string) => string;
   tJobKinds?: (key: string) => string;
+  tContent?: (key: string) => string;
 }
 
 const INTL_LOCALE: Record<Locale, string> = {
@@ -65,6 +71,7 @@ const KNOWN_FIELDS = new Set([
   'retireMissing',
   'overwriteAdminEdits',
   'contentHash',
+  'venueSlug',
 ]);
 
 const MONEY_FIELDS = new Set([
@@ -87,7 +94,7 @@ const ORDER_STATUSES = new Set([
   'refunded',
 ]);
 const REFUND_STATUSES = new Set(['queued', 'sent', 'succeeded', 'failed']);
-const OUTBOX_STATUSES = new Set(['queued', 'done']);
+const OUTBOX_STATUSES = new Set(['queued', 'done', 'dead']);
 const ROLE_VALUES = new Set(['customer', 'gate', 'admin']);
 const JOB_KINDS = new Set([
   'order_paid_mail',
@@ -115,6 +122,10 @@ function isRefundPolicyRecord(
 }
 
 function formatFieldLabel(key: string, ctx: AuditFormatContext): string {
+  const contentLabel = formatContentFieldLabel(key, ctx.entity, ctx.tContent);
+  if (contentLabel !== null) {
+    return contentLabel;
+  }
   if (STAND_CODES.has(key) && ctx.tStands) {
     return ctx.tStands(key);
   }
@@ -125,6 +136,10 @@ function formatFieldLabel(key: string, ctx: AuditFormatContext): string {
 }
 
 function formatStatusValue(val: string, ctx: AuditFormatContext): string {
+  if (ctx.entity === 'venue') {
+    const venueStatus = formatContentScalarValue('status', val, ctx.entity, ctx.tContent);
+    if (venueStatus !== null) return venueStatus;
+  }
   if (ctx.entity === 'race_day' && RACE_DAY_STATUSES.has(val) && ctx.tStatus) {
     return ctx.tStatus(val);
   }
@@ -140,15 +155,25 @@ function formatStatusValue(val: string, ctx: AuditFormatContext): string {
   return val;
 }
 
+function formatStringValue(key: string, val: string, ctx: AuditFormatContext): string {
+  if (key === 'role' && ROLE_VALUES.has(val) && ctx.tRoles) return ctx.tRoles(val);
+  if (key === 'status') return formatStatusValue(val, ctx);
+  if (key === 'kind') {
+    if (ctx.entity === 'venue_event') {
+      return formatContentScalarValue(key, val, ctx.entity, ctx.tContent) ?? val;
+    }
+    if (JOB_KINDS.has(val) && ctx.tJobKinds) return ctx.tJobKinds(val);
+  }
+  return formatContentScalarValue(key, val, ctx.entity, ctx.tContent) ?? val;
+}
+
 function formatEntryValue(
   key: string,
   val: unknown,
   resolvedCurrency: Currency | undefined,
   ctx: AuditFormatContext,
 ): string {
-  if (val === null || val === undefined) {
-    return ctx.t('emptyValue');
-  }
+  if (val === null || val === undefined) return ctx.t('emptyValue');
   if (key === 'refundPartialBps' && typeof val === 'number') {
     return `${Math.round(val / 100)}%`;
   }
@@ -160,35 +185,19 @@ function formatEntryValue(
     });
   }
   if (typeof val === 'boolean') {
-    if (key === 'gateOpen') {
-      return val ? ctx.t('gateOpen') : ctx.t('gateClosed');
-    }
+    if (key === 'gateOpen') return val ? ctx.t('gateOpen') : ctx.t('gateClosed');
     return val ? ctx.t('boolYes') : ctx.t('boolNo');
   }
   if (MONEY_FIELDS.has(key) && typeof val === 'number' && Number.isSafeInteger(val)) {
-    if (resolvedCurrency) {
-      return formatMoney(val, resolvedCurrency, ctx.locale);
-    }
+    if (resolvedCurrency) return formatMoney(val, resolvedCurrency, ctx.locale);
     return new Intl.NumberFormat(INTL_LOCALE[ctx.locale]).format(val);
   }
-  if (typeof val === 'string') {
-    if (key === 'role' && ROLE_VALUES.has(val) && ctx.tRoles) {
-      return ctx.tRoles(val);
-    }
-    if (key === 'status') {
-      return formatStatusValue(val, ctx);
-    }
-    if (key === 'kind' && JOB_KINDS.has(val) && ctx.tJobKinds) {
-      return ctx.tJobKinds(val);
-    }
-    return val;
-  }
+  if (typeof val === 'string') return formatStringValue(key, val, ctx);
   if (Array.isArray(val) && val.every((item) => typeof item === 'string')) {
-    return val.length > 0 ? val.join(', ') : ctx.t('emptyValue');
+    if (val.length === 0) return ctx.t('emptyValue');
+    return formatContentArrayValue(key, val, ctx.tContent) ?? val.join(', ');
   }
-  if (typeof val === 'object') {
-    return JSON.stringify(val);
-  }
+  if (typeof val === 'object') return JSON.stringify(val);
   return String(val);
 }
 
