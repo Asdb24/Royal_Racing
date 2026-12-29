@@ -4,6 +4,7 @@ import { queryRows, type Db } from '@/db/client';
 import { escapeDisplaySnippet } from '@/importer/csv-safety';
 import { ImporterValidationError } from '@/importer/errors';
 import { runImport } from '@/importer/orchestrate';
+import type { LoadedImportData } from '@/importer/types';
 import type { Result, Viewer } from '@/modules/identity';
 import { requireActor } from '@/modules/access';
 import { getDatasetMeta, isImportDatasetType, resolveDatasetFilename } from './datasets';
@@ -55,13 +56,14 @@ async function persistPreviewToken(
     fileName: string;
     originalFilename: string;
     normalizedText: string;
+    data: LoadedImportData;
     retireMissing: boolean;
     overwriteAdminEdits: boolean;
     summary: ImportPreviewResult['summary'];
   },
 ) {
   const contentHash = sha256Hex(ctx.normalizedText);
-  const dbStateHash = await computeDatasetStateHash(db, ctx.datasetType, ctx.season);
+  const dbStateHash = await computeDatasetStateHash(db, ctx.datasetType, ctx.season, ctx.data);
   const token = crypto.randomBytes(24).toString('base64url');
   const summaryJson = JSON.stringify(ctx.summary);
 
@@ -148,7 +150,7 @@ async function buildDryRunPreview(
   }
   const persisted = await persistPreviewToken(db, {
     actorId, datasetType: base.datasetType, season, fileName: parsed.fileName,
-    originalFilename: base.originalFilename, normalizedText: parsed.normalizedText,
+    originalFilename: base.originalFilename, normalizedText: parsed.normalizedText, data: parsed.data,
     retireMissing: base.retireMissing, overwriteAdminEdits: base.overwriteAdminEdits, summary,
   });
   return { ...base, summary, sampleRows: parsed.sampleRows, blocked, adminConflicts, canCommit: true, ...persisted };
