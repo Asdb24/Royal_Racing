@@ -13,6 +13,9 @@ export function db(): Db {
     const pool = new pg.Pool({
       connectionString: env().DATABASE_URL,
       connectionTimeoutMillis: 2000,
+      statement_timeout: 30_000,
+      query_timeout: 35_000,
+      idle_in_transaction_session_timeout: 30_000,
     });
     pool.on('error', (error) => {
       console.error('PostgreSQL pool error:', error.message);

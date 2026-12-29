@@ -2,6 +2,17 @@ import { and, eq, ne, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { horses, jockeys, raceDays, venues } from '@/db/schema';
 import { normalizeSlug } from './cache-keys';
+import {
+  entityExistsGeneration,
+  readEntityExists,
+  rememberEntityExists,
+} from './entity-exists-cache';
+
+const QUERY_BUDGET_MS = 1_500;
+const PAUSE_AFTER_FAILURE_MS = 5_000;
+
+let pausedUntil = 0;
+const pending = new Map<string, Promise<boolean>>();
 
 type EntitySection = 'venues' | 'horses' | 'jockeys' | 'race-days';
 
@@ -70,6 +81,37 @@ async function queryEntityExists(section: EntitySection, slug: string): Promise<
   return rows.length > 0;
 }
 
+async function withinBudget<T>(work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const budget = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`no answer within ${QUERY_BUDGET_MS} ms`)),
+      QUERY_BUDGET_MS,
+    );
+  });
+  try {
+    return await Promise.race([work, budget]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function lookUp(section: EntitySection, slug: string, key: string): Promise<boolean> {
+  const generation = entityExistsGeneration();
+  try {
+    const exists = await withinBudget(queryEntityExists(section, slug));
+    rememberEntityExists(key, exists, generation);
+    return exists;
+  } catch (error) {
+    // Fail open so a database outage reaches error.tsx instead of a fake 404,
+    // and stop asking for a moment so an outage is not made slower by us.
+    pausedUntil = Date.now() + PAUSE_AFTER_FAILURE_MS;
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`[entity-exists] fail-open for ${key}: ${message}`);
+    return true;
+  }
+}
+
 export async function entityExistsForPath(strippedPathname: string): Promise<boolean> {
   const route = parseEntityRoute(strippedPathname);
   if (!route) return true;
@@ -81,12 +123,15 @@ export async function entityExistsForPath(strippedPathname: string): Promise<boo
     return true;
   }
 
-  try {
-    return await queryEntityExists(route.section, slug);
-  } catch (error) {
-    // Fail open intentionally so database outages reach error.tsx instead of returning a fake 404.
-    const message = error instanceof Error ? error.message : String(error);
-    console.warn(`[entity-exists] fail-open for ${route.section}/${slug}: ${message}`);
-    return true;
+  const key = `${route.section}/${slug}`;
+  const cached = readEntityExists(key);
+  if (cached !== undefined) return cached;
+  if (Date.now() < pausedUntil) return true;
+
+  let lookup = pending.get(key);
+  if (!lookup) {
+    lookup = lookUp(route.section, slug, key).finally(() => pending.delete(key));
+    pending.set(key, lookup);
   }
+  return lookup;
 }

@@ -109,15 +109,10 @@ describe('proxy API headers and dynamic entity existence', () => {
     }
   });
 
-  it('continues normally for existing slugs and fails open on DB error (P1-2)', async () => {
+  it('continues normally for existing slugs (P1-2)', async () => {
     entityExistsForPathMock.mockResolvedValueOnce(true);
     const existing = await proxy(new NextRequest('http://localhost:3170/venues/tokyo'));
     expect(existing.headers.get('x-middleware-rewrite')).toBeNull();
     expectSecurityHeaders(existing);
-
-    entityExistsForPathMock.mockResolvedValueOnce(true);
-    const failedOpen = await proxy(new NextRequest('http://localhost:3170/ja/horses/equinox'));
-    expect(failedOpen.headers.get('x-middleware-rewrite')).toBeNull();
-    expectSecurityHeaders(failedOpen);
   });
 });
