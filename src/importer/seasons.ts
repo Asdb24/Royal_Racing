@@ -9,6 +9,7 @@ import {
 } from './season-series';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
+import { isRaceDayLocked } from './race-day-lock';
 import { reconcileDepartedRaceDays } from './race-day-reconcile';
 import type { RaceRow } from './rows';
 import {
@@ -19,10 +20,10 @@ import {
 import {
   checkStartsAtChanges,
   computeMissingByGroup,
-  isLockedPastDay,
   isRaceFieldChanged,
   readSeasons,
   validateSeasonRefs,
+  type ExistingRace,
   type ExistingSeasons,
   type VenueRefMeta,
 } from './season-read';
@@ -47,6 +48,27 @@ export interface SeasonPlan {
   affectedDayKeys: Set<string>;
   touchedDayKeys: Set<string>;
   nowIso?: string;
+  oldTimezoneBySlug?: ReadonlyMap<string, string>;
+}
+
+interface SeasonPlanLockCtx {
+  newTimezoneBySlug: ReadonlyMap<string, string>;
+  oldTimezoneBySlug: ReadonlyMap<string, string>;
+  nowIso?: string;
+}
+
+function isLockedExistingRace(cur: ExistingRace, r: RaceRow, lockCtx: SeasonPlanLockCtx): boolean {
+  if (cur.venueSlug !== r.venue_slug || cur.onDate !== r.on_date) return false;
+  const newTz = lockCtx.newTimezoneBySlug.get(r.venue_slug);
+  const oldTz = lockCtx.oldTimezoneBySlug.get(cur.venueSlug) ?? newTz;
+  if (oldTz === undefined) return false;
+  return isRaceDayLocked({
+    onDate: cur.onDate,
+    status: cur.raceDayStatus,
+    oldTimezone: oldTz,
+    newTimezone: newTz,
+    nowIso: lockCtx.nowIso,
+  });
 }
 
 function planSingleSeasonFile(
@@ -58,6 +80,7 @@ function planSingleSeasonFile(
   oldRaceDayIdsToCheck: Set<number>,
   affectedDayKeys: Set<string>,
   touchedDayKeys: Set<string>,
+  lockCtx: SeasonPlanLockCtx,
 ): SeasonFilePlan {
   const racesToUpsert: ParsedCsvRow<RaceRow>[] = [];
   let added = 0;
@@ -79,8 +102,9 @@ function planSingleSeasonFile(
       continue;
     }
 
-    const startsChanged =
-      r.start_local === null
+    const startsChanged = isLockedExistingRace(cur, r, lockCtx)
+      ? false
+      : r.start_local === null
         ? cur.startsAt !== null
         : cur.startsAt === null || startsChangedByKey.get(`${r.slug}|${sf.season}`) === true;
     const raceChanged = isRaceFieldChanged(cur, r, sf.sourceGroup, startsChanged);
@@ -115,6 +139,7 @@ export async function planSeasons(
   seasonFiles: readonly LoadedSeasonFile[],
   venueTimezoneBySlug: ReadonlyMap<string, string>,
   nowIso?: string,
+  oldTimezoneBySlug: ReadonlyMap<string, string> = venueTimezoneBySlug,
 ): Promise<SeasonPlan> {
   const startsChangedByKey = await checkStartsAtChanges(
     db,
@@ -122,7 +147,13 @@ export async function planSeasons(
     existing,
     venueTimezoneBySlug,
     nowIso,
+    oldTimezoneBySlug,
   );
+  const lockCtx: SeasonPlanLockCtx = {
+    newTimezoneBySlug: venueTimezoneBySlug,
+    oldTimezoneBySlug,
+    nowIso,
+  };
   const missingByGroup = computeMissingByGroup(seasonFiles, existing);
   const reportedGroups = new Set<string>();
   const canonicalSeries = buildCanonicalSeriesMap(seasonFiles);
@@ -143,11 +174,12 @@ export async function planSeasons(
       oldRaceDayIdsToCheck,
       affectedDayKeys,
       touchedDayKeys,
+      lockCtx,
     );
   });
 
   const seriesToUpsert = selectSeriesToUpsert(canonicalSeries, existing.seriesBySlug);
-  return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, affectedDayKeys, touchedDayKeys, nowIso };
+  return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, affectedDayKeys, touchedDayKeys, nowIso, oldTimezoneBySlug };
 }
 
 export async function writeSeasons(
@@ -159,14 +191,24 @@ export async function writeSeasons(
   standsByVenueId: ReadonlyMap<number, readonly StandRecord[]>,
   venuesWithNewStands: ReadonlySet<number>,
   changedTimezoneVenueSlugs: ReadonlySet<string>,
+  oldTimezoneBySlug: ReadonlyMap<string, string> | undefined = plan.oldTimezoneBySlug,
 ): Promise<void> {
   const dayKeysToUpsert = new Set(plan.affectedDayKeys);
   const dayKeysForStands = new Set(plan.affectedDayKeys);
   const isLockedKey = (key: string): boolean => {
     const sep = key.indexOf('|');
-    const venue = venueBySlug.get(key.slice(0, sep));
-    const dayStatus = existing.dayStatusByKey.get(key);
-    return venue !== undefined && dayStatus !== undefined && isLockedPastDay(key.slice(sep + 1), dayStatus, venue.timezone, plan.nowIso);
+    const venueSlug = key.slice(0, sep);
+    const venue = venueBySlug.get(venueSlug);
+    if (!venue) return false;
+    const dayStatus = existing.dayStatusByKey.get(key) ?? 'on_sale';
+    const oldTimezone = oldTimezoneBySlug?.get(venueSlug) ?? venue.timezone;
+    return isRaceDayLocked({
+      onDate: key.slice(sep + 1),
+      status: dayStatus,
+      oldTimezone,
+      newTimezone: venue.timezone,
+      nowIso: plan.nowIso,
+    });
   };
 
   for (const key of plan.touchedDayKeys) {
@@ -189,10 +231,13 @@ export async function writeSeasons(
   for (const fp of plan.filePlans) {
     for (const batch of chunks(fp.racesToUpsert)) {
       const vals = batch.map(({ data: r }) =>
-        toRaceValues(r, fp, venueBySlug, seriesIdBySlug, raceDayIdByKey, existing.raceByKey.get(`${r.slug}|${fp.season}`), plan.nowIso),
+        toRaceValues(r, fp, venueBySlug, seriesIdBySlug, raceDayIdByKey, existing.raceByKey.get(`${r.slug}|${fp.season}`), plan.nowIso, oldTimezoneBySlug),
       );
       await tx.insert(races).values(vals).onConflictDoUpdate({ target: [races.seriesId, races.season], set: RACE_UPDATE_SET });
     }
   }
-  await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck);
+  await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck, {
+    nowIso: plan.nowIso,
+    oldTimezoneBySlug,
+  });
 }
