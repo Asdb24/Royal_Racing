@@ -1,7 +1,8 @@
 'use client';
 
-import { startTransition, type ReactNode } from 'react';
+import { startTransition, useRef, type ReactNode } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { useSyncedFormValues } from './use-synced-form-values';
 
 /**
  * Progressively enhances a GET FilterForm so filter submissions run inside
@@ -9,11 +10,15 @@ import { useRouter } from '@/i18n/navigation';
  * 100% functional without JavaScript. Never auto-submits on select change.
  */
 export function SeasonFormEnhancer({
+  values,
   children,
 }: {
+  values: Readonly<Record<string, string>>;
   children: ReactNode;
 }) {
   const router = useRouter();
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  useSyncedFormValues(wrapperRef, values);
 
   function handleSubmit(event: React.FormEvent<HTMLDivElement>) {
     const form = event.target;
@@ -36,5 +41,9 @@ export function SeasonFormEnhancer({
     });
   }
 
-  return <div onSubmit={handleSubmit}>{children}</div>;
+  return (
+    <div ref={wrapperRef} onSubmit={handleSubmit}>
+      {children}
+    </div>
+  );
 }
