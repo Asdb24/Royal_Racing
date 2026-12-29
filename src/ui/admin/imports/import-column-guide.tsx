@@ -13,7 +13,12 @@ export function ImportColumnGuide({
 
   return (
     <CollapsiblePanel title={t('columnGuideTitle', { type: datasetLabel })}>
-      <div className="overflow-x-auto">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={t('columnGuideTitle', { type: datasetLabel })}
+        className="overflow-x-auto focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink"
+      >
         <table className="w-full border-collapse text-left text-base">
           <thead>
             <tr className="border-b border-rule text-muted">

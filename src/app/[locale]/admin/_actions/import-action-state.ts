@@ -1,5 +1,13 @@
 import type { CommitCsvImportResult, ImportPreviewResult } from '@/modules/admin';
 
+export interface ImportSubmittedValues {
+  datasetType?: string;
+  season?: string;
+  retireMissing?: boolean;
+  overwriteAdminEdits?: boolean;
+  confirmRetireCount?: string;
+}
+
 export interface ImportActionState {
   attemptId: number;
   updatedAt: number;
@@ -8,6 +16,7 @@ export interface ImportActionState {
   preview?: ImportPreviewResult;
   committed?: CommitCsvImportResult;
   fieldErrors?: Record<string, string>;
+  values?: ImportSubmittedValues;
 }
 
 export const INITIAL_IMPORT_ACTION_STATE: ImportActionState = {

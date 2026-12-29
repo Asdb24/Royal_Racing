@@ -11,6 +11,7 @@ import type { AdminVenueRow } from '@/modules/admin';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { buttonClasses } from '@/ui/button';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { useAdminFormFocus } from '../use-admin-form-focus';
 import { ContentSelectInput, ContentTextInput } from './content-fields';
 import { StaleConflictBox } from './stale-conflict-box';
@@ -55,13 +56,16 @@ function MultiCheckGroup({
       aria-describedby={error ? `venue-${name}-error` : undefined}
       className="flex flex-col gap-2 focus-visible:outline-[3px] focus-visible:outline-ink"
     >
-      <legend className="mb-2 text-base font-medium text-ink">{legend} *</legend>
+      <legend className="mb-2 text-base font-medium text-ink">
+        {legend}
+        <span aria-hidden="true" className="ml-1 text-finish">*</span>
+      </legend>
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => (
           <label
             key={opt}
             htmlFor={`venue-${name}-${opt}`}
-            className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[6px] border border-field bg-surface px-3 text-base text-ink"
+            className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[6px] bg-surface px-3 text-base text-ink ${error ? 'border-2 border-finish' : 'border border-field'}`}
           >
             <input
               id={`venue-${name}-${opt}`}
@@ -77,7 +81,21 @@ function MultiCheckGroup({
           </label>
         ))}
       </div>
-      {error ? <p id={`venue-${name}-error`} className="text-base font-medium text-finish">{error}</p> : null}
+      {error ? (
+        <p id={`venue-${name}-error`} className="mt-0.5 flex items-start gap-1.5 text-[max(16px,0.9rem)] font-medium text-finish">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className="mt-[0.18em] h-4 w-4 shrink-0 fill-none stroke-current"
+            strokeWidth="1.75"
+          >
+            <path d="M8 2 1.5 13.5h13L8 2Z" strokeLinejoin="round" />
+            <path d="M8 6v4" strokeLinecap="round" />
+            <circle cx="8" cy="11.7" r="0.6" className="fill-current stroke-none" />
+          </svg>
+          <span>{error}</span>
+        </p>
+      ) : null}
     </fieldset>
   );
 }
@@ -108,6 +126,7 @@ export function VenueForm({
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-6">
+      <KeepEarlyInput />
       <input type="hidden" name="locale" value={locale} />
       {initial ? <input type="hidden" name="id" value={String(initial.id)} /> : null}
       {initial ? <input type="hidden" name="version" value={String(version)} /> : null}
@@ -137,7 +156,7 @@ export function VenueForm({
         <ContentTextInput id="venue-lat" name="lat" label={t('fields.lat')} value={values.lat ?? ''} onChange={set('lat')} error={state.fieldErrors['venue-lat']} inputMode="decimal" required />
         <ContentTextInput id="venue-lng" name="lng" label={t('fields.lng')} value={values.lng ?? ''} onChange={set('lng')} error={state.fieldErrors['venue-lng']} inputMode="decimal" required />
         <ContentSelectInput id="venue-direction" name="direction" label={t('fields.direction')} value={values.direction ?? 'left'} onChange={set('direction')} options={[{ value: 'left', label: t('options.direction.left') }, { value: 'right', label: t('options.direction.right') }, { value: 'straight', label: t('options.direction.straight') }]} error={state.fieldErrors['venue-direction']} required />
-        <ContentSelectInput id="venue-organiser" name="organiser" label={t('fields.organiser')} value={values.organiser ?? 'JRA'} onChange={set('organiser')} options={[{ value: 'JRA', label: 'JRA' }, { value: 'NAR', label: 'NAR' }, { value: 'US', label: 'US' }]} error={state.fieldErrors['venue-organiser']} required />
+        <ContentSelectInput id="venue-organiser" name="organiser" label={t('fields.organiser')} value={values.organiser ?? 'JRA'} onChange={set('organiser')} options={(['JRA', 'NAR', 'US'] as const).map((o) => ({ value: o, label: t(`options.organiser.${o}`) }))} error={state.fieldErrors['venue-organiser']} required />
         <ContentSelectInput id="venue-status" name="status" label={t('fields.status')} value={values.status ?? 'active'} onChange={set('status')} options={[{ value: 'active', label: t('options.venueStatus.active') }, { value: 'seasonal', label: t('options.venueStatus.seasonal') }, { value: 'suspended', label: t('options.venueStatus.suspended') }, { value: 'closed', label: t('options.venueStatus.closed') }]} error={state.fieldErrors['venue-status']} required />
         <ContentTextInput id="venue-circumference_m" name="circumference_m" label={t('fields.circumference_m')} value={values.circumference_m ?? ''} onChange={set('circumference_m')} error={state.fieldErrors['venue-circumference_m']} inputMode="numeric" />
       </div>

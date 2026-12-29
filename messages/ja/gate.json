@@ -2,7 +2,6 @@
   "gate": {
     "metaTitle": "入場ゲート確認 · Royal Racing",
     "metaDescription": "QRコードの読み取り、またはチケット番号の入力で入場を確認します。",
-    "heading": "入場ゲート確認",
     "shift": {
       "heading": "担当ゲートを選択してください",
       "intro": "入場受付中の開催日と担当ゲートを選んで開始します。",
@@ -37,7 +36,6 @@
       "hint": "背面のカメラをQRコードに向けてください。",
       "starting": "カメラを起動しています...",
       "scanning": "QRコードを読み取り中です...",
-      "switching": "カメラを利用できません。下の入力欄をご利用ください。",
       "errors": {
         "insecureContext": "カメラの利用にはHTTPS接続が必要です。下の入力欄に番号をご入力ください。",
         "noCamera": "この端末ではカメラが見つかりませんでした。下の入力欄をご利用ください。",
@@ -54,10 +52,10 @@
       "checking": "確認中..."
     },
     "stands": {
-      "bend": "コーナー指定席",
+      "bend": "コーナー席",
       "main": "メインスタンド",
-      "finish": "ゴール前指定席",
-      "standing": "一般入場"
+      "finish": "ゴール前スタンド",
+      "standing": "立ち見エリア"
     },
     "result": {
       "admitted": {
@@ -97,7 +95,7 @@
       "authError": {
         "title": "確認を中断しました",
         "UNAUTHENTICATED": "続けるにはもう一度サインインしてください。",
-        "FORBIDDEN": "このアカウントにはゲート担当の権限がありません。",
+        "FORBIDDEN": "このアカウントには入場係の権限がありません。",
         "GATE_NOT_OPEN": "このゲートは閉鎖されました。受付中の開催日を選択してください。",
         "RACE_DAY_NOT_FOUND": "該当する開催日が見つかりません。",
         "INVALID_GATE": "有効なゲート名を入力してください。"
@@ -106,9 +104,10 @@
         "code": "チケット番号",
         "stand": "スタンド",
         "seat": "座席",
-        "generalAdmission": "一般入場",
+        "generalAdmission": "立ち見エリア",
         "gate": "ゲート",
-        "checkedInAt": "確認時刻"
+        "checkedInAt": "確認時刻",
+        "viewerTime": "日本時間：{time}"
       },
       "next": "次のチケットを確認"
     }

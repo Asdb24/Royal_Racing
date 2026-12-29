@@ -8,6 +8,7 @@ import { routing } from '@/i18n/routing';
 import { getAdminHorse } from '@/modules/admin';
 import { HorseForm } from '@/ui/admin/content/horse-form';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { ProperName } from '@/ui/proper-name';
 import { buildAdminMetadata, requireAdminPage } from '../../admin-page-data';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
@@ -28,7 +29,9 @@ export default async function AdminHorseEditPage({ params }: { params: Promise<{
     <div className="flex flex-col gap-8">
       <header className="space-y-2">
         <Link href="/admin/horses" className="inline-flex min-h-[44px] items-center text-base underline hover:text-turf">{t('backToHorses')}</Link>
-        <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">{res.value.name}</h1>
+        <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">
+          <ProperName nameEn={res.value.name} nameJa={res.value.nameJa} locale={locale} />
+        </h1>
         <p className="rr-prose text-base text-muted">{t('horsesEdit.intro')}</p>
         <Link href={`/horses/${res.value.slug}`} className="inline-flex min-h-[44px] items-center text-base underline hover:text-turf">{t('viewPublicPage')}</Link>
       </header>
