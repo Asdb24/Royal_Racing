@@ -37,6 +37,15 @@ async function findFreeUsdMainDay(pool: Awaited<ReturnType<typeof openPayDb>>['p
 }
 
 async function assertCleanA11y(page: Page, context: string): Promise<void> {
+  // Contrast is only right once the ticket has finished fading in. Scroll-driven motion never finishes.
+  await page.waitForFunction(
+    () =>
+      document
+        .getAnimations()
+        .every((a) => a.timeline !== document.timeline || a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+    undefined,
+    { timeout: 10_000 },
+  );
   const res = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
   expect(res.violations, `axe violations on ${context}`).toEqual([]);
 }
@@ -283,7 +292,7 @@ test('stand diagram caption, oval/Obihiro/Nakayama, reduced motion, and 390px lo
     await checkStandDiagramAndMobileZoom(page);
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/ja/race-days/obihiro-2027-01-02');
+    await page.goto('/ja/race-days/obihiro-2027-12-29');
     await expect(page.getByTestId('stand-diagram-caption')).toBeVisible();
     await assertCleanA11y(page, 'obihiro-ja-1440');
     await page.screenshot({ path: shot('stand-diagram-obihiro-1440.png') });

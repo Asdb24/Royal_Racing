@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createVerifiedUserViaAuth, holdSeatsForUser, openPayDb } from './checkout-support';
 
 const PAIRS = [
-  { venue: '/venues/obihiro', raceDay: '/race-days/obihiro-2027-01-02' },
+  { venue: '/venues/obihiro', raceDay: '/race-days/obihiro-2027-12-29' },
   { venue: '/venues/meadowlands', raceDay: '/race-days/meadowlands-2027-07-03' },
 ];
 

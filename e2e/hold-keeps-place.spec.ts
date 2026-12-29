@@ -9,7 +9,7 @@ import {
   waitHydrated,
 } from './seats-fixture';
 
-const DAY_SLUG = 'nakayama-2027-04-18';
+const DAY_SLUG = 'nakayama-2027-12-19';
 
 test.beforeEach(() => resetDayOrders(DAY_SLUG));
 test.afterEach(() => resetDayOrders(DAY_SLUG));
@@ -64,7 +64,7 @@ test('Back to a page opened before the hold still shows the hold, and drops it o
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await createVerifiedSession(context, randomCreds('back'));
-  await page.goto('/season?q=Satsuki');
+  await page.goto('/season?q=December%20Stakes');
   await page.locator(`a[href="/race-days/${DAY_SLUG}"]`).first().click();
   await page.waitForURL(`**/race-days/${DAY_SLUG}*`);
   await waitHydrated(page);
