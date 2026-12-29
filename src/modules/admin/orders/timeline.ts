@@ -58,6 +58,8 @@ function appendPaymentEvents(
       kind: 'payment_started',
       at: p.createdAt,
       detail: `${p.gateway} (${p.gatewayRef})`,
+      gateway: p.gateway,
+      gatewayRef: p.gatewayRef,
       amountMinor: p.amountMinor,
       currency: p.currency,
       status: p.status,
@@ -67,6 +69,8 @@ function appendPaymentEvents(
         kind: 'payment_succeeded',
         at: p.paidAt,
         detail: `${p.gateway} (${p.gatewayRef})`,
+        gateway: p.gateway,
+        gatewayRef: p.gatewayRef,
         amountMinor: p.amountMinor,
         currency: p.currency,
       }, p.paidAt);
@@ -75,6 +79,8 @@ function appendPaymentEvents(
         kind: p.status === 'declined' ? 'payment_declined' : 'payment_expired',
         at: p.createdAt,
         detail: `${p.gateway} (${p.gatewayRef})`,
+        gateway: p.gateway,
+        gatewayRef: p.gatewayRef,
         amountMinor: p.amountMinor,
         currency: p.currency,
       }, p.createdAt);

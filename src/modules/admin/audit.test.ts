@@ -2,7 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { getRootErrorMessage } from '@/db/error';
-import { auditLogs, users } from '@/db/schema';
+import { auditLogs, raceDays, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import type { Viewer } from '@/modules/identity';
 import { listAudit, recordAudit } from './audit';
@@ -140,5 +140,73 @@ describe('listAudit', () => {
       expect(filtered.value.total).toBe(1);
       expect(filtered.value.items[0]?.action).toBe('settings.update');
     }
+  });
+});
+
+async function seedAuditRaceDay(): Promise<number> {
+  const [venue] = await db
+    .insert(venues)
+    .values({
+      slug: 'tokyo-audit',
+      nameEn: 'Tokyo',
+      country: 'JP',
+      region: 'Tokyo',
+      timezone: 'Asia/Tokyo',
+      lat: 35.66,
+      lng: 139.48,
+      surface: ['turf'],
+      direction: 'left',
+      disciplines: ['gallop'],
+      organiser: 'JRA',
+      status: 'active',
+      sourceUrl: 'https://japanracing.jp/tokyo',
+    })
+    .returning();
+  const [day] = await db
+    .insert(raceDays)
+    .values({
+      slug: 'tokyo-audit-day',
+      venueId: venue!.id,
+      onDate: '2027-05-30',
+      firstRaceAt: new Date('2027-05-30T01:00:00Z'),
+      status: 'draft',
+      dateStatus: 'confirmed',
+    })
+    .returning();
+  return day!.id;
+}
+
+describe('listAudit currency', () => {
+  it('batch-resolves venue currency for valid race_day audit rows without leaking emails', async () => {
+    const dayId = await seedAuditRaceDay();
+    await db.transaction(async (tx) => {
+      for (const entityId of [String(dayId), 'not-a-number', '9999999999']) {
+        await recordAudit(tx as unknown as Db, {
+          actorId: admin.id,
+          action: 'race_day.prices',
+          entity: 'race_day',
+          entityId,
+          before: { finish: 3000 },
+          after: { finish: 4000 },
+        });
+      }
+      await recordAudit(tx as unknown as Db, {
+        actorId: admin.id,
+        action: 'settings.update',
+        entity: 'settings',
+        entityId: 'global',
+        before: { holdMinutes: 10 },
+        after: { holdMinutes: 15 },
+      });
+    });
+
+    const res = await listAudit(db, admin, { page: 1 });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.value.items.find((i) => i.entityId === String(dayId))?.currency).toBe('JPY');
+    expect(res.value.items.find((i) => i.entityId === 'not-a-number')?.currency).toBeUndefined();
+    expect(res.value.items.find((i) => i.entityId === '9999999999')?.currency).toBeUndefined();
+    expect(res.value.items.find((i) => i.entity === 'settings')?.currency).toBeUndefined();
+    expect(JSON.stringify(res.value)).not.toContain('admin-secret@example.com');
   });
 });
