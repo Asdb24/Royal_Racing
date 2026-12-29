@@ -2,12 +2,16 @@ import { expect, test } from '@playwright/test';
 import {
   grantAdminCli,
   randomAccount,
+  retireSeededDays,
   seedOpsFixtureForEmail,
   signUpVerifyAndSignIn,
   withOpsDb,
 } from './ops-fixtures';
+import { extractPdfText } from './support/pdf-text';
 
 test.describe.configure({ timeout: 120_000 });
+
+test.afterEach(retireSeededDays);
 
 async function assertAmountChangedFlow(
   page: import('@playwright/test').Page,
@@ -94,7 +98,9 @@ test('admin searches orders, views full timeline, downloads invoice PDF, and ref
   for (const link of allPdfLinks) {
     const resp = await page.request.get((await link.getAttribute('href'))!);
     expect(resp.status()).toBe(200);
-    expect((await resp.body()).toString('latin1')).not.toContain(secretNote);
+    const words = await extractPdfText(await resp.body());
+    expect(words).toContain(fx.orderCode);
+    expect(words).not.toContain(secretNote);
   }
   expect(consoleErrors).toEqual([]);
 });
@@ -143,7 +149,14 @@ test('admin cancels race day with preview & venue confirmation, retries recovery
   await page.locator('#cancel-race-day-note').fill('Severe storm warning');
   await page.locator('main form button[type="submit"]').focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('main [role="status"]')).toBeVisible();
+  await expect(page.locator('main [role="status"]')).toContainText(/Cancellation completed/i);
+  const after = await withOpsDb((client) =>
+    client.query<{ status: string; gate_open: boolean; refund: string }>(
+      `SELECT rd.status, rd.gate_open, o.status AS refund FROM race_days rd JOIN orders o ON o.race_day_id = rd.id WHERE rd.id = $1`,
+      [fx.raceDayId],
+    ),
+  );
+  expect(after.rows).toEqual([{ status: 'cancelled', gate_open: false, refund: 'refunded' }]);
 
   // No-JS search on /admin/orders works with javaScriptEnabled: false.
   const cookies = await ctx.cookies();

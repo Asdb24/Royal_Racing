@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { waitForMail } from './support/mailbox';
 import {
   createVerifiedUserViaAuth,
@@ -10,28 +9,11 @@ import {
   openPayDb,
 } from './checkout-support';
 import { SHOTS_DIR, SITE_URL } from './support/environment';
+import { extractPdfText } from './support/pdf-text';
 
 test.beforeAll(async () => {
   ensureShotsDir();
 });
-
-async function extractPdfText(bytes: Buffer): Promise<string> {
-  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), useSystemFonts: false, verbosity: 0 });
-  const doc = await task.promise;
-  try {
-    const parts: string[] = [];
-    for (let p = 1; p <= doc.numPages; p += 1) {
-      const page = await doc.getPage(p);
-      const tc = await page.getTextContent();
-      for (const item of tc.items) {
-        if ('str' in item) parts.push(item.str);
-      }
-    }
-    return parts.join(' ');
-  } finally {
-    await task.destroy();
-  }
-}
 
 function formatExpectedMoney(minor: number, currency: 'USD' | 'JPY'): string {
   if (currency === 'JPY') {
