@@ -7,9 +7,26 @@ export const EMAIL_QUOTA_WINDOW_MS = 60_000;
 export const EMAIL_QUOTA_MAX = 5;
 export const RATE_LIMITED_EMAIL_PATHS = new Set<string>([
   '/sign-in/email',
+  '/sign-up/email',
   '/request-password-reset',
   '/send-verification-email',
 ]);
+
+export interface QuotaRule {
+  windowMs: number;
+  max: number;
+}
+
+export const UNRESOLVED_IP_DEFAULT_RULE: QuotaRule = { windowMs: 60_000, max: 100 };
+export const UNRESOLVED_IP_RULES: Readonly<Record<string, QuotaRule>> = {
+  '/sign-in/email': { windowMs: 60_000, max: 20 },
+  '/sign-up/email': { windowMs: 60_000, max: 20 },
+  '/request-password-reset': { windowMs: 60_000, max: 5 },
+  '/send-verification-email': { windowMs: 60_000, max: 5 },
+  '/reset-password': { windowMs: 60_000, max: 5 },
+  '/change-password': { windowMs: 60_000, max: 5 },
+  '/delete-user': { windowMs: 60_000, max: 5 },
+};
 
 interface RateLimitRule {
   window: number;
@@ -30,16 +47,25 @@ export function assertValidTrustedProxies(trustedProxies: readonly string[]): vo
   }
 }
 
-export function hashEmailKey(path: string, rawEmail: string): string | null {
+export function hashEmailKey(
+  path: string,
+  rawEmail: string,
+  ip?: string | null,
+): string | null {
   const normalized = rawEmail.trim().toLowerCase();
   if (normalized.length === 0 || normalized.length > 254 || !normalized.includes('@')) {
     return null;
   }
-  const digest = crypto.createHash('sha256').update(normalized).digest('hex');
+  const keyInput = path === '/sign-in/email' && ip ? `${ip}\n${normalized}` : normalized;
+  const digest = crypto.createHash('sha256').update(keyInput).digest('hex');
   return `email-rl:${path}:${digest}`;
 }
 
-export async function consumeEmailQuota(db: Db, key: string): Promise<number> {
+export async function consumeQuota(
+  db: Db,
+  key: string,
+  windowMs: number,
+): Promise<number> {
   const id = crypto.randomUUID();
   const rows = await queryRows<{ count: number | string }>(
     db,
@@ -51,12 +77,12 @@ export async function consumeEmailQuota(db: Db, key: string): Promise<number> {
       SELECT ${id}, ${key}, 1, now_ms.ts FROM now_ms
       ON CONFLICT (key) DO UPDATE SET
         count = CASE
-          WHEN (SELECT ts FROM now_ms) - rate_limits.last_request >= ${EMAIL_QUOTA_WINDOW_MS}
+          WHEN (SELECT ts FROM now_ms) - rate_limits.last_request >= ${windowMs}
             THEN 1
           ELSE rate_limits.count + 1
         END,
         last_request = CASE
-          WHEN (SELECT ts FROM now_ms) - rate_limits.last_request >= ${EMAIL_QUOTA_WINDOW_MS}
+          WHEN (SELECT ts FROM now_ms) - rate_limits.last_request >= ${windowMs}
             THEN (SELECT ts FROM now_ms)
           ELSE rate_limits.last_request
         END
@@ -64,6 +90,10 @@ export async function consumeEmailQuota(db: Db, key: string): Promise<number> {
     `,
   );
   return Number(rows[0]?.count ?? 0);
+}
+
+export async function consumeEmailQuota(db: Db, key: string): Promise<number> {
+  return consumeQuota(db, key, EMAIL_QUOTA_WINDOW_MS);
 }
 
 export function buildIpAddressConfig(trustedProxies: readonly string[]) {
@@ -106,6 +136,9 @@ export function buildRateLimitConfig(trustedProxies: readonly string[]) {
     '/sign-up/email': gateByResolvedIp(trustedProxies, { window: 60, max: 10 }),
     '/request-password-reset': gateByResolvedIp(trustedProxies, { window: 60, max: 5 }),
     '/send-verification-email': gateByResolvedIp(trustedProxies, { window: 60, max: 5 }),
+    '/reset-password': gateByResolvedIp(trustedProxies, { window: 60, max: 5 }),
+    '/change-password': gateByResolvedIp(trustedProxies, { window: 60, max: 5 }),
+    '/delete-user': gateByResolvedIp(trustedProxies, { window: 60, max: 5 }),
     '/**': gateByResolvedIp(trustedProxies),
   };
 

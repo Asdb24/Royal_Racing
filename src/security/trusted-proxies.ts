@@ -88,6 +88,38 @@ export function isValidTrustedProxy(entry: string): boolean {
   return parseCidr(entry) !== null;
 }
 
+function formatCanonicalIp(bytes: Uint8Array): string {
+  if (bytes.length === 4) {
+    return `${bytes[0]}.${bytes[1]}.${bytes[2]}.${bytes[3]}`;
+  }
+  const groups: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    const val = ((bytes[i * 2] ?? 0) << 8) | (bytes[i * 2 + 1] ?? 0);
+    groups.push(val.toString(16));
+  }
+  let bestStart = -1;
+  let bestLen = 0;
+  let runStart = -1;
+  let runLen = 0;
+  for (let i = 0; i < 8; i++) {
+    if (groups[i] === '0') {
+      if (runStart === -1) runStart = i;
+      runLen++;
+      if (runLen > bestLen) {
+        bestStart = runStart;
+        bestLen = runLen;
+      }
+    } else {
+      runStart = -1;
+      runLen = 0;
+    }
+  }
+  if (bestLen < 2) return groups.join(':');
+  const left = groups.slice(0, bestStart).join(':');
+  const right = groups.slice(bestStart + bestLen).join(':');
+  return `${left}::${right}`;
+}
+
 export function resolveClientIpFromXff(
   xffHeader: string | null,
   trustedProxies: readonly string[],
@@ -107,7 +139,7 @@ export function resolveClientIpFromXff(
     const bytes = ipToBytes(hop);
     if (!bytes) return null;
     if (nets.some((netCidr) => matchesCidr(bytes, netCidr))) continue;
-    return hop;
+    return formatCanonicalIp(bytes);
   }
   return null;
 }

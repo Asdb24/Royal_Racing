@@ -109,7 +109,10 @@ const envSchema = databaseEnvSchema
       (value) => value === undefined || value.startsWith('whsec_'),
       'STRIPE_WEBHOOK_SECRET must start with whsec_',
     ),
-    REVALIDATE_SECRET: z.preprocess(normalizeOptionalSecret, z.string().min(1).optional()),
+    REVALIDATE_SECRET: z.preprocess(
+      normalizeOptionalSecret,
+      secretSchema('REVALIDATE_SECRET').optional(),
+    ),
     SMTP_URL: z
       .string({ error: 'SMTP_URL is required' })
       .trim()
@@ -143,9 +146,11 @@ const envSchema = databaseEnvSchema
       }),
   })
   .superRefine((data, ctx) => {
-    const seen = new Map<string, (typeof REQUIRED_SECRETS)[number]>();
-    for (const key of REQUIRED_SECRETS) {
+    const seen = new Map<string, string>();
+    const secretKeys = [...REQUIRED_SECRETS, 'REVALIDATE_SECRET'] as const;
+    for (const key of secretKeys) {
       const value = data[key];
+      if (!value) continue;
       const prior = seen.get(value);
       if (prior) {
         ctx.addIssue({
@@ -182,7 +187,13 @@ export function readRevalidateSecret(source: EnvSource = process.env): string | 
   const raw = source.REVALIDATE_SECRET;
   if (typeof raw !== 'string') return undefined;
   const trimmed = raw.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
+  if (trimmed.length === 0) return undefined;
+  const parsed = secretSchema('REVALIDATE_SECRET').safeParse(trimmed);
+  if (!parsed.success) return undefined;
+  for (const name of REQUIRED_SECRETS) {
+    if (source[name]?.trim() === parsed.data) return undefined;
+  }
+  return parsed.data;
 }
 
 function parseWith<Schema extends z.ZodType>(schema: Schema, source: EnvSource): z.output<Schema> {

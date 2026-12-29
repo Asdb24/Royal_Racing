@@ -8,10 +8,12 @@ export {
   type TicketCancelledMailData,
 } from './order-templates';
 export {
+  duplicateSignUpMail,
   escapeHtml,
   resetMail,
   verifyMail,
   type ActionMailInput,
+  type DuplicateSignUpMailInput,
   type MailAttachment,
   type MailContent,
   type Mailer,
