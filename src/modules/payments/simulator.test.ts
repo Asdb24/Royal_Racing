@@ -121,3 +121,20 @@ describe('simulator gateway event parsing and URLs', () => {
     });
   });
 });
+
+describe('simulator gateway refund lookup', () => {
+  it('supports getRefund from store and custom onGetRefund hook', async () => {
+    const gw = makeGateway();
+    const created = await gw.refund({ chargeRef: 'ch_1', amountMinor: 1000, currency: 'JPY', key: 'k_1' });
+    expect(await gw.getRefund!(created.ref)).toEqual(created);
+    expect(await gw.getRefund!('sim_re_missing')).toBeNull();
+
+    const custom = createSimulatorGateway({
+      secret: SECRET,
+      siteUrl: 'http://localhost:3000',
+      onGetRefund: async (ref) => (ref === 're_hook' ? { ref, status: 'sent' } : null),
+    });
+    expect(await custom.getRefund!('re_hook')).toEqual({ ref: 're_hook', status: 'sent' });
+    expect(await custom.getRefund!('other')).toBeNull();
+  });
+});

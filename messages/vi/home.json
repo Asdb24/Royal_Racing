@@ -12,7 +12,7 @@
     "s1": "Chọn ngày đua",
     "s1b": "Mỗi ngày đua đều ghi rõ thời gian, trường đua và giá vé.",
     "s2": "Chọn ghế",
-    "s2b": "Xem trước góc nhìn từ từng ghế rồi mới chọn. Ghế được giữ 10 phút và có thể gia hạn.",
+    "s2b": "Xem trước góc nhìn từ từng ghế rồi mới chọn. Ghế được giữ {minutes} phút và có thể gia hạn.",
     "s3": "Xem lại và trả tiền",
     "s3b": "Bạn thấy toàn bộ đơn hàng trước khi thanh toán. Vé và hoá đơn được gửi qua email.",
     "glossaryLink": "Thuật ngữ",

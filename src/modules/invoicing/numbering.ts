@@ -7,7 +7,12 @@ export interface AllocatedInvoiceNumber {
   seq: number;
 }
 
+export const MAX_INVOICE_SEQ = 999_999;
+
 export function formatInvoiceNumber(year: number, seq: number): string {
+  if (!Number.isInteger(seq) || seq <= 0 || seq > MAX_INVOICE_SEQ) {
+    throw new RangeError(`Invoice sequence out of supported range (1..${MAX_INVOICE_SEQ}): ${seq}`);
+  }
   return `RR-${String(year).padStart(4, '0')}-${String(seq).padStart(6, '0')}`;
 }
 

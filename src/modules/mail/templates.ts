@@ -23,6 +23,12 @@ export interface ActionMailInput {
   url: string;
 }
 
+export interface DuplicateSignUpMailInput {
+  name: string;
+  signInUrl: string;
+  resetUrl: string;
+}
+
 export interface MailContent {
   subject: string;
   text: string;
@@ -151,4 +157,87 @@ export function verifyMail(locale: MailLocale, input: ActionMailInput): MailCont
 
 export function resetMail(locale: MailLocale, input: ActionMailInput): MailContent {
   return renderActionMail(locale, RESET_COPY[locale], input);
+}
+
+interface DuplicateCopy {
+  subject: string;
+  greeting: (name: string) => string;
+  intro: string;
+  signInLabel: string;
+  resetLabel: string;
+  ignoreNote: string;
+  demoNote: string;
+}
+
+const DUPLICATE_SIGNUP_COPY: Record<MailLocale, DuplicateCopy> = {
+  en: {
+    subject: 'Sign-up attempt for your Royal Racing email',
+    greeting: (name) => `Hello ${name},`,
+    intro: 'Someone tried to create a Royal Racing account using this email address. You already have an account.',
+    signInLabel: 'Sign in',
+    resetLabel: 'Reset password',
+    ignoreNote: 'If this was not you, no action is needed and your account remains unchanged.',
+    demoNote: 'DEMO: Portfolio project. No real tickets are sold.',
+  },
+  ja: {
+    subject: '【Royal Racing】ご登録メールアドレスでの新規登録の試行',
+    greeting: (name) => `${name} 様`,
+    intro: 'このメールアドレスを使ってRoyal Racingで新規登録の操作がありました。すでにアカウントが登録されています。',
+    signInLabel: 'サインインする',
+    resetLabel: 'パスワードを再設定する',
+    ignoreNote: 'お心当たりがない場合、対応は不要です。アカウントは変更されていません。',
+    demoNote: 'DEMO: ポートフォリオ用デモサイトです。実際のチケット販売は行っていません。',
+  },
+  vi: {
+    subject: 'Có lượt đăng ký bằng email Royal Racing của bạn',
+    greeting: (name) => `Xin chào ${name},`,
+    intro: 'Có người vừa thử tạo tài khoản Royal Racing bằng địa chỉ email này. Bạn đã có tài khoản trước đó.',
+    signInLabel: 'Đăng nhập',
+    resetLabel: 'Đặt lại mật khẩu',
+    ignoreNote: 'Nếu không phải bạn thao tác, bạn có thể bỏ qua thư này. Tài khoản của bạn không bị thay đổi.',
+    demoNote: 'DEMO: Bản demo portfolio. Không bán vé thật.',
+  },
+};
+
+function stripControlChars(value: string): string {
+  return value.replace(/[\r\n\u0000-\u001F\u007F]+/g, ' ').trim();
+}
+
+export function duplicateSignUpMail(
+  locale: MailLocale,
+  input: DuplicateSignUpMailInput,
+): MailContent {
+  const copy = DUPLICATE_SIGNUP_COPY[locale];
+  const cleanName = stripControlChars(input.name);
+  const safeName = escapeHtml(cleanName);
+  const safeSignInUrl = escapeHtml(input.signInUrl);
+  const safeResetUrl = escapeHtml(input.resetUrl);
+  const text = [
+    copy.greeting(cleanName),
+    '',
+    copy.intro,
+    `${copy.signInLabel}: ${input.signInUrl}`,
+    `${copy.resetLabel}: ${input.resetUrl}`,
+    '',
+    copy.ignoreNote,
+    '',
+    copy.demoNote,
+  ].join('\n');
+  const html = [
+    '<!doctype html>',
+    `<html lang="${locale}">`,
+    '<body style="font-family:sans-serif;color:#0D3323;background:#FAFAF7;padding:24px;">',
+    '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #D8DED8;padding:24px;">',
+    '<p style="margin:0 0 12px;font-weight:700;">DEMO · Royal Racing</p>',
+    `<p style="margin:0 0 12px;">${copy.greeting(safeName)}</p>`,
+    `<p style="margin:0 0 16px;">${escapeHtml(copy.intro)}</p>`,
+    `<p style="margin:0 0 12px;"><a href="${safeSignInUrl}" style="display:inline-block;padding:10px 18px;background:#14553A;color:#FFFFFF;text-decoration:none;border-radius:4px;">${escapeHtml(copy.signInLabel)}</a></p>`,
+    `<p style="margin:0 0 16px;"><a href="${safeResetUrl}" style="color:#14553A;">${escapeHtml(copy.resetLabel)}</a></p>`,
+    `<p style="margin:0 0 16px;font-size:13px;color:#3F5249;">${escapeHtml(copy.ignoreNote)}</p>`,
+    `<p style="margin:0;padding-top:12px;border-top:1px solid #D8DED8;font-size:12px;color:#3F5249;">${escapeHtml(copy.demoNote)}</p>`,
+    '</div>',
+    '</body>',
+    '</html>',
+  ].join('');
+  return { subject: stripControlChars(copy.subject), text, html };
 }

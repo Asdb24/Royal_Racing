@@ -59,6 +59,7 @@ export interface SeatBookingWorkspaceProps {
   direction: TrackDirection;
   discipline: TrackDiscipline;
   maxTickets: number;
+  holdMinutes?: number;
   locale: SeatLocale;
   labels: FullSeatMessages;
   submitting: boolean;
@@ -177,6 +178,7 @@ export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
             priceMinor={activeStand.priceMinor}
             currency={activeStand.currency}
             maxSeats={props.maxTickets}
+            holdMinutes={props.holdMinutes}
             locale={props.locale}
             labels={labels.booking}
             submitting={props.submitting}

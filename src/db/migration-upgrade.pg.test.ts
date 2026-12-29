@@ -132,12 +132,16 @@ async function copyAllContentRows(srcPool: pg.Pool, dstPool: pg.Pool): Promise<v
   }
 }
 
-async function seed0005Orders(pool: pg.Pool): Promise<void> {
+/** `venues.discipline` became a column generated from `disciplines` in 0008. */
+async function seedOrders(pool: pg.Pool, era: 'before-0008' | 'since-0008' = 'before-0008'): Promise<void> {
+  const [disciplineColumn, gallop] = era === 'before-0008'
+    ? ['discipline', "'gallop'"]
+    : ['disciplines', "ARRAY['gallop']::discipline[]"];
   await pool.query(`
-    INSERT INTO venues (slug, name_en, country, region, timezone, lat, lng, surface, direction, discipline, organiser, status, source_url)
+    INSERT INTO venues (slug, name_en, country, region, timezone, lat, lng, surface, direction, ${disciplineColumn}, organiser, status, source_url)
     VALUES
-      ('jp-v', 'Tokyo', 'JP', 'Tokyo', 'Asia/Tokyo', 35.66, 139.48, ARRAY['turf']::venue_surface[], 'left', 'gallop', 'JRA', 'active', 'https://example.com/jp'),
-      ('us-v', 'Churchill', 'US', 'Kentucky', 'America/Kentucky/Louisville', 38.20, -85.77, ARRAY['dirt']::venue_surface[], 'left', 'gallop', 'US', 'active', 'https://example.com/us');
+      ('jp-v', 'Tokyo', 'JP', 'Tokyo', 'Asia/Tokyo', 35.66, 139.48, ARRAY['turf']::venue_surface[], 'left', ${gallop}, 'JRA', 'active', 'https://example.com/jp'),
+      ('us-v', 'Churchill', 'US', 'Kentucky', 'America/Kentucky/Louisville', 38.20, -85.77, ARRAY['dirt']::venue_surface[], 'left', ${gallop}, 'US', 'active', 'https://example.com/us');
     INSERT INTO stands (venue_id, code, kind, capacity, covered, track_view) SELECT id, 'finish', 'reserved', 10, true, 'finish' FROM venues ORDER BY id;
     INSERT INTO seats (stand_id, block, row, number, type) SELECT id, 1, 'A', 1, 'standard' FROM stands ORDER BY id;
     INSERT INTO race_days (slug, venue_id, on_date, first_race_at, status, date_status) SELECT slug || '-2027-05-01', id, '2027-05-01', '2027-05-01T10:00:00Z', 'on_sale', 'confirmed' FROM venues ORDER BY id;
@@ -213,7 +217,7 @@ describe('migration upgrade from populated databases', () => {
     try {
       const db = drizzle(pool, { schema, casing: 'snake_case' });
       await migrate(db, { migrationsFolder: buildMigrationsUpTo(5) });
-      await seed0005Orders(pool);
+      await seedOrders(pool);
       await migrate(db, { migrationsFolder: FULL_MIGRATIONS });
 
       const upgraded = await pool.query('SELECT code, currency, total_minor, add_ons_minor, tax_rate_bps, billing FROM orders ORDER BY id');
@@ -239,7 +243,7 @@ describe('migration upgrade from 0006 to 0007', () => {
     try {
       const db = drizzle(pool, { schema, casing: 'snake_case' });
       await migrate(db, { migrationsFolder: buildMigrationsUpTo(6) });
-      await seed0005Orders(pool);
+      await seedOrders(pool);
       const [ord] = (await pool.query<{ id: number; race_day_id: number }>('SELECT id, race_day_id FROM orders ORDER BY id LIMIT 1')).rows;
       const [item] = (await pool.query<{ id: number; seat_id: number }>('SELECT id, seat_id FROM order_items WHERE order_id = $1', [ord!.id])).rows;
       const [pay] = (await pool.query<{ id: number }>(
@@ -262,6 +266,62 @@ describe('migration upgrade from 0006 to 0007', () => {
       expect(rRow).toEqual({
         key: 'k0006', key_version: 1, dispatch_count: 0, failure_confirmed: false, previous_gateway_refs: [],
       });
+    } finally {
+      await pool.end();
+    }
+  }, 60_000);
+});
+
+describe('migration upgrade from 0011 to 0012', () => {
+  it('upgrades populated 0011 database to 0012 and enforces D-1, D-5, and composite currency FK', async () => {
+    const pool = new pg.Pool({ connectionString: dbUrlFor(await makeTempDb()), max: 5 });
+    try {
+      const db = drizzle(pool, { schema, casing: 'snake_case' });
+      await migrate(db, { migrationsFolder: buildMigrationsUpTo(11) });
+      await pool.query(
+        `INSERT INTO users (id, name, email, email_verified, role, locale) VALUES ('adm-ver', 'Admin', 'adm-ver@example.com', true, 'admin', 'en'), ('cust-1', 'Customer', 'cust1@example.com', true, 'customer', 'en')`,
+      );
+      await seedOrders(pool, 'since-0008');
+      await pool.query(`UPDATE venues SET disciplines = ARRAY['harness']::discipline[] WHERE slug = 'us-v'`);
+      await pool.query(
+        `WITH series AS (INSERT INTO race_series (slug, name_en) SELECT slug, 'Opening Race' FROM race_days RETURNING id, slug)
+         INSERT INTO races (series_id, race_day_id, season, distance_m, surface, source_group, source_url)
+         SELECT s.id, rd.id, 2027, 1600, 'dirt', 'us-harness', 'https://example.com/race' FROM race_days rd JOIN series s ON s.slug = rd.slug`,
+      );
+      await migrate(db, { migrationsFolder: FULL_MIGRATIONS });
+
+      const raceRows = await pool.query(
+        'SELECT v.slug, r.discipline FROM races r JOIN race_days rd ON rd.id = r.race_day_id JOIN venues v ON v.id = rd.venue_id ORDER BY v.slug',
+      );
+      expect(raceRows.rows).toEqual([
+        { slug: 'jp-v', discipline: 'gallop' },
+        { slug: 'us-v', discipline: 'harness' },
+      ]);
+
+      await expect(
+        pool.query(`UPDATE users SET email_verified = false WHERE id = 'adm-ver'`),
+      ).rejects.toThrow(/LAST_ADMIN/);
+
+      await pool.query(
+        `INSERT INTO users (id, name, email, email_verified, role, locale) VALUES ('adm-unver', 'Unverified Admin', 'adm-unver@example.com', false, 'admin', 'en')`,
+      );
+      await pool.query(`UPDATE users SET role = 'customer' WHERE id = 'adm-unver'`);
+      const uRow = await pool.query(`SELECT role FROM users WHERE id = 'adm-unver'`);
+      expect(uRow.rows[0]).toEqual({ role: 'customer' });
+
+      await pool.query(
+        `INSERT INTO add_ons (kind, name_en, name_ja, name_vi) VALUES ('parking', 'Parking', '駐車券', 'Đỗ xe')`,
+      );
+      await pool.query(
+        `INSERT INTO race_day_add_ons (race_day_id, add_on_id, price_minor, currency, capacity)
+         SELECT rd.id, ao.id, 1000, 'JPY', 50 FROM race_days rd, add_ons ao ORDER BY rd.id LIMIT 1`,
+      );
+      await expect(
+        pool.query(
+          `INSERT INTO order_add_ons (order_id, race_day_add_on_id, quantity, unit_minor, currency)
+           SELECT o.id, rdao.id, 1, 1000, 'USD' FROM orders o, race_day_add_ons rdao WHERE o.currency = 'JPY' LIMIT 1`,
+        ),
+      ).rejects.toThrow(/order_add_ons_\w+_currency_fk/);
     } finally {
       await pool.end();
     }

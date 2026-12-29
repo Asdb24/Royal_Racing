@@ -1,9 +1,19 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { payments } from '@/db/schema';
+import { payments, users } from '@/db/schema';
 import { holdSeats } from '@/modules/booking';
 import { dbNow, type BookingPgFixture } from '@/modules/booking/hold-test-fixtures';
+import type { Viewer } from '@/modules/identity';
 import type { Currency, Gateway, PaymentEvent } from './events';
+
+export async function seedAdminActor(db: Db, id = 'test-admin'): Promise<Viewer> {
+  const email = `${id}@example.com`;
+  await db
+    .insert(users)
+    .values({ id, name: `Admin ${id}`, email, emailVerified: true, role: 'admin', locale: 'en' })
+    .onConflictDoNothing({ target: users.id });
+  return { id, name: `Admin ${id}`, email, emailVerified: true, role: 'admin', locale: 'en' };
+}
 
 export async function resetPhase4State(db: Db): Promise<void> {
   await db.execute(sql`

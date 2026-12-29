@@ -1,17 +1,18 @@
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { runJobs, type RunJobsDeps } from '@/modules/outbox';
 import type { Db } from '@/db/client';
 
-function bearerMatches(expected: string, headerValue: string | null): boolean {
+function sha256Digest(value: string): Buffer {
+  return createHash('sha256').update(value, 'utf8').digest();
+}
+
+export function bearerMatches(expected: string, headerValue: string | null): boolean {
   if (!expected || !headerValue) return false;
   const match = /^Bearer (\S+)$/.exec(headerValue);
   const provided = match?.[1];
   if (!provided) return false;
-  const expectedBuf = Buffer.from(expected, 'utf8');
-  const providedBuf = Buffer.from(provided, 'utf8');
-  if (expectedBuf.length !== providedBuf.length) return false;
-  return timingSafeEqual(expectedBuf, providedBuf);
+  return timingSafeEqual(sha256Digest(expected), sha256Digest(provided));
 }
 
 export async function handleJobsRequest(

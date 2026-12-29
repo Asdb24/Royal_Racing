@@ -26,8 +26,14 @@ export const outbox = pgTable(
   },
   (table) => [
     index('outbox_pending_next_attempt_idx')
-      .on(table.nextAttemptAt)
-      .where(sql`${table.doneAt} IS NULL`),
+      .on(table.nextAttemptAt, table.id)
+      .where(sql`${table.doneAt} IS NULL AND ${table.attempts} < 8`),
+    index('outbox_dead_created_idx')
+      .on(table.createdAt.desc(), table.id.desc())
+      .where(sql`${table.doneAt} IS NULL AND ${table.attempts} >= 8`),
+    index('outbox_pending_refund_id_idx')
+      .on(sql`(${table.payload}->>'refundId')`)
+      .where(sql`${table.kind} = 'send_refund' AND ${table.doneAt} IS NULL`),
     check('outbox_dedupe_key_non_empty', sql`btrim(${table.dedupeKey}) <> ''`),
     check('outbox_attempts_non_negative', sql`${table.attempts} >= 0`),
   ],

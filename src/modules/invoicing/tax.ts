@@ -19,3 +19,25 @@ export function splitTax(totalMinor: number, rateBps: number): TaxSplit {
   const netMinor = totalMinor - taxMinor;
   return { netMinor, taxMinor };
 }
+
+export interface AdjustmentTaxInput {
+  amountMinor: number;
+  originalTotalMinor: number;
+  originalTaxMinor: number;
+  priorRefundedTotalMinor: number;
+  priorRefundedTaxMinor: number;
+  rateBps: number;
+}
+
+export function computeAdjustmentTaxSplit(input: AdjustmentTaxInput): TaxSplit {
+  const absAmount = Math.abs(input.amountMinor);
+  const absOriginalTotal = Math.abs(input.originalTotalMinor);
+  const absOriginalTax = Math.abs(input.originalTaxMinor);
+  const cumTotal = input.priorRefundedTotalMinor + absAmount;
+  if (absAmount > 0 && absOriginalTotal > 0 && cumTotal >= absOriginalTotal) {
+    const remainingTax = Math.max(0, absOriginalTax - input.priorRefundedTaxMinor);
+    const taxMinor = Math.min(remainingTax, absAmount);
+    return { netMinor: absAmount - taxMinor, taxMinor };
+  }
+  return splitTax(absAmount, input.rateBps);
+}

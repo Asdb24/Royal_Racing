@@ -1,4 +1,4 @@
-export { requireActor } from './actor';
+export { lockAndVerifyActor, requireActor } from './actor';
 export { listAudit, recordAudit, sanitizeAuditObject } from './audit';
 export { grantAdminByEmail, type GrantAdminResult } from './grant';
 export { getAdminOverview } from './overview';

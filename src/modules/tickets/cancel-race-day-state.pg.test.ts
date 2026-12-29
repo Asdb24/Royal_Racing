@@ -5,7 +5,7 @@ import { raceDays, refunds, tickets } from '@/db/schema';
 import { createPgTestDb, type PgTestDb } from '@/db/testing-pg';
 import { dbNow, seedBookingFixture, type BookingPgFixture } from '@/modules/booking/hold-test-fixtures';
 import { cancelRaceDay, settlePayment } from '@/modules/payments';
-import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State } from '@/modules/payments/settle-test-fixtures';
+import { holdAndCreatePayment, makeSucceededEvent, resetPhase4State, seedAdminActor } from '@/modules/payments/settle-test-fixtures';
 import { cancelTicket } from './cancel';
 import { listTickets } from './list';
 
@@ -74,7 +74,8 @@ describe('cancelTicket on cancelled race days', () => {
     expect(cancelResult).toEqual({ ok: false, error: 'RACE_DAY_CANCELLED' });
     expect((await db.select().from(tickets).where(eq(tickets.id, purchase.ticketRows[0]!.id)))[0]?.status).toBe('valid');
 
-    await cancelRaceDay(db, { raceDayId: fx.raceDayId, actorId: 'admin', note: 'organiser cancelled' });
+    const admin = await seedAdminActor(db);
+    await cancelRaceDay(db, admin, { raceDayId: fx.raceDayId, note: 'organiser cancelled' });
     expect(await totalRefunded(purchase.order.orderId)).toBe(30000);
   });
 

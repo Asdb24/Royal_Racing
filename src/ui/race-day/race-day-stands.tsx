@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { formatMoney } from '@/lib/money';
 import type { RaceDayDetail } from '@/modules/race-days';
 import { Course, sourcedSurfaceOrder, type StandCode } from '@/ui/course';
@@ -30,6 +31,7 @@ export interface RaceDayStandsProps {
   initialHoldOrder?: HoldBarOrder | null;
   initialHoldServerTime?: string | null;
   maxTickets?: number;
+  holdMinutes?: number;
   viewerState?: 'guest' | 'unverified' | 'verified';
   onHoldSeats?: (input: { raceDayId: number; seatIds: number[]; locale: Locale }) => Promise<HoldActionResponse>;
   onHoldGeneral?: (input: { raceDayId: number; standId: number; count: number; locale: Locale }) => Promise<HoldActionResponse>;
@@ -54,7 +56,8 @@ export function RaceDayStands({
   initialTakenIds,
   initialHoldOrder = null,
   initialHoldServerTime = null,
-  maxTickets = 6,
+  maxTickets = DEFAULT_BOOKING_LIMITS.ticketsPerDay,
+  holdMinutes = DEFAULT_BOOKING_LIMITS.holdMinutes,
   viewerState = 'guest',
   onHoldSeats = noopHold,
   onHoldGeneral = noopHold,
@@ -134,6 +137,7 @@ export function RaceDayStands({
             trackViews={trackViews}
             standPriceTexts={standPriceTexts}
             maxTickets={maxTickets}
+            holdMinutes={holdMinutes}
             initialStandCode={resolvedInitialStand}
             initialStands={initialStands}
             initialSeats={initialSeats}
@@ -163,6 +167,7 @@ export function RaceDayStands({
               activeStand={activeStandMeta}
               seats={initialSeats.map((s) => ({ ...s, block: Math.max(1, Math.min(4, s.block)) as 1 | 2 | 3 | 4 }))}
               labels={seatLabels}
+              maxTickets={maxTickets}
               holdSeatsAction={onHoldSeatsForm}
               holdGeneralAction={onHoldGeneralForm}
               basePath={basePath}

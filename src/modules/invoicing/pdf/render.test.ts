@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatMoney } from '@/lib/money';
 import type { Invoice, Locale } from '../snapshot';
 import { buildInvoiceVerifyUrl } from '../verify';
 import { INVOICE_LABELS } from './labels';
@@ -99,7 +100,7 @@ describe('renderInvoicePdf real PDF output (standard)', () => {
         'alex@example.com',
         'support@example.com',
         'E8',
-        '¥3,300',
+        formatMoney(3300, 'JPY', locale),
         statusText,
         cardText,
         raceDate,
@@ -119,9 +120,9 @@ describe('renderInvoicePdf real PDF output (standard)', () => {
     const locales: Locale[] = ['en', 'ja', 'vi'];
     const buffers = await Promise.all(locales.map((l) => renderInvoicePdf(invoice, l, opts)));
     const inspected = await Promise.all(buffers.map((b) => inspectPdf(b)));
-    const amounts = inspected.map((d) => d.fullText.match(/¥[\d,]+/g));
+    const amounts = inspected.map((d) => d.fullText.match(/¥[\d,.]+/g));
     expect(amounts[0]).toEqual(amounts[1]);
-    expect(amounts[1]).toEqual(amounts[2]);
+    expect(amounts[2]).toEqual(amounts[0]?.map((a) => a.replace(/,/g, '.')));
     expect(inspected[0]!.fullText).not.toMatch(/[ぁ-んァ-ン一-龯]/);
     expect(inspected[2]!.fullText).not.toMatch(/[ぁ-んァ-ン一-龯]/);
     expect(inspected[1]!.fullText).not.toContain('Khán đài');
@@ -146,7 +147,7 @@ describe('renderInvoicePdf real PDF output (adjustments and fonts)', () => {
     assertPdfGeometryAndQuality(inspected);
     assertPdfAccessibility(inspected, lang);
     expect(inspected.fullText).toContain('RR-2026-000124');
-    expect(inspected.fullText).toContain('-¥1,650');
+    expect(inspected.fullText).toContain(formatMoney(-1650, 'JPY', locale));
     expect(inspected.fullText).toContain(reasonPrefix);
     expect(inspected.fullText).toContain(statusText);
   });

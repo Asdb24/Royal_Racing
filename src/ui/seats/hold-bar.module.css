@@ -120,16 +120,28 @@
 
   .holdBarActions {
     width: 100%;
+    flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .holdBarActions > * {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .holdBarCheckout {
     flex: 1 1 auto;
-    padding: 0 12px;
+    padding: 8px 12px;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: break-word;
   }
 
   .holdBarSecondary {
-    padding: 0 10px;
+    padding: 8px 10px;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: break-word;
   }
 }
 
@@ -141,6 +153,23 @@
 
 :global(html[data-size='largest']) .holdBar {
   position: relative;
+}
+
+:global(html[data-size='largest']) .holdBarActions {
+  flex-wrap: wrap;
+}
+
+:global(html[data-size='largest']) .holdBarActions > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:global(html[data-size='largest']) .holdBarCheckout,
+:global(html[data-size='largest']) .holdBarSecondary {
+  padding-block: 8px;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 
 :global(html[data-contrast='high']) .holdBar {

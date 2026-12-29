@@ -34,6 +34,7 @@ export interface CheckoutPageData {
   raceDayStatus: string;
   refundPolicy: RefundPolicy;
   nowIso: string;
+  holdMinutes: number;
   maxExtensions: number;
   gateways: Gateway[];
   addOnOptions: CheckoutAddOnOption[];
@@ -154,6 +155,7 @@ export async function loadCheckoutPageData(
     raceDayStatus: day.status,
     refundPolicy: day.refundPolicy,
     nowIso: now.toISOString(),
+    holdMinutes: limits.holdMinutes,
     maxExtensions: limits.holdExtensions,
     gateways: availableGateways(buildPaymentGateways()),
     addOnOptions: mapAddOnOptions(addOnRows, existingById),

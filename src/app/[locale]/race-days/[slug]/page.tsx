@@ -32,14 +32,14 @@ function parseStandParam(raw: string): StandCode | undefined {
     : undefined;
 }
 
-function parseIdList(raw: string): number[] {
+function parseIdList(raw: string, maxTickets: number): number[] {
   if (!raw) return [];
   return [...new Set(
     raw
       .split(',')
       .map((s) => Number.parseInt(s.trim(), 10))
       .filter((n) => Number.isInteger(n) && n >= 1),
-  )].slice(0, 6);
+  )].slice(0, Math.max(1, maxTickets));
 }
 
 export async function generateMetadata({
@@ -125,8 +125,8 @@ export default async function RaceDayPage({
     availableSeats,
   };
   const viewerState = !viewer ? 'guest' : viewer.emailVerified ? 'verified' : 'unverified';
-  const initialSeatIds = parseIdList(firstStr(query.seats));
-  const initialTakenIds = parseIdList(firstStr(query.taken));
+  const initialSeatIds = parseIdList(firstStr(query.seats), limits.ticketsPerDay);
+  const initialTakenIds = parseIdList(firstStr(query.taken), limits.ticketsPerDay);
   const initialErrorCode = firstStr(query.holdError) || null;
 
   return (
@@ -147,6 +147,7 @@ export default async function RaceDayPage({
           initialHoldOrder={activeHold.order}
           initialHoldServerTime={activeHold.serverTime || null}
           maxTickets={limits.ticketsPerDay}
+          holdMinutes={limits.holdMinutes}
           viewerState={viewerState}
           onHoldSeats={holdSeatsAction}
           onHoldGeneral={holdGeneralAction}

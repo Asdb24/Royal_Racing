@@ -28,15 +28,19 @@ const sampleTicketLine: InvoiceLine = {
 };
 
 describe('PDF money and date formatting', () => {
-  it('formats JPY with no decimals and USD with two decimals deterministically', () => {
-    expect(formatInvoiceMoney(3300, 'JPY')).toBe('¥3,300');
-    expect(formatInvoiceMoney(-3300, 'JPY')).toBe('-¥3,300');
-    expect(formatInvoiceMoney(0, 'JPY')).toBe('¥0');
-    expect(formatInvoiceMoney(28000, 'USD')).toBe('$280.00');
-    expect(formatInvoiceMoney(-14050, 'USD')).toBe('-$140.50');
-    expect(formatInvoiceMoney(0, 'USD')).toBe('$0.00');
-    expect(formatInvoiceMoney(1234567890123, 'JPY')).toBe('¥1,234,567,890,123');
-    expect(formatInvoiceMoney(1234567890123, 'USD')).toBe('$12,345,678,901.23');
+  it('formats JPY with no decimals and USD matching web formatMoney per locale', () => {
+    expect(formatInvoiceMoney(3300, 'JPY', 'en')).toBe('¥3,300');
+    expect(formatInvoiceMoney(3300, 'JPY', 'vi')).toBe('¥3.300');
+    expect(formatInvoiceMoney(-3300, 'JPY', 'ja')).toBe('-¥3,300');
+    expect(formatInvoiceMoney(0, 'JPY', 'en')).toBe('¥0');
+    expect(formatInvoiceMoney(28000, 'USD', 'en')).toBe('$280');
+    expect(formatInvoiceMoney(-14050, 'USD', 'en')).toBe('-$140.50');
+    expect(formatInvoiceMoney(-140050, 'USD', 'vi')).toBe('-$1.400,50');
+    expect(formatInvoiceMoney(0, 'USD', 'en')).toBe('$0');
+    expect(formatInvoiceMoney(1234567890123, 'JPY', 'en')).toBe('¥1,234,567,890,123');
+    expect(formatInvoiceMoney(1234567890123, 'JPY', 'vi')).toBe('¥1.234.567.890.123');
+    expect(formatInvoiceMoney(1234567890123, 'USD', 'en')).toBe('$12,345,678,901.23');
+    expect(formatInvoiceMoney(1234567890123, 'USD', 'vi')).toBe('$12.345.678.901,23');
   });
 
   it('formats race dates using US English, Japanese full-width parens, and Vietnamese', () => {

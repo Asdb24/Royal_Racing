@@ -2,6 +2,7 @@
 
 import crypto from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
+import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
@@ -118,8 +119,17 @@ export async function simulateOutcomeAction(
   }
   const session = await loadSimulatorSession(viewer.id, gatewayRef);
   const t = await getTranslations({ locale, namespace: 'orders.simulator' });
-  if (!session || session.paymentStatus !== 'open') {
+  const tOrders = await getTranslations({ locale, namespace: 'orders' });
+  if (!session) {
     return { status: 'error', message: t('errorGeneric') };
+  }
+  if (session.paymentStatus !== 'open') {
+    revalidatePath(localizedPath(locale, `/pay/simulator/${encodeURIComponent(gatewayRef)}`));
+    return {
+      status: 'closed',
+      paymentStatus: session.paymentStatus,
+      message: t('closedBody', { status: tOrders(`paymentStatus.${session.paymentStatus}`) }),
+    };
   }
   if (outcome === 'close') redirect(localizedPath(locale, `/checkout/${session.orderCode}`));
   if (outcome === 'declined') {

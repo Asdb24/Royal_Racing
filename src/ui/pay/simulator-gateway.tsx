@@ -1,11 +1,11 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { INITIAL_SIMULATOR_STATE } from '@/app/[locale]/pay/simulator/[ref]/action-types';
 import { simulateOutcomeAction } from '@/app/[locale]/pay/simulator/[ref]/actions';
 import type { SimulatorSessionData } from '@/app/[locale]/pay/simulator/[ref]/simulator-data';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import { buttonClasses } from '@/ui/button';
@@ -75,12 +75,25 @@ function SimulatorOutcomeButtons({
 export function SimulatorGateway({ session, locale }: SimulatorGatewayProps) {
   const t = useTranslations('orders.simulator');
   const tOrders = useTranslations('orders');
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(
     simulateOutcomeAction,
     INITIAL_SIMULATOR_STATE,
   );
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) router.refresh();
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, [router]);
+
   const amountText = formatMoney(session.amountMinor, session.currency, locale);
-  const isOpen = session.paymentStatus === 'open';
+  const effectiveStatus =
+    state.status === 'closed' && state.paymentStatus
+      ? state.paymentStatus
+      : session.paymentStatus;
+  const isOpen = effectiveStatus === 'open';
 
   return (
     <div className={`${styles.shell} py-8 min-[900px]:py-14`}>
@@ -112,7 +125,7 @@ export function SimulatorGateway({ session, locale }: SimulatorGatewayProps) {
             {!isOpen ? (
               <div className="space-y-4 rounded-[6px] border border-ink bg-paper p-5">
                 <h2 className="text-[1.25rem] font-semibold text-ink">{t('closedHeading')}</h2>
-                <p className="text-base text-muted">{t('closedBody', { status: tOrders(`paymentStatus.${session.paymentStatus}`) })}</p>
+                <p className="text-base text-muted">{t('closedBody', { status: tOrders(`paymentStatus.${effectiveStatus}`) })}</p>
                 <div className="flex flex-wrap gap-3">
                   <Link href={`/orders/${session.orderCode}`} className={buttonClasses('primary')}>{t('returnToOrder')}</Link>
                   <Link href={`/checkout/${session.orderCode}`} className={buttonClasses('quiet')}>{t('returnToCheckout')}</Link>

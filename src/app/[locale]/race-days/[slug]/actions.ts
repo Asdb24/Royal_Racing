@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { db, queryRows } from '@/db/client';
 import { orders, raceDays } from '@/db/schema';
 import {
+  BOOKING_LIMIT_BOUNDS,
   extendHold,
   findBestSeats,
   getLimits,
@@ -23,22 +24,24 @@ const nonNegInt4 = z.number().int().min(0).max(MAX_PG_INT4);
 const localeSchema = z.enum(['en', 'ja', 'vi']);
 const standCodeSchema = z.enum(['bend', 'main', 'finish', 'standing']);
 
+const MAX_TICKETS_CAP = BOOKING_LIMIT_BOUNDS.ticketsPerDay.max;
+
 const holdSeatsSchema = z.object({
   raceDayId: positiveInt4,
-  seatIds: z.array(positiveInt4).min(1).max(6).refine((arr) => new Set(arr).size === arr.length),
+  seatIds: z.array(positiveInt4).min(1).max(MAX_TICKETS_CAP).refine((arr) => new Set(arr).size === arr.length),
   locale: localeSchema,
 });
 
 const holdGeneralSchema = z.object({
   raceDayId: positiveInt4,
   standId: positiveInt4,
-  count: z.number().int().min(1).max(6),
+  count: z.number().int().min(1).max(MAX_TICKETS_CAP),
   locale: localeSchema,
 });
 
 const holdBestSchema = z.object({
   raceDayId: positiveInt4,
-  count: z.number().int().min(1).max(6),
+  count: z.number().int().min(1).max(MAX_TICKETS_CAP),
   maxPriceMinor: nonNegInt4.optional(),
   standCode: standCodeSchema.optional(),
   wheelchair: z.boolean().optional(),

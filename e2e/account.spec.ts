@@ -31,10 +31,14 @@ test('[en] account pages send noindex and non-shared Cache-Control headers', asy
     const res = await request.get(path, { maxRedirects: 0 });
     const cache = res.headers()['cache-control'] ?? '';
     expect(cache, `cache-control on ${path}`).toMatch(/no-store|private/i);
-    if (res.status() === 200) {
-      const html = await res.text();
-      expect(html, `noindex meta on ${path}`).toMatch(/<meta[^>]*name="robots"[^>]*noindex/i);
+    expect(res.headers()['x-robots-tag'] ?? '', `x-robots-tag on ${path}`).toMatch(/noindex/i);
+    if (path === '/account') {
+      expect([200, 307], `status on ${path}`).toContain(res.status());
+      continue;
     }
+    expect(res.status(), `status on ${path}`).toBe(200);
+    const html = await res.text();
+    expect(html, `noindex meta on ${path}`).toMatch(/<meta[^>]*name="robots"[^>]*noindex/i);
   }
 });
 
@@ -45,10 +49,14 @@ test('localized ja/vi account pages send noindex and non-shared Cache-Control he
       const res = await request.get(path, { maxRedirects: 0 });
       const cache = res.headers()['cache-control'] ?? '';
       expect(cache, `cache-control on ${path}`).toMatch(/no-store|private/i);
-      if (res.status() === 200) {
-        const html = await res.text();
-        expect(html, `noindex meta on ${path}`).toMatch(/<meta[^>]*name="robots"[^>]*noindex/i);
+      expect(res.headers()['x-robots-tag'] ?? '', `x-robots-tag on ${path}`).toMatch(/noindex/i);
+      if (seg === '/account') {
+        expect([200, 307], `status on ${path}`).toContain(res.status());
+        continue;
       }
+      expect(res.status(), `status on ${path}`).toBe(200);
+      const html = await res.text();
+      expect(html, `noindex meta on ${path}`).toMatch(/<meta[^>]*name="robots"[^>]*noindex/i);
     }
   }
 });
