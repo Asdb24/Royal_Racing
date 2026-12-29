@@ -139,14 +139,21 @@ export function GateCameraScanner({
           {isRunning ? t('stop') : t('start')}
         </button>
       </div>
-      <p className="text-base text-muted">
+      <p role="status" aria-live="polite" aria-atomic="true" className="text-base text-muted">
         {state === 'starting' ? t('starting') : state === 'active' ? t('scanning') : t('hint')}
       </p>
-      {errorKey ? (
-        <p id="gate-camera-error" role="alert" className="rounded-[6px] border-2 border-finish bg-paper p-3 text-base font-medium text-finish">
-          {t(`errors.${errorKey}`)}
-        </p>
-      ) : null}
+      <p
+        id="gate-camera-error"
+        role="alert"
+        aria-atomic="true"
+        className={
+          errorKey
+            ? 'rounded-[6px] border-2 border-finish bg-paper p-3 text-base font-medium text-finish'
+            : 'sr-only'
+        }
+      >
+        {errorKey ? t(`errors.${errorKey}`) : ''}
+      </p>
       <div className={`relative aspect-square w-full overflow-hidden rounded-[6px] bg-ink ${isRunning ? 'block' : 'hidden'}`}>
         <video ref={videoRef} aria-hidden="true" playsInline muted autoPlay className="h-full w-full object-cover" />
         <canvas ref={overlayRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />

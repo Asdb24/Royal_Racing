@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
 import type { GateDayStats } from '@/modules/gate';
-import { resolveProperName } from '@/ui/proper-name';
+import { ProperName } from '@/ui/proper-name';
 
 export function GateShiftHeader({
   stats,
@@ -13,6 +13,7 @@ export function GateShiftHeader({
   soundOn,
   vibrateOn,
   hideStatusRole = false,
+  togglesDisabled = false,
   onToggleSound,
   onToggleVibrate,
 }: {
@@ -21,16 +22,12 @@ export function GateShiftHeader({
   soundOn: boolean;
   vibrateOn: boolean;
   hideStatusRole?: boolean;
+  togglesDisabled?: boolean;
   onToggleSound: () => void;
   onToggleVibrate: () => void;
 }) {
   const t = useTranslations('gate');
   const locale = useLocale() as Locale;
-  const venueName = resolveProperName({
-    nameEn: stats.venueNameEn,
-    nameJa: stats.venueNameJa,
-    locale,
-  });
 
   return (
     <header className="flex flex-col gap-3 rounded-[6px] border border-rule bg-surface p-4">
@@ -38,10 +35,9 @@ export function GateShiftHeader({
         <div className="min-w-0">
           <h1
             tabIndex={-1}
-            lang={venueName.primaryLang}
             className="break-words text-[1.4rem] font-semibold text-ink"
           >
-            {venueName.primary}
+            <ProperName nameEn={stats.venueNameEn} nameJa={stats.venueNameJa} locale={locale} />
           </h1>
           <p className="text-base text-muted">{`${formatShortDate(stats.onDate, locale)} · ${gateName}`}</p>
         </div>
@@ -63,9 +59,10 @@ export function GateShiftHeader({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            disabled={togglesDisabled}
             aria-pressed={soundOn}
             onClick={onToggleSound}
-            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium ${
+            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
               soundOn ? 'border-ink bg-ink text-paper' : 'border-ink bg-paper text-ink'
             }`}
           >
@@ -73,9 +70,10 @@ export function GateShiftHeader({
           </button>
           <button
             type="button"
+            disabled={togglesDisabled}
             aria-pressed={vibrateOn}
             onClick={onToggleVibrate}
-            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium ${
+            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
               vibrateOn ? 'border-ink bg-ink text-paper' : 'border-ink bg-paper text-ink'
             }`}
           >
