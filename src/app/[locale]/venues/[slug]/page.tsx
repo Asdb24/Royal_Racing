@@ -26,12 +26,12 @@ export async function generateMetadata({
   ]);
 
   if (!venue) {
-    return buildPageMetadata({
-      locale: resolvedLocale,
-      pathname: `/venues/${slug}`,
-      title: t('notFoundTitle'),
-      description: t('metaDescription'),
-    });
+    const tNotFound = await getTranslations({ locale: resolvedLocale, namespace: 'notFound' });
+    return {
+      title: tNotFound('metaTitle'),
+      description: tNotFound('metaDescription'),
+      robots: { index: false, follow: false },
+    };
   }
 
   const name = resolveProperName({

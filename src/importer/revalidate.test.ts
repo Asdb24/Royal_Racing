@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { notifyCacheRevalidation } from './revalidate';
 
+const VALID_SECRET = 'my-secret-value-0123456789abcdef';
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -12,7 +14,7 @@ describe('notifyCacheRevalidation', () => {
     const fetchMock = vi.fn();
     const skipped = { status: 'skipped', reason: 'not_configured' };
     const files = [{ file: 'venues.csv' }];
-    expect(await notifyCacheRevalidation(files, { secret: 'secret', fetchImpl: fetchMock })).toEqual(skipped);
+    expect(await notifyCacheRevalidation(files, { secret: VALID_SECRET, fetchImpl: fetchMock })).toEqual(skipped);
     expect(await notifyCacheRevalidation(files, { siteUrl: 'http://127.0.0.1:3110', fetchImpl: fetchMock })).toEqual(skipped);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -21,7 +23,7 @@ describe('notifyCacheRevalidation', () => {
     const fetchMock = vi.fn(async () => new Response('{"revalidated":["venues"]}', { status: 200 }));
     const res = await notifyCacheRevalidation([{ file: 'venues.csv' }], {
       siteUrl: 'http://127.0.0.1:3110/',
-      secret: 'my-secret',
+      secret: VALID_SECRET,
       fetchImpl: fetchMock,
     });
     expect(res).toEqual({ status: 'revalidated', tags: ['venues'] });
@@ -31,7 +33,7 @@ describe('notifyCacheRevalidation', () => {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-revalidate-secret': 'my-secret',
+          'x-revalidate-secret': VALID_SECRET,
         },
         body: JSON.stringify({ tags: ['venues'] }),
       }),
@@ -44,7 +46,7 @@ describe('notifyCacheRevalidation', () => {
     });
     const res = await notifyCacheRevalidation([{ file: 'horses.csv' }], {
       siteUrl: 'http://127.0.0.1:3110',
-      secret: 'my-secret',
+      secret: VALID_SECRET,
       fetchImpl: fetchMock,
     });
     expect(res.status).toBe('unreachable');

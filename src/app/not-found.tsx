@@ -9,6 +9,7 @@ import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
 import { LocaleDocumentSync } from '@/ui/locale-document-sync';
 import { MotionRuntime } from '@/ui/motion';
 import { NotFoundContent } from '@/ui/not-found-content';
+import { RouteAnnouncer } from '@/ui/route-announcer';
 import { SiteFooter } from '@/ui/site-footer';
 import { SiteHeader } from '@/ui/site-header';
 
@@ -49,6 +50,7 @@ export default async function GlobalNotFoundPage() {
       <MotionRuntime />
       <div className={`flex min-h-screen flex-col ${zenKakuGothicNew.variable}`}>
         <SiteHeader skipLabel={tNav('skipToContent')} />
+        <RouteAnnouncer />
         <main id="main" tabIndex={-1} className="flex-1">
           <NotFoundContent />
         </main>
