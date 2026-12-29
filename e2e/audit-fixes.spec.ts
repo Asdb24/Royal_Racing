@@ -245,11 +245,11 @@ test('M14: #year-1990 updates readout, modes are independent, and End key clears
 
     if (mode.name === 'normal') {
       await yearBar.locator('a[data-year]').first().click();
+      // Leave the year bar first: there, End moves between years instead of scrolling the page.
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await page.keyboard.press('End');
-      await expect.poll(
-        () => page.locator('[data-testid="timeline-active-year"]').innerText(),
-        { timeout: 3000 },
-      ).not.toBe('1933');
+      const lastYear = await yearBar.locator('a[data-year]').last().getAttribute('data-year');
+      await expect(page.locator('[data-testid="timeline-active-year"]')).toHaveText(lastYear!);
     }
     await context.close();
   }
@@ -266,7 +266,6 @@ test('C20: LocaleSwitch keeps Enter-submitted query when window.navigation is ab
   await q.fill('Derby');
   await q.press('Enter');
   await expect(page).toHaveURL(/q=Derby/);
-  await page.locator('.rr-lang-trigger').focus();
   await expect(page.locator('.rr-lang-popover a[hreflang="ja"]')).toHaveAttribute('href', /\/ja\/season\?.*q=Derby/);
 
   await page.goto('/venues', { waitUntil: 'networkidle' });
@@ -274,7 +273,6 @@ test('C20: LocaleSwitch keeps Enter-submitted query when window.navigation is ab
   await vq.fill('Tokyo');
   await vq.press('Enter');
   await expect(page).toHaveURL(/q=Tokyo/);
-  await page.locator('.rr-lang-trigger').focus();
   await expect(page.locator('.rr-lang-popover a[hreflang="ja"]')).toHaveAttribute('href', /\/ja\/venues\?.*q=Tokyo/);
   await context.close();
 });

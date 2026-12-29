@@ -203,6 +203,10 @@ test('rows animate on 100px wheel notches, Space key, and after an anchor jump (
     animatedIndices,
   );
   expect(frozenState.every((s) => s.visible === 'skip' && !s.hasSlot)).toBe(true);
+
+  await page.getByText('Stop motion', { exact: true }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'off');
+  await expect(page.locator('.rr-season-row[data-season-visible="1"]')).toHaveCount(0);
 });
 
 test('rows animate in at reading speed and appear at once after a jump', async ({ page }) => {
