@@ -1,4 +1,4 @@
-import { and, eq, notInArray, sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, notInArray, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import type { Country } from '@/modules/race-days';
@@ -28,7 +28,8 @@ export async function queryBiggestRaceDays(
   const nowIso = (opts?.now ?? new Date()).toISOString();
   const conditions: SQL[] = [
     eq(races.season, season),
-    notInArray(raceDays.status, ['draft', 'cancelled']),
+    inArray(venues.status, ['active', 'seasonal']),
+    notInArray(raceDays.status, ['draft', 'cancelled', 'closed', 'finished']),
     sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
   ];
   if (opts?.country) conditions.push(eq(venues.country, opts.country));

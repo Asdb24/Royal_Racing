@@ -57,6 +57,12 @@ describe('sale-state open and cutoff rules', () => {
     expect(resolveRaceDaySaleState(baseDay())).toEqual({
       canBuyNow: true, showReferencePrices: true, reason: 'on_sale', listStatusBadge: null,
     });
+    expect(resolveRaceDaySaleState(baseDay({ status: 'postponed' as RaceDayDetail['status'] }))).toEqual({
+      canBuyNow: false,
+      showReferencePrices: false,
+      reason: 'day_closed',
+      listStatusBadge: 'unavailable',
+    });
   });
 });
 

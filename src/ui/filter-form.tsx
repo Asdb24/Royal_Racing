@@ -71,7 +71,7 @@ function FilterFieldControl({ field, idPrefix }: { field: FilterField; idPrefix:
 
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="text-[0.92rem] font-medium text-ink">
         {field.label}
       </label>
       {field.kind === 'select' ? (

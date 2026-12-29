@@ -37,6 +37,7 @@ async function fetchFeaturedCandidates(db: Db, nowIso: string) {
       timezone: venues.timezone,
       venueSurface: venues.surface,
       direction: venues.direction,
+      venueStatus: venues.status,
     })
     .from(races)
     .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
@@ -45,7 +46,8 @@ async function fetchFeaturedCandidates(db: Db, nowIso: string) {
     .where(
       and(
         isNotNull(raceSeries.featuredRank),
-        notInArray(raceDays.status, ['draft', 'cancelled']),
+        inArray(venues.status, ['active', 'seasonal']),
+        notInArray(raceDays.status, ['draft', 'cancelled', 'closed', 'finished']),
         sql`${raceDays.onDate} >= (${nowIso}::timestamptz AT TIME ZONE ${venues.timezone})::date`,
       ),
     )
@@ -115,32 +117,35 @@ export async function listFeaturedRaceDays(
   const dayIds = [...new Set(picked.map((p) => p.raceDayId))];
   const standsByDay = await loadStandsByDay(db, dayIds);
 
-  return picked.map((row) => ({
-    raceSlug: row.raceSlug,
-    raceNameEn: row.raceNameEn,
-    raceNameJa: row.raceNameJa,
-    grade: row.grade,
-    localGrade: row.localGrade,
-    discipline: row.discipline,
-    surface: row.surface,
-    distanceM: row.distanceM,
-    dateStatus: row.dateStatus,
-    raceDaySlug: row.raceDaySlug,
-    onDate: row.onDate,
-    firstRaceAt: row.firstRaceAt,
-    timeEstimated: row.timeEstimated,
-    raceDayDateStatus: row.raceDayDateStatus,
-    status: row.status,
-    venue: {
-      slug: row.venueSlug,
-      nameEn: row.venueNameEn,
-      nameJa: row.venueNameJa,
-      country: row.country,
-      region: row.region,
-      timezone: row.timezone,
-      surface: row.venueSurface,
-      direction: row.direction,
-    },
-    stands: standsByDay.get(row.raceDayId) ?? [],
-  }));
+  return picked
+    .map((row) => ({
+      raceSlug: row.raceSlug,
+      raceNameEn: row.raceNameEn,
+      raceNameJa: row.raceNameJa,
+      grade: row.grade,
+      localGrade: row.localGrade,
+      discipline: row.discipline,
+      surface: row.surface,
+      distanceM: row.distanceM,
+      dateStatus: row.dateStatus,
+      raceDaySlug: row.raceDaySlug,
+      onDate: row.onDate,
+      firstRaceAt: row.firstRaceAt,
+      timeEstimated: row.timeEstimated,
+      raceDayDateStatus: row.raceDayDateStatus,
+      status: row.status,
+      venue: {
+        slug: row.venueSlug,
+        nameEn: row.venueNameEn,
+        nameJa: row.venueNameJa,
+        country: row.country,
+        region: row.region,
+        timezone: row.timezone,
+        surface: row.venueSurface,
+        direction: row.direction,
+        status: row.venueStatus,
+      },
+      stands: standsByDay.get(row.raceDayId) ?? [],
+    }))
+    .filter((day) => day.stands.length > 0);
 }

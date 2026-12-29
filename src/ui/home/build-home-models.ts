@@ -8,6 +8,7 @@ import { japaneseNameFor } from '@/lib/japanese-name';
 import type { VenueDetail, VenueEventItem } from '@/modules/catalog';
 import type { FeaturedRaceDay } from '@/modules/race-days';
 import { resolveProperName } from '@/ui/proper-name';
+import { resolveRaceDaySaleState } from '@/ui/race-day/sale-state';
 import type {
   HomeHistoryEventView,
   HomeHistorySpotlightView,
@@ -56,6 +57,13 @@ export function buildStageDays(
       (best, cur) => (best === null || cur.priceMinor < best.priceMinor ? cur : best),
       null,
     );
+    const saleState = resolveRaceDaySaleState({
+      status: day.status,
+      venueStatus: day.venue.status,
+      standCount: day.stands.length,
+      onDate: day.onDate,
+      timezone: day.venue.timezone,
+    });
     const direction = day.venue.direction === 'right' ? 'right' : 'left';
     const surface = day.surface === 'turf' ? 'turf' : 'dirt';
     const raceProper = resolveProperName({ nameEn: day.raceNameEn, nameJa: day.raceNameJa, locale });
@@ -84,9 +92,10 @@ export function buildStageDays(
       distanceText: formatDistance(day.distanceM, locale, { country: day.venue.country }),
       isTentative: day.dateStatus === 'tentative' || day.raceDayDateStatus === 'tentative',
       timeEstimated: day.timeEstimated,
-      fromPriceText: minStand
-        ? labels.fromPrice(formatMoney(minStand.priceMinor, minStand.currency, locale))
-        : null,
+      fromPriceText:
+        saleState.showReferencePrices && minStand
+          ? labels.fromPrice(formatMoney(minStand.priceMinor, minStand.currency, locale))
+          : null,
       canSell: canSellBySlug[day.raceDaySlug] ?? false,
       stands: buildStands(day, locale, labels),
     };

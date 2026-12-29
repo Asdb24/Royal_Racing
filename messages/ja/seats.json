@@ -10,7 +10,7 @@
       "seatAriaNoPrice": "{stand}、{row}列{number}番、{type}、{state}",
       "zoomLabel": "ブロック拡大",
       "zoomAll": "全体",
-      "zoomBlock": "{start}–{end}",
+      "zoomBlock": "{start}～{end}",
       "keyboardHint": "矢印キーで座席を移動、Home・Endで列の端へ移動、Enter・Spaceキーで選択できます。",
       "empty": "このスタンドに表示できる座席はありません。",
       "unavailableAnnounce": "{seat}席は{state}のため選べません。",

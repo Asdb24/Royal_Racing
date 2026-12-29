@@ -44,7 +44,7 @@ export function RaceCanvas(props: RaceCanvasProps) {
   } = props;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const wsRef = useRef(createDrawWorkspace(8));
+  const wsRef = useRef<ReturnType<typeof createDrawWorkspace> | null>(null);
   const loopRef = useRef<RaceLoopHandle | null>(null);
   const playingRef = useRef(userPlaying);
   const hudRef = useRef(onHudUpdate);
@@ -93,10 +93,11 @@ export function RaceCanvas(props: RaceCanvasProps) {
     const shouldPlayIntro =
       !introPlayedRef.current && document.documentElement.dataset.trackDraw === '1';
 
+    const workspace = (wsRef.current ??= createDrawWorkspace(8));
     const handle = startRaceLoop({
       canvas,
       ctx,
-      workspace: wsRef.current,
+      workspace,
       stageEl: stageRef.current,
       lensEl: lensRef.current,
       camEl: camRef.current,

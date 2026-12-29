@@ -80,7 +80,7 @@ test('season above-fold visible, zero infinite animations, CLS < 0.02, and Back 
 
 test('sticky month heading switches and map markers light up by active month on scroll', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/season?view=all');
+  await page.goto('/season?view=all&grade=G1');
   await waitForMotionReady(page);
 
   const root = page.locator('.rr-season-root');
@@ -90,19 +90,37 @@ test('sticky month heading switches and map markers light up by active month on 
 
   const months = page.locator('.rr-season-month');
   const monthCount = await months.count();
-  if (monthCount > 1) {
-    const firstMonth = await root.getAttribute('data-active-month');
-    await months.nth(monthCount - 1).locator('h3').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(200);
-    const laterMonth = await root.getAttribute('data-active-month');
-    expect(laterMonth).not.toBe(firstMonth);
-  }
+  expect(monthCount).toBeGreaterThan(1);
+  const firstMonth = await root.getAttribute('data-active-month');
+  await months.nth(monthCount - 1).locator('h3').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  const laterMonth = await root.getAttribute('data-active-month');
+  expect(laterMonth).not.toBe(firstMonth);
 });
 
 test('scroll effects cost almost nothing on /season under 4x CPU throttle', async ({ browser }) => {
   test.setTimeout(90_000);
   const extra = await motionCostPerRound(browser, '/season?view=all');
   expect(median(extra), `extra slow frames per round: ${extra.map((x) => x.toFixed(2)).join(', ')}`).toBeLessThan(0.1);
+});
+
+test('a slow device shows rows at once in a fast scroll instead of animating them', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/season?view=all', { waitUntil: 'networkidle' });
+  await waitForMotionReady(page);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await page.evaluate(async () => {
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    for (let y = 0; y <= maxY; y += 80) {
+      window.scrollTo(0, y);
+      const frameEnd = performance.now() + 45;
+      while (performance.now() < frameEnd);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  await expect(page.locator('.rr-season-row[data-season-visible="skip"]').last()).toBeAttached();
+  await expect(page.locator('.rr-season-row[data-season-visible="1"]')).toHaveCount(0);
 });
 
 test('rows animate in at reading speed and appear at once after a jump', async ({ page }) => {

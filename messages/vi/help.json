@@ -1,6 +1,6 @@
 {
   "glossary": {
-    "metaTitle": "Giải thích từ đua ngựa — Royal Racing",
+    "metaTitle": "Giải thích từ đua ngựa | Royal Racing",
     "metaDescription": "Giải nghĩa ngắn gọn các từ đua ngựa và chọn vé thường gặp.",
     "heading": "Giải thích từ đua ngựa",
     "intro": "Các từ thường gặp khi xem lịch đua và chọn khán đài, giải thích ngắn gọn, dễ hiểu.",
@@ -13,17 +13,17 @@
       },
       "graded": {
         "term": "Giải hạng G1, G2, G3",
-        "note": "G1 – G3",
+        "note": "G1 đến G3",
         "definition": "Nhóm giải lớn được xếp hạng chính thức. G1 là cấp cao nhất của mùa giải, tiếp đến là G2 và G3."
       },
       "listed": {
         "term": "Giải Listed",
         "note": "L",
-        "definition": "Giải thưởng lớn đứng ngay dưới hạng G3, thường là bước đệm để ngựa lên thi đấu ở các giải hạng G1–G3."
+        "definition": "Giải hạng lớn đứng ngay dưới hạng G3, thường là bước đệm để ngựa lên thi đấu ở các giải hạng G1 đến G3."
       },
       "jump": {
         "term": "Giải nhảy rào",
-        "note": "J·G1 – J·G3",
+        "note": "J·G1 đến J·G3",
         "definition": "Cuộc đua vượt hàng rào hoặc chướng ngại vật. Tại Nhật Bản, các giải nhảy rào phân hạng có tiền tố J như J·G1."
       },
       "handicap": {
@@ -59,13 +59,13 @@
     }
   },
   "accessibility": {
-    "metaTitle": "Hỗ trợ tiếp cận — Royal Racing",
+    "metaTitle": "Hỗ trợ tiếp cận | Royal Racing",
     "metaDescription": "Mục tiêu WCAG 2.2 mức AAA, các hạng mục đã kiểm tra và những giới hạn hiện tại.",
     "heading": "Hỗ trợ tiếp cận",
     "intro": "Royal Racing hướng tới chuẩn WCAG 2.2 mức AAA để ai cũng có thể đọc thông tin, dùng bàn phím hoặc trình đọc màn hình và tự đặt ghế dễ dàng.",
     "verifiedHeading": "Các điểm đã đáp ứng",
     "verified1": "Độ tương phản chữ đạt từ 7:1 trở lên trên nền giấy mặc định và chế độ tương phản mạnh. Viền ô nhập và khung chọn (focus) đạt từ 3:1 trở lên.",
-    "verified2": "Cỡ chữ gốc là 18 px, độ dài dòng tối đa 80 ký tự Latin (40 ký tự tiếng Nhật). Mọi nút và liên kết đều có kích thước tối thiểu 44 × 44 px.",
+    "verified2": "Cỡ chữ gốc là 18 px, độ dài dòng tối đa 80 ký tự Latin (40 ký tự tiếng Nhật). Các nút và liên kết thông thường đều có kích thước tối thiểu 44 × 44 px. Các chấm trên bản đồ ở trang /season và khối khán đài trên sơ đồ đường đua nhỏ hơn để vừa tỷ lệ bản đồ, và luôn đi kèm danh sách tương đương có kích thước tối thiểu 44 px ngay trên cùng trang.",
     "verified3": "Toàn bộ thao tác đều dùng được bằng bàn phím với khung chọn (focus) nét liền 3 px và liên kết chuyển thẳng tới nội dung chính.",
     "verified4": "Khi chuyển trang, tiêu điểm (focus) tự chuyển tới tiêu đề mới để trình đọc màn hình đọc tên trang.",
     "verified5": "Bảng tuỳ chọn ở chân trang cho phép phóng to chữ, bật tương phản mạnh hoặc tắt chuyển động. Lựa chọn được lưu bằng cookie nên khi tải lại trang không bị chớp đổi giao diện.",
@@ -75,7 +75,7 @@
     "backHome": "Trang chủ"
   },
   "help": {
-    "metaTitle": "Trợ giúp — Royal Racing",
+    "metaTitle": "Trợ giúp | Royal Racing",
     "metaDescription": "Hướng dẫn ngắn cho người lần đầu truy cập, tuỳ chọn hiển thị và cách dùng bàn phím.",
     "heading": "Trợ giúp",
     "intro": "Mục Trợ giúp luôn nằm ở cùng một vị trí trên mọi trang để bạn dễ tìm lại bất cứ lúc nào.",

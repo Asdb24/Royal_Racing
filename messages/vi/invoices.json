@@ -1,7 +1,7 @@
 {
   "invoices": {
     "verify": {
-      "metaTitle": "Kiểm tra hoá đơn — Royal Racing",
+      "metaTitle": "Kiểm tra hoá đơn | Royal Racing",
       "metaDescription": "Trang kiểm tra công khai cho hoá đơn hoặc phiếu điều chỉnh demo của Royal Racing.",
       "heading": "Kiểm tra hoá đơn",
       "intro": "Trang này xác nhận số hoá đơn, ngày lập, tổng tiền và trạng thái hiện tại. Tên và email người mua luôn được ẩn.",

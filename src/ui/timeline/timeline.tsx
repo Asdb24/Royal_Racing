@@ -15,6 +15,7 @@ import { extractTimelineYears } from './timeline-rail-math';
 import { TimelineTrack } from './timeline-track';
 import { TimelineYearBar } from './timeline-year-bar';
 import './timeline.css';
+import './timeline-motion.css';
 
 export interface TimelineProps {
   venueSlug: string;

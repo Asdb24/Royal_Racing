@@ -57,7 +57,7 @@ const VERIFY_COPY: Record<MailLocale, MailCopy> = {
     intro: 'Confirm your email address to start holding seats on Royal Racing.',
     actionLabel: 'Verify email',
     ignoreNote: 'If you did not create this account, you can safely ignore this message.',
-    demoNote: 'DEMO — Portfolio project. No real tickets are sold.',
+    demoNote: 'DEMO: Portfolio project. No real tickets are sold.',
   },
   ja: {
     subject: '【Royal Racing】メールアドレスの確認',
@@ -65,7 +65,7 @@ const VERIFY_COPY: Record<MailLocale, MailCopy> = {
     intro: 'Royal Racingで座席を仮予約するために、メールアドレスの確認をお願いいたします。',
     actionLabel: 'メールアドレスを確認する',
     ignoreNote: 'このメールにお心当たりがない場合は、このまま破棄してください。',
-    demoNote: 'DEMO — ポートフォリオ用デモサイトです。実際のチケット販売は行っていません。',
+    demoNote: 'DEMO: ポートフォリオ用デモサイトです。実際のチケット販売は行っていません。',
   },
   vi: {
     subject: 'Xác minh email Royal Racing',
@@ -73,7 +73,7 @@ const VERIFY_COPY: Record<MailLocale, MailCopy> = {
     intro: 'Hãy xác minh địa chỉ email để bắt đầu giữ ghế trên Royal Racing.',
     actionLabel: 'Xác minh email',
     ignoreNote: 'Nếu bạn không tạo tài khoản này, hãy bỏ qua thư này.',
-    demoNote: 'DEMO — Bản demo portfolio. Không bán vé thật.',
+    demoNote: 'DEMO: Bản demo portfolio. Không bán vé thật.',
   },
 };
 
@@ -84,7 +84,7 @@ const RESET_COPY: Record<MailLocale, MailCopy> = {
     intro: 'Use the link below to choose a new password for your Royal Racing account.',
     actionLabel: 'Reset password',
     ignoreNote: 'If you did not request a password reset, you can safely ignore this message.',
-    demoNote: 'DEMO — Portfolio project. No real tickets are sold.',
+    demoNote: 'DEMO: Portfolio project. No real tickets are sold.',
   },
   ja: {
     subject: '【Royal Racing】パスワード再設定のご案内',
@@ -92,7 +92,7 @@ const RESET_COPY: Record<MailLocale, MailCopy> = {
     intro: '下記のリンクから、Royal Racingの新しいパスワードを設定してください。',
     actionLabel: 'パスワードを再設定する',
     ignoreNote: 'このメールにお心当たりがない場合は、このまま破棄してください。',
-    demoNote: 'DEMO — ポートフォリオ用デモサイトです。実際のチケット販売は行っていません。',
+    demoNote: 'DEMO: ポートフォリオ用デモサイトです。実際のチケット販売は行っていません。',
   },
   vi: {
     subject: 'Đặt lại mật khẩu Royal Racing',
@@ -100,7 +100,7 @@ const RESET_COPY: Record<MailLocale, MailCopy> = {
     intro: 'Dùng liên kết dưới đây để đặt mật khẩu mới cho tài khoản Royal Racing của bạn.',
     actionLabel: 'Đặt lại mật khẩu',
     ignoreNote: 'Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua thư này.',
-    demoNote: 'DEMO — Bản demo portfolio. Không bán vé thật.',
+    demoNote: 'DEMO: Bản demo portfolio. Không bán vé thật.',
   },
 };
 

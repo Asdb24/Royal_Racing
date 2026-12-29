@@ -1,6 +1,6 @@
 {
   "orders": {
-    "metaTitle": "注文 {code} — Royal Racing",
+    "metaTitle": "注文 {code} | Royal Racing",
     "metaDescription": "ご注文の状況、発行済みチケット、返金履歴、請求書PDFを確認できます。",
     "heading": "注文 {code}",
     "demoNotice": "これはデモ注文です。実際の請求は発生しません。",
@@ -89,7 +89,7 @@
       "standing": "立ち見エリア"
     },
     "simulator": {
-      "metaTitle": "デモお支払い画面 - Royal Racing",
+      "metaTitle": "デモお支払い画面 | Royal Racing",
       "metaDescription": "Royal Racingデモ注文用のお支払い確認画面です。",
       "externalBadge": "デモ決済画面",
       "processorName": "DemoPay",

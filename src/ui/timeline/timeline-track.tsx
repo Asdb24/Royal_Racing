@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useMotionReduced } from '@/ui/motion';
 import { computeTimelineRailState } from './timeline-rail-math';
 import {
+  attachManualYearSync,
   attachYearBarKeyboard,
   measureYearBar,
   syncYearBarActive,
@@ -99,11 +100,6 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (reduced) {
-      resetStaticTimeline(root);
-      return;
-    }
-
     const rail = root.querySelector<HTMLElement>('.rr-timeline');
     const railFill = root.querySelector<HTMLElement>('[data-testid="timeline-rail-fill"]');
     const yearBarEl = root.querySelector<HTMLElement>('[data-testid="timeline-yearbar"]');
@@ -113,7 +109,26 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
     const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-timeline-dot="1"]'));
     const bodies = Array.from(root.querySelectorAll<HTMLElement>('.rr-timeline-item-body'));
     const nodes: TimelineNodeSets = { items, dots, bodies };
-    if (!rail) return;
+
+    let barCache: YearBarCache | null = measureYearBar(yearBarEl, root);
+    let lastYear: string | null = null;
+    let manualYear: string | null = null;
+    let manualHoldUntil = 0;
+
+    const detachKeys = attachYearBarKeyboard(() => barCache);
+    const detachManual = attachManualYearSync(yearBarEl, () => barCache, (year) => {
+      lastYear = year;
+      manualYear = year;
+      manualHoldUntil = Date.now() + 900;
+    });
+
+    if (reduced || !rail) {
+      resetStaticTimeline(root);
+      return () => {
+        detachKeys();
+        detachManual();
+      };
+    }
 
     const nativeRail = supportsNativeTimelineScope();
     let railTop = 0;
@@ -122,13 +137,16 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
     let lastMeasuredHeight = 0;
     let headerHeight = 0;
     let itemOffsets: number[] = [];
-    let barCache: YearBarCache | null = null;
     let lastProgress = -1;
     let lastReached = -1;
     let lastActive = -2;
-    let lastYear: string | null = null;
     let lastScrollY = -1;
     let rafId = 0;
+
+    const clearManualHold = () => {
+      manualYear = null;
+      manualHoldUntil = 0;
+    };
 
     const measure = () => {
       const railRect = rail.getBoundingClientRect();
@@ -163,15 +181,18 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
         if (progressBar) progressBar.style.transform = `scaleX(${p})`;
       }
 
+      const holdActive = manualYear !== null && Date.now() < manualHoldUntil;
       if (state.reachedCount !== lastReached || state.activeIndex !== lastActive) {
         applyItemDelta(nodes, nativeRail, lastReached, state.reachedCount, lastActive, state.activeIndex);
         lastReached = state.reachedCount;
         lastActive = state.activeIndex;
-        const activeEl = state.activeIndex >= 0 ? items[state.activeIndex] : items[0];
-        const nextYear = activeEl?.dataset.year ?? null;
-        if (nextYear && nextYear !== lastYear) {
-          lastYear = nextYear;
-          syncYearBarActive(barCache, nextYear);
+        if (!holdActive) {
+          const activeEl = state.activeIndex >= 0 ? items[state.activeIndex] : items[0];
+          const nextYear = activeEl?.dataset.year ?? null;
+          if (nextYear && nextYear !== lastYear) {
+            lastYear = nextYear;
+            syncYearBarActive(barCache, nextYear);
+          }
         }
       }
 
@@ -190,7 +211,6 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
 
     measure();
     sync();
-    const detachKeys = attachYearBarKeyboard(() => barCache);
     const ro = new ResizeObserver(onResize);
     ro.observe(rail);
     if (siteHeader) ro.observe(siteHeader);
@@ -202,12 +222,17 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
     }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('wheel', clearManualHold, { passive: true });
+    window.addEventListener('touchmove', clearManualHold, { passive: true });
     return () => {
       detachKeys();
+      detachManual();
       headerObserver?.disconnect();
       ro.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('wheel', clearManualHold);
+      window.removeEventListener('touchmove', clearManualHold);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [reduced]);

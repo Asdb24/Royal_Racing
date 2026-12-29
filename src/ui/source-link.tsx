@@ -12,6 +12,9 @@ export function formatSourceDomain(href: string): string | null {
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return null;
     }
+    if (parsed.username !== '' || parsed.password !== '') {
+      return null;
+    }
     return parsed.hostname.replace(/^www\./i, '');
   } catch {
     return null;

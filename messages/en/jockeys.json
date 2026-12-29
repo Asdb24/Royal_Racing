@@ -1,13 +1,13 @@
 {
   "jockeys": {
-    "metaTitle": "Jockeys — Royal Racing",
+    "metaTitle": "Jockeys | Royal Racing",
     "metaDescription": "Notable jockeys in the United States and Japan and the horses they rode.",
-    "detailMetaTitle": "{name} — Jockeys — Royal Racing",
+    "detailMetaTitle": "{name} | Jockeys | Royal Racing",
     "detailMetaDescription": "Biography and notable mounts ridden by {name}.",
     "heading": "Jockeys",
     "intro": "Browse jockeys from Japan and the United States and follow links to the horses they rode.",
     "backToList": "All jockeys",
-    "resultsCount": "Showing {from}–{to} of {total} jockeys",
+    "resultsCount": "Showing {from} to {to} of {total} jockeys",
     "resultsCountEmpty": "0 jockeys match your filters",
     "filters": {
       "heading": "Filter jockeys",

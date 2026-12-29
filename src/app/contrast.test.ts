@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 
@@ -7,13 +7,18 @@ const cssFiles = [
   'src/app/styles/tokens.css',
   'src/app/styles/base.css',
   'src/app/styles/header.css',
+  'src/app/styles/header-popover.css',
   'src/app/styles/motion.css',
+  'src/app/styles/motion-scenes.css',
   'src/app/styles/transitions.css',
   'src/app/styles/reduced-motion.css',
 ];
 
 const css = cssFiles
-  .map((file) => readFileSync(path.resolve(process.cwd(), file), 'utf8'))
+  .map((file) => {
+    const abs = path.resolve(process.cwd(), file);
+    return existsSync(abs) ? readFileSync(abs, 'utf8') : '';
+  })
   .join('\n');
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -194,4 +199,63 @@ it('keeps translucent sticky header at WCAG AAA 7:1 over darkest content underne
   expect(css).toMatch(/prefers-contrast:\s*more/);
   expect(css).toMatch(/html\[data-contrast=['"]high['"]\]\s+\.rr-site-header/);
   expect(css).toMatch(/scroll-padding-top:\s*var\(--rr-header-offset/);
+});
+
+function countEffectiveCssLines(relPath: string): number {
+  const abs = path.resolve(process.cwd(), relPath);
+  if (!existsSync(abs)) {
+    throw new Error(`Missing CSS file: ${relPath}`);
+  }
+  const source = readFileSync(abs, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  return source.split(/\r?\n/).filter((line) => line.trim().length > 0).length;
+}
+
+it('splits oversized CSS files to 250 effective lines or fewer (M15)', () => {
+  const splitFiles = [
+    'src/app/styles/motion.css',
+    'src/app/styles/motion-scenes.css',
+    'src/app/styles/header.css',
+    'src/app/styles/header-popover.css',
+    'src/ui/timeline/timeline.css',
+    'src/ui/timeline/timeline-motion.css',
+  ];
+  for (const file of splitFiles) {
+    const count = countEffectiveCssLines(file);
+    expect(count, `${file} has ${count} effective lines`).toBeLessThanOrEqual(250);
+  }
+  const globals = readFileSync(path.resolve(process.cwd(), 'src/app/globals.css'), 'utf8');
+  expect(globals).toContain('./styles/header-popover.css');
+  expect(globals).toContain('./styles/motion-scenes.css');
+  const timelineTsx = readFileSync(path.resolve(process.cwd(), 'src/ui/timeline/timeline.tsx'), 'utf8');
+  expect(timelineTsx).toContain('./timeline-motion.css');
+});
+
+it('applies print resets for header popover, and spotlight (H6)', () => {
+  const headerCss = readFileSync(path.resolve(process.cwd(), 'src/app/styles/header.css'), 'utf8');
+  const headerPrint = extractBlock(headerCss, /@media\s+print\b/);
+  expect(headerPrint).toContain('backdrop-filter: none');
+  expect(headerPrint).toContain('-webkit-backdrop-filter: none');
+  expect(headerPrint).toMatch(/\.rr-lang-popover\s*\{[^}]*display:\s*none/);
+
+  const motionScenesPath = path.resolve(process.cwd(), 'src/app/styles/motion-scenes.css');
+  expect(existsSync(motionScenesPath), 'motion-scenes.css must exist').toBe(true);
+  const motionScenesPrint = extractBlock(readFileSync(motionScenesPath, 'utf8'), /@media\s+print\b/);
+  expect(motionScenesPrint).toMatch(/\.rr-course-scene-stage\s*\{[^}]*animation:\s*none\s*!important/);
+  expect(motionScenesPrint).toMatch(/\.rr-course-scene-stage\s*\{[^}]*transform:\s*none\s*!important/);
+  expect(motionScenesPrint).toMatch(/\.rr-course-scene-stage\s*\{[^}]*will-change:\s*auto\s*!important/);
+
+  const spotlight = readFileSync(path.resolve(process.cwd(), 'src/ui/home/history-spotlight.tsx'), 'utf8');
+  expect(spotlight).toContain('print:static');
+});
+
+it('unsticks header on short viewports (L8) and fixes forced-colors nav borders (L9)', () => {
+  const headerCss = readFileSync(path.resolve(process.cwd(), 'src/app/styles/header.css'), 'utf8');
+  expect(headerCss).toMatch(/@media\s*\(\s*max-height:\s*400px\s*\)/);
+  const forcedColors = extractBlock(headerCss, /@media\s*\(\s*forced-colors:\s*active\s*\)/);
+  expect(forcedColors).toMatch(/\.rr-desktop-nav\s+a:not\(\[aria-current=['"]page['"]\]\)\s*\{[^}]*border-bottom-color:\s*Canvas/);
+  expect(forcedColors).toMatch(/\.rr-desktop-nav\s+a\[aria-current=['"]page['"]\]\s*\{[^}]*border-bottom-color:\s*Highlight/);
+
+  const headerNav = readFileSync(path.resolve(process.cwd(), 'src/ui/header-nav.tsx'), 'utf8');
+  expect(headerNav).not.toContain('border-t-2');
+  expect(headerNav).toContain('pt-[2px]');
 });

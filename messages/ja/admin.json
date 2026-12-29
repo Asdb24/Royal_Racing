@@ -18,7 +18,7 @@
       "unauthorized": "この操作を行う権限がありません。",
       "unauthenticated": "ログインの有効期限が切れました。もう一度ログインしてください。",
       "genericError": "保存できませんでした。変更は反映されていません。",
-      "emptyDash": "—",
+      "emptyDash": "-",
       "impactHeading": "この変更の影響範囲",
       "impactWhatLabel": "変更内容",
       "impactWhoLabel": "対象",
@@ -47,7 +47,7 @@
       "openAir": "屋根なし"
     },
     "overview": {
-      "metaTitle": "管理概要 — Royal Racing",
+      "metaTitle": "管理概要 · Royal Racing",
       "metaDescription": "開催日、価格、予約ルール、権限、操作履歴を管理します。",
       "heading": "運営管理の概要",
       "intro": "発売状態、スタンド料金、予約ルール、権限を管理します。保存した変更はすべて操作履歴に記録されます。",
@@ -65,7 +65,7 @@
       "noAudit": "まだ記録された操作はありません。"
     },
     "settings": {
-      "metaTitle": "販売設定 — 管理 — Royal Racing",
+      "metaTitle": "販売設定 · 管理 · Royal Racing",
       "metaDescription": "仮押さえ時間、購入上限、返金ルールの初期値を変更します。",
       "heading": "販売設定と返金ルール",
       "intro": "座席の仮押さえ時間や購入枚数の上限、新しく発売する開催日に適用される返金ルールを設定します。",
@@ -99,7 +99,7 @@
       }
     },
     "users": {
-      "metaTitle": "ユーザーと権限 — 管理 — Royal Racing",
+      "metaTitle": "ユーザーと権限 · 管理 · Royal Racing",
       "metaDescription": "認証済みアカウントの権限を変更します。",
       "heading": "ユーザーと権限",
       "intro": "各アカウントの権限を変更します。変更は次の操作からすぐに反映され、開いたままの画面でも古い権限では保存できません。",
@@ -134,7 +134,7 @@
       }
     },
     "audit": {
-      "metaTitle": "操作履歴 — 管理 — Royal Racing",
+      "metaTitle": "操作履歴 · 管理 · Royal Racing",
       "metaDescription": "管理操作の追記専用ログを確認します。",
       "heading": "操作履歴",
       "intro": "すべての管理操作の履歴です。編集や削除はできず、パスワード・トークン・メールアドレスは保存されません。",
@@ -169,7 +169,7 @@
       "afterLabel": "後"
     },
     "raceDays": {
-      "metaTitle": "開催日管理 — 管理 — Royal Racing",
+      "metaTitle": "開催日管理 · 管理 · Royal Racing",
       "metaDescription": "開催日ごとの空席状況、販売状態、料金を管理します。",
       "heading": "開催日と料金",
       "intro": "各開催日の発売・停止、スタンド料金、販売済み・仮押さえ・空席の件数を確認・編集します。",
@@ -202,7 +202,7 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "開催日の詳細 — 管理 — Royal Racing",
+      "metaTitle": "開催日の詳細 · 管理 · Royal Racing",
       "metaDescription": "開催日の販売状態とスタンド料金を編集します。",
       "backLink": "開催日一覧へ戻る",
       "heading": "開催日の管理",

@@ -18,7 +18,7 @@
       "unauthorized": "Bạn không có quyền thực hiện thao tác này.",
       "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "genericError": "Có lỗi xảy ra. Chưa có thay đổi nào được lưu.",
-      "emptyDash": "—",
+      "emptyDash": "-",
       "impactHeading": "Việc này ảnh hưởng gì",
       "impactWhatLabel": "Thay đổi gì",
       "impactWhoLabel": "Ảnh hưởng ai",
@@ -47,7 +47,7 @@
       "openAir": "Ngoài trời"
     },
     "overview": {
-      "metaTitle": "Tổng quan quản trị — Royal Racing",
+      "metaTitle": "Tổng quan quản trị · Royal Racing",
       "metaDescription": "Quản lý ngày đua, giá vé, quy tắc giữ ghế, phân quyền và nhật ký.",
       "heading": "Tổng quan vận hành",
       "intro": "Quản lý trạng thái bán vé, giá từng khán đài, quy tắc đặt vé và quyền tài khoản. Mọi thay đổi đã lưu đều ghi vào nhật ký.",
@@ -65,7 +65,7 @@
       "noAudit": "Chưa có thay đổi nào được ghi nhận."
     },
     "settings": {
-      "metaTitle": "Cấu hình bán — Quản trị — Royal Racing",
+      "metaTitle": "Cấu hình bán · Quản trị · Royal Racing",
       "metaDescription": "Sửa thời gian giữ ghế, giới hạn vé và chính sách hoàn vé mặc định.",
       "heading": "Quy tắc giữ ghế và chính sách hoàn mặc định",
       "intro": "Chỉnh thời gian giữ ghế, giới hạn số vé và chính sách hoàn mặc định dùng khi mở bán ngày đua mới.",
@@ -99,7 +99,7 @@
       }
     },
     "users": {
-      "metaTitle": "Người dùng và vai trò — Quản trị — Royal Racing",
+      "metaTitle": "Người dùng và vai trò · Quản trị · Royal Racing",
       "metaDescription": "Cấp hoặc hạ vai trò khách hàng, soát vé và quản trị.",
       "heading": "Người dùng và vai trò",
       "intro": "Phân quyền cho từng tài khoản. Quyền mới có hiệu lực ngay ở thao tác kế tiếp, kể cả khi người đó đang mở sẵn trang.",
@@ -134,7 +134,7 @@
       }
     },
     "audit": {
-      "metaTitle": "Nhật ký — Quản trị — Royal Racing",
+      "metaTitle": "Nhật ký · Quản trị · Royal Racing",
       "metaDescription": "Xem lịch sử chỉ thêm của mọi thay đổi quản trị.",
       "heading": "Nhật ký thao tác",
       "intro": "Lịch sử chỉ đọc của các thay đổi quản trị. Dòng nhật ký không thể sửa hay xoá, và không bao giờ lưu mật khẩu, token hay email.",
@@ -169,7 +169,7 @@
       "afterLabel": "Sau"
     },
     "raceDays": {
-      "metaTitle": "Ngày đua — Quản trị — Royal Racing",
+      "metaTitle": "Ngày đua · Quản trị · Royal Racing",
       "metaDescription": "Quản lý danh sách ngày đua, số ghế, trạng thái bán và giá vé.",
       "heading": "Ngày đua và giá vé",
       "intro": "Xem số ghế đã bán, đang giữ, còn trống; mở hoặc đóng bán và đổi giá từng khán đài.",
@@ -202,7 +202,7 @@
       }
     },
     "raceDayDetail": {
-      "metaTitle": "Quản lý ngày đua — Quản trị — Royal Racing",
+      "metaTitle": "Quản lý ngày đua · Quản trị · Royal Racing",
       "metaDescription": "Chuyển trạng thái bán và sửa giá từng khán đài của một ngày đua.",
       "backLink": "Quay lại danh sách ngày đua",
       "heading": "Quản lý ngày đua",

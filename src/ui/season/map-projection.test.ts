@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildSvgPathFromRings,
+  computeMarkerHitRadii,
   detectActiveUsInsets,
   JAPAN_MAP_SIZE,
   markerRadiusForCount,
@@ -132,5 +133,39 @@ describe('map marker sizing and collision avoidance', () => {
         expect(dist, `${a.slug} vs ${b.slug}`).toBeGreaterThanOrEqual(a.radius + b.radius + 1);
       }
     }
+  });
+});
+
+describe('map marker hit radii (H7)', () => {
+  it('expands isolated hit radii to maxHitRadius without pairwise overlap in clusters (H7)', () => {
+    const markers = [
+      { slug: 'isolated', x: 50, y: 50, anchorX: 50, anchorY: 50, radius: 6 },
+      { slug: 'tokyo', x: 300, y: 240, anchorX: 300, anchorY: 240, radius: 10 },
+      { slug: 'nakayama', x: 324, y: 240, anchorX: 324, anchorY: 240, radius: 10 },
+      { slug: 'oi', x: 312, y: 262, anchorX: 312, anchorY: 262, radius: 8 },
+    ];
+    const hitRadii = computeMarkerHitRadii(markers, 22);
+    expect(hitRadii).toHaveLength(markers.length);
+    expect(hitRadii[0]).toBe(22);
+
+    for (let i = 0; i < markers.length; i += 1) {
+      expect(hitRadii[i]).toBeGreaterThanOrEqual(markers[i]!.radius);
+      for (let j = i + 1; j < markers.length; j += 1) {
+        const dist = Math.hypot(markers[j]!.x - markers[i]!.x, markers[j]!.y - markers[i]!.y);
+        expect(
+          hitRadii[i]! + hitRadii[j]!,
+          `${markers[i]!.slug} vs ${markers[j]!.slug}`,
+        ).toBeLessThan(dist);
+      }
+    }
+  });
+
+  it('prevents hit-circle overlap even when unequal radii sit closer than 2 * maxRadius + 1', () => {
+    const markers = [
+      { slug: 'large', x: 100, y: 100, anchorX: 100, anchorY: 100, radius: 17 },
+      { slug: 'small', x: 127.9, y: 100, anchorX: 127.9, anchorY: 100, radius: 6 },
+    ];
+    const hitRadii = computeMarkerHitRadii(markers, 28);
+    expect(hitRadii[0]! + hitRadii[1]!).toBeLessThanOrEqual(27.9 - 0.5);
   });
 });

@@ -1,3 +1,4 @@
+import { readRevalidateSecret } from '@/env';
 import { resolveImportCacheTags, type ContentCacheTag } from '@/lib/cache-tags';
 
 export type RevalidationResult =
@@ -16,7 +17,9 @@ export async function notifyCacheRevalidation(
   },
 ): Promise<RevalidationResult> {
   const siteUrl = (opts?.siteUrl ?? process.env.SITE_URL)?.trim();
-  const secret = (opts?.secret ?? process.env.REVALIDATE_SECRET)?.trim();
+  const secret = readRevalidateSecret(
+    opts?.secret !== undefined ? { REVALIDATE_SECRET: opts.secret } : process.env,
+  );
 
   if (!siteUrl || !secret) {
     return { status: 'skipped', reason: 'not_configured' };

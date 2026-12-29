@@ -1,25 +1,11 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { raceDays, raceDayStands, settings } from '@/db/schema';
+import { raceDays, settings } from '@/db/schema';
 import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
 import { DEFAULT_REFUND_POLICY, type RefundPolicy } from '@/modules/tickets';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import type { LoadedSeasonFile } from './types';
-import type { DEFAULT_STANDS, StandRecord, VenueRecord } from './venues';
-
-export const DEMO_PRICES: Record<
-  'US' | 'JP',
-  { currency: 'USD' | 'JPY'; prices: Record<(typeof DEFAULT_STANDS)[number]['code'], number> }
-> = {
-  US: {
-    currency: 'USD',
-    prices: { bend: 4500, main: 12000, finish: 28000, standing: 2500 },
-  },
-  JP: {
-    currency: 'JPY',
-    prices: { bend: 4000, main: 12000, finish: 30000, standing: 2000 },
-  },
-};
+import type { VenueRecord } from './venues';
 
 export interface ExistingRaceForDayAgg {
   seriesSlug: string;
@@ -182,6 +168,7 @@ export async function upsertRaceDays(
   tx: Db,
   dayAgg: ReadonlyMap<string, RaceDayAggregate>,
   knownDayIdsByKey: ReadonlyMap<string, number>,
+  lockedPastKeys?: ReadonlySet<string>,
 ): Promise<Map<string, number>> {
   const raceDayIdByKey = new Map(knownDayIdsByKey);
   if (dayAgg.size === 0) {
@@ -191,74 +178,49 @@ export async function upsertRaceDays(
   const refundPolicy = await loadRefundPolicySetting(tx);
   const venueSlugById = new Map<number, string>();
   const dayEntries = [...dayAgg.entries()];
-  for (const [, agg] of dayEntries) {
-    venueSlugById.set(agg.venueId, agg.venueSlug);
+  const normalEntries: [string, RaceDayAggregate][] = [];
+  const lockedEntries: [string, RaceDayAggregate][] = [];
+  for (const entry of dayEntries) {
+    venueSlugById.set(entry[1].venueId, entry[1].venueSlug);
+    if (lockedPastKeys?.has(entry[0])) lockedEntries.push(entry);
+    else normalEntries.push(entry);
   }
 
-  for (const batch of chunks(dayEntries)) {
-      const returned = await tx
-      .insert(raceDays)
-      .values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy)))
-      .onConflictDoUpdate({
-        target: [raceDays.venueId, raceDays.onDate],
-        set: {
-          firstRaceAt: sql`CASE WHEN ${raceDays.timeEstimated} THEN excluded.first_race_at ELSE ${raceDays.firstRaceAt} END`,
-          dateStatus: sql`excluded.date_status`,
-        },
-        setWhere: sql`(${raceDays.timeEstimated} AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR ${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`,
-      })
-      .returning({
-        id: raceDays.id,
-        venueId: raceDays.venueId,
-        onDate: raceDays.onDate,
-      });
+  const recordReturned = (rows: Array<{ id: number; venueId: number; onDate: string }>) => {
+    for (const row of rows) raceDayIdByKey.set(`${venueSlugById.get(row.venueId)!}|${row.onDate}`, row.id);
+  };
 
-    for (const row of returned) {
-      const slug = venueSlugById.get(row.venueId)!;
-      raceDayIdByKey.set(`${slug}|${row.onDate}`, row.id);
-    }
+  for (const batch of chunks(normalEntries)) {
+    recordReturned(
+      await tx
+        .insert(raceDays)
+        .values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy)))
+        .onConflictDoUpdate({
+          target: [raceDays.venueId, raceDays.onDate],
+          set: {
+            firstRaceAt: sql`CASE WHEN ${raceDays.timeEstimated} AND ${raceDays.status} <> 'finished' THEN excluded.first_race_at ELSE ${raceDays.firstRaceAt} END`,
+            dateStatus: sql`excluded.date_status`,
+          },
+          setWhere: sql`(${raceDays.timeEstimated} AND ${raceDays.status} <> 'finished' AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR ${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`,
+        })
+        .returning({ id: raceDays.id, venueId: raceDays.venueId, onDate: raceDays.onDate }),
+    );
+  }
+
+  for (const batch of chunks(lockedEntries)) {
+    recordReturned(
+      await tx
+        .insert(raceDays)
+        .values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy)))
+        .onConflictDoUpdate({
+          target: [raceDays.venueId, raceDays.onDate],
+          set: { dateStatus: sql`excluded.date_status` },
+          setWhere: sql`${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`,
+        })
+        .returning({ id: raceDays.id, venueId: raceDays.venueId, onDate: raceDays.onDate }),
+    );
   }
 
   await fillMissingRaceDayIds(tx, dayEntries, raceDayIdByKey, venueSlugById);
   return raceDayIdByKey;
-}
-
-export async function seedRaceDayStands(
-  tx: Db,
-  dayKeys: ReadonlySet<string>,
-  venueBySlug: ReadonlyMap<string, VenueRecord>,
-  raceDayIdByKey: ReadonlyMap<string, number>,
-  standsByVenueId: ReadonlyMap<number, readonly StandRecord[]>,
-): Promise<void> {
-  if (dayKeys.size === 0) return;
-
-  const values: Array<{
-    raceDayId: number;
-    standId: number;
-    venueId: number;
-    priceMinor: number;
-    currency: 'USD' | 'JPY';
-  }> = [];
-
-  for (const key of dayKeys) {
-    const sep = key.indexOf('|');
-    const venueSlug = key.slice(0, sep);
-    const venue = venueBySlug.get(venueSlug)!;
-    const dayId = raceDayIdByKey.get(key)!;
-    const venueStands = standsByVenueId.get(venue.id) ?? [];
-    const pricing = DEMO_PRICES[venue.country];
-    for (const stand of venueStands) {
-      values.push({
-        raceDayId: dayId,
-        standId: stand.id,
-        venueId: venue.id,
-        priceMinor: pricing.prices[stand.code],
-        currency: pricing.currency,
-      });
-    }
-  }
-
-  for (const batch of chunks(values)) {
-    await tx.insert(raceDayStands).values(batch).onConflictDoNothing();
-  }
 }
