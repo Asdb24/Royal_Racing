@@ -59,6 +59,7 @@ export interface AuditLogItem {
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
   createdAt: Date;
+  currency?: Currency;
 }
 
 export interface AuditListResult {
@@ -92,7 +93,8 @@ export type ChangeRoleError =
   | 'NOT_FOUND'
   | 'INVALID_ROLE'
   | 'UNVERIFIED_USER'
-  | 'LAST_ADMIN';
+  | 'LAST_ADMIN'
+  | 'ROLE_CHANGED';
 
 export type GrantAdminError = 'INVALID_EMAIL' | 'NOT_FOUND' | 'EMAIL_NOT_VERIFIED';
 

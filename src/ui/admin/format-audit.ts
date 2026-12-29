@@ -1,0 +1,197 @@
+import type { Locale } from '@/i18n/routing';
+import { formatMoney } from '@/lib/money';
+import type { Currency } from '@/modules/admin';
+
+export interface AuditFormatContext {
+  locale: Locale;
+  currency?: Currency;
+  entity?: string;
+  t: (key: string, values?: Record<string, string | number>) => string;
+  tStatus?: (key: string) => string;
+  tRoles?: (key: string) => string;
+  tStands?: (key: string) => string;
+  tOrderStatus?: (key: string) => string;
+  tRefundStatus?: (key: string) => string;
+  tJobKinds?: (key: string) => string;
+}
+
+const INTL_LOCALE: Record<Locale, string> = {
+  en: 'en-US',
+  ja: 'ja-JP',
+  vi: 'vi-VN',
+};
+
+const KNOWN_FIELDS = new Set([
+  'holdMinutes',
+  'holdExtensions',
+  'ticketsPerDay',
+  'salesCloseMinutes',
+  'refundFullHours',
+  'refundPartialHours',
+  'refundPartialBps',
+  'refundPolicy',
+  'status',
+  'role',
+  'gateOpen',
+  'refundMinor',
+  'refundedMinor',
+  'refundId',
+  'currency',
+  'note',
+  'resuming',
+  'expiredOrders',
+  'refundedOrders',
+  'remainingPendingOrders',
+  'remainingPaidOrders',
+  'actorRevokedDuringRun',
+  'kind',
+  'attempt',
+  'bend',
+  'main',
+  'finish',
+  'standing',
+  'name',
+  'nameEn',
+  'nameJa',
+  'country',
+  'version',
+]);
+
+const MONEY_FIELDS = new Set([
+  'refundMinor',
+  'refundedMinor',
+  'bend',
+  'main',
+  'finish',
+  'standing',
+]);
+
+const STAND_CODES = new Set(['bend', 'main', 'finish', 'standing']);
+const RACE_DAY_STATUSES = new Set(['draft', 'on_sale', 'closed', 'finished', 'cancelled']);
+const ORDER_STATUSES = new Set([
+  'pending',
+  'paid',
+  'expired',
+  'cancelled',
+  'partially_refunded',
+  'refunded',
+]);
+const REFUND_STATUSES = new Set(['queued', 'sent', 'succeeded', 'failed']);
+const OUTBOX_STATUSES = new Set(['queued', 'done']);
+const ROLE_VALUES = new Set(['customer', 'gate', 'admin']);
+const JOB_KINDS = new Set([
+  'order_paid_mail',
+  'late_refund_mail',
+  'ticket_cancelled_mail',
+  'send_refund',
+  'expire_payment',
+]);
+
+function readCurrency(obj: Record<string, unknown>): Currency | undefined {
+  const raw = obj.currency;
+  return raw === 'USD' || raw === 'JPY' ? raw : undefined;
+}
+
+function isRefundPolicyRecord(
+  val: unknown,
+): val is { fullBeforeHours: number; partialBeforeHours: number; partialBps: number } {
+  if (typeof val !== 'object' || val === null) return false;
+  const rec = val as Record<string, unknown>;
+  return (
+    typeof rec.fullBeforeHours === 'number' &&
+    typeof rec.partialBeforeHours === 'number' &&
+    typeof rec.partialBps === 'number'
+  );
+}
+
+function formatFieldLabel(key: string, ctx: AuditFormatContext): string {
+  if (STAND_CODES.has(key) && ctx.tStands) {
+    return ctx.tStands(key);
+  }
+  if (KNOWN_FIELDS.has(key)) {
+    return ctx.t(`fields.${key}`);
+  }
+  return key;
+}
+
+function formatStatusValue(val: string, ctx: AuditFormatContext): string {
+  if (ctx.entity === 'race_day' && RACE_DAY_STATUSES.has(val) && ctx.tStatus) {
+    return ctx.tStatus(val);
+  }
+  if (ctx.entity === 'order' && ORDER_STATUSES.has(val) && ctx.tOrderStatus) {
+    return ctx.tOrderStatus(val);
+  }
+  if (ctx.entity === 'refund' && REFUND_STATUSES.has(val) && ctx.tRefundStatus) {
+    return ctx.tRefundStatus(val);
+  }
+  if (ctx.entity === 'outbox' && OUTBOX_STATUSES.has(val)) {
+    return ctx.t(`outboxStatus.${val}`);
+  }
+  return val;
+}
+
+function formatEntryValue(
+  key: string,
+  val: unknown,
+  resolvedCurrency: Currency | undefined,
+  ctx: AuditFormatContext,
+): string {
+  if (val === null || val === undefined) {
+    return ctx.t('emptyValue');
+  }
+  if (key === 'refundPartialBps' && typeof val === 'number') {
+    return `${Math.round(val / 100)}%`;
+  }
+  if (key === 'refundPolicy' && isRefundPolicyRecord(val)) {
+    return ctx.t('policySummary', {
+      fullHours: val.fullBeforeHours,
+      partialHours: val.partialBeforeHours,
+      percent: Math.round(val.partialBps / 100),
+    });
+  }
+  if (typeof val === 'boolean') {
+    if (key === 'gateOpen') {
+      return val ? ctx.t('gateOpen') : ctx.t('gateClosed');
+    }
+    return val ? ctx.t('boolYes') : ctx.t('boolNo');
+  }
+  if (MONEY_FIELDS.has(key) && typeof val === 'number' && Number.isSafeInteger(val)) {
+    if (resolvedCurrency) {
+      return formatMoney(val, resolvedCurrency, ctx.locale);
+    }
+    return new Intl.NumberFormat(INTL_LOCALE[ctx.locale]).format(val);
+  }
+  if (typeof val === 'string') {
+    if (key === 'role' && ROLE_VALUES.has(val) && ctx.tRoles) {
+      return ctx.tRoles(val);
+    }
+    if (key === 'status') {
+      return formatStatusValue(val, ctx);
+    }
+    if (key === 'kind' && JOB_KINDS.has(val) && ctx.tJobKinds) {
+      return ctx.tJobKinds(val);
+    }
+    return val;
+  }
+  if (typeof val === 'object') {
+    return JSON.stringify(val);
+  }
+  return String(val);
+}
+
+export function formatAuditObject(
+  obj: Record<string, unknown> | null,
+  ctx: AuditFormatContext,
+): string {
+  if (!obj || Object.keys(obj).length === 0) {
+    return ctx.t('emptyValue');
+  }
+  const resolvedCurrency = readCurrency(obj) ?? ctx.currency;
+  return Object.entries(obj)
+    .map(([key, val]) => {
+      const label = formatFieldLabel(key, ctx);
+      const formatted = formatEntryValue(key, val, resolvedCurrency, ctx);
+      return `${label}: ${formatted}`;
+    })
+    .join(', ');
+}
