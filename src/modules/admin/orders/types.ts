@@ -51,21 +51,14 @@ export interface AdminOrderListResult {
 }
 
 export type OrderTimelineEventKind =
-  | 'order_held'
-  | 'payment_started'
-  | 'payment_succeeded'
-  | 'payment_declined'
-  | 'payment_expired'
-  | 'tickets_issued'
-  | 'invoice_issued'
-  | 'ticket_checked_in'
-  | 'ticket_cancelled'
-  | 'refund_created'
+  | 'order_held' | 'payment_started' | 'payment_succeeded' | 'payment_declined'
+  | 'payment_expired' | 'tickets_issued' | 'invoice_issued' | 'ticket_checked_in'
+  | 'ticket_cancelled' | 'refund_created' | 'refund_failed' | 'refund_succeeded'
   | 'adjustment_issued';
 
 export interface OrderTimelineEvent {
   kind: OrderTimelineEventKind;
-  at: Date;
+  at: Date | null;
   detail: string;
   amountMinor?: number;
   currency?: Currency;
@@ -126,6 +119,8 @@ export interface AdminOrderRefundRow {
   key: string;
   attempt: number;
   gatewayRef: string | null;
+  succeededAt: Date | null;
+  lastFailedAt: Date | null;
   createdAt: Date;
 }
 

@@ -2,7 +2,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { orders, payments, seatClaims } from '@/db/schema';
 import { enqueue } from '@/modules/outbox';
-import { listFailedRefunds, retryFailedRefund, type FailedRefundView } from './failed-refunds';
+import { findFailedRefundPage, listFailedRefunds, listFailedRefundsPage, retryFailedRefund, type FailedRefundPageResult, type FailedRefundView } from './failed-refunds';
 import {
   applyRefundWebhookEvent,
   dispatchRefundToGateway,
@@ -12,8 +12,11 @@ import {
 export {
   applyRefundWebhookEvent,
   dispatchRefundToGateway,
+  findFailedRefundPage,
   listFailedRefunds,
+  listFailedRefundsPage,
   retryFailedRefund,
+  type FailedRefundPageResult,
   type FailedRefundView,
 };
 

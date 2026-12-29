@@ -12,9 +12,13 @@ function localizeEventDetail(
   t: ReturnType<typeof useTranslations<'admin.orderDetail'>>,
   tRecovery: ReturnType<typeof useTranslations<'admin.recovery'>>,
 ): string {
-  if (event.kind === 'refund_created') {
+  if (
+    event.kind === 'refund_created' ||
+    event.kind === 'refund_failed' ||
+    event.kind === 'refund_succeeded'
+  ) {
     const reason = tRecovery(`refundReasons.${event.detail}` as 'refundReasons.admin');
-    if (event.status) {
+    if (event.kind === 'refund_created' && event.status) {
       return `${reason} · ${t(`refundStatus.${event.status}` as 'refundStatus.queued')}`;
     }
     return reason;
@@ -40,26 +44,30 @@ export function OrderTimeline({ events }: { events: readonly OrderTimelineEvent[
     <ol className="list-none divide-y divide-rule p-0">
       {events.map((event, idx) => (
         <li
-          key={`${event.kind}-${event.at.toISOString()}-${idx}`}
-          className="grid grid-cols-1 gap-1 py-3 min-[768px]:grid-cols-[13rem_minmax(0,1fr)_auto] min-[768px]:items-baseline min-[768px]:gap-4"
+          key={`${event.kind}-${event.at ? event.at.toISOString() : 'none'}-${idx}`}
+          className="grid grid-cols-1 gap-1 py-3 min-[768px]:grid-cols-[14rem_minmax(0,1fr)_auto] min-[768px]:items-baseline min-[768px]:gap-4"
         >
-          <time
-            dateTime={event.at.toISOString()}
-            className="text-[0.9rem] text-muted tabular-nums"
-          >
-            {formatUtcDateTime(event.at)}
-          </time>
+          {event.at ? (
+            <time
+              dateTime={event.at.toISOString()}
+              className="text-base text-muted tabular-nums"
+            >
+              {formatUtcDateTime(event.at)}
+            </time>
+          ) : (
+            <span className="text-base text-muted">{t('noTimeRecorded')}</span>
+          )}
           <div className="min-w-0">
             <span className="font-medium text-ink">
               {t(`timelineEvents.${event.kind}` as 'timelineEvents.order_held')}
             </span>
-            <span className="break-words text-[0.9rem] text-muted">
+            <span className="break-words text-base text-muted">
               {' · '}
               {localizeEventDetail(event, t, tRecovery)}
             </span>
           </div>
           {typeof event.amountMinor === 'number' && event.currency ? (
-            <span className="text-[0.9rem] font-semibold text-ink tabular-nums">
+            <span className="text-base font-semibold text-ink tabular-nums">
               {formatMoney(event.amountMinor, event.currency, locale)}
             </span>
           ) : (
