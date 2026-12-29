@@ -152,13 +152,16 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
     let lastScrollY = -1;
     let rafId = 0;
 
+    const readHeaderHeight = () =>
+      siteHeader ? Math.ceil(siteHeader.getBoundingClientRect().height) : 0;
+
     const measure = () => {
       const railRect = rail.getBoundingClientRect();
       railTop = railRect.top + window.scrollY;
       railHeight = railRect.height;
       lastWidth = window.innerWidth;
       lastMeasuredHeight = rail.offsetHeight;
-      headerHeight = siteHeader ? Math.ceil(siteHeader.getBoundingClientRect().height) : 0;
+      headerHeight = readHeaderHeight();
       itemOffsets = items.map((el) => el.getBoundingClientRect().top + window.scrollY + 34);
       barCache = measureYearBar(yearBarEl, root);
       lastScrollY = -1;
@@ -212,7 +215,13 @@ export function TimelineTrack({ className, children }: TimelineTrackProps) {
       schedule();
     };
     const onResize = () => {
-      if (window.innerWidth !== lastWidth || rail.offsetHeight !== lastMeasuredHeight) measure();
+      if (
+        window.innerWidth !== lastWidth ||
+        rail.offsetHeight !== lastMeasuredHeight ||
+        readHeaderHeight() !== headerHeight
+      ) {
+        measure();
+      }
       schedule();
     };
 
