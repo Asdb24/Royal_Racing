@@ -1,5 +1,7 @@
 'use client';
 
+import { BOOKING_LIMIT_BOUNDS } from '@/lib/booking-limits';
+
 function shouldReduceMotion(): boolean {
   if (typeof window === 'undefined') return true;
   if (document.documentElement.dataset.motion === 'off') return true;
@@ -20,7 +22,7 @@ export function launchSeatFlight(seatKeys: readonly string[]): void {
   const endX = targetRect.left + Math.min(80, targetRect.width * 0.25);
   const endY = targetRect.top + targetRect.height / 2;
 
-  seatKeys.slice(0, 6).forEach((key, index) => {
+  seatKeys.slice(0, BOOKING_LIMIT_BOUNDS.ticketsPerDay.max).forEach((key, index) => {
     const source = document.querySelector<Element>(`[data-seat-key="${key}"]`);
     const rect = source?.getBoundingClientRect();
     const startX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;

@@ -1,5 +1,6 @@
 'use client';
 
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { Link } from '@/i18n/navigation';
 import { seatKey } from './geometry';
 import { formatLabel, type FullSeatMessages } from './labels';
@@ -11,6 +12,7 @@ export interface SeatSummaryPanelProps {
   priceMinor: number;
   currency: CurrencyCode;
   maxSeats: number;
+  holdMinutes?: number;
   locale: SeatLocale;
   labels: FullSeatMessages['booking'];
   submitting: boolean;
@@ -29,6 +31,7 @@ export function SeatSummaryPanel({
   priceMinor,
   currency,
   maxSeats,
+  holdMinutes = DEFAULT_BOOKING_LIMITS.holdMinutes,
   locale,
   labels,
   submitting,
@@ -57,7 +60,9 @@ export function SeatSummaryPanel({
       </div>
 
       {selectedSeats.length === 0 ? (
-        <p className="mt-3 text-base text-muted">{labels.emptySelection}</p>
+        <p className="mt-3 text-base text-muted">
+          {formatLabel(labels.emptySelection, { minutes: holdMinutes })}
+        </p>
       ) : (
         <ul className="mt-3 flex list-none flex-wrap gap-2 p-0">
           {selectedSeats.map((seat) => {
@@ -124,16 +129,19 @@ export function SeatSummaryPanel({
         </p>
       ) : null}
 
-      {errorMessage ? (
-        <p role="alert" className="mt-4 border-l-4 border-finish bg-mist px-4 py-3 font-semibold text-finish">
-          {errorMessage}
-        </p>
-      ) : null}
-      {statusMessage ? (
-        <p role="status" aria-live="polite" className="mt-4 border-l-4 border-ink bg-mist px-4 py-3 font-medium text-ink">
-          {statusMessage}
-        </p>
-      ) : null}
+      <div
+        role="alert"
+        className={errorMessage ? 'mt-4 border-l-4 border-finish bg-mist px-4 py-3 font-semibold text-finish' : 'sr-only'}
+      >
+        {errorMessage ?? ''}
+      </div>
+      <div
+        role="status"
+        aria-live="polite"
+        className={statusMessage ? 'mt-4 border-l-4 border-ink bg-mist px-4 py-3 font-medium text-ink' : 'sr-only'}
+      >
+        {statusMessage ?? ''}
+      </div>
     </div>
   );
 }

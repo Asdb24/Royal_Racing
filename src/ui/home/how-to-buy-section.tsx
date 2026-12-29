@@ -1,3 +1,4 @@
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { buttonClasses } from '@/ui/button';
@@ -9,12 +10,14 @@ import {
   StepTicketIllustration,
 } from './how-to-buy-illustrations';
 
-export async function HowToBuySection() {
+export async function HowToBuySection({
+  holdMinutes = DEFAULT_BOOKING_LIMITS.holdMinutes,
+}: { holdMinutes?: number } = {}) {
   const t = await getTranslations('home');
 
   const steps = [
     { number: '1', title: t('s1'), body: t('s1b'), illustration: <StepStandIllustration /> },
-    { number: '2', title: t('s2'), body: t('s2b'), illustration: <StepSeatIllustration /> },
+    { number: '2', title: t('s2'), body: t('s2b', { minutes: holdMinutes }), illustration: <StepSeatIllustration /> },
     { number: '3', title: t('s3'), body: t('s3b'), illustration: <StepTicketIllustration /> },
   ];
 

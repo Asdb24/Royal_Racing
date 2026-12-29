@@ -21,6 +21,7 @@ export interface StandCourseStageProps {
   trackViews: Partial<Record<StandCode, string>>;
   standPriceTexts: Partial<Record<StandCode, string>>;
   maxTickets: number;
+  holdMinutes?: number;
   initialStandCode: StandCode;
   initialStands: readonly AvailabilityStandDto[];
   initialSeats: readonly AvailabilitySeatDto[];
@@ -58,6 +59,7 @@ export function StandCourseStage(props: StandCourseStageProps) {
       direction={props.direction}
       discipline={props.discipline}
       maxTickets={props.maxTickets}
+      holdMinutes={props.holdMinutes}
       initialStandCode={props.initialStandCode}
       initialStands={props.initialStands}
       initialSeats={props.initialSeats}

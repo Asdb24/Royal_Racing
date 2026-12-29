@@ -11,6 +11,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react';
+import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { SEAT_LAYOUT, pickDefaultMobileBlock, seatKey } from './geometry';
 import { formatLabel, type SeatLabels } from './labels';
 import { SeatLegend } from './seat-legend';
@@ -65,7 +66,7 @@ export interface SeatMapProps {
 export function SeatMap(props: SeatMapProps) {
   const {
     seats, selectedIds, standName, priceMinor, currency = 'USD',
-    locale, surface, labels, maxSeats = 6, activeSeat = null,
+    locale, surface, labels, maxSeats = DEFAULT_BOOKING_LIMITS.ticketsPerDay, activeSeat = null,
     onToggleSeat, onActiveSeatChange, onLimitReached,
     errorMessage = null, showZoomControls = true, trackShape = 'oval',
   } = props;
