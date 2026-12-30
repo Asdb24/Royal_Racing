@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { env } from '@/env';
@@ -23,6 +24,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   return handleJobsRequest(request, {
     db: database,
     secret: config.JOBS_SECRET,
+    demoMode: config.DEMO_MODE,
+    dataDir: path.resolve(process.cwd(), 'data'),
     jobsDeps: {
       handlers,
       cancelRaceDay: async (raceDayId) => {

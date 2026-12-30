@@ -4,7 +4,8 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/a
 import type { Db } from '@/db/client';
 import { accounts, rateLimits, sessions, users, verifications } from '@/db/schema';
 import { env } from '@/env';
-import { resetMail, verifyMail, type Mailer } from '@/modules/mail';
+import { logEvent } from '@/lib/logger';
+import { isSuppressedDemoEmail, resetMail, verifyMail, type Mailer } from '@/modules/mail';
 import { resolveClientIpFromXff } from '@/security/trusted-proxies';
 import { sendDuplicateSignUpNotice } from './duplicate-signup';
 import type { Locale, Role } from './guards';
@@ -26,6 +27,12 @@ import {
 } from './rate-limit';
 
 const VALID_LOCALES = new Set<string>(['en', 'ja', 'vi']);
+const DEMO_BLOCKED_AUTH_PATHS = new Set<string>([
+  '/change-password',
+  '/set-password',
+  '/delete-user',
+  '/change-email',
+]);
 
 export interface AuthDeps {
   db: Db;
@@ -54,9 +61,22 @@ async function enforceQuota(db: Db, key: string, rule: QuotaRule): Promise<void>
   }
 }
 
+async function assertNotDemoBlockedPath(
+  ctx: Parameters<typeof getSessionFromCtx>[0] & { path: string },
+) {
+  if (!DEMO_BLOCKED_AUTH_PATHS.has(ctx.path)) return;
+  const session = await getSessionFromCtx(ctx);
+  if ((session?.user as { isDemo?: unknown } | undefined)?.isDemo === true) {
+    throw new APIError('FORBIDDEN', {
+      message: 'This action is disabled for demo accounts.',
+    });
+  }
+}
+
 function buildAuthBeforeHook(db: Db, trustedProxies: readonly string[]) {
   return createAuthMiddleware(
     async (ctx) => {
+      await assertNotDemoBlockedPath(ctx);
       const body = ctx.body as { email?: unknown; locale?: unknown } | undefined;
       if (
         (ctx.path === '/sign-up/email' || ctx.path === '/update-user') &&
@@ -93,10 +113,13 @@ function dispatchMail(
   to: string,
   content: { subject: string; text: string; html: string },
 ) {
+  if (isSuppressedDemoEmail(to)) return;
   const work = Promise.resolve()
     .then(() => deps.mailer.send({ to, ...content }))
     .catch((err: unknown) => {
-      console.error('Failed to send auth email:', err instanceof Error ? err.message : err);
+      logEvent('error', 'auth.mail_send_failed', {
+        errorName: err instanceof Error ? err.name : 'UnknownError',
+      });
     });
   deps.background(work);
 }
@@ -125,6 +148,9 @@ function buildUserConfig() {
     additionalFields: {
       role: { type: 'string' as const, required: false, defaultValue: 'customer', input: false },
       locale: { type: 'string' as const, required: false, defaultValue: 'en', input: true },
+      isDemo: { type: 'boolean' as const, required: false, defaultValue: false, input: false },
+      demoKind: { type: 'string' as const, required: false, input: false },
+      demoExpiresAt: { type: 'date' as const, required: false, input: false },
     },
     deleteUser: {
       enabled: true,

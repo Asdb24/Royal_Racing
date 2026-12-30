@@ -1,21 +1,8 @@
 import type { Db } from '@/db/client';
 import { raceDayStands } from '@/db/schema';
+import { DEFAULT_STAND_PRICES } from '@/lib/baseline-defaults';
 import { chunks } from './batch';
-import type { DEFAULT_STANDS, StandRecord, VenueRecord } from './venues';
-
-const DEMO_PRICES: Record<
-  'US' | 'JP',
-  { currency: 'USD' | 'JPY'; prices: Record<(typeof DEFAULT_STANDS)[number]['code'], number> }
-> = {
-  US: {
-    currency: 'USD',
-    prices: { bend: 4500, main: 12000, finish: 28000, standing: 2500 },
-  },
-  JP: {
-    currency: 'JPY',
-    prices: { bend: 4000, main: 12000, finish: 30000, standing: 2000 },
-  },
-};
+import type { StandRecord, VenueRecord } from './venues';
 
 export async function seedRaceDayStands(
   tx: Db,
@@ -40,7 +27,7 @@ export async function seedRaceDayStands(
     const venue = venueBySlug.get(venueSlug)!;
     const dayId = raceDayIdByKey.get(key)!;
     const venueStands = standsByVenueId.get(venue.id) ?? [];
-    const pricing = DEMO_PRICES[venue.country];
+    const pricing = DEFAULT_STAND_PRICES[venue.country];
     for (const stand of venueStands) {
       values.push({
         raceDayId: dayId,

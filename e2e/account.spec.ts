@@ -74,7 +74,10 @@ test('full Japanese sign-up from anchor page preserves locale and hash, verifies
 
   await page.getByRole('link', { name: 'アカウント作成' }).click();
   await expect(page).toHaveURL(/\/ja\/sign-up\?next=/);
-  await expect(page.locator('main').getByText('ポートフォリオ用のデモサイト')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'アカウント作成' })).toBeVisible();
+  // The notice in the form belongs to demo mode; the footer says it on every page.
+  await expect(page.locator('main').getByText('ポートフォリオ用のデモサイト')).toHaveCount(0);
+  await expect(page.getByRole('contentinfo').getByText('ポートフォリオ用のデモサイト')).toBeVisible();
 
   await page.locator('#signup-name').fill('テスト利用者');
   await page.locator('#signup-email').fill(email);

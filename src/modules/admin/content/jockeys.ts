@@ -9,6 +9,7 @@ import { jockeyRowSchema, type JockeyRow } from '@/importer/rows';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
+import { requireAdminFor } from '../demo-guard';
 import type { Country } from '../types';
 import { clampPage, computeChangedFields } from './diff';
 import {
@@ -93,7 +94,7 @@ export async function createAdminJockey(
   actor: Viewer | null,
   input: JockeyRawInput,
 ): Promise<Result<AdminJockeyRow, ContentMutationError<AdminJockeyRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'createJockeyAction');
   if (!preAuth.ok) return preAuth;
   const parsed = jockeyRowSchema.safeParse(input);
   if (!parsed.success) {
@@ -136,7 +137,7 @@ export async function updateAdminJockey(
   actor: Viewer | null,
   params: { id: number; expectedVersion: number; input: JockeyRawInput },
 ): Promise<Result<AdminJockeyRow, ContentMutationError<AdminJockeyRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'updateJockeyAction');
   if (!preAuth.ok) return preAuth;
   if (!isPgId(params.id)) return { ok: false, error: 'NOT_FOUND' };
   try {

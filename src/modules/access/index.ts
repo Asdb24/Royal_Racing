@@ -10,6 +10,7 @@ interface FreshUserRow {
   emailVerified: boolean;
   role: Role;
   locale: Locale;
+  isDemo?: boolean;
 }
 
 export function verifyActorRow(
@@ -31,6 +32,7 @@ export function verifyActorRow(
       emailVerified: row.emailVerified,
       role: row.role,
       locale: row.locale,
+      isDemo: row.isDemo === true,
     },
   };
 }
@@ -51,6 +53,7 @@ export async function requireActor(
       emailVerified: users.emailVerified,
       role: users.role,
       locale: users.locale,
+      isDemo: users.isDemo,
     })
     .from(users)
     .where(eq(users.id, viewer.id));
@@ -67,11 +70,20 @@ async function lockUserRow(tx: Db, id: string, lock: UserLock): Promise<FreshUse
     email_verified: boolean;
     role: Role;
     locale: Locale;
+    is_demo: boolean;
   }>(
     tx,
-    sql`SELECT id, name, email, email_verified, role, locale FROM users WHERE id = ${id} ${sql.raw(lock)}`,
+    sql`SELECT id, name, email, email_verified, role, locale, is_demo FROM users WHERE id = ${id} ${sql.raw(lock)}`,
   );
-  return row && { id: row.id, name: row.name, email: row.email, emailVerified: row.email_verified, role: row.role, locale: row.locale };
+  return row && {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    emailVerified: row.email_verified,
+    role: row.role,
+    locale: row.locale,
+    isDemo: Boolean(row.is_demo),
+  };
 }
 
 export async function lockAndVerifyActor(
@@ -95,8 +107,19 @@ export async function lockBuyerAndVerifyActor(
   buyerId: string | null,
   ...roles: Role[]
 ): Promise<Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+  const uniqueIds = [...new Set([actorId, buyerId ?? actorId])];
+  // Sort using PostgreSQL's own collation so lock order matches SQL ORDER BY id ASC queries.
+  const orderedIds =
+    uniqueIds.length > 1
+      ? (
+          await queryRows<{ id: string }>(
+            tx,
+            sql`SELECT id FROM users WHERE id = ANY(${sql.param(uniqueIds)}::text[]) ORDER BY id ASC`,
+          )
+        ).map((row) => row.id)
+      : uniqueIds;
   let actorRow: FreshUserRow | undefined;
-  for (const id of [...new Set([actorId, buyerId ?? actorId])].sort()) {
+  for (const id of orderedIds) {
     const row = await lockUserRow(tx, id, id === buyerId ? 'FOR UPDATE' : 'FOR SHARE');
     if (id === actorId) actorRow = row;
   }

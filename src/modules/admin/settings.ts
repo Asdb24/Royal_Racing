@@ -1,7 +1,9 @@
 import { inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { settings } from '@/db/schema';
+import { DEFAULT_REFUND_POLICY_VALUES } from '@/lib/baseline-defaults';
 import { BOOKING_LIMIT_BOUNDS, DEFAULT_BOOKING_LIMITS } from '@/modules/booking';
+import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from './audit';
@@ -49,9 +51,9 @@ export const DEFAULT_SETTINGS: AdminSettingsValues = {
   holdExtensions: DEFAULT_BOOKING_LIMITS.holdExtensions,
   ticketsPerDay: DEFAULT_BOOKING_LIMITS.ticketsPerDay,
   salesCloseMinutes: DEFAULT_BOOKING_LIMITS.salesCloseMinutes,
-  refundFullHours: 168,
-  refundPartialHours: 48,
-  refundPartialBps: 5000,
+  refundFullHours: DEFAULT_REFUND_POLICY_VALUES.fullBeforeHours,
+  refundPartialHours: DEFAULT_REFUND_POLICY_VALUES.partialBeforeHours,
+  refundPartialBps: DEFAULT_REFUND_POLICY_VALUES.partialBps,
 };
 
 const FIELD_KEYS = Object.keys(DEFAULT_SETTINGS) as SettingsFieldKey[];
@@ -164,6 +166,9 @@ async function runUpdateSettingsTx(
 ): Promise<AdminSettingsSnapshot> {
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new SettingsRollbackError(auth.error);
+  if (checkDemoAdminAction(auth.value, 'saveSettingsAction') !== 'ALLOW') {
+    throw new SettingsRollbackError('DEMO_READ_ONLY');
+  }
 
   const fields = validateSettingsValues(input.values);
   if (Object.keys(fields).length > 0) {

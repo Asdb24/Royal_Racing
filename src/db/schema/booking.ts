@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   index,
   integer,
@@ -66,6 +67,7 @@ export const orders = pgTable(
     locale: localeEnum().notNull(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     extensions: integer().notNull().default(0),
+    isDemo: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -73,6 +75,9 @@ export const orders = pgTable(
     uniqueIndex('orders_user_pending_unique')
       .on(table.userId)
       .where(sql`${table.status} = 'pending'`),
+    index('orders_is_demo_idx')
+      .on(table.isDemo)
+      .where(sql`${table.isDemo} = true`),
     index('orders_user_created_idx').on(table.userId, table.createdAt),
     index('orders_race_day_idx').on(table.raceDayId),
     index('orders_race_day_status_idx').on(table.raceDayId, table.status),

@@ -5,9 +5,11 @@ import { getTranslations } from 'next-intl/server';
 import { localizedPath } from '@/i18n/paths';
 import { routing } from '@/i18n/routing';
 import { CheckoutForm } from '@/ui/checkout/checkout-form';
+import { DemoResetNotice } from '@/ui/demo';
 import { PageTransition } from '@/ui/page-transition';
 import { buildSignInRedirect } from '../../(account)/_actions/next-target';
 import { getCurrentViewer } from '../../(account)/account-page-data';
+import { shouldShowDemoResetNotice } from '../../demo/should-show-reset-notice';
 import { loadCheckoutPageData } from './checkout-data';
 
 export const dynamic = 'force-dynamic';
@@ -47,6 +49,13 @@ export default async function CheckoutPage({
 
   const data = await loadCheckoutPageData(viewer.id, code);
   if (!data) {
+    if (await shouldShowDemoResetNotice(viewer, 'order', code)) {
+      return (
+        <PageTransition>
+          <DemoResetNotice locale={locale} />
+        </PageTransition>
+      );
+    }
     notFound();
   }
 

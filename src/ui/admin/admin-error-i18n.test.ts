@@ -185,6 +185,7 @@ const RETIRE_CODE_CHECK = {
 const PREVIEW_ERROR_CODES = {
   UNAUTHENTICATED: true,
   FORBIDDEN: true,
+  DEMO_READ_ONLY: true,
   INVALID_DATASET: true,
   INVALID_SEASON: true,
 } satisfies Record<PreviewCsvImportError, true>;
@@ -220,7 +221,7 @@ describe('structured admin error i18n coverage', () => {
     expect(Object.keys(TRANSITION_CODE_CHECK).length).toBe(TRANSITION_ISSUES.length);
     expect(Object.keys(IMPORTER_CODE_CHECK).length).toBe(IMPORTER_ISSUES.length);
     expect(Object.keys(RETIRE_CODE_CHECK).length).toBe(RETIRE_BLOCKS.length);
-    expect(Object.keys(PREVIEW_ERROR_CODES).length).toBe(4);
+    expect(Object.keys(PREVIEW_ERROR_CODES).length).toBe(5);
 
     const groups: Array<[string, Record<string, unknown>, Record<string, unknown>, Record<string, unknown>]> = [
       ['content.validation', LOCALES.en.content.validation, LOCALES.ja.content.validation, LOCALES.vi.content.validation],

@@ -21,6 +21,7 @@
     "help": "Trợ giúp",
     "signIn": "Đăng nhập",
     "account": "Tài khoản",
+    "tryDemo": "Dùng thử",
     "switchToEn": "English",
     "switchToJa": "日本語",
     "switchToVi": "Tiếng Việt"
@@ -191,5 +192,52 @@
       "label": "Nguồn",
       "opensNewTab": "(mở trong thẻ mới)"
     }
+  },
+  "demo": {
+    "metaTitle": "Dùng thử | Royal Racing",
+    "metaDescription": "Chọn một vai trò để vào dùng thử Royal Racing ngay, không cần mật khẩu.",
+    "heading": "Dùng thử bản demo",
+    "intro": "Bấm chọn vai trò để vào ngay. Không cần mật khẩu, không bán vé thật và không trừ tiền thật.",
+    "pickerHeading": "Chọn vai trò dùng thử",
+    "compactHeading": "Hoặc dùng thử ngay",
+    "compactIntro": "Bấm một lần là vào luôn, không cần mật khẩu.",
+    "realSessionHeading": "Bạn đang đăng nhập bằng tài khoản của mình",
+    "realSessionBody": "Đang đăng nhập với tài khoản {name} ({email}). Vào bản demo sẽ thay phiên hiện tại trên trình duyệt này bằng một tài khoản demo tạm.",
+    "goToAccountLink": "Về trang tài khoản",
+    "confirmReplaceLabel": "Tôi xác nhận thay phiên đăng nhập hiện tại bằng phiên demo",
+    "demoSessionNote": "Bạn đang ở trong một phiên demo. Chọn vai trò sẽ tạo phiên demo mới và không giữ lại ghế đang giữ hay đơn cũ.",
+    "roles": {
+      "customer": {
+        "label": "Khách mua vé",
+        "description": "Tài khoản tạm riêng dùng trong 24 giờ để giữ ghế, thanh toán, xem vé QR và hoá đơn.",
+        "cta": "Vào với vai trò khách"
+      },
+      "gate": {
+        "label": "Nhân viên soát vé",
+        "description": "Mở màn hình soát vé và quét mã vé cho ngày đua đang mở cổng.",
+        "cta": "Vào với vai trò soát vé"
+      },
+      "admin": {
+        "label": "Quản trị",
+        "description": "Quản lý ngày đua, giá vé và quy tắc đặt vé. Trường đua, ngựa, nài ngựa, nhập CSV và vai trò chỉ xem được; email và đơn hàng của khách thật luôn được bảo vệ.",
+        "cta": "Vào với vai trò quản trị"
+      }
+    },
+    "working": "Đang vào...",
+    "errorTitle": "Chưa mở được phiên dùng thử",
+    "errors": {
+      "DEMO_MODE_DISABLED": "Chế độ demo đang tắt trên máy chủ này.",
+      "INVALID_ROLE": "Hãy chọn một trong ba vai trò dùng thử.",
+      "INVALID_ORIGIN": "Yêu cầu không xuất phát từ trang này. Hãy tải lại trang rồi thử lại.",
+      "CONFIRM_REPLACE_REQUIRED": "Hãy đánh dấu ô xác nhận trước khi thay phiên đăng nhập hiện tại.",
+      "RATE_LIMITED": "Bạn bấm thử quá nhiều lần. Chờ vài phút rồi thử lại.",
+      "TOO_MANY_SESSIONS": "Bản demo đang có nhiều người dùng thử. Chờ một lát rồi bấm lại.",
+      "TOO_MANY_SESSIONS_FOR_IP": "Mạng của bạn đang có quá nhiều phiên dùng thử còn hiệu lực. Hãy đăng xuất ở một tab demo đang mở, dùng lại phiên hiện có, hoặc thử lại sau khi các phiên cũ hết hạn."
+    },
+    "accountSessionTitle": "Phiên dùng thử",
+    "accountSessionBody": "Đây là tài khoản demo tạm không dùng mật khẩu, nên không đổi mật khẩu, quản lý thiết bị đăng nhập hay xoá tài khoản tại đây.",
+    "resetNoticeHeading": "Dữ liệu demo vừa được làm mới",
+    "resetNoticeBody": "Lượt làm mới mỗi đêm đã xoá các đơn và ghế giữ demo cũ. Hãy chọn lại ngày đua từ lịch mùa giải.",
+    "resetNoticeCta": "Xem lịch đua mùa giải"
   }
 }

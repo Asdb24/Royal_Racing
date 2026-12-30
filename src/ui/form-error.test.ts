@@ -41,6 +41,9 @@ describe('FormErrorSummary', () => {
     expect(html).toContain('General error message.');
     expect(html).toContain('text-sm');
     expect(html).not.toContain('text-[0.9rem]');
+    const descMatch = html.match(/aria-describedby="([^"]+)"/);
+    expect(descMatch, 'alert container should expose aria-describedby for error list').not.toBeNull();
+    expect(html).toContain(`<ul id="${descMatch![1]}"`);
   });
 });
 

@@ -17,6 +17,7 @@ export type ContentValidationFields = Record<string, FieldIssue>;
 export type ContentMutationError<TCurrent> =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | 'NOT_FOUND'
   | 'DUPLICATE_SLUG'
   | 'DUPLICATE_EVENT'

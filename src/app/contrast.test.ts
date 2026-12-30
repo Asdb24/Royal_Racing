@@ -287,3 +287,19 @@ it('keeps line breaks around comments and ignores escaped quotes in check-css-li
     rmSync(tempRoot, { recursive: true, force: true });
   }
 });
+
+it('uses 3:1 border-field on controls at rest and truncates the mobile header logo (F14, F26)', () => {
+  const controlFiles = [
+    'src/ui/locale-switch.tsx',
+    'src/ui/seats/stand-compare.tsx',
+    'src/ui/seats/no-js-seat-form.tsx',
+  ];
+  for (const rel of controlFiles) {
+    const src = readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+    expect(src, `${rel} should not use low-contrast border-rule on control`).not.toContain('border border-rule');
+    expect(src, `${rel} should use border-field`).toContain('border-field');
+  }
+  const siteHeader = readFileSync(path.resolve(process.cwd(), 'src/ui/site-header.tsx'), 'utf8');
+  expect(siteHeader).toContain('overflow-hidden');
+  expect(siteHeader).toContain('truncate');
+});

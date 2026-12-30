@@ -90,9 +90,10 @@ function TemplateLinks({ datasets }: { datasets: readonly DatasetMeta[] }) {
   );
 }
 
-export function ImportWorkflow({ datasets, defaultSeason }: {
+export function ImportWorkflow({ datasets, defaultSeason, readOnly = false }: {
   datasets: readonly DatasetMeta[];
   defaultSeason: string;
+  readOnly?: boolean;
 }) {
   const locale = useLocale();
   const t = useTranslations('admin.import');
@@ -195,26 +196,36 @@ export function ImportWorkflow({ datasets, defaultSeason }: {
             </Field>
           </div>
 
-          <Field id="import-file" label={t('fileLabel')} hint={t('fileHint')} error={previewState.fieldErrors?.['import-file']} required>
-            <input
-              id="import-file"
-              name="file"
-              type="file"
-              accept=".csv,text/csv"
-              required
-              aria-invalid={previewState.fieldErrors?.['import-file'] ? true : undefined}
-              aria-describedby={fieldDescribedBy('import-file', { hasHint: true, hasError: Boolean(previewState.fieldErrors?.['import-file']) })}
-              className="flex min-h-[44px] w-full items-center rounded-[6px] border border-field bg-surface px-3 py-2 text-base text-ink file:mr-3 file:min-h-[36px] file:rounded-[4px] file:border file:border-field file:bg-mist file:px-3 file:text-base file:font-medium file:text-ink"
-            />
-          </Field>
+          {readOnly ? (
+            <p className="rounded-[6px] border border-field bg-mist px-4 py-3 text-base text-ink">
+              {tShared('demoReadOnly')}
+            </p>
+          ) : (
+            <>
+              <Field id="import-file" label={t('fileLabel')} hint={t('fileHint')} error={previewState.fieldErrors?.['import-file']} required>
+                <input
+                  id="import-file"
+                  name="file"
+                  type="file"
+                  accept=".csv,text/csv"
+                  required
+                  aria-invalid={previewState.fieldErrors?.['import-file'] ? true : undefined}
+                  aria-describedby={fieldDescribedBy('import-file', { hasHint: true, hasError: Boolean(previewState.fieldErrors?.['import-file']) })}
+                  className="flex min-h-[44px] w-full items-center rounded-[6px] border border-field bg-surface px-3 py-2 text-base text-ink file:mr-3 file:min-h-[36px] file:rounded-[4px] file:border file:border-field file:bg-mist file:px-3 file:text-base file:font-medium file:text-ink"
+                />
+              </Field>
 
-          <div className="flex flex-col gap-3">
-            <ContentCheckboxField id="import-retire-missing" name="retireMissing" label={t('retireMissingLabel')} checked={retireMissing} onChange={setRetireMissing} />
-            <ContentCheckboxField id="import-overwrite-admin" name="overwriteAdminEdits" label={t('overwriteAdminLabel')} checked={overwriteAdminEdits} onChange={setOverwriteAdminEdits} />
-          </div>
+              <div className="flex flex-col gap-3">
+                <ContentCheckboxField id="import-retire-missing" name="retireMissing" label={t('retireMissingLabel')} checked={retireMissing} onChange={setRetireMissing} />
+                <ContentCheckboxField id="import-overwrite-admin" name="overwriteAdminEdits" label={t('overwriteAdminLabel')} checked={overwriteAdminEdits} onChange={setOverwriteAdminEdits} />
+              </div>
+            </>
+          )}
 
           <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton label={t('previewButton')} pendingLabel={tShared('working')} variant="primary" />
+            {readOnly ? null : (
+              <SubmitButton label={t('previewButton')} pendingLabel={tShared('working')} variant="primary" />
+            )}
             <a href={`/api/admin/import/template?type=${encodeURIComponent(datasetType)}`} className={buttonClasses('quiet')}>
               {t('downloadTemplateButton', { type: datasetLabel })}
             </a>

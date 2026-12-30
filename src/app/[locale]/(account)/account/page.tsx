@@ -92,9 +92,10 @@ export default async function AccountPage({
     );
   }
 
-  const [t, tShared, headerList] = await Promise.all([
+  const [t, tShared, tDemo, headerList] = await Promise.all([
     getTranslations({ locale, namespace: 'account.profile' }),
     getTranslations({ locale, namespace: 'account.shared' }),
+    getTranslations({ locale, namespace: 'demo' }),
     headers(),
   ]);
   const sessions = await loadSessions(headerList, locale, t('unknownDevice'));
@@ -125,7 +126,7 @@ export default async function AccountPage({
               {viewer.name}
             </span>
           </p>
-          <p className="mt-1 text-base text-muted">{t('intro')}</p>
+          <p className="mt-1 text-base text-muted">{viewer.isDemo ? t('introDemo') : t('intro')}</p>
         </div>
 
         <form action={signOutAction}>
@@ -174,43 +175,57 @@ export default async function AccountPage({
         />
       </section>
 
-      <section
-        id="password"
-        tabIndex={-1}
-        aria-labelledby="password-heading"
-        className="border-t border-rule pt-8"
-      >
-        <h2 id="password-heading" className="text-[1.4rem] font-semibold text-ink">
-          {t('passwordSectionHeading')}
-        </h2>
-        <ChangePasswordForm initialSuccessMessage={passwordChangedMessage} />
-      </section>
+      {viewer.isDemo ? (
+        <section
+          aria-labelledby="demo-session-heading"
+          className="border-t border-rule pt-8"
+        >
+          <h2 id="demo-session-heading" className="text-[1.4rem] font-semibold text-ink">
+            {tDemo('accountSessionTitle')}
+          </h2>
+          <p className="mt-2 text-base text-muted">{tDemo('accountSessionBody')}</p>
+        </section>
+      ) : (
+        <>
+          <section
+            id="password"
+            tabIndex={-1}
+            aria-labelledby="password-heading"
+            className="border-t border-rule pt-8"
+          >
+            <h2 id="password-heading" className="text-[1.4rem] font-semibold text-ink">
+              {t('passwordSectionHeading')}
+            </h2>
+            <ChangePasswordForm initialSuccessMessage={passwordChangedMessage} />
+          </section>
 
-      <section
-        id="devices"
-        tabIndex={-1}
-        aria-labelledby="devices-heading"
-        className="border-t border-rule pt-8"
-      >
-        <h2 id="devices-heading" className="text-[1.4rem] font-semibold text-ink">
-          {t('sessionsSectionHeading')}
-        </h2>
-        <p className="mt-2 text-sm text-muted">{t('sessionsIntro')}</p>
-        <SessionsList sessions={sessions} />
-      </section>
+          <section
+            id="devices"
+            tabIndex={-1}
+            aria-labelledby="devices-heading"
+            className="border-t border-rule pt-8"
+          >
+            <h2 id="devices-heading" className="text-[1.4rem] font-semibold text-ink">
+              {t('sessionsSectionHeading')}
+            </h2>
+            <p className="mt-2 text-sm text-muted">{t('sessionsIntro')}</p>
+            <SessionsList sessions={sessions} />
+          </section>
 
-      <section
-        id="delete-account"
-        tabIndex={-1}
-        aria-labelledby="delete-heading"
-        className="border-t border-rule pt-8"
-      >
-        <h2 id="delete-heading" className="text-[1.4rem] font-semibold text-finish">
-          {t('deleteSectionHeading')}
-        </h2>
-        <p className="mt-2 text-base text-muted">{t('deleteIntro')}</p>
-        <DeleteAccountForm />
-      </section>
+          <section
+            id="delete-account"
+            tabIndex={-1}
+            aria-labelledby="delete-heading"
+            className="border-t border-rule pt-8"
+          >
+            <h2 id="delete-heading" className="text-[1.4rem] font-semibold text-finish">
+              {t('deleteSectionHeading')}
+            </h2>
+            <p className="mt-2 text-base text-muted">{t('deleteIntro')}</p>
+            <DeleteAccountForm />
+          </section>
+        </>
+      )}
     </div>
   );
 }

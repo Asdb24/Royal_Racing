@@ -44,6 +44,7 @@ export {
   dispatchRefundToGateway,
   findFailedRefundPage,
   listFailedRefunds,
+  countFailedRefunds,
   listFailedRefundsPage,
   reconcileCancelledRaceDay,
   refundOrder,

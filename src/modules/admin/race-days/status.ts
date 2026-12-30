@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { isPgId } from '@/db/int4';
 import { raceDays } from '@/db/schema';
+import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
@@ -69,6 +70,17 @@ async function requireOpenVenue(tdb: Db, raceDayId: number): Promise<void> {
   if (venue?.status === 'closed' || venue?.status === 'suspended') throw new StatusRollbackError('VENUE_INACTIVE');
 }
 
+async function ensureRaceStartedIfFinishing(tdb: Db, dayId: number, to: RaceDayStatus): Promise<void> {
+  if (to !== 'finished') return;
+  const [startedRow] = await queryRows<{ started: boolean }>(
+    tdb,
+    sql`SELECT (first_race_at <= clock_timestamp()) AS started FROM race_days WHERE id = ${dayId}`,
+  );
+  if (!startedRow?.started) {
+    throw new StatusRollbackError('BEFORE_FIRST_RACE');
+  }
+}
+
 async function runChangeStatusTx(
   tdb: Db,
   actor: Viewer | null,
@@ -76,62 +88,34 @@ async function runChangeStatusTx(
 ): Promise<ChangeRaceDayStatusResult> {
   // Lock order: race_days, then users, then the venue.
   const dayRows = await queryRows<{
-    id: number;
-    status: RaceDayStatus;
-    first_race_at: Date | string;
-    version: number;
-    refund_policy: RefundPolicy;
-  }>(
-    tdb,
-    sql`
-      SELECT id, status, first_race_at, version, refund_policy
-      FROM race_days WHERE id = ${input.raceDayId} FOR UPDATE
-    `,
-  );
+    id: number; status: RaceDayStatus; first_race_at: Date | string; version: number; refund_policy: RefundPolicy;
+  }>(tdb, sql`SELECT id, status, first_race_at, version, refund_policy FROM race_days WHERE id = ${input.raceDayId} FOR UPDATE`);
 
   // Verify admin BEFORE checking race day existence or state.
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new StatusRollbackError(auth.error);
+  if (checkDemoAdminAction(auth.value, 'changeRaceDayStatusAction') !== 'ALLOW') {
+    throw new StatusRollbackError('DEMO_READ_ONLY');
+  }
 
   const day = dayRows[0];
   if (!day) throw new StatusRollbackError('NOT_FOUND');
   const allowed = ALLOWED_TRANSITIONS[input.from];
   if (!allowed || !allowed.includes(input.to)) throw new StatusRollbackError('INVALID_TRANSITION');
   if (day.status !== input.from) throw new StatusRollbackError('STALE_STATUS');
-
-  if (input.to === 'finished') {
-    const [startedRow] = await queryRows<{ started: boolean }>(
-      tdb,
-      sql`SELECT (first_race_at <= clock_timestamp()) AS started FROM race_days WHERE id = ${day.id}`,
-    );
-    if (!startedRow?.started) {
-      throw new StatusRollbackError('BEFORE_FIRST_RACE');
-    }
-  }
+  await ensureRaceStartedIfFinishing(tdb, day.id, input.to);
 
   if (input.to === 'on_sale') await requireOpenVenue(tdb, day.id);
-  const nextPolicy =
-    input.to === 'on_sale' ? await snapshotPolicyForSale(tdb, day) : day.refund_policy;
+  const nextPolicy = input.to === 'on_sale' ? await snapshotPolicyForSale(tdb, day) : day.refund_policy;
   const nextVersion = Number(day.version) + 1;
   await tdb
     .update(raceDays)
-    .set({
-      status: input.to,
-      version: nextVersion,
-      refundPolicy: nextPolicy,
-      ...(input.to === 'finished' ? { gateOpen: false } : {}),
-    })
+    .set({ status: input.to, version: nextVersion, refundPolicy: nextPolicy, ...(input.to === 'finished' ? { gateOpen: false } : {}) })
     .where(eq(raceDays.id, day.id));
   await recordAudit(tdb, {
-    actorId: auth.value.id,
-    action: 'race_day.status',
-    entity: 'race_day',
-    entityId: String(day.id),
+    actorId: auth.value.id, action: 'race_day.status', entity: 'race_day', entityId: String(day.id),
     before: { status: day.status },
-    after: {
-      status: input.to,
-      ...(day.status === 'draft' && input.to === 'on_sale' ? { refundPolicy: nextPolicy } : {}),
-    },
+    after: { status: input.to, ...(day.status === 'draft' && input.to === 'on_sale' ? { refundPolicy: nextPolicy } : {}) },
   });
   return { id: Number(day.id), status: input.to, version: nextVersion, refundPolicy: nextPolicy };
 }

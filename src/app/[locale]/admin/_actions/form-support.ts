@@ -24,14 +24,25 @@ export function parseNonNegativeInt(raw: string): number {
   return parseDigits(raw) ?? -1;
 }
 
+export type AdminAuthError = 'UNAUTHENTICATED' | 'FORBIDDEN' | 'DEMO_READ_ONLY';
+
+export function isAdminAuthError(error: unknown): error is AdminAuthError {
+  return error === 'UNAUTHENTICATED' || error === 'FORBIDDEN' || error === 'DEMO_READ_ONLY';
+}
+
 export function adminAuthError(
   prev: AdminActionState,
-  error: 'UNAUTHENTICATED' | 'FORBIDDEN',
-  tShared: (key: 'unauthenticated' | 'unauthorized') => string,
+  error: AdminAuthError,
+  tShared: (key: 'unauthenticated' | 'unauthorized' | 'demoReadOnly') => string,
   values?: Record<string, string>,
 ): AdminActionState {
-  const message = tShared(error === 'UNAUTHENTICATED' ? 'unauthenticated' : 'unauthorized');
-  return makeAdminError(prev, [{ message }], { values });
+  const key =
+    error === 'UNAUTHENTICATED'
+      ? 'unauthenticated'
+      : error === 'DEMO_READ_ONLY'
+        ? 'demoReadOnly'
+        : 'unauthorized';
+  return makeAdminError(prev, [{ message: tShared(key) }], { values });
 }
 
 export function revalidateAdminPaths(locale: Locale, paths: readonly string[]): void {

@@ -5,8 +5,9 @@ import { ImporterValidationError } from '@/importer/errors';
 import { lockImporter } from '@/importer/lock';
 import { runImportInTx } from '@/importer/orchestrate';
 import type { Result, Viewer } from '@/modules/identity';
-import { lockAndVerifyActor, requireActor } from '@/modules/access';
+import { lockAndVerifyActor } from '@/modules/access';
 import { recordAudit } from '../audit';
+import { requireAdminFor } from '../demo-guard';
 import { isImportDatasetType, type ImportDatasetType } from './datasets';
 import { parseCsvUploadBytes } from './parse-upload';
 import { prelockRaceDaysForImport } from './prelock';
@@ -153,7 +154,7 @@ export async function commitCsvImport(
   input: { previewToken: string; expectedHash: string; confirmRetireCount?: number },
   hooks?: CommitCsvImportHooks,
 ): Promise<Result<CommitCsvImportResult, CommitCsvImportError>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'commitImportAction');
   if (!preAuth.ok) return preAuth;
   const token = input.previewToken.trim();
   if (!isPreviewToken(token)) return { ok: false, error: 'PREVIEW_NOT_FOUND' };

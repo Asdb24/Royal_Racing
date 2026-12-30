@@ -9,6 +9,7 @@ import { horseRowSchema, type HorseRow } from '@/importer/rows';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
+import { requireAdminFor } from '../demo-guard';
 import type { Country } from '../types';
 import { clampPage, computeChangedFields } from './diff';
 import {
@@ -101,7 +102,7 @@ export async function createAdminHorse(
   actor: Viewer | null,
   input: HorseRawInput,
 ): Promise<Result<AdminHorseRow, ContentMutationError<AdminHorseRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'createHorseAction');
   if (!preAuth.ok) return preAuth;
   const parsed = horseRowSchema.safeParse(input);
   if (!parsed.success) {
@@ -146,7 +147,7 @@ export async function updateAdminHorse(
   actor: Viewer | null,
   params: { id: number; expectedVersion: number; input: HorseRawInput },
 ): Promise<Result<AdminHorseRow, ContentMutationError<AdminHorseRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'updateHorseAction');
   if (!preAuth.ok) return preAuth;
   if (!isPgId(params.id)) return { ok: false, error: 'NOT_FOUND' };
   try {

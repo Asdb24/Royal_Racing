@@ -11,7 +11,8 @@ import { AdminPagination } from '@/ui/admin/admin-pagination';
 import { HorsesList } from '@/ui/admin/content/content-lists';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { buttonClasses } from '@/ui/button';
-import { buildAdminMetadata, firstParam, parsePageParam, requireAdminPage } from '../admin-page-data';
+import { DemoReadOnlyNotice } from '@/ui/demo';
+import { buildAdminMetadata, firstParam, isDemoAdminViewer, parsePageParam, requireAdminPage } from '../admin-page-data';
 
 const COUNTRIES = new Set<string>(['US', 'JP']);
 
@@ -40,6 +41,7 @@ export default async function AdminHorsesPage({
 
   const res = await listAdminHorses(db(), viewer, { q, country, legend, page });
   if (!res.ok) notFound();
+  const readOnly = isDemoAdminViewer(viewer);
   const t = await getTranslations({ locale, namespace: 'admin.content' });
   const tCatalog = await getTranslations({ locale, namespace: 'horses' });
 
@@ -48,11 +50,17 @@ export default async function AdminHorsesPage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">{t('horsesPage.heading')}</h1>
-          <p className="rr-prose text-base text-muted">{t('horsesPage.intro')}</p>
+          <p className="rr-prose text-base text-muted">{readOnly ? t('demoReadOnlyIntro') : t('horsesPage.intro')}</p>
         </div>
-        <Link href="/admin/horses/new" className={buttonClasses('primary')}>{t('addHorseLink')}</Link>
+        {readOnly ? null : (
+          <Link href="/admin/horses/new" className={buttonClasses('primary')}>{t('addHorseLink')}</Link>
+        )}
       </header>
-      <ImpactNotice what={t('horsesPage.impactWhat')} who={t('horsesPage.impactWho')} orders={t('horsesPage.impactOrders')} />
+      {readOnly ? (
+        <DemoReadOnlyNotice locale={locale} scope="catalog" />
+      ) : (
+        <ImpactNotice what={t('horsesPage.impactWhat')} who={t('horsesPage.impactWho')} orders={t('horsesPage.impactOrders')} />
+      )}
       <AdminFilterForm
         action="/admin/horses"
         submitLabel={t('filterButton')}
@@ -64,7 +72,7 @@ export default async function AdminHorsesPage({
         ]}
       />
       <p className="text-base text-muted tabular-nums">{t('totalCount', { count: res.value.total })}</p>
-      <HorsesList items={res.value.items} />
+      <HorsesList items={res.value.items} readOnly={readOnly} />
       <AdminPagination pathname="/admin/horses" page={res.value.page} pages={res.value.pages} searchParams={query} />
     </div>
   );

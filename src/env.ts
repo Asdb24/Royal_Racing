@@ -28,6 +28,7 @@ function isPlaceholderSecret(value: string): boolean {
 function secretSchema(name: string) {
   return z
     .string({ error: `${name} is required` })
+    .trim()
     .min(32, `${name} must be at least 32 characters`)
     .refine(
       (value) => value.replace(/\s/g, '').length >= 32,
@@ -89,8 +90,17 @@ function normalizeOptionalSecret(value: unknown): unknown {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
+function parseDemoModeFlag(value: string | undefined, ctx: z.RefinementCtx): boolean {
+  const normalized = (value ?? '').trim().toLowerCase();
+  if (normalized === '' || normalized === 'false' || normalized === '0') return false;
+  if (normalized === 'true' || normalized === '1') return true;
+  ctx.addIssue({ code: 'custom', message: 'DEMO_MODE must be true, false, 1, or 0' });
+  return z.NEVER;
+}
+
 const envSchema = databaseEnvSchema
   .extend({
+    DEMO_MODE: z.string().optional().transform(parseDemoModeFlag),
     SITE_URL: z
       .string({ error: 'SITE_URL is required' })
       .trim()
@@ -194,6 +204,13 @@ export function readRevalidateSecret(source: EnvSource = process.env): string | 
     if (source[name]?.trim() === parsed.data) return undefined;
   }
   return parsed.data;
+}
+
+export function isDemoMode(source: EnvSource = process.env): boolean {
+  const raw = source.DEMO_MODE;
+  if (typeof raw !== 'string') return false;
+  const normalized = raw.trim().toLowerCase();
+  return normalized === 'true' || normalized === '1';
 }
 
 function parseWith<Schema extends z.ZodType>(schema: Schema, source: EnvSource): z.output<Schema> {

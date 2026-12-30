@@ -67,6 +67,7 @@ it('trims whitespace and strips trailing slashes on SITE_URL', () => {
     parseEnv({ ...MAIL_AND_AUTH, DATABASE_URL: `  ${VALID_DB}  `, SITE_URL: `  ${VALID_SITE}///  ` }),
   ).toEqual({
     ...MAIL_AND_AUTH,
+    DEMO_MODE: false,
     STRIPE_SECRET_KEY: undefined,
     STRIPE_WEBHOOK_SECRET: undefined,
     TRUSTED_PROXIES: [],
@@ -196,4 +197,31 @@ it('trims REVALIDATE_SECRET, rejects short/placeholder/duplicate values, and tre
   expect(readRevalidateSecret({ REVALIDATE_SECRET: validReval, AUTH_SECRET: validReval })).toBeUndefined();
   expect(readRevalidateSecret({ REVALIDATE_SECRET: '   ' })).toBeUndefined();
   expect(readRevalidateSecret({})).toBeUndefined();
+});
+
+it('parses DEMO_MODE strictly and defaults to false', async () => {
+  const { isDemoMode } = await import('./env');
+  expect(parseEnv(VALID_ENV).DEMO_MODE).toBe(false);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: '' }).DEMO_MODE).toBe(false);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: '   ' }).DEMO_MODE).toBe(false);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: 'false' }).DEMO_MODE).toBe(false);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: 'FALSE' }).DEMO_MODE).toBe(false);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: '0' }).DEMO_MODE).toBe(false);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: 'true' }).DEMO_MODE).toBe(true);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: 'TRUE' }).DEMO_MODE).toBe(true);
+  expect(parseEnv({ ...VALID_ENV, DEMO_MODE: '1' }).DEMO_MODE).toBe(true);
+  for (const bad of ['yes', 'no', 'maybe', '2']) {
+    expect(() => parseEnv({ ...VALID_ENV, DEMO_MODE: bad })).toThrow(/DEMO_MODE/);
+  }
+  expect(isDemoMode({})).toBe(false);
+  expect(isDemoMode({ DEMO_MODE: 'false' })).toBe(false);
+  expect(isDemoMode({ DEMO_MODE: '0' })).toBe(false);
+  expect(isDemoMode({ DEMO_MODE: 'true' })).toBe(true);
+  expect(isDemoMode({ DEMO_MODE: '1' })).toBe(true);
+  expect(isDemoMode({ DEMO_MODE: 'yes' })).toBe(false);
+});
+
+it('trims surrounding whitespace on required secrets including JOBS_SECRET (OP-9a)', () => {
+  const padded = `  ${SECRETS.JOBS_SECRET}  `;
+  expect(parseEnv({ ...VALID_ENV, JOBS_SECRET: padded }).JOBS_SECRET).toBe(SECRETS.JOBS_SECRET);
 });

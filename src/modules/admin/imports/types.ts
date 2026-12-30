@@ -43,12 +43,14 @@ export interface ImportPreviewResult {
 export type PreviewCsvImportError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | 'INVALID_DATASET'
   | 'INVALID_SEASON';
 
 export type CommitCsvImportError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | 'PREVIEW_NOT_FOUND'
   | 'EXPIRED'
   | 'ALREADY_USED'

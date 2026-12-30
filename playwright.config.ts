@@ -11,6 +11,8 @@ process.env.SITE_URL = siteUrl;
 process.env.DATABASE_URL = databaseUrl;
 const mailFrom = process.env.MAIL_FROM || 'Royal Racing <noreply@royal-racing.example>';
 const skipBuild = process.env.PLAYWRIGHT_SKIP_BUILD === '1';
+// The demo entrance changes the header and the sign-in page, so its spec gets a run of its own.
+const demoRun = process.env.E2E_DEMO === '1';
 const devMode = process.env.E2E_DEV_MODE === '1';
 const port = new URL(siteUrl).port || '3100';
 // Test mail always goes to the catcher of this run, never to a real server.
@@ -29,10 +31,10 @@ export default defineConfig({
   use: {
     baseURL: siteUrl,
   },
-  projects: [
+  projects: demoRun ? [{ name: 'demo', testMatch: 'demo.spec.ts', use: { ...devices['Desktop Chrome'] } }] : [
     {
       name: 'chromium',
-      testIgnore: 'admin.spec.ts',
+      testIgnore: ['admin.spec.ts', 'demo.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -54,6 +56,7 @@ export default defineConfig({
           env: {
             ...process.env,
             MAIL_FROM: mailFrom,
+            DEMO_MODE: String(demoRun),
             ...(devMode ? { NEXT_TELEMETRY_DISABLED: '1' } : {}),
           },
         },

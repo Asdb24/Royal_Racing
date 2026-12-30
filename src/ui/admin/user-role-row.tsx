@@ -24,6 +24,7 @@ export interface UserRoleRowProps {
   isLastAdmin: boolean;
   isSelf?: boolean;
   reloadHref?: string;
+  readOnly?: boolean;
   state: AdminActionState;
   formAction: (formData: FormData) => void;
 }
@@ -96,6 +97,7 @@ export function UserRoleRow({
   isLastAdmin,
   isSelf = false,
   reloadHref,
+  readOnly = false,
   state,
   formAction,
 }: UserRoleRowProps) {
@@ -152,6 +154,15 @@ export function UserRoleRow({
           {user.emailVerified ? t('verified') : t('unverified')}
         </p>
 
+        {readOnly ? (
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="text-base font-medium text-ink">
+              <span className="min-[900px]:sr-only">{t('table.role')}: </span>
+              {tRoles(user.role)}
+            </p>
+            <p className="text-sm text-muted">{t('demoRoleLocked')}</p>
+          </div>
+        ) : (
         <form action={formAction} noValidate className="flex min-w-0 flex-col gap-2">
           <KeepEarlyInput />
           <input type="hidden" name="locale" value={locale} />
@@ -219,6 +230,7 @@ export function UserRoleRow({
             fieldLabels={{ [selectId]: t('roleSelectLabel', { name: user.name }) }}
           />
         </form>
+        )}
       </div>
     </li>
   );

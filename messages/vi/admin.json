@@ -1,6 +1,23 @@
 {
   "admin": {
     "brand": "Quản trị",
+    "demoBanner": {
+      "aria": "Thông báo chế độ demo",
+      "title": "Chế độ demo",
+      "body": "Bạn đang dùng thử bản demo. Bạn có thể đổi trạng thái ngày đua, bật tắt cổng soát vé, sửa giá vé, quy tắc đặt vé, xử lý đơn demo hoặc huỷ ngày đua chưa có đơn khách thật. Trường đua, sự kiện lịch sử, ngựa, nài ngựa, nhập CSV và vai trò tài khoản chỉ xem được. Email của khách thật được ẩn, còn đơn hàng, hoàn tiền và hoá đơn PDF của họ luôn được bảo vệ.",
+      "lastReset": "Lần làm mới gần nhất: {time}",
+      "neverReset": "Dữ liệu được làm mới tự động mỗi đêm."
+    },
+    "demoReadOnly": {
+      "title": "Chỉ xem trong chế độ demo",
+      "scopes": {
+        "catalog": "Thêm hoặc sửa trường đua, sự kiện lịch sử, ngựa và nài ngựa đang tắt trong chế độ demo vì lượt làm mới mỗi đêm không khôi phục phần danh mục này.",
+        "import": "Kiểm tra và nhập tệp CSV đang tắt trong chế độ demo. Bạn vẫn có thể xem hướng dẫn cột và tải tệp mẫu.",
+        "users": "Đổi vai trò tài khoản đang tắt trong chế độ demo. Địa chỉ email của khách thật được ẩn.",
+        "order": "Đây là đơn của khách thật. Trong chế độ demo, hoàn tiền, tải hoá đơn PDF và khôi phục đang tắt cho đơn của khách thật.",
+        "cancelRaceDay": "Ngày đua này đang có đơn của khách thật nên thao tác huỷ ngày đua đang tắt trong chế độ demo."
+      }
+    },
     "nav": {
       "aria": "Điều hướng quản trị",
       "menuPrefix": "Mục quản trị",
@@ -28,6 +45,7 @@
       "staleNotice": "Có người khác vừa lưu thay đổi trong lúc bạn mở trang. Hãy tải lại trang để xem dữ liệu mới nhất trước khi lưu lại.",
       "reloadPage": "Tải dữ liệu mới nhất",
       "unauthorized": "Bạn không có quyền thực hiện thao tác này.",
+      "demoReadOnly": "Thao tác này đang tắt trong chế độ demo.",
       "unauthenticated": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "genericError": "Có lỗi xảy ra. Chưa có thay đổi nào được lưu.",
       "emptyDash": "-",
@@ -84,6 +102,7 @@
       "openOrders": "Quản lý đơn hàng",
       "openSettings": "Sửa quy tắc bán vé",
       "openUsers": "Quản lý vai trò",
+      "openUsersDemo": "Xem tài khoản",
       "openAudit": "Xem toàn bộ nhật ký",
       "recoveryHeading": "Hàng đợi khôi phục",
       "recoverySummary": "{refunds} khoản hoàn lỗi · {jobs} tác vụ nền đã dừng",
@@ -91,10 +110,15 @@
       "noAudit": "Chưa có thay đổi nào được ghi nhận.",
       "contentHeading": "Nội dung và nhập mùa giải",
       "contentIntro": "Sửa trường đua, sự kiện lịch sử, ngựa, nài ngựa hoặc tải CSV mùa giải để xem trước rồi mới ghi.",
+      "contentIntroDemo": "Xem trường đua, sự kiện lịch sử, ngựa, nài ngựa và tệp CSV mẫu. Thao tác sửa và nhập dữ liệu đang tắt trong chế độ demo.",
       "openVenues": "Quản lý trường đua",
+      "openVenuesDemo": "Xem trường đua",
       "openHorses": "Quản lý ngựa",
+      "openHorsesDemo": "Xem ngựa",
       "openJockeys": "Quản lý nài ngựa",
-      "openImport": "Nhập CSV mùa giải"
+      "openJockeysDemo": "Xem nài ngựa",
+      "openImport": "Nhập CSV mùa giải",
+      "openImportDemo": "Xem tệp CSV mẫu"
     },
     "settings": {
       "metaTitle": "Quy tắc bán vé | Quản trị | Royal Racing",
@@ -146,6 +170,7 @@
       "unverified": "Chưa xác minh email",
       "roleSelectLabel": "Vai trò cho {name}",
       "saveRole": "Cập nhật vai trò",
+      "demoRoleLocked": "Không đổi được vai trò trong chế độ demo.",
       "roleUpdated": "Đã đổi vai trò của {name} thành {role}.",
       "noResults": "Không có tài khoản nào khớp bộ lọc.",
       "lastAdminHint": "Đây là tài khoản quản trị duy nhất nên không thể hạ quyền.",
@@ -396,7 +421,8 @@
       "confirmFinishHeading": "Xác nhận đánh dấu ngày đua đã kết thúc",
       "confirmFinishBody": "Đánh dấu kết thúc sẽ khoá vĩnh viễn trạng thái và giá vé. Sau đó không thể mở lại hay huỷ ngày đua.",
       "confirmFinishGateWarning": "Cổng soát vé đang mở và sẽ đóng ngay khi bạn xác nhận.",
-      "confirmFinishButton": "Xác nhận kết thúc ngày đua"
+      "confirmFinishButton": "Xác nhận kết thúc ngày đua",
+      "cancelDemoBlockedNote": "Không thể huỷ ngày đua này trong chế độ demo vì đang có đơn của khách thật."
     },
     "orders": {
       "metaTitle": "Đơn hàng | Quản trị | Royal Racing",
@@ -434,6 +460,7 @@
       "buyerLine": "Người mua: {name} ({email})",
       "refundHeading": "Hoàn tiền từ quản trị",
       "refundAlreadyDone": "Đơn hàng này đã được hoàn tiền từ quản trị trước đó.",
+      "refundDemoProtected": "Đơn hàng của khách thật được bảo vệ trong chế độ demo nên không thể hoàn tiền.",
       "refundUnavailable": "Đơn hàng không còn vé hoặc dịch vụ kèm nào để hoàn.",
       "refundAmountLabel": "Số tiền có thể hoàn: {amount}",
       "refundScopeWithAddOns": "Gồm {tickets} vé hợp lệ và {addOns} dịch vụ kèm còn hiệu lực.",
@@ -460,6 +487,7 @@
         "adjustment": "Điều chỉnh"
       },
       "downloadPdf": "Tải PDF",
+      "invoiceDemoProtected": "Không tải được hoá đơn PDF của khách thật trong chế độ demo.",
       "refundsHeading": "Lịch sử hoàn tiền",
       "openInRecovery": "Mở ở trang khôi phục",
       "noRefunds": "Chưa có lần hoàn tiền nào.",
@@ -529,6 +557,7 @@
       "currencyTotalRow": "{currency} ({orders} đơn, {tickets} vé)",
       "alreadyFinishedNote": "Ngày đua đã kết thúc nên không thể huỷ.",
       "alreadyCancelledDone": "Ngày đua này đã huỷ xong và không còn đơn chờ hoàn tiền nào.",
+      "demoBlockedRealOrders": "Ngày đua này đang có đơn của khách thật nên không thể huỷ trong chế độ demo.",
       "confirmLabel": "Nhập tên trường đua để xác nhận ({venue})",
       "confirmHint": "Nhập chính xác \"{venue}\" để xác nhận huỷ.",
       "noteLabel": "Lý do huỷ nội bộ",
@@ -684,6 +713,9 @@
       "horseSaved": "Đã lưu thay đổi ngựa.",
       "jockeyCreated": "Đã thêm nài ngựa {name}.",
       "jockeySaved": "Đã lưu thay đổi nài ngựa.",
+      "viewLink": "Xem",
+      "viewItemAria": "Xem {name}",
+      "demoReadOnlyIntro": "Chỉ xem trong chế độ demo. Không thể lưu thay đổi tại đây.",
       "staleHeading": "Dữ liệu đã được người khác sửa trước",
       "staleBody": "Nội dung bạn vừa gõ vẫn hiện bên dưới để bạn đối chiếu hoặc sao chép. Bạn cần tải lại trang này trước khi lưu lại, rồi nhập lại các thay đổi sau khi tải lại.",
       "venuesPage": {

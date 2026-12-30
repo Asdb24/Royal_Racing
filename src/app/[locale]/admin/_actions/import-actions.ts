@@ -7,12 +7,16 @@ import { localizedPath } from '@/i18n/paths';
 import { formatCommitError } from '@/lib/admin-import-errors';
 import { resolveImportCacheTags } from '@/lib/cache-tags';
 import { revalidateContentTags } from '@/lib/page-data';
+import { requireActor } from '@/modules/access';
 import {
   commitCsvImport,
   getStoredImportPreview,
   MAX_IMPORT_BYTES,
   previewCsvImport,
+  type CommitCsvImportError,
 } from '@/modules/admin';
+import { checkDemoAdminAction } from '@/modules/demo';
+import { isAdminAuthError } from './form-support';
 import type { ImportActionState, ImportSubmittedValues } from './import-action-state';
 import { readAdminFormString, readAdminLocale } from './types';
 import { readActionViewer } from './viewer';
@@ -63,6 +67,14 @@ export async function previewImportAction(
   const retireMissing = formData.get('retireMissing') === 'true' || formData.get('retireMissing') === 'on';
   const overwriteAdminEdits = formData.get('overwriteAdminEdits') === 'true' || formData.get('overwriteAdminEdits') === 'on';
   const submitted: ImportSubmittedValues = { datasetType, season: rawSeason, retireMissing, overwriteAdminEdits };
+  const auth = await requireActor(db(), viewer, 'admin');
+  if (!auth.ok) {
+    const key = auth.error === 'UNAUTHENTICATED' ? 'unauthenticated' : 'unauthorized';
+    return previewErrorState(prev, tShared(key), submitted);
+  }
+  if (checkDemoAdminAction(auth.value, 'previewImportAction') !== 'ALLOW') {
+    return previewErrorState(prev, tShared('demoReadOnly'), submitted);
+  }
   const fileEntry = formData.get('file');
 
   if (!(fileEntry instanceof File) || fileEntry.size === 0) {
@@ -80,11 +92,11 @@ export async function previewImportAction(
   });
 
   if (!result.ok) {
-    const msg = result.error === 'UNAUTHENTICATED'
-      ? tShared('unauthenticated')
-      : result.error === 'FORBIDDEN'
-        ? tShared('unauthorized')
-        : t(`errors.${result.error}`);
+    if (isAdminAuthError(result.error)) {
+      const msg = tShared(result.error === 'UNAUTHENTICATED' ? 'unauthenticated' : result.error === 'DEMO_READ_ONLY' ? 'demoReadOnly' : 'unauthorized');
+      return previewErrorState(prev, msg, submitted);
+    }
+    const msg = t(`errors.${result.error}`);
     return previewErrorState(prev, msg, submitted, result.error === 'INVALID_SEASON' ? { 'import-season': msg } : undefined);
   }
 
@@ -96,6 +108,13 @@ export async function previewImportAction(
     message: result.value.canCommit ? t('previewReady') : t('previewBlocked'),
     values: submitted,
   };
+}
+
+function revalidateAfterCommit(locale: 'en' | 'ja' | 'vi', fileName: string): void {
+  revalidateContentTags(resolveImportCacheTags([{ file: fileName }]));
+  for (const route of ['/season', '/venues', '/horses', '/jockeys', '/admin/import', '/admin/audit', '/admin']) {
+    revalidatePath(localizedPath(locale, route));
+  }
 }
 
 export async function commitImportAction(
@@ -120,13 +139,18 @@ export async function commitImportAction(
   });
 
   if (!result.ok) {
+    const err = result.error;
+    if (isAdminAuthError(err)) {
+      const msg = tShared(err === 'UNAUTHENTICATED' ? 'unauthenticated' : err === 'DEMO_READ_ONLY' ? 'demoReadOnly' : 'unauthorized');
+      return previewErrorState(prev, msg, { confirmRetireCount: rawConfirm });
+    }
     const formatted = formatCommitError(
-      result.error,
+      err as CommitCsvImportError,
       (k, v) => tShared(k as 'unauthenticated', v),
       (k, v) => t(k as 'errors.EXPIRED', v),
       (k, v) => tContent(k as 'errors.NOT_FOUND', v),
     );
-    const keepPreview = typeof result.error === 'object' && result.error.code === 'RETIRE_CONFIRM_MISMATCH';
+    const keepPreview = typeof err === 'object' && err.code === 'RETIRE_CONFIRM_MISMATCH';
     const fallbackPreview = keepPreview
       ? await getStoredImportPreview(db(), viewer, previewToken)
       : undefined;
@@ -141,14 +165,7 @@ export async function commitImportAction(
     };
   }
 
-  revalidateContentTags(resolveImportCacheTags([{ file: result.value.fileName }]));
-  revalidatePath(localizedPath(locale, '/season'));
-  revalidatePath(localizedPath(locale, '/venues'));
-  revalidatePath(localizedPath(locale, '/horses'));
-  revalidatePath(localizedPath(locale, '/jockeys'));
-  revalidatePath(localizedPath(locale, '/admin/import'));
-  revalidatePath(localizedPath(locale, '/admin/audit'));
-  revalidatePath(localizedPath(locale, '/admin'));
+  revalidateAfterCommit(locale, result.value.fileName);
 
   return {
     attemptId: prev.attemptId + 1,

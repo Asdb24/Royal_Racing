@@ -6,6 +6,7 @@ import { formatInvoiceMoney, loadPrimaryRaceName, renderInvoicePdf, type Locale 
 import type { OutboxHandlers } from '@/modules/outbox';
 import { dispatchRefundToGateway, getGateway, type PaymentGatewayRegistry } from '@/modules/payments';
 import { ticketCalendar } from '@/modules/tickets';
+import { isSuppressedDemoEmail } from './guard';
 import { lateRefundMail, orderPaidMail, ticketCancelledMail } from './order-templates';
 import type { MailAttachment, Mailer } from './templates';
 
@@ -52,7 +53,7 @@ async function handleOrderPaidMail(deps: OutboxHandlerDeps, payload: Record<stri
     venueRegion: venues.region, venueTimezone: venues.timezone, venueDirection: venues.direction,
   }).from(orders).innerJoin(users, eq(orders.userId, users.id)).innerJoin(raceDays, eq(orders.raceDayId, raceDays.id))
     .innerJoin(venues, eq(raceDays.venueId, venues.id)).where(eq(orders.id, orderId));
-  if (!order) return;
+  if (!order || isSuppressedDemoEmail(order.userEmail)) return;
 
   const [inv] = await deps.db.select().from(invoices).where(sql`${invoices.orderId} = ${orderId} AND ${invoices.kind} = 'invoice'`);
   const ticketRows = await deps.db.select({ code: tickets.code, row: seats.row, number: seats.number, standCode: stands.code, standKind: stands.kind })
@@ -72,7 +73,7 @@ async function handleLateRefundMail(deps: OutboxHandlerDeps, payload: Record<str
   const orderId = Number(payload.orderId);
   const [order] = await deps.db.select({ code: orders.code, locale: orders.locale, userName: users.name, userEmail: users.email })
     .from(orders).innerJoin(users, eq(orders.userId, users.id)).where(eq(orders.id, orderId));
-  if (!order) return;
+  if (!order || isSuppressedDemoEmail(order.userEmail)) return;
   const currency = payload.currency === 'JPY' ? 'JPY' : 'USD';
   const content = lateRefundMail(order.locale, {
     name: order.userName, orderCode: order.code, amountFormatted: formatInvoiceMoney(Number(payload.amountMinor), currency, order.locale),
@@ -85,7 +86,7 @@ async function handleTicketCancelledMail(deps: OutboxHandlerDeps, payload: Recor
   const orderId = Number(payload.orderId);
   const [order] = await deps.db.select({ code: orders.code, locale: orders.locale, userName: users.name, userEmail: users.email })
     .from(orders).innerJoin(users, eq(orders.userId, users.id)).where(eq(orders.id, orderId));
-  if (!order) return;
+  if (!order || isSuppressedDemoEmail(order.userEmail)) return;
   const attachments: MailAttachment[] = [];
   let adjustmentNumber: string | null = null;
   if (typeof payload.adjustmentId === 'number') {

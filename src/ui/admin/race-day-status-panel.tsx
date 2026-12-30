@@ -72,7 +72,13 @@ function FinishTransitionCard({
   );
 }
 
-export function RaceDayStatusPanel({ day }: { day: AdminRaceDayDetail }) {
+export function RaceDayStatusPanel({
+  day,
+  cancelDemoBlocked = false,
+}: {
+  day: AdminRaceDayDetail;
+  cancelDemoBlocked?: boolean;
+}) {
   const locale = useLocale();
   const t = useTranslations('admin.raceDayDetail');
   const tStatus = useTranslations('admin.status');
@@ -201,15 +207,23 @@ export function RaceDayStatusPanel({ day }: { day: AdminRaceDayDetail }) {
       )}
 
       {day.status !== 'finished' ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
-          <p className="text-sm text-muted">{t('cancelNote')}</p>
-          <Link
-            href={`/admin/race-days/${day.slug}/cancel`}
-            className="rr-btn inline-flex min-h-[44px] items-center justify-center rounded-[6px] border-2 border-finish bg-surface px-4 text-base font-medium text-finish no-underline hover:bg-finish hover:text-paper"
-          >
-            {day.status === 'cancelled' ? t('resumeCancelLink') : t('cancelRaceDayLink')}
-          </Link>
-        </div>
+        cancelDemoBlocked ? (
+          <div className="border-t border-rule pt-4">
+            <p className="rounded-[6px] border border-field bg-mist px-4 py-3 text-base text-ink">
+              {t('cancelDemoBlockedNote')}
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-4">
+            <p className="text-sm text-muted">{t('cancelNote')}</p>
+            <Link
+              href={`/admin/race-days/${day.slug}/cancel`}
+              className="rr-btn inline-flex min-h-[44px] items-center justify-center rounded-[6px] border-2 border-finish bg-surface px-4 text-base font-medium text-finish no-underline hover:bg-finish hover:text-paper"
+            >
+              {day.status === 'cancelled' ? t('resumeCancelLink') : t('cancelRaceDayLink')}
+            </Link>
+          </div>
+        )
       ) : (
         <p className="text-sm text-muted">{t('cancelNote')}</p>
       )}

@@ -8,8 +8,9 @@ import { routing } from '@/i18n/routing';
 import { getAdminHorse } from '@/modules/admin';
 import { HorseForm } from '@/ui/admin/content/horse-form';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { DemoReadOnlyNotice } from '@/ui/demo';
 import { ProperName } from '@/ui/proper-name';
-import { buildAdminMetadata, requireAdminPage } from '../../admin-page-data';
+import { buildAdminMetadata, isDemoAdminViewer, requireAdminPage } from '../../admin-page-data';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -21,6 +22,7 @@ export default async function AdminHorseEditPage({ params }: { params: Promise<{
   const { locale: rawLocale, slug } = await params;
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   const viewer = await requireAdminPage();
+  const readOnly = isDemoAdminViewer(viewer);
   const res = await getAdminHorse(db(), viewer, slug);
   if (!res.ok || !res.value) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.content' });
@@ -32,11 +34,15 @@ export default async function AdminHorseEditPage({ params }: { params: Promise<{
         <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">
           <ProperName nameEn={res.value.name} nameJa={res.value.nameJa} locale={locale} />
         </h1>
-        <p className="rr-prose text-base text-muted">{t('horsesEdit.intro')}</p>
+        <p className="rr-prose text-base text-muted">{readOnly ? t('demoReadOnlyIntro') : t('horsesEdit.intro')}</p>
         <Link href={`/horses/${res.value.slug}`} className="inline-flex min-h-[44px] items-center text-base underline hover:text-turf">{t('viewPublicPage')}</Link>
       </header>
-      <ImpactNotice what={t('horsesPage.impactWhat')} who={t('horsesPage.impactWho')} orders={t('horsesPage.impactOrders')} />
-      <HorseForm initial={res.value} />
+      {readOnly ? (
+        <DemoReadOnlyNotice locale={locale} scope="catalog" />
+      ) : (
+        <ImpactNotice what={t('horsesPage.impactWhat')} who={t('horsesPage.impactWho')} orders={t('horsesPage.impactOrders')} />
+      )}
+      <HorseForm initial={res.value} readOnly={readOnly} />
     </div>
   );
 }

@@ -10,9 +10,11 @@ import { AdminFilterForm } from '@/ui/admin/admin-filter-form';
 import { AdminPagination } from '@/ui/admin/admin-pagination';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { UsersList } from '@/ui/admin/users-list';
+import { DemoReadOnlyNotice } from '@/ui/demo';
 import {
   buildAdminMetadata,
   firstParam,
+  isDemoAdminViewer,
   parsePageParam,
   requireAdminPage,
 } from '../admin-page-data';
@@ -54,6 +56,7 @@ export default async function AdminUsersPage({
     getTranslations({ locale, namespace: 'admin.users' }),
     getTranslations({ locale, namespace: 'admin.roles' }),
   ]);
+  const readOnly = isDemoAdminViewer(viewer);
 
   const filterParams = new URLSearchParams();
   if (q) filterParams.set('q', q);
@@ -75,11 +78,15 @@ export default async function AdminUsersPage({
         </p>
       </header>
 
-      <ImpactNotice
-        what={t('impactWhat')}
-        who={t('impactWho')}
-        orders={t('impactOrders')}
-      />
+      {readOnly ? (
+        <DemoReadOnlyNotice locale={locale} scope="users" />
+      ) : (
+        <ImpactNotice
+          what={t('impactWhat')}
+          who={t('impactWho')}
+          orders={t('impactOrders')}
+        />
+      )}
 
       <AdminFilterForm
         action="/admin/users"
@@ -112,6 +119,7 @@ export default async function AdminUsersPage({
         adminCount={result.value.adminCount}
         currentUserId={viewer.id}
         reloadHref={reloadHref}
+        readOnly={readOnly}
       />
 
       <AdminPagination

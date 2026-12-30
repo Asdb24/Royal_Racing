@@ -104,6 +104,7 @@ export function FormErrorSummary({
   }, [errors, fieldLabels, domLabels]);
 
   const hasErrors = errors.length > 0;
+  const listId = `${titleId}-list`;
   const silenceLive =
     mounted &&
     summaryRef !== undefined &&
@@ -119,6 +120,7 @@ export function FormErrorSummary({
       aria-live={silenceLive ? 'off' : 'assertive'}
       aria-atomic="true"
       aria-labelledby={hasErrors ? titleId : undefined}
+      aria-describedby={hasErrors ? listId : undefined}
       className={
         hasErrors
           ? 'rounded-[6px] border-2 border-finish bg-surface p-4 text-ink'
@@ -140,7 +142,7 @@ export function FormErrorSummary({
             </svg>
             <span>{title}</span>
           </p>
-          <ul className="mt-2 list-disc pl-5 text-sm text-ink">
+          <ul id={listId} className="mt-2 list-disc pl-5 text-sm text-ink">
             {errors.map((err, idx) => {
               const label = err.fieldId
                 ? (err.fieldLabel ?? fieldLabels?.[err.fieldId] ?? domLabels[err.fieldId])

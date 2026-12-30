@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { isDemoMode } from '@/env';
 import { Link } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import { routing } from '@/i18n/routing';
@@ -55,10 +56,12 @@ export default async function SignUpPage({
       </h1>
       <p className="mt-3 text-base text-muted">{t('intro')}</p>
 
-      <div className="mt-5 rounded-[6px] border border-rule bg-mist px-4 py-3 text-sm text-ink">
-        <p className="font-semibold text-ink">{t('demoNoticeTitle')}</p>
-        <p className="mt-1 text-muted">{t('demoNoticeBody')}</p>
-      </div>
+      {isDemoMode() ? (
+        <div className="mt-5 rounded-[6px] border border-rule bg-mist px-4 py-3 text-sm text-ink">
+          <p className="font-semibold text-ink">{t('demoNoticeTitle')}</p>
+          <p className="mt-1 text-muted">{t('demoNoticeBody')}</p>
+        </div>
+      ) : null}
 
       <SignUpForm nextPath={nextPath} />
 

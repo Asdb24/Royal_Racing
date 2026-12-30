@@ -77,7 +77,13 @@ export function OrderAddOnsSection({ order }: { order: AdminOrderDetail }) {
   );
 }
 
-export function OrderInvoicesSection({ order }: { order: AdminOrderDetail }) {
+export function OrderInvoicesSection({
+  order,
+  demoProtected = false,
+}: {
+  order: AdminOrderDetail;
+  demoProtected?: boolean;
+}) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.orderDetail');
 
@@ -96,13 +102,17 @@ export function OrderInvoicesSection({ order }: { order: AdminOrderDetail }) {
                 {inv.number} · {t(`invoiceKind.${inv.kind}` as 'invoiceKind.invoice')} ·{' '}
                 {formatMoney(inv.totalMinor, inv.currency, locale)}
               </span>
-              <a
-                href={`/api/invoices/${encodeURIComponent(inv.number)}?locale=${locale}`}
-                aria-label={`${t('downloadPdf')} ${inv.number}`}
-                className="inline-flex min-h-[44px] items-center font-medium text-ink underline hover:text-turf"
-              >
-                {t('downloadPdf')}
-              </a>
+              {demoProtected ? (
+                <span className="text-sm text-muted">{t('invoiceDemoProtected')}</span>
+              ) : (
+                <a
+                  href={`/api/invoices/${encodeURIComponent(inv.number)}?locale=${locale}`}
+                  aria-label={`${t('downloadPdf')} ${inv.number}`}
+                  className="inline-flex min-h-[44px] items-center font-medium text-ink underline hover:text-turf"
+                >
+                  {t('downloadPdf')}
+                </a>
+              )}
             </li>
           ))}
         </ul>
@@ -111,7 +121,13 @@ export function OrderInvoicesSection({ order }: { order: AdminOrderDetail }) {
   );
 }
 
-export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
+export function OrderRefundsSection({
+  order,
+  demoProtected = false,
+}: {
+  order: AdminOrderDetail;
+  demoProtected?: boolean;
+}) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.orderDetail');
   const tRecovery = useTranslations('admin.recovery');
@@ -133,7 +149,7 @@ export function OrderRefundsSection({ order }: { order: AdminOrderDetail }) {
                 </span>
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-sm text-muted">{tRecovery(`refundReasons.${ref.reason}` as 'refundReasons.admin')}</span>
-                  {ref.status === 'failed' ? (
+                  {ref.status === 'failed' && !demoProtected ? (
                     <Link
                       href={`/admin/recovery?refundId=${ref.id}#refund-${ref.id}`}
                       aria-label={`${t('openInRecovery')} #${ref.id}`}

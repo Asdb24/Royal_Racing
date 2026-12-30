@@ -58,7 +58,26 @@ export interface DeadJobsPageResult {
 
 const DEFAULT_DEAD_JOBS_PAGE_SIZE = 20;
 
-function deadJobsSelect(db: Db) {
+function isDead(demoOnly: boolean) {
+  return and(
+    isNull(outbox.doneAt),
+    gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS),
+    demoOnly
+      ? sql`EXISTS (
+          SELECT 1 FROM orders o
+          LEFT JOIN refunds r ON r.order_id = o.id
+          LEFT JOIN payments p ON p.order_id = o.id
+          WHERE o.is_demo AND (
+            o.id::text = ${outbox.payload}->>'orderId'
+            OR r.id::text = ${outbox.payload}->>'refundId'
+            OR p.id::text = ${outbox.payload}->>'paymentId'
+          )
+        )`
+      : undefined,
+  );
+}
+
+function deadJobsSelect(db: Db, demoOnly = false) {
   return db
     .select({
       id: outbox.id,
@@ -71,7 +90,7 @@ function deadJobsSelect(db: Db) {
       createdAt: outbox.createdAt,
     })
     .from(outbox)
-    .where(and(isNull(outbox.doneAt), gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS)))
+    .where(isDead(demoOnly))
     .orderBy(desc(outbox.createdAt), desc(outbox.id));
 }
 
@@ -79,23 +98,27 @@ export async function listDeadJobs(db: Db): Promise<DeadOutboxJob[]> {
   return deadJobsSelect(db);
 }
 
-export async function listDeadJobsPage(
-  db: Db,
-  opts: { page?: number; pageSize?: number } = {},
-): Promise<DeadJobsPageResult> {
-  const pageSize = Math.max(1, Math.min(Math.trunc(opts.pageSize ?? DEFAULT_DEAD_JOBS_PAGE_SIZE), 100));
-  const [countRow] = await db
+export async function countDeadJobs(db: Db, demoOnly = false): Promise<number> {
+  const [row] = await db
     .select({ total: sql<number>`count(*)::int` })
     .from(outbox)
-    .where(and(isNull(outbox.doneAt), gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS)));
-  const total = Number(countRow?.total ?? 0);
+    .where(isDead(demoOnly));
+  return Number(row?.total ?? 0);
+}
+
+export async function listDeadJobsPage(
+  db: Db,
+  opts: { page?: number; pageSize?: number; demoOnly?: boolean } = {},
+): Promise<DeadJobsPageResult> {
+  const pageSize = Math.max(1, Math.min(Math.trunc(opts.pageSize ?? DEFAULT_DEAD_JOBS_PAGE_SIZE), 100));
+  const total = await countDeadJobs(db, opts.demoOnly === true);
   if (total === 0) {
     return { items: [], total: 0, page: 1, pages: 1 };
   }
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const rawPage = opts.page ?? 1;
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
-  const items = await deadJobsSelect(db)
+  const items = await deadJobsSelect(db, opts.demoOnly === true)
     .limit(pageSize)
     .offset((page - 1) * pageSize);
   return { items, total, page, pages };

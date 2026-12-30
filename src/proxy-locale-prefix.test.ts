@@ -69,7 +69,8 @@ describe('proxy with the real next-intl middleware', () => {
     );
     const kept = (response.headers.get('x-middleware-override-headers') ?? '').split(',');
     expect(kept).toContain('accept');
-    expect(kept.filter((name) => name.startsWith('x-'))).toEqual([]);
+    // The request id is the server's own, for its logs.
+    expect(kept.filter((name) => name.startsWith('x-'))).toEqual(['x-request-id']);
     expect(response.headers.get('content-security-policy')).toContain("'nonce-");
   });
 });

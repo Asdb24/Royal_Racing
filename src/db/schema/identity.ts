@@ -2,13 +2,14 @@ import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
+  check,
   index,
   integer,
   pgTable,
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
-import { localeEnum, userRoleEnum } from './enums';
+import { demoKindEnum, localeEnum, userRoleEnum } from './enums';
 
 export const users = pgTable(
   'users',
@@ -20,6 +21,9 @@ export const users = pgTable(
     image: text(),
     role: userRoleEnum().notNull().default('customer'),
     locale: localeEnum().notNull().default('en'),
+    isDemo: boolean().notNull().default(false),
+    demoKind: demoKindEnum(),
+    demoExpiresAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -27,6 +31,13 @@ export const users = pgTable(
     index('users_verified_admins_idx')
       .on(table.id)
       .where(sql`${table.role} = 'admin' AND ${table.emailVerified} = true`),
+    index('users_demo_expires_idx')
+      .on(table.demoExpiresAt)
+      .where(sql`${table.isDemo} = true AND ${table.demoExpiresAt} IS NOT NULL`),
+    check(
+      'users_demo_consistency',
+      sql`(${table.isDemo} = false AND ${table.demoKind} IS NULL AND ${table.demoExpiresAt} IS NULL) OR (${table.isDemo} = true AND ${table.demoKind} IS NOT NULL AND ${table.demoExpiresAt} IS NOT NULL)`,
+    ),
   ],
 );
 

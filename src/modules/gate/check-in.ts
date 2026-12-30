@@ -155,7 +155,8 @@ async function runCheckInTx(
   const userIds = params.ref?.user_id ? [params.staffId, params.ref.user_id] : [params.staffId];
   const userMap = await lockUsers(tdb, userIds);
 
-  const authErr = checkStaff(userMap.get(params.staffId));
+  const staff = userMap.get(params.staffId);
+  const authErr = checkStaff(staff);
   if (authErr) throw new CheckInAuthRollback(authErr);
 
   const gateDay = dayMap.get(params.raceDayId);
@@ -167,6 +168,9 @@ async function runCheckInTx(
   const ticket = params.ref
     ? await lockAndLoadTicket(tdb, Number(params.ref.order_id), Number(params.ref.ticket_id))
     : undefined;
+  if (staff?.is_demo && ticket && !ticket.order_is_demo) {
+    throw new CheckInAuthRollback('FORBIDDEN');
+  }
 
   let effectiveScanId = params.scanId;
   if (params.scanId !== null) {

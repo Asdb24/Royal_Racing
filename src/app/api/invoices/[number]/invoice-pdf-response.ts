@@ -39,10 +39,14 @@ export async function handleInvoicePdfRequest(
     locale = parsed.data;
   }
 
-  const isAdmin = (await requireActor(deps.db, deps.viewer, 'admin')).ok;
+  const admin = await requireActor(deps.db, deps.viewer, 'admin');
   const invoice = await getInvoiceForViewer(deps.db, {
     number: context.number,
-    viewer: { id: deps.viewer.id, role: isAdmin ? 'admin' : 'customer' },
+    viewer: {
+      id: deps.viewer.id,
+      role: admin.ok ? 'admin' : 'customer',
+      isDemo: admin.ok ? admin.value.isDemo : deps.viewer.isDemo,
+    },
   });
   if (!invoice) return notFoundResponse();
 

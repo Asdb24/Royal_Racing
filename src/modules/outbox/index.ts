@@ -1,4 +1,5 @@
 export {
+  countDeadJobs,
   listDeadJobs,
   listDeadJobsPage,
   retryDeadJob,
@@ -12,6 +13,7 @@ export {
 } from './dead-jobs';
 export { enqueue } from './enqueue';
 export { cleanupImportPreviews } from './import-preview-cleanup';
+export { cleanupRateLimits } from './rate-limit-cleanup';
 export {
   expirePendingOrders,
   findCancelledRaceDaysNeedingRefund,

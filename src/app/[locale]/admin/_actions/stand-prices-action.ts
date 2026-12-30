@@ -14,6 +14,7 @@ import {
 } from '@/modules/admin';
 import {
   adminAuthError,
+  isAdminAuthError,
   parsePositiveInt,
   revalidateAdminPaths,
   revalidateRaceDayPages,
@@ -93,7 +94,7 @@ export async function updateStandPricesAction(
   const result = await updateStandPrices(db(), viewer, { raceDayId, expectedVersion, prices });
   if (!result.ok) {
     const { error } = result;
-    if (error === 'UNAUTHENTICATED' || error === 'FORBIDDEN') {
+    if (isAdminAuthError(error)) {
       return adminAuthError(prev, error, tShared, values);
     }
     if (typeof error !== 'string' && error.code === 'STALE') return staleError();

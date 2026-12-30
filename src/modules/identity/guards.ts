@@ -1,4 +1,5 @@
 export type Role = 'customer' | 'gate' | 'admin';
+export type DemoKind = 'customer' | 'gate' | 'admin';
 export type Locale = 'en' | 'ja' | 'vi';
 
 export type Result<T, E> =
@@ -12,6 +13,8 @@ export interface Viewer {
   emailVerified: boolean;
   role: Role;
   locale: Locale;
+  isDemo?: boolean;
+  demoKind?: DemoKind | null;
 }
 
 export function requireRole(

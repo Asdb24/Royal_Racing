@@ -96,11 +96,12 @@ function buildLatestSettingsValues(
 
 function mapSettingsError(
   prev: AdminActionState,
-  error: Exclude<Awaited<ReturnType<typeof updateSettings>>, { ok: true }>['error'],
+  error: Exclude<Awaited<ReturnType<typeof updateSettings>>, { ok: true }>['error'] | 'DEMO_READ_ONLY',
   rawValues: Record<string, string> | undefined,
   msgs: {
     unauthenticated: string;
     unauthorized: string;
+    demoReadOnly: string;
     stale: string;
     labels: Record<SettingsFieldKey, string>;
     byCode: (code: 'INVALID_INTEGER' | 'OUT_OF_RANGE' | 'PARTIAL_AFTER_FULL') => string;
@@ -112,6 +113,9 @@ function mapSettingsError(
   }
   if (error === 'FORBIDDEN') {
     return makeAdminError(prev, [{ message: msgs.unauthorized }], { values: rawValues });
+  }
+  if (error === 'DEMO_READ_ONLY') {
+    return makeAdminError(prev, [{ message: msgs.demoReadOnly }], { values: rawValues });
   }
   if (error.code === 'STALE') {
     return makeAdminError(prev, [{ message: msgs.stale }], {
@@ -172,6 +176,7 @@ export async function saveSettingsAction(
   const msgs = {
     unauthenticated: tShared('unauthenticated'),
     unauthorized: tShared('unauthorized'),
+    demoReadOnly: tShared('demoReadOnly'),
     stale: tShared('staleNotice'),
     labels,
     byCode: (code: 'INVALID_INTEGER' | 'OUT_OF_RANGE' | 'PARTIAL_AFTER_FULL') => t(`errors.${code}`),

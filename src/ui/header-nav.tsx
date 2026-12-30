@@ -5,7 +5,7 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 
 export interface NavItem {
-  href: '/season' | '/venues' | '/horses' | '/jockeys' | '/help';
+  href: '/season' | '/venues' | '/horses' | '/jockeys' | '/help' | '/demo';
   label: string;
   order: number;
 }

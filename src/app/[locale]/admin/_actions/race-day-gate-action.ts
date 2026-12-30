@@ -5,6 +5,7 @@ import { db } from '@/db/client';
 import { setRaceDayGateOpen } from '@/modules/admin';
 import {
   adminAuthError,
+  isAdminAuthError,
   parsePositiveInt,
   revalidateAdminPaths,
   revalidateRaceDayPages,
@@ -33,7 +34,7 @@ export async function toggleRaceDayGateAction(
 
   const result = await setRaceDayGateOpen(db(), viewer, { raceDayId, gateOpen });
   if (!result.ok) {
-    if (result.error === 'UNAUTHENTICATED' || result.error === 'FORBIDDEN') {
+    if (isAdminAuthError(result.error)) {
       return adminAuthError(prev, result.error, tShared);
     }
     return makeAdminError(prev, [{ message: t(`gateErrors.${result.error}`) }]);

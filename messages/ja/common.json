@@ -21,6 +21,7 @@
     "help": "ヘルプ",
     "signIn": "ログイン",
     "account": "アカウント",
+    "tryDemo": "デモを試す",
     "switchToEn": "English",
     "switchToJa": "日本語",
     "switchToVi": "Tiếng Việt"
@@ -191,5 +192,52 @@
       "label": "出典",
       "opensNewTab": "（新しいタブで開きます）"
     }
+  },
+  "demo": {
+    "metaTitle": "デモを試す | Royal Racing",
+    "metaDescription": "パスワード不要で役割を選び、Royal Racingのデモをすぐにお試しいただけます。",
+    "heading": "デモを試す",
+    "intro": "役割を選ぶとすぐにログインできます。パスワードは不要で、実際のチケット販売や課金はありません。",
+    "pickerHeading": "デモの役割を選ぶ",
+    "compactHeading": "パスワードなしで試す",
+    "compactIntro": "役割を選ぶだけでログインできます。",
+    "realSessionHeading": "現在、通常のアカウントでログインしています",
+    "realSessionBody": "{name}（{email}）としてログイン中です。デモを開始すると、このブラウザの現在のログインが仮のデモアカウントに切り替わります。",
+    "goToAccountLink": "マイアカウントへ戻る",
+    "confirmReplaceLabel": "現在のログインをデモセッションに切り替えることに同意する",
+    "demoSessionNote": "現在デモセッションでログイン中です。役割を選ぶと新しいデモセッションが始まり、今の仮確保や注文は引き継がれません。",
+    "roles": {
+      "customer": {
+        "label": "一般会員",
+        "description": "24時間限定の専用アカウントで、座席確保・決済・QRチケット・請求書を試せます。",
+        "cta": "一般会員として試す"
+      },
+      "gate": {
+        "label": "入場係",
+        "description": "改札画面を開き、受付中の開催日のチケットを読み取れます。",
+        "cta": "入場係として試す"
+      },
+      "admin": {
+        "label": "管理者",
+        "description": "開催日・料金・予約ルールを操作できます。競馬場・競走馬・騎手・CSV取込・権限は閲覧のみで、実際のお客様のメールと注文は保護されています。",
+        "cta": "管理者として試す"
+      }
+    },
+    "working": "ログイン中...",
+    "errorTitle": "デモを開始できませんでした",
+    "errors": {
+      "DEMO_MODE_DISABLED": "このサーバーではデモモードが無効になっています。",
+      "INVALID_ROLE": "表示されているデモの役割を選択してください。",
+      "INVALID_ORIGIN": "このサイト以外からのリクエストです。ページを再読み込みしてもう一度お試しください。",
+      "CONFIRM_REPLACE_REQUIRED": "現在のログインを切り替える前に、確認欄にチェックを入れてください。",
+      "RATE_LIMITED": "短時間に試行が集中しました。数分待ってからもう一度お試しください。",
+      "TOO_MANY_SESSIONS": "現在デモが混み合っています。少し時間をおいてお試しください。",
+      "TOO_MANY_SESSIONS_FOR_IP": "このネットワークからのデモセッションが上限に達しています。開いているデモタブからログアウトするか、既存のセッションを使うか、古いセッションの期限切れ後にお試しください。"
+    },
+    "accountSessionTitle": "デモセッション",
+    "accountSessionBody": "パスワードのない一時的なデモアカウントです。パスワード変更、ログイン中の端末の管理、アカウント削除は利用できません。",
+    "resetNoticeHeading": "デモデータが初期化されました",
+    "resetNoticeBody": "毎日の定期リセットで以前のデモ注文と仮確保が消去されました。開催日程からもう一度お試しください。",
+    "resetNoticeCta": "開催日程を見る"
   }
 }

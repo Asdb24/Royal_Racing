@@ -1,8 +1,9 @@
-import { isPgId } from '@/db/int4';
 import { inArray } from 'drizzle-orm';
 import type { Db } from '@/db/client';
+import { isPgId } from '@/db/int4';
 import { orders, refunds } from '@/db/schema';
 import { requireActor } from '@/modules/access';
+import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import {
   listDeadJobsPage,
@@ -18,6 +19,7 @@ import {
   type PaymentGatewayRegistry,
 } from '@/modules/payments';
 import { recordAudit } from '../audit';
+import { isDemoJob, isDemoRefund } from './demo-targets';
 import type { AdminRecoveryError } from './types';
 
 export interface RecoveryPageMeta {
@@ -103,11 +105,12 @@ export async function getAdminRecoveryData(
 ): Promise<Result<AdminRecoveryData, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
+  const demoOnly = auth.value.isDemo === true;
 
   let refundPage = opts.refundPage;
   let highlightedRefundId: number | null = null;
   if (opts.refundId !== undefined && Number.isInteger(opts.refundId) && opts.refundId > 0) {
-    const foundPage = await findFailedRefundPage(db, opts.refundId, opts.pageSize);
+    const foundPage = await findFailedRefundPage(db, opts.refundId, opts.pageSize, demoOnly);
     if (foundPage !== null) {
       highlightedRefundId = opts.refundId;
       if (refundPage === undefined) refundPage = foundPage;
@@ -115,8 +118,8 @@ export async function getAdminRecoveryData(
   }
 
   const [refundsRes, jobsRes] = await Promise.all([
-    listFailedRefundsPage(db, { page: refundPage, pageSize: opts.pageSize }),
-    listDeadJobsPage(db, { page: opts.jobPage, pageSize: opts.pageSize }),
+    listFailedRefundsPage(db, { page: refundPage, pageSize: opts.pageSize, demoOnly }),
+    listDeadJobsPage(db, { page: opts.jobPage, pageSize: opts.pageSize, demoOnly }),
   ]);
   const deadJobOrderCodes = await resolveDeadJobOrderCodes(db, jobsRes.items);
   return {
@@ -138,6 +141,15 @@ export async function adminRetryFailedRefund(
   refundId: number,
   gateways: PaymentGatewayRegistry,
 ): Promise<Result<{ refundId: number; attempt: number }, AdminRecoveryError>> {
+  const auth = await requireActor(db, actor, 'admin');
+  if (!auth.ok) return auth;
+  if (auth.value.isDemo === true) {
+    const targetIsDemo = await isDemoRefund(db, refundId);
+    if (checkDemoAdminAction(auth.value, 'retryFailedRefundAction', { targetIsDemo }) !== 'ALLOW') {
+      return { ok: false, error: 'DEMO_READ_ONLY' };
+    }
+  }
+
   const res = await retryFailedRefund(db, actor, refundId, gateways, {
     onChangeTx: (tdb, change) =>
       recordAudit(tdb, {
@@ -159,6 +171,15 @@ export async function adminRetryDeadJob(
   jobId: number,
   gateways: PaymentGatewayRegistry,
 ): Promise<Result<{ id: number; kind: OutboxKind }, AdminRecoveryError>> {
+  const auth = await requireActor(db, actor, 'admin');
+  if (!auth.ok) return auth;
+  if (auth.value.isDemo === true) {
+    const targetIsDemo = await isDemoJob(db, jobId);
+    if (checkDemoAdminAction(auth.value, 'retryDeadJobAction', { targetIsDemo }) !== 'ALLOW') {
+      return { ok: false, error: 'DEMO_READ_ONLY' };
+    }
+  }
+
   return retryDeadJob(db, actor, jobId, gateways, {
     onChangeTx: (tdb, change) =>
       recordAudit(tdb, {

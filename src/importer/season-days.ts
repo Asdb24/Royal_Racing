@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
+import { DEFAULT_RACE_DAY_STATUS } from '@/lib/baseline-defaults';
 import { loadDefaultRefundPolicy, resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
 import type { RefundPolicy } from '@/modules/tickets';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
@@ -102,7 +103,7 @@ function buildRaceDayValues(agg: RaceDayAggregate, refundPolicy: RefundPolicy) {
     onDate: agg.onDate,
     firstRaceAt: firstRaceAtExpr,
     timeEstimated: true,
-    status: 'on_sale' as const,
+    status: DEFAULT_RACE_DAY_STATUS,
     dateStatus: resolveRaceDayDateStatus(agg.dateStatuses),
     refundPolicy,
   };

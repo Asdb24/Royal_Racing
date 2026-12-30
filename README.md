@@ -2,35 +2,63 @@
 
 Horse racing ticketing web application covering major US and Japanese race days. This is a portfolio demo: no real tickets are sold, payments run in test mode only, and the project is not affiliated with any race organiser.
 
-The application is being rebuilt from scratch. The archived coursework version is tagged `v1-coursework`.
+The archived coursework version is tagged `v1-coursework`.
 
 - [Design specification](docs/superpowers/specs/2026-12-28-royal-racing-rebuild-design.md)
 - [Implementation roadmap](docs/superpowers/plans/2026-12-28-royal-racing-roadmap.md)
+- [Deployment guide (Docker)](docs/DEPLOY.md)
 
 ## What it does
 
-- Race days, racecourses, horses and jockeys of the United States and Japan, in English, Japanese and Vietnamese.
-- Tickets from start to finish in test mode: choose a stand and seats, hold them for ten minutes, pay on the built-in test gateway, and get tickets with signed QR codes, calendar files and a PDF invoice in the language of the page.
-- Self-service cancellation with refunds, and an admin area for race days, prices, booking rules, roles and an audit log.
+- **Race catalogue and history:** Browse US and Japanese race days, racecourses, timelines with required source URLs, horses, and jockeys in three languages (`en` at `/`, `ja` at `/ja`, `vi` at `/vi`). No auto-redirect by browser language.
+- **Home race simulation:** Deterministic, seeded oval race simulation rendered with canvas and synced stand links, with pause and reduced-motion support.
+- **Seating and holds:** Stand filtering, side-by-side seat views, reserved seats and general admission backed by one `seats` table, best-seats finder, and timed seat holds with extensions and per-day ticket limits.
+- **Payments, tickets, and invoices:** Payment gateway interface with a built-in simulator and optional Stripe test mode, webhook-driven settlement, signed QR tickets, `.ics` calendar downloads, tax-inclusive PDF invoices and adjustments in the viewer's language, and self-service cancellations.
+- **Admin and gate scanning:** Race-day status transitions, stand pricing, booking rules, role assignment, append-only audit log, failed-refund and dead-job recovery queues, race-day cancellation, and a mobile gate scanner.
+- **Optional demo mode (`DEMO_MODE=true`):** Off by default. When enabled, `/demo` offers passwordless sign-in for Customer (isolated 24-hour `.invalid` accounts), Gate staff, and Admin. A demo admin can change race-day status, gate check-in toggle, stand prices, booking rules, and demo orders, or cancel race days with no active real customer orders. Racecourses, historical events, horses, jockeys, CSV imports, and account roles are view-only (write attempts return `DEMO_READ_ONLY`). Real customer emails are masked in admin queries and search, real orders remain viewable without refunds or invoice PDF downloads, and real recovery items are hidden. A nightly reset job runs through `/api/internal/jobs/demo-reset`.
+- **Operations and SEO:** Structured single-line JSON logs with request IDs and field redaction, `/api/health` (liveness) and `/api/ready` (database, migration count, dead outbox jobs), `sitemap.xml`, `robots.txt`, and a dynamic Open Graph image. Private, account, checkout, orders, pay, tickets, invoice verification, race-day booking (`/race-days`), admin, gate, and demo routes emit `noindex`; `robots.txt` disallows them and `sitemap.xml` omits them.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  Browser["Browser (EN / JA / VI)"] --> Proxy["src/proxy.ts (locale, CSP nonce, x-request-id, noindex)"]
+  Proxy --> App["Next.js 16 App Router & API Routes"]
+  App --> Modules["Domain modules (src/modules/*)"]
+  Modules --> DB["PostgreSQL 18 (Drizzle ORM + SQL migrations)"]
+  Modules --> Mail["SMTP / Mailpit (.invalid guard)"]
+  Modules --> Pay["Stripe test mode / Simulator"]
+  Jobs["jobs container (scripts/jobs-scheduler.mjs)"] -->|"POST /api/internal/jobs"| App
+  Jobs -->|"POST /api/internal/jobs/demo-reset (DEMO_MODE=true)"| App
+```
+
+ESLint enforces module boundaries: code under `src/modules/` cannot import React, Next.js, `next-intl`, `@/app/*`, or `@/ui/*`, and files outside `src/modules/` import modules only through their barrel file (`@/modules/<name>`).
+
+## Hard problems solved and tests
+
+| Problem | Approach | Test proof |
+| --- | --- | --- |
+| Concurrent seat holds and deadlocks | Unique `seat_claims` constraint, canonical lock ordering (`race_days` -> `users` -> `orders` -> `payments` -> `seats`), advisory locks | [hold-concurrency.pg.test.ts](src/modules/booking/hold-concurrency.pg.test.ts), [hold.pg.test.ts](src/modules/booking/hold.pg.test.ts), [deadlock.pg.test.ts](src/modules/payments/deadlock.pg.test.ts) |
+| Duplicate webhooks and late payments | Idempotent `payment_events` key, transaction settlement, automatic reclaim or refund when payment arrives after hold expiry | [settle.pg.test.ts](src/modules/payments/settle.pg.test.ts), [settle-late.pg.test.ts](src/modules/payments/settle-late.pg.test.ts), [chaos.pg.test.ts](src/modules/payments/chaos.pg.test.ts) |
+| Idempotent race-day cancellations and refunds | Per-order refund keys and outbox retry queues so repeated runs do not double-refund | [cancel.pg.test.ts](src/modules/tickets/cancel.pg.test.ts), [cancel-race-day-state.pg.test.ts](src/modules/tickets/cancel-race-day-state.pg.test.ts), [cancel-race-day-used.pg.test.ts](src/modules/payments/cancel-race-day-used.pg.test.ts), [outbox.pg.test.ts](src/modules/outbox/outbox.pg.test.ts) |
+| Concurrent gate check-ins | Partial unique index admitting each ticket once even under parallel scans | [concurrency.pg.test.ts](src/modules/gate/concurrency.pg.test.ts), [check-in.test.ts](src/modules/gate/check-in.test.ts) |
+| Gapless immutable invoices in three languages | `invoice_counters` table, DB immutability trigger, tax-inclusive integer arithmetic, snapshot-based PDF rendering | [numbering.pg.test.ts](src/modules/invoicing/numbering.pg.test.ts), [tax.test.ts](src/modules/invoicing/tax.test.ts), [render.test.ts](src/modules/invoicing/pdf/render.test.ts), [schema-demo.test.ts](src/db/schema-demo.test.ts) |
+| Fair seeded race simulation | Lane/overtaking kinematics with no gate-position bias | [fairness.test.ts](src/race-sim/fairness.test.ts) |
+| Demo isolation and admin restrictions | Data-flagged `is_demo` users/orders, `.invalid` mail suppression, default-deny admin action policy, locked nightly reset that skips active checkouts | [sign-in.test.ts](src/modules/demo/sign-in.test.ts), [reset-disabled.test.ts](src/modules/demo/reset-disabled.test.ts), [reset.test.ts](src/modules/demo/reset.test.ts), [admin-actions-matrix.test.ts](src/app/[locale]/demo/admin-actions-matrix.test.ts), [demo.pg.test.ts](src/modules/demo/demo.pg.test.ts) |
+| Log redaction and SEO safety | Recursive key/pattern scrubbing in JSON logs, private pages kept out of search engines | [logger.test.ts](src/lib/logger.test.ts), [guard.test.ts](src/modules/mail/guard.test.ts), [sitemap.test.ts](src/lib/seo/sitemap.test.ts), [robots.test.ts](src/lib/seo/robots.test.ts) |
 
 ## Quick start with Docker
 
-Requires Docker Engine / Docker Compose and Node.js >= 24 (to generate `.env`).
+Requires Docker Engine / Docker Compose and Node.js >= 24 (to generate `.env` with random secrets).
 
 ```bash
 npm run setup:env
 docker compose up -d --build --wait
 ```
 
-`npm run setup:env` copies `.env.example` to `.env` with four fresh random secrets, without overwriting an existing `.env` or printing them. Docker Compose refuses to start if one of them is unset.
+Open `http://localhost:3000` (Japanese at `/ja`, Vietnamese at `/vi`). Health checks: `/api/health` and `/api/ready`. Captured emails: Mailpit at `http://127.0.0.1:8025`.
 
-Open `http://localhost:3000` (Japanese at `/ja`, Vietnamese at `/vi`; the app never auto-redirects based on browser language). Health check: `http://localhost:3000/api/health`. Verification and password-reset emails are captured by Mailpit at `http://127.0.0.1:8025`.
-
-There are no built-in accounts. Sign up on the site and open the verification email in Mailpit. To make that account an administrator, run this with `DATABASE_URL` set to the same database (Docker publishes it on port 5433):
-
-```bash
-npm run admin:grant -- you@example.com
-```
+To try the passwordless demo locally, set `DEMO_MODE=true` in `.env`, run `docker compose up -d app jobs` so both read it, then open `http://localhost:3000/demo`.
 
 Stop services:
 
@@ -40,86 +68,27 @@ docker compose stop
 
 ## Local development
 
-Requires Node.js >= 24 (Node 26 recommended) and PostgreSQL (provided via Docker on port **5433** to avoid colliding with a host server on 5432).
+Requires Node.js >= 24 and PostgreSQL (Docker maps it to port **5433** to avoid colliding with a host server on 5432).
 
-1. Install dependencies:
+```bash
+npm ci
+npm run setup:env
+docker compose up -d --wait db mailpit
+npm run db:setup
+npm run dev
+```
 
-   ```bash
-   npm ci
-   ```
-
-2. Create `.env` with random secrets (`.env.example` leaves them blank on purpose; `setup:env` never overwrites an existing `.env`):
-
-   ```bash
-   npm run setup:env
-   ```
-
-3. Start PostgreSQL and Mailpit, create the tables and load the race data (safe to run again), then start the development server:
-
-   ```bash
-   docker compose up -d --wait db mailpit
-   npm run db:setup
-   npm run dev
-   ```
-
-When running the Next.js standalone bundle directly (`node .next/standalone/server.js`) outside Docker, set `HOSTNAME=0.0.0.0` (or run `node scripts/start-standalone.mjs`). Using `HOSTNAME=127.0.0.1` can trigger a redirect loop on `/` with `next-intl`.
-
-On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
-
-### Known Next.js HTTP normalization limitation
-
-`skipTrailingSlashRedirect: true` lets `src/proxy.ts` handle trailing slashes, malformed percent-encoding (`400`), and single-hop `/en/` redirects (`308`) with full security headers. However, Next.js 16 still emits a pre-proxy `308` redirect (without custom headers from `proxy.ts` or `next.config.ts headers()`) for raw repeated-slash or backslash paths such as `//evil.com`, `/\evil.com`, `/en//evil.com`, and `/glossary//sub`. These redirects stay strictly same-origin; if custom security headers are also required on them, apply them at a reverse proxy or CDN in front of Next.js.
-
-## Environment variables
-
-All required variables are validated at runtime in `src/env.ts` on server startup. If any is missing or invalid (including placeholder `AUTH_SECRET` values or malformed `TRUSTED_PROXIES` entries), the server logs the variable name and exits with code `1`. `npm run build` succeeds without these variables set. Database CLI commands (`db:migrate`, `data:import`, `data:check`, `data:project`) only require `DATABASE_URL`.
-
-| Variable | Required | Description | Example |
-| --- | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection URL (`postgres://` or `postgresql://`). | `postgres://royal:royal@localhost:5433/royal` |
-| `SITE_URL` | Yes | Public origin (`http://` or `https://`, no path, credentials, query, or hash) used at runtime for canonical, `hreflang`, and auth callback URLs. | `http://localhost:3000` |
-| `AUTH_SECRET` | Yes | Random session signing secret (at least 32 characters; old placeholder values are rejected). Generate with `npm run setup:env`. | *(generated by `npm run setup:env`)* |
-| `TICKET_SECRET` | Yes | Signs ticket QR codes and invoice links. Same rules as `AUTH_SECRET`. | *(generated)* |
-| `PAYMENT_SIMULATOR_SECRET` | Yes | Signs the messages of the built-in test gateway. | *(generated)* |
-| `JOBS_SECRET` | Yes | Bearer token for `POST /api/internal/jobs`, which releases expired holds and sends pending mail and refunds. Call it every minute from a scheduler. | *(generated)* |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | No | Stripe test mode. Set both or neither; live keys are rejected at startup. | `sk_test_...`, `whsec_...` |
-| `REVALIDATE_SECRET` | No | Bearer token for `POST /api/internal/revalidate`, to refresh pages after an import. | *(random value)* |
-| `SMTP_URL` | Yes | SMTP server URL (`smtp://` or `smtps://`). | `smtp://127.0.0.1:1025` |
-| `MAIL_FROM` | Yes | Sender address for verification and password-reset emails. | `Royal Racing <noreply@royal-racing.example>` |
-| `TRUSTED_PROXIES` | No | Comma-separated IPv4/IPv6 addresses or CIDR ranges allowed to supply `x-forwarded-for`. | `127.0.0.1, 10.0.0.0/8` |
+When running the standalone bundle directly outside Docker, set `HOSTNAME=0.0.0.0` (or run `node scripts/start-standalone.mjs`). On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
 
 ## Checks and local CI
 
-- `npm run typecheck` — TypeScript strict type checking (`tsc --noEmit`).
-- `npm run lint` — ESLint checks, module boundaries, and file/function length limits.
-- `npm test` — Unit tests with Vitest.
-- `npm run build` — Production standalone build (runs cleanly without `.env` or a database).
-- `npm run e2e` — Playwright end-to-end, motion, security-header, and WCAG 2.2 AAA checks (port 3100).
-- `npm run ci` — Runs the full local pipeline (`typecheck`, `lint`, and `test` in parallel; `build` without `DATABASE_URL` or `SITE_URL`; PostgreSQL in Docker with the race data imported; `test:pg` in a separate database; then `e2e`, with the frame-timing tests alone at the end) and prints a summary table with timings.
-
-The GitHub Actions workflow `.github/workflows/ci.yml` is manual-only (`workflow_dispatch`) and delegates to `npm run ci`.
-
-## Directory structure
-
-```text
-.
-├── docs/                  Design specifications and phase plans
-├── e2e/                   Playwright suites split by topic (layout, i18n, motion, AAA, security, shell)
-├── messages/              Locale catalogs, one file per area in en/, ja/ and vi/
-├── scripts/               Local CI runner, setup and admin commands
-└── src/
-    ├── app/               Next.js App Router pages, root layout, fonts, API health route, split CSS
-    ├── db/                Drizzle database client, schema, and health check
-    ├── i18n/              next-intl routing, navigation, metadata, and kanji ruby parser
-    ├── importer/          Loads and checks the race data in data/
-    ├── modules/           Booking, payments, tickets, invoices, mail, accounts and admin rules
-    ├── security/          CSP and HTTP security header builders
-    ├── ui/                Shared layout, navigation, display preference, logo, and transition components
-    ├── env.ts             Runtime environment validation
-    ├── instrumentation.ts Server startup hook
-    ├── proxy.ts           Locale routing, /en 308 redirect, per-request CSP nonce, internal headers
-    └── startup.ts         Fail-fast startup validation helper
-```
+- `npm run typecheck`: TypeScript strict check (`tsc --noEmit`).
+- `npm run lint`: ESLint checks, module boundaries, and file/function length limits.
+- `npm test`: Vitest unit and PGlite tests.
+- `npm run test:pg`: Real PostgreSQL concurrency and migration upgrade tests (requires `TEST_DATABASE_URL`).
+- `npm run build`: Production standalone build (succeeds without `.env` or a database).
+- `npm run e2e`: Playwright browser tests (port 3100).
+- `npm run ci`: Runs the full pipeline locally and prints a timed summary table.
 
 ## Credits
 

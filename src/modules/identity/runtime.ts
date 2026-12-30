@@ -74,7 +74,22 @@ export async function getViewer(
     emailVerified: boolean;
     role?: unknown;
     locale?: unknown;
+    isDemo?: unknown;
+    demoKind?: unknown;
+    demoExpiresAt?: unknown;
   };
+  const isDemo = user.isDemo === true;
+  if (isDemo) {
+    if (!user.demoExpiresAt) return null;
+    const expiresMs = new Date(user.demoExpiresAt as Date | string).getTime();
+    if (!Number.isFinite(expiresMs) || expiresMs <= Date.now()) {
+      return null;
+    }
+  }
+  const demoKind =
+    user.demoKind === 'customer' || user.demoKind === 'gate' || user.demoKind === 'admin'
+      ? user.demoKind
+      : null;
   return {
     id: user.id,
     name: user.name,
@@ -82,5 +97,7 @@ export async function getViewer(
     emailVerified: user.emailVerified,
     role: normalizeRole(user.role),
     locale: normalizeLocale(user.locale),
+    isDemo,
+    demoKind,
   };
 }

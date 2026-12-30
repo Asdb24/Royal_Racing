@@ -10,7 +10,7 @@ const AUTH_LOOP_PATHS = new Set([
   '/reset',
 ]);
 
-function stripLocale(pathname: string): string {
+export function stripLocale(pathname: string): string {
   const lower = pathname.toLowerCase();
   for (const loc of routing.locales) {
     const prefix = `/${loc.toLowerCase()}`;

@@ -17,6 +17,8 @@
       "change": "Đổi ca trực",
       "emptyTitle": "Hiện chưa có cổng nào mở",
       "emptyBody": "Hãy nhờ quản trị viên mở cổng cho ngày đua trước khi đón khách.",
+      "emptyDemoBody": "Trong bản dùng thử này, bạn có thể tự mở cổng. Hãy vào với vai quản trị viên, chọn một ngày đua rồi bấm “Mở cổng soát vé”. Sau đó quay lại trang dùng thử để vào vai soát vé.",
+      "emptyDemoLink": "Vào vai quản trị viên để mở cổng",
       "closedWarning": "Cổng của ngày đua này hiện không mở. Vui lòng chọn ngày đua đang mở."
     },
     "stats": {

@@ -6,7 +6,7 @@ const MIN_FONT_PX = 16;
 const MIN_TARGET_PX = 44;
 
 /** A button that has just become usable is still changing colour, and axe would measure the colour in between. */
-async function waitForSettledColours(page: Page): Promise<void> {
+export async function waitForSettledColours(page: Page): Promise<void> {
   await page.waitForFunction(() =>
     document.getAnimations().every(
       (animation) =>

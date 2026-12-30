@@ -10,7 +10,13 @@ import { previewCancelRaceDay } from '@/modules/admin';
 import { AdminProperName } from '@/ui/admin/admin-proper-name';
 import { CancelRaceDayForm } from '@/ui/admin/cancel-race-day-form';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
-import { buildAdminMetadata, requireAdminPage } from '../../../admin-page-data';
+import { DemoReadOnlyNotice } from '@/ui/demo';
+import {
+  buildAdminMetadata,
+  hasActiveRealOrdersForRaceDay,
+  isDemoAdminViewer,
+  requireAdminPage,
+} from '../../../admin-page-data';
 
 export async function generateMetadata({
   params,
@@ -40,6 +46,8 @@ export default async function AdminCancelRaceDayPage({
   }
 
   const preview = result.value;
+  const demoBlocked =
+    isDemoAdminViewer(viewer) && (await hasActiveRealOrdersForRaceDay(preview.raceDay.id));
   const t = await getTranslations({ locale, namespace: 'admin.cancelRaceDay' });
 
   return (
@@ -70,16 +78,20 @@ export default async function AdminCancelRaceDayPage({
         <p className="rr-prose text-base text-muted">{t('intro')}</p>
       </header>
 
-      <ImpactNotice
-        what={t('impactWhat')}
-        who={t('impactWho')}
-        orders={t('impactOrders', {
-          pending: preview.pendingOrders,
-          refundable: preview.refundableOrders,
-        })}
-      />
+      {demoBlocked ? (
+        <DemoReadOnlyNotice locale={locale} scope="cancelRaceDay" />
+      ) : (
+        <ImpactNotice
+          what={t('impactWhat')}
+          who={t('impactWho')}
+          orders={t('impactOrders', {
+            pending: preview.pendingOrders,
+            refundable: preview.refundableOrders,
+          })}
+        />
+      )}
 
-      <CancelRaceDayForm preview={preview} />
+      <CancelRaceDayForm preview={preview} demoBlocked={demoBlocked} />
     </div>
   );
 }

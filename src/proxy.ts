@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { normalizePath } from './i18n/paths';
 import { routing, type Locale } from './i18n/routing';
 import { entityExistsForPath } from './lib/entity-exists';
+import { getRequestId } from './lib/logger';
 import { buildCspHeader, buildSecurityHeaders } from './security/headers';
 
 const intlMiddleware = createMiddleware(routing);
@@ -62,16 +63,28 @@ const PRIVATE_SECTIONS = [
   '/pay',
   '/tickets',
   '/invoices/verify',
+  '/demo',
 ] as const;
 
+function decodeNormalizedPath(pathname: string): string {
+  try {
+    return normalizePath(decodeURIComponent(pathname));
+  } catch {
+    return normalizePath(pathname);
+  }
+}
+
 function isInSection(normalizedPath: string | undefined, section: string): boolean {
-  return normalizedPath === section || normalizedPath?.startsWith(`${section}/`) === true;
+  if (!normalizedPath) return false;
+  const decoded = decodeNormalizedPath(normalizedPath);
+  return decoded === section || decoded.startsWith(`${section}/`);
 }
 
 function applySecurityHeaders(
   response: NextResponse,
   nonce?: string,
   normalizedPath?: string,
+  requestId?: string,
 ): NextResponse {
   const isDev = process.env.NODE_ENV === 'development';
   const isHttps = process.env.SITE_URL?.trim().toLowerCase().startsWith('https://') ?? false;
@@ -81,6 +94,9 @@ function applySecurityHeaders(
   }
   if (isDev || !isHttps) {
     response.headers.delete('Strict-Transport-Security');
+  }
+  if (requestId) {
+    response.headers.set('x-request-id', requestId);
   }
   if (PRIVATE_SECTIONS.some((section) => isInSection(normalizedPath, section))) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -102,35 +118,55 @@ function hasMalformedPercentEncoding(pathname: string): boolean {
   }
 }
 
-function safeRedirect(request: NextRequest, targetPath: string, nonce: string): NextResponse {
+function safeRedirect(
+  request: NextRequest,
+  targetPath: string,
+  nonce: string,
+  requestId: string,
+): NextResponse {
   const target = new URL(`${targetPath}${request.nextUrl.search}`, request.nextUrl.origin);
   if (target.origin !== request.nextUrl.origin) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL('/', request.nextUrl.origin), 308),
       nonce,
+      undefined,
+      requestId,
     );
   }
-  return applySecurityHeaders(NextResponse.redirect(target, 308), nonce, stripLocalePrefix(targetPath));
+  return applySecurityHeaders(
+    NextResponse.redirect(target, 308),
+    nonce,
+    stripLocalePrefix(targetPath),
+    requestId,
+  );
+}
+
+function refuseMalformedPath(nonce: string, requestId: string): NextResponse {
+  const response = new NextResponse('Bad Request', {
+    status: 400,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+  return applySecurityHeaders(response, nonce, undefined, requestId);
+}
+
+function passApiRequest(request: NextRequest, nonce: string, requestId: string): NextResponse {
+  const headers = new Headers(request.headers);
+  for (const name of INTERNAL_REQUEST_HEADERS) headers.delete(name);
+  headers.set('x-request-id', requestId);
+  return applySecurityHeaders(NextResponse.next({ request: { headers } }), nonce, undefined, requestId);
 }
 
 export default async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const requestId = getRequestId(request.headers);
 
   if (hasMalformedPercentEncoding(pathname)) {
-    return applySecurityHeaders(
-      new NextResponse('Bad Request', {
-        status: 400,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      }),
-      nonce,
-    );
+    return refuseMalformedPath(nonce, requestId);
   }
 
   if (pathname === '/api' || pathname.startsWith('/api/')) {
-    const headers = new Headers(request.headers);
-    for (const name of INTERNAL_REQUEST_HEADERS) headers.delete(name);
-    return applySecurityHeaders(NextResponse.next({ request: { headers } }), nonce);
+    return passApiRequest(request, nonce, requestId);
   }
 
   const defaultPrefix = `/${routing.defaultLocale.toLowerCase()}`;
@@ -139,18 +175,19 @@ export default async function proxy(request: NextRequest) {
     const stripped = normalizePath(
       lowerPath === defaultPrefix ? '/' : pathname.slice(defaultPrefix.length),
     );
-    return safeRedirect(request, stripped, nonce);
+    return safeRedirect(request, stripped, nonce, requestId);
   }
 
   const canonicalPath = normalizePath(lowercaseLocalePrefix(pathname) ?? pathname);
   if (pathname !== canonicalPath) {
-    return safeRedirect(request, canonicalPath, nonce);
+    return safeRedirect(request, canonicalPath, nonce, requestId);
   }
 
   const isDev = process.env.NODE_ENV === 'development';
   const strippedPathname = stripLocalePrefix(pathname);
   request.headers.delete('x-next-intl-locale');
   request.headers.set('Content-Security-Policy', buildCspHeader({ nonce, isDev }));
+  request.headers.set('x-request-id', requestId);
   request.headers.set('x-rr-pathname', strippedPathname);
   request.headers.set('x-rr-search', search.startsWith('?') ? search.slice(1) : search);
   request.headers.set('x-rr-locale', resolveLocaleFromPath(pathname));
@@ -163,6 +200,7 @@ export default async function proxy(request: NextRequest) {
       }),
       nonce,
       strippedPathname,
+      requestId,
     );
   }
 
@@ -173,11 +211,14 @@ export default async function proxy(request: NextRequest) {
       NextResponse.next({ request: { headers: request.headers } }),
       nonce,
       strippedPathname,
+      requestId,
     );
   }
-  return applySecurityHeaders(response, nonce, strippedPathname);
+  return applySecurityHeaders(response, nonce, strippedPathname, requestId);
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon\\.ico).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|opengraph-image|twitter-image).*)',
+  ],
 };

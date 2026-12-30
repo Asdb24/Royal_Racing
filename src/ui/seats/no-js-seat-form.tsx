@@ -104,7 +104,7 @@ export function NoJsSeatForm({
                 return (
                   <label
                     key={seat.id}
-                    className="inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-[6px] border border-rule bg-paper px-2.5 text-base text-ink"
+                    className="inline-flex min-h-[44px] min-w-0 items-center gap-2 rounded-[6px] border border-field bg-paper px-2.5 text-base text-ink"
                   >
                     <input type="checkbox" name="seatId" value={String(seat.id)} className="h-5 w-5 shrink-0" />
                     <span className="break-words">{code}</span>

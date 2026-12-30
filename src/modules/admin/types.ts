@@ -37,6 +37,7 @@ export type SettingsFieldErrorCode =
 export type UpdateSettingsError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | { code: 'STALE' }
   | { code: 'INVALID'; fields: Partial<Record<SettingsFieldKey, SettingsFieldErrorCode>> };
 
@@ -90,6 +91,7 @@ export interface AdminUserListResult {
 export type ChangeRoleError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | 'NOT_FOUND'
   | 'INVALID_ROLE'
   | 'UNVERIFIED_USER'
@@ -203,6 +205,7 @@ export type MoneyParseError = 'FORMAT' | 'TOO_PRECISE' | 'OUT_OF_RANGE';
 export type ChangeStatusError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | 'NOT_FOUND'
   | 'INVALID_TRANSITION'
   | 'STALE_STATUS'
@@ -214,12 +217,14 @@ export type ChangeStatusError =
 export type GateOpenError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | 'NOT_FOUND'
   | 'GATE_NOT_ALLOWED';
 
 export type UpdatePricesError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'DEMO_READ_ONLY'
   | 'NOT_FOUND'
   | 'LOCKED_STATUS'
   | { code: 'STALE' }

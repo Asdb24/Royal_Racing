@@ -1,4 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer';
+import { logEvent } from '@/lib/logger';
+import { isSuppressedDemoEmail } from './guard';
 import type { Mailer, MailMessage } from './templates';
 
 export interface SmtpMailerConfig {
@@ -25,9 +27,13 @@ function getTransporter(smtpUrl: string): Transporter {
 }
 
 export function createSmtpMailer(config: SmtpMailerConfig): Mailer {
-  const transporter = getTransporter(config.smtpUrl);
   return {
     async send(mail: MailMessage): Promise<void> {
+      if (isSuppressedDemoEmail(mail.to)) {
+        logEvent('info', 'mail.suppressed_invalid', { suppressed: true });
+        return;
+      }
+      const transporter = getTransporter(config.smtpUrl);
       await transporter.sendMail({
         from: config.from,
         to: mail.to,

@@ -15,6 +15,7 @@ import { readVenues, writeVenues } from '@/importer/venues';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
+import { requireAdminFor } from '../demo-guard';
 import type { Country } from '../types';
 import { clampPage, computeChangedFields } from './diff';
 import {
@@ -87,7 +88,7 @@ export async function createAdminVenue(
   actor: Viewer | null,
   input: VenueRawInput,
 ): Promise<Result<AdminVenueRow, ContentMutationError<AdminVenueRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'createVenueAction');
   if (!preAuth.ok) return preAuth;
   const parsed = venueRowSchema.safeParse(input);
   if (!parsed.success) {
@@ -226,7 +227,7 @@ export async function updateAdminVenue(
   actor: Viewer | null,
   params: { id: number; expectedVersion: number; input: VenueRawInput },
 ): Promise<Result<AdminVenueRow, ContentMutationError<AdminVenueRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'updateVenueAction');
   if (!preAuth.ok) return preAuth;
   if (!isPgId(params.id)) return { ok: false, error: 'NOT_FOUND' };
   try {

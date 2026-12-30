@@ -68,7 +68,7 @@ export function StandCompare({
                 type="button"
                 aria-label={formatLabel(labels.compare.removeCompare, { stand: stand.name })}
                 onClick={() => onRemoveCompare(stand.code)}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-rule px-2 text-base text-ink hover:bg-mist"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-field px-2 text-base text-ink hover:bg-mist"
               >
                 ×
               </button>

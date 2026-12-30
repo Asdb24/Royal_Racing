@@ -1,6 +1,7 @@
 import { isPgId } from '@/db/int4';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { refundOrder, selectSettlingPayment } from '@/modules/payments';
 import { lockBuyerAndVerifyActor, requireActor } from '@/modules/access';
@@ -93,9 +94,9 @@ async function runAdminRefundTx(
   input: { orderId: number; expectedAmountMinor: number; note: string },
 ): Promise<AdminRefundOrderResult> {
   const ref = (
-    await queryRows<{ race_day_id: number; user_id: string | null }>(
+    await queryRows<{ race_day_id: number; user_id: string | null; is_demo: boolean }>(
       tdb,
-      sql`SELECT race_day_id, user_id FROM orders WHERE id = ${input.orderId}`,
+      sql`SELECT race_day_id, user_id, is_demo FROM orders WHERE id = ${input.orderId}`,
     )
   )[0];
   if (ref) {
@@ -104,6 +105,9 @@ async function runAdminRefundTx(
   const auth = await lockBuyerAndVerifyActor(tdb, actor.id, ref?.user_id ?? null, 'admin');
   if (!auth.ok) throw new RefundRollbackError(auth.error);
   if (!ref) throw new RefundRollbackError('NOT_FOUND');
+  if (checkDemoAdminAction(auth.value, 'refundOrderAction', { targetIsDemo: Boolean(ref.is_demo) }) !== 'ALLOW') {
+    throw new RefundRollbackError('DEMO_READ_ONLY');
+  }
 
   const { orderRow, preview } = await loadLockedPreview(tdb, input.orderId);
   if (preview.alreadyRefunded) throw new RefundRollbackError('ALREADY_REFUNDED');

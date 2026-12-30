@@ -1,6 +1,8 @@
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { hasLocale } from 'next-intl';
 import { familjenGrotesk, zenKakuGothicNew } from '@/app/fonts';
+import { env } from '@/env';
 import { routing } from '@/i18n/routing';
 import { readServerDisplayPrefs } from '@/ui/display-prefs-server';
 import { LOGO_DRAWN_KEY, TRACK_DRAWN_KEY } from '@/ui/storage-keys';
@@ -15,6 +17,13 @@ function buildPrePaintRailScript(): string {
 }
 
 const PRE_PAINT_RAIL_SCRIPT = buildPrePaintRailScript();
+
+/** Share images of pages without metadata of their own still need the public address. */
+export async function generateMetadata(): Promise<Metadata> {
+  // Reading the headers first keeps this out of the build, where SITE_URL is not set.
+  await headers();
+  return { metadataBase: new URL(env().SITE_URL) };
+}
 
 export default async function RootLayout({
   children,

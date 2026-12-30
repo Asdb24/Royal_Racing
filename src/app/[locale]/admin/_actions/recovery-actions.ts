@@ -5,7 +5,13 @@ import { db } from '@/db/client';
 import type { Locale } from '@/i18n/routing';
 import { adminRetryDeadJob, adminRetryFailedRefund, type AdminRecoveryError } from '@/modules/admin';
 import { buildPaymentGateways } from '@/modules/payments';
-import { adminAuthError, parsePositiveInt, revalidateAdminPaths } from './form-support';
+import {
+  adminAuthError,
+  isAdminAuthError,
+  parsePositiveInt,
+  revalidateAdminPaths,
+  type AdminAuthError,
+} from './form-support';
 import {
   makeAdminError,
   makeAdminSuccess,
@@ -16,7 +22,7 @@ import {
 import { readActionViewer } from './viewer';
 
 type RecoveryTranslator = (
-  key: `errors.${Exclude<AdminRecoveryError, 'UNAUTHENTICATED' | 'FORBIDDEN'>}`,
+  key: `errors.${Exclude<AdminRecoveryError, AdminAuthError>}`,
 ) => string;
 
 function revalidateRecoveryPages(locale: Locale): void {
@@ -25,12 +31,12 @@ function revalidateRecoveryPages(locale: Locale): void {
 
 function describeRecoveryFailure(
   prev: AdminActionState,
-  error: AdminRecoveryError,
+  error: AdminRecoveryError | 'DEMO_READ_ONLY',
   locale: Locale,
   t: RecoveryTranslator,
-  tShared: (key: 'unauthenticated' | 'unauthorized') => string,
+  tShared: (key: 'unauthenticated' | 'unauthorized' | 'demoReadOnly') => string,
 ): AdminActionState {
-  if (error === 'UNAUTHENTICATED' || error === 'FORBIDDEN') {
+  if (isAdminAuthError(error)) {
     return adminAuthError(prev, error, tShared);
   }
   const message = t(`errors.${error}`);

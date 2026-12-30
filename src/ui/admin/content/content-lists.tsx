@@ -5,7 +5,7 @@ import type { AdminHorseRow, AdminJockeyRow, AdminVenueEventRow, AdminVenueRow }
 import { buttonClasses } from '@/ui/button';
 import { ProperName, resolveProperName } from '@/ui/proper-name';
 
-export function VenuesList({ items }: { items: readonly AdminVenueRow[] }) {
+export function VenuesList({ items, readOnly = false }: { items: readonly AdminVenueRow[]; readOnly?: boolean }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.content');
   if (items.length === 0) return <p className="border-y border-rule py-6 text-base text-muted">{t('noResults')}</p>;
@@ -21,10 +21,10 @@ export function VenuesList({ items }: { items: readonly AdminVenueRow[] }) {
             </div>
             <Link
               href={`/admin/venues/${venue.slug}`}
-              aria-label={t('editItemAria', { name: displayName })}
+              aria-label={t(readOnly ? 'viewItemAria' : 'editItemAria', { name: displayName })}
               className={buttonClasses('quiet')}
             >
-              {t('editLink')}
+              {t(readOnly ? 'viewLink' : 'editLink')}
             </Link>
           </li>
         );
@@ -33,7 +33,7 @@ export function VenuesList({ items }: { items: readonly AdminVenueRow[] }) {
   );
 }
 
-export function VenueEventsList({ venueSlug, items }: { venueSlug: string; items: readonly AdminVenueEventRow[] }) {
+export function VenueEventsList({ venueSlug, items, readOnly = false }: { venueSlug: string; items: readonly AdminVenueEventRow[]; readOnly?: boolean }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.content');
   if (items.length === 0) return <p className="border-y border-rule py-6 text-base text-muted">{t('noEvents')}</p>;
@@ -49,10 +49,10 @@ export function VenueEventsList({ venueSlug, items }: { venueSlug: string; items
             </div>
             <Link
               href={`/admin/venues/${venueSlug}/events/${ev.id}`}
-              aria-label={t('editItemAria', { name: `${ev.year} ${eventTitle}` })}
+              aria-label={t(readOnly ? 'viewItemAria' : 'editItemAria', { name: `${ev.year} ${eventTitle}` })}
               className={buttonClasses('quiet')}
             >
-              {t('editLink')}
+              {t(readOnly ? 'viewLink' : 'editLink')}
             </Link>
           </li>
         );
@@ -61,7 +61,7 @@ export function VenueEventsList({ venueSlug, items }: { venueSlug: string; items
   );
 }
 
-export function HorsesList({ items }: { items: readonly AdminHorseRow[] }) {
+export function HorsesList({ items, readOnly = false }: { items: readonly AdminHorseRow[]; readOnly?: boolean }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.content');
   if (items.length === 0) return <p className="border-y border-rule py-6 text-base text-muted">{t('noResults')}</p>;
@@ -77,10 +77,10 @@ export function HorsesList({ items }: { items: readonly AdminHorseRow[] }) {
             </div>
             <Link
               href={`/admin/horses/${horse.slug}`}
-              aria-label={t('editItemAria', { name: displayName })}
+              aria-label={t(readOnly ? 'viewItemAria' : 'editItemAria', { name: displayName })}
               className={buttonClasses('quiet')}
             >
-              {t('editLink')}
+              {t(readOnly ? 'viewLink' : 'editLink')}
             </Link>
           </li>
         );
@@ -89,7 +89,7 @@ export function HorsesList({ items }: { items: readonly AdminHorseRow[] }) {
   );
 }
 
-export function JockeysList({ items }: { items: readonly AdminJockeyRow[] }) {
+export function JockeysList({ items, readOnly = false }: { items: readonly AdminJockeyRow[]; readOnly?: boolean }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.content');
   if (items.length === 0) return <p className="border-y border-rule py-6 text-base text-muted">{t('noResults')}</p>;
@@ -105,10 +105,10 @@ export function JockeysList({ items }: { items: readonly AdminJockeyRow[] }) {
             </div>
             <Link
               href={`/admin/jockeys/${jockey.slug}`}
-              aria-label={t('editItemAria', { name: displayName })}
+              aria-label={t(readOnly ? 'viewItemAria' : 'editItemAria', { name: displayName })}
               className={buttonClasses('quiet')}
             >
-              {t('editLink')}
+              {t(readOnly ? 'viewLink' : 'editLink')}
             </Link>
           </li>
         );

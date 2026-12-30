@@ -2,6 +2,7 @@ import { isPgId } from '@/db/int4';
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
+import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { reconcileCancelledRaceDay, type CancelledRaceDaySummary, type CancelRaceDayHooks } from '@/modules/payments';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
@@ -71,6 +72,19 @@ function snapshotsMatch(
   return true;
 }
 
+/** A demo admin may only cancel a race day that no real customer has an order for. */
+async function assertDemoMayCancel(tdb: Db, actor: Viewer, raceDayId: number): Promise<void> {
+  if (actor.isDemo !== true) return;
+  const [realRow] = await queryRows<{ c: number }>(
+    tdb,
+    sql`SELECT count(*)::int AS c FROM orders WHERE race_day_id = ${raceDayId} AND is_demo = false AND status IN ('pending', 'paid', 'partially_refunded')`,
+  );
+  const targetIsDemo = Number(realRow?.c ?? 0) === 0;
+  if (checkDemoAdminAction(actor, 'cancelRaceDayAction', { targetIsDemo }) !== 'ALLOW') {
+    throw new CancelRaceDayRollbackError('DEMO_READ_ONLY');
+  }
+}
+
 async function stopSelling(tdb: Db, raceDayId: number, status: RaceDayStatus): Promise<void> {
   // A resumed cancellation changes nothing on the day, so open admin forms stay valid.
   const version = status === 'cancelled' ? {} : { version: sql`${raceDays.version} + 1` };
@@ -110,6 +124,7 @@ async function beginCancelRaceDayTx(
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new CancelRaceDayRollbackError(auth.error);
   if (!row) throw new CancelRaceDayRollbackError('NOT_FOUND');
+  await assertDemoMayCancel(tdb, auth.value, input.raceDayId);
   if (row.status === 'finished') throw new CancelRaceDayRollbackError('ALREADY_FINISHED');
 
   const typed = input.confirmVenueName.trim();

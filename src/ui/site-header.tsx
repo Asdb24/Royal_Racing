@@ -1,5 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
+import { isDemoMode } from '@/env';
 import { Link } from '@/i18n/navigation';
 import { AccountHeaderLink } from '@/ui/account/account-header-link';
 import { HeaderNav, MobileMenu, type NavItem } from '@/ui/header-nav';
@@ -41,6 +42,7 @@ export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
     { href: '/horses', label: t('horses'), order: 2 },
     { href: '/jockeys', label: t('jockeys'), order: 3 },
     { href: '/help', label: t('help'), order: 4 },
+    ...(isDemoMode() ? [{ href: '/demo' as const, label: t('tryDemo'), order: 5 }] : []),
   ];
 
   return (
@@ -56,11 +58,11 @@ export async function SiteHeader({ skipLabel }: { skipLabel: string }) {
           <Link
             href="/"
             transitionTypes={['nav-back']}
-            className="rr-header-logo inline-flex min-h-[44px] min-w-0 shrink items-center gap-1.5 text-[0.98rem] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink no-underline min-[480px]:shrink-0 min-[480px]:gap-2.5 min-[480px]:text-[1.2rem]"
+            className="rr-header-logo inline-flex min-h-[44px] min-w-0 shrink items-center gap-1.5 overflow-hidden text-[0.98rem] font-semibold tracking-[-0.01em] whitespace-nowrap text-ink no-underline min-[480px]:shrink-0 min-[480px]:gap-2.5 min-[480px]:text-[1.2rem]"
           >
             <Logo size={22} decorative className="shrink-0 min-[480px]:hidden" />
             <Logo size={27} decorative className="hidden shrink-0 min-[480px]:block" />
-            <span>{t('brand')}</span>
+            <span className="truncate">{t('brand')}</span>
           </Link>
 
           <HeaderNav items={items} mainAria={t('mainAria')} />

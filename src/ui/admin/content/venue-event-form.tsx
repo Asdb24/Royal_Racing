@@ -27,7 +27,7 @@ function initEventValues(initial?: AdminVenueEventRow): Record<string, string> {
   };
 }
 
-export function VenueEventForm({ venueSlug, initial }: { venueSlug: string; initial?: AdminVenueEventRow }) {
+export function VenueEventForm({ venueSlug, initial, readOnly = false }: { venueSlug: string; initial?: AdminVenueEventRow; readOnly?: boolean }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.content');
   const tShared = useTranslations('admin.shared');
@@ -54,7 +54,8 @@ export function VenueEventForm({ venueSlug, initial }: { venueSlug: string; init
       {state.stale && initial ? (
         <StaleConflictBox latestValues={state.latestValues} reloadHref={localizedPath(locale, `/admin/venues/${venueSlug}/events/${initial.id}`)} />
       ) : null}
-      <p className="text-base text-muted">{tShared('requiredHint')}</p>
+      {readOnly ? null : <p className="text-base text-muted">{tShared('requiredHint')}</p>}
+      <fieldset disabled={readOnly} className="contents">
       <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-3">
         <ContentTextInput id="event-year" name="year" label={t('fields.year')} value={values.year ?? ''} onChange={set('year')} error={state.fieldErrors['event-year']} inputMode="numeric" required />
         <ContentTextInput id="event-on_date" name="on_date" label={t('fields.on_date')} value={values.on_date ?? ''} onChange={set('on_date')} error={state.fieldErrors['event-on_date']} hint={t('hints.date')} />
@@ -82,7 +83,14 @@ export function VenueEventForm({ venueSlug, initial }: { venueSlug: string; init
       <div className="max-w-sm">
         <ContentCheckboxField id="event-featured" name="featured" label={t('fields.featured')} checked={values.featured === 'true'} onChange={(next) => set('featured')(next ? 'true' : 'false')} />
       </div>
-      <div className="pt-2"><SubmitButton label={isEdit ? t('saveEventButton') : t('createEventButton')} pendingLabel={tShared('working')} /></div>
+      </fieldset>
+      <div className="pt-2">
+        {readOnly ? (
+          <p className="rounded-[6px] border border-field bg-mist px-4 py-3 text-base text-ink">{tShared('demoReadOnly')}</p>
+        ) : (
+          <SubmitButton label={isEdit ? t('saveEventButton') : t('createEventButton')} pendingLabel={tShared('working')} />
+        )}
+      </div>
     </form>
   );
 }

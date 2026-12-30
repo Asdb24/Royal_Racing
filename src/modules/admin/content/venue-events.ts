@@ -8,6 +8,7 @@ import { venueEventRowSchema, type VenueEventRow } from '@/importer/rows';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
+import { requireAdminFor } from '../demo-guard';
 import { computeChangedFields } from './diff';
 import {
   ContentRollbackError,
@@ -117,7 +118,7 @@ export async function createAdminVenueEvent(
   actor: Viewer | null,
   params: { venueSlug: string; input: VenueEventRawInput },
 ): Promise<Result<AdminVenueEventRow, ContentMutationError<AdminVenueEventRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'createVenueEventAction');
   if (!preAuth.ok) return preAuth;
   const parsed = venueEventRowSchema.safeParse({ ...params.input, venue_slug: params.venueSlug.trim() });
   if (!parsed.success) {
@@ -209,7 +210,7 @@ export async function updateAdminVenueEvent(
   actor: Viewer | null,
   params: { venueSlug: string; eventId: number; expectedVersion: number; input: VenueEventRawInput },
 ): Promise<Result<AdminVenueEventRow, ContentMutationError<AdminVenueEventRow>>> {
-  const preAuth = await requireActor(db, actor, 'admin');
+  const preAuth = await requireAdminFor(db, actor, 'updateVenueEventAction');
   if (!preAuth.ok) return preAuth;
   if (!isPgId(params.eventId)) return { ok: false, error: 'NOT_FOUND' };
   try {

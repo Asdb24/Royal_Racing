@@ -35,7 +35,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await db.execute(sql`TRUNCATE TABLE import_previews, imports, race_day_stands, races, race_days, race_series, seats, stands, venues RESTART IDENTITY CASCADE`);
+  await db.execute(sql`TRUNCATE TABLE add_ons, import_previews, imports, race_day_stands, races, race_days, race_series, seats, stands, venues RESTART IDENTITY CASCADE`);
   admin = await addImportAdmin(db, 'u-lock-order');
   await importCsv(db, admin, { datasetType: 'venues', bytes: encodeCsv(VENUE_HEADER, venueRow('tokyo'), venueRow('kyoto')) });
   await importCsv(db, admin, {

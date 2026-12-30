@@ -1,6 +1,23 @@
 {
   "admin": {
     "brand": "Administration",
+    "demoBanner": {
+      "aria": "Demo mode notice",
+      "title": "Demo mode",
+      "body": "You are trying the portfolio demo. You can change race-day status, gate check-in toggle, stand prices, booking rules, and demo orders, or cancel race days that have no active real customer orders. Racecourses, historical events, horses, jockeys, CSV imports, and account roles are view-only. Real customers' emails are hidden, and their orders, refunds, and invoice PDFs are protected.",
+      "lastReset": "Last reset: {time}",
+      "neverReset": "Nightly reset runs automatically once per day."
+    },
+    "demoReadOnly": {
+      "title": "View-only in demo mode",
+      "scopes": {
+        "catalog": "Adding or editing racecourses, historical events, horses, and jockeys is turned off in demo mode because the nightly reset does not restore catalogue edits.",
+        "import": "Validating and importing CSV files is turned off in demo mode. You can still inspect the column guide and download template files.",
+        "users": "Changing account roles is turned off in demo mode. Real customers' email addresses are hidden.",
+        "order": "This order belongs to a real customer. In demo mode, refunds, invoice PDF downloads, and recovery actions are turned off for real customer orders.",
+        "cancelRaceDay": "This race day has active orders from real customers, so cancelling it is turned off in demo mode."
+      }
+    },
     "nav": {
       "aria": "Admin navigation",
       "menuPrefix": "Section",
@@ -28,6 +45,7 @@
       "staleNotice": "Someone else saved changes while this page was open. Reload the page to see the latest values before saving again.",
       "reloadPage": "Reload latest data",
       "unauthorized": "You do not have permission to perform this action.",
+      "demoReadOnly": "This action is turned off in demo mode.",
       "unauthenticated": "Your session has expired. Please sign in again.",
       "genericError": "Something went wrong. No changes were saved.",
       "emptyDash": "-",
@@ -84,6 +102,7 @@
       "openOrders": "Manage orders",
       "openSettings": "Edit booking rules",
       "openUsers": "Manage roles",
+      "openUsersDemo": "View accounts",
       "openAudit": "View full audit log",
       "recoveryHeading": "Recovery queue",
       "recoverySummary": "{refunds, plural, one {# failed refund} other {# failed refunds}} · {jobs, plural, one {# stopped background job} other {# stopped background jobs}}",
@@ -91,10 +110,15 @@
       "noAudit": "No admin changes have been recorded yet.",
       "contentHeading": "Content and season import",
       "contentIntro": "Edit racecourses, historical events, horses, and jockeys, or import a season CSV with preview before saving.",
+      "contentIntroDemo": "Browse racecourses, historical events, horses, jockeys, and CSV templates. Editing and importing are turned off in demo mode.",
       "openVenues": "Manage venues",
+      "openVenuesDemo": "View venues",
       "openHorses": "Manage horses",
+      "openHorsesDemo": "View horses",
       "openJockeys": "Manage jockeys",
-      "openImport": "Import season CSV"
+      "openJockeysDemo": "View jockeys",
+      "openImport": "Import season CSV",
+      "openImportDemo": "View CSV templates"
     },
     "settings": {
       "metaTitle": "Booking rules | Admin | Royal Racing",
@@ -146,6 +170,7 @@
       "unverified": "Unverified email",
       "roleSelectLabel": "Role for {name}",
       "saveRole": "Update role",
+      "demoRoleLocked": "Role changes are turned off in demo mode.",
       "roleUpdated": "Updated role for {name} to {role}.",
       "noResults": "No accounts match the current filter.",
       "lastAdminHint": "This is the only admin account and cannot be demoted.",
@@ -396,7 +421,8 @@
       "confirmFinishHeading": "Confirm marking this race day as finished",
       "confirmFinishBody": "Marking this race day as finished locks its status and prices permanently. It cannot be reopened or cancelled afterwards.",
       "confirmFinishGateWarning": "The check-in gate is currently open and will close immediately when you confirm.",
-      "confirmFinishButton": "Confirm finish race day"
+      "confirmFinishButton": "Confirm finish race day",
+      "cancelDemoBlockedNote": "Cancelling this race day is turned off in demo mode because it has active real customer orders."
     },
     "orders": {
       "metaTitle": "Orders | Admin | Royal Racing",
@@ -434,6 +460,7 @@
       "buyerLine": "Buyer: {name} ({email})",
       "refundHeading": "Issue admin refund",
       "refundAlreadyDone": "An admin refund has already been recorded for this order.",
+      "refundDemoProtected": "Real customer orders are protected in demo mode and cannot be refunded.",
       "refundUnavailable": "This order has no remaining refundable tickets or add-ons.",
       "refundAmountLabel": "Refundable amount: {amount}",
       "refundScopeWithAddOns": "Includes {tickets, plural, one {# valid ticket} other {# valid tickets}} and {addOns, plural, one {# active add-on} other {# active add-ons}}.",
@@ -460,6 +487,7 @@
         "adjustment": "Adjustment"
       },
       "downloadPdf": "Download PDF",
+      "invoiceDemoProtected": "PDF download is turned off for real customer orders in demo mode.",
       "refundsHeading": "Refund history",
       "openInRecovery": "Open in recovery",
       "noRefunds": "No refunds recorded for this order.",
@@ -529,6 +557,7 @@
       "currencyTotalRow": "{currency} ({orders, plural, one {# order} other {# orders}}, {tickets, plural, one {# ticket} other {# tickets}})",
       "alreadyFinishedNote": "This race day is already finished and cannot be cancelled.",
       "alreadyCancelledDone": "This race day is already cancelled and no pending or refundable orders remain.",
+      "demoBlockedRealOrders": "This race day has active real customer orders and cannot be cancelled in demo mode.",
       "confirmLabel": "Type the venue name to confirm ({venue})",
       "confirmHint": "Enter exactly \"{venue}\" to unlock cancellation.",
       "noteLabel": "Internal cancellation reason",
@@ -684,6 +713,9 @@
       "horseSaved": "Saved horse changes.",
       "jockeyCreated": "Added jockey {name}.",
       "jockeySaved": "Saved jockey changes.",
+      "viewLink": "View",
+      "viewItemAria": "View {name}",
+      "demoReadOnlyIntro": "View-only in demo mode. Changes cannot be saved here.",
       "staleHeading": "Someone else saved changes first",
       "staleBody": "Your typed text is still shown below so you can copy it. You must reload this page before saving again, and enter your changes again after reloading.",
       "venuesPage": {
