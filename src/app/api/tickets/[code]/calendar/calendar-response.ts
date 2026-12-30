@@ -16,7 +16,7 @@ async function loadCalendarTicketRow(database: Db, code: string) {
   const [row] = await database
     .select({
       code: tickets.code, status: tickets.status, holderId: tickets.holderId, ownerId: orders.userId,
-      orderCode: orders.code, raceDayId: raceDays.id, startsAt: raceDays.firstRaceAt,
+      orderCode: orders.code, orderIsDemo: orders.isDemo, raceDayId: raceDays.id, startsAt: raceDays.firstRaceAt,
       venueNameEn: venues.nameEn, venueNameJa: venues.nameJa, venueRegion: venues.region,
       venueTimezone: venues.timezone, venueDirection: venues.direction, standCode: stands.code, standKind: stands.kind,
       row: seats.row, number: seats.number,
@@ -46,16 +46,20 @@ export async function handleTicketCalendarRequest(
     locale = parsed.data;
   }
   const row = await loadCalendarTicketRow(deps.db, context.code);
-  const isOwner = row !== null && row.holderId === deps.viewer.id && row.ownerId === deps.viewer.id;
-  const mayRead = isOwner || (await requireActor(deps.db, deps.viewer, 'admin')).ok;
-  if (!row || !mayRead || row.status === 'cancelled') return notFound();
+  const isHolder = row !== null && row.holderId === deps.viewer.id;
+  const isAdmin =
+    row !== null &&
+    (await requireActor(deps.db, deps.viewer, 'admin')).ok &&
+    !(deps.viewer.isDemo && !row.orderIsDemo);
+  if (!row || (!isHolder && !isAdmin) || row.status === 'cancelled') return notFound();
 
   const venueName = { en: row.venueNameEn, ja: row.venueNameJa ?? row.venueNameEn, vi: row.venueNameEn };
   const raceName = await loadPrimaryRaceName(deps.db, row.raceDayId, venueName);
+  const includeOrderCode = row.ownerId === deps.viewer.id || isAdmin;
   const ics = ticketCalendar({
     code: row.code, raceName, venueName, venueRegion: row.venueRegion, venueTimezone: row.venueTimezone,
     standName: standDisplayName(row.standCode, row.venueDirection), seatLabel: row.standKind === 'reserved' ? `${row.row}${row.number}` : null,
-    startsAt: row.startsAt, orderCode: row.orderCode,
+    startsAt: row.startsAt, orderCode: includeOrderCode ? row.orderCode : undefined,
   }, locale);
 
   return new NextResponse(ics, {

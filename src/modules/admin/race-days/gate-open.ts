@@ -2,7 +2,7 @@ import { isPgId } from '@/db/int4';
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
-import { checkDemoAdminAction } from '@/modules/demo';
+import { checkDemoAdminAction, hasRealRaceDayActivity } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
@@ -46,12 +46,15 @@ async function runSetGateOpenTx(
   // Verify admin BEFORE checking race day existence or status.
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new GateOpenRollbackError(auth.error);
-  if (checkDemoAdminAction(auth.value, 'toggleRaceDayGateAction') !== 'ALLOW') {
-    throw new GateOpenRollbackError('DEMO_READ_ONLY');
-  }
 
   const day = dayRows[0];
   if (!day) throw new GateOpenRollbackError('NOT_FOUND');
+  if (auth.value.isDemo === true) {
+    const targetIsDemo = !(await hasRealRaceDayActivity(tdb, Number(day.id)));
+    if (checkDemoAdminAction(auth.value, 'toggleRaceDayGateAction', { targetIsDemo }) !== 'ALLOW') {
+      throw new GateOpenRollbackError('DEMO_READ_ONLY');
+    }
+  }
 
   if (input.gateOpen && day.status !== 'on_sale' && day.status !== 'closed') {
     throw new GateOpenRollbackError('GATE_NOT_ALLOWED');

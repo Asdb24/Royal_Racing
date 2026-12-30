@@ -1,38 +1,60 @@
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { orders, outbox, payments, raceDayStands, seatClaims, stands } from '@/db/schema';
-import { RollbackError, persistHoldOrder, type PersistHoldInput } from './hold-persist';
-import type { BookingLimits, Currency, HoldError, SeatType, StandCode } from './types';
+import { orders, outbox, payments } from '@/db/schema';
+import { RollbackError, persistHoldOrder, readTaxRateBps, type PersistHoldInput } from './hold-persist';
+import { checkOrderRateLimit, countUserDayTickets, loadStandPrices } from './hold-tx-queries';
+import {
+  buildPendingOrderContext,
+  lockRaceDaysForShare,
+  MAX_PENDING_CONTEXT_RETRIES,
+  pendingOrderContextMatches,
+  preReadPendingOrderContext,
+  type LockedRaceDay,
+  type PendingOrderContext,
+} from './hold-tx-days';
+import { deleteHeldClaimsAndEnqueueWaitlist } from './waitlist-guard';
+import {
+  buildResaleReleaseInstruction,
+  lockPendingResaleForRelease,
+  releasePendingResaleListingWrite,
+  resolvePendingResaleReleaseTarget,
+  type LockedPendingResale,
+  type ResaleReleaseInstruction,
+  type ResaleReleaseTarget,
+} from './resale-release';
+import type { BookingLimits, HoldError, SeatType, StandCode } from './types';
 
-export { RollbackError, persistHoldOrder, type PersistHoldInput };
-
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const MAX_ORDERS_PER_MINUTE = 20;
+export {
+  buildResaleReleaseInstruction,
+  checkOrderRateLimit,
+  countUserDayTickets,
+  loadStandPrices,
+  lockPendingResaleForRelease,
+  lockRaceDaysForShare,
+  MAX_PENDING_CONTEXT_RETRIES,
+  pendingOrderContextMatches,
+  persistHoldOrder,
+  preReadPendingOrderContext,
+  readTaxRateBps,
+  releasePendingResaleListingWrite,
+  resolvePendingResaleReleaseTarget,
+  RollbackError,
+  type LockedPendingResale,
+  type LockedRaceDay,
+  type PendingOrderContext,
+  type PersistHoldInput,
+  type ResaleReleaseInstruction,
+  type ResaleReleaseTarget,
+};
 
 export async function readClockTimestamp(tx: Db): Promise<Date> {
   const rows = await queryRows<{ now: Date | string }>(tx, sql`SELECT clock_timestamp() AS now`);
   return new Date(rows[0]!.now);
 }
 
-export interface LockedRaceDay {
-  status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
-  firstRaceAt: Date;
-}
-
 export async function lockRaceDayForShare(tx: Db, raceDayId: number): Promise<LockedRaceDay | null> {
-  const rows = await queryRows<{
-    status: LockedRaceDay['status'];
-    first_race_at: Date | string;
-  }>(
-    tx,
-    sql`SELECT status, first_race_at FROM race_days WHERE id = ${raceDayId} FOR SHARE`,
-  );
-  const row = rows[0];
-  if (!row) return null;
-  return {
-    status: row.status,
-    firstRaceAt: new Date(row.first_race_at),
-  };
+  const locked = await lockRaceDaysForShare(tx, [raceDayId]);
+  return locked.get(raceDayId) ?? null;
 }
 
 export async function lockUserForHold(tx: Db, userId: string): Promise<boolean> {
@@ -46,22 +68,47 @@ export async function lockUserForHold(tx: Db, userId: string): Promise<boolean> 
 export async function lockPendingOrder(
   tx: Db,
   userId: string,
-): Promise<{ id: number; expiresAt: Date; seatIds: number[] } | null> {
-  const rows = await queryRows<{ id: number; expires_at: Date | string }>(
+): Promise<{
+  id: number;
+  expiresAt: Date;
+  isDemo: boolean;
+  resaleListingId: number | null;
+  seatIds: number[];
+  context: PendingOrderContext;
+} | null> {
+  const rows = await queryRows<{
+    id: number; race_day_id: number; expires_at: Date | string; is_demo: boolean; resale_listing_id: number | null;
+  }>(
     tx,
-    sql`SELECT id, expires_at FROM orders WHERE user_id = ${userId} AND status = 'pending' FOR UPDATE`,
+    sql`SELECT id, race_day_id, expires_at, is_demo, resale_listing_id FROM orders WHERE user_id = ${userId} AND status = 'pending' FOR UPDATE`,
   );
   const row = rows[0];
   if (!row) return null;
   const orderId = Number(row.id);
-  const itemRows = await queryRows<{ seat_id: number }>(
+  const resaleListingId = row.resale_listing_id === null ? null : Number(row.resale_listing_id);
+  const itemRows = await queryRows<{ race_day_id: number; seat_id: number }>(
     tx,
-    sql`SELECT seat_id FROM order_items WHERE order_id = ${orderId}`,
+    sql`SELECT race_day_id, seat_id FROM order_items WHERE order_id = ${orderId}`,
   );
+  const ticketIds =
+    resaleListingId !== null
+      ? (await queryRows<{ ticket_id: number }>(tx, sql`SELECT ticket_id FROM resale_listings WHERE id = ${resaleListingId}`)).map((r) => Number(r.ticket_id))
+      : [];
+  const context = buildPendingOrderContext({
+    orderId,
+    orderRaceDayId: Number(row.race_day_id),
+    itemRaceDayIds: itemRows.map((r) => Number(r.race_day_id)),
+    itemSeatIds: itemRows.map((r) => Number(r.seat_id)),
+    ticketIds,
+    resaleListingId,
+  });
   return {
     id: orderId,
     expiresAt: new Date(row.expires_at),
-    seatIds: itemRows.map((r) => Number(r.seat_id)),
+    isDemo: row.is_demo === true,
+    resaleListingId,
+    seatIds: context.seatIds,
+    context,
   };
 }
 
@@ -167,9 +214,10 @@ export async function lockOpenPaymentsForOrder(
 
 export async function releaseLockedPendingOrder(
   tx: Db,
-  pending: { id: number; expiresAt: Date } | null,
+  pending: { id: number; expiresAt: Date; isDemo?: boolean } | null,
   now: Date,
   openPayments: readonly LockedOpenPayment[],
+  opts?: { reason?: string; resaleRelease?: ResaleReleaseInstruction },
 ): Promise<void> {
   if (!pending) return;
   for (const payment of openPayments) {
@@ -183,60 +231,14 @@ export async function releaseLockedPendingOrder(
       })
       .onConflictDoNothing({ target: outbox.dedupeKey });
   }
-  await tx
-    .delete(seatClaims)
-    .where(and(eq(seatClaims.orderId, pending.id), eq(seatClaims.state, 'held')));
+  await deleteHeldClaimsAndEnqueueWaitlist(tx, pending.id, {
+    reason: opts?.reason ?? 'hold_replace',
+    refId: pending.id,
+    isDemo: pending.isDemo === true,
+  });
   const nextStatus = pending.expiresAt.getTime() <= now.getTime() ? 'expired' : 'cancelled';
   await tx.update(orders).set({ status: nextStatus }).where(eq(orders.id, pending.id));
-}
-
-export async function checkOrderRateLimit(tx: Db, userId: string, now: Date): Promise<boolean> {
-  const since = new Date(now.getTime() - RATE_LIMIT_WINDOW_MS);
-  const rows = await queryRows<{ c: number }>(
-    tx,
-    sql`
-      SELECT count(*)::int AS c
-      FROM orders
-      WHERE user_id = ${userId} AND created_at > ${since.toISOString()}::timestamptz
-    `,
-  );
-  return Number(rows[0]!.c) < MAX_ORDERS_PER_MINUTE;
-}
-
-export async function countUserDayTickets(
-  tx: Db,
-  userId: string,
-  raceDayId: number,
-  now: Date,
-): Promise<number> {
-  const rows = await queryRows<{ c: number }>(
-    tx,
-    sql`
-      SELECT count(*)::int AS c
-      FROM seat_claims
-      WHERE user_id = ${userId}
-        AND race_day_id = ${raceDayId}
-        AND (state = 'sold' OR expires_at > ${now.toISOString()}::timestamptz)
-    `,
-  );
-  return Number(rows[0]!.c);
-}
-
-export async function loadStandPrices(
-  tx: Db,
-  raceDayId: number,
-  standIds: readonly number[],
-): Promise<Map<number, { priceMinor: number; currency: Currency; kind: 'reserved' | 'general' }>> {
-  const uniqueStandIds = [...new Set(standIds)];
-  const rows = await tx
-    .select({
-      standId: raceDayStands.standId,
-      priceMinor: raceDayStands.priceMinor,
-      currency: raceDayStands.currency,
-      kind: stands.kind,
-    })
-    .from(raceDayStands)
-    .innerJoin(stands, eq(raceDayStands.standId, stands.id))
-    .where(and(eq(raceDayStands.raceDayId, raceDayId), inArray(raceDayStands.standId, uniqueStandIds)));
-  return new Map(rows.map((r) => [r.standId, r]));
+  if (opts?.resaleRelease) {
+    await releasePendingResaleListingWrite(tx, pending.id, opts.resaleRelease.listingId, opts.resaleRelease.target, now);
+  }
 }

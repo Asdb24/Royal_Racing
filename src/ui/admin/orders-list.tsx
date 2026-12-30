@@ -27,7 +27,7 @@ function BreakableEmail({ email }: { email: string }) {
 }
 
 const GRID_COLS =
-  'min-[960px]:grid min-[960px]:grid-cols-[8.5rem_minmax(0,1.65fr)_minmax(0,1.1fr)_8.5rem_7rem_6rem] min-[960px]:gap-4';
+  'min-[1200px]:grid min-[1200px]:grid-cols-[8.5rem_minmax(0,1.65fr)_minmax(0,1.1fr)_8.5rem_7rem_6rem] min-[1200px]:gap-4';
 
 export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
   const locale = useLocale() as Locale;
@@ -60,11 +60,11 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
         {items.map((item) => (
           <li
             key={item.id}
-            className={`grid grid-cols-1 gap-3 border-b border-rule py-4 min-[960px]:items-center ${GRID_COLS}`}
+            className={`grid grid-cols-1 gap-3 border-b border-rule py-4 min-[1200px]:items-center ${GRID_COLS}`}
           >
             <div className="min-w-0">
               <p className="font-semibold text-ink tabular-nums">
-                <span className="font-medium text-ink min-[960px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.code')}:{' '}
                 </span>
                 {item.code}
@@ -79,7 +79,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
 
             <div className="min-w-0">
               <p className="break-words text-base text-ink" dir="auto">
-                <span className="font-medium text-ink min-[960px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.buyer')}:{' '}
                 </span>
                 {item.buyerName ?? tShared('emptyDash')}
@@ -95,7 +95,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
 
             <div className="min-w-0">
               <p className="break-words text-base text-ink">
-                <span className="font-medium text-ink min-[960px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.raceDay')}:{' '}
                 </span>
                 <AdminProperName
@@ -113,7 +113,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
 
             <div className="min-w-0">
               <p className="text-base font-medium text-ink">
-                <span className="font-medium text-ink min-[960px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.status')}:{' '}
                 </span>
                 {tStatus(item.status)}
@@ -126,7 +126,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
             </div>
 
             <p className="text-base font-semibold text-ink tabular-nums">
-              <span className="font-medium text-ink min-[960px]:sr-only">
+              <span className="font-medium text-ink min-[1200px]:sr-only">
                 {t('table.total')}:{' '}
               </span>
               {formatMoney(item.totalMinor, item.currency, locale)}
@@ -136,7 +136,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
               <Link
                 href={`/admin/orders/${item.code}`}
                 aria-label={`${t('viewLink')} ${item.code}`}
-                className={`${buttonClasses('quiet')} w-full min-[960px]:w-auto`}
+                className={`${buttonClasses('quiet')} w-full min-[1200px]:w-auto`}
               >
                 {t('viewLink')}
               </Link>

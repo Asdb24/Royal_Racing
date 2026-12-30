@@ -96,7 +96,9 @@ describe('formatAuditObject', () => {
     );
     expect(formatAuditObject({ role: 'admin' }, makeCtx({ entity: 'user' }))).toBe('Role: Admin');
   });
+});
 
+describe('formatAuditObject currencies and timestamps', () => {
   it('formats currency amounts only when currency is known and never guesses USD or JPY', () => {
     expect(
       formatAuditObject({ refundMinor: 4550, currency: 'USD' }, makeCtx({ locale: 'en' })),
@@ -110,6 +112,18 @@ describe('formatAuditObject', () => {
     expect(unknownCurrency).toBe('Bend stand: 4,500');
     expect(unknownCurrency).not.toContain('$');
     expect(unknownCurrency).not.toContain('¥');
+  });
+
+  it('formats ISO-8601 UTC timestamp strings via formatOperationalDateTime', () => {
+    const iso = '2027-05-30T12:30:00.000Z';
+    const out = formatAuditObject({ firstRaceAt: iso }, makeCtx({ locale: 'en' }));
+    expect(out).not.toContain(iso);
+    expect(out).toContain(formatOperationalDateTime(new Date(iso), 'en'));
+
+    const plainIso = '2027-05-30T12:30:00Z';
+    const outJa = formatAuditObject({ firstRaceAt: plainIso }, makeCtx({ locale: 'ja' }));
+    expect(outJa).not.toContain(plainIso);
+    expect(outJa).toContain(formatOperationalDateTime(new Date(plainIso), 'ja'));
   });
 });
 

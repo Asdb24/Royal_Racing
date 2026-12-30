@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { revalidateContentTags } from '@/lib/page-data';
 import { requireActor } from '@/modules/access';
-import { changeRaceDayStatus, type RaceDayStatus } from '@/modules/admin';
+import { changeRaceDayStatus, getAdminRaceDay, type RaceDayStatus } from '@/modules/admin';
 import {
   adminAuthError,
   isAdminAuthError,
@@ -54,9 +54,18 @@ export async function changeRaceDayStatusAction(
     if (isAdminAuthError(error)) {
       return adminAuthError(prev, error, tShared);
     }
-    return makeAdminError(prev, [{ message: t(`errors.${error}`) }], {
-      stale: error === 'STALE_STATUS',
-    });
+    if (error === 'STALE_STATUS') {
+      const latest = slug ? await getAdminRaceDay(db(), viewer, slug) : null;
+      const latestValues = latest?.ok && latest.value
+        ? [{ label: t('statusHeading'), value: tStatus(latest.value.status) }]
+        : undefined;
+      return makeAdminError(
+        prev,
+        [{ message: t(`errors.${error}`) }],
+        { stale: true, latestValues },
+      );
+    }
+    return makeAdminError(prev, [{ message: t(`errors.${error}`) }]);
   }
 
   revalidateContentTags(['races']);

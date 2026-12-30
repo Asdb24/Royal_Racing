@@ -28,6 +28,7 @@ const VALID_ENTITIES = new Set([
   'horse',
   'jockey',
   'import',
+  'resale_listing',
 ]);
 
 export async function generateMetadata({
@@ -99,6 +100,7 @@ export default async function AdminAuditPage({
               { value: 'horse', label: t('entities.horse') },
               { value: 'jockey', label: t('entities.jockey') },
               { value: 'import', label: t('entities.import') },
+              { value: 'resale_listing', label: t('entities.resale_listing') },
             ],
           },
         ]}

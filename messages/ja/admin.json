@@ -1,6 +1,5 @@
 {
   "admin": {
-    "brand": "管理",
     "demoBanner": {
       "aria": "デモモードのお知らせ",
       "title": "デモモード",
@@ -15,7 +14,8 @@
         "import": "デモモードではCSVの検証と取込を無効にしています。列ガイドの確認とテンプレートのダウンロードは利用できます。",
         "users": "デモモードではアカウント権限の変更を無効にしています。実際のお客様のメールアドレスは伏せて表示されます。",
         "order": "この注文は実際のお客様のものです。デモモードでは、実際のお客様の注文に対する返金、請求書PDFのダウンロード、復旧操作を無効にしています。",
-        "cancelRaceDay": "この開催日には実際のお客様の有効な注文があるため、デモモードでは中止できません。"
+        "cancelRaceDay": "この開催日には実際のお客様の有効な注文があるため、デモモードでは中止できません。",
+        "resale": "デモモードでは実際のお客様のリセール出品は閲覧のみとなり、メールアドレスは伏せて表示されます。"
       }
     },
     "nav": {
@@ -28,7 +28,9 @@
       },
       "overview": "概要",
       "raceDays": "開催日",
+      "packages": "セット券",
       "orders": "注文管理",
+      "resale": "リセール",
       "recovery": "復旧",
       "settings": "販売設定",
       "users": "ユーザー",
@@ -138,7 +140,15 @@
       "ticketsPerDayLabel": "1開催日あたりの上限枚数",
       "ticketsPerDayHint": "1〜20枚。仮押さえ中と購入済みを合わせた枚数です。",
       "salesCloseMinutesLabel": "第1レース前の発売締切（分）",
-      "salesCloseMinutesHint": "0〜1440分で入力してください。",
+      "salesCloseMinutesHint": "0〜1440分で入力してください。通常販売とリセールの両方に適用されます。",
+      "transferExpiryHoursLabel": "譲渡招待の有効期限（時間）",
+      "transferExpiryHoursHint": "1〜168時間（最大7日間）で入力してください。新しく作成される譲渡招待に適用されます。",
+      "waitlistOfferMinutesLabel": "キャンセル待ち確保時間（分）",
+      "waitlistOfferMinutesHint": "5〜120分で入力してください。新しいキャンセル待ち案内に適用されます。",
+      "ballotClaimHoursLabel": "当選者購入期間（時間）",
+      "ballotClaimHoursHint": "1〜168時間で入力してください。新しく作成する抽選の既定値になります。",
+      "maxAlertsPerUserLabel": "1アカウントあたりの開催お知らせ上限（件）",
+      "maxAlertsPerUserHint": "1〜200件で入力してください。登録中の上限件数に適用されます。",
       "refundFullHoursLabel": "全額返金の締切（第1レースの何時間前まで）",
       "refundFullHoursHint": "1〜8760時間。例: 168時間は7日前です。",
       "refundPartialHoursLabel": "一部返金の締切（第1レースの何時間前まで）",
@@ -217,7 +227,10 @@
         "venue_event": "歴史上の出来事",
         "horse": "競走馬",
         "jockey": "騎手",
-        "import": "CSV取込"
+        "import": "CSV取込",
+        "lottery": "抽選販売",
+        "package": "セット券",
+        "resale_listing": "リセール出品"
       },
       "actions": {
         "settings_update": "販売設定を更新",
@@ -240,7 +253,15 @@
         "horse_update": "競走馬を更新",
         "jockey_create": "騎手を追加",
         "jockey_update": "騎手を更新",
-        "import_commit": "CSV取込を実行"
+        "import_commit": "CSV取込を実行",
+        "lottery_create": "抽選を作成",
+        "lottery_draw": "抽選を実行",
+        "race_day_schedule": "開催日スケジュールを更新",
+        "package_create": "セット券を作成",
+        "package_update": "セット券を更新",
+        "package_set_days": "セット券の対象開催日を更新",
+        "package_status": "セット券の状態を変更",
+        "resale_listing_cancel": "リセール出品を取り消し"
       },
       "systemActor": "サーバーコマンド",
       "unknownActor": "削除済みアカウント",
@@ -271,6 +292,16 @@
         "holdExtensions": "延長回数",
         "ticketsPerDay": "1日あたりの上限枚数",
         "salesCloseMinutes": "発売締切（分前）",
+        "transferExpiryHours": "譲渡招待の有効期限（時間）",
+        "waitlistOfferMinutes": "キャンセル待ち確保時間（分）",
+        "ballotClaimHours": "当選者購入期間（時間）",
+        "seedCommitment": "シード事前コミット",
+        "entriesDigest": "申込一覧ダイジェスト",
+        "winnerCount": "当選件数",
+        "loserCount": "落選件数",
+        "expiredImmediatelyCount": "締切超過による失効件数",
+        "lotteryCancelled": "抽選中止",
+        "closedPackageIds": "販売終了したセット券",
         "refundFullHours": "全額返金枠（時間）",
         "refundPartialHours": "一部返金枠（時間）",
         "refundPartialBps": "一部返金率",
@@ -310,7 +341,17 @@
         "retireMissing": "ファイルにない行を廃止",
         "overwriteAdminEdits": "管理者の編集を上書き",
         "contentHash": "ファイルの識別値",
-        "venueSlug": "競馬場のページアドレス"
+        "venueSlug": "競馬場のページアドレス",
+        "maxAlertsPerUser": "1ユーザーあたりの通知上限",
+        "firstRaceAt": "第1レース時刻",
+        "timeEstimated": "暫定時刻",
+        "dateStatus": "日程ステータス",
+        "soldTicketCount": "販売済み枚数",
+        "discountBps": "セット割引率（bps）",
+        "venueId": "競馬場ID",
+        "isDemo": "デモフラグ",
+        "slug": "スラッグ",
+        "raceDayIds": "対象開催日ID"
       }
     },
     "raceDays": {
@@ -399,6 +440,7 @@
       "pricesIntroJpy": "円建ての整数で入力してください（例: 4000）。小数や負の値は自動で丸めずエラーにします。空欄のエリアは現在の料金のまま維持されます。",
       "priceLabel": "{stand}の料金（{currency}）",
       "inventorySummary": "販売済 {sold} / 仮押さえ {held} / 空席 {free}（定員 {capacity}）",
+      "waitlistSummary": "待機 {waiting}件 · 案内中 {offered}件",
       "savePrices": "スタンド料金を保存",
       "pricesUpdated": "{count} エリアの料金を保存しました。今後の仮押さえから反映されます。",
       "pricesNoChanges": "変更された料金はありません。",
@@ -411,18 +453,21 @@
         "PAST_CUTOFF": "発売締切を過ぎているため、発売を開始できません。",
         "NO_PRICES": "発売を開始する前に、少なくとも1つのスタンド料金を設定してください。",
         "LOCKED_STATUS": "開催終了または中止の開催日は料金を変更できません。",
+        "LOTTERY_ACTIVE": "抽選の予定中・受付中・当選者購入期間中は、価格と販売ステータスを変更できません。",
         "TOO_PRECISE": "{currency} ではこれより細かい小数は使えません。自動的な丸めは行いません。",
         "OUT_OF_RANGE": "0より大きく {max} 以下の金額を入力してください。",
         "BEFORE_FIRST_RACE": "第1レースの発走時刻前は開催終了に変更できません。",
         "NO_PRICE_ENTERED": "保存する前に、少なくとも1つのスタンド料金を入力してください。",
         "FORMAT_USD": "数字と小数点（最大2桁）でUSD金額を入力してください（例: 45 または 45.50）。カンマや通貨記号は使えません。",
-        "FORMAT_JPY": "数字のみで円金額を整数で入力してください（例: 4000）。小数点・カンマ・通貨記号は使えません。"
+        "FORMAT_JPY": "数字のみで円金額を整数で入力してください（例: 4000）。小数点・カンマ・通貨記号は使えません。",
+        "ZERO_DISCOUNTED_PRICE": "この価格では関連するセット券の割引後価格が0になります。価格を上げるかセット割引率を下げてください。"
       },
+      "draftPackageWarning": "この開催日は下書きのセット券（{packages}）に含まれています。発売前に割引後価格をご確認ください。",
       "confirmFinishHeading": "開催終了にする操作を確認してください",
       "confirmFinishBody": "開催終了にすると状態と料金が完全に固定されます。その後は再開や開催中止はできません。",
       "confirmFinishGateWarning": "入場ゲートは現在受付中です。確定すると直ちに受付を停止します。",
       "confirmFinishButton": "開催終了を確定する",
-      "cancelDemoBlockedNote": "実際のお客様の有効な注文があるため、デモモードではこの開催日を中止できません。"
+      "cancelDemoBlockedNote": "実際のお客様の利用または実際の販売があるため、デモモードではこの開催日を中止できません。"
     },
     "orders": {
       "metaTitle": "注文管理 | 管理 | Royal Racing",
@@ -473,6 +518,18 @@
       "ticketsHeading": "チケット（{count} 枚）",
       "noTickets": "発行済みのチケットはありません。",
       "checkedInBadge": "{gate} にて入場済み（担当: {staff}）",
+      "holderLine": "現在の保有者：{name}",
+      "holderDeleted": "削除済みアカウント",
+      "transferStatusLabel": "譲渡状況",
+      "transferStatus": {
+        "pending": "譲渡手続き中",
+        "accepted": "譲渡済み",
+        "recalled": "取り消し済み",
+        "declined": "辞退済み",
+        "expired": "期限切れ",
+        "returned": "購入者へ返却済み",
+        "cancelled_by_system": "システム終了"
+      },
       "ticketStatus": {
         "valid": "有効",
         "used": "入場済み",
@@ -535,7 +592,12 @@
       "paymentGateways": {
         "stripe": "カード決済（Stripe）",
         "simulator": "テスト決済"
-      }
+      },
+      "resaleWarningTitle": "この注文にはリセール出品中のチケットがあります",
+      "resaleWarningBody": "この注文のチケット {count} 枚が現在リセールに出品されています。返金を実行すると出品は取り消され、チケットは無効になります。その時点で購入者が決済中の場合、お支払いは全額返金されます。",
+      "resaleWarningLink": "リセール一覧を見る",
+      "ticketResaleListed": "リセール出品中（{price}）",
+      "ticketResaleHeld": "リセール出品中・購入者が決済中（{price}）"
     },
     "cancelRaceDay": {
       "metaTitle": "開催中止 | 管理 | Royal Racing",
@@ -557,7 +619,7 @@
       "currencyTotalRow": "{currency}（{orders} 件 / {tickets} 枚）",
       "alreadyFinishedNote": "開催終了の開催日は中止できません。",
       "alreadyCancelledDone": "この開催日はすでに中止されており、未処理の注文はありません。",
-      "demoBlockedRealOrders": "この開催日には実際のお客様の有効な注文があるため、デモモードでは中止できません。",
+      "demoBlockedRealOrders": "この開催日には実際のお客様の利用または実際の販売があるため、デモモードでは中止できません。",
       "confirmLabel": "確認のため競馬場名を入力してください（{venue}）",
       "confirmHint": "「{venue}」と正確に入力すると実行できます。",
       "noteLabel": "中止理由（内部メモ）",
@@ -597,7 +659,8 @@
         "admin": "管理者による返金",
         "race_day_cancelled": "開催中止による全額返金",
         "late_payment": "期限後入金の自動返金",
-        "amount_mismatch": "金額不一致による自動返金"
+        "amount_mismatch": "金額不一致による自動返金",
+        "resale": "リセール成立に伴う返金"
       },
       "deadJobsHeading": "停止したバックグラウンド処理（{count} 件）",
       "deadJobsIntro": "自動再試行の上限に達した処理です。原因を解消してから再実行してください。",
@@ -610,7 +673,22 @@
         "late_refund_mail": "期限後返金メール送信",
         "ticket_cancelled_mail": "チケット取消メール送信",
         "send_refund": "決済会社への返金送信",
-        "expire_payment": "未払い決済の期限切れ処理"
+        "expire_payment": "未払い決済の期限切れ処理",
+        "transfer_invite_mail": "譲渡招待メール送信",
+        "transfer_accepted_mail": "譲渡承諾メール送信",
+        "transfer_recalled_mail": "譲渡取り消しメール送信",
+        "transfer_returned_mail": "チケット返却メール送信",
+        "transfer_cancelled_mail": "譲渡中止メール送信",
+        "advance_waitlist": "キャンセル待ち繰り上げ処理",
+        "waitlist_offer_mail": "キャンセル待ち案内メール送信",
+        "waitlist_skipped_mail": "キャンセル待ちスキップメール送信",
+        "waitlist_cancelled_mail": "キャンセル待ち解除メール送信",
+        "ballot_won_mail": "抽選当選メール送信",
+        "ballot_lost_mail": "抽選結果メール送信",
+        "ballot_expired_mail": "抽選期限切れメール送信",
+        "resale_sold_mail": "リセール成立メール送信",
+        "dispatch_race_alerts": "開催アラート配信処理",
+        "race_alert_mail": "開催アラートメール送信"
       },
       "errors": {
         "NOT_FOUND": "対象の項目が見つかりません。",
@@ -618,7 +696,8 @@
         "NOT_DEAD": "この処理は停止状態ではないか、関連する返金の状態が変わりました。",
         "REFUND_ALREADY_SUCCEEDED": "この返金は決済サービスですでに完了していました。二重の返金は行っていません。",
         "REFUND_STILL_PENDING": "この返金は決済サービスで処理中です。二重の返金は行っていません。",
-        "LOOKUP_UNAVAILABLE": "決済サービスに接続できず、返金状況を確認できませんでした。数分後にもう一度お試しください。"
+        "LOOKUP_UNAVAILABLE": "決済サービスに接続できず、返金状況を確認できませんでした。数分後にもう一度お試しください。",
+        "MISSING_SEALED_TOKEN": "暗号化トークンが削除済みのため、この譲渡メールは再送できません。送り主に新しい譲渡招待を作成してもらってください。"
       },
       "lastFailedAtLabel": "最終失敗: {time}",
       "noTimeRecorded": "時刻記録なし",
@@ -647,6 +726,10 @@
         "amount_mismatch": {
           "what": "金額不一致の自動返金が決済側で完了しませんでした。",
           "action": "決済記録を確認してから再実行してください。"
+        },
+        "resale": {
+          "what": "リセール成立に伴う出品者への返金が決済側で完了しませんでした。",
+          "action": "決済側の状態を確認してから再実行してください。"
         }
       },
       "plainJobs": {
@@ -669,6 +752,66 @@
         "expire_payment": {
           "what": "期限切れ決済セッションの終了処理が停止しました。",
           "action": "決済側の接続確認後に再実行してください。"
+        },
+        "transfer_invite_mail": {
+          "what": "チケット譲渡招待メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "transfer_accepted_mail": {
+          "what": "チケット譲渡承諾メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "transfer_recalled_mail": {
+          "what": "チケット譲渡取り消しメールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "transfer_returned_mail": {
+          "what": "チケット返却通知メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "transfer_cancelled_mail": {
+          "what": "チケット譲渡中止メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "advance_waitlist": {
+          "what": "キャンセル待ちの繰り上げ処理が複数回失敗して停止しました。",
+          "action": "該当機能のハンドラーが有効か確認してから再実行してください。"
+        },
+        "waitlist_offer_mail": {
+          "what": "キャンセル待ち案内メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "waitlist_skipped_mail": {
+          "what": "キャンセル待ちスキップ通知メールが複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "waitlist_cancelled_mail": {
+          "what": "キャンセル待ち解除通知メールが複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "ballot_won_mail": {
+          "what": "抽選当選メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "ballot_lost_mail": {
+          "what": "抽選結果メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "ballot_expired_mail": {
+          "what": "抽選購入期限切れメールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "resale_sold_mail": {
+          "what": "リセール成立通知メールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
+        },
+        "dispatch_race_alerts": {
+          "what": "開催アラートの配信処理が複数回失敗して停止しました。",
+          "action": "該当機能のハンドラーが有効か確認してから再実行してください。"
+        },
+        "race_alert_mail": {
+          "what": "開催アラートメールの送信が複数回失敗して停止しました。",
+          "action": "メールサーバーを確認してから再実行してください。"
         }
       },
       "failedRefundsPaginationNav": "失敗した返金のページ切り替え",
@@ -790,7 +933,6 @@
         "intro": "保存すると公開ページにすぐ反映されます。"
       },
       "fields": {
-        "version": "版",
         "venue_slug": "競馬場",
         "slug": "ページアドレス",
         "name": "名前",
@@ -826,7 +968,6 @@
         "sex": "性別",
         "starts": "出走数",
         "wins": "勝利数",
-        "record": "成績",
         "record_as_of": "成績集計日",
         "active": "現役",
         "legend": "顕彰馬・レジェンド",
@@ -998,7 +1139,7 @@
       "commitButton": "取込を反映する",
       "commitSuccessHeading": "取込が完了しました",
       "commitSuccess": "{file} を反映しました（追加 {added}・更新 {changed}・廃止 {retired}）。公開ページを更新しました。",
-      "viewSeasonLink": "シーズン日程を確認",
+      "viewSeasonLink": "開催日程を確認",
       "viewAuditLink": "取込の操作履歴を見る",
       "previewReady": "検証に通過しました。件数を確認して反映できます。",
       "previewBlocked": "エラーまたは競合があるため反映できません。",
@@ -1174,6 +1315,201 @@
         "ROW_VALIDATION": "列の説明にある形式に合わせてセルの値を修正してください。",
         "DUPLICATE_KEY": "この一意キーを持つ行はファイル内に1行だけにしてください。",
         "REF_ERROR": "参照先のページアドレス、状態、既存の予約を確認してから再実行してください。"
+      }
+    },
+    "schedule": {
+      "heading": "開催スケジュール",
+      "intro": "第1レースの発走時刻や日程・時刻の確定状態を更新します。発走時刻を早めると、仮押さえ中の有効期限は自動的に短縮されます。",
+      "demoReadOnlyNotice": "デモモードでは時刻変更や通知送信を防ぐため、開催スケジュールの編集は無効です。現在の設定値は下に表示しています。",
+      "lockedStatusNotice": "この開催日は「{status}」のため、スケジュールは編集できません。",
+      "currentTimeLabel": "現在の第1レース発走時刻",
+      "currentDateStatusLabel": "開催日の状態",
+      "currentEstimatedLabel": "時刻は仮予定",
+      "soldTicketsLabel": "有効な販売済みチケット",
+      "dateStatusConfirmed": "確定",
+      "dateStatusTentative": "仮日程",
+      "yesLabel": "はい",
+      "noLabel": "いいえ",
+      "fields": {
+        "firstRaceAt": "第1レース発走時刻（{tz}）",
+        "dateStatus": "開催日の状態",
+        "timeEstimated": "発走時刻はまだ仮予定",
+        "note": "内部メモ（理由）",
+        "acknowledgeSoldTickets": "販売済みチケットへの影響を確認"
+      },
+      "hints": {
+        "firstRaceAt": "競馬場の現地日時で入力してください。",
+        "note": "操作履歴に保存されます（500文字以内）。"
+      },
+      "beforeCommitNote": "保存すると、この開催日や対象レースのお知らせ登録者へメールが送信されます。",
+      "soldWarningTitle": "すでに {count} 枚の有効チケットが販売済みです",
+      "soldWarningBody": "スケジュールを変更すると登録者へ通知されます。変更を続ける場合は下のチェックボックスにチェックを入れてください。",
+      "ackCheckboxLabel": "販売済みチケットがあることを承知の上で変更します",
+      "saveButton": "スケジュールを保存",
+      "savedMessage": "開催日のスケジュールを更新しました。",
+      "soldWarning": "この開催日にはすでに {count} 枚の販売済みチケットがあります。変更を確定するか確認してください。",
+      "errors": {
+        "NOT_FOUND": "この開催日は見つかりません。",
+        "NOTE_REQUIRED": "スケジュールを更新する理由を入力してください。",
+        "NOTE_TOO_LONG": "内部メモは500文字以内で入力してください。",
+        "INVALID_STATUS": "開催終了または中止の開催日はスケジュールを変更できません。",
+        "STALE_VERSION": "他の管理者が先にこの開催日を更新しました。再読み込みしてください。",
+        "PAST_FIRST_RACE": "下書きまたは販売中の開催日では、第1レース時刻は未来の日時を指定してください。",
+        "INVALID_DATE": "正しい日時を入力してください。",
+        "LOTTERY_ACTIVE": "進行中の抽選の受付締切または当選者購入期限より前に販売締切を早めることはできません。"
+      }
+    },
+    "packages": {
+      "metaTitle": "セット券管理 | 管理 | Royal Racing",
+      "metaDescription": "複数日セット券の作成・編集・販売開始・終了を行います。",
+      "listHeading": "複数日セット券",
+      "listIntro": "同じ競馬場の2開催日以上をまとめ、割引価格で同じ指定席を予約できるようにします。",
+      "createLink": "セット券を作成",
+      "createHeading": "セット券を作成",
+      "createIntro": "新しいセット券は下書きとして作成されます。次の画面で対象開催日と料金を確認してから発売を開始してください。",
+      "detailBackLink": "セット券一覧に戻る",
+      "emptyList": "セット券はまだ作成されていません。",
+      "status": {
+        "draft": "下書き",
+        "on_sale": "販売中",
+        "closed": "販売終了",
+        "cancelled": "中止"
+      },
+      "demoBadge": "デモ用",
+      "realReadOnlyBadge": "本番（閲覧のみ）",
+      "demoReadOnlyNotice": "これは本番のセット券のためデモモードでは閲覧のみです。デモ用のセット券は新規作成・編集できます。",
+      "fields": {
+        "slug": "ページアドレス",
+        "venue": "競馬場",
+        "discountPercent": "割引率（%）",
+        "nameEn": "名称（英語）",
+        "nameJa": "名称（日本語）",
+        "nameVi": "名称（ベトナム語）",
+        "descriptionEn": "説明（英語）",
+        "descriptionJa": "説明（日本語）",
+        "descriptionVi": "説明（ベトナム語）"
+      },
+      "hints": {
+        "slug": "半角英小文字・数字・ハイフンのみ。/packages/ の後ろに使われます。",
+        "discountPercent": "単日料金からの割引率を0から50の範囲で入力してください。小数点以下2桁まで入力できます（例：7.5）。"
+      },
+      "sections": {
+        "details": "基本情報",
+        "days": "対象開催日",
+        "status": "販売状態",
+        "pricingPreview": "料金プレビュー"
+      },
+      "daysIntro": "この競馬場の開催日を2日以上お選びください。発走日時順に自動で並びます。",
+      "daysLockedNote": "対象開催日と割引率は下書き状態でのみ変更できます。",
+      "daysEmpty": "この競馬場に追加できる開催日はまだありません。",
+      "daysSaveButton": "対象開催日を保存",
+      "detailsSaveButton": "基本情報を保存",
+      "createSubmit": "下書きを作成",
+      "createdLink": "作成したセット券を管理",
+      "statusHints": {
+        "on_sale": "すべての対象開催日でセット券を公開し、予約できるようにします。",
+        "closed": "新規の仮押さえを停止します。既存の注文は有効で、あとから再開できます。",
+        "cancelled": "このセット券を完全に中止します。新規予約は停止し、進行中の決済は失効します。"
+      },
+      "statusActions": {
+        "on_sale": "発売を開始",
+        "reopen": "発売を再開",
+        "closed": "発売を停止",
+        "cancelled": "セット券を中止"
+      },
+      "confirmCancelHeading": "このセット券を完全に中止しますか？",
+      "confirmCancelBody": "この操作は取り消せません。お客様はこのセット券を予約できなくなります。",
+      "confirmCancelButton": "中止を確定する",
+      "pricingColStand": "スタンド",
+      "pricingColSingle": "単日合計",
+      "pricingColBundle": "セット合計",
+      "pricingColSavings": "割引額",
+      "editItemAria": "管理 {name}",
+      "viewItemAria": "詳細 {name}",
+      "manageLink": "管理",
+      "viewLink": "詳細",
+      "discountSummary": "{percent}%割引",
+      "daysSummary": "{count}開催日",
+      "created": "セット券を作成しました。",
+      "updated": "セット券を更新しました。",
+      "daysUpdated": "セット券の対象開催日を更新しました。",
+      "statusUpdated": "セット券の状態を更新しました。",
+      "errors": {
+        "NOT_FOUND": "このセット券は見つかりません。",
+        "STALE_VERSION": "他の管理者が先にこのセット券を更新しました。再読み込みしてください。",
+        "PACKAGE_LOCKED": "現在の状態ではこのセット券を編集できません。",
+        "PACKAGE_HAS_DAYS": "競馬場を変更する前に、対象開催日をすべて解除してください。",
+        "ZERO_DISCOUNTED_PRICE": "割引後のスタンド料金が0になる設定は保存できません。",
+        "INVALID_STATUS": "現在の状態からはその変更はできません。",
+        "INVALID_INPUT": "入力内容をご確認のうえ再度お試しください。",
+        "SLUG_TAKEN": "そのページアドレスはすでに使用されています。",
+        "TOO_MANY_REQUESTS": "リクエストが多すぎます。しばらくしてからお試しください。",
+        "BALLOT_ACTIVE": "実施中の抽選がある開催日はセット券に追加できません。",
+        "DAYS_NOT_READY": "すべての開催日に指定席料金を設定し、販売可能な状態にしてください。",
+        "MIN_DAYS_REQUIRED": "セット券には2つ以上の開催日が必要です。",
+        "VENUE_MISMATCH": "セット券に含める開催日はすべて同じ競馬場にしてください。"
+      }
+    },
+    "resale": {
+      "metaTitle": "リセール一覧 | 管理 | Royal Racing",
+      "metaDescription": "チケットのリセール出品を確認し、内部メモを添えて取り消します。",
+      "heading": "リセール出品",
+      "intro": "各開催日のリセール出品を確認し、状態で絞り込み、内部メモを添えて出品を取り消せます。取り消し操作はすべて操作履歴に記録されます。",
+      "impactWhat": "出品を取り消すと販売が停止し、購入者の仮予約があれば解除されます。",
+      "impactWho": "注文自体を返金しない限り、出品者の元チケットは有効のまま残ります。仮予約中に遅れて決済が届いた購入者には通知され、自動返金されます。",
+      "impactOrders": "一覧の閲覧だけでは注文は変わりません。取り消すと出品状態が更新され、操作履歴に記録されます。",
+      "statusFilterLabel": "状態",
+      "filterButton": "出品を絞り込む",
+      "totalCount": "{count} 件の出品を表示中。",
+      "noResults": "条件に一致するリセール出品はありません。",
+      "status": {
+        "listed": "出品中",
+        "held": "購入者が決済中",
+        "sold": "成立済み",
+        "withdrawn": "取り下げ済み",
+        "expired": "期限切れ",
+        "cancelled_by_system": "取り消し済み"
+      },
+      "table": {
+        "listing": "出品",
+        "raceDay": "開催日",
+        "seller": "出品者",
+        "buyer": "購入者",
+        "prices": "価格",
+        "dates": "日時",
+        "action": "操作"
+      },
+      "sellerOrderLabel": "出品元注文",
+      "buyerOrderLabel": "購入注文",
+      "askPriceLabel": "出品価格",
+      "originalPriceLabel": "購入価格",
+      "listedAtLabel": "出品日時",
+      "holdExpiresLabel": "仮予約期限",
+      "soldAtLabel": "成立日時",
+      "resolvedAtLabel": "終了日時",
+      "generalAdmission": "自由エリア",
+      "cancelLink": "出品を取り消す",
+      "demoRealProtected": "実際のお客様の出品です。デモモードでは取り消せません。",
+      "cancelledBanner": "リセール出品 #{id} を取り消し、操作履歴に記録しました。",
+      "cancelPage": {
+        "metaTitle": "リセール出品の取り消し | 管理 | Royal Racing",
+        "metaDescription": "内部メモを入力してリセール出品の取り消しを確定します。",
+        "backLink": "リセール一覧へ戻る",
+        "heading": "リセール出品 #{id} を取り消す",
+        "intro": "このリセール出品を取り消してよろしいですか。",
+        "consequence": "出品はすぐに販売停止になり、進行中の仮予約があれば解除されます。この操作は内部メモとともに操作履歴に記録されます。",
+        "noteLabel": "内部メモ（お客様には表示されません）",
+        "noteHint": "必須。管理記録と操作履歴にのみ保存されます（500文字以内）。",
+        "submitButton": "出品の取り消しを確定する",
+        "keepButton": "出品を残す",
+        "alreadyClosedNote": "この出品はすでに終了しているため、再度取り消すことはできません。",
+        "errors": {
+          "NOTE_REQUIRED": "取り消す前に内部メモを入力してください。",
+          "NOTE_TOO_LONG": "内部メモは500文字以内で入力してください。",
+          "LISTING_NOT_AVAILABLE": "この出品はすでに終了しています。一覧に戻って再読み込みしてください。",
+          "NOT_FOUND": "該当するリセール出品が見つかりませんでした。",
+          "GENERIC": "出品を取り消せませんでした。再読み込みしてお試しください。"
+        }
       }
     }
   }

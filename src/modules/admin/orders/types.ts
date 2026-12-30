@@ -7,7 +7,7 @@ export type TicketStatus = 'valid' | 'used' | 'cancelled';
 export type PaymentStatus = 'open' | 'succeeded' | 'declined' | 'expired';
 export type RefundStatus = 'queued' | 'sent' | 'succeeded' | 'failed';
 export type RefundReason =
-  | 'customer' | 'admin' | 'race_day_cancelled' | 'late_payment' | 'amount_mismatch';
+  | 'customer' | 'admin' | 'race_day_cancelled' | 'late_payment' | 'amount_mismatch' | 'resale';
 
 export interface AdminOrderFilter {
   q?: string;
@@ -19,6 +19,8 @@ export interface AdminOrderFilter {
 export interface AdminOrderSummary {
   id: number;
   code: string;
+  packageId?: number | null;
+  dayCount?: number;
   status: OrderStatus;
   currency: Currency;
   totalMinor: number;
@@ -61,7 +63,20 @@ export interface OrderTimelineEvent {
 export interface AdminOrderTicketRow {
   id: number;
   code: string;
+  raceDayId?: number;
+  onDate?: string;
   status: TicketStatus;
+  holderId: string | null;
+  holderName: string | null;
+  latestTransferStatus:
+    | 'pending'
+    | 'accepted'
+    | 'recalled'
+    | 'declined'
+    | 'expired'
+    | 'returned'
+    | 'cancelled_by_system'
+    | null;
   standCode: 'bend' | 'main' | 'finish' | 'standing';
   standKind: 'reserved' | 'general';
   row: string;
@@ -77,6 +92,8 @@ export interface AdminOrderTicketRow {
 
 export interface AdminOrderAddOnRow {
   id: number;
+  raceDayId?: number;
+  onDate?: string;
   kind: 'parking' | 'meal' | 'shuttle';
   nameEn: string;
   nameJa: string;
@@ -144,6 +161,7 @@ export interface AdminOrderRefundPreview {
   validTicketCount: number;
   usedTicketCount: number;
   activeAddOnCount: number;
+  activeResaleListingCount?: number;
   includesAddOns: boolean;
 }
 
@@ -197,66 +215,12 @@ export interface AdminRefundOrderResult {
   alreadyRefunded: boolean;
 }
 
-export interface CancelRaceDayCurrencyTotal {
-  currency: Currency;
-  amountMinor: number;
-  orderCount: number;
-  ticketCount: number;
-}
-
-export interface CancelRaceDayPreview {
-  raceDay: {
-    id: number;
-    slug: string;
-    onDate: string;
-    firstRaceAt: Date;
-    status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
-    gateOpen: boolean;
-  };
-  venue: {
-    id: number;
-    nameEn: string;
-    nameJa: string | null;
-    timezone: string;
-    currency: Currency;
-  };
-  pendingOrders: number;
-  refundableOrders: number;
-  refundableTickets: number;
-  activeAddOns: number;
-  totalsByCurrency: CancelRaceDayCurrencyTotal[];
-  canCancel: boolean;
-  isResuming: boolean;
-}
-
-export interface CancelRaceDayExpectedSnapshot {
-  pendingOrders: number;
-  refundableOrders: number;
-  totalsByCurrency: ReadonlyArray<{ currency: Currency; amountMinor: number }>;
-}
-
-export interface CancelRaceDaySnapshot {
-  pendingOrders: number;
-  refundableOrders: number;
-  refundableTickets: number;
-  activeAddOns: number;
-  totalsByCurrency: CancelRaceDayCurrencyTotal[];
-}
-
-export type AdminCancelRaceDayError =
-  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'DEMO_READ_ONLY' | 'NOT_FOUND' | 'NOTE_REQUIRED'
-  | 'NOTE_TOO_LONG' | 'ALREADY_FINISHED' | 'CONFIRMATION_MISMATCH'
-  | { code: 'PREVIEW_CHANGED'; latest: CancelRaceDaySnapshot };
-
-export interface AdminCancelRaceDayResult {
-  raceDayId: number;
-  expiredOrders: number;
-  refundedOrders: number;
-  refundedMinor: number;
-  remainingPendingOrders: number;
-  remainingPaidOrders: number;
-}
-
-export type AdminRecoveryError =
-  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'DEMO_READ_ONLY' | 'NOT_FOUND' | 'NOT_FAILED'
-  | 'NOT_DEAD' | 'REFUND_ALREADY_SUCCEEDED' | 'REFUND_STILL_PENDING' | 'LOOKUP_UNAVAILABLE';
+export {
+  type AdminCancelRaceDayError,
+  type AdminCancelRaceDayResult,
+  type AdminRecoveryError,
+  type CancelRaceDayCurrencyTotal,
+  type CancelRaceDayExpectedSnapshot,
+  type CancelRaceDayPreview,
+  type CancelRaceDaySnapshot,
+} from './cancel-types';

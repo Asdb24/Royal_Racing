@@ -42,10 +42,18 @@ export {
   applyRefundWebhookEvent,
   cancelRaceDay,
   dispatchRefundToGateway,
+  executeRefundLockedOrderTx,
   findFailedRefundPage,
   listFailedRefunds,
   countFailedRefunds,
   listFailedRefundsPage,
+  loadRefundDayMetaMap,
+  lockRefundDaysAndPackage,
+  lockRefundInventory,
+  lockRefundUsers,
+  lockResaleListingsForOrder,
+  lockTicketTransfersForOrder,
+  preReadOrderForRefund,
   reconcileCancelledRaceDay,
   refundOrder,
   retryFailedRefund,
@@ -54,12 +62,24 @@ export {
   type CancelRaceDayResult,
   type FailedRefundPageResult,
   type FailedRefundView,
+  type RefundActiveAddOn,
+  type RefundActiveTicket,
+  type RefundDayMeta,
+  type RefundLoadContext,
+  type RefundOrderPreRead,
+  type RefundOrderTarget,
+  type RefundPendingTransfer,
   type RefundRetryChange,
   type RefundOrderResult,
+  type RefundTxResult,
   type RefundWebhookOutcome,
   type RetryFailedRefundError,
   type RetryFailedRefundResult,
 } from './refunds';
+export {
+  closeLockedOnSalePackagesTx,
+  lockPackagesForRaceDayCancelTx,
+} from './cancel-race-day-packages';
 export { buildPaymentGateways } from './runtime';
 export { selectSettlingPayment, type SettlingPayment } from './settling-payment';
 export { settlePayment } from './settle';

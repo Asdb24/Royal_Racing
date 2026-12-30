@@ -2,13 +2,15 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { isPgId } from '@/db/int4';
 import { raceDays, raceDayStands, stands } from '@/db/schema';
-import { checkDemoAdminAction } from '@/modules/demo';
+import { lockLotteryForShare } from '@/modules/booking';
+import { checkDemoAdminAction, isRaceDayStatusProtectedFromDemo } from '@/modules/demo';
 import { isVenueCurrencyFkError } from '@/importer/venue-currency-fk';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
 import type { Currency, RaceDayStatus, StandPriceInput, UpdatePricesError } from '../types';
 import { MAX_PRICE_MINOR } from './money';
+import { checkPackageDiscountFloor, lockPackagesForRaceDay, type DraftPackageWarning } from './prices-packages';
 
 class PricesRollbackError extends Error {
   readonly payload: UpdatePricesError;
@@ -21,6 +23,7 @@ class PricesRollbackError extends Error {
 export interface UpdateStandPricesResult {
   version: number;
   changedCount: number;
+  warnings?: DraftPackageWarning[];
 }
 
 function validatePriceList(
@@ -32,7 +35,8 @@ function validatePriceList(
   const seen = new Set<number>();
   const maxMinor = MAX_PRICE_MINOR[currency];
 
-  for (const item of prices) {
+  const sortedPrices = [...prices].sort((a, b) => a.standId - b.standId);
+  for (const item of sortedPrices) {
     if (
       !Number.isInteger(item.standId) ||
       item.standId <= 0 ||
@@ -63,7 +67,8 @@ async function upsertStandPriceRows(
 
   const diffBefore: Record<string, number | null> = {};
   const diffAfter: Record<string, number> = {};
-  for (const item of prices) {
+  const sortedPrices = [...prices].sort((a, b) => a.standId - b.standId);
+  for (const item of sortedPrices) {
     const prev = prevByStand.get(item.standId) ?? null;
     if (prev !== item.priceMinor) {
       const code = codeByStandId.get(item.standId) ?? String(item.standId);
@@ -104,24 +109,42 @@ async function lockRaceDayForPricing(tdb: Db, raceDayId: number) {
   return rows[0];
 }
 
+async function lockAndVerifyPricing(
+  tdb: Db,
+  actor: Viewer | null,
+  raceDayId: number,
+) {
+  // Lock order: race_days (1) -> packages (2) -> lotteries (3) -> race_day_stands (4) -> users (5)
+  const day = await lockRaceDayForPricing(tdb, raceDayId);
+  const linkedPackages = await lockPackagesForRaceDay(tdb, raceDayId);
+  const lottery = await lockLotteryForShare(tdb, raceDayId);
+  await tdb.execute(
+    sql`SELECT id FROM race_day_stands WHERE race_day_id = ${raceDayId} ORDER BY id ASC FOR UPDATE`,
+  );
+  const auth = await lockAndVerifyActor(tdb, actor, 'admin');
+  if (!auth.ok) throw new PricesRollbackError(auth.error);
+  if (!day) throw new PricesRollbackError('NOT_FOUND');
+  if (auth.value.isDemo === true) {
+    const targetIsDemo = !(await isRaceDayStatusProtectedFromDemo(tdb, Number(day.id)));
+    if (checkDemoAdminAction(auth.value, 'updateStandPricesAction', { targetIsDemo }) !== 'ALLOW') {
+      throw new PricesRollbackError('DEMO_READ_ONLY');
+    }
+  }
+  if (day.status === 'finished' || day.status === 'cancelled') {
+    throw new PricesRollbackError('LOCKED_STATUS');
+  }
+  if (lottery && (lottery.status === 'scheduled' || lottery.status === 'open' || lottery.status === 'claim_window')) {
+    throw new PricesRollbackError('LOTTERY_ACTIVE');
+  }
+  return { day, linkedPackages, actor: auth.value };
+}
+
 async function runUpdatePricesTx(
   tdb: Db,
   actor: Viewer | null,
   input: { raceDayId: number; expectedVersion: number; prices: readonly StandPriceInput[] },
 ): Promise<UpdateStandPricesResult> {
-  // Lock order: race_days FOR UPDATE -> users FOR SHARE -> venues FOR SHARE.
-  const day = await lockRaceDayForPricing(tdb, input.raceDayId);
-
-  // Verify admin BEFORE checking race day existence or status.
-  const auth = await lockAndVerifyActor(tdb, actor, 'admin');
-  if (!auth.ok) throw new PricesRollbackError(auth.error);
-  if (checkDemoAdminAction(auth.value, 'updateStandPricesAction') !== 'ALLOW') {
-    throw new PricesRollbackError('DEMO_READ_ONLY');
-  }
-  if (!day) throw new PricesRollbackError('NOT_FOUND');
-  if (day.status === 'finished' || day.status === 'cancelled') {
-    throw new PricesRollbackError('LOCKED_STATUS');
-  }
+  const { day, linkedPackages, actor: verified } = await lockAndVerifyPricing(tdb, actor, input.raceDayId);
   if (input.prices.length === 0) {
     throw new PricesRollbackError({ code: 'INVALID_PRICE', standIds: [] });
   }
@@ -133,7 +156,7 @@ async function runUpdatePricesTx(
   if (!venue) throw new PricesRollbackError('NOT_FOUND');
 
   const venueStands = await tdb
-    .select({ id: stands.id, code: stands.code })
+    .select({ id: stands.id, code: stands.code, kind: stands.kind })
     .from(stands)
     .where(eq(stands.venueId, Number(day.venue_id)));
   const invalidStandIds = validatePriceList(
@@ -147,6 +170,11 @@ async function runUpdatePricesTx(
   if (Number(day.version) !== input.expectedVersion) {
     throw new PricesRollbackError({ code: 'STALE' });
   }
+  const reservedIds = new Set(venueStands.filter((s) => s.kind === 'reserved').map((s) => s.id));
+  const pkgCheck = checkPackageDiscountFloor(linkedPackages, input.prices, reservedIds, verified.isDemo === true);
+  if (pkgCheck.blocked) {
+    throw new PricesRollbackError('ZERO_DISCOUNTED_PRICE');
+  }
 
   const { diffBefore, diffAfter } = await upsertStandPriceRows(
     tdb,
@@ -159,7 +187,7 @@ async function runUpdatePricesTx(
   await tdb.update(raceDays).set({ version: nextVersion }).where(eq(raceDays.id, Number(day.id)));
   if (changedCount > 0) {
     await recordAudit(tdb, {
-      actorId: auth.value.id,
+      actorId: verified.id,
       action: 'race_day.prices',
       entity: 'race_day',
       entityId: String(day.id),
@@ -167,7 +195,9 @@ async function runUpdatePricesTx(
       after: diffAfter,
     });
   }
-  return { version: nextVersion, changedCount };
+  return pkgCheck.warnings.length > 0
+    ? { version: nextVersion, changedCount, warnings: pkgCheck.warnings }
+    : { version: nextVersion, changedCount };
 }
 
 export async function updateStandPrices(

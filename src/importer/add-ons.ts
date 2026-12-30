@@ -37,16 +37,14 @@ export function addOnIdentityKey(kind: string, nameEn: string): string {
 }
 
 export async function readAddOnsState(db: Db): Promise<ExistingAddOnsState> {
-  const [addonRows, dayRows, seededRows] = await Promise.all([
-    db.select().from(addOns),
-    db
-      .select({ raceDayId: raceDays.id, country: venues.country })
-      .from(raceDays)
-      .innerJoin(venues, eq(raceDays.venueId, venues.id)),
-    db
-      .select({ raceDayId: raceDayAddOns.raceDayId, addOnId: raceDayAddOns.addOnId })
-      .from(raceDayAddOns),
-  ]);
+  const addonRows = await db.select().from(addOns);
+  const dayRows = await db
+    .select({ raceDayId: raceDays.id, country: venues.country })
+    .from(raceDays)
+    .innerJoin(venues, eq(raceDays.venueId, venues.id));
+  const seededRows = await db
+    .select({ raceDayId: raceDayAddOns.raceDayId, addOnId: raceDayAddOns.addOnId })
+    .from(raceDayAddOns);
 
   const byKey = new Map<string, ExistingAddOn>();
   for (const row of addonRows) {

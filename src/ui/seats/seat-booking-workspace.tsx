@@ -1,5 +1,9 @@
 'use client';
 
+import { localizedPath } from '@/i18n/paths';
+import { PendingButton } from '@/ui/submit-button';
+import { WaitlistStandPanel } from '@/ui/waitlist/waitlist-stand-panel';
+import type { RaceDayWaitlistData } from '@/ui/waitlist/types';
 import type { FullSeatMessages } from './labels';
 import styles from './race-day-booking.module.css';
 import { SeatList } from './seat-list';
@@ -17,7 +21,7 @@ import type {
 } from './types';
 import { ViewFromSeat } from './view-from-seat';
 
-function RefreshBar({
+export function RefreshBar({
   labels,
   offline,
   paused,
@@ -41,15 +45,25 @@ function RefreshBar({
         <button type="button" aria-pressed={paused} onClick={onTogglePause} className={styles.refreshBtn}>
           {paused ? labels.resumeRefresh : labels.pauseRefresh}
         </button>
-        <button type="button" disabled={refreshing} onClick={onRefreshNow} className={styles.refreshBtn}>
+        <PendingButton
+          variant="unstyled"
+          pending={refreshing}
+          pendingLabel={labels.refreshing}
+          onClick={onRefreshNow}
+          className={styles.refreshBtn}
+        >
           {labels.refreshNow}
-        </button>
+        </PendingButton>
       </div>
     </div>
   );
 }
 
 export interface SeatBookingWorkspaceProps {
+  raceDayId?: number;
+  slug?: string;
+  activeStandId?: number;
+  signInBasePath?: string;
   activeStand: StandSummary;
   displaySeats: readonly SeatItem[];
   selectedIdSet: ReadonlySet<number | string>;
@@ -66,6 +80,9 @@ export interface SeatBookingWorkspaceProps {
   errorMsg: string | null;
   statusMsg: string | null;
   viewerState: 'guest' | 'unverified' | 'verified';
+  viewerIsDemo?: boolean;
+  canWaitlist?: boolean;
+  waitlistData?: RaceDayWaitlistData | null;
   verifyHref: string;
   offline: boolean;
   paused: boolean;
@@ -96,6 +113,39 @@ export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
     labels: labels.view,
   };
 
+  const activeWaitlistEntry = props.waitlistData?.activeByStandCode[activeStand.code] ?? null;
+  const matchingCheckout = activeStand.kind === 'general' ? props.standingCheckoutHref : props.reservedCheckoutHref;
+  const isStandWaitlistMode = Boolean(
+    props.canWaitlist &&
+      props.waitlistData &&
+      props.raceDayId &&
+      props.slug &&
+      props.activeStandId &&
+      !matchingCheckout &&
+      (activeStand.freeCount === 0 || activeStand.hasWaitlist === true || activeWaitlistEntry !== null),
+  );
+  const waitlistPanel = isStandWaitlistMode ? (
+    <WaitlistStandPanel
+      key={props.activeStandId}
+      raceDayId={props.raceDayId!}
+      standId={props.activeStandId!}
+      standCode={activeStand.code}
+      standKind={activeStand.kind}
+      standName={activeStand.name}
+      slug={props.slug!}
+      locale={props.locale}
+      maxTickets={props.maxTickets}
+      hasFreeSeats={activeStand.freeCount > 0}
+      waitlistOfferMinutes={props.waitlistData!.waitlistOfferMinutes}
+      serverTimeIso={props.waitlistData!.serverTimeIso}
+      viewerState={props.viewerState}
+      viewerIsDemo={props.viewerIsDemo === true}
+      signInBasePath={props.signInBasePath ?? localizedPath(props.locale, `/race-days/${props.slug}`)}
+      verifyHref={props.verifyHref}
+      viewerEntry={activeWaitlistEntry}
+    />
+  ) : null;
+
   return (
     <div className={styles.workspace} id="seat-selection">
       <div className={styles.mainCol}>
@@ -124,6 +174,7 @@ export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
             onCountChange={props.onStandingCountChange}
             checkoutHref={props.standingCheckoutHref}
             checkoutLabel={labels.holdBar.checkoutAction}
+            waitlistSlot={waitlistPanel}
           />
         ) : (
           <>
@@ -168,29 +219,37 @@ export function SeatBookingWorkspace(props: SeatBookingWorkspaceProps) {
         />
       </div>
 
-      <aside className={styles.sideCol}>
+      <aside
+        className={
+          isStandWaitlistMode && activeStand.kind === 'reserved'
+            ? `${styles.sideCol} max-[959px]:order-first`
+            : styles.sideCol
+        }
+      >
         <div className="hidden min-[960px]:block">
           <ViewFromSeat {...viewProps} />
         </div>
         {activeStand.kind === 'reserved' ? (
-          <SeatSummaryPanel
-            selectedSeats={props.selectedSeatItems}
-            priceMinor={activeStand.priceMinor}
-            currency={activeStand.currency}
-            maxSeats={props.maxTickets}
-            holdMinutes={props.holdMinutes}
-            locale={props.locale}
-            labels={labels.booking}
-            submitting={props.submitting}
-            errorMessage={props.errorMsg}
-            statusMessage={props.statusMsg}
-            viewerState={props.viewerState}
-            verifyHref={props.verifyHref}
-            onRemoveSeat={props.onToggleSeat}
-            onHold={props.onHoldReserved}
-            checkoutHref={props.reservedCheckoutHref}
-            checkoutLabel={labels.holdBar.checkoutAction}
-          />
+          waitlistPanel ?? (
+            <SeatSummaryPanel
+              selectedSeats={props.selectedSeatItems}
+              priceMinor={activeStand.priceMinor}
+              currency={activeStand.currency}
+              maxSeats={props.maxTickets}
+              holdMinutes={props.holdMinutes}
+              locale={props.locale}
+              labels={labels.booking}
+              submitting={props.submitting}
+              errorMessage={props.errorMsg}
+              statusMessage={props.statusMsg}
+              viewerState={props.viewerState}
+              verifyHref={props.verifyHref}
+              onRemoveSeat={props.onToggleSeat}
+              onHold={props.onHoldReserved}
+              checkoutHref={props.reservedCheckoutHref}
+              checkoutLabel={labels.holdBar.checkoutAction}
+            />
+          )
         ) : null}
       </aside>
     </div>

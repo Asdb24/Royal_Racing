@@ -6,7 +6,13 @@ import type { AdminOrderDetail } from '@/modules/admin';
 import { buttonClasses } from '@/ui/button';
 import { formatOperationalDateTime } from './format-operational-time';
 
-export function OrderTicketsSection({ order }: { order: AdminOrderDetail }) {
+export function OrderTicketsSection({
+  order,
+  activeResaleByTicketId,
+}: {
+  order: AdminOrderDetail;
+  activeResaleByTicketId?: ReadonlyMap<number, { status: 'listed' | 'held'; askPriceMinor: number }>;
+}) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.orderDetail');
   const tStand = useTranslations('admin.stands');
@@ -21,28 +27,48 @@ export function OrderTicketsSection({ order }: { order: AdminOrderDetail }) {
         <p className="text-base text-muted">{t('noTickets')}</p>
       ) : (
         <ul className="list-none divide-y divide-rule p-0">
-          {order.tickets.map((ticket) => (
-            <li key={ticket.id} className="flex flex-wrap items-baseline justify-between gap-3 py-3 text-base">
-              <div className="min-w-0">
-                <span className="font-semibold text-ink tabular-nums">{ticket.code}</span>
-                {' · '}
-                <span className="text-ink">{tStand(ticket.standCode)}</span>
-                {ticket.standKind === 'reserved' ? ` ${ticket.row}${ticket.number}` : ''}
-                <p className="text-sm text-muted" dir="auto">
-                  {t(`ticketStatus.${ticket.status}` as 'ticketStatus.valid')}
-                  {ticket.admittedGate
-                    ? ` · ${t('checkedInBadge', {
-                        gate: ticket.admittedGate,
-                        staff: ticket.admittedStaffName ?? tShared('emptyDash'),
-                      })}`
-                    : ''}
-                </p>
-              </div>
-              <span className="font-medium text-ink tabular-nums">
-                {formatMoney(ticket.priceMinor, order.currency, locale)}
-              </span>
-            </li>
-          ))}
+          {order.tickets.map((ticket) => {
+            const transferredOrDeleted = ticket.holderId !== order.buyer.id;
+            const activeResale = activeResaleByTicketId?.get(ticket.id);
+            return (
+              <li key={ticket.id} className="flex flex-wrap items-baseline justify-between gap-3 py-3 text-base">
+                <div className="min-w-0">
+                  <span className="font-semibold text-ink tabular-nums">{ticket.code}</span>
+                  {' · '}
+                  <span className="text-ink">{tStand(ticket.standCode)}</span>
+                  {ticket.standKind === 'reserved' ? ` ${ticket.row}${ticket.number}` : ''}
+                  <p className="text-sm text-muted" dir="auto">
+                    {t(`ticketStatus.${ticket.status}` as 'ticketStatus.valid')}
+                    {ticket.admittedGate
+                      ? ` · ${t('checkedInBadge', {
+                          gate: ticket.admittedGate,
+                          staff: ticket.admittedStaffName ?? tShared('emptyDash'),
+                        })}`
+                      : ''}
+                    {ticket.latestTransferStatus
+                      ? ` · ${t('transferStatusLabel')}: ${t(`transferStatus.${ticket.latestTransferStatus}` as 'transferStatus.pending')}`
+                      : ''}
+                    {activeResale
+                      ? ` · ${t(
+                          activeResale.status === 'held' ? 'ticketResaleHeld' : 'ticketResaleListed',
+                          { price: formatMoney(activeResale.askPriceMinor, order.currency, locale) },
+                        )}`
+                      : ''}
+                  </p>
+                  {transferredOrDeleted ? (
+                    <p className="text-sm text-muted" dir="auto">
+                      {t('holderLine', {
+                        name: ticket.holderName ?? t('holderDeleted'),
+                      })}
+                    </p>
+                  ) : null}
+                </div>
+                <span className="font-medium text-ink tabular-nums">
+                  {formatMoney(ticket.priceMinor, order.currency, locale)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

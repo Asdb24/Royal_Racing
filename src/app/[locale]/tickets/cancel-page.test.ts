@@ -71,6 +71,8 @@ function makeFakeTicket(code: string): EnrichedTicketItem {
     qrPayload: 'RR1.demo', qrDataUrl: null, invoiceNumbers: ['RR-2026-000001'],
     invoiceLinks: [{ number: 'RR-2026-000001', kind: 'invoice' }],
     isLastValidTicket: true, activeAddOnsMinor: 0,
+    isOriginalBuyer: true, transferredFromName: null, pendingTransfer: null, canReturn: false,
+    packageId: null, packageSlug: null, packageNameEn: null, packageNameJa: null, packageNameVi: null,
     refundQuote: { allowed: true, amountMinor: 3300, bps: 10000 },
   };
 }

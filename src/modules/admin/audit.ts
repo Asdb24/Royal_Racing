@@ -1,5 +1,5 @@
 import { isPgId } from '@/db/int4';
-import { desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { auditLogs, raceDays, users, venues } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
@@ -93,29 +93,61 @@ export async function recordAudit(tx: Db, input: AuditLogInput): Promise<void> {
   });
 }
 
+export async function countAuditRows(
+  db: Db,
+  opts: { entity?: string; demoOnly?: boolean } = {},
+): Promise<number> {
+  if (opts.demoOnly === true) {
+    const whereClause = opts.entity
+      ? and(eq(auditLogs.entity, opts.entity), eq(users.isDemo, true))
+      : eq(users.isDemo, true);
+    const [row] = await db
+      .select({ total: sql<number>`count(*)::int` })
+      .from(auditLogs)
+      .innerJoin(users, eq(auditLogs.actorId, users.id))
+      .where(whereClause);
+    return Number(row?.total ?? 0);
+  }
+  const whereClause = opts.entity ? eq(auditLogs.entity, opts.entity) : undefined;
+  const [row] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(auditLogs)
+    .where(whereClause);
+  return Number(row?.total ?? 0);
+}
+
 export async function queryAuditRows(
   db: Db,
-  opts: { entity?: string; limit: number; offset: number },
+  opts: { entity?: string; limit: number; offset: number; demoOnly?: boolean },
 ): Promise<AuditLogItem[]> {
-  const whereClause = opts.entity ? eq(auditLogs.entity, opts.entity) : undefined;
-  const rows = await db
-    .select({
-      id: auditLogs.id,
-      actorId: auditLogs.actorId,
-      actorName: users.name,
-      action: auditLogs.action,
-      entity: auditLogs.entity,
-      entityId: auditLogs.entityId,
-      before: auditLogs.before,
-      after: auditLogs.after,
-      createdAt: auditLogs.createdAt,
-    })
-    .from(auditLogs)
-    .leftJoin(users, eq(auditLogs.actorId, users.id))
-    .where(whereClause)
-    .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
-    .limit(opts.limit)
-    .offset(opts.offset);
+  const selectFields = {
+    id: auditLogs.id,
+    actorId: auditLogs.actorId,
+    actorName: users.name,
+    action: auditLogs.action,
+    entity: auditLogs.entity,
+    entityId: auditLogs.entityId,
+    before: auditLogs.before,
+    after: auditLogs.after,
+    createdAt: auditLogs.createdAt,
+  };
+  const rows = opts.demoOnly === true
+    ? await db
+      .select(selectFields)
+      .from(auditLogs)
+      .innerJoin(users, eq(auditLogs.actorId, users.id))
+      .where(opts.entity ? and(eq(auditLogs.entity, opts.entity), eq(users.isDemo, true)) : eq(users.isDemo, true))
+      .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
+      .limit(opts.limit)
+      .offset(opts.offset)
+    : await db
+      .select(selectFields)
+      .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.actorId, users.id))
+      .where(opts.entity ? eq(auditLogs.entity, opts.entity) : undefined)
+      .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
+      .limit(opts.limit)
+      .offset(opts.offset);
 
   const currencyByDayId = await loadRaceDayCurrencies(db, rows);
   return rows.map((row) => {
@@ -140,13 +172,8 @@ export async function listAudit(
   if (!auth.ok) return auth;
 
   const entity = filter.entity?.trim() || undefined;
-  const whereClause = entity ? eq(auditLogs.entity, entity) : undefined;
-  const [countRow] = await db
-    .select({ total: sql<number>`count(*)::int` })
-    .from(auditLogs)
-    .where(whereClause);
-
-  const total = Number(countRow?.total ?? 0);
+  const demoOnly = auth.value.isDemo === true;
+  const total = await countAuditRows(db, { entity, demoOnly });
   if (total === 0) {
     return { ok: true, value: { items: [], total: 0, page: 1, pages: 1 } };
   }
@@ -156,6 +183,7 @@ export async function listAudit(
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
   const items = await queryAuditRows(db, {
     entity,
+    demoOnly,
     limit: AUDIT_PAGE_SIZE,
     offset: (page - 1) * AUDIT_PAGE_SIZE,
   });

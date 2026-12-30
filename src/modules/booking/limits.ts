@@ -2,6 +2,7 @@ import { inArray } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { settings } from '@/db/schema';
 import { BOOKING_LIMIT_BOUNDS, DEFAULT_BOOKING_LIMITS } from './limit-defaults';
+import { getPhase7Limits } from './phase7-limits';
 import type { BookingLimits } from './types';
 
 const LIMIT_KEYS = [
@@ -58,4 +59,14 @@ export async function getLimits(db: Db): Promise<BookingLimits> {
       BOOKING_LIMIT_BOUNDS.holdExtensions.min,
     ),
   };
+}
+
+export async function getTransferExpiryHours(db: Db): Promise<number> {
+  const limits = await getPhase7Limits(db);
+  return limits.transferExpiryHours;
+}
+
+export async function getWaitlistOfferMinutes(db: Db): Promise<number> {
+  const limits = await getPhase7Limits(db);
+  return limits.waitlistOfferMinutes;
 }

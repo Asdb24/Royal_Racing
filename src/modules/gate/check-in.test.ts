@@ -64,6 +64,7 @@ async function seedTicket(
   }).returning();
   const [item] = await db.insert(orderItems).values({
     orderId: order!.id,
+    raceDayId: opts.raceDayId,
     seatId: opts.seatId,
     standId: opts.standId,
     priceMinor: 10000,

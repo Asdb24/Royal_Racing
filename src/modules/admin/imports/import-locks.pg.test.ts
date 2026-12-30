@@ -65,16 +65,16 @@ describe('locks of an admin import', () => {
     });
   });
 
-  it('checks a file that retires races only after the import that is running', async () => {
+  it('checks a file that retires races in a read-only snapshot without blocking behind a running import', async () => {
     await whileAnotherConnectionHolds(pgDb, lockImporter, async (release) => {
       const preview = previewCsvImport(db, admin, {
         datasetType: 'jra-graded', season: 2029, originalFilename: 'derby.csv', retireMissing: true,
         bytes: encodeCsv(RACE_HEADER, raceRow('derby', 'tokyo', '2029-05-27')),
       });
-      expect(await isStillWaiting(preview)).toBe(true);
-      await release();
+      expect(await isStillWaiting(preview)).toBe(false);
       const result = await preview;
       expect(result.ok && result.value.canCommit).toBe(true);
+      await release();
     });
     expect(await db.select().from(races)).toHaveLength(2);
   });

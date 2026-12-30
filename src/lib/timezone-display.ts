@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/routing';
+import { dateInZone, formatShortDate, formatStart } from '@/lib/dates';
 
 const INTL_LOCALE: Record<Locale, string> = {
   en: 'en-US',
@@ -75,4 +76,41 @@ export function formatViewerTimeWithZone(
   const abbr = formatReadableTimeZoneAbbr(at, 'America/New_York', 'en');
   if (viewerTime.includes(abbr)) return viewerTime;
   return `${viewerTime} ${abbr}`;
+}
+
+export function formatViewerTimeLabel(locale: Locale, viewerTime: string): string {
+  if (locale === 'ja') return `日本時間：${viewerTime}`;
+  if (locale === 'vi') return `Giờ Việt Nam: ${viewerTime}`;
+  return `New York time: ${viewerTime}`;
+}
+
+export function formatVenueAndViewerClock(
+  at: Date,
+  venueTimezone: string,
+  locale: Locale,
+): { venueTime: string; viewerTime: string | null } {
+  const start = formatStart(at, venueTimezone, locale);
+  const abbr = formatReadableTimeZoneAbbr(at, venueTimezone, locale);
+  return {
+    venueTime: `${start.local} ${abbr}`,
+    viewerTime: start.viewer !== null ? formatViewerTimeWithZone(at, locale, start.viewer) : null,
+  };
+}
+
+export function formatVenueAndViewerDateTime(
+  at: Date,
+  venueTimezone: string,
+  locale: Locale,
+): string {
+  const dateKey = dateInZone(at, venueTimezone);
+  const shortDate = formatShortDate(dateKey, locale);
+  const start = formatStart(at, venueTimezone, locale);
+  const abbr = formatReadableTimeZoneAbbr(at, venueTimezone, locale);
+  const venueText =
+    locale === 'ja'
+      ? `${shortDate} ${start.local} ${abbr}`
+      : `${shortDate}, ${start.local} ${abbr}`;
+  if (start.viewer === null) return venueText;
+  const viewerText = formatViewerTimeWithZone(at, locale, start.viewer);
+  return `${venueText} · ${formatViewerTimeLabel(locale, viewerText)}`;
 }

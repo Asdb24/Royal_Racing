@@ -33,6 +33,7 @@ import {
 import { useHoldHandlers, type HoldActionResponse } from './use-hold-handlers';
 import { useLiveHold } from './use-hold';
 import { useBookingCheckoutFlag } from './use-hold-bar-sync';
+import type { RaceDayWaitlistData } from '@/ui/waitlist/types';
 import { useInitialSeatDraftSync, useUrlSync } from './use-seat-draft';
 
 export type { HoldActionResponse };
@@ -60,7 +61,11 @@ export interface RaceDayBookingProps {
   initialHoldOrder?: HoldBarOrder | null;
   initialHoldServerTime?: string | null;
   viewerState: 'guest' | 'unverified' | 'verified';
+  viewerIsDemo?: boolean;
   canBook: boolean;
+  canWaitlist?: boolean;
+  waitlistData?: RaceDayWaitlistData | null;
+  ballotClaimMode?: boolean;
   showPrices?: boolean;
   signInBasePath: string;
   verifyHref: string;
@@ -74,6 +79,28 @@ function firstValidTime(...times: string[]): number {
   return times.map((time) => Date.parse(time)).find(Number.isFinite) ?? 0;
 }
 
+function mergeStandSummaries(
+  standsMeta: readonly StandSummary[],
+  liveStands: readonly AvailabilityStandDto[],
+): StandSummary[] {
+  const byCode = new Map(liveStands.map((s) => [s.standCode, s]));
+  return standsMeta.map((meta) => {
+    const live = byCode.get(meta.code);
+    return live
+      ? { ...meta, freeCount: live.free, wheelchairFreeCount: live.wheelchairFree, priceMinor: live.priceMinor, currency: live.currency, waitlistCount: live.waitlistCount ?? meta.waitlistCount, hasWaitlist: live.hasWaitlist ?? meta.hasWaitlist }
+      : meta;
+  });
+}
+
+/** While people wait for a stand, its free seats are theirs first, so nobody else sees them as free. */
+function seatsAsShown(seats: readonly SeatItem[], selectedIds: readonly number[], queueFirst: boolean): SeatItem[] {
+  const mine = new Set(selectedIds);
+  return seats.map((s) => {
+    const state = s.state === 'mine' && !mine.has(Number(s.id)) ? 'free' : s.state;
+    return { ...s, state: queueFirst && state === 'free' ? 'waitlist_held' : state };
+  });
+}
+
 export function RaceDayBooking(props: RaceDayBookingProps) {
   const {
     raceDayId, slug, locale, standsMeta, standIdByCode, trackViews,
@@ -81,7 +108,7 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
     initialStands, initialSeats, initialServerTime, initialSalesStatus,
     initialSeatIds = [], initialErrorCode = null, initialTakenIds = [],
     initialHoldOrder = null, initialHoldServerTime = null,
-    viewerState, canBook, showPrices = true, signInBasePath, verifyHref,
+    viewerState, viewerIsDemo = false, canBook, canWaitlist = false, waitlistData = null, ballotClaimMode = false, showPrices = true, signInBasePath, verifyHref,
     onHoldSeats, onHoldGeneral, onHoldBestSeats, courseSlot,
   } = props;
 
@@ -112,8 +139,9 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   );
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
+  const isInteractive = canBook || canWaitlist;
   const poll = useAvailabilityPoll({
-    slug, standCode: selectedStand, initialStands, initialSeats, initialServerTime, initialSalesStatus, enabled: canBook,
+    slug, standCode: selectedStand, initialStands, initialSeats, initialServerTime, initialSalesStatus, enabled: isInteractive,
   });
 
   useInitialSeatDraftSync({
@@ -130,15 +158,9 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
     refreshAvailability: poll.refresh,
   });
 
-  useUrlSync({ slug, stand: selectedStand, seatIds: selectedIds, filters, enabled: canBook, maxTickets });
+  useUrlSync({ slug, stand: selectedStand, seatIds: selectedIds, filters, enabled: isInteractive, maxTickets });
 
-  const mergedStands = useMemo<StandSummary[]>(() => {
-    const byCode = new Map(poll.stands.map((s) => [s.standCode, s]));
-    return standsMeta.map((meta) => {
-      const live = byCode.get(meta.code);
-      return live ? { ...meta, freeCount: live.free, wheelchairFreeCount: live.wheelchairFree, priceMinor: live.priceMinor, currency: live.currency } : meta;
-    });
-  }, [standsMeta, poll.stands]);
+  const mergedStands = useMemo(() => mergeStandSummaries(standsMeta, poll.stands), [standsMeta, poll.stands]);
 
   const filteredStands = useMemo(() => filterStands(mergedStands, filters, trackViews), [mergedStands, filters, trackViews]);
   const visibleStandCodes = useMemo(() => filteredStands.map((s) => s.code), [filteredStands]);
@@ -147,9 +169,8 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
   const activeStand = useMemo(() => mergedStands.find((s) => s.code === selectedStand) ?? mergedStands[0]!, [mergedStands, selectedStand]);
   const displaySeats = useMemo<SeatItem[]>(() => {
     if (poll.loadedStandCode !== selectedStand) return [];
-    const mine = new Set(selectedIds);
-    return poll.seats.map((s) => (s.state === 'mine' && !mine.has(Number(s.id)) ? { ...s, state: 'free' } : s));
-  }, [poll.seats, poll.loadedStandCode, selectedStand, selectedIds]);
+    return seatsAsShown(poll.seats, selectedIds, canWaitlist && !ballotClaimMode && activeStand.hasWaitlist === true);
+  }, [poll.seats, poll.loadedStandCode, selectedStand, selectedIds, canWaitlist, ballotClaimMode, activeStand.hasWaitlist]);
   const selectedIdSet = useMemo(() => new Set<number | string>(selectedIds), [selectedIds]);
   const selectedSeatItems = useMemo(() => displaySeats.filter((s) => selectedIdSet.has(Number(s.id))), [displaySeats, selectedIdSet]);
 
@@ -203,32 +224,34 @@ export function RaceDayBooking(props: RaceDayBookingProps) {
           </div>
         </div>
         <div className="min-w-0">
-          {canBook ? (
+          {canBook && !ballotClaimMode ? (
             <StandFinder filters={filters} onChange={setFilters} priceOptions={priceOptions} currency={primaryCurrency} locale={locale} matchCount={filteredStands.length} labels={labels.finder} />
           ) : null}
           <div className="mt-4">
             <StandPicker
               stands={filteredStands} selectedCode={activeStand.code} onSelect={handleSelectStand} onHover={setHoveredStand}
-              locale={locale} labels={labels.standPicker} readOnly={!canBook} showAvailability={canBook} showPrices={showPrices}
-              compareCodes={canBook ? compareCodes : undefined} onToggleCompare={canBook ? toggleCompare : undefined}
+              locale={locale} labels={labels.standPicker} readOnly={!isInteractive} showAvailability={isInteractive} showPrices={showPrices}
+              compareCodes={canBook && !ballotClaimMode ? compareCodes : undefined} onToggleCompare={canBook && !ballotClaimMode ? toggleCompare : undefined}
             />
-            {canBook && filteredStands.length === 0 ? <p className="mt-3 text-base text-muted">{labels.finder.noMatches}</p> : null}
+            {canBook && !ballotClaimMode && filteredStands.length === 0 ? <p className="mt-3 text-base text-muted">{labels.finder.noMatches}</p> : null}
           </div>
         </div>
       </div>
 
-      {canBook ? (
+      {isInteractive ? (
         <>
-          <StandCompare stands={mergedStands} compareCodes={compareCodes} surface={surface} direction={direction} discipline={discipline} locale={locale} labels={labels} onSelectStand={handleSelectStand} onRemoveCompare={toggleCompare} />
-          <BestSeatsPicker stands={mergedStands} currency={primaryCurrency} locale={locale} labels={labels.bestSeats} maxTickets={maxTickets} submitting={handlers.bestSubmitting} message={handlers.bestMsg} onSubmit={handlers.handleBestSeats} />
+          {!canBook || ballotClaimMode ? null : <StandCompare stands={mergedStands} compareCodes={compareCodes} surface={surface} direction={direction} discipline={discipline} locale={locale} labels={labels} onSelectStand={handleSelectStand} onRemoveCompare={toggleCompare} />}
+          {!canBook || ballotClaimMode ? null : <BestSeatsPicker stands={mergedStands} currency={primaryCurrency} locale={locale} labels={labels.bestSeats} maxTickets={maxTickets} submitting={handlers.bestSubmitting} message={handlers.bestMsg} onSubmit={handlers.handleBestSeats} />}
           <SeatBookingWorkspace
+            raceDayId={raceDayId} slug={slug} activeStandId={standIdByCode[activeStand.code]} signInBasePath={signInBasePath}
             activeStand={activeStand} displaySeats={displaySeats} selectedIdSet={selectedIdSet} selectedSeatItems={selectedSeatItems}
             activeSeat={activeSeat} surface={surface} direction={direction} discipline={discipline} maxTickets={maxTickets} holdMinutes={holdMinutes}
             locale={locale} labels={labels} submitting={handlers.submitting} errorMsg={errorMsg} statusMsg={statusMsg}
-            viewerState={viewerState} verifyHref={verifyHref} offline={poll.offline} paused={poll.paused} refreshing={poll.refreshing}
+            viewerState={viewerState} viewerIsDemo={viewerIsDemo} canWaitlist={canWaitlist && !ballotClaimMode} waitlistData={waitlistData}
+            verifyHref={verifyHref} offline={poll.offline} paused={poll.paused} refreshing={poll.manualRefreshing}
             onToggleSeat={handleToggleSeat} onActiveSeatChange={setActiveSeat}
             onHoldReserved={handlers.handleHoldReserved} onHoldStanding={handlers.handleHoldStanding}
-            onTogglePause={() => poll.setPaused((p) => !p)} onRefreshNow={() => void poll.refresh(selectedStand)}
+            onTogglePause={() => poll.setPaused((p) => !p)} onRefreshNow={() => void poll.refresh(selectedStand, { manual: true })}
             standingHeld={countStandingHeld(syncedHold, slug)} standingCount={standingCount} onStandingCountChange={setStandingCount}
             reservedCheckoutHref={reservedCheckoutHref} standingCheckoutHref={standingCheckoutHref}
           />

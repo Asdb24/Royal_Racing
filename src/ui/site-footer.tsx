@@ -27,6 +27,27 @@ export async function SiteFooter({
               {t('howToBuy')}
             </Link>
             <Link
+              href="/packages"
+              transitionTypes={['nav-forward']}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center text-ink underline"
+            >
+              {t('bundles')}
+            </Link>
+            <Link
+              href="/ballot"
+              transitionTypes={['nav-forward']}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center text-ink underline"
+            >
+              {t('ballot')}
+            </Link>
+            <Link
+              href="/resale"
+              transitionTypes={['nav-forward']}
+              className="inline-flex min-h-[44px] min-w-[44px] items-center text-ink underline"
+            >
+              {t('resale')}
+            </Link>
+            <Link
               href="/glossary"
               transitionTypes={['nav-forward']}
               className="inline-flex min-h-[44px] min-w-[44px] items-center text-ink underline"

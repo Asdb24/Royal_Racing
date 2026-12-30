@@ -14,9 +14,10 @@ The archived coursework version is tagged `v1-coursework`.
 - **Home race simulation:** Deterministic, seeded oval race simulation rendered with canvas and synced stand links, with pause and reduced-motion support.
 - **Seating and holds:** Stand filtering, side-by-side seat views, reserved seats and general admission backed by one `seats` table, best-seats finder, and timed seat holds with extensions and per-day ticket limits.
 - **Payments, tickets, and invoices:** Payment gateway interface with a built-in simulator and optional Stripe test mode, webhook-driven settlement, signed QR tickets, `.ics` calendar downloads, tax-inclusive PDF invoices and adjustments in the viewer's language, and self-service cancellations.
+- **Bundles, ballots, waiting lists, transfers, resale, and alerts:** Multi-day bundles, fair seeded ballots with published SHA-256 commitments verifiable with `node scripts/verify-ballot.mjs <proof.json>`, FIFO waiting lists with non-extendable offers, ticket transfers with recall and return, a face-value-capped ticket resale marketplace, and race email reminders with RFC 8058 one-click unsubscribe.
 - **Admin and gate scanning:** Race-day status transitions, stand pricing, booking rules, role assignment, append-only audit log, failed-refund and dead-job recovery queues, race-day cancellation, and a mobile gate scanner.
-- **Optional demo mode (`DEMO_MODE=true`):** Off by default. When enabled, `/demo` offers passwordless sign-in for Customer (isolated 24-hour `.invalid` accounts), Gate staff, and Admin. A demo admin can change race-day status, gate check-in toggle, stand prices, booking rules, and demo orders, or cancel race days with no active real customer orders. Racecourses, historical events, horses, jockeys, CSV imports, and account roles are view-only (write attempts return `DEMO_READ_ONLY`). Real customer emails are masked in admin queries and search, real orders remain viewable without refunds or invoice PDF downloads, and real recovery items are hidden. A nightly reset job runs through `/api/internal/jobs/demo-reset`.
-- **Operations and SEO:** Structured single-line JSON logs with request IDs and field redaction, `/api/health` (liveness) and `/api/ready` (database, migration count, dead outbox jobs), `sitemap.xml`, `robots.txt`, and a dynamic Open Graph image. Private, account, checkout, orders, pay, tickets, invoice verification, race-day booking (`/race-days`), admin, gate, and demo routes emit `noindex`; `robots.txt` disallows them and `sitemap.xml` omits them.
+- **Optional demo mode (`DEMO_MODE=true`):** Off by default. When enabled, `/demo` offers passwordless sign-in for Customer (isolated 24-hour `.invalid` accounts), Gate staff, and Admin. A demo admin can manage demo ballots, demo bundles, and demo resale listings alongside demo orders, race-day status, gate check-in toggle, stand prices, and booking rules, or cancel race days with no active real customer orders. Race-day schedule edits (`updateRaceDayScheduleAction`), racecourses, historical events, horses, jockeys, CSV imports, and account roles are view-only (write attempts return `DEMO_READ_ONLY`). Real customer emails are masked in admin queries and search, real orders remain viewable without refunds or invoice PDF downloads, and real recovery items are hidden. A nightly reset job runs through `/api/internal/jobs/demo-reset`.
+- **Operations and SEO:** Structured single-line JSON logs with request IDs and field redaction, `/api/health` (liveness) and `/api/ready` (database, migration count, dead outbox jobs), `sitemap.xml`, `robots.txt`, and a dynamic Open Graph image. Private, account, checkout, orders, pay, tickets, invoice verification, race-day booking (`/race-days`), alert unsubscribe (`/alerts/unsubscribe`), admin, gate, and demo routes emit `noindex`; `robots.txt` disallows them and `sitemap.xml` omits them.
 
 ## Architecture
 
@@ -68,7 +69,7 @@ docker compose stop
 
 ## Local development
 
-Requires Node.js >= 24 and PostgreSQL (Docker maps it to port **5433** to avoid colliding with a host server on 5432).
+Requires Node.js >= 24 and PostgreSQL (Docker maps it to port **5433** by default to avoid colliding with a host server on 5432; set `PG_PORT` to override it).
 
 ```bash
 npm ci
@@ -78,17 +79,19 @@ npm run db:setup
 npm run dev
 ```
 
-When running the standalone bundle directly outside Docker, set `HOSTNAME=0.0.0.0` (or run `node scripts/start-standalone.mjs`). On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
+When running the standalone bundle directly outside Docker, run `node scripts/start-standalone.mjs` (it copies `.next/static` and `public/`, sets `HOSTNAME=0.0.0.0`, and defaults `PORT` to `3100` or the port from `SITE_URL` if present). On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
 
-## Checks and local CI
+## Checks and CI
 
-- `npm run typecheck`: TypeScript strict check (`tsc --noEmit`).
+GitHub runs every check on each pull request, split over several machines (`.github/workflows/ci.yml`). On your own computer, run the small ones while you work:
+
+- `npm run typecheck`: TypeScript strict check, after Next.js has written its own types.
 - `npm run lint`: ESLint checks, module boundaries, and file/function length limits.
 - `npm test`: Vitest unit and PGlite tests.
 - `npm run test:pg`: Real PostgreSQL concurrency and migration upgrade tests (requires `TEST_DATABASE_URL`).
 - `npm run build`: Production standalone build (succeeds without `.env` or a database).
 - `npm run e2e`: Playwright browser tests (port 3100).
-- `npm run ci`: Runs the full pipeline locally and prints a timed summary table.
+- `npm run ci`: Runs the same steps as GitHub, one after another, and prints a timed summary table. Name the steps to run only those: `npm run ci -- typecheck lint`. If the computer runs short of memory, set `E2E_WORKERS` to run fewer browsers at once (each needs about 1 GB).
 
 ## Credits
 

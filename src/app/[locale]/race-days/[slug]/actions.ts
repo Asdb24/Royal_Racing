@@ -2,15 +2,12 @@
 
 import { MAX_PG_INT4 } from '@/db/int4';
 import { headers } from 'next/headers';
-import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { db, queryRows } from '@/db/client';
-import { orders, raceDays } from '@/db/schema';
+import { db } from '@/db/client';
 import {
   BOOKING_LIMIT_BOUNDS,
   extendHold,
   findBestSeats,
-  getLimits,
   holdGeneral,
   holdSeats,
   releaseOrder,
@@ -18,6 +15,7 @@ import {
   type HoldError,
 } from '@/modules/booking';
 import { getViewer } from '@/modules/identity';
+import { readServerTimeIso, serializeHeldOrder } from './serialize-hold';
 
 const positiveInt4 = z.number().int().min(1).max(MAX_PG_INT4);
 const nonNegInt4 = z.number().int().min(0).max(MAX_PG_INT4);
@@ -74,39 +72,11 @@ export type ReleaseActionResult =
   | { ok: true; serverTime: string }
   | { ok: false; error: 'UNAUTHENTICATED' | 'NOT_FOUND' | 'INVALID_INPUT' };
 
-async function readDbNow(database: ReturnType<typeof db>): Promise<string> {
-  const rows = await queryRows<{ now: Date | string }>(database, sql`SELECT clock_timestamp() AS now`);
-  return new Date(rows[0]!.now).toISOString();
-}
-
 async function serializeOrder(
   database: ReturnType<typeof db>,
   order: HeldOrder,
 ): Promise<{ order: SerializedHeldOrder; serverTime: string }> {
-  const [meta] = await database
-    .select({
-      extensions: orders.extensions,
-      raceDaySlug: raceDays.slug,
-    })
-    .from(orders)
-    .innerJoin(raceDays, eq(orders.raceDayId, raceDays.id))
-    .where(eq(orders.id, order.orderId));
-  const [limits, serverTime] = await Promise.all([getLimits(database), readDbNow(database)]);
-  const extensionsUsed = meta?.extensions ?? 0;
-  return {
-    serverTime,
-    order: {
-      orderId: order.orderId,
-      code: order.code,
-      expiresAt: order.expiresAt.toISOString(),
-      totalMinor: order.totalMinor,
-      currency: order.currency,
-      raceDaySlug: meta?.raceDaySlug ?? '',
-      extensionsLeft: Math.max(0, limits.holdExtensions - extensionsUsed),
-      holdDurationSeconds: Math.max(60, limits.holdMinutes * 60),
-      items: order.items,
-    },
-  };
+  return serializeHeldOrder(database, order);
 }
 
 export async function holdSeatsAction(rawInput: unknown): Promise<HoldActionResult> {
@@ -164,6 +134,7 @@ export async function holdBestSeatsAction(rawInput: unknown): Promise<HoldAction
       maxPriceMinor: parsed.data.maxPriceMinor,
       standCode: parsed.data.standCode,
       wheelchair: parsed.data.wheelchair,
+      viewerIsDemo: viewer.isDemo === true,
     });
     if (!picked || picked.length === 0) {
       return { ok: false, error: { code: 'NO_CONTIGUOUS_SEATS' } };
@@ -208,6 +179,6 @@ export async function releaseHoldAction(rawInput: unknown): Promise<ReleaseActio
 
   const result = await releaseOrder(database, { userId: viewer.id, orderId: parsed.data.orderId });
   if (!result.ok) return { ok: false, error: result.error };
-  const serverTime = await readDbNow(database);
+  const serverTime = await readServerTimeIso(database);
   return { ok: true, serverTime };
 }

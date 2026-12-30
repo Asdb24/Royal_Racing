@@ -1,6 +1,7 @@
 import type { Locale } from '@/modules/identity';
 
 export const REDACTED_EMAIL = '[redacted]';
+export const REDACTED_VALUE = '[redacted]';
 
 export type DemoRole = 'customer' | 'gate' | 'admin';
 
@@ -19,6 +20,7 @@ export interface DemoSignInInput {
   siteUrl: string;
   clientIp?: string | null;
   userAgent?: string | null;
+  replacingDemoUserId?: string | null;
   maxRequestsPerIp?: number;
   ipWindowMs?: number;
   maxActiveSessions?: number;
@@ -44,6 +46,12 @@ export interface DemoResetResult {
   deletedOrders: number;
   deletedExpiredDemoUsers: number;
   deletedStaleRealUsers: number;
+  deletedDemoBallotEntries?: number;
+  deletedDemoLotteries?: number;
+  deletedDemoPackages?: number;
+  deletedDemoRaceAlerts?: number;
+  deletedDemoWaitlistEntries?: number;
+  deletedDemoResaleListings?: number;
   skippedActiveCheckouts: number;
   invoiceCounterReset: boolean;
   contentRestored: boolean;

@@ -20,10 +20,13 @@ export interface RaceDayHeroProps {
   day: RaceDayDetail;
   now: Date;
   saleContext?: RaceDaySaleContext;
+  /** Set while tickets go by ballot, when there are no seats to choose yet. */
+  ballotCta?: 'enter' | 'view';
 }
 
-export function RaceDayHero({ day, now, saleContext }: RaceDayHeroProps) {
+export function RaceDayHero({ day, now, saleContext, ballotCta }: RaceDayHeroProps) {
   const t = useTranslations('raceDay');
+  const tBallot = useTranslations('ballot.raceDay');
   const locale = useLocale() as Locale;
 
   const daysAway = daysUntilRaceDay(day.onDate, day.venue.timezone, now);
@@ -94,7 +97,7 @@ export function RaceDayHero({ day, now, saleContext }: RaceDayHeroProps) {
             href="#stands-heading"
             className={`${buttonClasses('primary')} shrink-0 whitespace-nowrap`}
           >
-            {t('chooseSeatsCta')}
+            {ballotCta ? tBallot(ballotCta === 'enter' ? 'formHeading' : 'heroView') : t('chooseSeatsCta')}
           </a>
         ) : null}
       </div>

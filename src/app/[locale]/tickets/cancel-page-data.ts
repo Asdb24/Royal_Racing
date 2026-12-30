@@ -41,6 +41,7 @@ export async function loadTicketForCancelPageWithDb(
     partialBeforeHours: venue?.refundPolicy.partialBeforeHours ?? 48,
     qrDataUrl: null,
     invoiceLinks: [],
+    canReturn: false,
   };
 }
 

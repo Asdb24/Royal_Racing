@@ -100,6 +100,25 @@ export async function consumeEmailQuota(db: Db, key: string): Promise<number> {
   return consumeQuota(db, key, EMAIL_QUOTA_WINDOW_MS);
 }
 
+/**
+ * Per-IP quota backed by `rate_limits`. When `TRUSTED_PROXIES` is empty or the
+ * client IP cannot be resolved safely, fail open (returns `null`) to avoid
+ * collapsing unrelated users behind a shared proxy into one bucket.
+ */
+export async function consumeIpQuota(
+  db: Db,
+  scope: string,
+  xffHeader: string | null,
+  trustedProxies: readonly string[],
+  windowMs: number,
+): Promise<number | null> {
+  if (trustedProxies.length === 0) return null;
+  const ip = resolveClientIpFromXff(xffHeader, trustedProxies);
+  if (!ip) return null;
+  const digest = crypto.createHash('sha256').update(`${scope}\n${ip}`).digest('hex');
+  return consumeQuota(db, `ip-rl:${scope}:${digest}`, windowMs);
+}
+
 export function buildIpAddressConfig(trustedProxies: readonly string[]) {
   if (trustedProxies.length === 0) {
     return {

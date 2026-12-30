@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useRef } from 'react';
+import { useActionState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   INITIAL_CANCEL_STATE,
@@ -8,12 +8,13 @@ import {
 } from '@/app/[locale]/tickets/action-types';
 import { cancelTicketAction } from '@/app/[locale]/tickets/actions';
 import type { EnrichedTicketItem } from '@/app/[locale]/tickets/ticket-page-data';
-import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import { standNameKey } from '@/lib/stand-names';
 import type { TicketRefundQuote } from '@/modules/tickets';
-import { Button, buttonClasses } from '@/ui/button';
+import { Button } from '@/ui/button';
+import { DialogTriggerLink, openDialogAtHeading } from '@/ui/dialog-trigger-link';
+import { SubmitButton } from '@/ui/submit-button';
 
 export interface CancelTicketDialogProps {
   ticket: EnrichedTicketItem;
@@ -50,7 +51,7 @@ function CancelDialogBody({
 
   return (
     <div className="space-y-4 p-6">
-      <h3 id={`cancel-title-${ticket.code}`} className="text-[1.35rem] font-semibold text-ink">
+      <h3 id={`cancel-title-${ticket.code}`} data-dialog-heading="" tabIndex={-1} className="text-[1.35rem] font-semibold text-ink">
         {t('cancelDialog.title', { code: ticket.code })}
       </h3>
       <p className="text-base text-muted">{summaryText}</p>
@@ -99,7 +100,7 @@ function CancelDialogBody({
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="ticketCode" value={ticket.code} />
             <input type="hidden" name="expectedAmountMinor" value={String(quote.amountMinor)} />
-            <Button type="submit" disabled={isPending}>
+            <SubmitButton pending={isPending}>
               {amountChanged
                 ? t('cancelDialog.confirmChangedButton', {
                     amount: formatMoney(quote.amountMinor, ticket.currency, locale),
@@ -107,7 +108,7 @@ function CancelDialogBody({
                 : t('cancelDialog.confirmButton', {
                     amount: formatMoney(quote.amountMinor, ticket.currency, locale),
                   })}
-            </Button>
+            </SubmitButton>
             <Button type="button" variant="quiet" onClick={onClose}>
               {t('cancelDialog.keepButton')}
             </Button>
@@ -127,9 +128,15 @@ function CancelDialogBody({
 export function CancelTicketDialog({ ticket, locale, onCancelled }: CancelTicketDialogProps) {
   const t = useTranslations('tickets');
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const triggerRef = useRef<HTMLAnchorElement | null>(null);
   const [state, formAction, isPending] = useActionState(cancelTicketAction, INITIAL_CANCEL_STATE);
   const amountChanged = state.status === 'amount_changed' && state.updatedQuote !== null;
   const quote: TicketRefundQuote = amountChanged ? state.updatedQuote! : ticket.refundQuote;
+
+  const closeDialog = useCallback(() => {
+    dialogRef.current?.close();
+    triggerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (state.status === 'success' && state.ticketCode) {
@@ -142,23 +149,17 @@ export function CancelTicketDialog({ ticket, locale, onCancelled }: CancelTicket
 
   return (
     <>
-      <Link
-        href={`/tickets/${encodeURIComponent(ticket.code)}/cancel`}
-        className={buttonClasses('quiet')}
-        onClick={(event) => {
-          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-            return;
-          }
-          event.preventDefault();
-          dialogRef.current?.showModal();
-        }}
-      >
+      <DialogTriggerLink linkRef={triggerRef} href={`/tickets/${encodeURIComponent(ticket.code)}/cancel`} onOpen={() => openDialogAtHeading(dialogRef.current)}>
         {t('cancelButton')}
-      </Link>
+      </DialogTriggerLink>
 
       <dialog
         ref={dialogRef}
         aria-labelledby={`cancel-title-${ticket.code}`}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeDialog();
+        }}
         className="m-auto w-[min(520px,calc(100vw-32px))] rounded-[8px] border-2 border-ink bg-surface p-0 text-ink backdrop:bg-ink/30"
       >
         <CancelDialogBody
@@ -169,7 +170,7 @@ export function CancelTicketDialog({ ticket, locale, onCancelled }: CancelTicket
           state={state}
           isPending={isPending}
           formAction={formAction}
-          onClose={() => dialogRef.current?.close()}
+          onClose={closeDialog}
         />
       </dialog>
     </>

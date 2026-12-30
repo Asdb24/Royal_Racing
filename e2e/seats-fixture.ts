@@ -29,9 +29,27 @@ export async function resetDayOrders(slug: string): Promise<void> {
     const res = await client.query<{ id: number }>('SELECT id FROM race_days WHERE slug = $1', [slug]);
     const dayId = res.rows[0]?.id;
     if (!dayId) return;
+    await client.query(
+      `UPDATE resale_listings
+       SET status = 'withdrawn', held_by_order_id = NULL, hold_expires_at = NULL, resolved_at = clock_timestamp()
+       WHERE race_day_id = $1 AND status IN ('listed', 'held')`,
+      [dayId],
+    );
+    await client.query(
+      `UPDATE ticket_transfers SET status = 'cancelled_by_system', resolved_at = clock_timestamp()
+       WHERE status = 'pending' AND ticket_id IN (SELECT id FROM tickets WHERE race_day_id = $1)`,
+      [dayId],
+    );
+    await client.query(
+      `UPDATE tickets SET status = 'cancelled', cancelled_at = clock_timestamp()
+       WHERE race_day_id = $1 AND status <> 'cancelled'`,
+      [dayId],
+    );
     await client.query('DELETE FROM seat_claims WHERE race_day_id = $1', [dayId]);
-    await client.query('DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE race_day_id = $1)', [dayId]);
-    await client.query('DELETE FROM orders WHERE race_day_id = $1', [dayId]);
+    await client.query(
+      `UPDATE orders SET status = 'expired' WHERE race_day_id = $1 AND status = 'pending'`,
+      [dayId],
+    );
   });
 }
 
@@ -116,9 +134,8 @@ export async function createVerifiedSession(
 export async function waitHydrated(page: Page): Promise<void> {
   await page.waitForFunction(() => {
     const el = document.querySelector('#stands-heading');
-    return el !== null && document.readyState === 'complete';
+    return el !== null && document.readyState === 'complete' && document.documentElement.dataset.motionReady === '1';
   });
-  await page.waitForTimeout(250);
 }
 
 export async function selectStand(page: Page, code: 'bend' | 'main' | 'finish' | 'standing'): Promise<void> {

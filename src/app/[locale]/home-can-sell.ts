@@ -13,6 +13,7 @@ interface HomeCanSellRow {
   sales_close_minutes: number | string | null;
   stand_count: number | string;
   available_seats: number | string;
+  has_active_ballot: boolean;
 }
 
 function buildCanSellSql(uniqueSlugs: readonly string[]) {
@@ -30,7 +31,15 @@ function buildCanSellSql(uniqueSlugs: readonly string[]) {
       count(DISTINCT rds.stand_id)::int AS stand_count,
       count(s.id) FILTER (
         WHERE sc.seat_id IS NULL OR (sc.state = 'held' AND sc.expires_at <= (SELECT ts FROM now_ts))
-      )::int AS available_seats
+      )::int AS available_seats,
+      EXISTS (
+        SELECT 1 FROM lotteries l
+        WHERE l.race_day_id = rd.id
+          AND (
+            l.status IN ('scheduled', 'open')
+            OR (l.status = 'claim_window' AND l.claim_ends_at > (SELECT ts FROM now_ts))
+          )
+      ) AS has_active_ballot
     FROM race_days rd
     JOIN venues v ON v.id = rd.venue_id
     LEFT JOIN race_day_stands rds ON rds.race_day_id = rd.id
@@ -54,7 +63,7 @@ export async function loadCanSellBySlug(
     const closeMinutes = Number(row.sales_close_minutes ?? 60);
     out[row.slug] = resolveRaceDaySaleState(
       {
-        status: row.status,
+        status: row.status === 'on_sale' && row.has_active_ballot ? 'ballot_only' : row.status,
         onDate: row.on_date,
         firstRaceAt: new Date(row.first_race_at),
         venueStatus: row.venue_status,

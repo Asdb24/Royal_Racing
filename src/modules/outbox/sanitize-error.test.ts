@@ -58,3 +58,20 @@ describe('sanitizeErrorMessage', () => {
     expect(leaked).not.toContain('revalidate-secret-value-0123456789');
   });
 });
+
+describe('Phase 7 secret and token redaction', () => {
+  it('redacts BALLOT_SEED_KEY, transfer invite tokens, and RRA1 alert unsubscribe tokens', () => {
+    const secrets = collectSecretsToRedact({
+      BALLOT_SEED_KEY: 'ballot-seed-secret-0123456789abcdef',
+    });
+    expect(secrets).toContain('ballot-seed-secret-0123456789abcdef');
+
+    const raw =
+      'failed with ballot-seed-secret-0123456789abcdef url=https://royal.example/tickets/transfer/tok_AbC-123_XYZ token=RRA1.abc_def.sig-123';
+    const cleaned = sanitizeErrorMessage(new Error(raw), secrets);
+    expect(cleaned).not.toContain('ballot-seed-secret-0123456789abcdef');
+    expect(cleaned).not.toContain('tok_AbC-123_XYZ');
+    expect(cleaned).not.toContain('RRA1.abc_def.sig-123');
+    expect(cleaned).toContain('/tickets/transfer/[REDACTED]');
+  });
+});

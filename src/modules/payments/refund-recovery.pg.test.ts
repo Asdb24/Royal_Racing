@@ -79,6 +79,7 @@ describe('refund failure visibility and bank-reversal webhooks', () => {
       },
       siteUrl: 'http://127.0.0.1',
       verifySecret: 'y'.repeat(40),
+      authSecret: 'a'.repeat(40),
     });
 
     let now = await dbNow(db);
@@ -188,7 +189,7 @@ describe('refund idempotent timeout retry and dead outbox jobs', () => {
 
     const handlers = createOutboxHandlers({
       db, mailer: noopMailer, gateways: { simulator: flakyGateway },
-      siteUrl: 'http://127.0.0.1', verifySecret: 'y'.repeat(40),
+      siteUrl: 'http://127.0.0.1', verifySecret: 'y'.repeat(40), authSecret: 'a'.repeat(40),
     });
 
     let now = await dbNow(db);
@@ -246,6 +247,7 @@ describe('dead outbox job listing and retry', () => {
       },
       siteUrl: 'http://127.0.0.1',
       verifySecret: 'y'.repeat(40),
+      authSecret: 'a'.repeat(40),
     });
 
     let now = await dbNow(db);
@@ -268,7 +270,7 @@ describe('dead outbox job listing and retry', () => {
 
     const healthyHandlers = createOutboxHandlers({
       db, mailer: noopMailer, gateways: { simulator: makeGateway() },
-      siteUrl: 'http://127.0.0.1', verifySecret: 'y'.repeat(40),
+      siteUrl: 'http://127.0.0.1', verifySecret: 'y'.repeat(40), authSecret: 'a'.repeat(40),
     });
     await runOutbox(db, healthyHandlers, { now: new Date(now.getTime() + 60_000), limit: 100 });
     const retriedKeys = new Set([deadMail.dedupeKey, deadExpire.dedupeKey, deadRefund.dedupeKey]);

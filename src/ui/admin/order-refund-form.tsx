@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { refundOrderAction } from '@/app/[locale]/admin/_actions/refund-order-action';
 import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types';
+import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { AdminOrderDetail } from '@/modules/admin';
@@ -88,6 +89,23 @@ export function OrderRefundForm({
                   })}
             </p>
           </div>
+
+          {(preview.activeResaleListingCount ?? 0) > 0 ? (
+            <div role="region" aria-labelledby="order-resale-warning-title" className="space-y-1 border-l-4 border-ink bg-paper px-4 py-3 text-base text-ink">
+              <p id="order-resale-warning-title" className="font-semibold text-ink">
+                {t('resaleWarningTitle')}
+              </p>
+              <p className="text-base text-ink">
+                {t('resaleWarningBody', { count: preview.activeResaleListingCount ?? 0 })}
+              </p>
+              <Link
+                href="/admin/resale"
+                className="inline-flex min-h-[44px] items-center text-base font-medium text-ink underline hover:text-turf"
+              >
+                {t('resaleWarningLink')}
+              </Link>
+            </div>
+          ) : null}
 
           <Field
             id={noteId}

@@ -3,7 +3,22 @@ export type OutboxKind =
   | 'late_refund_mail'
   | 'ticket_cancelled_mail'
   | 'send_refund'
-  | 'expire_payment';
+  | 'expire_payment'
+  | 'transfer_invite_mail'
+  | 'transfer_accepted_mail'
+  | 'transfer_recalled_mail'
+  | 'transfer_returned_mail'
+  | 'transfer_cancelled_mail'
+  | 'advance_waitlist'
+  | 'waitlist_offer_mail'
+  | 'waitlist_skipped_mail'
+  | 'waitlist_cancelled_mail'
+  | 'ballot_won_mail'
+  | 'ballot_lost_mail'
+  | 'ballot_expired_mail'
+  | 'resale_sold_mail'
+  | 'dispatch_race_alerts'
+  | 'race_alert_mail';
 
 export interface EnqueueInput {
   kind: OutboxKind;
@@ -28,9 +43,15 @@ export interface RunOutboxResult {
 }
 
 export interface RunJobsResult {
+  openedLotteries: number;
+  drawnLotteries: number;
+  expiredLotteries: number;
   expiredOrders: number;
+  expiredResaleListings?: number;
+  expiredTransfers: number;
   cancelledRaceDays: number;
   cleanedImportPreviews: number;
   cleanedRateLimits: number;
+  waitlist?: { standsProcessed: number; totalOffered: number; totalExpiredOffers: number };
   outbox: RunOutboxResult;
 }

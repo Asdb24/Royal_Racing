@@ -83,14 +83,16 @@ describe('UI review fixes (U-17, U-18)', () => {
             order: {
               id: 1, code: 'RR23456789', status: 'pending', currency: 'JPY', totalMinor: 3000, addOnsMinor: 0, taxRateBps: 1000,
               locale: 'en', billing: null, expiresAt: new Date('2027-01-01T00:10:00Z'), extensions: 0, createdAt: new Date('2027-01-01T00:00:00Z'),
+              packageId: null, packageNameEn: null, packageNameJa: null, packageNameVi: null,
+              isWaitlistOrder: false,
               raceDay: { id: 1, slug: 'tokyo-2027-05-30', onDate: '2027-05-30', firstRaceAt: new Date('2027-05-30T06:40:00Z'), venueNameEn: 'Tokyo', venueNameJa: '東京', venueTimezone: 'Asia/Tokyo', venueDirection: 'left' },
-              items: [{ orderItemId: 1, seatId: 1, standCode: 'finish', standKind: 'reserved', row: 'E', number: 8, priceMinor: 3000, ticketCode: null, ticketStatus: null }],
+              items: [{ orderItemId: 1, raceDayId: 1, onDate: '2027-05-30', firstRaceAt: new Date('2027-05-30T06:40:00Z'), seatId: 1, standCode: 'finish', standKind: 'reserved', row: 'E', number: 8, priceMinor: 3000, ticketCode: null, ticketStatus: null, isTransferredOut: false, hasPendingTransfer: false }],
               addOns: [], invoices: [], payments: [], refunds: [],
             },
             raceNameEn: 'Tokyo Yushun', raceNameJa: '東京優駿', raceDayStatus: 'on_sale',
             refundPolicy: { fullBeforeHours: 168, partialBeforeHours: 48, partialBps: 5000 },
             nowIso: '2027-01-01T00:00:00Z', holdMinutes: 10, maxExtensions: 2, gateways: ['simulator'],
-            addOnOptions: [{ raceDayAddOnId: 5, kind: 'parking', nameEn: 'Parking pass', nameJa: '駐車券', nameVi: 'Vé đỗ xe', priceMinor: 1000, currency: 'JPY', capacity: 10, remaining: 5, selectedQuantity: 0 }],
+            addOnOptions: [{ raceDayAddOnId: 5, raceDayId: 1, onDate: '2027-05-30', kind: 'parking', nameEn: 'Parking pass', nameJa: '駐車券', nameVi: 'Vé đỗ xe', priceMinor: 1000, currency: 'JPY', capacity: 10, remaining: 5, selectedQuantity: 0 }],
             hasDeclinedAttempt: false,
           },
           locale: 'en',
@@ -121,6 +123,8 @@ describe('UI review fixes (U-17, U-18)', () => {
         createElement(TicketsShell, { tickets: [], nowIso: '2027-01-01T00:00:00Z', locale: 'en' }),
       ),
     );
-    expect((ticketsHtml.match(/role="status"/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    const statusRegions = [...ticketsHtml.matchAll(/<div\b[^>]*role="status"[^>]*>/g)].map((m) => m[0]);
+    expect(statusRegions.some((tag) => /tabindex="-1"/i.test(tag) && tag.includes('aria-live="polite"'))).toBe(true);
+    expect(statusRegions.some((tag) => !/tabindex="-1"/i.test(tag) && tag.includes('aria-live="polite"'))).toBe(true);
   });
 });

@@ -97,7 +97,7 @@ function sampleTimelineInput() {
       { id: 1, gateway: 'simulator' as const, gatewayRef: 'pay_1', chargeRef: null, status: 'succeeded' as const, amountMinor: 6000, currency: 'JPY' as const, cardBrand: 'visa', cardLast4: '4242', paidAt: t1, createdAt: t0 },
     ],
     tickets: [
-      { id: 1, code: 'T23456789ABC', status: 'cancelled' as const, standCode: 'finish' as const, standKind: 'reserved' as const, row: 'A', number: 1, priceMinor: 6000, usedAt: null, cancelledAt: t2, createdAt: t1, admittedGate: null, admittedAt: null, admittedStaffName: null },
+      { id: 1, code: 'T23456789ABC', status: 'cancelled' as const, holderId: 'u1', holderName: 'One', latestTransferStatus: null, standCode: 'finish' as const, standKind: 'reserved' as const, row: 'A', number: 1, priceMinor: 6000, usedAt: null, cancelledAt: t2, createdAt: t1, admittedGate: null, admittedAt: null, admittedStaffName: null },
     ],
     invoices: [
       { id: 1, number: 'RR-2027-000001', kind: 'invoice' as const, totalMinor: 6000, currency: 'JPY' as const, issuedAt: t1 },

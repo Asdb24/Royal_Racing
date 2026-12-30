@@ -2,7 +2,13 @@ import { inArray, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { settings } from '@/db/schema';
 import { DEFAULT_REFUND_POLICY_VALUES } from '@/lib/baseline-defaults';
-import { BOOKING_LIMIT_BOUNDS, DEFAULT_BOOKING_LIMITS } from '@/modules/booking';
+import {
+  BOOKING_LIMIT_BOUNDS,
+  DEFAULT_BOOKING_LIMITS,
+  DEFAULT_PHASE7_LIMITS,
+  PHASE7_LIMIT_BOUNDS,
+  PHASE7_SETTING_KEYS,
+} from '@/modules/booking';
 import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
@@ -23,6 +29,10 @@ const DB_KEYS = [
   'hold_extensions',
   'tickets_per_day',
   'sales_close_minutes',
+  'transfer_expiry_hours',
+  PHASE7_SETTING_KEYS.waitlistOfferMinutes,
+  PHASE7_SETTING_KEYS.ballotClaimHours,
+  PHASE7_SETTING_KEYS.maxAlertsPerUser,
   'refund_policy',
 ] as const;
 
@@ -34,6 +44,10 @@ function toSettingRows(values: AdminSettingsValues): SettingRow[] {
     { key: 'hold_extensions', value: values.holdExtensions },
     { key: 'tickets_per_day', value: values.ticketsPerDay },
     { key: 'sales_close_minutes', value: values.salesCloseMinutes },
+    { key: 'transfer_expiry_hours', value: values.transferExpiryHours },
+    { key: PHASE7_SETTING_KEYS.waitlistOfferMinutes, value: values.waitlistOfferMinutes },
+    { key: PHASE7_SETTING_KEYS.ballotClaimHours, value: values.ballotClaimHours },
+    { key: PHASE7_SETTING_KEYS.maxAlertsPerUser, value: values.maxAlertsPerUser },
     { key: 'refund_policy', value: toRefundPolicy(values) },
   ];
 }
@@ -51,6 +65,10 @@ export const DEFAULT_SETTINGS: AdminSettingsValues = {
   holdExtensions: DEFAULT_BOOKING_LIMITS.holdExtensions,
   ticketsPerDay: DEFAULT_BOOKING_LIMITS.ticketsPerDay,
   salesCloseMinutes: DEFAULT_BOOKING_LIMITS.salesCloseMinutes,
+  transferExpiryHours: DEFAULT_PHASE7_LIMITS.transferExpiryHours,
+  waitlistOfferMinutes: DEFAULT_PHASE7_LIMITS.waitlistOfferMinutes,
+  ballotClaimHours: DEFAULT_PHASE7_LIMITS.ballotClaimHours,
+  maxAlertsPerUser: DEFAULT_PHASE7_LIMITS.maxAlertsPerUser,
   refundFullHours: DEFAULT_REFUND_POLICY_VALUES.fullBeforeHours,
   refundPartialHours: DEFAULT_REFUND_POLICY_VALUES.partialBeforeHours,
   refundPartialBps: DEFAULT_REFUND_POLICY_VALUES.partialBps,
@@ -63,6 +81,10 @@ const BOUNDS: Record<SettingsFieldKey, { min: number; max: number }> = {
   holdExtensions: BOOKING_LIMIT_BOUNDS.holdExtensions,
   ticketsPerDay: BOOKING_LIMIT_BOUNDS.ticketsPerDay,
   salesCloseMinutes: BOOKING_LIMIT_BOUNDS.salesCloseMinutes,
+  transferExpiryHours: PHASE7_LIMIT_BOUNDS.transferExpiryHours,
+  waitlistOfferMinutes: PHASE7_LIMIT_BOUNDS.waitlistOfferMinutes,
+  ballotClaimHours: PHASE7_LIMIT_BOUNDS.ballotClaimHours,
+  maxAlertsPerUser: PHASE7_LIMIT_BOUNDS.maxAlertsPerUser,
   refundFullHours: { min: 1, max: 8760 },
   refundPartialHours: { min: 0, max: 8760 },
   refundPartialBps: { min: 0, max: 10000 },
@@ -120,6 +142,10 @@ function rowsToSnapshot(
       holdExtensions: readInt(map.get('hold_extensions'), DEFAULT_SETTINGS.holdExtensions),
       ticketsPerDay: readInt(map.get('tickets_per_day'), DEFAULT_SETTINGS.ticketsPerDay),
       salesCloseMinutes: readInt(map.get('sales_close_minutes'), DEFAULT_SETTINGS.salesCloseMinutes),
+      transferExpiryHours: readInt(map.get('transfer_expiry_hours'), DEFAULT_SETTINGS.transferExpiryHours),
+      waitlistOfferMinutes: readInt(map.get(PHASE7_SETTING_KEYS.waitlistOfferMinutes), DEFAULT_SETTINGS.waitlistOfferMinutes),
+      ballotClaimHours: readInt(map.get(PHASE7_SETTING_KEYS.ballotClaimHours), DEFAULT_SETTINGS.ballotClaimHours),
+      maxAlertsPerUser: readInt(map.get(PHASE7_SETTING_KEYS.maxAlertsPerUser), DEFAULT_SETTINGS.maxAlertsPerUser),
       refundFullHours: readInt(policy.fullBeforeHours, DEFAULT_SETTINGS.refundFullHours),
       refundPartialHours: readInt(policy.partialBeforeHours, DEFAULT_SETTINGS.refundPartialHours),
       refundPartialBps: readInt(policy.partialBps, DEFAULT_SETTINGS.refundPartialBps),

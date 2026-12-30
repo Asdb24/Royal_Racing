@@ -14,6 +14,8 @@ export interface NoJsSeatFormProps {
   seats: readonly SeatItem[];
   labels: FullSeatMessages;
   maxTickets?: number;
+  ballotEntryId?: number;
+  allowWaitlistStand?: boolean;
   holdSeatsAction: (formData: FormData) => Promise<void>;
   holdGeneralAction: (formData: FormData) => Promise<void>;
   basePath: string;
@@ -29,10 +31,15 @@ export function NoJsSeatForm({
   seats,
   labels,
   maxTickets = DEFAULT_BOOKING_LIMITS.ticketsPerDay,
+  ballotEntryId,
+  allowWaitlistStand = false,
   holdSeatsAction,
   holdGeneralAction,
   basePath,
 }: NoJsSeatFormProps) {
+  if (activeStand.hasWaitlist && !allowWaitlistStand && !ballotEntryId) {
+    return null;
+  }
   const freeSeats = seats.filter((s) => s.state === 'free' || s.state === 'mine');
   const activeStandId = standIdByCode[activeStand.code] ?? 0;
   const standingCap = Math.min(Math.max(0, activeStand.freeCount), Math.max(1, maxTickets));
@@ -69,6 +76,7 @@ export function NoJsSeatForm({
               <input type="hidden" name="slug" value={slug} />
               <input type="hidden" name="raceDayId" value={String(raceDayId)} />
               <input type="hidden" name="standId" value={String(activeStandId)} />
+              {ballotEntryId ? <input type="hidden" name="entryId" value={String(ballotEntryId)} /> : null}
               <label className="flex flex-col gap-1 text-base font-medium text-ink">
                 <span>{labels.booking.standingCountLabel}</span>
                 <select
@@ -97,6 +105,7 @@ export function NoJsSeatForm({
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="raceDayId" value={String(raceDayId)} />
             <input type="hidden" name="stand" value={activeStand.code} />
+            {ballotEntryId ? <input type="hidden" name="entryId" value={String(ballotEntryId)} /> : null}
 
             <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3 min-[640px]:grid-cols-6">
               {freeSeats.map((seat) => {

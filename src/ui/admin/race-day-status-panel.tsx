@@ -8,8 +8,8 @@ import { Link } from '@/i18n/navigation';
 import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import type { AdminRaceDayDetail, RaceDayStatus } from '@/modules/admin';
-import { buttonClasses } from '@/ui/button';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
+import { AdminStaleBox } from './admin-stale-box';
 import { AdminSubmitButton } from './admin-submit-button';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
@@ -116,14 +116,13 @@ export function RaceDayStatusPanel({
       <FormStatusBanner message={state.status === 'success' ? state.message : undefined} />
 
       {state.stale ? (
-        <div>
-          <a
-            href={localizedPath(locale as Locale, `/admin/race-days/${day.slug}`)}
-            className={buttonClasses('quiet')}
-          >
-            {tShared('reloadPage')}
-          </a>
-        </div>
+        <AdminStaleBox
+          heading={tShared('staleHeading')}
+          body={tShared('staleBody')}
+          latestValues={state.latestValues}
+          reloadHref={localizedPath(locale as Locale, `/admin/race-days/${day.slug}`)}
+          reloadLabel={tShared('reloadPage')}
+        />
       ) : null}
 
       {hasOnSaleBlockers ? (

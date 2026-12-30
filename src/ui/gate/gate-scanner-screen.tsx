@@ -11,8 +11,8 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import type { GateDayStats } from '@/modules/gate';
-import { buttonClasses } from '@/ui/button';
 import { KeepEarlyInput } from '@/ui/keep-early-input';
+import { SubmitButton } from '@/ui/submit-button';
 import { GateCameraScanner } from './gate-camera-scanner';
 import { readGatePref, writeGatePref } from './gate-feedback';
 import { GateResultOverlay } from './gate-result-overlay';
@@ -74,9 +74,9 @@ function GateManualForm({
           className="min-h-[52px] w-full min-w-0 rounded-[6px] border-2 border-ink bg-paper px-3 font-mono text-[1.125rem] text-ink placeholder:text-muted"
         />
         <p id="gate-manual-hint" className="text-base text-muted">{t('hint')}</p>
-        <button type="submit" disabled={pending} className={`${buttonClasses('primary')} min-h-[52px] w-full text-[1.125rem]`}>
-          {pending ? t('checking') : t('submit')}
-        </button>
+        <SubmitButton pending={pending} pendingLabel={t('checking')} className="min-h-[52px] w-full text-[1.125rem]">
+          {t('submit')}
+        </SubmitButton>
       </form>
     </section>
   );
@@ -131,7 +131,7 @@ export function GateScannerScreen({
         />
         <GateCameraScanner disabled={!hydrated || pending || hasVisibleResult} onDecoded={scan.submitCode} onFallbackToManual={focusManualInput} />
         <GateManualForm
-          inputRef={inputRef} formAction={formAction} onSubmit={(e) => { e.preventDefault(); scan.submitCode(scan.code); }}
+          inputRef={inputRef} formAction={formAction} onSubmit={(e) => { e.preventDefault(); if (pending) return; scan.submitCode(scan.code); }}
           statsId={stats.id} slug={stats.slug} gateName={gateName} scanId={scan.currentScanId}
           locale={locale} codeValue={scan.code} onCodeChange={scan.setCode} pending={pending}
         />

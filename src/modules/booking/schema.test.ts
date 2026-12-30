@@ -77,6 +77,7 @@ async function seedOrderGraph() {
     .returning();
   await db.insert(orderItems).values({
     orderId: order!.id,
+    raceDayId: day!.id,
     seatId: seat!.id,
     standId: base.standId,
     priceMinor: 12000,
@@ -247,7 +248,7 @@ async function seedPaidOrderOnDay(raceDaySlug: string, userId: string) {
     })
     .returning();
   await db.insert(orderItems).values({
-    orderId: order!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
+    orderId: order!.id, raceDayId: day!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
   });
   await db.insert(seatClaims).values({
     raceDayId: day!.id, seatId: seat!.id, userId: user.id, orderId: order!.id, state: 'sold', expiresAt: null,

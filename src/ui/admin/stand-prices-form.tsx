@@ -98,7 +98,12 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
             summaryRef={summaryRef}
             fieldLabels={fieldLabels}
           />
-          <FormStatusBanner message={state.status === 'success' ? state.message : undefined} />
+          <FormStatusBanner
+            message={
+              state.status === 'success' || state.status === 'warning' ? state.message : undefined
+            }
+            attemptId={state.attemptId}
+          />
 
           {state.stale ? (
             <AdminStaleBox

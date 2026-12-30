@@ -221,6 +221,30 @@ it('parses DEMO_MODE strictly and defaults to false', async () => {
   expect(isDemoMode({ DEMO_MODE: 'yes' })).toBe(false);
 });
 
+it('validates optional BALLOT_SEED_KEY and resolves master secrets in priority order', async () => {
+  const { resolveBallotMasterSecrets } = await import('./env');
+  const ballotKey = 'z'.repeat(32);
+  expect(parseEnv({ ...VALID_ENV, BALLOT_SEED_KEY: '   ' }).BALLOT_SEED_KEY).toBeUndefined();
+  expect(
+    parseEnv({ ...VALID_ENV, BALLOT_SEED_KEY: `  ${ballotKey}  ` }).BALLOT_SEED_KEY,
+  ).toBe(ballotKey);
+  expect(() => parseEnv({ ...VALID_ENV, BALLOT_SEED_KEY: 'x'.repeat(31) })).toThrow(/BALLOT_SEED_KEY/);
+  expect(() => parseEnv({ ...VALID_ENV, BALLOT_SEED_KEY: SECRETS.AUTH_SECRET })).toThrow(
+    /BALLOT_SEED_KEY.*distinct/i,
+  );
+  expect(() => parseEnv({ ...VALID_ENV, BALLOT_SEED_KEY: SECRETS.TICKET_SECRET })).toThrow(
+    /BALLOT_SEED_KEY.*distinct/i,
+  );
+  expect(readRevalidateSecret({ REVALIDATE_SECRET: ballotKey, BALLOT_SEED_KEY: ballotKey })).toBeUndefined();
+  expect(resolveBallotMasterSecrets({ BALLOT_SEED_KEY: ballotKey, AUTH_SECRET: SECRETS.AUTH_SECRET })).toEqual([
+    ballotKey,
+    SECRETS.AUTH_SECRET,
+  ]);
+  expect(resolveBallotMasterSecrets({ BALLOT_SEED_KEY: undefined, AUTH_SECRET: SECRETS.AUTH_SECRET })).toEqual([
+    SECRETS.AUTH_SECRET,
+  ]);
+});
+
 it('trims surrounding whitespace on required secrets including JOBS_SECRET (OP-9a)', () => {
   const padded = `  ${SECRETS.JOBS_SECRET}  `;
   expect(parseEnv({ ...VALID_ENV, JOBS_SECRET: padded }).JOBS_SECRET).toBe(SECRETS.JOBS_SECRET);

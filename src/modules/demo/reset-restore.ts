@@ -10,33 +10,33 @@ import {
 } from '@/lib/baseline-defaults';
 import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { logEvent } from '@/lib/logger';
+import { DEFAULT_PHASE7_LIMITS, PHASE7_SETTING_KEYS } from '@/lib/phase7-settings';
+import { realOnSaleAlertExistsSql, realRaceDayActivityExistsSql } from './real-race-day-activity';
 
 const SETTINGS_LOCK_KEY = 7281901;
-const BASELINE_SETTING_KEYS = [
-  'hold_minutes',
-  'hold_extensions',
-  'tickets_per_day',
-  'sales_close_minutes',
-  'refund_policy',
-] as const;
+const baselineSettings = (): Array<[string, number | object]> => [
+  ['hold_minutes', DEFAULT_BOOKING_LIMITS.holdMinutes],
+  ['hold_extensions', DEFAULT_BOOKING_LIMITS.holdExtensions],
+  ['tickets_per_day', DEFAULT_BOOKING_LIMITS.ticketsPerDay],
+  ['sales_close_minutes', DEFAULT_BOOKING_LIMITS.salesCloseMinutes],
+  ['refund_policy', DEFAULT_REFUND_POLICY_VALUES],
+  [PHASE7_SETTING_KEYS.transferExpiryHours, DEFAULT_PHASE7_LIMITS.transferExpiryHours],
+  [PHASE7_SETTING_KEYS.waitlistOfferMinutes, DEFAULT_PHASE7_LIMITS.waitlistOfferMinutes],
+  [PHASE7_SETTING_KEYS.ballotClaimHours, DEFAULT_PHASE7_LIMITS.ballotClaimHours],
+  [PHASE7_SETTING_KEYS.maxAlertsPerUser, DEFAULT_PHASE7_LIMITS.maxAlertsPerUser],
+];
 
 async function restoreDefaultSettings(db: Db): Promise<void> {
+  const entries = baselineSettings();
   await db.transaction(async (tx) => {
     const tdb = tx as unknown as Db;
     await tdb.execute(sql`SELECT pg_advisory_xact_lock(${SETTINGS_LOCK_KEY})`);
     await tdb.execute(sql`
       SELECT key FROM settings
-      WHERE key = ANY(${sql.param([...BASELINE_SETTING_KEYS])}::text[])
+      WHERE key = ANY(${sql.param(entries.map(([key]) => key))}::text[])
       ORDER BY key ASC
       FOR UPDATE
     `);
-    const entries: Array<[string, number | object]> = [
-      ['hold_minutes', DEFAULT_BOOKING_LIMITS.holdMinutes],
-      ['hold_extensions', DEFAULT_BOOKING_LIMITS.holdExtensions],
-      ['tickets_per_day', DEFAULT_BOOKING_LIMITS.ticketsPerDay],
-      ['sales_close_minutes', DEFAULT_BOOKING_LIMITS.salesCloseMinutes],
-      ['refund_policy', DEFAULT_REFUND_POLICY_VALUES],
-    ];
     for (const [key, value] of entries) {
       await tdb.execute(sql`
         INSERT INTO settings (key, value, version, updated_at)
@@ -102,9 +102,12 @@ async function restoreSafeRaceDays(tdb: Db, safeIds: readonly number[], defaultP
   }
 }
 
-async function restoreRaceDaysAndPrices(db: Db): Promise<void> {
+async function restoreRaceDaysAndPrices(
+  db: Db,
+  assertLease?: (conn: Db) => Promise<boolean>,
+): Promise<boolean> {
   const defaultPolicy = JSON.stringify(DEFAULT_REFUND_POLICY_VALUES);
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const tdb = tx as unknown as Db;
     // Canonical lock order: importer advisory lock -> race_days ORDER BY id ASC
     await lockImporter(tdb);
@@ -120,7 +123,8 @@ async function restoreRaceDaysAndPrices(db: Db): Promise<void> {
         FOR UPDATE OF rd
       `,
     );
-    if (lockedDays.length === 0) return;
+    if (assertLease && !(await assertLease(tdb))) return false;
+    if (lockedDays.length === 0) return true;
 
     const lockedIds = lockedDays.map((r) => Number(r.id));
     // Re-check after holding FOR UPDATE because READ COMMITTED does not re-evaluate subqueries.
@@ -131,40 +135,71 @@ async function restoreRaceDaysAndPrices(db: Db): Promise<void> {
         FROM race_days rd
         WHERE rd.id = ANY(${sql.param(lockedIds)}::int[])
           AND EXISTS (SELECT 1 FROM race_day_stands rds WHERE rds.race_day_id = rd.id)
+          AND NOT ${realRaceDayActivityExistsSql(sql`rd.id`)}
+          AND NOT (rd.status <> 'on_sale' AND ${realOnSaleAlertExistsSql(sql`rd.id`)})
           AND NOT EXISTS (
             SELECT 1 FROM orders o
-            WHERE o.race_day_id = rd.id
+            WHERE (
+                o.race_day_id = rd.id
+                OR EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.race_day_id = rd.id)
+              )
+              AND o.is_demo = true
               AND (
-                o.is_demo = false
-                OR o.status IN ('paid', 'partially_refunded')
+                o.status IN ('paid', 'partially_refunded')
                 OR (o.status = 'pending' AND o.expires_at > clock_timestamp())
               )
           )
         ORDER BY rd.id ASC
       `,
     );
-    if (safeRows.length === 0) return;
+    if (safeRows.length === 0) return true;
     await restoreSafeRaceDays(tdb, safeRows.map((r) => Number(r.id)), defaultPolicy);
+    return true;
   });
+}
+
+export interface RestoreBaselineOptions {
+  checkLease?: (conn?: Db) => Promise<boolean>;
+  onStep?: (step: 'after_restore_settings' | 'after_restore_race_days') => Promise<void>;
+}
+
+export interface RestoreBaselineResult {
+  contentRestored: boolean;
+  leaseLost: boolean;
 }
 
 export async function restoreDemoBaseline(
   db: Db,
   dataDir: string | null | undefined,
-): Promise<boolean> {
+  opts?: RestoreBaselineOptions,
+): Promise<RestoreBaselineResult> {
   await restoreDefaultSettings(db);
-  await restoreRaceDaysAndPrices(db);
+  await opts?.onStep?.('after_restore_settings');
+  if (opts?.checkLease && !(await opts.checkLease())) {
+    return { contentRestored: false, leaseLost: true };
+  }
+
+  const daysOk = await restoreRaceDaysAndPrices(db, opts?.checkLease);
+  if (!daysOk) {
+    return { contentRestored: false, leaseLost: true };
+  }
+  await opts?.onStep?.('after_restore_race_days');
+  if (opts?.checkLease && !(await opts.checkLease())) {
+    return { contentRestored: false, leaseLost: true };
+  }
 
   if (dataDir && fs.existsSync(dataDir)) {
     const report = await importAll(db, dataDir, { write: true, allowMissing: true });
     if (!report.ok) {
+      const missingCount = report.files.reduce((sum, file) => sum + file.missing.length, 0);
       logEvent('warn', 'demo.reset_import_failed', {
         adminConflictCount: report.adminConflicts?.length ?? 0,
         blockedCount: report.blocked?.length ?? 0,
+        missingCount,
       });
-      return false;
+      return { contentRestored: false, leaseLost: false };
     }
-    return true;
+    return { contentRestored: true, leaseLost: false };
   }
-  return false;
+  return { contentRestored: false, leaseLost: false };
 }

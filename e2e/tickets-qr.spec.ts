@@ -123,7 +123,7 @@ test('cancel dialog shows exact refund, handles AMOUNT_CHANGED, fades QR, and ca
     const card = page.locator(`[data-ticket-code="${bought.ticketCode}"]`);
     await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '1');
     await card.getByRole('link', { name: 'Cancel ticket' }).click();
-    const dialog = card.locator('dialog');
+    const dialog = card.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await page.screenshot({ path: `${SHOTS_DIR}/tickets-cancel-dialog-en-1440.png` });
 
@@ -162,6 +162,34 @@ test('cancel dialog shows exact refund, handles AMOUNT_CHANGED, fades QR, and ca
     );
     expect(Number(totals.rows[0]!.refunded)).toBeGreaterThan(0);
     expect(Number(totals.rows[0]!.refunded)).toBeLessThanOrEqual(Number(totals.rows[0]!.paid));
+  } finally {
+    await pool.end();
+  }
+});
+
+test('holding a key on Cancel ticket only opens the question', async ({ page }) => {
+  const { pool, db } = await openPayDb();
+  try {
+    const bought = await buyOneTicket(page, pool, db, 'en', 'USD', 20);
+    await page.goto('/tickets');
+    await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '1');
+    const card = page.locator(`[data-ticket-code="${bought.ticketCode}"]`);
+    const trigger = card.getByRole('link', { name: 'Cancel ticket' });
+    const dialog = card.getByRole('dialog');
+    for (const key of ['Space', 'Enter']) {
+      await trigger.focus();
+      // Playwright marks every further press of a key that is still down as a repeat, as a held key does.
+      for (let i = 0; i < 4; i += 1) await page.keyboard.down(key);
+      await page.keyboard.up(key);
+      await expect(dialog.getByRole('heading')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
+    await page.reload();
+    await expect(card).toHaveAttribute('data-ticket-status', 'valid');
+    const refunds = await pool.query('SELECT 1 FROM refunds WHERE order_id = $1', [bought.held.orderId]);
+    expect(refunds.rowCount).toBe(0);
   } finally {
     await pool.end();
   }

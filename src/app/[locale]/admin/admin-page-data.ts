@@ -1,24 +1,20 @@
-import { sql } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { db, queryRows } from '@/db/client';
+import { db } from '@/db/client';
 import { buildPageMetadata } from '@/i18n/metadata';
 import type { Locale } from '@/i18n/routing';
 import { requireActor } from '@/modules/access';
+import { isRaceDayStatusProtectedFromDemo } from '@/modules/demo';
 import { getViewer, type Viewer } from '@/modules/identity';
 
 export function isDemoAdminViewer(viewer: Pick<Viewer, 'isDemo'>): boolean {
   return viewer.isDemo === true;
 }
 
-export async function hasActiveRealOrdersForRaceDay(raceDayId: number): Promise<boolean> {
-  const [row] = await queryRows<{ c: number }>(
-    db(),
-    sql`SELECT count(*)::int AS c FROM orders WHERE race_day_id = ${raceDayId} AND is_demo = false AND status IN ('pending', 'paid', 'partially_refunded')`,
-  );
-  return Number(row?.c ?? 0) > 0;
+export async function isRaceDayLockedForDemo(raceDayId: number): Promise<boolean> {
+  return isRaceDayStatusProtectedFromDemo(db(), raceDayId);
 }
 
 export function firstParam(value: string | string[] | undefined): string {
@@ -50,6 +46,9 @@ export async function buildAdminMetadata(
     | 'admin.audit'
     | 'admin.raceDays'
     | 'admin.raceDayDetail'
+    | 'admin.packages'
+    | 'admin.resale'
+    | 'admin.resale.cancelPage'
     | 'admin.orders'
     | 'admin.orderDetail'
     | 'admin.cancelRaceDay'

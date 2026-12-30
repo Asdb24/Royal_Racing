@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   applyValuesToForm,
   dropMismatchedRegion,
+  isCurrentAddress,
   resolveCanonicalRegion,
 } from './filter-form-sync';
 
@@ -124,5 +125,19 @@ describe('filter-form-sync region resolution (F1 / F2 / C4)', () => {
       kind: 'none',
       region: undefined,
     });
+  });
+
+  it('survives malformed URLs in isCurrentAddress without throwing', () => {
+    vi.stubGlobal('window', {
+      location: { href: 'https://races.example/season?country=JP', origin: 'https://races.example', pathname: '/season', search: '?country=JP' },
+    });
+    try {
+      expect(isCurrentAddress('http://[::1')).toBe(true);
+      expect(isCurrentAddress('https://example.com:99999')).toBe(true);
+      expect(isCurrentAddress('https://races.example/season?country=JP')).toBe(true);
+      expect(isCurrentAddress('https://races.example/season?country=US')).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

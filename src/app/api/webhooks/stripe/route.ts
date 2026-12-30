@@ -26,7 +26,8 @@ export async function POST(request: Request): Promise<NextResponse> {
         try {
           const mailer = createSmtpMailer({ smtpUrl: config.SMTP_URL, from: config.MAIL_FROM });
           const handlers = createOutboxHandlers({
-            db: database, mailer, gateways, siteUrl: config.SITE_URL, verifySecret: config.TICKET_SECRET,
+            db: database, mailer, gateways, siteUrl: config.SITE_URL,
+            verifySecret: config.TICKET_SECRET, authSecret: config.AUTH_SECRET,
           });
           await runOutbox(database, handlers, {
             limit: 10,

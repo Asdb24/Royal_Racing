@@ -6,7 +6,9 @@ export type CheckInInvalidReason =
   | 'INVALID_SIGNATURE'
   | 'TICKET_NOT_FOUND'
   | 'STALE_QR'
-  | 'TICKET_CANCELLED';
+  | 'TICKET_CANCELLED'
+  | 'TICKET_TRANSFER_PENDING'
+  | 'TICKET_ON_RESALE';
 
 export type CheckInAuthError =
   | 'UNAUTHENTICATED'

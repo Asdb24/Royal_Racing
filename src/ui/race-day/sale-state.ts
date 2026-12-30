@@ -11,7 +11,8 @@ export type RaceDaySaleReason =
   | 'day_finished'
   | 'day_draft'
   | 'sales_cutoff'
-  | 'sold_out';
+  | 'sold_out'
+  | 'ballot_only';
 
 export type RaceDayListStatusBadge = 'cancelled' | 'closed' | 'finished' | 'unavailable' | null;
 
@@ -23,7 +24,7 @@ export interface RaceDaySaleState {
 }
 
 export interface RaceDaySaleInput {
-  status: RaceDayDetail['status'];
+  status: RaceDayDetail['status'] | 'ballot_only';
   firstRaceAt?: Date;
   venueStatus?: RaceDayDetail['venue']['status'];
   standCount?: number;
@@ -67,6 +68,7 @@ export function resolveRaceDaySaleState(
   }
   if (day.status === 'closed') return closedState('day_closed', false, 'closed');
   if (day.status === 'draft') return closedState('day_draft', false, 'unavailable');
+  if (day.status === 'ballot_only') return closedState('ballot_only', true, 'closed');
   if (day.status !== 'on_sale') return closedState('day_closed', false, 'unavailable');
   if (standCount === 0) return closedState('no_stands', false, 'unavailable');
 

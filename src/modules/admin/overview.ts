@@ -1,11 +1,11 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { auditLogs, raceDays, users } from '@/db/schema';
+import { raceDays, users } from '@/db/schema';
 import type { Result, Role, Viewer } from '@/modules/identity';
 import { countDeadJobs } from '@/modules/outbox';
 import { countFailedRefunds } from '@/modules/payments';
 import { requireActor } from '@/modules/access';
-import { queryAuditRows } from './audit';
+import { countAuditRows, queryAuditRows } from './audit';
 import type { AdminOverview, RaceDayStatus } from './types';
 
 export async function getAdminOverview(
@@ -17,7 +17,7 @@ export async function getAdminOverview(
   // The same rows as the recovery page this overview links to.
   const demoOnly = auth.value.isDemo === true;
 
-  const [dayRows, userRows, auditCountRows, recentAudit, failedRefundCount, deadJobCount] = await Promise.all([
+  const [dayRows, userRows, auditTotal, recentAudit, failedRefundCount, deadJobCount] = await Promise.all([
     db
       .select({ status: raceDays.status, count: sql<number>`count(*)::int` })
       .from(raceDays)
@@ -26,8 +26,8 @@ export async function getAdminOverview(
       .select({ role: users.role, count: sql<number>`count(*)::int` })
       .from(users)
       .groupBy(users.role),
-    db.select({ total: sql<number>`count(*)::int` }).from(auditLogs),
-    queryAuditRows(db, { limit: 5, offset: 0 }),
+    countAuditRows(db, { demoOnly }),
+    queryAuditRows(db, { limit: 5, offset: 0, demoOnly }),
     countFailedRefunds(db, demoOnly),
     countDeadJobs(db, demoOnly),
   ]);
@@ -57,7 +57,7 @@ export async function getAdminOverview(
     value: {
       raceDayCounts,
       userCounts,
-      auditTotal: Number(auditCountRows[0]?.total ?? 0),
+      auditTotal,
       recentAudit,
       failedRefundCount,
       deadJobCount,

@@ -6,6 +6,7 @@ export interface RefundPreviewInput {
   currency: Currency;
   hasSettlingPayment: boolean;
   alreadyRefunded: boolean;
+  activeResaleListingCount?: number;
   tickets: ReadonlyArray<{ status: TicketStatus; priceMinor: number }>;
   addOns: ReadonlyArray<{ cancelledAt: Date | null; totalMinor: number }>;
 }
@@ -47,6 +48,9 @@ export function computeAdminRefundPreview(
     validTicketCount: validTickets.length,
     usedTicketCount: usedTickets.length,
     activeAddOnCount: activeAddOns.length,
+    ...(input.activeResaleListingCount !== undefined
+      ? { activeResaleListingCount: input.activeResaleListingCount }
+      : {}),
     includesAddOns,
   };
 }

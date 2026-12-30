@@ -4,13 +4,17 @@ import { queryRows, type Db } from '@/db/client';
 import { settings } from '@/db/schema';
 import { logEvent } from '@/lib/logger';
 import type { Result } from '@/modules/identity';
+import { deleteDemoBallotsBatched } from './reset-ballot';
+import { deleteDemoPackagesBatched, deleteDemoRaceAlertsBatched } from './reset-bundles';
 import { countActiveCheckoutDemoOrders, deleteNonActiveDemoOrdersBatched } from './reset-delete';
 import {
   deleteExpiredDemoUsersBatched,
   deleteStaleRealCustomersBatched,
   resetInvoiceCounterIfEmpty,
 } from './reset-delete-users';
+import { deleteDemoResaleListingsBatched } from './reset-resale';
 import { restoreDemoBaseline } from './reset-restore';
+import { deleteDemoWaitlistBatched } from './reset-waitlist';
 import type { DemoResetError, DemoResetOptions, DemoResetResult } from './types';
 
 const RESET_LOCK_KEY = 'demo_reset_lock';
@@ -131,7 +135,7 @@ async function executeResetPhases(
   leaseSeconds: number,
   opts: DemoResetOptions,
 ): Promise<Result<DemoResetResult, DemoResetError>> {
-  const checkLease = () => renewResetLock(db, runId, leaseSeconds);
+  const checkLease = (conn: Db = db) => renewResetLock(conn, runId, leaseSeconds);
 
   const skippedActiveCheckouts = await countActiveCheckoutDemoOrders(db);
   await opts.hooks?.onStep?.('after_protect_active');
@@ -139,6 +143,21 @@ async function executeResetPhases(
   const ordersRes = await deleteNonActiveDemoOrdersBatched(db, checkLease);
   if (ordersRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
   await opts.hooks?.onStep?.('after_delete_demo_orders');
+
+  const resaleRes = await deleteDemoResaleListingsBatched(db, checkLease);
+  if (resaleRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
+
+  const waitlistRes = await deleteDemoWaitlistBatched(db, checkLease);
+  if (waitlistRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
+
+  const ballotsRes = await deleteDemoBallotsBatched(db, checkLease);
+  if (ballotsRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
+
+  const packagesRes = await deleteDemoPackagesBatched(db, checkLease);
+  if (packagesRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
+
+  const alertsRes = await deleteDemoRaceAlertsBatched(db, checkLease);
+  if (alertsRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
 
   const demoUsersRes = await deleteExpiredDemoUsersBatched(db, checkLease);
   if (demoUsersRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
@@ -153,7 +172,8 @@ async function executeResetPhases(
   await opts.hooks?.onStep?.('after_reset_invoice_counter');
 
   if (!(await checkLease())) return { ok: false, error: 'LEASE_LOST' };
-  const contentRestored = await restoreDemoBaseline(db, opts.dataDir);
+  const restoreRes = await restoreDemoBaseline(db, opts.dataDir, { checkLease, onStep: opts.hooks?.onStep });
+  if (restoreRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
   await opts.hooks?.onStep?.('after_restore_baseline');
 
   const resetAt = new Date().toISOString();
@@ -167,9 +187,15 @@ async function executeResetPhases(
       deletedOrders: ordersRes.deletedOrders,
       deletedExpiredDemoUsers: demoUsersRes.deletedUsers,
       deletedStaleRealUsers: staleUsersRes.deletedUsers,
+      deletedDemoBallotEntries: ballotsRes.deletedEntries,
+      deletedDemoLotteries: ballotsRes.deletedLotteries,
+      deletedDemoWaitlistEntries: waitlistRes.deletedEntries,
+      deletedDemoResaleListings: resaleRes.deletedListings,
+      deletedDemoPackages: packagesRes.deletedPackages,
+      deletedDemoRaceAlerts: alertsRes.deletedAlerts,
       skippedActiveCheckouts,
       invoiceCounterReset,
-      contentRestored,
+      contentRestored: restoreRes.contentRestored,
       resetAt,
     },
   };

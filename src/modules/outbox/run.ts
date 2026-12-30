@@ -54,9 +54,13 @@ async function claimOutboxBatch(db: Db, limit: number, now: Date): Promise<Claim
 }
 
 async function markDone(db: Db, row: ClaimedOutboxRow, now: Date): Promise<boolean> {
+  const payloadUpdate =
+    row.kind === 'transfer_invite_mail'
+      ? { payload: sql`${outbox.payload} - 'sealedToken'` }
+      : {};
   const updated = await db
     .update(outbox)
-    .set({ doneAt: now, lockedUntil: null, lastError: null })
+    .set({ doneAt: now, lockedUntil: null, lastError: null, ...payloadUpdate })
     .where(and(eq(outbox.id, row.id), eq(outbox.lockedUntil, row.leaseUntil)))
     .returning({ id: outbox.id });
   return updated.length > 0;
@@ -116,9 +120,13 @@ async function markFailed(
     }
     return;
   }
+  const stripToken =
+    nextAttempts >= OUTBOX_MAX_ATTEMPTS && row.kind === 'transfer_invite_mail'
+      ? { payload: sql`${outbox.payload} - 'sealedToken'` }
+      : {};
   const updated = await db
     .update(outbox)
-    .set({ attempts: nextAttempts, nextAttemptAt, lockedUntil: null, lastError })
+    .set({ attempts: nextAttempts, nextAttemptAt, lockedUntil: null, lastError, ...stripToken })
     .where(and(eq(outbox.id, row.id), eq(outbox.lockedUntil, row.leaseUntil)))
     .returning({ id: outbox.id });
   if (updated.length > 0 && nextAttempts >= OUTBOX_MAX_ATTEMPTS) {
@@ -130,7 +138,8 @@ export async function runOutbox(
   db: Db, handlers: OutboxHandlers, options: RunOutboxOptions = {},
 ): Promise<RunOutboxResult> {
   const limit = Math.max(1, Math.min(options.limit ?? DEFAULT_LIMIT, 200));
-  const claimNow = options.now ?? (await readDbClock(db));
+  // The database counts microseconds and a Date does not: rounding down would leave out a job added this very moment.
+  const claimNow = options.now ?? new Date((await readDbClock(db)).getTime() + 1);
   const claimed = await claimOutboxBatch(db, limit, claimNow);
   let done = 0;
   let failed = 0;

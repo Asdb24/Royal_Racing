@@ -22,6 +22,10 @@ function mapErrorKey(
   | 'errorAlreadyUsed'
   | 'errorTooLate'
   | 'errorRaceDayCancelled'
+  | 'errorTicketTransferred'
+  | 'errorTransferPending'
+  | 'errorTicketOnResale'
+  | 'errorLastTicketWithAddOns'
   | 'errorNotFound'
   | 'errorGeneric'
   | null {
@@ -35,6 +39,14 @@ function mapErrorKey(
       return 'errorTooLate';
     case 'RACE_DAY_CANCELLED':
       return 'errorRaceDayCancelled';
+    case 'TICKET_TRANSFERRED':
+      return 'errorTicketTransferred';
+    case 'TRANSFER_PENDING':
+      return 'errorTransferPending';
+    case 'TICKET_ON_RESALE':
+      return 'errorTicketOnResale';
+    case 'LAST_TICKET_WITH_ADD_ONS':
+      return 'errorLastTicketWithAddOns';
     case 'NOT_FOUND':
       return 'errorNotFound';
     default:
@@ -140,6 +152,11 @@ export function CancelTicketPageView({
       ) : (
         <div className="space-y-4">
           <p className="text-base text-muted">{t('cancelPage.cannotCancelHeading')}</p>
+          {!errorKey && !quote.allowed && quote.reason === 'ticket_on_resale' ? (
+            <p className="text-base text-ink">{t('cancelDialog.errorTicketOnResale')}</p>
+          ) : !errorKey && !quote.allowed && quote.reason === 'last_ticket_with_add_ons' ? (
+            <p className="text-base text-ink">{t('cancelDialog.errorLastTicketWithAddOns')}</p>
+          ) : null}
           <Link href="/tickets" className={`${buttonClasses('quiet')} min-h-[44px]`}>
             {t('cancelPage.backToTickets')}
           </Link>

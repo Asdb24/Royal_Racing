@@ -11,6 +11,7 @@ import type { Gateway } from '@/modules/payments';
 import { buttonClasses } from '@/ui/button';
 import { FormErrorSummary } from '@/ui/form-error';
 import { KeepEarlyInput } from '@/ui/keep-early-input';
+import { guardFormSubmit } from '@/ui/submit-button';
 import { CheckoutSummary } from './checkout-summary';
 import { SectionBilling } from './section-billing';
 import { SectionReviewPay } from './section-review-pay';
@@ -22,12 +23,24 @@ export interface CheckoutFormProps {
   locale: Locale;
 }
 
-function ClosedOrderLinks({ raceDaySlug, orderCode }: { raceDaySlug: string; orderCode: string }) {
+function ClosedOrderLinks({
+  raceDaySlug,
+  orderCode,
+  isResale,
+}: {
+  raceDaySlug: string;
+  orderCode: string;
+  isResale: boolean;
+}) {
   const t = useTranslations('checkout');
+  const tResale = useTranslations('resale.market.checkout');
   return (
     <div className="flex flex-wrap gap-3">
-      <Link href={`/race-days/${raceDaySlug}`} className={buttonClasses('primary')}>
-        {t('backToRaceDay')}
+      <Link
+        href={isResale ? '/resale' : `/race-days/${raceDaySlug}`}
+        className={buttonClasses('primary')}
+      >
+        {isResale ? tResale('backToResale') : t('backToRaceDay')}
       </Link>
       <Link href={`/orders/${orderCode}`} className={buttonClasses('quiet')}>
         {t('backToOrder')}
@@ -118,31 +131,33 @@ export function CheckoutForm({ data, locale }: CheckoutFormProps) {
 
   return (
     <div className="mt-8 grid grid-cols-1 gap-10 min-[960px]:grid-cols-[minmax(0,1fr)_360px] min-[960px]:items-start">
-      <div className="min-w-0 space-y-6">
+      <div className="min-w-0">
         {data.hasDeclinedAttempt ? (
           <div
             role="alert"
-            className="rounded-[6px] border-2 border-finish bg-surface p-4 text-ink"
+            className="mb-6 rounded-[6px] border-2 border-finish bg-surface p-4 text-ink"
           >
             <p className="font-semibold text-finish">{t('declinedNoticeTitle')}</p>
             <p className="mt-1 text-base text-ink">{t('declinedNoticeBody')}</p>
           </div>
         ) : null}
 
-        {errorItems.length > 0 ? (
-          <div className="space-y-3">
-            <FormErrorSummary
-              title={t('errorSummaryTitle')}
-              errors={errorItems}
-              summaryRef={summaryRef}
+        <div className={errorItems.length > 0 ? 'mb-6 space-y-3' : undefined}>
+          <FormErrorSummary
+            title={t('errorSummaryTitle')}
+            errors={errorItems}
+            summaryRef={summaryRef}
+          />
+          {errorItems.length > 0 && (state.errorCode === 'EXPIRED' || state.errorCode === 'NOT_FOUND') ? (
+            <ClosedOrderLinks
+              raceDaySlug={data.order.raceDay.slug}
+              orderCode={data.order.code}
+              isResale={data.order.resaleListingId != null}
             />
-            {state.errorCode === 'EXPIRED' || state.errorCode === 'NOT_FOUND' ? (
-              <ClosedOrderLinks raceDaySlug={data.order.raceDay.slug} orderCode={data.order.code} />
-            ) : null}
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
-        <form action={formAction} noValidate className="space-y-10">
+        <form action={formAction} onSubmit={guardFormSubmit(isPending)} noValidate className="space-y-10">
           <KeepEarlyInput />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="orderCode" value={data.order.code} />
@@ -178,6 +193,7 @@ export function CheckoutForm({ data, locale }: CheckoutFormProps) {
             isPending={isPending}
             holdExpired={holdExpired}
             raceDaySlug={data.order.raceDay.slug}
+            isResale={data.order.resaleListingId != null}
           />
         </form>
       </div>

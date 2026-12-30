@@ -5,7 +5,8 @@ import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import type { Currency, Gateway } from '@/modules/payments';
-import { Button, buttonClasses } from '@/ui/button';
+import { buttonClasses } from '@/ui/button';
+import { SubmitButton } from '@/ui/submit-button';
 
 export interface SectionReviewPayProps {
   gateways: readonly Gateway[];
@@ -18,23 +19,28 @@ export interface SectionReviewPayProps {
   isPending: boolean;
   holdExpired: boolean;
   raceDaySlug: string;
+  isResale?: boolean;
 }
 
 /** Takes the place of the payment choices once the seats are no longer held. */
-function HoldEnded({ raceDaySlug }: { raceDaySlug: string }) {
+function HoldEnded({ raceDaySlug, isResale }: { raceDaySlug: string; isResale: boolean }) {
   const t = useTranslations('checkout');
+  const tResale = useTranslations('resale.market.checkout');
   return (
     <div role="alert" className="mt-4 rounded-[6px] border-2 border-finish bg-surface p-4 text-ink">
       <p className="font-semibold text-finish">{t('holdExpired')}</p>
-      <p className="mt-1 text-base">{t('holdEndedBody')}</p>
-      <Link href={`/race-days/${raceDaySlug}`} className={`${buttonClasses('primary')} mt-4`}>
-        {t('chooseSeatsAgain')}
+      <p className="mt-1 text-base">{isResale ? tResale('holdEndedBody') : t('holdEndedBody')}</p>
+      <Link
+        href={isResale ? '/resale' : `/race-days/${raceDaySlug}`}
+        className={`${buttonClasses('primary')} mt-4`}
+      >
+        {isResale ? tResale('backToResale') : t('chooseSeatsAgain')}
       </Link>
     </div>
   );
 }
 
-type PaymentChoicesProps = Omit<SectionReviewPayProps, 'holdExpired' | 'raceDaySlug'>;
+type PaymentChoicesProps = Omit<SectionReviewPayProps, 'holdExpired' | 'raceDaySlug' | 'isResale'>;
 
 function PaymentChoices({
   gateways,
@@ -101,22 +107,20 @@ function PaymentChoices({
       </div>
 
       <div className="mt-6">
-        <Button
-          type="submit"
+        <SubmitButton
           data-testid="checkout-pay-button"
-          disabled={isPending}
+          pending={isPending}
+          pendingLabel={t('submitPending')}
           className="w-full text-[1.05rem] min-[640px]:w-auto min-[640px]:min-w-[240px]"
         >
-          {isPending
-            ? t('submitPending')
-            : t('submitButton', { total: totalText })}
-        </Button>
+          {t('submitButton', { total: totalText })}
+        </SubmitButton>
       </div>
     </>
   );
 }
 
-export function SectionReviewPay({ holdExpired, raceDaySlug, ...choices }: SectionReviewPayProps) {
+export function SectionReviewPay({ holdExpired, raceDaySlug, isResale = false, ...choices }: SectionReviewPayProps) {
   const t = useTranslations('checkout');
 
   return (
@@ -127,7 +131,7 @@ export function SectionReviewPay({ holdExpired, raceDaySlug, ...choices }: Secti
       <h2 id="checkout-step-3" className="text-[1.45rem] font-semibold text-ink">
         {t('step3Heading')}
       </h2>
-      {holdExpired ? <HoldEnded raceDaySlug={raceDaySlug} /> : <PaymentChoices {...choices} />}
+      {holdExpired ? <HoldEnded raceDaySlug={raceDaySlug} isResale={isResale} /> : <PaymentChoices {...choices} />}
     </section>
   );
 }

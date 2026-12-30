@@ -2,22 +2,33 @@ import { isPgId } from '@/db/int4';
 import crypto from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { isBallotBlockingRegularSale, lockLotteryForShare } from './ballot-gate';
 import {
   assertRaceDayOpen,
+  buildResaleReleaseInstruction,
   checkOrderRateLimit,
   countUserDayTickets,
   evaluateRaceDayOpen,
   loadStandPrices,
   lockOpenPaymentsForOrder,
   lockPendingOrder,
-  lockRaceDayForShare,
+  lockPendingResaleForRelease,
+  lockRaceDaysForShare,
   lockSeatsInOrder,
-  lockUserForHold,
+  MAX_PENDING_CONTEXT_RETRIES,
+  pendingOrderContextMatches,
   persistHoldOrder,
+  preReadPendingOrderContext,
   readClockTimestamp,
   releaseLockedPendingOrder,
   RollbackError,
+  type PendingOrderContext,
 } from './hold-tx';
+import {
+  assertNoWaitlistForStands,
+  lockRaceDayStandsForShare,
+  lockUserForHoldWithMeta,
+} from './waitlist-guard';
 import { getLimits } from './limits';
 import type { HeldOrder, HoldError, Locale, Result, StandCode } from './types';
 
@@ -59,7 +70,7 @@ async function selectGeneralSeats(
           SELECT 1 FROM seat_claims sc
           WHERE sc.race_day_id = ${raceDayId}
             AND sc.seat_id = s.id
-            AND (sc.state = 'sold' OR sc.expires_at > ${now.toISOString()}::timestamptz)
+            AND (sc.state IN ('sold', 'waitlist_held') OR sc.expires_at > ${now.toISOString()}::timestamptz)
         )
       ORDER BY s.id
       LIMIT ${count}
@@ -90,23 +101,59 @@ async function countFreeGeneralSeats(
           SELECT 1 FROM seat_claims sc
           WHERE sc.race_day_id = ${raceDayId}
             AND sc.seat_id = s.id
-            AND (sc.state = 'sold' OR sc.expires_at > ${now.toISOString()}::timestamptz)
+            AND (sc.state IN ('sold', 'waitlist_held') OR sc.expires_at > ${now.toISOString()}::timestamptz)
         )
     `,
   );
   return Number(rows[0]!.c);
 }
 
-async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldOrder> {
-  const lockedDay = await lockRaceDayForShare(tdb, input.raceDayId);
-  if (!(await lockUserForHold(tdb, input.userId))) {
+async function lockAndVerifyGeneralContext(
+  tdb: Db,
+  input: HoldGeneralInput,
+  preRead: PendingOrderContext | null,
+) {
+  const standPairs = [{ raceDayId: input.raceDayId, standId: input.standId }];
+  const lockedDays = await lockRaceDaysForShare(tdb, [
+    input.raceDayId,
+    ...(preRead?.raceDayIds ?? []),
+  ]);
+  const lockedDay = lockedDays.get(input.raceDayId) ?? null;
+  const lottery = await lockLotteryForShare(tdb, input.raceDayId);
+  await lockRaceDayStandsForShare(tdb, standPairs);
+  const user = await lockUserForHoldWithMeta(tdb, input.userId);
+  if (!user?.emailVerified) {
     throw new RollbackError<HoldError>({ code: 'EMAIL_NOT_VERIFIED' });
   }
+  await assertNoWaitlistForStands(tdb, standPairs, { actorIsDemo: user.isDemo });
   const pending = await lockPendingOrder(tdb, input.userId);
-  // Canonical lock order: race_days -> users -> orders -> payments -> seats
+  if (!pendingOrderContextMatches(preRead, pending?.context ?? null)) {
+    throw new RollbackError<'PENDING_CONTEXT_CHANGED'>('PENDING_CONTEXT_CHANGED');
+  }
+  // Canonical lock order: 1 race_days -> 3 lotteries -> 4 race_day_stands -> 5 users -> 6 orders -> 7 payments -> 9 seats -> 10 seat_claims -> 11 tickets -> 13 resale_listings
   const openPayments = pending ? await lockOpenPaymentsForOrder(tdb, pending.id) : [];
   await lockSeatsInOrder(tdb, pending?.seatIds ?? []);
+  if (pending && pending.context.resaleListingId !== null) {
+    await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${pending.id} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
+  }
+  const lockedResale = await lockPendingResaleForRelease(tdb, pending);
+  return { lockedDays, lockedDay, lottery, pending, openPayments, lockedResale };
+}
+
+async function runHoldGeneralTx(
+  tdb: Db,
+  input: HoldGeneralInput,
+  preRead: PendingOrderContext | null,
+): Promise<HeldOrder> {
+  const { lockedDays, lockedDay, lottery, pending, openPayments, lockedResale } = await lockAndVerifyGeneralContext(tdb, input, preRead);
   const now = await readClockTimestamp(tdb);
+  if (isBallotBlockingRegularSale(lottery, now)) {
+    throw new RollbackError<HoldError>({
+      code: 'BALLOT_ONLY',
+      lotteryId: lottery!.id,
+      status: lottery!.status as 'scheduled' | 'open' | 'claim_window',
+    });
+  }
   const limits = await getLimits(tdb);
   if (input.count > limits.ticketsPerDay) {
     throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
@@ -120,45 +167,26 @@ async function runHoldGeneralTx(tdb: Db, input: HoldGeneralInput): Promise<HeldO
   }
 
   // Release the user's own pending hold before SKIP LOCKED selection so their released seats are visible to NOT EXISTS.
-  await releaseLockedPendingOrder(tdb, pending, now, openPayments);
+  const resaleRelease = buildResaleReleaseInstruction(lockedResale, lockedDays, now, limits);
+  await releaseLockedPendingOrder(tdb, pending, now, openPayments, { resaleRelease });
   if (!(await checkOrderRateLimit(tdb, input.userId, now))) {
     throw new RollbackError<HoldError>({ code: 'TOO_MANY_REQUESTS' });
   }
   const have = await countUserDayTickets(tdb, input.userId, input.raceDayId, now);
   if (have + input.count > limits.ticketsPerDay) {
-    throw new RollbackError<HoldError>({
-      code: 'LIMIT_EXCEEDED',
-      limit: limits.ticketsPerDay,
-      have,
-    });
+    throw new RollbackError<HoldError>({ code: 'LIMIT_EXCEEDED', limit: limits.ticketsPerDay, have });
   }
 
   const picked = await selectGeneralSeats(tdb, input.raceDayId, input.standId, input.count, now);
   if (picked.length < input.count) {
     const totalFree = await countFreeGeneralSeats(tdb, input.raceDayId, input.standId, now);
-    if (totalFree < input.count) {
-      throw new RollbackError<HoldError>({ code: 'SOLD_OUT' });
-    }
-    throw new RollbackError<'RETRY'>('RETRY');
+    throw new RollbackError<HoldError | 'RETRY'>(totalFree < input.count ? { code: 'SOLD_OUT' } : 'RETRY');
   }
-
-  const expiresAt = new Date(
-    Math.min(now.getTime() + limits.holdMinutes * 60_000, lockedDay!.firstRaceAt.getTime()),
-  );
+  const expiresAt = new Date(Math.min(now.getTime() + limits.holdMinutes * 60_000, lockedDay!.firstRaceAt.getTime()));
   return persistHoldOrder(tdb, {
-    userId: input.userId,
-    raceDayId: input.raceDayId,
-    locale: input.locale,
-    now,
-    expiresAt,
-    currency: priceInfo.currency,
+    userId: input.userId, raceDayId: input.raceDayId, locale: input.locale, now, expiresAt, currency: priceInfo.currency,
     items: picked.map((s) => ({
-      seatId: s.id,
-      standId: input.standId,
-      standCode: s.standCode,
-      row: s.row,
-      number: s.number,
-      priceMinor: priceInfo.priceMinor,
+      seatId: s.id, standId: input.standId, standCode: s.standCode, row: s.row, number: s.number, priceMinor: priceInfo.priceMinor,
     })),
   });
 }
@@ -185,14 +213,25 @@ export async function holdGeneral(
     return { ok: false, error: { code: 'INVALID_SELECTION' } };
   }
 
-  for (let attempt = 1; attempt <= GENERAL_RETRY_LIMIT; attempt++) {
+  let generalAttempts = 0;
+  let pendingContextRetries = 0;
+  while (generalAttempts < GENERAL_RETRY_LIMIT) {
+    const preRead = await preReadPendingOrderContext(db, input.userId);
     try {
-      const order = await db.transaction((tx) => runHoldGeneralTx(tx as unknown as Db, input));
+      const order = await db.transaction((tx) =>
+        runHoldGeneralTx(tx as unknown as Db, input, preRead),
+      );
       return { ok: true, value: order };
     } catch (err) {
       if (err instanceof RollbackError) {
+        if (err.payload === 'PENDING_CONTEXT_CHANGED') {
+          pendingContextRetries++;
+          if (pendingContextRetries < MAX_PENDING_CONTEXT_RETRIES) continue;
+          return { ok: false, error: { code: 'TOO_MANY_REQUESTS' } };
+        }
+        generalAttempts++;
         const shouldRetry = isRetryableGeneralError(err.payload);
-        if (shouldRetry && attempt < GENERAL_RETRY_LIMIT) {
+        if (shouldRetry && generalAttempts < GENERAL_RETRY_LIMIT) {
           await sleepRandomBackoff();
           continue;
         }

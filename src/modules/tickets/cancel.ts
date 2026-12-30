@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { orderAddOns, orders, refunds, seatClaims, tickets } from '@/db/schema';
+import { enqueueAdvanceWaitlistForPairs } from '@/modules/booking';
 import { issueAdjustment } from '@/modules/invoicing';
 import { enqueue } from '@/modules/outbox';
 import {
@@ -51,6 +52,12 @@ async function runCancelTicketTx(tdb: Db, input: CancelTicketInput, hooks?: Canc
   await hooks?.onStep?.('after_lock');
   if (ctx.targetTicket.status === 'cancelled') throw new CancelRollback('ALREADY_CANCELLED');
   if (ctx.raceDayStatus === 'cancelled') throw new CancelRollback('RACE_DAY_CANCELLED');
+  if (ctx.targetTicket.holderId !== input.userId) throw new CancelRollback('TICKET_TRANSFERRED');
+  if (ctx.activePendingTransferId !== null) throw new CancelRollback('TRANSFER_PENDING');
+  if (ctx.isTargetOnResale) throw new CancelRollback('TICKET_ON_RESALE');
+  if (ctx.activeAddOns.length > 0 && ctx.otherActiveCount > 0 && ctx.otherActiveNonListedCount === 0) {
+    throw new CancelRollback('LAST_TICKET_WITH_ADD_ONS');
+  }
   if (ctx.targetTicket.status === 'used') throw new CancelRollback('ALREADY_USED');
   if (ctx.raceDayStatus === 'finished') throw new CancelRollback('TOO_LATE');
 
@@ -63,6 +70,7 @@ async function runCancelTicketTx(tdb: Db, input: CancelTicketInput, hooks?: Canc
   await tdb.update(tickets).set({ status: 'cancelled', cancelledAt: ctx.now }).where(eq(tickets.id, ctx.targetTicket.id));
   await hooks?.onStep?.('after_ticket_cancel');
   await tdb.delete(seatClaims).where(and(eq(seatClaims.raceDayId, ctx.raceDayId), eq(seatClaims.seatId, ctx.targetTicket.seatId), eq(seatClaims.orderId, ctx.orderId)));
+  await enqueueAdvanceWaitlistForPairs(tdb, [{ raceDayId: ctx.raceDayId, standId: ctx.targetTicket.standId }], { reason: 'ticket_cancel', refId: ctx.targetTicket.id, isDemo: ctx.orderIsDemo });
   if (quote.cancelAddOns) {
     for (const ao of ctx.activeAddOns) {
       await tdb.update(orderAddOns).set({ cancelledAt: ctx.now }).where(eq(orderAddOns.id, ao.id));

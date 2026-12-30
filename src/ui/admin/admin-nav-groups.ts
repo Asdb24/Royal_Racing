@@ -3,7 +3,9 @@ export interface AdminNavItemSpec {
   readonly key:
     | 'overview'
     | 'raceDays'
+    | 'packages'
     | 'orders'
+    | 'resale'
     | 'recovery'
     | 'venues'
     | 'horses'
@@ -26,7 +28,9 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroupSpec[] = [
     items: [
       { href: '/admin', key: 'overview', exact: true },
       { href: '/admin/race-days', key: 'raceDays', exact: false },
+      { href: '/admin/packages', key: 'packages', exact: false },
       { href: '/admin/orders', key: 'orders', exact: false },
+      { href: '/admin/resale', key: 'resale', exact: false },
       { href: '/admin/recovery', key: 'recovery', exact: true },
     ],
   },

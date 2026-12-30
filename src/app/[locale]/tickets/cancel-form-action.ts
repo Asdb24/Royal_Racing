@@ -46,6 +46,7 @@ function scheduleOutboxAfterCancel(): void {
         gateways,
         siteUrl: config.SITE_URL,
         verifySecret: config.TICKET_SECRET,
+        authSecret: config.AUTH_SECRET,
       });
       await runOutbox(database, handlers, {
         limit: 10,

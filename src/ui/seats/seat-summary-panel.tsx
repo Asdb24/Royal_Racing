@@ -2,6 +2,7 @@
 
 import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
 import { Link } from '@/i18n/navigation';
+import { PendingButton } from '@/ui/submit-button';
 import { seatKey } from './geometry';
 import { formatLabel, type FullSeatMessages } from './labels';
 import { RollingMoney } from './rolling-money';
@@ -108,15 +109,16 @@ export function SeatSummaryPanel({
           {checkoutLabel}
         </Link>
       ) : (
-        <button
-          type="button"
-          disabled={selectedSeats.length === 0 || submitting}
-          aria-busy={submitting ? 'true' : undefined}
+        <PendingButton
+          variant="unstyled"
+          disabled={selectedSeats.length === 0}
+          pending={submitting}
+          pendingLabel={labels.holdingAction}
           onClick={onHold}
-          className="mt-4 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[6px] bg-ink px-5 text-base font-semibold text-paper hover:bg-turf disabled:cursor-not-allowed disabled:opacity-55"
+          className="mt-4 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-[6px] bg-ink px-5 text-base font-semibold text-paper hover:bg-turf disabled:cursor-not-allowed disabled:border disabled:border-field disabled:bg-mist disabled:text-muted aria-disabled:cursor-wait aria-disabled:border aria-disabled:border-dashed aria-disabled:border-field aria-disabled:bg-mist aria-disabled:text-ink aria-disabled:hover:bg-mist"
         >
-          {submitting ? labels.holdingAction : labels.holdAction}
-        </button>
+          {labels.holdAction}
+        </PendingButton>
       )}
 
       {viewerState === 'guest' ? (

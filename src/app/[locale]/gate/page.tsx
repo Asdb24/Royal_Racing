@@ -5,7 +5,7 @@ import { db } from '@/db/client';
 import { localizedPath } from '@/i18n/paths';
 import { routing } from '@/i18n/routing';
 import { getGateRaceDayStats, listOpenGateRaceDays } from '@/modules/gate';
-import { GateScannerScreen, GateShiftPicker } from '@/ui/gate';
+import { GateScannerScreen, GateShiftPicker, isInvalidGateParam } from '@/ui/gate';
 import { checkInTicketAction } from './_actions/check-in-actions';
 import { buildGateMetadata, firstParam, requireGatePage } from './gate-page-data';
 
@@ -35,7 +35,7 @@ export default async function GatePage({
   const slug = firstParam(sp.day).trim();
   const rawGate = firstParam(sp.gate);
   const gateName = rawGate.trim().slice(0, 64);
-  const invalidGateWarning = sp.gate !== undefined && gateName.length === 0;
+  const invalidGateWarning = isInvalidGateParam(sp.gate, gateName);
 
   if (slug && gateName) {
     const statsRes = await getGateRaceDayStats(db(), viewer, slug);

@@ -19,6 +19,7 @@ import {
   outboxKindEnum,
   raceDayStatusEnum,
   refundStatusEnum,
+  resaleListingStatusEnum,
   silkPatternEnum,
   standCodeEnum,
   userRoleEnum,
@@ -146,7 +147,11 @@ function extractFnReturnKeys(sf: ts.SourceFile, fnName: string): string[] {
 
 function extractSpreadKeys(expr: ts.Expression, sf: ts.SourceFile, entity: string, out: Set<string>): void {
   if (ts.isCallExpression(expr) && ts.isIdentifier(expr.expression)) {
-    for (const k of extractFnReturnKeys(sf, expr.expression.text)) out.add(k);
+    const targetSf =
+      entity === 'venue' && expr.expression.text === 'toVenueComparable'
+        ? parseTs(path.join(path.dirname(sf.fileName), 'venue-mappers.ts'))
+        : sf;
+    for (const k of extractFnReturnKeys(targetSf, expr.expression.text)) out.add(k);
     return;
   }
   if (ts.isParenthesizedExpression(expr) && ts.isConditionalExpression(expr.expression)) {
@@ -285,6 +290,7 @@ function makeRealCtx(locale: Locale, entity?: string): AuditFormatContext {
     tRefundStatus: makeT(admin.orderDetail.refundStatus),
     tJobKinds: makeT(admin.recovery.jobKinds),
     tContent: makeT(admin.content),
+    tResaleStatus: makeT(admin.resale.status),
   } as AuditFormatContext;
 }
 
@@ -323,6 +329,7 @@ describe('formatAuditObject enums and AuditList rendering', () => {
       { entity: 'race_day', field: 'status', values: raceDayStatusEnum.enumValues, lookup: (l, v) => LOCALES[l].status[v as keyof typeof LOCALES.en.status] },
       { entity: 'order', field: 'status', values: orderStatusEnum.enumValues, lookup: (l, v) => LOCALES[l].orderStatus[v as keyof typeof LOCALES.en.orderStatus] },
       { entity: 'refund', field: 'status', values: refundStatusEnum.enumValues, lookup: (l, v) => LOCALES[l].orderDetail.refundStatus[v as keyof typeof LOCALES.en.orderDetail.refundStatus] },
+      { entity: 'resale_listing', field: 'status', values: resaleListingStatusEnum.enumValues, lookup: (l, v) => LOCALES[l].resale.status[v as keyof typeof LOCALES.en.resale.status] },
       { entity: 'venue', field: 'status', values: venueStatusEnum.enumValues, lookup: (l, v) => LOCALES[l].content.options.venueStatus[v as keyof typeof LOCALES.en.content.options.venueStatus] },
       { entity: 'user', field: 'role', values: userRoleEnum.enumValues, lookup: (l, v) => LOCALES[l].roles[v as keyof typeof LOCALES.en.roles] },
       { entity: 'outbox', field: 'kind', values: outboxKindEnum.enumValues, lookup: (l, v) => LOCALES[l].recovery.jobKinds[v as keyof typeof LOCALES.en.recovery.jobKinds] },

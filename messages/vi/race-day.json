@@ -61,7 +61,8 @@
       "day_cancelled": "Ngày đua đã bị huỷ nên không mở bán vé.",
       "day_closed": "Đã ngừng bán vé cho ngày đua này.",
       "day_finished": "Ngày đua này đã kết thúc.",
-      "day_draft": "Ngày đua này chưa đến lịch mở bán."
+      "day_draft": "Ngày đua này chưa đến lịch mở bán.",
+      "ballot_only": "Ngày đua này hiện chỉ mở đăng ký rút thăm vé."
     },
     "chooseSeatsCta": "Chọn chỗ",
     "standReserved": "Ghế đánh số",

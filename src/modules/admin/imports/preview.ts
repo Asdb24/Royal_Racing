@@ -119,13 +119,14 @@ async function buildDryRunPreview(
   parsed: Extract<ReturnType<typeof parseCsvUploadBytes>, { ok: true }>,
   season: number | undefined,
 ): Promise<Result<ImportPreviewResult, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
-  const now = new Date();
   let dbStateHash: string;
   let report;
   try {
     const snapshot = await db.transaction(async (tx) => {
       const tdb = tx as unknown as Db;
       await tdb.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);
+      const dbNow = (await queryRows<{ now: Date | string }>(tdb, sql`SELECT clock_timestamp() AS now`))[0]!.now;
+      const now = new Date(dbNow);
       const hash = await computeDatasetStateHash(tdb, base.datasetType, season, parsed.data, now.toISOString());
       const rep = await runImportDryRunInTx(tdb, parsed.data, {
         allowMissing: false,

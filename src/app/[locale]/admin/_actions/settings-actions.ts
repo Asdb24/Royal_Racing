@@ -5,6 +5,7 @@ import { db } from '@/db/client';
 import { requireActor } from '@/modules/access';
 import {
   getSettings,
+  readSettingsSnapshot,
   updateSettings,
   type AdminSettingsValues,
   type SettingsFieldKey,
@@ -26,6 +27,10 @@ const FIELD_INPUT_IDS: Record<SettingsFieldKey, string> = {
   holdExtensions: 'setting-hold-extensions',
   ticketsPerDay: 'setting-tickets-per-day',
   salesCloseMinutes: 'setting-sales-close-minutes',
+  transferExpiryHours: 'setting-transfer-expiry-hours',
+  waitlistOfferMinutes: 'setting-waitlist-offer-minutes',
+  ballotClaimHours: 'setting-ballot-claim-hours',
+  maxAlertsPerUser: 'setting-max-alerts-per-user',
   refundFullHours: 'setting-refund-full-hours',
   refundPartialHours: 'setting-refund-partial-hours',
   refundPartialBps: 'setting-refund-partial-percent',
@@ -36,6 +41,10 @@ const FORM_FIELDS = [
   { key: 'holdExtensions', name: 'holdExtensions', multiplier: 1 },
   { key: 'ticketsPerDay', name: 'ticketsPerDay', multiplier: 1 },
   { key: 'salesCloseMinutes', name: 'salesCloseMinutes', multiplier: 1 },
+  { key: 'transferExpiryHours', name: 'transferExpiryHours', multiplier: 1 },
+  { key: 'waitlistOfferMinutes', name: 'waitlistOfferMinutes', multiplier: 1 },
+  { key: 'ballotClaimHours', name: 'ballotClaimHours', multiplier: 1 },
+  { key: 'maxAlertsPerUser', name: 'maxAlertsPerUser', multiplier: 1 },
   { key: 'refundFullHours', name: 'refundFullHours', multiplier: 1 },
   { key: 'refundPartialHours', name: 'refundPartialHours', multiplier: 1 },
   { key: 'refundPartialBps', name: 'refundPartialPercent', multiplier: 100 },
@@ -48,7 +57,11 @@ function parseWholeInt(raw: string): number | null {
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
-function parseFormValues(formData: FormData): {
+function parseFormValues(
+  formData: FormData,
+  fallbackTransferExpiryHours: number,
+  fallbackWaitlistOfferMinutes: number,
+): {
   rawValues: Record<string, string>;
   parsed: AdminSettingsValues;
   parseErrors: Array<{ key: SettingsFieldKey; fieldId: string }>;
@@ -60,12 +73,24 @@ function parseFormValues(formData: FormData): {
     holdExtensions: 0,
     ticketsPerDay: 0,
     salesCloseMinutes: 0,
+    transferExpiryHours: fallbackTransferExpiryHours,
+    waitlistOfferMinutes: fallbackWaitlistOfferMinutes,
+    ballotClaimHours: 0,
+    maxAlertsPerUser: 0,
     refundFullHours: 0,
     refundPartialHours: 0,
     refundPartialBps: 0,
   };
 
   for (const field of FORM_FIELDS) {
+    if (field.key === 'transferExpiryHours' && formData.get(field.name) === null) {
+      rawValues[field.name] = String(fallbackTransferExpiryHours);
+      continue;
+    }
+    if (field.key === 'waitlistOfferMinutes' && formData.get(field.name) === null) {
+      rawValues[field.name] = String(fallbackWaitlistOfferMinutes);
+      continue;
+    }
     const raw = readAdminFormString(formData, field.name);
     rawValues[field.name] = raw;
     const num = parseWholeInt(raw);
@@ -88,6 +113,10 @@ function buildLatestSettingsValues(
     { label: labels.holdExtensions, value: String(values.holdExtensions) },
     { label: labels.ticketsPerDay, value: String(values.ticketsPerDay) },
     { label: labels.salesCloseMinutes, value: String(values.salesCloseMinutes) },
+    { label: labels.transferExpiryHours, value: String(values.transferExpiryHours) },
+    { label: labels.waitlistOfferMinutes, value: String(values.waitlistOfferMinutes) },
+    { label: labels.ballotClaimHours, value: String(values.ballotClaimHours) },
+    { label: labels.maxAlertsPerUser, value: String(values.maxAlertsPerUser) },
     { label: labels.refundFullHours, value: String(values.refundFullHours) },
     { label: labels.refundPartialHours, value: String(values.refundPartialHours) },
     { label: labels.refundPartialBps, value: `${Math.round(values.refundPartialBps / 100)}%` },
@@ -143,6 +172,10 @@ function formatSavedSettingsValues(values: AdminSettingsValues): Record<string, 
     holdExtensions: String(values.holdExtensions),
     ticketsPerDay: String(values.ticketsPerDay),
     salesCloseMinutes: String(values.salesCloseMinutes),
+    transferExpiryHours: String(values.transferExpiryHours),
+    waitlistOfferMinutes: String(values.waitlistOfferMinutes),
+    ballotClaimHours: String(values.ballotClaimHours),
+    maxAlertsPerUser: String(values.maxAlertsPerUser),
     refundFullHours: String(values.refundFullHours),
     refundPartialHours: String(values.refundPartialHours),
     refundPartialPercent: String(Math.round(values.refundPartialBps / 100)),
@@ -157,6 +190,22 @@ async function fetchLatestSettings(
   return latestRes.ok ? buildLatestSettingsValues(latestRes.value.values, labels) : undefined;
 }
 
+function settingsLabels(t: Awaited<ReturnType<typeof getTranslations<'admin.settings'>>>): Record<SettingsFieldKey, string> {
+  return {
+    holdMinutes: t('holdMinutesLabel'),
+    holdExtensions: t('holdExtensionsLabel'),
+    ticketsPerDay: t('ticketsPerDayLabel'),
+    salesCloseMinutes: t('salesCloseMinutesLabel'),
+    transferExpiryHours: t('transferExpiryHoursLabel'),
+    waitlistOfferMinutes: t('waitlistOfferMinutesLabel'),
+    ballotClaimHours: t('ballotClaimHoursLabel'),
+    maxAlertsPerUser: t('maxAlertsPerUserLabel'),
+    refundFullHours: t('refundFullHoursLabel'),
+    refundPartialHours: t('refundPartialHoursLabel'),
+    refundPartialBps: t('refundPartialPercentLabel'),
+  };
+}
+
 export async function saveSettingsAction(
   prev: AdminActionState,
   formData: FormData,
@@ -164,15 +213,7 @@ export async function saveSettingsAction(
   const locale = readAdminLocale(formData);
   const tShared = await getTranslations({ locale, namespace: 'admin.shared' });
   const t = await getTranslations({ locale, namespace: 'admin.settings' });
-  const labels: Record<SettingsFieldKey, string> = {
-    holdMinutes: t('holdMinutesLabel'),
-    holdExtensions: t('holdExtensionsLabel'),
-    ticketsPerDay: t('ticketsPerDayLabel'),
-    salesCloseMinutes: t('salesCloseMinutesLabel'),
-    refundFullHours: t('refundFullHoursLabel'),
-    refundPartialHours: t('refundPartialHoursLabel'),
-    refundPartialBps: t('refundPartialPercentLabel'),
-  };
+  const labels = settingsLabels(t);
   const msgs = {
     unauthenticated: tShared('unauthenticated'),
     unauthorized: tShared('unauthorized'),
@@ -185,7 +226,14 @@ export async function saveSettingsAction(
   const auth = await requireActor(db(), viewer, 'admin');
   if (!auth.ok) return mapSettingsError(prev, auth.error, undefined, msgs);
 
-  const { rawValues, parsed, parseErrors } = parseFormValues(formData);
+  const needFallback =
+    formData.get('transferExpiryHours') === null || formData.get('waitlistOfferMinutes') === null;
+  const fallbackSnap = needFallback ? await readSettingsSnapshot(db()) : null;
+  const { rawValues, parsed, parseErrors } = parseFormValues(
+    formData,
+    fallbackSnap?.values.transferExpiryHours ?? 0,
+    fallbackSnap?.values.waitlistOfferMinutes ?? 0,
+  );
   const expectedVersion = parseWholeInt(readAdminFormString(formData, 'version'));
   if (expectedVersion === null || expectedVersion < 1) {
     return mapSettingsError(prev, { code: 'STALE' }, rawValues, msgs, await fetchLatestSettings(viewer, labels));

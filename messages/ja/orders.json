@@ -69,7 +69,8 @@
       "admin": "管理者による返金",
       "race_day_cancelled": "開催中止",
       "late_payment": "遅延入金の返金",
-      "amount_mismatch": "金額不一致による返金"
+      "amount_mismatch": "金額不一致による返金",
+      "resale": "リセール成立に伴う返金"
     },
     "refundStatus": {
       "queued": "受付済み",

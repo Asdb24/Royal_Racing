@@ -34,7 +34,7 @@ export function useSeatToggle(
   const attemptToggle = useCallback(
     (seat: SeatItem) => {
       const isSelected = selectedIds.has(seat.id);
-      if (!isSelected && (seat.state === 'sold' || seat.state === 'held')) {
+      if (!isSelected && (seat.state === 'sold' || seat.state === 'held' || seat.state === 'waitlist_held')) {
         setStatusMessage(
           formatLabel(labels.map.unavailableAnnounce, {
             seat: seatKey(seat.row, seat.number),

@@ -126,9 +126,11 @@ function CancelIncompleteBanner({
 export function CancelRaceDayForm({
   preview,
   demoBlocked = false,
+  showDemoNotice = true,
 }: {
   preview: CancelRaceDayPreview;
   demoBlocked?: boolean;
+  showDemoNotice?: boolean;
 }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.cancelRaceDay');
@@ -175,9 +177,11 @@ export function CancelRaceDayForm({
       />
 
       {demoBlocked ? (
-        <p className="rounded-[6px] border border-field bg-mist p-4 text-base text-ink">
-          {t('demoBlockedRealOrders')}
-        </p>
+        showDemoNotice ? (
+          <p className="rounded-[6px] border border-field bg-mist p-4 text-base text-ink">
+            {t('demoBlockedRealOrders')}
+          </p>
+        ) : null
       ) : !preview.canCancel ? (
         <p className="rounded-[6px] border border-rule bg-surface p-4 text-base text-muted">
           {preview.raceDay.status === 'cancelled'

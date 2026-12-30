@@ -73,14 +73,12 @@ class DemoSessionCapError extends Error {
   }
 }
 
-async function insertDemoSession(
+async function assertDemoSessionCaps(
   tdb: Db,
-  input: DemoSignInInput,
-  role: DemoRole,
   normalizedIp: string,
-  limits: { maxActiveSessions: number; maxActiveSessionsPerIp: number; maxAgeSeconds: number },
-) {
-  await tdb.execute(sql`SELECT pg_advisory_xact_lock(${DEMO_SIGN_IN_LOCK_KEY})`);
+  replacingId: string | null,
+  limits: { maxActiveSessions: number; maxActiveSessionsPerIp: number },
+): Promise<void> {
   const [ipActiveRow] = await queryRows<{ c: number }>(
     tdb,
     sql`
@@ -89,11 +87,11 @@ async function insertDemoSession(
       WHERE u.is_demo = true
         AND s.expires_at > clock_timestamp()
         AND s.ip_address = ${normalizedIp}
+        AND (${replacingId}::text IS NULL OR s.user_id <> ${replacingId}::text)
     `,
   );
   // Without a trusted proxy header every visitor shares one name, so a cap on it would lock everyone out.
-  const knowsVisitor = normalizedIp !== UNKNOWN_IP;
-  if (knowsVisitor && Number(ipActiveRow?.c ?? 0) >= limits.maxActiveSessionsPerIp) {
+  if (normalizedIp !== UNKNOWN_IP && Number(ipActiveRow?.c ?? 0) >= limits.maxActiveSessionsPerIp) {
     throw new DemoSessionCapError('TOO_MANY_SESSIONS_FOR_IP');
   }
   const [activeRow] = await queryRows<{ c: number }>(
@@ -101,11 +99,32 @@ async function insertDemoSession(
     sql`
       SELECT count(*)::int AS c
       FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE u.is_demo = true AND s.expires_at > clock_timestamp()
+      WHERE u.is_demo = true
+        AND s.expires_at > clock_timestamp()
+        AND (${replacingId}::text IS NULL OR s.user_id <> ${replacingId}::text)
     `,
   );
   if (Number(activeRow?.c ?? 0) >= limits.maxActiveSessions) {
     throw new DemoSessionCapError('TOO_MANY_SESSIONS');
+  }
+}
+
+async function insertDemoSession(
+  tdb: Db,
+  input: DemoSignInInput,
+  role: DemoRole,
+  normalizedIp: string,
+  limits: { maxActiveSessions: number; maxActiveSessionsPerIp: number; maxAgeSeconds: number },
+) {
+  await tdb.execute(sql`SELECT pg_advisory_xact_lock(${DEMO_SIGN_IN_LOCK_KEY})`);
+  const replacingId = input.replacingDemoUserId?.trim() || null;
+  await assertDemoSessionCaps(tdb, normalizedIp, replacingId, limits);
+  if (replacingId) {
+    await tdb.execute(sql`
+      DELETE FROM sessions
+      WHERE user_id = ${replacingId}
+        AND EXISTS (SELECT 1 FROM users WHERE id = ${replacingId} AND is_demo = true)
+    `);
   }
   const [clockRow] = await queryRows<{ now: Date | string }>(
     tdb,

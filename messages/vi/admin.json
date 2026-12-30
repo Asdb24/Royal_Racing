@@ -1,6 +1,5 @@
 {
   "admin": {
-    "brand": "Quản trị",
     "demoBanner": {
       "aria": "Thông báo chế độ demo",
       "title": "Chế độ demo",
@@ -15,7 +14,8 @@
         "import": "Kiểm tra và nhập tệp CSV đang tắt trong chế độ demo. Bạn vẫn có thể xem hướng dẫn cột và tải tệp mẫu.",
         "users": "Đổi vai trò tài khoản đang tắt trong chế độ demo. Địa chỉ email của khách thật được ẩn.",
         "order": "Đây là đơn của khách thật. Trong chế độ demo, hoàn tiền, tải hoá đơn PDF và khôi phục đang tắt cho đơn của khách thật.",
-        "cancelRaceDay": "Ngày đua này đang có đơn của khách thật nên thao tác huỷ ngày đua đang tắt trong chế độ demo."
+        "cancelRaceDay": "Ngày đua này đang có đơn của khách thật nên thao tác huỷ ngày đua đang tắt trong chế độ demo.",
+        "resale": "Tin bán lại vé của khách thật chỉ xem được trong chế độ demo và email người bán được ẩn bớt."
       }
     },
     "nav": {
@@ -28,7 +28,9 @@
       },
       "overview": "Tổng quan",
       "raceDays": "Ngày đua",
+      "packages": "Gói nhiều ngày",
       "orders": "Đơn hàng",
+      "resale": "Chợ vé",
       "recovery": "Khôi phục",
       "settings": "Cài đặt",
       "users": "Người dùng",
@@ -138,7 +140,15 @@
       "ticketsPerDayLabel": "Số vé tối đa mỗi tài khoản trong ngày",
       "ticketsPerDayHint": "Từ 1 đến 20 vé, tính cả ghế đang giữ và vé đã mua.",
       "salesCloseMinutesLabel": "Ngừng bán trước cuộc đua đầu (phút)",
-      "salesCloseMinutesHint": "Từ 0 đến 1.440 phút.",
+      "salesCloseMinutesHint": "Từ 0 đến 1.440 phút. Áp dụng cho cả bán vé gốc và Chợ vé.",
+      "transferExpiryHoursLabel": "Thời hạn lời mời chuyển vé (giờ)",
+      "transferExpiryHoursHint": "Từ 1 đến 168 giờ (tối đa 7 ngày). Chỉ áp dụng cho lời mời tạo mới.",
+      "waitlistOfferMinutesLabel": "Thời gian giữ ghế danh sách chờ (phút)",
+      "waitlistOfferMinutesHint": "Từ 5 đến 120 phút. Áp dụng cho lượt mời mua mới từ danh sách chờ.",
+      "ballotClaimHoursLabel": "Thời hạn chọn ghế trúng thăm (giờ)",
+      "ballotClaimHoursHint": "Từ 1 đến 168 giờ. Giá trị mặc định khi tạo đợt rút thăm mới.",
+      "maxAlertsPerUserLabel": "Số nhắc nhở tối đa mỗi tài khoản",
+      "maxAlertsPerUserHint": "Từ 1 đến 200 đăng ký đang hoạt động cho mỗi tài khoản.",
       "refundFullHoursLabel": "Mốc hoàn 100% (giờ trước cuộc đua đầu)",
       "refundFullHoursHint": "Từ 1 đến 8.760 giờ. Ví dụ: 168 giờ là 7 ngày.",
       "refundPartialHoursLabel": "Mốc hoàn một phần (giờ trước cuộc đua đầu)",
@@ -217,7 +227,10 @@
         "venue_event": "Sự kiện lịch sử",
         "horse": "Ngựa",
         "jockey": "Nài ngựa",
-        "import": "Nhập CSV"
+        "import": "Nhập CSV",
+        "lottery": "Rút thăm",
+        "package": "Gói vé",
+        "resale_listing": "Tin bán lại vé"
       },
       "actions": {
         "settings_update": "Cập nhật quy tắc bán vé",
@@ -240,7 +253,15 @@
         "horse_update": "Cập nhật ngựa",
         "jockey_create": "Thêm nài ngựa",
         "jockey_update": "Cập nhật nài ngựa",
-        "import_commit": "Ghi dữ liệu CSV"
+        "import_commit": "Ghi dữ liệu CSV",
+        "lottery_create": "Tạo đợt rút thăm",
+        "lottery_draw": "Quay thăm chọn vé",
+        "race_day_schedule": "Cập nhật lịch ngày đua",
+        "package_create": "Tạo gói vé",
+        "package_update": "Cập nhật gói vé",
+        "package_set_days": "Cập nhật ngày đua trong gói",
+        "package_status": "Đổi trạng thái gói vé",
+        "resale_listing_cancel": "Huỷ tin bán lại vé"
       },
       "systemActor": "Lệnh máy chủ",
       "unknownActor": "Tài khoản đã xoá",
@@ -271,6 +292,16 @@
         "holdExtensions": "Số lần gia hạn",
         "ticketsPerDay": "Số vé tối đa/ngày",
         "salesCloseMinutes": "Ngừng bán (phút trước đua đầu)",
+        "transferExpiryHours": "Thời hạn lời mời chuyển vé (giờ)",
+        "waitlistOfferMinutes": "Thời gian giữ ghế danh sách chờ (phút)",
+        "ballotClaimHours": "Thời hạn chọn ghế trúng thăm (giờ)",
+        "seedCommitment": "Mã cam kết trước",
+        "entriesDigest": "Mã băm danh sách phiếu",
+        "winnerCount": "Số phiếu trúng",
+        "loserCount": "Số phiếu không trúng",
+        "expiredImmediatelyCount": "Hết hạn ngay khi quay",
+        "lotteryCancelled": "Đã huỷ đợt rút thăm",
+        "closedPackageIds": "Gói vé đã đóng bán",
         "refundFullHours": "Mốc hoàn 100% (giờ)",
         "refundPartialHours": "Mốc hoàn một phần (giờ)",
         "refundPartialBps": "Tỉ lệ hoàn một phần",
@@ -310,7 +341,17 @@
         "retireMissing": "Gỡ dòng không có trong tệp",
         "overwriteAdminEdits": "Ghi đè chỉnh sửa của quản trị viên",
         "contentHash": "Mã nhận dạng tệp",
-        "venueSlug": "Địa chỉ trang trường đua"
+        "venueSlug": "Địa chỉ trang trường đua",
+        "maxAlertsPerUser": "Số nhắc lịch tối đa mỗi tài khoản",
+        "firstRaceAt": "Giờ cuộc đua đầu",
+        "timeEstimated": "Giờ dự kiến",
+        "dateStatus": "Trạng thái ngày",
+        "soldTicketCount": "Số vé đã bán",
+        "discountBps": "Mức giảm gói (bps)",
+        "venueId": "Mã trường đua",
+        "isDemo": "Cờ demo",
+        "slug": "Đường dẫn slug",
+        "raceDayIds": "Danh sách mã ngày đua"
       }
     },
     "raceDays": {
@@ -399,6 +440,7 @@
       "pricesIntroJpy": "Nhập số yên nguyên, không phần lẻ (ví dụ 4000). Số lẻ hoặc số âm sẽ bị báo lỗi, không tự làm tròn. Ô để trống sẽ giữ nguyên giá hiện tại.",
       "priceLabel": "Giá cho {stand} ({currency})",
       "inventorySummary": "{sold} đã bán · {held} đang giữ · {free} trống / {capacity}",
+      "waitlistSummary": "{waiting} đang chờ · {offered} đang giữ lượt",
       "savePrices": "Lưu giá khán đài",
       "pricesUpdated": "Đã lưu giá cho {count} khán đài có thay đổi. Đơn mới sẽ theo giá này.",
       "pricesNoChanges": "Không có mức giá nào thay đổi.",
@@ -411,18 +453,21 @@
         "PAST_CUTOFF": "Đã qua giờ đóng bán nên không thể mở bán ngày đua này.",
         "NO_PRICES": "Hãy đặt giá cho ít nhất một khán đài trước khi mở bán.",
         "LOCKED_STATUS": "Không thể sửa giá của ngày đua đã kết thúc hoặc đã huỷ.",
+        "LOTTERY_ACTIVE": "Không thể đổi giá hoặc đóng bán khi đợt rút thăm đang chờ mở, đang nhận phiếu hoặc trong cửa sổ chọn ghế.",
         "TOO_PRECISE": "Số chữ số lẻ vượt quá mức của {currency}. Hệ thống không tự làm tròn.",
         "OUT_OF_RANGE": "Nhập số tiền lớn hơn 0 và không quá {max}.",
         "BEFORE_FIRST_RACE": "Không thể đánh dấu kết thúc trước giờ bắt đầu cuộc đua đầu.",
         "NO_PRICE_ENTERED": "Hãy nhập giá cho ít nhất một khán đài trước khi lưu.",
         "FORMAT_USD": "Nhập số tiền USD bằng chữ số và tối đa 2 chữ số lẻ (ví dụ 45 hoặc 45.50). Không dùng dấu phẩy hoặc ký hiệu tiền tệ.",
-        "FORMAT_JPY": "Nhập số tiền yên nguyên chỉ bằng chữ số (ví dụ 4000). Không dùng dấu thập phân, dấu phẩy hoặc ký hiệu tiền tệ."
+        "FORMAT_JPY": "Nhập số tiền yên nguyên chỉ bằng chữ số (ví dụ 4000). Không dùng dấu thập phân, dấu phẩy hoặc ký hiệu tiền tệ.",
+        "ZERO_DISCOUNTED_PRICE": "Mức giá này khiến một gói vé dùng ngày đua bị giảm còn 0. Hãy tăng giá hoặc hạ mức giảm của gói."
       },
+      "draftPackageWarning": "Ngày đua này đang nằm trong gói vé nháp: {packages}. Hãy kiểm tra giá sau giảm trước khi mở bán.",
       "confirmFinishHeading": "Xác nhận đánh dấu ngày đua đã kết thúc",
       "confirmFinishBody": "Đánh dấu kết thúc sẽ khoá vĩnh viễn trạng thái và giá vé. Sau đó không thể mở lại hay huỷ ngày đua.",
       "confirmFinishGateWarning": "Cổng soát vé đang mở và sẽ đóng ngay khi bạn xác nhận.",
       "confirmFinishButton": "Xác nhận kết thúc ngày đua",
-      "cancelDemoBlockedNote": "Không thể huỷ ngày đua này trong chế độ demo vì đang có đơn của khách thật."
+      "cancelDemoBlockedNote": "Không thể huỷ ngày đua này trong chế độ demo vì ngày này đang có khách thật hoặc đợt bán thật."
     },
     "orders": {
       "metaTitle": "Đơn hàng | Quản trị | Royal Racing",
@@ -473,6 +518,18 @@
       "ticketsHeading": "Vé ({count})",
       "noTickets": "Đơn này chưa phát hành vé nào.",
       "checkedInBadge": "Đã qua cổng {gate} (nhân viên: {staff})",
+      "holderLine": "Người đang giữ vé: {name}",
+      "holderDeleted": "Tài khoản đã xoá",
+      "transferStatusLabel": "Chuyển vé",
+      "transferStatus": {
+        "pending": "Đang chờ nhận",
+        "accepted": "Đã chuyển",
+        "recalled": "Đã thu hồi",
+        "declined": "Đã từ chối",
+        "expired": "Đã hết hạn",
+        "returned": "Đã trả người mua",
+        "cancelled_by_system": "Hệ thống đã đóng"
+      },
       "ticketStatus": {
         "valid": "Hợp lệ",
         "used": "Đã dùng",
@@ -535,7 +592,12 @@
       "paymentGateways": {
         "stripe": "Thanh toán thẻ (Stripe)",
         "simulator": "Thanh toán thử nghiệm"
-      }
+      },
+      "resaleWarningTitle": "Đơn này có vé đang đăng bán trên Chợ vé",
+      "resaleWarningBody": "Đơn hàng có {count} vé đang đăng bán trên Chợ vé. Nếu hoàn tiền, tin bán đó sẽ bị huỷ và vé mất hiệu lực. Nếu đang có người thanh toán, họ được hoàn đủ tiền.",
+      "resaleWarningLink": "Xem danh sách Chợ vé",
+      "ticketResaleListed": "Đang bán lại ({price})",
+      "ticketResaleHeld": "Đang bán lại, có người đang trả ({price})"
     },
     "cancelRaceDay": {
       "metaTitle": "Huỷ ngày đua | Quản trị | Royal Racing",
@@ -557,7 +619,7 @@
       "currencyTotalRow": "{currency} ({orders} đơn, {tickets} vé)",
       "alreadyFinishedNote": "Ngày đua đã kết thúc nên không thể huỷ.",
       "alreadyCancelledDone": "Ngày đua này đã huỷ xong và không còn đơn chờ hoàn tiền nào.",
-      "demoBlockedRealOrders": "Ngày đua này đang có đơn của khách thật nên không thể huỷ trong chế độ demo.",
+      "demoBlockedRealOrders": "Ngày đua này đang có khách thật hoặc đợt bán thật nên không thể huỷ trong chế độ demo.",
       "confirmLabel": "Nhập tên trường đua để xác nhận ({venue})",
       "confirmHint": "Nhập chính xác \"{venue}\" để xác nhận huỷ.",
       "noteLabel": "Lý do huỷ nội bộ",
@@ -597,7 +659,8 @@
         "admin": "Hoàn tiền từ quản trị",
         "race_day_cancelled": "Huỷ ngày đua (hoàn 100%)",
         "late_payment": "Tự động hoàn do trả trễ",
-        "amount_mismatch": "Hoàn do lệch số tiền"
+        "amount_mismatch": "Hoàn do lệch số tiền",
+        "resale": "Hoàn tiền do bán lại trên Chợ vé"
       },
       "deadJobsHeading": "Tác vụ nền đã dừng ({count})",
       "deadJobsIntro": "Các tác vụ đã hết lượt tự thử lại. Hãy xử lý nguyên nhân trước khi thử lại.",
@@ -610,7 +673,22 @@
         "late_refund_mail": "Email báo hoàn tiền trả trễ",
         "ticket_cancelled_mail": "Email báo huỷ vé",
         "send_refund": "Gửi lệnh hoàn sang cổng thanh toán",
-        "expire_payment": "Hết hạn thanh toán chờ"
+        "expire_payment": "Hết hạn thanh toán chờ",
+        "transfer_invite_mail": "Email mời nhận vé",
+        "transfer_accepted_mail": "Email xác nhận đã nhận vé",
+        "transfer_recalled_mail": "Email thu hồi lời mời chuyển vé",
+        "transfer_returned_mail": "Email trả lại vé",
+        "transfer_cancelled_mail": "Email huỷ chuyển vé",
+        "advance_waitlist": "Đẩy hàng đợi danh sách chờ",
+        "waitlist_offer_mail": "Email mời mua từ danh sách chờ",
+        "waitlist_skipped_mail": "Email bỏ qua lượt danh sách chờ",
+        "waitlist_cancelled_mail": "Email huỷ danh sách chờ",
+        "ballot_won_mail": "Email trúng rút thăm",
+        "ballot_lost_mail": "Email kết quả rút thăm",
+        "ballot_expired_mail": "Email hết hạn mua vé trúng thăm",
+        "resale_sold_mail": "Email báo bán thành công trên Chợ vé",
+        "dispatch_race_alerts": "Gửi thông báo nhắc lịch",
+        "race_alert_mail": "Email nhắc lịch ngày đua"
       },
       "errors": {
         "NOT_FOUND": "Mục này không còn tồn tại.",
@@ -618,7 +696,8 @@
         "NOT_DEAD": "Tác vụ không còn ở trạng thái dừng hoặc khoản hoàn liên quan đã đổi.",
         "REFUND_ALREADY_SUCCEEDED": "Cổng thanh toán đã hoàn tiền cho khách từ trước. Hệ thống không gửi lại lần nữa.",
         "REFUND_STILL_PENDING": "Cổng thanh toán vẫn đang xử lý khoản hoàn này. Hệ thống không gửi lại lần nữa.",
-        "LOOKUP_UNAVAILABLE": "Chưa liên lạc được cổng thanh toán để kiểm tra khoản hoàn này. Hãy thử lại sau vài phút."
+        "LOOKUP_UNAVAILABLE": "Chưa liên lạc được cổng thanh toán để kiểm tra khoản hoàn này. Hãy thử lại sau vài phút.",
+        "MISSING_SEALED_TOKEN": "Không thể gửi lại lời mời này vì mã bảo mật đã bị xoá. Hãy nhờ người gửi tạo lời mời chuyển vé mới."
       },
       "lastFailedAtLabel": "Lỗi gần nhất: {time}",
       "noTimeRecorded": "Không có giờ ghi lại",
@@ -647,6 +726,10 @@
         "amount_mismatch": {
           "what": "Khoản hoàn do lệch số tiền chưa hoàn tất ở cổng thanh toán.",
           "action": "Kiểm tra giao dịch rồi bấm Thử lại."
+        },
+        "resale": {
+          "what": "Khoản hoàn tiền cho người bán trên Chợ vé chưa hoàn tất ở cổng thanh toán.",
+          "action": "Kiểm tra cổng thanh toán rồi bấm Thử lại."
         }
       },
       "plainJobs": {
@@ -669,6 +752,66 @@
         "expire_payment": {
           "what": "Việc đóng phiên thanh toán hết hạn đã dừng sau nhiều lần lỗi.",
           "action": "Kiểm tra kết nối cổng thanh toán rồi bấm Thử lại."
+        },
+        "transfer_invite_mail": {
+          "what": "Thư mời nhận vé đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư trước khi thử lại tác vụ này."
+        },
+        "transfer_accepted_mail": {
+          "what": "Thư báo đã nhận vé chuyển nhượng đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "transfer_recalled_mail": {
+          "what": "Thư báo thu hồi lời mời chuyển vé đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "transfer_returned_mail": {
+          "what": "Thư báo trả lại vé đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "transfer_cancelled_mail": {
+          "what": "Thư báo huỷ chuyển vé đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "advance_waitlist": {
+          "what": "Việc đẩy hàng đợi danh sách chờ đã dừng sau nhiều lần lỗi.",
+          "action": "Kiểm tra handler của tính năng này đã được triển khai rồi bấm Thử lại."
+        },
+        "waitlist_offer_mail": {
+          "what": "Thư mời mua từ danh sách chờ đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "waitlist_skipped_mail": {
+          "what": "Thư báo bỏ qua lượt danh sách chờ đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "waitlist_cancelled_mail": {
+          "what": "Thư báo huỷ danh sách chờ đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "ballot_won_mail": {
+          "what": "Thư báo trúng rút thăm đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "ballot_lost_mail": {
+          "what": "Thư báo kết quả rút thăm đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "ballot_expired_mail": {
+          "what": "Thư báo hết hạn mua vé trúng thăm đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "resale_sold_mail": {
+          "what": "Thư báo bán vé thành công trên Chợ vé đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
+        },
+        "dispatch_race_alerts": {
+          "what": "Việc gửi thông báo nhắc lịch ngày đua đã dừng sau nhiều lần lỗi.",
+          "action": "Kiểm tra handler của tính năng này đã được triển khai rồi bấm Thử lại."
+        },
+        "race_alert_mail": {
+          "what": "Thư nhắc lịch ngày đua đã dừng sau nhiều lần gửi lỗi.",
+          "action": "Kiểm tra máy chủ thư rồi bấm Thử lại."
         }
       },
       "failedRefundsPaginationNav": "Phân trang hoàn tiền thất bại",
@@ -790,7 +933,6 @@
         "intro": "Lưu xong trang công khai cập nhật ngay."
       },
       "fields": {
-        "version": "Phiên bản",
         "venue_slug": "Trường đua",
         "slug": "Địa chỉ trang",
         "name": "Tên",
@@ -826,7 +968,6 @@
         "sex": "Giới tính",
         "starts": "Số trận",
         "wins": "Số thắng",
-        "record": "Thành tích",
         "record_as_of": "Ngày cập nhật thành tích",
         "active": "Còn thi đấu",
         "legend": "Huyền thoại",
@@ -1174,6 +1315,201 @@
         "ROW_VALIDATION": "Sửa giá trị ô này theo định dạng ghi trong bảng giải thích cột.",
         "DUPLICATE_KEY": "Chỉ giữ lại một dòng cho khoá duy nhất này trong tệp.",
         "REF_ERROR": "Kiểm tra lại địa chỉ trang được tham chiếu, trạng thái hoặc đơn đặt chỗ hiện có trước khi nhập lại."
+      }
+    },
+    "schedule": {
+      "heading": "Lịch ngày đua",
+      "intro": "Cập nhật giờ cuộc đua đầu và trạng thái xác nhận ngày/giờ. Nếu đẩy giờ đua sớm hơn, các đơn giữ ghế đang chờ sẽ tự động rút ngắn thời hạn.",
+      "demoReadOnlyNotice": "Chế độ demo tắt chức năng sửa lịch để tránh dời giờ đua hoặc gửi email thông báo. Bạn vẫn xem được thông số hiện tại bên dưới.",
+      "lockedStatusNotice": "Ngày đua đang ở trạng thái {status} nên không thể sửa lịch.",
+      "currentTimeLabel": "Giờ cuộc đua đầu hiện tại",
+      "currentDateStatusLabel": "Trạng thái ngày đua",
+      "currentEstimatedLabel": "Giờ đua là ước tính",
+      "soldTicketsLabel": "Vé đã bán còn hiệu lực",
+      "dateStatusConfirmed": "Đã chốt",
+      "dateStatusTentative": "Dự kiến",
+      "yesLabel": "Có",
+      "noLabel": "Không",
+      "fields": {
+        "firstRaceAt": "Giờ cuộc đua đầu ({tz})",
+        "dateStatus": "Trạng thái ngày đua",
+        "timeEstimated": "Giờ đua đầu vẫn là ước tính",
+        "note": "Lý do nội bộ",
+        "acknowledgeSoldTickets": "Xác nhận đổi lịch khi đã có vé bán"
+      },
+      "hints": {
+        "firstRaceAt": "Nhập ngày giờ theo múi giờ địa phương của trường đua.",
+        "note": "Được lưu vào nhật ký quản trị (tối đa 500 ký tự)."
+      },
+      "beforeCommitNote": "Khi lưu, khách đã bật nhắc lịch cho ngày đua hoặc giải có tên trong ngày sẽ nhận email thông báo.",
+      "soldWarningTitle": "Đã có {count} vé đang còn hiệu lực",
+      "soldWarningBody": "Đổi lịch sẽ gửi email cho khách đã đăng ký nhắc lịch. Đánh dấu ô bên dưới để xác nhận bạn vẫn muốn cập nhật.",
+      "ackCheckboxLabel": "Tôi xác nhận đổi lịch cho ngày đua đã có vé bán",
+      "saveButton": "Lưu lịch ngày đua",
+      "savedMessage": "Đã cập nhật lịch ngày đua.",
+      "soldWarning": "Ngày đua này đã bán {count} vé. Hãy xác nhận bạn vẫn muốn đổi lịch.",
+      "errors": {
+        "NOT_FOUND": "Ngày đua này không còn tồn tại.",
+        "NOTE_REQUIRED": "Hãy nhập lý do nội bộ trước khi đổi lịch.",
+        "NOTE_TOO_LONG": "Lý do nội bộ không quá 500 ký tự.",
+        "INVALID_STATUS": "Không thể sửa lịch của ngày đua đã kết thúc hoặc đã huỷ.",
+        "STALE_VERSION": "Có người khác vừa cập nhật ngày đua này. Hãy tải lại trang và thử lại.",
+        "PAST_FIRST_RACE": "Giờ cuộc đua đầu phải nằm trong tương lai đối với ngày nháp hoặc đang bán.",
+        "INVALID_DATE": "Hãy nhập ngày giờ hợp lệ.",
+        "LOTTERY_ACTIVE": "Không thể dời mốc đóng bán sớm hơn giờ đóng nhận phiếu hoặc hạn thanh toán của đợt rút thăm đang chạy."
+      }
+    },
+    "packages": {
+      "metaTitle": "Gói nhiều ngày | Quản trị | Royal Racing",
+      "metaDescription": "Tạo, sửa, mở bán và đóng các gói ghế nhiều ngày.",
+      "listHeading": "Gói vé nhiều ngày",
+      "listIntro": "Gộp hai ngày đua trở lên cùng trường đua để khách giữ cùng một ghế với giá giảm.",
+      "createLink": "Tạo gói vé",
+      "createHeading": "Tạo gói vé mới",
+      "createIntro": "Gói mới bắt đầu ở trạng thái nháp. Chọn ngày đua và kiểm tra giá ở màn hình tiếp theo trước khi mở bán.",
+      "detailBackLink": "Quay lại danh sách gói",
+      "emptyList": "Chưa có gói vé nào được tạo.",
+      "status": {
+        "draft": "Nháp",
+        "on_sale": "Đang bán",
+        "closed": "Tạm đóng",
+        "cancelled": "Đã huỷ"
+      },
+      "demoBadge": "Gói demo",
+      "realReadOnlyBadge": "Dữ liệu thật (chỉ xem)",
+      "demoReadOnlyNotice": "Đây là gói thật nên chỉ xem được trong chế độ demo. Bạn vẫn có thể tạo và sửa gói demo của riêng mình.",
+      "fields": {
+        "slug": "Địa chỉ trang",
+        "venue": "Trường đua",
+        "discountPercent": "Mức giảm (%)",
+        "nameEn": "Tên (tiếng Anh)",
+        "nameJa": "Tên (tiếng Nhật)",
+        "nameVi": "Tên (tiếng Việt)",
+        "descriptionEn": "Mô tả (tiếng Anh)",
+        "descriptionJa": "Mô tả (tiếng Nhật)",
+        "descriptionVi": "Mô tả (tiếng Việt)"
+      },
+      "hints": {
+        "slug": "Chỉ dùng chữ thường không dấu, số và dấu gạch ngang. Nằm sau /packages/.",
+        "discountPercent": "Giảm so với giá vé lẻ từng ngày, từ 0 đến 50. Nhập tối đa hai chữ số thập phân, ví dụ 7,5."
+      },
+      "sections": {
+        "details": "Thông tin gói",
+        "days": "Ngày đua trong gói",
+        "status": "Trạng thái bán",
+        "pricingPreview": "Xem trước giá"
+      },
+      "daysIntro": "Chọn ít nhất hai ngày đua của trường đua này. Thứ tự ngày tự động sắp theo giờ xuất phát.",
+      "daysLockedNote": "Chỉ sửa được ngày đua và mức giảm giá khi gói còn ở trạng thái nháp.",
+      "daysEmpty": "Trường đua này chưa có ngày đua phù hợp để thêm vào gói.",
+      "daysSaveButton": "Lưu ngày đua",
+      "detailsSaveButton": "Lưu thông tin gói",
+      "createSubmit": "Tạo gói nháp",
+      "createdLink": "Quản lý gói vừa tạo",
+      "statusHints": {
+        "on_sale": "Hiển thị gói công khai và cho phép đặt trên mọi ngày đua trong gói.",
+        "closed": "Dừng giữ chỗ mới ngay. Đơn cũ vẫn còn hiệu lực và có thể mở bán lại.",
+        "cancelled": "Huỷ vĩnh viễn gói vé này. Không nhận giữ chỗ mới và phiên thanh toán đang mở sẽ hết hạn."
+      },
+      "statusActions": {
+        "on_sale": "Mở bán",
+        "reopen": "Mở bán lại",
+        "closed": "Đóng bán",
+        "cancelled": "Huỷ gói"
+      },
+      "confirmCancelHeading": "Huỷ vĩnh viễn gói vé này?",
+      "confirmCancelBody": "Thao tác này không hoàn tác được. Khách sẽ không thể đặt gói này nữa.",
+      "confirmCancelButton": "Xác nhận huỷ gói",
+      "pricingColStand": "Khán đài",
+      "pricingColSingle": "Tổng mua lẻ",
+      "pricingColBundle": "Tổng cả gói",
+      "pricingColSavings": "Tiết kiệm",
+      "editItemAria": "Quản lý {name}",
+      "viewItemAria": "Xem {name}",
+      "manageLink": "Quản lý",
+      "viewLink": "Xem",
+      "discountSummary": "Giảm {percent}%",
+      "daysSummary": "{count} ngày",
+      "created": "Đã tạo gói vé.",
+      "updated": "Đã cập nhật thông tin gói vé.",
+      "daysUpdated": "Đã cập nhật danh sách ngày đua trong gói.",
+      "statusUpdated": "Đã cập nhật trạng thái gói vé.",
+      "errors": {
+        "NOT_FOUND": "Không tìm thấy gói vé này.",
+        "STALE_VERSION": "Có người khác vừa cập nhật gói vé này. Hãy tải lại trang và thử lại.",
+        "PACKAGE_LOCKED": "Không thể sửa gói vé ở trạng thái hiện tại.",
+        "PACKAGE_HAS_DAYS": "Hãy gỡ toàn bộ ngày đua trước khi đổi trường đua của gói.",
+        "ZERO_DISCOUNTED_PRICE": "Mức giảm giá khiến một khán đài có giá bằng 0.",
+        "INVALID_STATUS": "Không thể chuyển sang trạng thái đó lúc này.",
+        "INVALID_INPUT": "Hãy kiểm tra lại các trường thông tin.",
+        "SLUG_TAKEN": "Địa chỉ trang này đã được sử dụng.",
+        "TOO_MANY_REQUESTS": "Thao tác quá nhanh. Hãy chờ một lát rồi thử lại.",
+        "BALLOT_ACTIVE": "Một hoặc nhiều ngày đua đang có đợt rút thăm hoạt động nên không thể thêm vào gói.",
+        "DAYS_NOT_READY": "Mọi ngày đua trong gói cần sẵn sàng mở bán và có giá ghế đánh số.",
+        "MIN_DAYS_REQUIRED": "Gói vé phải có ít nhất hai ngày đua.",
+        "VENUE_MISMATCH": "Tất cả ngày đua trong gói phải thuộc cùng một trường đua."
+      }
+    },
+    "resale": {
+      "metaTitle": "Chợ vé | Quản trị | Royal Racing",
+      "metaDescription": "Xem danh sách tin bán lại vé và huỷ tin đang hoạt động kèm ghi chú nội bộ.",
+      "heading": "Tin bán lại vé",
+      "intro": "Xem tin bán lại trên mọi ngày đua, lọc theo trạng thái và huỷ tin đang mở kèm lý do nội bộ. Mọi lượt huỷ đều ghi vào nhật ký.",
+      "impactWhat": "Huỷ tin sẽ ngừng bán ngay và giải phóng lượt giữ của người mua nếu có.",
+      "impactWho": "Người bán vẫn giữ vé gốc hợp lệ trừ khi đơn gốc bị hoàn tiền. Người mua thanh toán muộn sau khi hết lượt giữ sẽ được thông báo và tự động hoàn tiền.",
+      "impactOrders": "Xem danh sách không làm đổi đơn hàng. Huỷ tin sẽ cập nhật trạng thái tin và ghi một dòng vào nhật ký.",
+      "statusFilterLabel": "Trạng thái",
+      "filterButton": "Lọc tin bán",
+      "totalCount": "{count} tin đăng",
+      "noResults": "Không có tin bán lại nào khớp bộ lọc.",
+      "status": {
+        "listed": "Đang bán",
+        "held": "Có người đang trả",
+        "sold": "Đã bán",
+        "withdrawn": "Đã gỡ",
+        "expired": "Hết hạn",
+        "cancelled_by_system": "Đã huỷ"
+      },
+      "table": {
+        "listing": "Tin",
+        "raceDay": "Ngày đua",
+        "seller": "Người bán",
+        "buyer": "Người mua",
+        "prices": "Giá",
+        "dates": "Thời gian",
+        "action": "Thao tác"
+      },
+      "sellerOrderLabel": "Đơn bán",
+      "buyerOrderLabel": "Đơn mua",
+      "askPriceLabel": "Giá bán",
+      "originalPriceLabel": "Đã mua",
+      "listedAtLabel": "Đăng lúc",
+      "holdExpiresLabel": "Hết giữ lúc",
+      "soldAtLabel": "Bán lúc",
+      "resolvedAtLabel": "Đóng lúc",
+      "generalAdmission": "Vé đứng",
+      "cancelLink": "Huỷ tin",
+      "demoRealProtected": "Tin của khách thật. Chức năng huỷ đang tắt trong chế độ demo.",
+      "cancelledBanner": "Đã huỷ tin bán lại #{id} và ghi vào nhật ký.",
+      "cancelPage": {
+        "metaTitle": "Huỷ tin bán lại | Quản trị | Royal Racing",
+        "metaDescription": "Xác nhận huỷ tin bán lại đang hoạt động kèm ghi chú nội bộ.",
+        "backLink": "Quay lại danh sách Chợ vé",
+        "heading": "Huỷ tin bán lại #{id}",
+        "intro": "Xác nhận huỷ tin bán lại này.",
+        "consequence": "Tin sẽ ngừng bán ngay và kết thúc mọi lượt giữ đang mở. Thao tác này được ghi vào nhật ký cùng ghi chú nội bộ của bạn.",
+        "noteLabel": "Lý do nội bộ (không gửi cho khách)",
+        "noteHint": "Bắt buộc. Chỉ lưu trong trang quản trị và nhật ký (tối đa 500 ký tự).",
+        "submitButton": "Xác nhận huỷ tin",
+        "keepButton": "Giữ lại tin",
+        "alreadyClosedNote": "Tin này đã đóng nên không thể huỷ lại.",
+        "errors": {
+          "NOTE_REQUIRED": "Hãy nhập lý do nội bộ trước khi huỷ tin này.",
+          "NOTE_TOO_LONG": "Lý do nội bộ không quá 500 ký tự.",
+          "LISTING_NOT_AVAILABLE": "Tin này không còn mở. Hãy quay lại danh sách và tải lại trang.",
+          "NOT_FOUND": "Không tìm thấy tin bán lại này.",
+          "GENERIC": "Không huỷ được tin này. Hãy tải lại trang và thử lại."
+        }
       }
     }
   }

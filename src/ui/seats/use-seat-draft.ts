@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { BOOKING_LIMIT_BOUNDS } from '@/lib/booking-limits';
 import { seatKey } from './geometry';
 import { formatLabel } from './labels';
@@ -10,7 +10,7 @@ import {
   type StandFilterState,
 } from './stand-filter-logic';
 import type { StandCode, StandSummary } from './types';
-import type { AvailabilitySeatDto } from './use-availability-poll';
+import type { AvailabilityPayload, AvailabilitySeatDto } from './use-availability-poll';
 
 const DEFAULT_DRAFT_LIMIT: number = BOOKING_LIMIT_BOUNDS.ticketsPerDay.max;
 
@@ -133,9 +133,9 @@ interface DraftSyncOpts {
   maxTickets?: number;
   setFilters: (next: StandFilterState) => void;
   setSelectedStand: (code: StandCode) => void;
-  setSelectedIds: (ids: number[]) => void;
+  setSelectedIds: Dispatch<SetStateAction<number[]>>;
   setErrorMsg: (msg: string | null) => void;
-  refreshAvailability: (code: StandCode) => Promise<unknown>;
+  refreshAvailability: (code: StandCode) => Promise<AvailabilityPayload | null>;
 }
 
 function partitionDraftSeats(
@@ -147,7 +147,7 @@ function partitionDraftSeats(
   const takenLabels: string[] = [];
   for (const id of draftIds) {
     const seat = byId.get(id);
-    if (seat && (seat.state === 'sold' || seat.state === 'held')) {
+    if (seat && (seat.state === 'sold' || seat.state === 'held' || seat.state === 'waitlist_held')) {
       takenLabels.push(seatKey(seat.row, seat.number));
     } else {
       availableIds.push(id);
@@ -156,7 +156,17 @@ function partitionDraftSeats(
   return { availableIds, takenLabels };
 }
 
-function applyInitialSeatDraft(opts: DraftSyncOpts): void {
+/** Only drops seats, so a choice made while the answer was on its way stays. */
+function dropTakenSeats(opts: DraftSyncOpts, draftIds: readonly number[], seats: readonly AvailabilitySeatDto[]): void {
+  const { availableIds, takenLabels } = partitionDraftSeats(draftIds, seats);
+  const taken = new Set(draftIds.filter((id) => !availableIds.includes(id)));
+  opts.setSelectedIds((chosen) => chosen.filter((id) => !taken.has(id)));
+  if (takenLabels.length > 0) {
+    opts.setErrorMsg(formatLabel(opts.draftTakenTemplate, { seats: takenLabels.join(', ') }));
+  }
+}
+
+export async function applyInitialSeatDraft(opts: DraftSyncOpts, isCancelled: () => boolean = () => false): Promise<void> {
   opts.setFilters(readInitialFilters());
   const urlStand = new URLSearchParams(window.location.search).get('stand');
   const hashStand = window.location.hash.replace(/^#stand-/, '');
@@ -171,9 +181,14 @@ function applyInitialSeatDraft(opts: DraftSyncOpts): void {
     stored.seatIds.length > 0 &&
     opts.standsMeta.some((s) => s.code === stored.stand)
   ) {
+    opts.setSelectedIds([...stored.seatIds]);
+    if (stored.stand === opts.initialStandCode) {
+      dropTakenSeats(opts, stored.seatIds, opts.initialSeats);
+      return;
+    }
     opts.setSelectedStand(stored.stand);
-    opts.setSelectedIds(stored.seatIds);
-    void opts.refreshAvailability(stored.stand);
+    const payload = await opts.refreshAvailability(stored.stand);
+    if (payload && !isCancelled()) dropTakenSeats(opts, stored.seatIds, payload.seats);
     return;
   }
 
@@ -184,11 +199,8 @@ function applyInitialSeatDraft(opts: DraftSyncOpts): void {
         ? stored.seatIds
         : [];
   if (draftIds.length > 0) {
-    const { availableIds, takenLabels } = partitionDraftSeats(draftIds, opts.initialSeats);
-    opts.setSelectedIds(availableIds);
-    if (takenLabels.length > 0) {
-      opts.setErrorMsg(formatLabel(opts.draftTakenTemplate, { seats: takenLabels.join(', ') }));
-    }
+    opts.setSelectedIds([...draftIds]);
+    dropTakenSeats(opts, draftIds, opts.initialSeats);
   }
 
   if (isStandCode(hashStand) && opts.standsMeta.some((s) => s.code === hashStand)) {
@@ -207,7 +219,13 @@ export function useInitialSeatDraftSync(opts: DraftSyncOpts) {
   useEffect(() => {
     if (syncedRef.current) return;
     syncedRef.current = true;
-    const syncTimer = window.setTimeout(() => applyInitialSeatDraft(optsRef.current), 0);
-    return () => window.clearTimeout(syncTimer);
+    let cancelled = false;
+    const syncTimer = window.setTimeout(() => {
+      void applyInitialSeatDraft(optsRef.current, () => cancelled);
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(syncTimer);
+    };
   }, []);
 }

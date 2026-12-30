@@ -1,8 +1,8 @@
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { db, queryRows } from '@/db/client';
-import { raceDays } from '@/db/schema';
+import { packages, raceDays } from '@/db/schema';
 import type { Locale } from '@/i18n/routing';
-import { getLimits } from '@/modules/booking';
+import { getLimits, getPhase7Limits } from '@/modules/booking';
 import { loadPrimaryRaceName } from '@/modules/invoicing';
 import {
   availableGateways,
@@ -16,6 +16,8 @@ import type { RefundPolicy } from '@/modules/tickets';
 
 export interface CheckoutAddOnOption {
   raceDayAddOnId: number;
+  raceDayId: number;
+  onDate: string;
   kind: 'parking' | 'meal' | 'shuttle';
   nameEn: string;
   nameJa: string;
@@ -43,6 +45,8 @@ export interface CheckoutPageData {
 
 interface RawAddOnOptionRow {
   id: number;
+  race_day_id: number;
+  on_date: string;
   kind: 'parking' | 'meal' | 'shuttle';
   name_en: string;
   name_ja: string;
@@ -72,6 +76,8 @@ function mapAddOnOptions(
     const used = Number(row.used_by_others);
     return {
       raceDayAddOnId: id,
+      raceDayId: Number(row.race_day_id),
+      onDate: row.on_date,
       kind: row.kind,
       nameEn: row.name_en,
       nameJa: row.name_ja,
@@ -87,14 +93,16 @@ function mapAddOnOptions(
 
 async function queryAddOnOptions(
   database: ReturnType<typeof db>,
-  raceDayId: number,
+  raceDayIds: readonly number[],
   orderId: number,
 ): Promise<RawAddOnOptionRow[]> {
+  if (raceDayIds.length === 0) return [];
+  const dayList = sql.join([...new Set(raceDayIds)].sort((a, b) => a - b).map((id) => sql`${id}::int`), sql`, `);
   return queryRows<RawAddOnOptionRow>(
     database,
     sql`
       SELECT
-        rdao.id, ao.kind, ao.name_en, ao.name_ja, ao.name_vi,
+        rdao.id, rdao.race_day_id, rd.on_date::text AS on_date, ao.kind, ao.name_en, ao.name_ja, ao.name_vi,
         rdao.price_minor, rdao.currency, rdao.capacity,
         COALESCE((
           SELECT sum(oa.quantity)::int
@@ -109,9 +117,10 @@ async function queryAddOnOptions(
             )
         ), 0) AS used_by_others
       FROM race_day_add_ons rdao
+      JOIN race_days rd ON rd.id = rdao.race_day_id
       JOIN add_ons ao ON ao.id = rdao.add_on_id
-      WHERE rdao.race_day_id = ${raceDayId}
-      ORDER BY rdao.id ASC
+      WHERE rdao.race_day_id IN (${dayList})
+      ORDER BY rd.first_race_at ASC, rdao.race_day_id ASC, rdao.id ASC
     `,
   );
 }
@@ -132,19 +141,28 @@ export async function loadCheckoutPageData(
     ja: order.raceDay.venueNameJa ?? order.raceDay.venueNameEn,
     vi: order.raceDay.venueNameEn,
   };
-  const [dayRows, primaryRace, limits, addOnRows] = await Promise.all([
+  const orderDayIds = [...new Set([order.raceDay.id, ...order.items.map((i) => i.raceDayId)])].sort((a, b) => a - b);
+  const [dayRows, pkgRows, primaryRace, limits, phase7, addOnRows] = await Promise.all([
     database
-      .select({ status: raceDays.status, refundPolicy: raceDays.refundPolicy })
+      .select({ id: raceDays.id, status: raceDays.status, refundPolicy: raceDays.refundPolicy })
       .from(raceDays)
-      .where(eq(raceDays.id, order.raceDay.id)),
+      .where(inArray(raceDays.id, orderDayIds)),
+    order.packageId !== null
+      ? database.select({ status: packages.status }).from(packages).where(eq(packages.id, order.packageId))
+      : Promise.resolve([]),
     loadPrimaryRaceName(database, order.raceDay.id, fallbackVenue),
     getLimits(database),
-    queryAddOnOptions(database, order.raceDay.id, order.id),
+    getPhase7Limits(database),
+    queryAddOnOptions(database, orderDayIds, order.id),
   ]);
 
-  const day = dayRows[0];
+  const day = dayRows.find((d) => d.id === order.raceDay.id);
   if (!day) return null;
+  const anyDayClosed = dayRows.length !== orderDayIds.length || dayRows.some((d) => d.status !== 'on_sale');
+  const packageCancelled = order.packageId !== null && pkgRows[0]?.status === 'cancelled';
+  const effectiveStatus = packageCancelled ? 'cancelled' : anyDayClosed ? (day.status === 'on_sale' ? 'closed' : day.status) : day.status;
 
+  const isResaleOrder = (order.resaleListingId ?? null) !== null;
   const existingById = new Map(order.addOns.map((a) => [a.raceDayAddOnId, a.quantity]));
   return {
     order,
@@ -153,13 +171,13 @@ export async function loadCheckoutPageData(
       primaryRace.ja === primaryRace.en || primaryRace.ja === order.raceDay.venueNameJa
         ? null
         : primaryRace.ja,
-    raceDayStatus: day.status,
+    raceDayStatus: effectiveStatus,
     refundPolicy: day.refundPolicy,
     nowIso: now.toISOString(),
-    holdMinutes: limits.holdMinutes,
-    maxExtensions: limits.holdExtensions,
+    holdMinutes: order.isWaitlistOrder ? phase7.waitlistOfferMinutes : limits.holdMinutes,
+    maxExtensions: order.isWaitlistOrder || isResaleOrder ? 0 : limits.holdExtensions,
     gateways: availableGateways(buildPaymentGateways()),
-    addOnOptions: mapAddOnOptions(addOnRows, existingById),
+    addOnOptions: isResaleOrder ? [] : mapAddOnOptions(addOnRows, existingById),
     hasDeclinedAttempt: order.payments[0]?.status === 'declined',
   };
 }

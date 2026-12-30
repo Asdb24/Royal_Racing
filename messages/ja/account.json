@@ -108,6 +108,8 @@
       "signOut": "ログアウト",
       "ticketsLink": "マイチケット",
       "ticketsIntro": "QRコード付きチケット、請求書PDFの確認や、キャンセル手続き・カレンダー登録ができます。",
+      "ballotLink": "抽選申込一覧",
+      "ballotIntro": "結果待ちの申込確認、当選分のお支払い、受付中の取り消しができます。",
       "profileSectionHeading": "基本情報",
       "nameLabel": "お名前",
       "emailLabel": "メールアドレス",

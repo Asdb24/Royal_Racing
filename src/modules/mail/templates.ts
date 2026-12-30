@@ -11,6 +11,7 @@ export interface MailMessage {
   subject: string;
   text: string;
   html: string;
+  headers?: Record<string, string>;
   attachments?: MailAttachment[];
 }
 
@@ -183,7 +184,7 @@ const DUPLICATE_SIGNUP_COPY: Record<MailLocale, DuplicateCopy> = {
     subject: '【Royal Racing】ご登録メールアドレスでの新規登録の試行',
     greeting: (name) => `${name} 様`,
     intro: 'このメールアドレスを使ってRoyal Racingで新規登録の操作がありました。すでにアカウントが登録されています。',
-    signInLabel: 'サインインする',
+    signInLabel: 'ログイン',
     resetLabel: 'パスワードを再設定する',
     ignoreNote: 'お心当たりがない場合、対応は不要です。アカウントは変更されていません。',
     demoNote: 'DEMO: ポートフォリオ用デモサイトです。実際のチケット販売は行っていません。',
@@ -199,8 +200,12 @@ const DUPLICATE_SIGNUP_COPY: Record<MailLocale, DuplicateCopy> = {
   },
 };
 
-function stripControlChars(value: string): string {
+export function stripHeaderBreaks(value: string): string {
   return value.replace(/[\r\n\u0000-\u001F\u007F]+/g, ' ').trim();
+}
+
+function stripControlChars(value: string): string {
+  return stripHeaderBreaks(value);
 }
 
 export function duplicateSignUpMail(

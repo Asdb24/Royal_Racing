@@ -194,6 +194,10 @@ describe('saveSettingsAction', () => {
         holdExtensions: '2',
         ticketsPerDay: '6',
         salesCloseMinutes: '30',
+        transferExpiryHours: '48',
+        waitlistOfferMinutes: '30',
+        ballotClaimHours: '48',
+        maxAlertsPerUser: '50',
         refundFullHours: '168',
         refundPartialHours: '48',
         refundPartialPercent: '50',
@@ -201,7 +205,7 @@ describe('saveSettingsAction', () => {
     );
     expect(stale.status).toBe('error');
     expect(stale.stale).toBe(true);
-    expect(stale.latestValues).toHaveLength(7);
+    expect(stale.latestValues).toHaveLength(11);
     expect(stale.latestValues?.[0]?.value).toBe('18');
   });
 });

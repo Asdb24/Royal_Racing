@@ -17,6 +17,10 @@ export interface AdminSettingsValues {
   holdExtensions: number;
   ticketsPerDay: number;
   salesCloseMinutes: number;
+  transferExpiryHours: number;
+  waitlistOfferMinutes: number;
+  ballotClaimHours: number;
+  maxAlertsPerUser: number;
   refundFullHours: number;
   refundPartialHours: number;
   refundPartialBps: number;
@@ -150,6 +154,8 @@ export interface AdminStandPriceRow {
   soldCount: number;
   heldCount: number;
   freeCount: number;
+  waitingCount: number;
+  offeredCount: number;
 }
 
 export interface AdminRaceDayRaceRow {
@@ -212,7 +218,8 @@ export type ChangeStatusError =
   | 'PAST_CUTOFF'
   | 'VENUE_INACTIVE'
   | 'NO_PRICES'
-  | 'BEFORE_FIRST_RACE';
+  | 'BEFORE_FIRST_RACE'
+  | 'LOTTERY_ACTIVE';
 
 export type GateOpenError =
   | 'UNAUTHENTICATED'
@@ -227,5 +234,7 @@ export type UpdatePricesError =
   | 'DEMO_READ_ONLY'
   | 'NOT_FOUND'
   | 'LOCKED_STATUS'
+  | 'LOTTERY_ACTIVE'
+  | 'ZERO_DISCOUNTED_PRICE'
   | { code: 'STALE' }
   | { code: 'INVALID_PRICE'; standIds: number[] };

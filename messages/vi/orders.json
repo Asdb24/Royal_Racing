@@ -69,7 +69,8 @@
       "admin": "Ban quản trị hoàn tiền",
       "race_day_cancelled": "Ngày đua bị huỷ",
       "late_payment": "Thanh toán đến muộn",
-      "amount_mismatch": "Lệch số tiền"
+      "amount_mismatch": "Lệch số tiền",
+      "resale": "Hoàn tiền do bán lại trên Chợ vé"
     },
     "refundStatus": {
       "queued": "Đang chờ gửi",

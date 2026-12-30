@@ -89,7 +89,8 @@ it('creates isolated 24h demo accounts and sessions across customer, gate, and a
     expect(list1.some((s) => s.id === list2[0]?.id || s.token === second.value.sessionToken)).toBe(false);
 
     // Attempting to revoke the other visitor's session token as user 1 must not sign user 2 out.
-    await auth.api.revokeSession({ headers: headers1, body: { token: second.value.sessionToken } }).catch(() => {});
+    const revokeRes = await auth.api.revokeSession({ headers: headers1, body: { token: second.value.sessionToken } });
+    expect(revokeRes).toEqual({ status: true });
     const viewer2After = await getViewer(db, headers2, { secret: AUTH_SECRET, siteUrl: SITE_URL });
     expect(viewer2After?.id).toBe(second.value.userId);
   }
@@ -189,4 +190,48 @@ it('caps live demo sessions per IP while allowing other IPs and exposes raised d
     const msg = json.demo?.errors?.TOO_MANY_SESSIONS_FOR_IP ?? '';
     expect(msg.trim().length, `missing TOO_MANY_SESSIONS_FOR_IP copy for ${locale}`).toBeGreaterThan(20);
   }
+});
+
+it('lets a signed-in demo user switch roles when IP and global caps are full without letting real ids bypass caps', async () => {
+  const db = await createTestDb();
+  const ip = '198.51.100.90';
+  const first = await signInDemoRole(db, {
+    demoMode: true, role: 'customer', locale: 'en', authSecret: AUTH_SECRET, siteUrl: SITE_URL,
+    clientIp: ip, maxActiveSessionsPerIp: 1, maxActiveSessions: 1,
+  });
+  expect(first.ok).toBe(true);
+  if (!first.ok) return;
+
+  const switched = await signInDemoRole(db, {
+    demoMode: true, role: 'admin', locale: 'en', authSecret: AUTH_SECRET, siteUrl: SITE_URL,
+    clientIp: ip, maxActiveSessionsPerIp: 1, maxActiveSessions: 1,
+    replacingDemoUserId: first.value.userId,
+  });
+  expect(switched.ok).toBe(true);
+  if (!switched.ok) return;
+  expect(await db.select().from(sessions).where(eq(sessions.token, first.value.sessionToken))).toHaveLength(0);
+  expect(await db.select().from(sessions).where(eq(sessions.token, switched.value.sessionToken))).toHaveLength(1);
+
+  await db.insert(users).values({
+    id: 'real-switch-user', name: 'Real', email: 'real-switch@example.com', emailVerified: true, role: 'customer', isDemo: false,
+  });
+  const realBypass = await signInDemoRole(db, {
+    demoMode: true, role: 'gate', locale: 'en', authSecret: AUTH_SECRET, siteUrl: SITE_URL,
+    clientIp: ip, maxActiveSessionsPerIp: 1, maxActiveSessions: 1,
+    replacingDemoUserId: 'real-switch-user',
+  });
+  expect(realBypass).toEqual({ ok: false, error: 'TOO_MANY_SESSIONS_FOR_IP' });
+
+  const other = await signInDemoRole(db, {
+    demoMode: true, role: 'gate', locale: 'en', authSecret: AUTH_SECRET, siteUrl: SITE_URL,
+    clientIp: ip, maxActiveSessionsPerIp: 2, maxActiveSessions: 2,
+  });
+  expect(other.ok).toBe(true);
+  const failSwitch = await signInDemoRole(db, {
+    demoMode: true, role: 'gate', locale: 'en', authSecret: AUTH_SECRET, siteUrl: SITE_URL,
+    clientIp: ip, maxActiveSessionsPerIp: 1, maxActiveSessions: 1,
+    replacingDemoUserId: switched.value.userId,
+  });
+  expect(failSwitch).toEqual({ ok: false, error: 'TOO_MANY_SESSIONS_FOR_IP' });
+  expect(await db.select().from(sessions).where(eq(sessions.token, switched.value.sessionToken))).toHaveLength(1);
 });

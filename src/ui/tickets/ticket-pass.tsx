@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { EnrichedTicketItem } from '@/app/[locale]/tickets/ticket-page-data';
 import { Link } from '@/i18n/navigation';
@@ -9,9 +8,11 @@ import { dateInZone, formatRaceDate, formatShortDate, formatStart } from '@/lib/
 import { formatMoney } from '@/lib/money';
 import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
 import { standNameKey } from '@/lib/stand-names';
-import { buttonClasses } from '@/ui/button';
 import { Course, sourcedSurfaceOrder } from '@/ui/course';
-import { CancelTicketDialog } from './cancel-ticket-dialog';
+import { BundleTicketNote } from '@/ui/packages/bundle-ticket-note';
+import { getTicketCardResaleNoteKey } from '@/ui/resale/seller-ticket-eligibility';
+import { SellerTicketPanel } from '@/ui/resale/seller-ticket-panel';
+import { TicketActions, TicketStub } from './ticket-pass-parts';
 import styles from './ticket-pass.module.css';
 
 export interface TicketPassProps {
@@ -19,115 +20,99 @@ export interface TicketPassProps {
   locale: Locale;
   justCancelled: boolean;
   onCancelled: (ticketCode: string, refundMinor: number) => void;
-}
-
-function TicketStub({
-  ticket,
-  isCancelled,
-  justCancelled,
-}: {
-  ticket: EnrichedTicketItem;
-  isCancelled: boolean;
-  justCancelled: boolean;
-}) {
-  const t = useTranslations('tickets');
-  const showActiveQr = !isCancelled && ticket.status === 'valid' && ticket.qrDataUrl;
-  return (
-    <div className={styles.stub}>
-      <p className="text-[max(16px,0.9rem)] font-semibold text-muted">{t('stubLabel')}</p>
-      {showActiveQr ? (
-        <div className={styles.qrFrame}>
-          <Image
-            src={ticket.qrDataUrl!}
-            alt={t('qrAlt', { code: ticket.code })}
-            width={172}
-            height={172}
-            unoptimized
-            className={styles.qrImage}
-          />
-        </div>
-      ) : isCancelled ? (
-        <div className="relative flex min-h-[184px] w-full max-w-[220px] items-center justify-center rounded-[4px] border border-rule bg-surface">
-          <div
-            aria-hidden="true"
-            data-just-cancelled={justCancelled ? '1' : '0'}
-            className={`${styles.qrCancelledFade} h-[120px] w-[120px] border-2 border-dashed border-field bg-paper`}
-          />
-          <span
-            data-just-cancelled={justCancelled ? '1' : '0'}
-            className={`${styles.cancelledStamp} absolute`}
-          >
-            {t('cancelledStamp')}
-          </span>
-        </div>
-      ) : null}
-      <div className={styles.stubMeta}>
-        <p className="text-[max(16px,0.9rem)] text-muted">{t('stubCodeLabel')}</p>
-        <p className="font-mono text-[max(16px,0.9rem)] font-semibold text-ink">{ticket.code}</p>
-        {showActiveQr ? <p className="mt-1 text-[max(16px,0.9rem)] text-muted">{t('qrCaption')}</p> : null}
-      </div>
-    </div>
-  );
-}
-
-function TicketActions({
-  ticket,
-  locale,
-  isCancelled,
-  onCancelled,
-}: {
-  ticket: EnrichedTicketItem;
-  locale: Locale;
-  isCancelled: boolean;
-  onCancelled: (ticketCode: string, refundMinor: number) => void;
-}) {
-  const t = useTranslations('tickets');
-  return (
-    <div className={`${styles.actionsRow} ${styles.noPrint}`}>
-      {!isCancelled && ticket.status === 'valid' ? (
-        <a
-          href={`/api/tickets/${encodeURIComponent(ticket.code)}/calendar?locale=${locale}`}
-          className={buttonClasses('quiet')}
-        >
-          {t('addToCalendar')}
-        </a>
-      ) : null}
-      {ticket.invoiceLinks.map((inv) => (
-        <a
-          key={inv.number}
-          href={`/api/invoices/${encodeURIComponent(inv.number)}?locale=${locale}`}
-          className={buttonClasses('quiet')}
-        >
-          {inv.kind === 'adjustment'
-            ? t('downloadAdjustment', { number: inv.number })
-            : t('downloadInvoice', { number: inv.number })}
-        </a>
-      ))}
-      <Link href={`/orders/${ticket.orderCode}`} className={buttonClasses('quiet')}>
-        {t('viewOrder')}
-      </Link>
-      {!isCancelled && ticket.status === 'valid' && ticket.refundQuote.allowed ? (
-        <CancelTicketDialog ticket={ticket} locale={locale} onCancelled={onCancelled} />
-      ) : null}
-    </div>
-  );
+  viewerIsDemo?: boolean;
+  viewerEmailVerified?: boolean;
+  nowMs?: number;
+  onTransferChanged?: (message: string) => void;
+  withdrawAction?: (formData: FormData) => void;
+  isWithdrawing?: boolean;
 }
 
 function cancelUnavailableNote(
   ticket: TicketPassProps['ticket'],
   isCancelled: boolean,
   t: ReturnType<typeof useTranslations<'tickets'>>,
+  tResale: ReturnType<typeof useTranslations<'resale.sell'>>,
 ): string | null {
   if (ticket.raceDayStatus === 'cancelled') return t('cancelUnavailableOrganiser');
   if (isCancelled || ticket.refundQuote.allowed) return null;
+  if (ticket.refundQuote.reason === 'transfer_pending') return null;
+  if (ticket.refundQuote.reason === 'ticket_on_resale') {
+    return ticket.activeResaleStatus === 'held' ? null : tResale('cancelNote.ticketOnResale');
+  }
+  if (ticket.refundQuote.reason === 'last_ticket_with_add_ons') return tResale('cancelNote.lastTicketWithAddOns');
+  if (ticket.refundQuote.reason === 'bundle_cancel_whole') return null;
+  if (ticket.refundQuote.reason === 'not_original_buyer') return null;
   if (ticket.refundQuote.reason === 'organiser_full_refund') return t('cancelUnavailableOrganiser');
   if (ticket.refundQuote.reason === 'race_day_finished') return t('cancelUnavailableFinished');
   if (ticket.status === 'used') return t('cancelUnavailableUsed');
   return t('cancelUnavailableTooLate', { hours: ticket.partialBeforeHours });
 }
 
-export function TicketPass({ ticket, locale, justCancelled, onCancelled }: TicketPassProps) {
+function ticketBadgeText(
+  isCancelled: boolean,
+  isPendingTransfer: boolean,
+  activeResaleStatus: 'listed' | 'held' | null | undefined,
+  status: EnrichedTicketItem['status'],
+  t: ReturnType<typeof useTranslations<'tickets'>>,
+  tTransfer: ReturnType<typeof useTranslations<'transfer'>>,
+  tResale: ReturnType<typeof useTranslations<'resale.sell'>>,
+): string {
+  if (isCancelled) return t('status.cancelled');
+  if (isPendingTransfer) return tTransfer('badgePending');
+  if (activeResaleStatus === 'held') return tResale('badgeHeld');
+  if (activeResaleStatus === 'listed') return tResale('badgeListed');
+  return t(`status.${status}`);
+}
+
+function TicketResaleNote({
+  resaleNoteKey,
+  ticket,
+  tResale,
+}: {
+  resaleNoteKey: NonNullable<ReturnType<typeof getTicketCardResaleNoteKey>>;
+  ticket: TicketPassProps['ticket'];
+  tResale: ReturnType<typeof useTranslations<'resale.sell'>>;
+}) {
+  const messageKey =
+    resaleNoteKey === 'lastTicketWithAddOns' &&
+    !ticket.refundQuote.allowed &&
+    ticket.refundQuote.reason === 'last_ticket_with_add_ons'
+      ? ('ineligible.lastTicketWithAddOnsOtherListed' as const)
+      : (`ineligible.${resaleNoteKey}` as const);
+  return (
+    <p className="text-[max(16px,0.9rem)] text-muted">
+      {tResale(messageKey, { minutes: ticket.salesCloseMinutes ?? 60 })}
+      {resaleNoteKey === 'emailNotVerified' ? (
+        <>
+          {' '}
+          <Link
+            href="/verify"
+            className="inline-flex min-h-[44px] items-center font-medium text-ink underline underline-offset-4 hover:text-turf"
+          >
+            {tResale('verifyEmailLink')}
+          </Link>
+        </>
+      ) : null}
+    </p>
+  );
+}
+
+export function TicketPass({
+  ticket,
+  locale,
+  justCancelled,
+  onCancelled,
+  viewerIsDemo = false,
+  viewerEmailVerified = true,
+  nowMs,
+  onTransferChanged,
+  withdrawAction = () => {},
+  isWithdrawing = false,
+}: TicketPassProps) {
   const t = useTranslations('tickets');
+  const tTransfer = useTranslations('transfer');
+  const tResale = useTranslations('resale.sell');
   const raceTitle = locale === 'ja' ? (ticket.raceNameJa ?? ticket.raceNameEn) : ticket.raceNameEn;
   const venueTitle = locale === 'ja' ? (ticket.venueNameJa ?? ticket.venueNameEn) : ticket.venueNameEn;
   const start = formatStart(ticket.firstRaceAt, ticket.venueTimezone, locale);
@@ -136,8 +121,24 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
   const seatText = ticket.standKind === 'reserved' && ticket.seatLabel ? ticket.seatLabel : t('generalAdmission');
   const isRaceDayCancelled = ticket.raceDayStatus === 'cancelled';
   const isCancelled = justCancelled || ticket.status === 'cancelled' || isRaceDayCancelled;
-
-  const unavailableNote = cancelUnavailableNote(ticket, isCancelled, t);
+  const isOriginalBuyer = ticket.isOriginalBuyer ?? true;
+  const isPendingTransfer = !isCancelled && ticket.pendingTransfer !== null;
+  const isOnResale = !isCancelled && (ticket.activeResaleStatus === 'listed' || ticket.activeResaleStatus === 'held');
+  const dayOpenForTransfer =
+    ticket.raceDayStatus !== 'cancelled' &&
+    ticket.raceDayStatus !== 'finished' &&
+    (nowMs === undefined || ticket.firstRaceAt.getTime() > nowMs);
+  const canSendTransfer =
+    ticket.packageId === null && isOriginalBuyer && !isCancelled && ticket.status === 'valid' && !isPendingTransfer && !isOnResale && dayOpenForTransfer;
+  const resaleEligibility = {
+    isOriginalBuyer, isCancelled, status: ticket.status, packageId: ticket.packageId,
+    hasPendingTransfer: isPendingTransfer, activeResaleStatus: ticket.activeResaleStatus,
+    blocksLastTicketWithAddOns: ticket.blocksLastTicketWithAddOns, raceDayStatus: ticket.raceDayStatus,
+    salesCloseAt: ticket.salesCloseAt, firstRaceAt: ticket.firstRaceAt, nowMs, viewerEmailVerified,
+  };
+  const resaleNoteKey = getTicketCardResaleNoteKey(resaleEligibility);
+  const canSell = !isOnResale && resaleNoteKey === null && dayOpenForTransfer && !isCancelled && ticket.status === 'valid';
+  const unavailableNote = cancelUnavailableNote(ticket, isCancelled, t, tResale);
 
   return (
     <article
@@ -154,14 +155,26 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
                 className={`inline-flex rounded-[4px] border px-2.5 py-0.5 text-[max(16px,0.9rem)] font-semibold ${
                   isCancelled
                     ? 'border-finish bg-surface text-finish'
-                    : ticket.status === 'valid'
-                      ? 'border-ink bg-ink text-paper'
-                      : 'border-ink bg-surface text-ink'
+                    : isPendingTransfer || isOnResale
+                      ? 'border-ink bg-surface text-ink'
+                      : ticket.status === 'valid'
+                        ? 'border-ink bg-ink text-paper'
+                        : 'border-ink bg-surface text-ink'
                 }`}
               >
-                {isCancelled ? t('status.cancelled') : t(`status.${ticket.status}`)}
+                {ticketBadgeText(isCancelled, isPendingTransfer, ticket.activeResaleStatus, ticket.status, t, tTransfer, tResale)}
               </span>
-              <span className="font-mono text-[max(16px,0.9rem)] text-muted">{t('orderLabel')}: {ticket.orderCode}</span>
+              {!isOriginalBuyer ? (
+                <span className="inline-flex rounded-[4px] border border-field bg-mist px-2.5 py-0.5 text-[max(16px,0.9rem)] font-medium text-ink">
+                  {ticket.transferredFromName
+                    ? tTransfer('badgeReceived', { name: ticket.transferredFromName })
+                    : tTransfer('badgeReceivedUnknown')}
+                </span>
+              ) : ticket.orderCode ? (
+                <span className="font-mono text-[max(16px,0.9rem)] text-muted">
+                  {t('orderLabel')}: {ticket.orderCode}
+                </span>
+              ) : null}
             </div>
             <h3 className="mt-2.5 text-[clamp(1.35rem,2.5vw,1.7rem)] font-semibold leading-snug text-ink">{raceTitle}</h3>
             {locale !== 'ja' &&
@@ -186,18 +199,43 @@ export function TicketPass({ ticket, locale, justCancelled, onCancelled }: Ticke
             <Course surfaceOrder={sourcedSurfaceOrder(ticket.venueSlug)} surfaces={ticket.venueSurface} direction={ticket.venueDirection} size="mini" decorative />
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-4 border-t border-rule pt-4 min-[560px]:grid-cols-3">
+        <dl className={`grid grid-cols-2 gap-4 border-t border-rule pt-4 ${isOriginalBuyer ? 'min-[560px]:grid-cols-3' : ''}`}>
           <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('standLabel')}</dt><dd className="text-base font-semibold text-ink">{standName}</dd></div>
           <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('seatLabel')}</dt><dd className="text-base font-semibold tabular-nums text-ink">{seatText}</dd></div>
-          <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('pricePaid')}</dt><dd className="text-base font-semibold tabular-nums text-ink">{formatMoney(ticket.priceMinor, ticket.currency, locale)}</dd></div>
+          {isOriginalBuyer ? (
+            <div><dt className="text-[max(16px,0.9rem)] text-muted">{t('pricePaid')}</dt><dd className="text-base font-semibold tabular-nums text-ink">{formatMoney(ticket.priceMinor, ticket.currency, locale)}</dd></div>
+          ) : null}
         </dl>
         {isCancelled && ticket.cancelledAt ? (
           <p className="text-[max(16px,0.9rem)] text-muted">
             {t('cancelledAt', { date: formatShortDate(dateInZone(ticket.cancelledAt, ticket.venueTimezone), locale) })}
           </p>
         ) : null}
+        {isOnResale ? (
+          <SellerTicketPanel
+            ticket={ticket}
+            locale={locale}
+            withdrawAction={withdrawAction}
+            isWithdrawing={isWithdrawing}
+          />
+        ) : null}
         {unavailableNote ? <p className="text-[max(16px,0.9rem)] text-muted">{unavailableNote}</p> : null}
-        <TicketActions ticket={ticket} locale={locale} isCancelled={isCancelled} onCancelled={onCancelled} />
+        {resaleNoteKey ? (
+          <TicketResaleNote resaleNoteKey={resaleNoteKey} ticket={ticket} tResale={tResale} />
+        ) : null}
+        <BundleTicketNote ticket={ticket} isCancelled={isCancelled} isOriginalBuyer={isOriginalBuyer} />
+        <TicketActions
+          ticket={ticket}
+          locale={locale}
+          isCancelled={isCancelled}
+          isOriginalBuyer={isOriginalBuyer}
+          viewerIsDemo={viewerIsDemo}
+          viewerEmailVerified={viewerEmailVerified}
+          canSendTransfer={canSendTransfer}
+          canSell={canSell}
+          onCancelled={onCancelled}
+          onTransferChanged={onTransferChanged}
+        />
       </div>
       <TicketStub ticket={ticket} isCancelled={isCancelled} justCancelled={justCancelled} />
     </article>

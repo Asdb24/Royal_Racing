@@ -102,6 +102,7 @@ function makeOrderData(): OrderPageData {
     venueSurface: ['dirt', 'turf'],
     venueDirection: 'left',
     ticketQrUrls: {},
+    ticketTransfersByItemId: {},
     hasDeclinedLatest: false,
     isLateOrMismatchRefund: false,
   } as unknown as OrderPageData;

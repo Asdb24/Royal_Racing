@@ -69,7 +69,7 @@ async function seedRealOrderWorld() {
     code: 'RR98765432', userId: REAL_CUSTOMER.id, raceDayId: day!.id, status: 'pending',
     currency: 'JPY', totalMinor: 10000, locale: 'en', expiresAt: new Date(Date.now() + 600_000), isDemo: false,
   }).returning();
-  await db.execute(sql`INSERT INTO order_items (order_id, seat_id, stand_id, price_minor, currency) VALUES (${ord!.id}, ${seat1!.id}, ${stand!.id}, 10000, 'JPY')`);
+  await db.execute(sql`INSERT INTO order_items (order_id, race_day_id, seat_id, stand_id, price_minor, currency) VALUES (${ord!.id}, ${day!.id}, ${seat1!.id}, ${stand!.id}, 10000, 'JPY')`);
   await db.execute(sql`INSERT INTO seat_claims (race_day_id, seat_id, user_id, order_id, state, expires_at) VALUES (${day!.id}, ${seat1!.id}, ${REAL_CUSTOMER.id}, ${ord!.id}, 'held', clock_timestamp() + interval '10 minutes')`);
   const [pay] = await db.insert(payments).values({
     orderId: ord!.id, gateway: 'simulator', gatewayRef: 's-real', amountMinor: 10000, currency: 'JPY', status: 'open',

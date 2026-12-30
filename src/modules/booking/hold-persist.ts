@@ -4,7 +4,7 @@ import { orderItems, orders, settings, users } from '@/db/schema';
 import { generateOrderCode } from './order-code';
 import type { Currency, HeldOrder, HeldOrderItem, HoldError, Locale } from './types';
 
-async function readTaxRateBps(tx: Db, currency: Currency): Promise<number> {
+export async function readTaxRateBps(tx: Db, currency: Currency): Promise<number> {
   const key = currency === 'JPY' ? 'tax_rate_jp_bps' : 'tax_rate_us_bps';
   const fallback = currency === 'JPY' ? 1000 : 600;
   const [row] = await tx
@@ -33,6 +33,7 @@ export interface PersistHoldInput {
   now: Date;
   expiresAt: Date;
   currency: Currency;
+  lotteryEntryId?: number;
   items: Array<HeldOrderItem & { standId: number }>;
 }
 
@@ -91,6 +92,7 @@ export async function persistHoldOrder(tx: Db, input: PersistHoldInput): Promise
       locale: input.locale,
       expiresAt: input.expiresAt,
       extensions: 0,
+      lotteryEntryId: input.lotteryEntryId ?? null,
       isDemo: userRow?.isDemo === true,
       createdAt: input.now,
     })
@@ -100,6 +102,7 @@ export async function persistHoldOrder(tx: Db, input: PersistHoldInput): Promise
   await tx.insert(orderItems).values(
     input.items.map((item) => ({
       orderId,
+      raceDayId: input.raceDayId,
       seatId: item.seatId,
       standId: item.standId,
       priceMinor: item.priceMinor,

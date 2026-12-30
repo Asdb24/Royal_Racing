@@ -65,7 +65,7 @@ beforeEach(async () => {
   orderId = order!.id;
   const [item] = await db
     .insert(orderItems)
-    .values({ orderId, seatId, standId, priceMinor: 3000, currency: 'JPY' })
+    .values({ orderId, raceDayId: dayId, seatId, standId, priceMinor: 3000, currency: 'JPY' })
     .returning();
   orderItemId = item!.id;
 });
@@ -207,9 +207,12 @@ describe('phase 4 ticket, refund, and add-on constraints', () => {
       db.insert(tickets).values({ code: 'T23456789ABD', orderId, orderItemId, raceDayId: dayId, seatId, holderId: userId, status: 'valid' }),
     ).rejects.toThrow();
     await db.update(tickets).set({ status: 'cancelled', cancelledAt: new Date() }).where(eq(tickets.id, t1!.id));
-    const [seat2] = await db.insert(seats).values({ standId, block: 1, row: 'A', number: 2, type: 'standard' }).returning();
-    const [item2] = await db.insert(orderItems).values({ orderId, seatId: seat2!.id, standId, priceMinor: 3000, currency: 'JPY' }).returning();
-    await db.insert(tickets).values({ code: 'T23456789ABE', orderId, orderItemId: item2!.id, raceDayId: dayId, seatId, holderId: userId, status: 'valid' });
+    const [order2] = await db
+      .insert(orders)
+      .values({ code: 'RR2345679A', userId, raceDayId: dayId, status: 'paid', currency: 'JPY', totalMinor: 3000, expiresAt: new Date(Date.now() + 600_000), locale: 'en' })
+      .returning();
+    const [item2] = await db.insert(orderItems).values({ orderId: order2!.id, raceDayId: dayId, seatId, standId, priceMinor: 3000, currency: 'JPY' }).returning();
+    await db.insert(tickets).values({ code: 'T23456789ABE', orderId: order2!.id, orderItemId: item2!.id, raceDayId: dayId, seatId, holderId: userId, status: 'valid' });
   });
 
   it('validates refund amounts and unique order_add_ons', async () => {

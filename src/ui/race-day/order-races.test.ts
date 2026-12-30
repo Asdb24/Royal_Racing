@@ -5,6 +5,7 @@ import { orderRaceDayProgram } from './order-races';
 function race(overrides: Partial<RaceDayDetail['races'][number]>): RaceDayDetail['races'][number] {
   return {
     id: 1,
+    seriesId: 1,
     slug: 'race-a',
     nameEn: 'Race A',
     nameJa: null,

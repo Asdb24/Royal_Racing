@@ -49,6 +49,7 @@ describe('outbox mail delivery and SMTP recovery', () => {
       gateways: { simulator: sim },
       siteUrl: 'http://localhost:3000',
       verifySecret: TICKET_SECRET,
+      authSecret: 'a'.repeat(32),
       mailer: {
         async send(mail) {
           if (!smtpUp) throw new Error('SMTP connection refused');

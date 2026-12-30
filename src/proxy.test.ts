@@ -188,6 +188,36 @@ it('sets noindex headers on account, auth, and demo routes across all locales', 
   }
 });
 
+it('sets Referrer-Policy: same-origin and noindex on /tickets/transfer across all locales', async () => {
+  for (const path of [
+    '/tickets/transfer/sample-token',
+    '/ja/tickets/transfer/sample-token',
+    '/vi/tickets/transfer/sample-token',
+  ] as const) {
+    const response = await proxy(new NextRequest(`http://localhost:3150${path}`));
+    expect(response.headers.get('referrer-policy'), `referrer for ${path}`).toBe('same-origin');
+    expect(response.headers.get('x-robots-tag'), `robots for ${path}`).toBe('noindex, nofollow');
+    expect(response.headers.get('cache-control'), `cache-control for ${path}`).toBe(
+      'private, no-store, must-revalidate',
+    );
+  }
+});
+
+it('sets Referrer-Policy: same-origin and noindex on /account/waitlist across all locales', async () => {
+  for (const path of [
+    '/account/waitlist',
+    '/ja/account/waitlist',
+    '/vi/account/waitlist',
+  ] as const) {
+    const response = await proxy(new NextRequest(`http://localhost:3150${path}`));
+    expect(response.headers.get('referrer-policy'), `referrer for ${path}`).toBe('same-origin');
+    expect(response.headers.get('x-robots-tag'), `robots for ${path}`).toBe('noindex, nofollow');
+    expect(response.headers.get('cache-control'), `cache-control for ${path}`).toBe(
+      'private, no-store, must-revalidate',
+    );
+  }
+});
+
 it('excludes sitemap, robots, and social images from proxy matcher', () => {
   const matcherRe = new RegExp(`^${config.matcher[0]!}$`);
   for (const excluded of ['/sitemap.xml', '/robots.txt', '/opengraph-image', '/twitter-image']) {

@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { invoices, orders } from '@/db/schema';
+import { invoices, orders, users } from '@/db/schema';
 import { INVOICE_NUMBER_PATTERN, type Invoice } from './snapshot';
 
 export interface InvoiceViewer {
@@ -30,11 +30,17 @@ export async function getInvoiceForViewer(
     .where(eq(invoices.number, input.number));
 
   if (!row) return null;
-  if (input.viewer.role !== 'admin' && row.ownerId !== input.viewer.id) {
-    return null;
-  }
-  if (input.viewer.role === 'admin' && input.viewer.isDemo === true && !row.orderIsDemo) {
-    return null;
+  if (row.ownerId !== input.viewer.id) {
+    const [actorRow] = await db
+      .select({ role: users.role, emailVerified: users.emailVerified, isDemo: users.isDemo })
+      .from(users)
+      .where(eq(users.id, input.viewer.id));
+    if (!actorRow || actorRow.role !== 'admin' || !actorRow.emailVerified) {
+      return null;
+    }
+    if (actorRow.isDemo && !row.orderIsDemo) {
+      return null;
+    }
   }
 
   let originalNumber: string | null = row.snapshot.originalInvoiceNumber ?? null;

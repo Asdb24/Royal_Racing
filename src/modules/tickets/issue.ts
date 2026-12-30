@@ -27,9 +27,8 @@ export interface IssuedTicketRow {
 
 export interface IssueTicketsInput {
   orderId: number;
-  raceDayId: number;
   holderId: string | null;
-  items: ReadonlyArray<{ orderItemId: number; seatId: number }>;
+  items: ReadonlyArray<{ orderItemId: number; raceDayId: number; seatId: number }>;
 }
 
 export async function issueTicketsForOrder(
@@ -44,7 +43,7 @@ export async function issueTicketsForOrder(
         code: generateTicketCode(),
         orderId: input.orderId,
         orderItemId: item.orderItemId,
-        raceDayId: input.raceDayId,
+        raceDayId: item.raceDayId,
         seatId: item.seatId,
         holderId: input.holderId,
         status: 'valid' as const,

@@ -13,7 +13,7 @@ import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { DemoReadOnlyNotice } from '@/ui/demo';
 import {
   buildAdminMetadata,
-  hasActiveRealOrdersForRaceDay,
+  isRaceDayLockedForDemo,
   isDemoAdminViewer,
   requireAdminPage,
 } from '../../../admin-page-data';
@@ -47,7 +47,7 @@ export default async function AdminCancelRaceDayPage({
 
   const preview = result.value;
   const demoBlocked =
-    isDemoAdminViewer(viewer) && (await hasActiveRealOrdersForRaceDay(preview.raceDay.id));
+    isDemoAdminViewer(viewer) && (await isRaceDayLockedForDemo(preview.raceDay.id));
   const t = await getTranslations({ locale, namespace: 'admin.cancelRaceDay' });
 
   return (
@@ -91,7 +91,7 @@ export default async function AdminCancelRaceDayPage({
         />
       )}
 
-      <CancelRaceDayForm preview={preview} demoBlocked={demoBlocked} />
+      <CancelRaceDayForm preview={preview} demoBlocked={demoBlocked} showDemoNotice={false} />
     </div>
   );
 }

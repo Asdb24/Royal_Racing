@@ -20,7 +20,10 @@ export function OrderStatusBanner({
   fromDeclined,
 }: OrderStatusBannerProps) {
   const t = useTranslations('orders');
+  const tResaleBadge = useTranslations('resale.badge');
+  const tResaleOrder = useTranslations('resale.market.order');
   const { order, hasDeclinedLatest, isLateOrMismatchRefund } = data;
+  const isResale = order.resaleListingId != null;
   const showDeclined = order.status === 'pending' && (fromDeclined || hasDeclinedLatest);
   const showLateRefunded = order.status === 'refunded' && isLateOrMismatchRefund;
   const showCancelledLate = order.status === 'cancelled' && isLateOrMismatchRefund;
@@ -34,8 +37,12 @@ export function OrderStatusBanner({
     : showCancelledLate
       ? t('statusBody.cancelledLateRefund')
       : showLateRefunded
-        ? t('statusBody.late_refunded')
-        : t(`statusBody.${order.status}`);
+        ? isResale
+          ? tResaleOrder('lateRefundedBody')
+          : t('statusBody.late_refunded')
+        : order.status === 'expired' && isResale
+          ? tResaleOrder('expiredBody')
+          : t(`statusBody.${order.status}`);
 
   const isAlertTone =
     showDeclined || order.status === 'expired' || showLateRefunded || showCancelledLate;
@@ -54,6 +61,11 @@ export function OrderStatusBanner({
         >
           {badgeText}
         </span>
+        {isResale ? (
+          <span className="inline-flex items-center rounded-[4px] border border-ink bg-mist px-3 py-1 text-[max(16px,0.9rem)] font-semibold text-ink">
+            {tResaleBadge('orderTag')}
+          </span>
+        ) : null}
         <p className="text-sm text-muted">{t('demoNotice')}</p>
       </div>
 
@@ -83,10 +95,10 @@ export function OrderStatusBanner({
         order.status === 'cancelled' ||
         order.status === 'refunded' ? (
           <Link
-            href={`/race-days/${order.raceDay.slug}`}
+            href={isResale ? '/resale' : `/race-days/${order.raceDay.slug}`}
             className={buttonClasses('primary')}
           >
-            {t('actions.chooseSeatsAgain')}
+            {isResale ? tResaleOrder('browseResale') : t('actions.chooseSeatsAgain')}
           </Link>
         ) : null}
       </div>

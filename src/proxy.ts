@@ -62,6 +62,7 @@ const PRIVATE_SECTIONS = [
   '/orders',
   '/pay',
   '/tickets',
+  '/alerts/unsubscribe',
   '/invoices/verify',
   '/demo',
 ] as const;
@@ -101,6 +102,14 @@ function applySecurityHeaders(
   if (PRIVATE_SECTIONS.some((section) => isInSection(normalizedPath, section))) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
+  }
+  if (
+    isInSection(normalizedPath, '/tickets/transfer') ||
+    isInSection(normalizedPath, '/alerts/unsubscribe') ||
+    isInSection(normalizedPath, '/account/waitlist')
+  ) {
+    // Not 'no-referrer': browsers then send 'Origin: null' with a plain form, and its button is refused.
+    response.headers.set('Referrer-Policy', 'same-origin');
   }
   response.headers.delete('x-rr-pathname');
   response.headers.delete('x-rr-search');
@@ -170,15 +179,16 @@ export default async function proxy(request: NextRequest) {
   }
 
   const defaultPrefix = `/${routing.defaultLocale.toLowerCase()}`;
-  const lowerPath = pathname.toLowerCase();
-  if (lowerPath === defaultPrefix || lowerPath.startsWith(`${defaultPrefix}/`)) {
-    const stripped = normalizePath(
-      lowerPath === defaultPrefix ? '/' : pathname.slice(defaultPrefix.length),
-    );
-    return safeRedirect(request, stripped, nonce, requestId);
+  let canonicalPath = normalizePath(pathname);
+  for (let i = 0; i < 4; i += 1) {
+    const lower = canonicalPath.toLowerCase();
+    const next =
+      lower === defaultPrefix || lower.startsWith(`${defaultPrefix}/`)
+        ? normalizePath(lower === defaultPrefix ? '/' : canonicalPath.slice(defaultPrefix.length))
+        : normalizePath(lowercaseLocalePrefix(canonicalPath) ?? canonicalPath);
+    if (next === canonicalPath) break;
+    canonicalPath = next;
   }
-
-  const canonicalPath = normalizePath(lowercaseLocalePrefix(pathname) ?? pathname);
   if (pathname !== canonicalPath) {
     return safeRedirect(request, canonicalPath, nonce, requestId);
   }

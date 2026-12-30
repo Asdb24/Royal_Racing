@@ -20,10 +20,14 @@ export function localizedPath(locale: Locale, pathname: string): string {
   return clean === '/' ? `/${locale}` : `/${locale}${clean}`;
 }
 
-/** Like `localizedPath`, for an address that carries a query. */
+/** Like `localizedPath`, for an address that carries a query or hash. */
 export function localizedHref(locale: Locale, href: string): string {
-  const at = href.indexOf('?');
-  const pathname = at < 0 ? href : href.slice(0, at);
-  const query = at < 0 ? '' : href.slice(at + 1);
-  return query ? `${localizedPath(locale, pathname)}?${query}` : localizedPath(locale, pathname);
+  const hashAt = href.indexOf('#');
+  const withoutHash = hashAt < 0 ? href : href.slice(0, hashAt);
+  const hash = hashAt < 0 ? '' : href.slice(hashAt);
+  const queryAt = withoutHash.indexOf('?');
+  const pathname = queryAt < 0 ? withoutHash : withoutHash.slice(0, queryAt);
+  const query = queryAt < 0 ? '' : withoutHash.slice(queryAt + 1);
+  const base = query ? `${localizedPath(locale, pathname)}?${query}` : localizedPath(locale, pathname);
+  return `${base}${hash}`;
 }

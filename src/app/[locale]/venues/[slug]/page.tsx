@@ -7,6 +7,7 @@ import { routing, type Locale } from '@/i18n/routing';
 import { getCachedVenue } from '@/lib/page-data';
 import { VenueHeader, VenueSpecs, VenueStandShowcase, VenueUpcoming } from '@/ui/courses';
 import { PageTransition } from '@/ui/page-transition';
+import { VenueBundlesAndAlerts } from '@/ui/packages/venue-bundles-and-alerts';
 import { resolveProperName } from '@/ui/proper-name';
 import { parseEventKind, Timeline, type TimelineHorseSilk } from '@/ui/timeline';
 import '@/ui/courses/catalog-badges.css';
@@ -94,6 +95,7 @@ export default async function VenueDetailPage({
         <VenueSpecs venue={venue} locale={locale} />
         <VenueStandShowcase venue={venue} />
         <VenueUpcoming venue={venue} locale={locale} />
+        <VenueBundlesAndAlerts venue={venue} locale={locale} />
         <Timeline
           venueSlug={venue.slug}
           events={venue.events}

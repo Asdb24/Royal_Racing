@@ -5,10 +5,10 @@ import viAdmin from '../../../messages/vi/admin.json';
 import { ADMIN_NAV_GROUPS } from './admin-nav-groups';
 
 describe('ADMIN_NAV_GROUPS structure and 3-language labels', () => {
-  it('defines exactly 3 named groups covering all 11 admin sections', () => {
+  it('defines exactly 3 named groups covering all 13 admin sections', () => {
     expect(ADMIN_NAV_GROUPS.map((g) => g.key)).toEqual(['ticketing', 'content', 'system']);
     expect(ADMIN_NAV_GROUPS.map((g) => g.items.map((i) => i.key))).toEqual([
-      ['overview', 'raceDays', 'orders', 'recovery'],
+      ['overview', 'raceDays', 'packages', 'orders', 'resale', 'recovery'],
       ['venues', 'horses', 'jockeys', 'import'],
       ['settings', 'users', 'audit'],
     ]);

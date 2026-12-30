@@ -82,14 +82,7 @@ function clearMismatchedRegionSelect(
 }
 
 function isNavigatingLinkClick(event: MouseEvent): boolean {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     return false;
   }
   if (typeof Element === 'undefined' || !(event.target instanceof Element)) return false;
@@ -98,24 +91,19 @@ function isNavigatingLinkClick(event: MouseEvent): boolean {
   const target = link.getAttribute('target');
   if (target && target !== '_self') return false;
   const href = (link.getAttribute('href') ?? '').trim().toLowerCase();
-  if (
-    !href ||
-    href.startsWith('#') ||
-    href.startsWith('mailto:') ||
-    href.startsWith('tel:') ||
-    href.startsWith('javascript:')
-  ) {
-    return false;
-  }
+  if (!href || /^(?:#|mailto:|tel:|javascript:)/.test(href)) return false;
   return !isCurrentAddress((link as HTMLAnchorElement).href);
 }
 
 /** A link to exactly this address opens nothing new, so what was typed must stay. */
-function isCurrentAddress(href: string): boolean {
+export function isCurrentAddress(href: string): boolean {
   const { href: base, origin, pathname, search } = window.location;
-  if (!URL.canParse(href, base)) return true;
-  const target = new URL(href, base);
-  return target.origin === origin && target.pathname === pathname && target.search === search;
+  try {
+    const target = new URL(href, base);
+    return target.origin === origin && target.pathname === pathname && target.search === search;
+  } catch {
+    return true;
+  }
 }
 
 function createSyncHandlers(

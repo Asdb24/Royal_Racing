@@ -86,7 +86,7 @@ export function SeatList({
   function handleChipClick(seat: SeatItem): void {
     const isSelected = selectedIds.has(seat.id);
     onActiveSeatChange?.(seat);
-    if (!isSelected && (seat.state === 'sold' || seat.state === 'held')) {
+    if (!isSelected && (seat.state === 'sold' || seat.state === 'held' || seat.state === 'waitlist_held')) {
       setStatusMessage(
         formatLabel(labels.map.unavailableAnnounce, {
           seat: seatKey(seat.row, seat.number),
@@ -157,9 +157,9 @@ export function SeatList({
           {rowSeats.map((seat) => {
             const isSelected = selectedIds.has(seat.id);
             const effectiveState: SeatState = isSelected ? 'mine' : seat.state;
-            const isUnavailable = effectiveState === 'sold' || effectiveState === 'held';
+            const isUnavailable = effectiveState === 'sold' || effectiveState === 'held' || effectiveState === 'waitlist_held';
             const classes = [styles.chip];
-            if (effectiveState === 'held') classes.push(styles.chipHeld);
+            if (effectiveState === 'held' || effectiveState === 'waitlist_held') classes.push(styles.chipHeld);
             if (effectiveState === 'sold') classes.push(styles.chipSold);
             if (seat.type === 'wheelchair') classes.push(styles.chipWheelchair);
             if (seat.type === 'companion') classes.push(styles.chipCompanion);

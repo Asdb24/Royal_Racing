@@ -16,13 +16,15 @@ afterEach(() => {
 
 describe('proxy with the real next-intl middleware', () => {
   it('sends a wrongly cased language prefix to the lower-case address, missing or not', async () => {
+    const cases = [
+      ['/JA/venues/nonexistent?page=2', '/ja/venues/nonexistent?page=2'],
+      ['/Vi/horses/nonexistent/', '/vi/horses/nonexistent'],
+      ['/JA', '/ja'], ['///JA/venues', '/ja/venues'], ['//VI/horses/', '/vi/horses'],
+      ['///EN/venues', '/venues'], ['///EN', '/'], ['/EN/JA/venues', '/ja/venues'], ['/en/en/venues', '/venues'],
+    ] as const;
     for (const exists of [true, false]) {
       entityExistsForPathMock.mockResolvedValue(exists);
-      for (const [from, to] of [
-        ['/JA/venues/nonexistent?page=2', '/ja/venues/nonexistent?page=2'],
-        ['/Vi/horses/nonexistent/', '/vi/horses/nonexistent'],
-        ['/JA', '/ja'],
-      ] as const) {
+      for (const [from, to] of cases) {
         const response = await proxy(new NextRequest(`http://localhost:3170${from}`));
         expect(response.status, from).toBe(308);
         const location = new URL(response.headers.get('location') ?? '');

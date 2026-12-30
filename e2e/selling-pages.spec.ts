@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -8,10 +9,34 @@ import { extractPdfText } from './support/pdf-text';
 
 const shot = (name: string) => path.join(SHOTS_DIR, name);
 
+const FIXED_USD_SLUGS = [
+  'churchill-downs-2027-05-01',
+  'churchill-downs-2027-11-27',
+  'del-mar-2027-09-05',
+  'saratoga-2027-08-28',
+  'keeneland-2027-10-23',
+  'belmont-park-2027-06-05',
+] as const;
+
+const FIXED_JP_SLUGS = [
+  'chukyo-2027-03-28', 'hanshin-2027-03-21', 'nakayama-2027-03-27', 'nakayama-2027-04-18',
+  'nakayama-2027-09-05', 'nakayama-2027-09-12', 'nakayama-2027-09-19', 'nakayama-2027-09-26',
+  'nakayama-2027-12-04', 'nakayama-2027-12-05', 'nakayama-2027-12-19', 'kyoto-2027-10-02',
+  'kyoto-2027-10-03', 'kyoto-2027-10-17', 'kyoto-2027-10-23', 'kyoto-2027-10-24',
+  'kyoto-2027-10-30', 'kyoto-2027-11-06', 'kyoto-2027-11-07', 'kyoto-2027-11-21',
+  'tokyo-2027-10-02', 'tokyo-2027-10-03', 'tokyo-2027-10-09', 'tokyo-2027-10-10',
+  'tokyo-2027-10-11', 'tokyo-2027-11-06', 'tokyo-2027-11-07', 'tokyo-2027-11-13',
+  'hanshin-2027-09-04', 'hanshin-2027-09-05', 'hanshin-2027-09-11', 'hanshin-2027-09-12',
+  'hanshin-2027-09-25', 'hanshin-2027-09-26', 'hanshin-2027-12-11', 'hanshin-2027-12-12',
+  'hanshin-2027-12-19', 'hanshin-2027-12-26', 'tokyo-2027-05-30', 'obihiro-2027-12-29',
+  'nakayama-2027-12-26', 'kyoto-2027-10-11', 'hanshin-2027-12-25',
+] as const;
+
 test.beforeAll(ensureShotsDir);
 
 async function findFreeUsdMainDay(pool: Awaited<ReturnType<typeof openPayDb>>['pool']): Promise<string> {
-  const res = await pool.query<{ slug: string }>(`
+  const res = await pool.query<{ slug: string }>(
+    `
     SELECT rd.slug
     FROM race_days rd
     JOIN venues v ON v.id = rd.venue_id
@@ -20,6 +45,9 @@ async function findFreeUsdMainDay(pool: Awaited<ReturnType<typeof openPayDb>>['p
     WHERE rd.status = 'on_sale'
       AND v.currency = 'USD'
       AND rd.first_race_at > now() + interval '14 days'
+      AND rd.id % $1::int = $2::int
+      AND NOT (rd.slug = ANY($3::text[]))
+      AND EXISTS (SELECT 1 FROM races r WHERE r.race_day_id = rd.id)
       AND (
         SELECT count(*) FROM seats s
         WHERE s.stand_id = st.id AND s.row = 'E' AND s.number IN (9, 10)
@@ -29,11 +57,51 @@ async function findFreeUsdMainDay(pool: Awaited<ReturnType<typeof openPayDb>>['p
               AND (sc.state = 'sold' OR sc.expires_at > now())
           )
       ) = 2
-    ORDER BY rd.first_race_at ASC
+    ORDER BY rd.first_race_at ASC, rd.id ASC
     LIMIT 1
-  `);
+    `,
+    [test.info().config.workers, test.info().parallelIndex, [...FIXED_USD_SLUGS]],
+  );
   const slug = res.rows[0]?.slug;
   if (!slug) throw new Error('No USD race day with free main E9 & E10');
+  return slug;
+}
+
+async function findOvalUsdDay(pool: Awaited<ReturnType<typeof openPayDb>>['pool']): Promise<string> {
+  const res = await pool.query<{ slug: string }>(
+    `
+    SELECT rd.slug
+    FROM race_days rd
+    JOIN venues v ON v.id = rd.venue_id
+    WHERE rd.status = 'on_sale'
+      AND v.currency = 'USD'
+      AND v.direction <> 'straight'
+      AND rd.id % $1::int = $2::int
+      AND NOT (rd.slug = ANY($3::text[]))
+      AND EXISTS (SELECT 1 FROM races r WHERE r.race_day_id = rd.id)
+      AND EXISTS (
+        SELECT 1 FROM race_day_stands rds
+        JOIN stands st ON st.id = rds.stand_id
+        WHERE rds.race_day_id = rd.id AND st.code = 'bend' AND st.covered = false
+      )
+      AND EXISTS (
+        SELECT 1 FROM race_day_stands rds
+        JOIN stands st ON st.id = rds.stand_id
+        WHERE rds.race_day_id = rd.id AND st.code = 'finish'
+      )
+      AND EXISTS (
+        SELECT 1 FROM race_day_stands rds
+        JOIN stands st ON st.id = rds.stand_id
+        WHERE rds.race_day_id = rd.id AND st.code = 'main' AND st.kind = 'reserved'
+          AND EXISTS (SELECT 1 FROM seats s WHERE s.stand_id = st.id AND s.row = 'E')
+      )
+    ORDER BY rd.first_race_at ASC, rd.id ASC
+    LIMIT 1
+    `,
+    [test.info().config.workers, test.info().parallelIndex, [...FIXED_USD_SLUGS]],
+  );
+  const slug = res.rows[0]?.slug;
+  if (!slug) throw new Error('No USD oval race day with uncovered bend, finish, and main row E');
   return slug;
 }
 
@@ -82,7 +150,7 @@ async function runSeatAndCheckoutChecks(page: Page, daySlug: string): Promise<st
   await expect(checkoutLink).toBeVisible();
 
   await checkoutLink.click();
-  await expect(page).toHaveURL(/\/checkout\//, { timeout: 35_000 });
+  await expect(page).toHaveURL(/\/checkout\//, { timeout: 30_000 });
   await expect(page.getByTestId('hold-bar')).toHaveCount(0);
   expect(await page.locator('main').getByText('This is a demo. No real money is charged.').count()).toBe(1);
   expect(await page.locator('main').innerText()).not.toMatch(/Your time|Yours:/);
@@ -126,7 +194,7 @@ async function runTicketsAndCancelChecks(page: Page): Promise<void> {
   await page.goto('/ja/tickets');
   const card = page.locator('article[data-ticket-code]').first();
   await card.getByRole('link', { name: 'チケットをキャンセル' }).click();
-  const dialog = card.locator('dialog');
+  const dialog = card.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await assertNoSmallText(page, 'article[data-ticket-code] dialog *');
   await dialog.locator('form button[type="submit"]').click();
@@ -141,7 +209,7 @@ async function runGatewayOrderAndTicketsChecks(page: Page, checkoutCode: string)
   await page.screenshot({ path: shot('checkout-vi-390.png'), fullPage: true });
   await page.getByTestId('checkout-pay-button').click();
 
-  await expect(page).toHaveURL(/\/vi\/pay\/simulator\//, { timeout: 35_000 });
+  await expect(page).toHaveURL(/\/vi\/pay\/simulator\//, { timeout: 30_000 });
   const details = page.getByTestId('simulator-technical-details');
   await expect(details).not.toHaveAttribute('open');
   expect(await page.locator('main').innerText()).not.toMatch(/webhook|HMAC|Sandbox/i);
@@ -155,7 +223,7 @@ async function runGatewayOrderAndTicketsChecks(page: Page, checkoutCode: string)
   await expect(details).toHaveAttribute('open');
   await page.locator('button[name="outcome"][value="succeeded"]').click();
 
-  await expect(page).toHaveURL(/\/vi\/orders\//, { timeout: 35_000 });
+  await expect(page).toHaveURL(/\/vi\/orders\//, { timeout: 30_000 });
   await expect(page.locator('a[href*="/api/tickets/"]').first()).toBeVisible({ timeout: 20_000 });
   await assertCleanA11y(page, 'order-vi-1440');
   await assertLargest320(page, 'order-vi');
@@ -173,7 +241,8 @@ async function runGatewayOrderAndTicketsChecks(page: Page, checkoutCode: string)
 }
 
 async function checkLongJpyOrder(page: Page, pool: Awaited<ReturnType<typeof openPayDb>>['pool'], userId: string): Promise<void> {
-  const day = await pool.query<{ id: number; stand_id: number; seat_id: number; addon_id: number }>(`
+  const day = await pool.query<{ id: number; stand_id: number; seat_id: number; addon_id: number }>(
+    `
     SELECT rd.id, rds.stand_id,
       (SELECT s.id FROM seats s WHERE s.stand_id = rds.stand_id ORDER BY s.id LIMIT 1) AS seat_id,
       (SELECT rda.id FROM race_day_add_ons rda WHERE rda.race_day_id = rd.id ORDER BY rda.id LIMIT 1) AS addon_id
@@ -182,11 +251,19 @@ async function checkLongJpyOrder(page: Page, pool: Awaited<ReturnType<typeof ope
     JOIN race_day_stands rds ON rds.race_day_id = rd.id
     JOIN stands st ON st.id = rds.stand_id AND st.kind = 'reserved'
     WHERE v.country = 'JP' AND rd.status = 'on_sale'
+      AND rd.id % $1::int = $2::int
+      AND NOT (rd.slug = ANY($3::text[]))
+      AND EXISTS (SELECT 1 FROM races r WHERE r.race_day_id = rd.id)
       AND EXISTS (SELECT 1 FROM race_day_add_ons rda WHERE rda.race_day_id = rd.id)
+    ORDER BY rd.first_race_at ASC, rd.id ASC
     LIMIT 1
-  `);
-  const row = day.rows[0]!;
-  const code = `RR${Math.random().toString(36).slice(2, 10).toUpperCase().replace(/[01IO]/g, '2')}`.slice(0, 10);
+    `,
+    [test.info().config.workers, test.info().parallelIndex, [...FIXED_JP_SLUGS]],
+  );
+  const row = day.rows[0];
+  if (!row) throw new Error('No JP race day with add-on available for long JPY order check');
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const code = `RR${Array.from({ length: 8 }, () => alphabet[crypto.randomInt(alphabet.length)]!).join('')}`;
   const ord = await pool.query<{ id: number }>(
     `INSERT INTO orders (code, user_id, race_day_id, status, currency, total_minor, add_ons_minor, tax_rate_bps, locale, expires_at)
      VALUES ($1, $2, $3, 'paid', 'JPY', 1234567, 2000, 1000, 'ja', now() + interval '1 hour') RETURNING id`,
@@ -194,7 +271,7 @@ async function checkLongJpyOrder(page: Page, pool: Awaited<ReturnType<typeof ope
   );
   const ordId = ord.rows[0]!.id;
   try {
-    await pool.query(`INSERT INTO order_items (order_id, stand_id, seat_id, price_minor, currency) VALUES ($1, $2, $3, 1232567, 'JPY')`, [ordId, row.stand_id, row.seat_id]);
+    await pool.query(`INSERT INTO order_items (order_id, race_day_id, stand_id, seat_id, price_minor, currency) VALUES ($1, $2, $3, $4, 1232567, 'JPY')`, [ordId, row.id, row.stand_id, row.seat_id]);
     await pool.query(`INSERT INTO order_add_ons (order_id, race_day_add_on_id, quantity, unit_minor, currency) VALUES ($1, $2, 1, 2000, 'JPY')`, [ordId, row.addon_id]);
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -227,9 +304,9 @@ test('full purchase flow via keyboard with locale switches, unified invoice, and
   }
 });
 
-async function checkStandDiagramAndMobileZoom(page: Page): Promise<void> {
+async function checkStandDiagramAndMobileZoom(page: Page, ovalSlug: string): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/race-days/churchill-downs-2027-05-01');
+  await page.goto(`/race-days/${ovalSlug}`);
   await page.waitForFunction(() => document.documentElement.dataset.motionReady === '1');
   const caption = page.getByTestId('stand-diagram-caption');
   await expect(caption).not.toHaveAttribute('aria-live');
@@ -238,7 +315,8 @@ async function checkStandDiagramAndMobileZoom(page: Page): Promise<void> {
   await expect(caption).toHaveAttribute('data-stand-code', 'finish');
   await page.screenshot({ path: shot('stand-diagram-oval-1440.png'), animations: 'disabled' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => window.innerWidth === 390);
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
   await page.screenshot({ path: shot('stand-diagram-oval-390.png'), animations: 'disabled' });
 
   // Tabbing to Compare checkbox keeps stand active in caption
@@ -262,7 +340,7 @@ async function checkStandDiagramAndMobileZoom(page: Page): Promise<void> {
 
   // 390px mobile seat map zoomed block shows left & right row labels without overflow
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/race-days/churchill-downs-2027-05-01?stand=main#stand-main');
+  await page.goto(`/race-days/${ovalSlug}?stand=main#stand-main`);
   await page.waitForFunction(() => document.documentElement.dataset.motionReady === '1');
   await expect.poll(() => page.locator('svg[role="group"][data-track-shape]').getAttribute('viewBox')).not.toBe('0 0 678 398');
   expect(await page.locator('[data-row-label="E"]').count()).toBeGreaterThanOrEqual(2);
@@ -277,7 +355,8 @@ test('stand diagram caption, oval/Obihiro/Nakayama, reduced motion, and 390px lo
   try {
     const user = await createVerifiedUserViaAuth(page, pool, { locale: 'ja', prefix: 'polish-jpy' });
     await checkLongJpyOrder(page, pool, user.id);
-    await checkStandDiagramAndMobileZoom(page);
+    const ovalSlug = await findOvalUsdDay(pool);
+    await checkStandDiagramAndMobileZoom(page, ovalSlug);
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/ja/race-days/obihiro-2027-12-29');
@@ -292,7 +371,7 @@ test('stand diagram caption, oval/Obihiro/Nakayama, reduced motion, and 390px lo
 
     await page.setViewportSize({ width: 320, height: 800 });
     await page.evaluate(() => { document.documentElement.dataset.size = 'largest'; });
-    await page.goto('/vi/race-days/churchill-downs-2027-05-01');
+    await page.goto(`/vi/race-days/${ovalSlug}`);
     await assertNoOverflow(page, 'race-day-vi-320-largest');
   } finally {
     await pool.end();

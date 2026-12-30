@@ -41,7 +41,6 @@ export async function runImportDryRunInTx(
   validateMaxRetireOption(retireMissing, opts.maxRetire);
   const nowIso = (opts.now ?? new Date()).toISOString();
 
-  if (retireMissing) await lockImporter(tdb);
   const planned = await planAllEntities(tdb, data, nowIso, {
     retireMissing,
     overwriteAdminEdits,

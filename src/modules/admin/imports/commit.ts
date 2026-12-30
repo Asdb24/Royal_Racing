@@ -9,7 +9,7 @@ import { lockAndVerifyActor } from '@/modules/access';
 import { recordAudit } from '../audit';
 import { requireAdminFor } from '../demo-guard';
 import { isImportDatasetType, type ImportDatasetType } from './datasets';
-import { parseCsvUploadBytes } from './parse-upload';
+import { parseCsvUploadBytes, type ParseUploadResult } from './parse-upload';
 import { prelockRaceDaysForImport } from './prelock';
 import { isPreviewToken } from './preview-token';
 import { isVenueCurrencyFkError } from '@/importer/venue-currency-fk';
@@ -64,7 +64,8 @@ async function lockAndValidatePreview(
   if (row.actor_id !== actorId) throw new ImportCommitRollback('FORBIDDEN');
   if (row.consumed_at !== null) throw new ImportCommitRollback('ALREADY_USED');
   const nowRow = (await queryRows<{ now: Date | string }>(tdb, sql`SELECT clock_timestamp() AS now`))[0]!;
-  if (new Date(row.expires_at).getTime() <= new Date(nowRow.now).getTime()) {
+  const now = new Date(nowRow.now);
+  if (new Date(row.expires_at).getTime() <= now.getTime()) {
     throw new ImportCommitRollback('EXPIRED');
   }
   if (row.csv_content === null || row.content_hash !== expectedHash || sha256Hex(row.csv_content) !== row.content_hash) {
@@ -73,18 +74,22 @@ async function lockAndValidatePreview(
   if (!isImportDatasetType(row.dataset_type)) {
     throw new ImportCommitRollback('PREVIEW_NOT_FOUND');
   }
-  return { ...row, csv_content: row.csv_content, datasetType: row.dataset_type as ImportDatasetType };
+  return { ...row, csv_content: row.csv_content, datasetType: row.dataset_type as ImportDatasetType, now };
 }
 
 async function runImportReportInTx(
   tdb: Db,
   preview: Awaited<ReturnType<typeof lockAndValidatePreview>>,
   missingCount: number,
+  preparsed?: ParseUploadResult,
 ) {
   const season = preview.season ?? undefined;
-  const parsed = parseCsvUploadBytes(Buffer.from(preview.csv_content, 'utf8'), preview.datasetType, season);
+  const parsed =
+    preparsed && preview.datasetType === 'venues'
+      ? preparsed
+      : parseCsvUploadBytes(Buffer.from(preview.csv_content, 'utf8'), preview.datasetType, season);
   if (!parsed.ok) throw new ImportCommitRollback({ code: 'IMPORT_FAILED', issues: parsed.errors });
-  const now = new Date();
+  const now = preview.now;
   const currentStateHash = await computeDatasetStateHash(tdb, preview.datasetType, season, parsed.data, now.toISOString());
   if (currentStateHash !== preview.db_state_hash) throw new ImportCommitRollback('DATA_CHANGED_SINCE_PREVIEW');
 
@@ -117,7 +122,7 @@ async function runCommitTx(
 ): Promise<CommitCsvImportResult> {
   await lockImporter(tdb);
   // Lock order: race_days, then users, then import_previews.
-  await prelockRaceDaysForImport(tdb, input.token);
+  const preparsed = await prelockRaceDaysForImport(tdb, input.token, actor?.id);
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new ImportCommitRollback(auth.error);
 
@@ -127,7 +132,7 @@ async function runCommitTx(
     throw new ImportCommitRollback({ code: 'RETIRE_CONFIRM_MISMATCH', expectedCount: missingCount });
   }
 
-  const { parsed, report } = await runImportReportInTx(tdb, preview, missingCount);
+  const { parsed, report } = await runImportReportInTx(tdb, preview, missingCount, preparsed);
   await hooks?.onBeforeCommit?.();
 
   const fileRep = report.files[0] ?? { file: preview.file_name, added: 0, changed: 0, missing: [], retired: [] };

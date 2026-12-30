@@ -86,7 +86,9 @@
           "INVALID_SIGNATURE": "This QR code could not be verified.",
           "TICKET_NOT_FOUND": "No ticket matches this code.",
           "STALE_QR": "This QR code is out of date. Ask the guest to reopen their ticket.",
-          "TICKET_CANCELLED": "This ticket was cancelled and is no longer valid."
+          "TICKET_CANCELLED": "This ticket was cancelled and is no longer valid.",
+          "TICKET_TRANSFER_PENDING": "This ticket is waiting for a transfer to be accepted. Ask the sender to take back the invite, or ask the recipient to accept it and show their new QR code.",
+          "TICKET_ON_RESALE": "Listed on resale. Withdraw the listing before entry."
         }
       },
       "networkError": {

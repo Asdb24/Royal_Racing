@@ -20,6 +20,7 @@ export interface TicketRefRow {
   order_id: number;
   race_day_id: number;
   user_id: string | null;
+  holder_id: string | null;
 }
 
 export interface LockedTicketRow {
@@ -63,13 +64,29 @@ export async function lookupTicketRef(db: Db, code: string): Promise<TicketRefRo
   const rows = await queryRows<TicketRefRow>(
     db,
     sql`
-      SELECT t.id AS ticket_id, t.order_id, t.race_day_id, o.user_id
+      SELECT t.id AS ticket_id, t.order_id, t.race_day_id, o.user_id, t.holder_id
       FROM tickets t
       JOIN orders o ON o.id = t.order_id
       WHERE t.code = ${code}
     `,
   );
   return rows[0];
+}
+
+export async function lockPendingTransfersForShare(
+  tdb: Db,
+  ticketId: number,
+): Promise<Array<{ id: number; expires_at: Date | string }>> {
+  return queryRows<{ id: number; expires_at: Date | string }>(
+    tdb,
+    sql`
+      SELECT id, expires_at
+      FROM ticket_transfers
+      WHERE ticket_id = ${ticketId} AND status = 'pending'
+      ORDER BY id
+      FOR SHARE
+    `,
+  );
 }
 
 export async function lockRaceDays(tdb: Db, ids: number[]): Promise<Map<number, LockedRaceDayRow>> {
@@ -119,6 +136,22 @@ export async function lockAndLoadTicket(
     `,
   );
   return rows[0];
+}
+
+export async function lockActiveResaleForShare(
+  tdb: Db,
+  ticketId: number,
+): Promise<boolean> {
+  const rows = await queryRows<{ id: number }>(
+    tdb,
+    sql`
+      SELECT id FROM resale_listings
+      WHERE ticket_id = ${ticketId} AND status IN ('listed', 'held')
+      ORDER BY id ASC
+      FOR SHARE
+    `,
+  );
+  return rows.length > 0;
 }
 
 export async function findPriorAdmitted(
