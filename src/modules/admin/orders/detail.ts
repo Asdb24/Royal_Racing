@@ -1,4 +1,5 @@
 import type { Db } from '@/db/client';
+import { maskEmailForDemoAdmin } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { selectSettlingPayment } from '@/modules/payments';
 import { requireActor } from '@/modules/access';
@@ -16,6 +17,28 @@ import { computeAdminRefundPreview } from './refund-preview';
 import { buildOrderTimeline } from './timeline';
 import type { AdminOrderDetail, OrderStatus } from './types';
 
+function buildOrderPreview(
+  header: NonNullable<Awaited<ReturnType<typeof fetchOrderHeader>>>,
+  rel: {
+    tickets: Awaited<ReturnType<typeof fetchOrderTickets>>;
+    addOns: Awaited<ReturnType<typeof fetchOrderAddOns>>;
+    refunds: Awaited<ReturnType<typeof fetchOrderRefunds>>;
+  },
+  hasSettlingPayment: boolean,
+  actorIsDemo: boolean,
+) {
+  const alreadyRefunded = rel.refunds.some((r) => r.key === `admin_order:${header.id}`);
+  const rawPreview = computeAdminRefundPreview({
+    orderStatus: header.status as OrderStatus,
+    currency: header.currency as Currency,
+    hasSettlingPayment,
+    alreadyRefunded,
+    tickets: rel.tickets,
+    addOns: rel.addOns,
+  });
+  return actorIsDemo && !header.isDemo ? { ...rawPreview, canRefund: false } : rawPreview;
+}
+
 function assembleOrderDetail(
   header: NonNullable<Awaited<ReturnType<typeof fetchOrderHeader>>>,
   rel: {
@@ -27,16 +50,10 @@ function assembleOrderDetail(
     checkIns: Awaited<ReturnType<typeof fetchOrderCheckIns>>;
   },
   hasSettlingPayment: boolean,
-): AdminOrderDetail {
-  const alreadyRefunded = rel.refunds.some((r) => r.key === `admin_order:${header.id}`);
-  const refundPreview = computeAdminRefundPreview({
-    orderStatus: header.status as OrderStatus,
-    currency: header.currency as Currency,
-    hasSettlingPayment,
-    alreadyRefunded,
-    tickets: rel.tickets,
-    addOns: rel.addOns,
-  });
+  actorIsDemo: boolean,
+): AdminOrderDetail & { demoProtected: boolean } {
+  const demoProtected = actorIsDemo && !header.isDemo;
+  const refundPreview = buildOrderPreview(header, rel, hasSettlingPayment, actorIsDemo);
   const timeline = buildOrderTimeline({
     orderCode: header.code,
     orderCreatedAt: header.createdAt,
@@ -49,31 +66,20 @@ function assembleOrderDetail(
     refunds: rel.refunds,
   });
   return {
-    id: header.id,
-    code: header.code,
-    status: header.status as OrderStatus,
-    currency: header.currency as Currency,
-    totalMinor: header.totalMinor,
-    addOnsMinor: header.addOnsMinor,
-    taxRateBps: header.taxRateBps,
-    locale: header.locale,
-    expiresAt: header.expiresAt,
-    extensions: header.extensions,
-    createdAt: header.createdAt,
-    buyer: { id: header.buyerId ?? null, name: header.buyerName ?? null, email: header.buyerEmail ?? null },
-    raceDay: {
-      id: header.raceDayId,
-      slug: header.raceDaySlug,
-      onDate: header.onDate,
-      firstRaceAt: header.firstRaceAt,
-      status: header.raceDayStatus,
-      venueNameEn: header.venueNameEn,
-      venueNameJa: header.venueNameJa,
-      venueTimezone: header.venueTimezone,
+    id: header.id, code: header.code, status: header.status as OrderStatus,
+    currency: header.currency as Currency, totalMinor: header.totalMinor, addOnsMinor: header.addOnsMinor,
+    taxRateBps: header.taxRateBps, locale: header.locale, expiresAt: header.expiresAt,
+    extensions: header.extensions, createdAt: header.createdAt,
+    buyer: {
+      id: header.buyerId ?? null, name: header.buyerName ?? null,
+      email: maskEmailForDemoAdmin(header.buyerEmail ?? null, Boolean(header.buyerIsDemo), actorIsDemo),
     },
-    ...rel,
-    timeline,
-    refundPreview,
+    raceDay: {
+      id: header.raceDayId, slug: header.raceDaySlug, onDate: header.onDate,
+      firstRaceAt: header.firstRaceAt, status: header.raceDayStatus, venueNameEn: header.venueNameEn,
+      venueNameJa: header.venueNameJa, venueTimezone: header.venueTimezone,
+    },
+    ...rel, timeline, refundPreview, demoProtected,
   };
 }
 
@@ -81,7 +87,7 @@ export async function getAdminOrderDetail(
   db: Db,
   actor: Viewer | null,
   code: string,
-): Promise<Result<AdminOrderDetail | null, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
+): Promise<Result<(AdminOrderDetail & { demoProtected: boolean }) | null, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
 
@@ -116,6 +122,7 @@ export async function getAdminOrderDetail(
         checkIns: checkInRows,
       },
       settling !== null,
+      auth.value.isDemo === true,
     ),
   };
 }

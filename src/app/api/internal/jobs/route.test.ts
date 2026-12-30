@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { orders, payments, raceDays, refunds, seatClaims, seats, stands, tickets, users, venues } from '@/db/schema';
+import { orders, payments, raceDays, rateLimits, refunds, seatClaims, seats, stands, tickets, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import type { OutboxHandlers } from '@/modules/outbox';
@@ -88,5 +88,21 @@ describe('POST /api/internal/jobs reconciliation', () => {
     expect(await second.json()).toMatchObject({ expiredOrders: 0, cancelledRaceDays: 0 });
     expect(await db.select().from(refunds)).toHaveLength(1);
     expect((await db.select().from(orders).where(eq(orders.id, order1Id)))[0]?.status).toBe('refunded');
+  });
+
+  it('prunes stale rate_limits rows older than 24h during job runs (OP-6)', async () => {
+    const oldMs = Date.now() - 25 * 3_600_000;
+    const recentMs = Date.now() - 60_000;
+    await db.insert(rateLimits).values([
+      { id: 'rl-old', key: 'email-rl:old', count: 3, lastRequest: oldMs },
+      { id: 'rl-new', key: 'email-rl:new', count: 1, lastRequest: recentMs },
+    ]);
+    const res = await handleJobsRequest(
+      new Request('http://localhost/api/internal/jobs', { method: 'POST', headers: { authorization: `Bearer ${JOBS_SECRET}` } }),
+      { db, secret: JOBS_SECRET, jobsDeps: { handlers: noopHandlers() } },
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ cleanedRateLimits: 1 });
+    expect((await db.select({ id: rateLimits.id }).from(rateLimits)).map((r) => r.id)).toEqual(['rl-new']);
   });
 });

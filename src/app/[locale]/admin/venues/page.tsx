@@ -11,7 +11,8 @@ import { AdminPagination } from '@/ui/admin/admin-pagination';
 import { VenuesList } from '@/ui/admin/content/content-lists';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { buttonClasses } from '@/ui/button';
-import { buildAdminMetadata, firstParam, parsePageParam, requireAdminPage } from '../admin-page-data';
+import { DemoReadOnlyNotice } from '@/ui/demo';
+import { buildAdminMetadata, firstParam, isDemoAdminViewer, parsePageParam, requireAdminPage } from '../admin-page-data';
 
 const COUNTRIES = new Set<string>(['US', 'JP']);
 const STATUSES = new Set<string>(['active', 'seasonal', 'suspended', 'closed']);
@@ -41,6 +42,7 @@ export default async function AdminVenuesPage({
 
   const res = await listAdminVenues(db(), viewer, { q, country, status, page });
   if (!res.ok) notFound();
+  const readOnly = isDemoAdminViewer(viewer);
   const t = await getTranslations({ locale, namespace: 'admin.content' });
 
   return (
@@ -48,11 +50,17 @@ export default async function AdminVenuesPage({
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">{t('venuesPage.heading')}</h1>
-          <p className="rr-prose text-base text-muted">{t('venuesPage.intro')}</p>
+          <p className="rr-prose text-base text-muted">{readOnly ? t('demoReadOnlyIntro') : t('venuesPage.intro')}</p>
         </div>
-        <Link href="/admin/venues/new" className={buttonClasses('primary')}>{t('addVenueLink')}</Link>
+        {readOnly ? null : (
+          <Link href="/admin/venues/new" className={buttonClasses('primary')}>{t('addVenueLink')}</Link>
+        )}
       </header>
-      <ImpactNotice what={t('venuesPage.impactWhat')} who={t('venuesPage.impactWho')} orders={t('venuesPage.impactOrders')} />
+      {readOnly ? (
+        <DemoReadOnlyNotice locale={locale} scope="catalog" />
+      ) : (
+        <ImpactNotice what={t('venuesPage.impactWhat')} who={t('venuesPage.impactWho')} orders={t('venuesPage.impactOrders')} />
+      )}
       <AdminFilterForm
         action="/admin/venues"
         submitLabel={t('filterButton')}
@@ -64,7 +72,7 @@ export default async function AdminVenuesPage({
         ]}
       />
       <p className="text-base text-muted tabular-nums">{t('totalCount', { count: res.value.total })}</p>
-      <VenuesList items={res.value.items} />
+      <VenuesList items={res.value.items} readOnly={readOnly} />
       <AdminPagination pathname="/admin/venues" page={res.value.page} pages={res.value.pages} searchParams={query} />
     </div>
   );

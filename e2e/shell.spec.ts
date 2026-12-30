@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const viewports = [320, 360, 768, 1024, 1200, 1280, 1440] as const;
 
-async function assertNoHeaderOverlap(page: import('@playwright/test').Page) {
+async function assertNoHeaderOverlap(page: Page) {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBe(true);
@@ -40,17 +40,23 @@ test('menu tiếng Nhật và tiếng Việt không đè nhau ở 1024px đến 
   }
 });
 
+/** The server never sees the hash, so only the page's scripts can carry it over. */
+async function openLanguageMenu(page: Page, name: string): Promise<void> {
+  await page.waitForFunction(() => document.documentElement.dataset.motionReady === '1');
+  await page.getByRole('banner').getByRole('button', { name }).click();
+}
+
 test('đổi ngôn ngữ giữ trang, tham số và hash cho cả 3 ngôn ngữ', async ({ page }) => {
   await page.goto('/missing?country=JP#section');
-  await page.getByRole('banner').getByRole('button', { name: 'Language: English, EN' }).click();
+  await openLanguageMenu(page, 'Language: English, EN');
   await page.getByRole('link', { name: '日本語' }).click();
   await expect(page).toHaveURL('/ja/missing?country=JP#section');
 
-  await page.getByRole('banner').getByRole('button', { name: '表示言語：日本語' }).click();
+  await openLanguageMenu(page, '表示言語：日本語');
   await page.getByRole('link', { name: 'Tiếng Việt' }).click();
   await expect(page).toHaveURL('/vi/missing?country=JP#section');
 
-  await page.getByRole('banner').getByRole('button', { name: 'Ngôn ngữ: Tiếng Việt, VI' }).click();
+  await openLanguageMenu(page, 'Ngôn ngữ: Tiếng Việt, VI');
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL('/missing?country=JP#section');
 });

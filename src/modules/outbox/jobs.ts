@@ -3,6 +3,7 @@ import { queryRows, type Db } from '@/db/client';
 import { orders, payments, seatClaims } from '@/db/schema';
 import { enqueue } from './enqueue';
 import { cleanupImportPreviews } from './import-preview-cleanup';
+import { cleanupRateLimits } from './rate-limit-cleanup';
 import { runOutbox } from './run';
 import type { OutboxHandlers, RunJobsResult } from './types';
 
@@ -111,6 +112,7 @@ export interface RunJobsDeps {
 export async function runJobs(db: Db, deps: RunJobsDeps): Promise<RunJobsResult> {
   const expiredOrders = await expirePendingOrders(db);
   const cleanedImportPreviews = await cleanupImportPreviews(db);
+  const cleanedRateLimits = await cleanupRateLimits(db);
   let cancelledRaceDays = 0;
   if (deps.cancelRaceDay) {
     const raceDayIds = await findCancelledRaceDaysNeedingRefund(db);
@@ -127,5 +129,5 @@ export async function runJobs(db: Db, deps: RunJobsDeps): Promise<RunJobsResult>
     limit: deps.limit ?? 50,
     secretsToRedact: deps.secretsToRedact,
   });
-  return { expiredOrders, cancelledRaceDays, cleanedImportPreviews, outbox: outboxResult };
+  return { expiredOrders, cancelledRaceDays, cleanedImportPreviews, cleanedRateLimits, outbox: outboxResult };
 }

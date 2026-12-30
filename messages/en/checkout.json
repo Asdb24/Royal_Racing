@@ -78,6 +78,7 @@
       "TOO_MANY_REQUESTS": "Too many payment attempts in one minute. Wait a moment and try again.",
       "INVALID_INPUT": "One of the quantities or fields was invalid. Review your selections and try again.",
       "EXTEND_FAILED": "Could not extend the hold. It may have expired or reached the maximum extensions.",
+      "DEMO_RESET_IN_PROGRESS": "The nightly demo reset is running right now. Wait a minute and try again.",
       "GENERIC": "Something went wrong while starting payment. Your typed details are still here."
     }
   }

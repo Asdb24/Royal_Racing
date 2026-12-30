@@ -4,10 +4,12 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { localizedPath } from '@/i18n/paths';
 import { routing } from '@/i18n/routing';
+import { DemoResetNotice } from '@/ui/demo';
 import { PageTransition } from '@/ui/page-transition';
 import { SimulatorGateway } from '@/ui/pay/simulator-gateway';
 import { buildSignInRedirect } from '../../../(account)/_actions/next-target';
 import { getCurrentViewer } from '../../../(account)/account-page-data';
+import { shouldShowDemoResetNotice } from '../../../demo/should-show-reset-notice';
 import { loadSimulatorSession } from './simulator-data';
 
 export const dynamic = 'force-dynamic';
@@ -59,6 +61,13 @@ export default async function SimulatorPage({
 
   const session = await loadSimulatorSession(viewer.id, decodedRef);
   if (!session) {
+    if (await shouldShowDemoResetNotice(viewer, 'simulator', decodedRef)) {
+      return (
+        <PageTransition>
+          <DemoResetNotice locale={locale} />
+        </PageTransition>
+      );
+    }
     notFound();
   }
 

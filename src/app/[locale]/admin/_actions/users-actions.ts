@@ -2,9 +2,11 @@
 
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
+import { requireActor } from '@/modules/access';
 import { changeRole, checkRoleChange, readUserRole, type ChangeRoleError } from '@/modules/admin';
+import { checkDemoAdminAction } from '@/modules/demo';
 import type { Role } from '@/modules/identity';
-import { adminAuthError, revalidateAdminPaths } from './form-support';
+import { adminAuthError, isAdminAuthError, revalidateAdminPaths } from './form-support';
 import {
   makeAdminError,
   makeAdminSuccess,
@@ -36,9 +38,15 @@ export async function changeUserRoleAction(
   const confirmed = readAdminFormString(formData, 'confirmAdminChange').trim() === rawRole;
   const expectedRole = isRole(rawExpected) ? rawExpected : undefined;
 
-  const refuse = async (error: ChangeRoleError): Promise<AdminActionState> => {
+  const auth = await requireActor(db(), viewer, 'admin');
+  if (!auth.ok) return adminAuthError(prev, auth.error, tShared, { userId, role: rawRole });
+  if (checkDemoAdminAction(auth.value, 'changeUserRoleAction') !== 'ALLOW') {
+    return adminAuthError(prev, 'DEMO_READ_ONLY', tShared, { userId, role: rawRole });
+  }
+
+  const refuse = async (error: ChangeRoleError | 'DEMO_READ_ONLY'): Promise<AdminActionState> => {
     const values = { userId, role: rawRole };
-    if (error === 'UNAUTHENTICATED' || error === 'FORBIDDEN') {
+    if (isAdminAuthError(error)) {
       return adminAuthError(prev, error, tShared, values);
     }
     const stale = error === 'ROLE_CHANGED';

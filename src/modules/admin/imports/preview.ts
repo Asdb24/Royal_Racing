@@ -5,6 +5,7 @@ import { ImporterValidationError } from '@/importer/errors';
 import { runImportDryRunInTx } from '@/importer/orchestrate';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
+import { requireAdminFor } from '../demo-guard';
 import { getDatasetMeta, isImportDatasetType, resolveDatasetFilename } from './datasets';
 import { parseCsvUploadBytes } from './parse-upload';
 import { createPreviewToken, isPreviewToken } from './preview-token';
@@ -180,7 +181,7 @@ export async function previewCsvImport(
     overwriteAdminEdits?: boolean;
   },
 ): Promise<Result<ImportPreviewResult, PreviewCsvImportError>> {
-  const auth = await requireActor(db, actor, 'admin');
+  const auth = await requireAdminFor(db, actor, 'previewImportAction');
   if (!auth.ok) return auth;
   if (!isImportDatasetType(input.datasetType)) return { ok: false, error: 'INVALID_DATASET' };
 

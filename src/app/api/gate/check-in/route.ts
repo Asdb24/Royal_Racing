@@ -15,6 +15,7 @@ const BEFORE_FIRST_SCAN: GateActionState = {
 /** Compares the page's own address with the one this request was sent to, as seen in front of any proxy. */
 function isSameOrigin(request: Request): boolean {
   const firstOf = (name: string) => request.headers.get(name)?.split(',')[0]?.trim() || null;
+  if (request.headers.get('sec-fetch-site') === 'cross-site') return false;
   const host = firstOf('x-forwarded-host') ?? request.headers.get('host');
   try {
     const origin = new URL(request.headers.get('origin') ?? '');
@@ -36,10 +37,13 @@ function refuse(error: 'FORBIDDEN' | 'TOO_LARGE' | 'BAD_REQUEST', status: number
  */
 export async function POST(request: Request): Promise<NextResponse> {
   if (!isSameOrigin(request)) return refuse('FORBIDDEN', 403);
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/x-www-form-urlencoded')) {
+  const mediaType = request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
+  if (mediaType !== 'application/x-www-form-urlencoded') {
     return refuse('BAD_REQUEST', 400);
   }
-  const body = await readBodyWithLimit(request, MAX_BODY_BYTES);
+  // A phone that loses its signal half way ends the body early.
+  const body = await readBodyWithLimit(request, MAX_BODY_BYTES).catch(() => undefined);
+  if (body === undefined) return refuse('BAD_REQUEST', 400);
   if (body === null) return refuse('TOO_LARGE', 413);
   const form = new FormData();
   for (const [key, value] of new URLSearchParams(body)) form.append(key, value);

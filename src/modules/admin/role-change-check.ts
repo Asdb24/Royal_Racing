@@ -2,6 +2,7 @@ import { and, eq, ne, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { users } from '@/db/schema';
 import { requireActor } from '@/modules/access';
+import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Role, Viewer } from '@/modules/identity';
 import type { ChangeRoleError } from './types';
 
@@ -16,6 +17,9 @@ export async function checkRoleChange(
 ): Promise<Result<{ isSelf: boolean }, ChangeRoleError>> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
+  if (checkDemoAdminAction(auth.value, 'changeUserRoleAction') !== 'ALLOW') {
+    return { ok: false, error: 'DEMO_READ_ONLY' };
+  }
 
   const [target] = await db
     .select({ role: users.role, emailVerified: users.emailVerified })
@@ -31,7 +35,12 @@ export async function checkRoleChange(
       .select({ count: sql<number>`count(*)::int` })
       .from(users)
       .where(
-        and(eq(users.role, 'admin'), eq(users.emailVerified, true), ne(users.id, input.userId)),
+        and(
+          eq(users.role, 'admin'),
+          eq(users.emailVerified, true),
+          eq(users.isDemo, false),
+          ne(users.id, input.userId),
+        ),
       );
     if (Number(others?.count ?? 0) === 0) return { ok: false, error: 'LAST_ADMIN' };
   }

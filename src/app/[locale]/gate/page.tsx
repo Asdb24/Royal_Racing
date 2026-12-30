@@ -69,6 +69,7 @@ export default async function GatePage({
       selectedGate={gateName}
       closedWarning={closedWarning}
       invalidGateWarning={invalidGateWarning}
+      isDemo={viewer.isDemo}
     />
   );
 }

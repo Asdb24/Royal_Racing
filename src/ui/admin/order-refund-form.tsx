@@ -12,7 +12,13 @@ import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
 import { AdminSubmitButton } from './admin-submit-button';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
-export function OrderRefundForm({ order }: { order: AdminOrderDetail }) {
+export function OrderRefundForm({
+  order,
+  demoProtected = false,
+}: {
+  order: AdminOrderDetail;
+  demoProtected?: boolean;
+}) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.orderDetail');
   const tShared = useTranslations('admin.shared');
@@ -44,7 +50,11 @@ export function OrderRefundForm({ order }: { order: AdminOrderDetail }) {
       />
       <FormStatusBanner message={state.status === 'success' ? state.message : undefined} />
 
-      {preview.alreadyRefunded || !preview.canRefund ? (
+      {demoProtected ? (
+        <p className="rounded-[6px] border border-field bg-mist p-4 text-base text-ink">
+          {t('refundDemoProtected')}
+        </p>
+      ) : preview.alreadyRefunded || !preview.canRefund ? (
         <p className="rounded-[6px] border border-rule bg-surface p-4 text-base text-muted">
           {preview.alreadyRefunded ? t('refundAlreadyDone') : t('refundUnavailable')}
         </p>

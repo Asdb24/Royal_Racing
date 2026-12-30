@@ -6,10 +6,11 @@ import { redirect } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
-import { env } from '@/env';
+import { env, isDemoMode } from '@/env';
 import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
 import { extendHold, getLimits } from '@/modules/booking';
+import { isDemoResetInProgress } from '@/modules/demo';
 import { getViewer } from '@/modules/identity';
 import {
   buildPaymentGateways,
@@ -79,7 +80,7 @@ function buildBillingFieldErrors(
 }
 
 function buildErrorState(
-  errorCode: CheckoutError | 'INVALID_INPUT',
+  errorCode: CheckoutError | 'INVALID_INPUT' | 'DEMO_RESET_IN_PROGRESS',
   message: string,
   values: CheckoutFormValues,
   fieldErrors: Record<string, string> = {},
@@ -124,6 +125,10 @@ export async function submitCheckoutAction(
     !isValidOrderCode
   ) {
     return buildErrorState('INVALID_INPUT', t('INVALID_INPUT'), form.values);
+  }
+
+  if (isDemoMode() && viewer.isDemo && (await isDemoResetInProgress(db()))) {
+    return buildErrorState('DEMO_RESET_IN_PROGRESS', t('DEMO_RESET_IN_PROGRESS'), form.values);
   }
 
   const returnUrl = `${env().SITE_URL}${localizedPath(form.locale, `/orders/${form.orderCode}`)}?returning=1`;

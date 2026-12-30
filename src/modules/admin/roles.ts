@@ -1,6 +1,7 @@
 import { and, asc, eq, or, sql, type SQL } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { users } from '@/db/schema';
+import { checkDemoAdminAction, maskEmailForDemoAdmin } from '@/modules/demo';
 import { escapeLikePattern } from '@/modules/race-days';
 import type { Locale, Result, Role, Viewer } from '@/modules/identity';
 import { requireActor, verifyActorRow } from '@/modules/access';
@@ -27,6 +28,7 @@ interface LockedUserRow {
   role: Role;
   locale: Locale;
   created_at: Date | string;
+  is_demo?: boolean;
 }
 
 function toSummary(row: LockedUserRow): AdminUserSummary {
@@ -41,7 +43,7 @@ function toSummary(row: LockedUserRow): AdminUserSummary {
   };
 }
 
-function buildUserFilter(filter: { q?: string; role?: Role }): SQL | undefined {
+function buildUserFilter(filter: { q?: string; role?: Role }, actorIsDemo: boolean): SQL | undefined {
   const conditions: SQL[] = [];
   if (filter.role && VALID_ROLES.has(filter.role)) {
     conditions.push(eq(users.role, filter.role));
@@ -49,12 +51,10 @@ function buildUserFilter(filter: { q?: string; role?: Role }): SQL | undefined {
   const q = filter.q?.trim() ?? '';
   if (q.length > 0) {
     const pattern = `%${escapeLikePattern(q)}%`;
-    conditions.push(
-      or(
-        sql`${users.name} ILIKE ${pattern} ESCAPE '\\'`,
-        sql`${users.email} ILIKE ${pattern} ESCAPE '\\'`,
-      )!,
-    );
+    const emailCond = actorIsDemo
+      ? and(eq(users.isDemo, true), sql`${users.email} ILIKE ${pattern} ESCAPE '\\'`)!
+      : sql`${users.email} ILIKE ${pattern} ESCAPE '\\'`;
+    conditions.push(or(sql`${users.name} ILIKE ${pattern} ESCAPE '\\'`, emailCond)!);
   }
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
@@ -66,8 +66,9 @@ export async function listAdminUsers(
 ): Promise<Result<AdminUserListResult, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
+  const actorIsDemo = auth.value.isDemo === true;
 
-  const whereClause = buildUserFilter(filter);
+  const whereClause = buildUserFilter(filter, actorIsDemo);
   const [counts] = await db
     .select({
       total: sql<number>`count(*)::int`,
@@ -77,7 +78,7 @@ export async function listAdminUsers(
   const [adminRow] = await db
     .select({ total: sql<number>`count(*)::int` })
     .from(users)
-    .where(and(eq(users.role, 'admin'), eq(users.emailVerified, true)));
+    .where(and(eq(users.role, 'admin'), eq(users.emailVerified, true), eq(users.isDemo, false)));
 
   const total = Number(counts?.total ?? 0);
   const adminCount = Number(adminRow?.total ?? 0);
@@ -89,25 +90,20 @@ export async function listAdminUsers(
   const rawPage = filter.page ?? 1;
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
 
-  const items = await db
+  const rawItems = await db
     .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-      emailVerified: users.emailVerified,
-      role: users.role,
-      locale: users.locale,
-      createdAt: users.createdAt,
+      id: users.id, name: users.name, email: users.email, emailVerified: users.emailVerified,
+      role: users.role, locale: users.locale, createdAt: users.createdAt, isDemo: users.isDemo,
     })
     .from(users)
     .where(whereClause)
-    .orderBy(
-      sql`CASE ${users.role} WHEN 'admin' THEN 1 WHEN 'gate' THEN 2 ELSE 3 END`,
-      asc(users.createdAt),
-      asc(users.id),
-    )
+    .orderBy(sql`CASE ${users.role} WHEN 'admin' THEN 1 WHEN 'gate' THEN 2 ELSE 3 END`, asc(users.createdAt), asc(users.id))
     .limit(USERS_PAGE_SIZE)
     .offset((page - 1) * USERS_PAGE_SIZE);
+  const items = rawItems.map(({ isDemo, ...rest }) => ({
+    ...rest,
+    email: maskEmailForDemoAdmin(rest.email, isDemo, actorIsDemo) ?? '',
+  }));
 
   return { ok: true, value: { items, total, page, pages, adminCount } };
 }
@@ -115,7 +111,7 @@ export async function listAdminUsers(
 async function ensureCanDemoteAdmin(tdb: Db, targetId: string): Promise<void> {
   const [otherAdmins] = await queryRows<{ c: number }>(
     tdb,
-    sql`SELECT count(*)::int AS c FROM users WHERE role = 'admin' AND email_verified = true AND id <> ${targetId}`,
+    sql`SELECT count(*)::int AS c FROM users WHERE role = 'admin' AND email_verified = true AND is_demo = false AND id <> ${targetId}`,
   );
   if (Number(otherAdmins?.c ?? 0) === 0) {
     throw new RoleRollbackError('LAST_ADMIN');
@@ -124,16 +120,7 @@ async function ensureCanDemoteAdmin(tdb: Db, targetId: string): Promise<void> {
 
 function verifyLockedActor(row: LockedUserRow | undefined) {
   return verifyActorRow(
-    row
-      ? {
-          id: row.id,
-          name: row.name,
-          email: row.email,
-          emailVerified: row.email_verified,
-          role: row.role,
-          locale: row.locale,
-        }
-      : undefined,
+    row ? { id: row.id, name: row.name, email: row.email, emailVerified: row.email_verified, role: row.role, locale: row.locale, isDemo: Boolean(row.is_demo) } : undefined,
     ['admin'],
   );
 }
@@ -151,7 +138,7 @@ async function runChangeRoleTx(
   const locked = await queryRows<LockedUserRow>(
     tdb,
     sql`
-      SELECT id, name, email, email_verified, role, locale, created_at
+      SELECT id, name, email, email_verified, role, locale, created_at, is_demo
       FROM users WHERE id IN (${idList}) ORDER BY id FOR UPDATE
     `,
   );
@@ -159,6 +146,9 @@ async function runChangeRoleTx(
   const byId = new Map(locked.map((row) => [row.id, row]));
   const auth = verifyLockedActor(byId.get(actor.id));
   if (!auth.ok) throw new RoleRollbackError(auth.error);
+  if (checkDemoAdminAction(auth.value, 'changeUserRoleAction') !== 'ALLOW') {
+    throw new RoleRollbackError('DEMO_READ_ONLY');
+  }
   if (!VALID_ROLES.has(input.role)) throw new RoleRollbackError('INVALID_ROLE');
 
   const target = byId.get(input.userId);
@@ -201,6 +191,9 @@ export async function changeRole(
 ): Promise<Result<AdminUserSummary, ChangeRoleError>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
+  if (checkDemoAdminAction(preAuth.value, 'changeUserRoleAction') !== 'ALLOW') {
+    return { ok: false, error: 'DEMO_READ_ONLY' };
+  }
 
   try {
     const updated = await db.transaction((tx) =>

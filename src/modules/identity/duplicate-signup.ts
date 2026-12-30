@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { users } from '@/db/schema';
 import { localizedPath } from '@/i18n/paths';
+import { logEvent } from '@/lib/logger';
 import { duplicateSignUpMail, type Mailer, type MailLocale } from '@/modules/mail';
 import { consumeQuota } from './rate-limit';
 
@@ -89,7 +90,9 @@ export async function sendDuplicateSignUpNotice(
   const work = Promise.resolve()
     .then(() => deps.mailer.send({ to: input.email, ...content }))
     .catch((err: unknown) => {
-      console.error('Failed to send duplicate sign-up email:', err instanceof Error ? err.message : err);
+      logEvent('error', 'auth.duplicate_signup_mail_failed', {
+        errorName: err instanceof Error ? err.name : 'UnknownError',
+      });
     });
   deps.background(work);
   return true;

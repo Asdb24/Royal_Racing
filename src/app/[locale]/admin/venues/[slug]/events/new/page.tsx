@@ -7,8 +7,9 @@ import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { getAdminVenue } from '@/modules/admin';
 import { VenueEventForm } from '@/ui/admin/content/venue-event-form';
+import { DemoReadOnlyNotice } from '@/ui/demo';
 import { resolveProperName } from '@/ui/proper-name';
-import { buildAdminMetadata, requireAdminPage } from '../../../../admin-page-data';
+import { buildAdminMetadata, isDemoAdminViewer, requireAdminPage } from '../../../../admin-page-data';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -20,6 +21,7 @@ export default async function AdminVenueEventNewPage({ params }: { params: Promi
   const { locale: rawLocale, slug } = await params;
   const locale = hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
   const viewer = await requireAdminPage();
+  const readOnly = isDemoAdminViewer(viewer);
   const res = await getAdminVenue(db(), viewer, slug);
   if (!res.ok || !res.value) notFound();
   const t = await getTranslations({ locale, namespace: 'admin.content' });
@@ -32,9 +34,10 @@ export default async function AdminVenueEventNewPage({ params }: { params: Promi
           {t('backToVenue', { venue: venueName })}
         </Link>
         <h1 tabIndex={-1} className="text-[clamp(2rem,4vw,2.75rem)] font-semibold text-ink">{t('eventsNew.heading')}</h1>
-        <p className="rr-prose text-base text-muted">{t('eventsNew.intro')}</p>
+        <p className="rr-prose text-base text-muted">{readOnly ? t('demoReadOnlyIntro') : t('eventsNew.intro')}</p>
       </header>
-      <VenueEventForm venueSlug={res.value.slug} />
+      {readOnly ? <DemoReadOnlyNotice locale={locale} scope="catalog" /> : null}
+      <VenueEventForm venueSlug={res.value.slug} readOnly={readOnly} />
     </div>
   );
 }

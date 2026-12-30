@@ -20,6 +20,7 @@ import {
 } from '@/ui/admin/order-detail-sections';
 import { OrderRefundForm } from '@/ui/admin/order-refund-form';
 import { OrderTimeline } from '@/ui/admin/order-timeline';
+import { DemoReadOnlyNotice } from '@/ui/demo';
 import { buildAdminMetadata, requireAdminPage } from '../../admin-page-data';
 
 export async function generateMetadata({
@@ -96,17 +97,21 @@ export default async function AdminOrderDetailPage({
         </p>
       </header>
 
+      {order.demoProtected ? (
+        <DemoReadOnlyNotice locale={locale} scope="order" />
+      ) : null}
+
       <section aria-labelledby="order-refund-heading" className="flex flex-col gap-4 border-t border-rule pt-6">
         <h2 id="order-refund-heading" className="text-[1.4rem] font-semibold text-ink">
           {t('refundHeading')}
         </h2>
-        <OrderRefundForm order={order} />
+        <OrderRefundForm order={order} demoProtected={order.demoProtected} />
       </section>
 
       <OrderTicketsSection order={order} />
       <OrderAddOnsSection order={order} />
-      <OrderInvoicesSection order={order} />
-      <OrderRefundsSection order={order} />
+      <OrderInvoicesSection order={order} demoProtected={order.demoProtected} />
+      <OrderRefundsSection order={order} demoProtected={order.demoProtected} />
 
       <section aria-labelledby="order-timeline-heading" className="flex flex-col gap-4 border-t border-rule pt-6">
         <h2 id="order-timeline-heading" className="text-[1.4rem] font-semibold text-ink">

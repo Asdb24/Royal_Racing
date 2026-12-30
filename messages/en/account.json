@@ -104,6 +104,7 @@
       "metaDescription": "Manage your name, email language, password, devices, and account.",
       "heading": "My account",
       "intro": "Update your details, manage signed-in devices, or delete your account.",
+      "introDemo": "Update your display name or email language for this demo session.",
       "signOut": "Sign out",
       "ticketsLink": "My tickets",
       "ticketsIntro": "View your QR passes, calendar downloads, cancellations, and invoices.",

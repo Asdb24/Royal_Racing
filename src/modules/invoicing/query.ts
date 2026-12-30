@@ -6,6 +6,7 @@ import { INVOICE_NUMBER_PATTERN, type Invoice } from './snapshot';
 export interface InvoiceViewer {
   id: string;
   role: 'customer' | 'gate' | 'admin';
+  isDemo?: boolean;
 }
 
 export async function getInvoiceForViewer(
@@ -22,6 +23,7 @@ export async function getInvoiceForViewer(
       issuedAt: invoices.issuedAt,
       snapshot: invoices.snapshot,
       ownerId: orders.userId,
+      orderIsDemo: orders.isDemo,
     })
     .from(invoices)
     .innerJoin(orders, eq(invoices.orderId, orders.id))
@@ -29,6 +31,9 @@ export async function getInvoiceForViewer(
 
   if (!row) return null;
   if (input.viewer.role !== 'admin' && row.ownerId !== input.viewer.id) {
+    return null;
+  }
+  if (input.viewer.role === 'admin' && input.viewer.isDemo === true && !row.orderIsDemo) {
     return null;
   }
 

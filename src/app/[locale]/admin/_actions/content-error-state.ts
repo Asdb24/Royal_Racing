@@ -1,11 +1,12 @@
 import { formatFieldIssue, formatVenueTransitionIssue } from '@/lib/admin-content-errors';
 import type { ContentMutationError } from '@/modules/admin';
+import { isAdminAuthError } from './form-support';
 import { makeAdminError, type AdminActionState, type AdminFieldError, type StaleValueItem } from './types';
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
 export interface ContentErrorText {
-  shared: (key: 'unauthenticated' | 'unauthorized') => string;
+  shared: (key: 'unauthenticated' | 'unauthorized' | 'demoReadOnly') => string;
   /** Messages of `admin.content`. */
   content: Translate;
 }
@@ -13,7 +14,7 @@ export interface ContentErrorText {
 /** Turns a refused change of a racecourse, event, horse or jockey into what its form shows. */
 export function contentErrorState<T>(
   prev: AdminActionState,
-  error: ContentMutationError<T>,
+  error: ContentMutationError<T> | 'DEMO_READ_ONLY',
   prefix: 'venue' | 'event' | 'horse' | 'jockey',
   values: Record<string, string>,
   text: ContentErrorText,
@@ -28,8 +29,15 @@ export function contentErrorState<T>(
     message,
   });
 
-  if (error === 'UNAUTHENTICATED') return refuse([{ message: shared('unauthenticated') }]);
-  if (error === 'FORBIDDEN') return refuse([{ message: shared('unauthorized') }]);
+  if (isAdminAuthError(error)) {
+    const key =
+      error === 'UNAUTHENTICATED'
+        ? 'unauthenticated'
+        : error === 'DEMO_READ_ONLY'
+          ? 'demoReadOnly'
+          : 'unauthorized';
+    return refuse([{ message: shared(key) }]);
+  }
   if (error === 'NOT_FOUND') return refuse([{ message: content('errors.NOT_FOUND') }]);
   if (error === 'DUPLICATE_SLUG') return refuse([onField('slug', content('errors.DUPLICATE_SLUG'))]);
   if (error === 'DUPLICATE_EVENT') return refuse([onField('title_en', content('errors.DUPLICATE_EVENT'))]);

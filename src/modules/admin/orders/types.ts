@@ -185,7 +185,7 @@ export interface AdminOrderDetail {
 }
 
 export type AdminRefundOrderError =
-  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'NOTE_REQUIRED'
+  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'DEMO_READ_ONLY' | 'NOT_FOUND' | 'NOTE_REQUIRED'
   | 'NOTE_TOO_LONG' | 'ALREADY_REFUNDED' | 'NOT_REFUNDABLE'
   | { code: 'AMOUNT_CHANGED'; latestAmountMinor: number };
 
@@ -244,7 +244,7 @@ export interface CancelRaceDaySnapshot {
 }
 
 export type AdminCancelRaceDayError =
-  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'NOTE_REQUIRED'
+  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'DEMO_READ_ONLY' | 'NOT_FOUND' | 'NOTE_REQUIRED'
   | 'NOTE_TOO_LONG' | 'ALREADY_FINISHED' | 'CONFIRMATION_MISMATCH'
   | { code: 'PREVIEW_CHANGED'; latest: CancelRaceDaySnapshot };
 
@@ -258,5 +258,5 @@ export interface AdminCancelRaceDayResult {
 }
 
 export type AdminRecoveryError =
-  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'NOT_FAILED'
+  | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'DEMO_READ_ONLY' | 'NOT_FOUND' | 'NOT_FAILED'
   | 'NOT_DEAD' | 'REFUND_ALREADY_SUCCEEDED' | 'REFUND_STILL_PENDING' | 'LOOKUP_UNAVAILABLE';

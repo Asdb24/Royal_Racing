@@ -1,3 +1,5 @@
+import { DEFAULT_REFUND_POLICY_VALUES } from '@/lib/baseline-defaults';
+
 const MS_PER_HOUR = 3_600_000;
 const BPS_SCALE = 10_000n;
 
@@ -7,11 +9,7 @@ export type RefundPolicy = {
   partialBps: number;
 };
 
-export const DEFAULT_REFUND_POLICY: RefundPolicy = {
-  fullBeforeHours: 168,
-  partialBeforeHours: 48,
-  partialBps: 5000,
-};
+export const DEFAULT_REFUND_POLICY: RefundPolicy = DEFAULT_REFUND_POLICY_VALUES;
 
 export type RefundQuoteInput = {
   paidMinor: number;

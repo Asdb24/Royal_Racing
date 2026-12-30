@@ -6,6 +6,7 @@ export interface StaffRow {
   id: string;
   email_verified: boolean;
   role: string;
+  is_demo: boolean;
 }
 
 export interface LockedRaceDayRow {
@@ -36,6 +37,7 @@ export interface LockedTicketRow {
   stand_kind: 'reserved' | 'general';
   row: string;
   number: number;
+  order_is_demo: boolean;
 }
 
 export interface CheckInScanRow {
@@ -52,7 +54,7 @@ export interface CheckInScanRow {
 export async function readStaffRow(db: Db, staffId: string): Promise<StaffRow | undefined> {
   const rows = await queryRows<StaffRow>(
     db,
-    sql`SELECT id, email_verified, role FROM users WHERE id = ${staffId}`,
+    sql`SELECT id, email_verified, role, is_demo FROM users WHERE id = ${staffId}`,
   );
   return rows[0];
 }
@@ -85,7 +87,7 @@ export async function lockUsers(tdb: Db, ids: string[]): Promise<Map<string, Sta
   const idList = sql.join(uniqueSorted.map((id) => sql`${id}::text`), sql`, `);
   const rows = await queryRows<StaffRow>(
     tdb,
-    sql`SELECT id, email_verified, role FROM users WHERE id IN (${idList}) ORDER BY id FOR SHARE`,
+    sql`SELECT id, email_verified, role, is_demo FROM users WHERE id IN (${idList}) ORDER BY id FOR SHARE`,
   );
   return new Map(rows.map((row) => [row.id, row]));
 }
@@ -103,8 +105,10 @@ export async function lockAndLoadTicket(
         rd.slug AS race_day_slug, rd.on_date,
         v.name_en AS venue_name_en, v.name_ja AS venue_name_ja,
         st.code AS stand_code, st.kind AS stand_kind,
-        s.row, s.number
+        s.row, s.number,
+        o.is_demo AS order_is_demo
       FROM tickets t
+      JOIN orders o ON o.id = t.order_id
       JOIN order_items oi ON oi.id = t.order_item_id
       JOIN stands st ON st.id = oi.stand_id
       JOIN seats s ON s.id = t.seat_id

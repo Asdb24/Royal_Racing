@@ -17,6 +17,8 @@
       "change": "Change shift",
       "emptyTitle": "No gates are open right now",
       "emptyBody": "Ask an administrator to open a race day gate before admitting guests.",
+      "emptyDemoBody": "In this demo you can open one yourself. Enter as admin, choose a race day, then use “Open check-in gate”. Come back to the demo page to work at the gate.",
+      "emptyDemoLink": "Enter as admin to open a gate",
       "closedWarning": "This race day gate is not open. Select an open race day to continue."
     },
     "stats": {

@@ -9,6 +9,9 @@ services:
       - "127.0.0.1:${PG_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U royal -d royal"]
       interval: 2s
@@ -19,9 +22,13 @@ services:
     build:
       context: .
       target: build
+    user: "node"
     command: ["sh", "-c", "npm run db:setup"]
     environment:
-      DATABASE_URL: postgres://royal:royal@db:5432/royal
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgres://royal:royal@db:5432/royal}
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       db:
         condition: service_healthy
@@ -32,22 +39,44 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
 
   app:
     build: .
+    user: "node"
     ports:
       - "127.0.0.1:3000:3000"
     environment:
-      DATABASE_URL: postgres://royal:royal@db:5432/royal
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgres://royal:royal@db:5432/royal}
       SITE_URL: ${SITE_URL:-http://localhost:3000}
+      DEMO_MODE: ${DEMO_MODE:-false}
       AUTH_SECRET: ${AUTH_SECRET:?Run "npm run setup:env" to create .env with a random AUTH_SECRET}
       TICKET_SECRET: ${TICKET_SECRET:?Run "npm run setup:env" to create .env with a random TICKET_SECRET}
       PAYMENT_SIMULATOR_SECRET: ${PAYMENT_SIMULATOR_SECRET:?Run "npm run setup:env" to create .env with a random PAYMENT_SIMULATOR_SECRET}
       JOBS_SECRET: ${JOBS_SECRET:?Run "npm run setup:env" to create .env with a random JOBS_SECRET}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
-      SMTP_URL: smtp://mailpit:1025
+      SMTP_URL: ${DOCKER_SMTP_URL:-smtp://mailpit:1025}
       MAIL_FROM: ${MAIL_FROM:-Royal Racing <noreply@royal-racing.example>}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "const p=process.env.PORT||3000;fetch('http://127.0.0.1:'+p+'/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
     depends_on:
       db:
         condition: service_healthy
@@ -55,6 +84,28 @@ services:
         condition: service_started
       setup:
         condition: service_completed_successfully
+
+  jobs:
+    build: .
+    user: "node"
+    command: ["node", "scripts/jobs-scheduler.mjs"]
+    environment:
+      APP_URL: http://app:3000
+      JOBS_SECRET: ${JOBS_SECRET:?Run "npm run setup:env" to create .env with a random JOBS_SECRET}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      JOBS_INTERVAL_SECONDS: ${JOBS_INTERVAL_SECONDS:-60}
+      DEMO_RESET_HOUR_UTC: ${DEMO_RESET_HOUR_UTC:-3}
+    # The image checks a web server on port 3000, and this container runs none.
+    healthcheck:
+      disable: true
+    mem_limit: 128m
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
 
 volumes:
   pgdata: {}

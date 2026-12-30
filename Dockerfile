@@ -21,6 +21,9 @@ ENV PORT=3000
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/scripts/jobs-scheduler.mjs ./scripts/jobs-scheduler.mjs
+COPY --from=build --chown=node:node /app/drizzle/meta/_journal.json ./drizzle/meta/_journal.json
+COPY --from=build --chown=node:node /app/data ./data
 
 USER node
 EXPOSE 3000

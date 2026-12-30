@@ -1,3 +1,4 @@
+export { isSuppressedDemoEmail } from './guard';
 export { createOutboxHandlers, type OutboxHandlerDeps } from './handlers';
 export {
   lateRefundMail,

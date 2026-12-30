@@ -1,6 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { orderItems, orders, settings } from '@/db/schema';
+import { orderItems, orders, settings, users } from '@/db/schema';
 import { generateOrderCode } from './order-code';
 import type { Currency, HeldOrder, HeldOrderItem, HoldError, Locale } from './types';
 
@@ -72,6 +72,10 @@ async function claimOrderSeats(tx: Db, orderId: number, input: PersistHoldInput)
 export async function persistHoldOrder(tx: Db, input: PersistHoldInput): Promise<HeldOrder> {
   const totalMinor = input.items.reduce((sum, item) => sum + item.priceMinor, 0);
   const taxRateBps = await readTaxRateBps(tx, input.currency);
+  const [userRow] = await tx
+    .select({ isDemo: users.isDemo })
+    .from(users)
+    .where(eq(users.id, input.userId));
   const code = generateOrderCode();
   const [order] = await tx
     .insert(orders)
@@ -87,6 +91,7 @@ export async function persistHoldOrder(tx: Db, input: PersistHoldInput): Promise
       locale: input.locale,
       expiresAt: input.expiresAt,
       extensions: 0,
+      isDemo: userRow?.isDemo === true,
       createdAt: input.now,
     })
     .returning({ id: orders.id });

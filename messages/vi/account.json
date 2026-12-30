@@ -104,6 +104,7 @@
       "metaDescription": "Cập nhật tên, ngôn ngữ nhận thư, mật khẩu, thiết bị đăng nhập và xoá tài khoản.",
       "heading": "Tài khoản của tôi",
       "intro": "Cập nhật thông tin, quản lý thiết bị đang đăng nhập hoặc xoá tài khoản.",
+      "introDemo": "Cập nhật tên hiển thị hoặc ngôn ngữ nhận thư cho phiên dùng thử này.",
       "signOut": "Đăng xuất",
       "ticketsLink": "Vé của tôi",
       "ticketsIntro": "Xem vé QR, thêm vào lịch, huỷ vé và tải hoá đơn PDF.",

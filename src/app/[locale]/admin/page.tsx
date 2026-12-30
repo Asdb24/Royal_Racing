@@ -10,7 +10,7 @@ import type { Role } from '@/modules/identity';
 import { AuditList } from '@/ui/admin/audit-list';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { buttonClasses } from '@/ui/button';
-import { buildAdminMetadata, requireAdminPage } from './admin-page-data';
+import { buildAdminMetadata, isDemoAdminViewer, requireAdminPage } from './admin-page-data';
 
 const STATUS_ORDER: readonly RaceDayStatus[] = [
   'draft',
@@ -52,6 +52,7 @@ export default async function AdminOverviewPage({
   ]);
 
   const data = result.value;
+  const readOnly = isDemoAdminViewer(viewer);
 
   return (
     <div className="flex flex-col gap-10">
@@ -112,7 +113,7 @@ export default async function AdminOverviewPage({
           </dl>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link href="/admin/users" className={buttonClasses('quiet')}>
-              {t('openUsers')}
+              {readOnly ? t('openUsersDemo') : t('openUsers')}
             </Link>
           </div>
         </section>
@@ -122,19 +123,19 @@ export default async function AdminOverviewPage({
         <h2 id="overview-content-heading" className="text-[1.4rem] font-semibold text-ink">
           {t('contentHeading')}
         </h2>
-        <p className="mt-1 text-base text-muted">{t('contentIntro')}</p>
+        <p className="mt-1 text-base text-muted">{readOnly ? t('contentIntroDemo') : t('contentIntro')}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/admin/venues" className={buttonClasses('quiet')}>
-            {t('openVenues')}
+            {readOnly ? t('openVenuesDemo') : t('openVenues')}
           </Link>
           <Link href="/admin/horses" className={buttonClasses('quiet')}>
-            {t('openHorses')}
+            {readOnly ? t('openHorsesDemo') : t('openHorses')}
           </Link>
           <Link href="/admin/jockeys" className={buttonClasses('quiet')}>
-            {t('openJockeys')}
+            {readOnly ? t('openJockeysDemo') : t('openJockeys')}
           </Link>
           <Link href="/admin/import" className={buttonClasses('quiet')}>
-            {t('openImport')}
+            {readOnly ? t('openImportDemo') : t('openImport')}
           </Link>
         </div>
       </section>

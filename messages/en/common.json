@@ -21,6 +21,7 @@
     "help": "Help",
     "signIn": "Sign in",
     "account": "Account",
+    "tryDemo": "Try demo",
     "switchToEn": "English",
     "switchToJa": "日本語",
     "switchToVi": "Tiếng Việt"
@@ -191,5 +192,52 @@
       "label": "Source",
       "opensNewTab": "(opens in a new tab)"
     }
+  },
+  "demo": {
+    "metaTitle": "Try demo | Royal Racing",
+    "metaDescription": "Sign in instantly with a demo role to explore Royal Racing. No password required.",
+    "heading": "Try the demo",
+    "intro": "Pick a role to sign in right away. No password is needed, and no real tickets or charges are involved.",
+    "pickerHeading": "Choose a demo role",
+    "compactHeading": "Or try a role immediately",
+    "compactIntro": "One click signs you in without a password.",
+    "realSessionHeading": "You are signed in with your account",
+    "realSessionBody": "Signed in as {name} ({email}). Starting a demo session replaces your current session in this browser with a temporary demo account.",
+    "goToAccountLink": "Go to my account",
+    "confirmReplaceLabel": "Replace my current signed-in session with a demo session",
+    "demoSessionNote": "You are already in a demo session. Picking a role starts a fresh demo session and does not keep any current seat holds or orders.",
+    "roles": {
+      "customer": {
+        "label": "Customer",
+        "description": "Private 24-hour visitor account for holding seats, checkout, QR passes, and invoices.",
+        "cta": "Enter as customer"
+      },
+      "gate": {
+        "label": "Gate staff",
+        "description": "Open the ticket scanner screen and check in tickets for open race days.",
+        "cta": "Enter as gate staff"
+      },
+      "admin": {
+        "label": "Admin",
+        "description": "Manage race days, prices, and booking rules. Racecourses, horses, jockeys, CSV imports, and account roles are view-only, and real customers' emails and orders are protected.",
+        "cta": "Enter as admin"
+      }
+    },
+    "working": "Signing in...",
+    "errorTitle": "Could not start demo session",
+    "errors": {
+      "DEMO_MODE_DISABLED": "Demo mode is turned off on this server.",
+      "INVALID_ROLE": "Choose one of the available demo roles.",
+      "INVALID_ORIGIN": "This request did not come from this site. Reload the page and try again.",
+      "CONFIRM_REPLACE_REQUIRED": "Tick the confirmation box before replacing your current signed-in session.",
+      "RATE_LIMITED": "Too many demo sign-in attempts. Wait a few minutes and try again.",
+      "TOO_MANY_SESSIONS": "The demo is busy right now. Wait a moment and try again.",
+      "TOO_MANY_SESSIONS_FOR_IP": "Too many active demo sessions from this network. Sign out of an open demo tab, reuse an existing session, or try again after older sessions expire."
+    },
+    "accountSessionTitle": "Demo session",
+    "accountSessionBody": "This is a temporary demo account with no password. Password changes, signed-in device management, and account deletion are turned off here.",
+    "resetNoticeHeading": "Demo data was reset",
+    "resetNoticeBody": "The nightly demo reset cleared previous demo orders and holds. Start a new booking from the season calendar.",
+    "resetNoticeCta": "Browse season schedule"
   }
 }

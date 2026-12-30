@@ -37,6 +37,7 @@ it.each([
   ['another site', { origin: 'https://evil.example' }],
   ['a missing origin', {}],
   ['an opaque origin', { origin: 'null' }],
+  ['a cross-site request', { origin: 'https://races.example', 'sec-fetch-site': 'cross-site' }],
 ])('refuses %s before anything is checked', async (_label, headers) => {
   expect((await POST(scan(headers as Record<string, string>))).status).toBe(403);
   expect(checkIn).not.toHaveBeenCalled();
@@ -52,6 +53,16 @@ it.each([
   request.headers.delete('content-length');
   expect((await POST(request)).status).toBe(200);
   expect(checkIn).toHaveBeenCalledOnce();
+});
+
+it('answers a body that breaks off instead of failing', async () => {
+  const stream = new ReadableStream({ start: (controller) => controller.error(new Error('connection lost')) });
+  const request = new Request('http://localhost/api/gate/check-in', {
+    method: 'POST', body: stream, duplex: 'half',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', host: 'races.example', origin: 'https://races.example' },
+  } as RequestInit);
+  expect((await POST(request)).status).toBe(400);
+  expect(checkIn).not.toHaveBeenCalled();
 });
 
 it('refuses a page of the same host that was served without encryption', async () => {

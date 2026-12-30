@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceDayStands } from '@/db/schema';
+import { DEFAULT_RACE_DAY_STATUS } from '@/lib/baseline-defaults';
 import type { RefundPolicy } from '@/modules/tickets';
 import { resolveRaceDayDateStatus, type DateStatus } from './date-status';
 import { loadDefaultRefundPolicy } from './default-refund-policy';
@@ -156,7 +157,7 @@ function buildInsertRaceDayValue(meta: DayMeta, refundPolicy: RefundPolicy) {
     onDate: meta.targetDate,
     firstRaceAt,
     timeEstimated: true,
-    status: 'on_sale' as const,
+    status: DEFAULT_RACE_DAY_STATUS,
     dateStatus: resolveRaceDayDateStatus(['tentative']),
     refundPolicy,
   };

@@ -13,6 +13,7 @@ import {
 import {
   findFailedRefundPage,
   listFailedRefunds,
+  countFailedRefunds,
   listFailedRefundsPage,
   type FailedRefundPageResult,
   type FailedRefundView,
@@ -36,6 +37,7 @@ export {
   dispatchRefundToGateway,
   findFailedRefundPage,
   listFailedRefunds,
+  countFailedRefunds,
   listFailedRefundsPage,
   reconcileCancelledRaceDay,
   retryFailedRefund,

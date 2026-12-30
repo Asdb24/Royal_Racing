@@ -40,6 +40,7 @@ export {
   type StoredInvoice,
 } from './issue';
 export {
+  INVOICE_COUNTER_LOCK_KEY,
   allocateInvoiceNumber,
   formatInvoiceNumber,
   type AllocatedInvoiceNumber,

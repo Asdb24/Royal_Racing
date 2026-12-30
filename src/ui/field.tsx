@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 export function inputClasses(hasError = false): string {
   const base =
-    'min-h-[48px] w-full rounded-[6px] border bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted';
+    'min-h-[48px] w-full rounded-[6px] border bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink disabled:opacity-100';
   if (hasError) {
     return `${base} border-2 border-finish`;
   }

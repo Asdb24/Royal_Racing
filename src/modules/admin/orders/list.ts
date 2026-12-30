@@ -1,5 +1,6 @@
 import { sql, type SQL } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { maskEmailForDemoAdmin } from '@/modules/demo';
 import { escapeLikePattern } from '@/modules/race-days';
 import type { Result, Viewer } from '@/modules/identity';
 import { requireActor } from '@/modules/access';
@@ -27,18 +28,21 @@ export function isExactOrderCode(q: string): boolean {
   return ORDER_CODE_RE.test(q);
 }
 
-function buildSearchCondition(q: string): SQL {
+function buildSearchCondition(q: string, actorIsDemo: boolean): SQL {
   if (ORDER_CODE_RE.test(q)) {
     return sql`o.code = ${q.toUpperCase()}`;
   }
   const pattern = `%${escapeLikePattern(q)}%`;
+  const emailMatch = actorIsDemo
+    ? sql`(u2.is_demo = true AND u2.email ILIKE ${pattern} ESCAPE '\\')`
+    : sql`u2.email ILIKE ${pattern} ESCAPE '\\'`;
   if (q.includes('@')) {
-    return sql`o.user_id IN (SELECT u2.id FROM users u2 WHERE u2.email ILIKE ${pattern} ESCAPE '\\')`;
+    return sql`o.user_id IN (SELECT u2.id FROM users u2 WHERE ${emailMatch})`;
   }
-  return sql`(o.code ILIKE ${pattern} ESCAPE '\\' OR o.user_id IN (SELECT u2.id FROM users u2 WHERE u2.email ILIKE ${pattern} ESCAPE '\\' OR u2.name ILIKE ${pattern} ESCAPE '\\'))`;
+  return sql`(o.code ILIKE ${pattern} ESCAPE '\\' OR o.user_id IN (SELECT u2.id FROM users u2 WHERE ${emailMatch} OR u2.name ILIKE ${pattern} ESCAPE '\\'))`;
 }
 
-function buildWhereSql(filter: AdminOrderFilter): SQL {
+function buildWhereSql(filter: AdminOrderFilter, actorIsDemo: boolean): SQL {
   const conditions: SQL[] = [];
 
   if (filter.status && VALID_STATUSES.has(filter.status)) {
@@ -52,7 +56,7 @@ function buildWhereSql(filter: AdminOrderFilter): SQL {
 
   const q = filter.q?.trim() ?? '';
   if (q.length > 0) {
-    conditions.push(buildSearchCondition(q));
+    conditions.push(buildSearchCondition(q, actorIsDemo));
   }
 
   return conditions.length > 0 ? sql.join(conditions, sql` AND `) : sql`true`;
@@ -67,6 +71,7 @@ interface RawOrderPageRow {
   created_at: Date | string;
   buyer_name: string | null;
   buyer_email: string | null;
+  buyer_is_demo: boolean | null;
   race_day_id: number;
   race_day_slug: string;
   on_date: string;
@@ -76,7 +81,7 @@ interface RawOrderPageRow {
   refund_count: number;
 }
 
-function mapOrderRow(row: RawOrderPageRow): AdminOrderSummary {
+function mapOrderRow(row: RawOrderPageRow, actorIsDemo: boolean): AdminOrderSummary {
   return {
     id: Number(row.id),
     code: row.code,
@@ -85,7 +90,7 @@ function mapOrderRow(row: RawOrderPageRow): AdminOrderSummary {
     totalMinor: Number(row.total_minor),
     createdAt: new Date(row.created_at),
     buyerName: row.buyer_name,
-    buyerEmail: row.buyer_email,
+    buyerEmail: maskEmailForDemoAdmin(row.buyer_email, Boolean(row.buyer_is_demo), actorIsDemo),
     raceDayId: Number(row.race_day_id),
     raceDaySlug: row.race_day_slug,
     onDate: row.on_date,
@@ -100,6 +105,7 @@ async function fetchOrderPage(
   db: Db,
   whereSql: SQL,
   offset: number,
+  actorIsDemo: boolean,
 ): Promise<AdminOrderSummary[]> {
   const rows = await queryRows<RawOrderPageRow>(
     db,
@@ -125,7 +131,7 @@ async function fetchOrderPage(
       )
       SELECT
         po.id, po.code, po.status, po.currency, po.total_minor, po.created_at,
-        u.name AS buyer_name, u.email AS buyer_email,
+        u.name AS buyer_name, u.email AS buyer_email, u.is_demo AS buyer_is_demo,
         rd.id AS race_day_id, rd.slug AS race_day_slug, rd.on_date::text AS on_date,
         v.name_en AS venue_name_en, v.name_ja AS venue_name_ja,
         coalesce(ta.ticket_count, 0)::int AS ticket_count,
@@ -139,7 +145,7 @@ async function fetchOrderPage(
       ORDER BY po.created_at DESC, po.id DESC
     `,
   );
-  return rows.map(mapOrderRow);
+  return rows.map((row) => mapOrderRow(row, actorIsDemo));
 }
 
 export async function listAdminOrders(
@@ -149,8 +155,9 @@ export async function listAdminOrders(
 ): Promise<Result<AdminOrderListResult, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return auth;
+  const actorIsDemo = auth.value.isDemo === true;
 
-  const whereSql = buildWhereSql(filter);
+  const whereSql = buildWhereSql(filter, actorIsDemo);
   const [countRow] = await queryRows<{ total: number }>(
     db,
     sql`
@@ -167,7 +174,7 @@ export async function listAdminOrders(
   const pages = Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE));
   const rawPage = filter.page ?? 1;
   const page = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, pages) : 1;
-  const items = await fetchOrderPage(db, whereSql, (page - 1) * ORDERS_PAGE_SIZE);
+  const items = await fetchOrderPage(db, whereSql, (page - 1) * ORDERS_PAGE_SIZE, actorIsDemo);
 
   return { ok: true, value: { items, total, page, pages } };
 }

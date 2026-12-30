@@ -13,6 +13,7 @@ export interface UsersListProps {
   adminCount: number;
   currentUserId: string;
   reloadHref?: string;
+  readOnly?: boolean;
 }
 
 export function UsersList({
@@ -20,6 +21,7 @@ export function UsersList({
   adminCount,
   currentUserId,
   reloadHref = '/admin/users',
+  readOnly = false,
 }: UsersListProps) {
   const t = useTranslations('admin.users');
   // One state for the whole list: a changed row can leave a filtered list, its message must not.
@@ -54,6 +56,7 @@ export function UsersList({
                 isLastAdmin={user.role === 'admin' && adminCount <= 1}
                 isSelf={user.id === currentUserId}
                 reloadHref={reloadHref}
+                readOnly={readOnly}
                 formAction={formAction}
                 state={
                   state.status !== 'success' && state.values?.userId === user.id

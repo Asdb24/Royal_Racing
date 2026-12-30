@@ -2,6 +2,7 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { isPgId } from '@/db/int4';
 import { raceDays, raceDayStands, stands } from '@/db/schema';
+import { checkDemoAdminAction } from '@/modules/demo';
 import { isVenueCurrencyFkError } from '@/importer/venue-currency-fk';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
@@ -114,6 +115,9 @@ async function runUpdatePricesTx(
   // Verify admin BEFORE checking race day existence or status.
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new PricesRollbackError(auth.error);
+  if (checkDemoAdminAction(auth.value, 'updateStandPricesAction') !== 'ALLOW') {
+    throw new PricesRollbackError('DEMO_READ_ONLY');
+  }
   if (!day) throw new PricesRollbackError('NOT_FOUND');
   if (day.status === 'finished' || day.status === 'cancelled') {
     throw new PricesRollbackError('LOCKED_STATUS');

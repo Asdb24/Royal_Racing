@@ -124,7 +124,7 @@ describe('proxy private noindex headers', () => {
 
 describe('proxy API headers and dynamic entity existence', () => {
   it('matches /api routes and applies runtime SITE_URL-based HSTS and security headers (C23)', async () => {
-    expect(config.matcher).toEqual(['/((?!_next/static|_next/image|favicon\\.ico).*)']);
+    expect(new RegExp(`^${config.matcher[0]}$`).test('/api/health')).toBe(true);
 
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('SITE_URL', 'https://example.com');
@@ -169,4 +169,43 @@ describe('proxy API headers and dynamic entity existence', () => {
     expect(existing.headers.get('x-middleware-rewrite')).toBeNull();
     expectSecurityHeaders(existing);
   });
+});
+
+it('propagates valid x-request-id and replaces missing or malformed headers', async () => {
+  expect((await proxy(new NextRequest('http://localhost:3150/', { headers: { 'x-request-id': 'req-from-edge-01' } }))).headers.get('x-request-id')).toBe('req-from-edge-01');
+  expect((await proxy(new NextRequest('http://localhost:3150/'))).headers.get('x-request-id')).toMatch(/^[0-9a-f-]{36}$/);
+  expect((await proxy(new NextRequest('http://localhost:3150/', { headers: { 'x-request-id': 'bad id' } }))).headers.get('x-request-id')).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+it('sets noindex headers on account, auth, and demo routes across all locales', async () => {
+  const sections = ['/account', '/sign-in', '/sign-up', '/verify', '/forgot', '/reset', '/demo'] as const;
+  for (const prefix of ['', '/ja', '/vi'] as const) {
+    for (const section of sections) {
+      const response = await proxy(new NextRequest(`http://localhost:3150${prefix}${section}`));
+      expect(response.headers.get('x-robots-tag'), `robots for ${prefix}${section}`).toBe('noindex, nofollow');
+      expect(response.headers.get('cache-control'), `cache-control for ${prefix}${section}`).toBe('private, no-store, must-revalidate');
+    }
+  }
+});
+
+it('excludes sitemap, robots, and social images from proxy matcher', () => {
+  const matcherRe = new RegExp(`^${config.matcher[0]!}$`);
+  for (const excluded of ['/sitemap.xml', '/robots.txt', '/opengraph-image', '/twitter-image']) {
+    expect(matcherRe.test(excluded)).toBe(false);
+  }
+  expect(matcherRe.test('/season')).toBe(true);
+  expect(matcherRe.test('/ja/venues')).toBe(true);
+});
+
+it('applies private noindex and camera headers to percent-encoded section paths (OP-8)', async () => {
+  for (const encodedPath of ['/ja/%61dmin', '/%61dmin', '/%64emo', '/vi/%63heckout/RR23456789']) {
+    const response = await proxy(new NextRequest(`http://localhost:3150${encodedPath}`));
+    expect(response.headers.get('x-robots-tag'), `robots for ${encodedPath}`).toBe('noindex, nofollow');
+    expect(response.headers.get('cache-control'), `cache-control for ${encodedPath}`).toBe(
+      'private, no-store, must-revalidate',
+    );
+  }
+  const gateResponse = await proxy(new NextRequest('http://localhost:3150/ja/%67ate'));
+  expect(gateResponse.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+  expect(gateResponse.headers.get('permissions-policy')).toContain('camera=(self)');
 });

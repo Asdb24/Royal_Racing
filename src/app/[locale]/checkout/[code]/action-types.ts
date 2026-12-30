@@ -10,7 +10,7 @@ export interface CheckoutFormValues {
 
 export interface CheckoutActionState {
   status: 'idle' | 'error';
-  errorCode: CheckoutError | 'INVALID_INPUT' | null;
+  errorCode: CheckoutError | 'INVALID_INPUT' | 'DEMO_RESET_IN_PROGRESS' | null;
   message: string | null;
   fieldErrors: Record<string, string>;
   values: CheckoutFormValues | null;

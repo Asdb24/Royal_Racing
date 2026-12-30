@@ -1,4 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
+import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
 import type { OpenGateRaceDay } from '@/modules/gate';
@@ -11,12 +13,14 @@ export function GateShiftPicker({
   selectedGate,
   closedWarning,
   invalidGateWarning = false,
+  isDemo = false,
 }: {
   openDays: OpenGateRaceDay[];
   selectedSlug: string;
   selectedGate: string;
   closedWarning: boolean;
   invalidGateWarning?: boolean;
+  isDemo?: boolean;
 }) {
   const t = useTranslations('gate');
   const locale = useLocale() as Locale;
@@ -51,7 +55,12 @@ export function GateShiftPicker({
       {openDays.length === 0 ? (
         <section className="flex flex-col gap-2 rounded-[6px] border border-rule bg-surface p-6">
           <h2 className="text-[1.25rem] font-semibold text-ink">{t('shift.emptyTitle')}</h2>
-          <p className="text-base text-muted">{t('shift.emptyBody')}</p>
+          <p className="text-base text-muted">{t(isDemo ? 'shift.emptyDemoBody' : 'shift.emptyBody')}</p>
+          {isDemo ? (
+            <Link href={`/demo?next=${localizedPath(locale, '/admin/race-days')}`} className={`${buttonClasses('primary')} mt-2 self-start text-base`}>
+              {t('shift.emptyDemoLink')}
+            </Link>
+          ) : null}
         </section>
       ) : (
         <form

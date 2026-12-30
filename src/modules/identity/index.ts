@@ -7,7 +7,8 @@ export {
   type DuplicateSignUpDeps,
   type DuplicateSignUpInput,
 } from './duplicate-signup';
-export { requireRole, type Locale, type Result, type Role, type Viewer } from './guards';
+export { requireRole, type DemoKind, type Locale, type Result, type Role, type Viewer } from './guards';
+export { consumeQuota } from './rate-limit';
 export {
   getSharedAuth,
   getViewer,

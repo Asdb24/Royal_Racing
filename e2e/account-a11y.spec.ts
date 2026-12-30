@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { waitForSettledColours } from './support/admin-page-checks';
 import { extractActionUrl, waitForMail } from './support/mailbox';
 
 const AXE_TAGS = [
@@ -39,13 +40,15 @@ for (const prefix of ['', '/ja', '/vi'] as const) {
       await page.goto(`${prefix}/sign-up`);
       await page.locator('form button[type="submit"]').click();
       await expect(page.locator('main [role="alert"]')).toBeVisible();
+      await expect(page.locator('form button[type="submit"]')).toBeEnabled();
+      await waitForSettledColours(page);
       const errAxe = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
       expect(errAxe.violations, `sign-up error state ${label} ${width}px`).toEqual([]);
     });
   }
 }
 
-async function signUpAndOpenAccount(page: import('@playwright/test').Page): Promise<void> {
+async function signUpAndOpenAccount(page: Page): Promise<void> {
   const email = `a11y-${crypto.randomBytes(5).toString('hex')}@royal-test.example`;
   const password = `Pw-${crypto.randomBytes(8).toString('hex')}!`;
   await page.goto('/vi/sign-up');

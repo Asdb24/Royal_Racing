@@ -104,6 +104,7 @@
       "metaDescription": "お名前、メール言語、パスワード、ログイン中の端末、アカウント削除を管理します。",
       "heading": "マイアカウント",
       "intro": "登録情報の変更、ログイン中の端末の管理、アカウント削除ができます。",
+      "introDemo": "このデモセッションのお名前やメール言語を変更できます。",
       "signOut": "ログアウト",
       "ticketsLink": "マイチケット",
       "ticketsIntro": "QRコード付きチケット、請求書PDFの確認や、キャンセル手続き・カレンダー登録ができます。",
@@ -143,7 +144,7 @@
       "deleteWhatLostTitle": "すぐに削除されるもの",
       "deleteWhatLostBody": "アカウント、お名前、メールアドレス、言語設定、ログイン中の端末、仮予約中の座席。",
       "deleteWhatKeptTitle": "記録として残るもの",
-      "deleteWhatKeptBody": "支払い済みの領収書と、アカウント情報を切り離した注文金額の記録。",
+      "deleteWhatKeptBody": "支払い済みの請求書と、アカウント情報を切り離した注文金額の記録。",
       "deletePasswordLabel": "削除確認用の現在のパスワード",
       "deleteConfirmLabel": "アカウントが完全に削除されることを理解しました。",
       "deleteSubmit": "アカウントを削除"

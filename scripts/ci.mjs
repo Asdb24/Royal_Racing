@@ -107,7 +107,7 @@ function buildOnlyEnv() {
   const env = { ...process.env };
   for (const name of [
     'DATABASE_URL', 'SITE_URL', 'AUTH_SECRET', 'TICKET_SECRET', 'PAYMENT_SIMULATOR_SECRET',
-    'JOBS_SECRET', 'SMTP_URL', 'MAIL_FROM', 'TRUSTED_PROXIES',
+    'JOBS_SECRET', 'SMTP_URL', 'MAIL_FROM', 'TRUSTED_PROXIES', 'DEMO_MODE',
   ]) {
     delete env[name];
   }
@@ -142,6 +142,7 @@ function sequentialSteps() {
     npmStep('e2e', ['e2e', '--', '--project=chromium', '--grep-invert', '4x.CPU'], appEnv),
     // Changes the booking rules, so it runs after the specs that rely on them.
     npmStep('e2e:rules', ['e2e', '--', '--project=booking-rules', '--no-deps'], appEnv),
+    npmStep('e2e:demo', ['e2e', '--', '--project=demo'], { ...appEnv, E2E_DEMO: '1' }),
     // Frame timing is only meaningful when nothing else runs beside it.
     npmStep('e2e:smooth', ['e2e', '--', '--project=chromium', '--workers=1', '--grep', '4x.CPU'], appEnv),
   ];

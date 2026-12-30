@@ -19,7 +19,12 @@ import { StandPricesForm } from '@/ui/admin/stand-prices-form';
 import { AdminProperName } from '@/ui/admin/admin-proper-name';
 import { resolveProperName } from '@/ui/proper-name';
 import { headers } from 'next/headers';
-import { buildAdminMetadata, requireAdminPage } from '../../admin-page-data';
+import {
+  buildAdminMetadata,
+  hasActiveRealOrdersForRaceDay,
+  isDemoAdminViewer,
+  requireAdminPage,
+} from '../../admin-page-data';
 
 export async function generateMetadata({
   params,
@@ -62,6 +67,10 @@ export default async function AdminRaceDayDetailPage({
   }
 
   const day = result.value;
+  const cancelDemoBlocked =
+    isDemoAdminViewer(viewer) &&
+    day.status !== 'finished' &&
+    (await hasActiveRealOrdersForRaceDay(day.id));
   const [t, tStatus] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.raceDayDetail' }),
     getTranslations({ locale, namespace: 'admin.status' }),
@@ -144,7 +153,7 @@ export default async function AdminRaceDayDetailPage({
         )}
       </section>
 
-      <RaceDayStatusPanel day={day} />
+      <RaceDayStatusPanel day={day} cancelDemoBlocked={cancelDemoBlocked} />
       <RaceDayGatePanel day={day} />
       <StandPricesForm day={day} />
     </div>

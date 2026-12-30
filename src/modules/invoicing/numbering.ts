@@ -8,6 +8,7 @@ export interface AllocatedInvoiceNumber {
 }
 
 export const MAX_INVOICE_SEQ = 999_999;
+export const INVOICE_COUNTER_LOCK_KEY = 7281915;
 
 export function formatInvoiceNumber(year: number, seq: number): string {
   if (!Number.isInteger(seq) || seq <= 0 || seq > MAX_INVOICE_SEQ) {
@@ -24,6 +25,8 @@ export async function allocateInvoiceNumber(
   if (!Number.isInteger(year) || year < 2000 || year > 9999) {
     throw new RangeError(`Invoice year out of supported range: ${year}`);
   }
+  // Shared lock blocks resetInvoiceCounterIfEmpty (exclusive) while allowing concurrent allocations.
+  await tx.execute(sql`SELECT pg_advisory_xact_lock_shared(${INVOICE_COUNTER_LOCK_KEY})`);
   const rows = await queryRows<{ last: number }>(
     tx,
     sql`

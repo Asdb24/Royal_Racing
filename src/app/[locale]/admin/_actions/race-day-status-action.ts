@@ -7,6 +7,7 @@ import { requireActor } from '@/modules/access';
 import { changeRaceDayStatus, type RaceDayStatus } from '@/modules/admin';
 import {
   adminAuthError,
+  isAdminAuthError,
   parsePositiveInt,
   revalidateAdminPaths,
   revalidateRaceDayPages,
@@ -50,7 +51,7 @@ export async function changeRaceDayStatusAction(
   const result = await changeRaceDayStatus(db(), viewer, { raceDayId, from, to });
   if (!result.ok) {
     const { error } = result;
-    if (error === 'UNAUTHENTICATED' || error === 'FORBIDDEN') {
+    if (isAdminAuthError(error)) {
       return adminAuthError(prev, error, tShared);
     }
     return makeAdminError(prev, [{ message: t(`errors.${error}`) }], {

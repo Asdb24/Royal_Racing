@@ -12,6 +12,7 @@ import {
 } from '@/modules/admin';
 import {
   adminAuthError,
+  isAdminAuthError,
   parseNonNegativeInt,
   parsePositiveInt,
   revalidateAdminPaths,
@@ -125,7 +126,7 @@ export async function cancelRaceDayAction(
   }
 
   const { error } = result;
-  if (error === 'UNAUTHENTICATED' || error === 'FORBIDDEN') {
+  if (isAdminAuthError(error)) {
     return adminAuthError(prev, error, tShared, values);
   }
   if (typeof error === 'object') {

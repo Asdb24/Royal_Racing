@@ -99,6 +99,13 @@
       "when": 1798549966775,
       "tag": "0013_admin_operations_and_content",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798567817469,
+      "tag": "0014_demo_mode",
+      "breakpoints": true
     }
   ]
 }

@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { isDemoMode } from '@/env';
 import { localizedPath } from '@/i18n/paths';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { SignInForm } from '@/ui/account/sign-in-form';
+import { DemoRolePicker } from '@/ui/demo';
 import { FormStatusBanner } from '@/ui/form-error';
 import { resolvePostAuthPath } from '../_actions/next-target';
 import {
@@ -72,6 +74,8 @@ export default async function SignInPage({
       ) : null}
 
       <SignInForm nextPath={nextPath} />
+
+      {isDemoMode() ? <DemoRolePicker compact nextPath={nextPath} /> : null}
 
       <p className="mt-6 border-t border-rule pt-5 text-base text-muted">
         {t('noAccountPrompt')}{' '}

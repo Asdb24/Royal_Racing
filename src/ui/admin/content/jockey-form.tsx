@@ -25,7 +25,7 @@ function initJockeyValues(initial?: AdminJockeyRow): Record<string, string> {
   };
 }
 
-export function JockeyForm({ initial }: { initial?: AdminJockeyRow }) {
+export function JockeyForm({ initial, readOnly = false }: { initial?: AdminJockeyRow; readOnly?: boolean }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.content');
   const tShared = useTranslations('admin.shared');
@@ -51,7 +51,8 @@ export function JockeyForm({ initial }: { initial?: AdminJockeyRow }) {
       {state.stale && initial ? (
         <StaleConflictBox latestValues={state.latestValues} reloadHref={localizedPath(locale, `/admin/jockeys/${initial.slug}`)} />
       ) : null}
-      <p className="text-base text-muted">{tShared('requiredHint')}</p>
+      {readOnly ? null : <p className="text-base text-muted">{tShared('requiredHint')}</p>}
+      <fieldset disabled={readOnly} className="contents">
       <div className="grid grid-cols-1 gap-5 min-[768px]:grid-cols-2">
         <ContentTextInput id="jockey-slug" name="slug" label={t('fields.slug')} value={values.slug ?? ''} onChange={set('slug')} error={state.fieldErrors['jockey-slug']} hint={isEdit ? t('hints.slugImmutable') : t('hints.slugJockey')} required readOnly={isEdit} />
         <ContentTextInput id="jockey-name" name="name" label={t('fields.name')} value={values.name ?? ''} onChange={set('name')} error={state.fieldErrors['jockey-name']} required />
@@ -64,7 +65,14 @@ export function JockeyForm({ initial }: { initial?: AdminJockeyRow }) {
         <ContentTextareaInput id="jockey-note_vi" name="note_vi" label={t('fields.note_vi')} value={values.note_vi ?? ''} onChange={set('note_vi')} error={state.fieldErrors['jockey-note_vi']} required rows={3} />
       </div>
       <ContentTextInput id="jockey-source_url" name="source_url" label={t('fields.source_url')} value={values.source_url ?? ''} onChange={set('source_url')} error={state.fieldErrors['jockey-source_url']} hint={t('hints.sourceUrl')} type="url" inputMode="url" required />
-      <div className="pt-2"><SubmitButton label={isEdit ? t('saveJockeyButton') : t('createJockeyButton')} pendingLabel={tShared('working')} /></div>
+      </fieldset>
+      <div className="pt-2">
+        {readOnly ? (
+          <p className="rounded-[6px] border border-field bg-mist px-4 py-3 text-base text-ink">{tShared('demoReadOnly')}</p>
+        ) : (
+          <SubmitButton label={isEdit ? t('saveJockeyButton') : t('createJockeyButton')} pendingLabel={tShared('working')} />
+        )}
+      </div>
     </form>
   );
 }

@@ -3,6 +3,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import pg from 'pg';
 import { databaseEnv } from '@/env';
+import { logEvent } from '@/lib/logger';
 import * as schema from './schema';
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -24,7 +25,7 @@ export function db(): Db {
       idle_in_transaction_session_timeout: 30_000,
     });
     pool.on('error', (error) => {
-      console.error('PostgreSQL pool error:', error.message);
+      logEvent('error', 'db.pool_error', { errorName: error.name, error });
     });
     instance = drizzle(pool, { schema, casing: 'snake_case' });
   }
