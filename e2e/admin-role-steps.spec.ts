@@ -49,8 +49,9 @@ test('admin rights change only through the confirm button, with and without Java
 
     await noJs.goto('/admin/horses/new');
     await noJs.locator('main form button[type="submit"]').click();
-    const links = await noJs.locator('[data-rr-form-error-summary] a').allTextContents();
-    expect(links.length).toBeGreaterThan(2);
+    const summaryLinks = noJs.locator('[data-rr-form-error-summary] a');
+    await expect(summaryLinks.nth(2)).toBeVisible();
+    const links = await summaryLinks.allTextContents();
     expect(new Set(links).size).toBe(links.length);
   } finally {
     await plain.close();
