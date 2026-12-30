@@ -138,7 +138,8 @@ export async function runOutbox(
   db: Db, handlers: OutboxHandlers, options: RunOutboxOptions = {},
 ): Promise<RunOutboxResult> {
   const limit = Math.max(1, Math.min(options.limit ?? DEFAULT_LIMIT, 200));
-  const claimNow = options.now ?? (await readDbClock(db));
+  // The database counts microseconds and a Date does not: rounding down would leave out a job added this very moment.
+  const claimNow = options.now ?? new Date((await readDbClock(db)).getTime() + 1);
   const claimed = await claimOutboxBatch(db, limit, claimNow);
   let done = 0;
   let failed = 0;
