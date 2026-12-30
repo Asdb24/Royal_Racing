@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as syncMod from './timeline-year-bar-sync';
 
 describe('timeline-year-bar-sync chrome (M14)', () => {
@@ -108,6 +108,53 @@ describe('timeline-year-bar-sync click guards (C17)', () => {
     expect(selected).toEqual(['1990']);
     detach();
     Object.defineProperty(globalThis, 'window', { configurable: true, value: prevWindow });
+  });
+});
+
+describe('timeline-year-bar-sync address changes (M14)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function mountBar() {
+    const listeners = new Map<string, (event?: unknown) => void>();
+    const listen = {
+      addEventListener: (type: string, fn: (event?: unknown) => void) => listeners.set(type, fn),
+      removeEventListener: () => {},
+    };
+    const location = { hash: '' };
+    vi.stubGlobal('window', { location, ...listen });
+    const pills = ['1933', '1990'].map(
+      (year) => ({ dataset: { year }, setAttribute: () => {}, removeAttribute: () => {} }) as unknown as HTMLAnchorElement,
+    );
+    const bar = {
+      el: listen as unknown as HTMLElement, readout: null, list: null, pills, pillCenters: [0, 0], listWidth: 0,
+      maxScroll: 0, top: 0, stuck: null, headerShown: null, shift: 0, activeIdx: 0,
+    };
+    const selected: string[] = [];
+    syncMod.attachManualYearSync(bar.el, () => bar, (year) => selected.push(year));
+    return {
+      selected,
+      click: (index: number) => listeners.get('click')!({ button: 0, target: { closest: () => pills[index] } }),
+      goTo: (hash: string) => {
+        location.hash = hash;
+        listeners.get('hashchange')!();
+      },
+    };
+  }
+
+  it('selects a clicked year once, however late the browser announces the new address', () => {
+    const { selected, click, goTo } = mountBar();
+    click(0);
+    goTo('#year-1933');
+    expect(selected).toEqual(['1933']);
+  });
+
+  it('still follows the back and forward buttons after a click', () => {
+    const { selected, click, goTo } = mountBar();
+    click(0);
+    goTo('#year-1933');
+    goTo('#year-1990');
+    goTo('#year-1933');
+    expect(selected).toEqual(['1933', '1990', '1933']);
   });
 });
 

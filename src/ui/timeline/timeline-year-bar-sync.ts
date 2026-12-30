@@ -149,7 +149,12 @@ export function attachManualYearSync(
   getBar: () => YearBarCache | null,
   onSelect: (year: string) => void,
 ): () => void {
+  let clickedHash: string | null = null;
+
   const applyFromHash = () => {
+    // A click announces its address a moment later. By then the visitor may already have scrolled on.
+    if (window.location.hash === clickedHash) return;
+    clickedHash = null;
     const bar = getBar();
     if (!bar) return;
     const year = resolveYearFromHash(window.location.hash, bar);
@@ -174,6 +179,7 @@ export function attachManualYearSync(
     const year = link?.dataset.year;
     const bar = getBar();
     if (!year || !bar) return;
+    clickedHash = `#year-${year}`;
     syncYearBarActive(bar, year);
     onSelect(year);
   };
