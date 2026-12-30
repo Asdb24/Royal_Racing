@@ -1,11 +1,38 @@
-import { desc, eq, sql } from 'drizzle-orm';
+import { isPgId } from '@/db/int4';
+import { desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { auditLogs, users } from '@/db/schema';
+import { auditLogs, raceDays, users, venues } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
-import { requireActor } from './actor';
-import type { AuditListResult, AuditLogInput, AuditLogItem } from './types';
+import { requireActor } from '@/modules/access';
+import type { AuditListResult, AuditLogInput, AuditLogItem, Currency } from './types';
 
 const AUDIT_PAGE_SIZE = 25;
+const POS_INT_RE = /^\d+$/;
+
+function parsePositiveIntId(raw: string): number | null {
+  if (!POS_INT_RE.test(raw)) return null;
+  const id = Number(raw);
+  return isPgId(id) ? id : null;
+}
+
+async function loadRaceDayCurrencies(
+  db: Db,
+  rows: ReadonlyArray<{ entity: string; entityId: string }>,
+): Promise<Map<number, Currency>> {
+  const ids = new Set<number>();
+  for (const row of rows) {
+    if (row.entity !== 'race_day') continue;
+    const id = parsePositiveIntId(row.entityId);
+    if (id !== null) ids.add(id);
+  }
+  if (ids.size === 0) return new Map();
+  const found = await db
+    .select({ id: raceDays.id, currency: venues.currency })
+    .from(raceDays)
+    .innerJoin(venues, eq(raceDays.venueId, venues.id))
+    .where(inArray(raceDays.id, [...ids]));
+  return new Map(found.map((r) => [r.id, r.currency as Currency]));
+}
 
 const SENSITIVE_KEY_RE =
   /password|token|secret|email|apikey|authorization|cookie|privatekey/i;
@@ -90,12 +117,18 @@ export async function queryAuditRows(
     .limit(opts.limit)
     .offset(opts.offset);
 
-  return rows.map((row) => ({
-    ...row,
-    actorName: row.actorName ?? null,
-    before: row.before ?? null,
-    after: row.after ?? null,
-  }));
+  const currencyByDayId = await loadRaceDayCurrencies(db, rows);
+  return rows.map((row) => {
+    const dayId = row.entity === 'race_day' ? parsePositiveIntId(row.entityId) : null;
+    const currency = dayId !== null ? currencyByDayId.get(dayId) : undefined;
+    return {
+      ...row,
+      actorName: row.actorName ?? null,
+      before: row.before ?? null,
+      after: row.after ?? null,
+      ...(currency ? { currency } : {}),
+    };
+  });
 }
 
 export async function listAudit(

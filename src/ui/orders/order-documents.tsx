@@ -1,8 +1,22 @@
 import { useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
+import { formatShortDate, viewerTimeZone } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import type { OrderViewInvoice, OrderViewPayment, OrderViewRefund } from '@/modules/payments';
 import { buttonClasses } from '@/ui/button';
+
+function formatRefundDate(date: Date, locale: Locale): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: viewerTimeZone(locale),
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const y = parts.find((p) => p.type === 'year')?.value ?? '1970';
+  const m = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const d = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return formatShortDate(`${y}-${m}-${d}`, locale);
+}
 
 export interface OrderDocumentsProps {
   invoices: readonly OrderViewInvoice[];
@@ -27,7 +41,7 @@ export function OrderDocuments({
         <h2 id="order-documents-heading" className="text-[1.3rem] font-semibold text-ink">
           {t('documentsHeading')}
         </h2>
-        <p className="mt-1 text-sm text-muted">{t('documentsHint')}</p>
+        <p className="mt-1 text-base text-muted">{t('documentsHint')}</p>
 
         {invoices.length === 0 ? (
           <p className="mt-3 text-base text-muted">{t('documentsEmpty')}</p>
@@ -47,7 +61,7 @@ export function OrderDocuments({
                     <p className="font-mono text-base font-semibold text-ink">
                       {inv.number}
                     </p>
-                    <p className="text-sm tabular-nums text-muted">
+                    <p className="text-base tabular-nums text-muted">
                       {formatMoney(inv.totalMinor, inv.currency, locale)}
                     </p>
                   </div>
@@ -77,9 +91,17 @@ export function OrderDocuments({
               >
                 <span className="min-w-0 text-ink">
                   {t(`refundReason.${ref.reason}`)} ·{' '}
-                  <span className="text-sm text-muted">
+                  <span className="text-base text-muted">
                     {t(`refundStatus.${ref.status}`)}
                   </span>
+                  {ref.status === 'succeeded' ? (
+                    <span className="ml-2 text-base text-muted tabular-nums">
+                      ·{' '}
+                      {ref.succeededAt
+                        ? t('refundCompletedOn', { date: formatRefundDate(ref.succeededAt, locale) })
+                        : t('refundNoTimeRecorded')}
+                    </span>
+                  ) : null}
                 </span>
                 <span className="whitespace-nowrap text-right font-semibold tabular-nums text-ink">
                   {formatMoney(ref.amountMinor, currency, locale)}
@@ -109,7 +131,7 @@ export function OrderDocuments({
                     ? ` · ${t('cardEnding', { brand: pay.cardBrand, last4: pay.cardLast4 })}`
                     : ''}{' '}
                   ·{' '}
-                  <span className="text-sm text-muted">
+                  <span className="text-base text-muted">
                     {t(`paymentStatus.${pay.status}`)}
                   </span>
                 </span>

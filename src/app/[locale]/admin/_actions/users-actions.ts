@@ -1,14 +1,14 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
-import { localizedPath } from '@/i18n/paths';
-import { changeRole } from '@/modules/admin';
+import { changeRole, checkRoleChange, readUserRole, type ChangeRoleError } from '@/modules/admin';
 import type { Role } from '@/modules/identity';
+import { adminAuthError, revalidateAdminPaths } from './form-support';
 import {
   makeAdminError,
   makeAdminSuccess,
+  makeAdminWarning,
   readAdminFormString,
   readAdminLocale,
   type AdminActionState,
@@ -16,6 +16,10 @@ import {
 import { readActionViewer } from './viewer';
 
 const VALID_ROLES = new Set<string>(['customer', 'gate', 'admin']);
+
+function isRole(raw: string): raw is Role {
+  return VALID_ROLES.has(raw);
+}
 
 export async function changeUserRoleAction(
   prev: AdminActionState,
@@ -26,34 +30,46 @@ export async function changeUserRoleAction(
   const t = await getTranslations({ locale, namespace: 'admin.users' });
   const tRoles = await getTranslations({ locale, namespace: 'admin.roles' });
   const viewer = await readActionViewer();
-
   const userId = readAdminFormString(formData, 'userId').trim();
   const rawRole = readAdminFormString(formData, 'role').trim();
-  const role = (VALID_ROLES.has(rawRole) ? rawRole : 'invalid') as Role;
+  const rawExpected = readAdminFormString(formData, 'expectedRole').trim();
+  const confirmed = readAdminFormString(formData, 'confirmAdminChange').trim() === rawRole;
+  const expectedRole = isRole(rawExpected) ? rawExpected : undefined;
 
-  const result = await changeRole(db(), viewer, { userId, role });
-  if (!result.ok) {
-    if (result.error === 'UNAUTHENTICATED') {
-      return makeAdminError(prev, [{ message: tShared('unauthenticated') }], {
-        values: { role: rawRole },
-      });
+  const refuse = async (error: ChangeRoleError): Promise<AdminActionState> => {
+    const values = { userId, role: rawRole };
+    if (error === 'UNAUTHENTICATED' || error === 'FORBIDDEN') {
+      return adminAuthError(prev, error, tShared, values);
     }
-    if (result.error === 'FORBIDDEN') {
-      return makeAdminError(prev, [{ message: tShared('unauthorized') }], {
-        values: { role: rawRole },
-      });
-    }
-    return makeAdminError(prev, [{ message: t(`errors.${result.error}`) }], {
-      values: { role: rawRole },
+    const stale = error === 'ROLE_CHANGED';
+    const current = stale ? await readUserRole(db(), viewer, userId) : null;
+    const latestValues = current ? [{ label: t('table.role'), value: tRoles(current) }] : undefined;
+    const item = { fieldId: `user-role-${userId}`, message: t(`errors.${error}`) };
+    return makeAdminError(prev, [item], { values, stale, latestValues });
+  };
+
+  // Giving or taking away admin rights is asked twice, but only when it can succeed.
+  const touchesAdmin = rawRole === 'admin' || expectedRole === 'admin';
+  if (isRole(rawRole) && expectedRole && rawRole !== expectedRole && touchesAdmin && !confirmed) {
+    const check = await checkRoleChange(db(), viewer, { userId, role: rawRole, expectedRole });
+    if (!check.ok) return refuse(check.error);
+    const message =
+      rawRole === 'admin'
+        ? t('confirmPromoteAdmin')
+        : t(check.value.isSelf ? 'confirmDemoteSelf' : 'confirmDemoteAdmin', {
+            role: tRoles(rawRole),
+          });
+    return makeAdminWarning(prev, message, {
+      values: { userId, role: rawRole, pendingConfirmRole: rawRole },
     });
   }
 
-  revalidatePath(localizedPath(locale, '/admin/users'));
-  revalidatePath(localizedPath(locale, '/admin'));
-  revalidatePath(localizedPath(locale, '/admin/audit'));
-  return makeAdminSuccess(
-    prev,
-    t('roleUpdated', { name: result.value.name, role: tRoles(result.value.role) }),
-    { values: { role: result.value.role } },
-  );
+  const role = (isRole(rawRole) ? rawRole : 'invalid') as Role;
+  const result = await changeRole(db(), viewer, { userId, role, expectedRole });
+  if (!result.ok) return refuse(result.error);
+  revalidateAdminPaths(locale, ['/admin/users', '/admin', '/admin/audit']);
+  const { name, role: newRole } = result.value;
+  return makeAdminSuccess(prev, t('roleUpdated', { name, role: tRoles(newRole) }), {
+    values: { userId, role: newRole },
+  });
 }

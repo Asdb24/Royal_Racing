@@ -79,6 +79,9 @@ export const orders = pgTable(
     index('orders_pending_expires_idx')
       .on(table.expiresAt, table.id)
       .where(sql`${table.status} = 'pending'`),
+    index('orders_created_id_idx').on(table.createdAt, table.id),
+    index('orders_status_created_id_idx').on(table.status, table.createdAt, table.id),
+    index('orders_race_day_created_id_idx').on(table.raceDayId, table.createdAt, table.id),
     check(
       'orders_code_format',
       sql`${table.code} ~ '^RR[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$'`,

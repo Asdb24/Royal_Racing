@@ -4,6 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createVerifiedUserViaAuth, ensureShotsDir, openPayDb } from './checkout-support';
 import { AXE_TAGS } from './seats-fixture';
 import { SHOTS_DIR } from './support/environment';
+import { extractPdfText } from './support/pdf-text';
 
 const shot = (name: string) => path.join(SHOTS_DIR, name);
 
@@ -53,19 +54,6 @@ async function assertCleanA11y(page: Page, context: string): Promise<void> {
 async function assertNoOverflow(page: Page, label: string): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, `horizontal overflow on ${label}`).toBeLessThanOrEqual(1);
-}
-
-async function extractPdfText(bytes: Buffer): Promise<string> {
-  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
-  const doc = await loadingTask.promise;
-  let out = '';
-  for (let i = 1; i <= doc.numPages; i += 1) {
-    const tc = await (await doc.getPage(i)).getTextContent();
-    out += tc.items.map((it) => ('str' in it ? it.str : '')).join(' ') + '\n';
-  }
-  await loadingTask.destroy();
-  return out;
 }
 
 async function runSeatAndCheckoutChecks(page: Page, daySlug: string): Promise<string> {

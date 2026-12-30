@@ -3,7 +3,7 @@ import { queryRows, type Db } from '@/db/client';
 import { settings } from '@/db/schema';
 import { BOOKING_LIMIT_BOUNDS, DEFAULT_BOOKING_LIMITS } from '@/modules/booking';
 import type { Result, Viewer } from '@/modules/identity';
-import { lockAndVerifyActor, requireActor } from './actor';
+import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from './audit';
 import type {
   AdminSettingsSnapshot,

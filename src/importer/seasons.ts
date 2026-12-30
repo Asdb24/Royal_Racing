@@ -59,16 +59,16 @@ interface SeasonPlanLockCtx {
   nowIso?: string;
 }
 
-function isLockedExistingRace(cur: ExistingRace, r: RaceRow, lockCtx: SeasonPlanLockCtx): boolean {
-  if (cur.venueSlug !== r.venue_slug || cur.onDate !== r.on_date) return false;
-  const newTz = lockCtx.newTimezoneBySlug.get(r.venue_slug);
-  const oldTz = lockCtx.oldTimezoneBySlug.get(cur.venueSlug) ?? newTz;
-  if (oldTz === undefined || newTz === undefined) return false;
+function isExistingDayOver(cur: ExistingRace, lockCtx: SeasonPlanLockCtx): boolean {
+  const newTz = lockCtx.newTimezoneBySlug.get(cur.venueSlug);
+  const oldTz = lockCtx.oldTimezoneBySlug.get(cur.venueSlug);
+  const timezone = newTz ?? oldTz;
+  if (timezone === undefined) return cur.raceDayStatus === 'finished';
   return isRaceDayLocked({
     onDate: cur.onDate,
     status: cur.raceDayStatus,
-    oldTimezone: oldTz,
-    newTimezone: newTz,
+    oldTimezone: oldTz ?? timezone,
+    newTimezone: timezone,
     nowIso: lockCtx.nowIso,
   });
 }
@@ -104,7 +104,9 @@ function planSingleSeasonFile(
       continue;
     }
 
-    const startsChanged = isLockedExistingRace(cur, r, lockCtx)
+    const moved = cur.venueSlug !== r.venue_slug || cur.onDate !== r.on_date;
+    const dayIsOver = isExistingDayOver(cur, lockCtx);
+    const startsChanged = !moved && dayIsOver
       ? false
       : r.start_local === null
         ? cur.startsAt !== null
@@ -117,8 +119,8 @@ function planSingleSeasonFile(
     if (raceChanged) {
       racesToUpsert.push(entry);
       affectedDayKeys.add(dayKey);
-      if (cur.venueSlug !== r.venue_slug || cur.onDate !== r.on_date) {
-        movedRaceDays.push({ raceDayId: cur.raceDayId, raceSlug: r.slug, file: sf.file, line: entry.line });
+      if (moved) {
+        movedRaceDays.push({ raceDayId: cur.raceDayId, raceSlug: r.slug, file: sf.file, line: entry.line, dayIsOver });
       }
     }
     if (raceChanged || seriesChangedForFile) {

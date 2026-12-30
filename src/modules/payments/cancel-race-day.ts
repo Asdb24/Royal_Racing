@@ -1,0 +1,209 @@
+import { and, eq, sql } from 'drizzle-orm';
+import { queryRows, type Db } from '@/db/client';
+import { isPgId } from '@/db/int4';
+import { orders, payments, seatClaims } from '@/db/schema';
+import { lockAndVerifyActor, requireActor } from '@/modules/access';
+import type { Viewer } from '@/modules/identity';
+import { enqueue } from '@/modules/outbox';
+import { refundRemainingOrderTx } from './refunds-ops';
+
+export interface CancelledRaceDaySummary {
+  expiredOrders: number;
+  refundedOrders: number;
+  refundedMinor: number;
+  remainingPendingOrders: number;
+  remainingPaidOrders: number;
+}
+
+export type CancelRaceDayResult =
+  | { ok: true; value: CancelledRaceDaySummary }
+  | { ok: false; error: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' };
+
+export interface CancelRaceDayHooks {
+  onBeforeOrder?: (orderId: number, phase: 'pending' | 'paid', index: number) => void | Promise<void>;
+  onOrderTx?: (orderId: number, phase: 'pending' | 'paid', index: number) => void | Promise<void>;
+}
+
+async function countRemainingOrdersOnRaceDay(
+  db: Db,
+  raceDayId: number,
+): Promise<{ remainingPendingOrders: number; remainingPaidOrders: number }> {
+  const [row] = await queryRows<{ remaining_pending: number; remaining_paid: number }>(
+    db,
+    sql`
+      SELECT
+        (SELECT count(*)::int FROM orders WHERE race_day_id = ${raceDayId} AND status = 'pending') AS remaining_pending,
+        (SELECT count(*)::int FROM orders o
+          WHERE o.race_day_id = ${raceDayId}
+            AND o.status IN ('paid', 'partially_refunded')
+            AND (
+              EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.status IN ('valid', 'used'))
+              OR EXISTS (SELECT 1 FROM order_add_ons oa WHERE oa.order_id = o.id AND oa.cancelled_at IS NULL)
+            )
+        ) AS remaining_paid
+    `,
+  );
+  return {
+    remainingPendingOrders: Number(row?.remaining_pending ?? 0),
+    remainingPaidOrders: Number(row?.remaining_paid ?? 0),
+  };
+}
+
+async function releasePendingOrderOnCancelTx(tdb: Db, raceDayId: number, orderId: number): Promise<boolean> {
+  const ref = (await queryRows<{ user_id: string | null }>(tdb, sql`SELECT user_id FROM orders WHERE id = ${orderId}`))[0];
+  if (!ref) return false;
+  await tdb.execute(sql`SELECT id FROM race_days WHERE id = ${raceDayId} FOR SHARE`);
+  if (ref.user_id) await tdb.execute(sql`SELECT id FROM users WHERE id = ${ref.user_id} FOR UPDATE`);
+  const order = (await queryRows<{ status: string; expires_at: Date | string }>(
+    tdb,
+    sql`SELECT status, expires_at FROM orders WHERE id = ${orderId} FOR UPDATE`,
+  ))[0];
+  if (!order || order.status !== 'pending') return false;
+
+  const openPayments = await queryRows<{ id: number; gateway: 'stripe' | 'simulator'; gateway_ref: string }>(
+    tdb,
+    sql`SELECT id, gateway, gateway_ref FROM payments WHERE order_id = ${orderId} AND status = 'open' ORDER BY id FOR UPDATE`,
+  );
+  const seatRows = await queryRows<{ seat_id: number }>(tdb, sql`SELECT seat_id FROM order_items WHERE order_id = ${orderId} ORDER BY seat_id`);
+  if (seatRows.length > 0) {
+    const sList = sql.join(seatRows.map((s) => sql`${Number(s.seat_id)}::int`), sql`, `);
+    await tdb.execute(sql`SELECT id FROM seats WHERE id IN (${sList}) ORDER BY id FOR NO KEY UPDATE`);
+  }
+  const now = new Date((await queryRows<{ now: Date | string }>(tdb, sql`SELECT clock_timestamp() AS now`))[0]!.now);
+  for (const p of openPayments) {
+    const paymentId = Number(p.id);
+    await tdb.update(payments).set({ status: 'expired' }).where(eq(payments.id, paymentId));
+    await enqueue(tdb, { kind: 'expire_payment', payload: { paymentId, gateway: p.gateway, gatewayRef: p.gateway_ref }, dedupeKey: `expire_payment:${paymentId}` });
+  }
+  await tdb.delete(seatClaims).where(and(eq(seatClaims.orderId, orderId), eq(seatClaims.state, 'held')));
+  const nextStatus = new Date(order.expires_at).getTime() <= now.getTime() ? 'expired' : 'cancelled';
+  await tdb.update(orders).set({ status: nextStatus }).where(eq(orders.id, orderId));
+  return true;
+}
+
+async function markRaceDayCancelledWithActor(
+  db: Db,
+  actor: Viewer,
+  raceDayId: number,
+): Promise<'OK' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND'> {
+  return db.transaction(async (tx) => {
+    const tdb = tx as unknown as Db;
+    // Canonical lock order: race_days FOR UPDATE -> users FOR SHARE
+    const locked = (await queryRows<{ status: string }>(
+      tdb,
+      sql`SELECT status FROM race_days WHERE id = ${raceDayId} FOR UPDATE`,
+    ))[0];
+    const txAuth = await lockAndVerifyActor(tdb, actor, 'admin');
+    if (!txAuth.ok) return txAuth.error;
+    if (!locked || locked.status === 'finished') return 'NOT_FOUND';
+    if (locked.status !== 'cancelled') {
+      await tdb.execute(sql`UPDATE race_days SET status = 'cancelled', gate_open = false, version = version + 1 WHERE id = ${raceDayId}`);
+    }
+    return 'OK';
+  });
+}
+
+async function cancelPendingOrders(db: Db, raceDayId: number, hooks?: CancelRaceDayHooks): Promise<number> {
+  const pendingOrders = await queryRows<{ id: number }>(
+    db,
+    sql`SELECT id FROM orders WHERE race_day_id = ${raceDayId} AND status = 'pending' ORDER BY id`,
+  );
+  let expiredOrders = 0;
+  for (let i = 0; i < pendingOrders.length; i++) {
+    const orderId = Number(pendingOrders[i]!.id);
+    await hooks?.onBeforeOrder?.(orderId, 'pending', i);
+    try {
+      await hooks?.onOrderTx?.(orderId, 'pending', i);
+      if (await db.transaction((tx) => releasePendingOrderOnCancelTx(tx as unknown as Db, raceDayId, orderId))) {
+        expiredOrders++;
+      }
+    } catch (err) {
+      console.error(`cancelRaceDay pending order failed day=${raceDayId} order=${orderId}:`, err instanceof Error ? err.name : 'UnknownError');
+    }
+  }
+  return expiredOrders;
+}
+
+async function refundPaidOrders(
+  db: Db,
+  raceDayId: number,
+  note: string,
+  hooks?: CancelRaceDayHooks,
+): Promise<{ refundedOrders: number; refundedMinor: number }> {
+  const paidOrders = await queryRows<{ id: number }>(
+    db,
+    sql`
+      SELECT o.id FROM orders o
+      WHERE o.race_day_id = ${raceDayId}
+        AND o.status IN ('paid', 'partially_refunded')
+        AND (
+          EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.status IN ('valid', 'used'))
+          OR EXISTS (SELECT 1 FROM order_add_ons oa WHERE oa.order_id = o.id AND oa.cancelled_at IS NULL)
+        )
+      ORDER BY o.id
+    `,
+  );
+  let refundedOrders = 0;
+  let refundedMinor = 0;
+  for (let i = 0; i < paidOrders.length; i++) {
+    const orderId = Number(paidOrders[i]!.id);
+    await hooks?.onBeforeOrder?.(orderId, 'paid', i);
+    try {
+      await hooks?.onOrderTx?.(orderId, 'paid', i);
+      const res = await db.transaction((tx) =>
+        refundRemainingOrderTx(tx as unknown as Db, {
+          orderId, reason: 'race_day_cancelled', refundKey: `race_day_cancel:${raceDayId}:${orderId}`, note,
+        }),
+      );
+      if (!res.skipped) {
+        refundedOrders++;
+        refundedMinor += res.refundMinor;
+      }
+    } catch (err) {
+      console.error(`cancelRaceDay paid order failed day=${raceDayId} order=${orderId}:`, err instanceof Error ? err.name : 'UnknownError');
+    }
+  }
+  return { refundedOrders, refundedMinor };
+}
+
+async function reconcileCancelledOrders(
+  db: Db,
+  raceDayId: number,
+  note: string,
+  hooks?: CancelRaceDayHooks,
+): Promise<CancelledRaceDaySummary> {
+  const expiredOrders = await cancelPendingOrders(db, raceDayId, hooks);
+  const refunded = await refundPaidOrders(db, raceDayId, note, hooks);
+  return { expiredOrders, ...refunded, ...(await countRemainingOrdersOnRaceDay(db, raceDayId)) };
+}
+
+export async function cancelRaceDay(
+  db: Db,
+  actor: Viewer | null,
+  input: { raceDayId: number; note: string },
+  hooks?: CancelRaceDayHooks,
+): Promise<CancelRaceDayResult> {
+  const preAuth = await requireActor(db, actor, 'admin');
+  if (!preAuth.ok) return preAuth;
+  if (!isPgId(input.raceDayId)) return { ok: false, error: 'NOT_FOUND' };
+  const marked = await markRaceDayCancelledWithActor(db, preAuth.value, input.raceDayId);
+  if (marked !== 'OK') return { ok: false, error: marked };
+  const note = `[by ${preAuth.value.id}] ${input.note.trim() || 'Race day cancelled'}`;
+  return { ok: true, value: await reconcileCancelledOrders(db, input.raceDayId, note, hooks) };
+}
+
+export async function reconcileCancelledRaceDay(
+  db: Db,
+  input: { raceDayId: number; note: string; actorId?: string },
+  hooks?: CancelRaceDayHooks,
+): Promise<{ ok: true; value: CancelledRaceDaySummary } | { ok: false; error: 'NOT_FOUND' | 'NOT_CANCELLED' }> {
+  if (!isPgId(input.raceDayId)) return { ok: false, error: 'NOT_FOUND' };
+  const [day] = await queryRows<{ status: string }>(
+    db,
+    sql`SELECT status FROM race_days WHERE id = ${input.raceDayId}`,
+  );
+  if (!day) return { ok: false, error: 'NOT_FOUND' };
+  if (day.status !== 'cancelled') return { ok: false, error: 'NOT_CANCELLED' };
+  const note = `[by ${input.actorId ?? 'system:jobs'}] ${input.note.trim() || 'Automatic refund for cancelled race day'}`;
+  return { ok: true, value: await reconcileCancelledOrders(db, input.raceDayId, note, hooks) };
+}

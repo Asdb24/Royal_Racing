@@ -12,3 +12,4 @@ export * from './tickets';
 export * from './invoicing';
 export * from './outbox';
 export * from './audit';
+export * from './gate';

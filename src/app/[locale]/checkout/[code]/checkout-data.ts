@@ -121,6 +121,9 @@ export async function loadCheckoutPageData(
   code: string,
 ): Promise<CheckoutPageData | null> {
   const database = db();
+  // Read first: a hold changed while this runs must look newer than this page.
+  const [clock] = await queryRows<{ now: Date | string }>(database, sql`SELECT clock_timestamp() AS now`);
+  const now = new Date(clock!.now);
   const order = await getOrderView(database, { userId, code });
   if (!order) return null;
 
@@ -129,14 +132,13 @@ export async function loadCheckoutPageData(
     ja: order.raceDay.venueNameJa ?? order.raceDay.venueNameEn,
     vi: order.raceDay.venueNameEn,
   };
-  const [dayRows, primaryRace, limits, nowRows, addOnRows] = await Promise.all([
+  const [dayRows, primaryRace, limits, addOnRows] = await Promise.all([
     database
       .select({ status: raceDays.status, refundPolicy: raceDays.refundPolicy })
       .from(raceDays)
       .where(eq(raceDays.id, order.raceDay.id)),
     loadPrimaryRaceName(database, order.raceDay.id, fallbackVenue),
     getLimits(database),
-    queryRows<{ now: Date | string }>(database, sql`SELECT clock_timestamp() AS now`),
     queryAddOnOptions(database, order.raceDay.id, order.id),
   ]);
 
@@ -144,7 +146,6 @@ export async function loadCheckoutPageData(
   if (!day) return null;
 
   const existingById = new Map(order.addOns.map((a) => [a.raceDayAddOnId, a.quantity]));
-  const now = new Date(nowRows[0]!.now);
   return {
     order,
     raceNameEn: primaryRace.en,

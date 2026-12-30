@@ -72,7 +72,7 @@ export default async function AdminRaceDaysPage({
           {t('heading')}
         </h1>
         <p className="rr-prose text-base text-muted">{t('intro')}</p>
-        <p className="text-[0.9rem] font-medium text-ink tabular-nums">
+        <p className="text-sm font-medium text-ink tabular-nums">
           {t('totalCount', { count: result.value.total })}
         </p>
       </header>

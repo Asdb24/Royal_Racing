@@ -121,7 +121,11 @@ async function reconcileEmptyDays(tx: Db, emptyIds: readonly number[]): Promise<
   for (const batch of chunks(toCancel)) {
     await tx
       .update(raceDays)
-      .set({ status: 'cancelled' })
+      .set({
+        status: 'cancelled',
+        gateOpen: false,
+        version: sql`CASE WHEN ${raceDays.status} <> 'cancelled' THEN ${raceDays.version} + 1 ELSE ${raceDays.version} END`,
+      })
       .where(inArray(raceDays.id, batch));
   }
   for (const batch of chunks(toDelete)) {
@@ -136,7 +140,7 @@ export async function reconcileDepartedRaceDays(
   opts?: ReconcileDayLockOptions,
 ): Promise<void> {
   if (oldRaceDayIds.size === 0) return;
-  const ids = [...oldRaceDayIds];
+  const ids = [...oldRaceDayIds].sort((a, b) => a - b);
   const days = await loadDepartedDays(tx, ids);
   if (days.length === 0) return;
 

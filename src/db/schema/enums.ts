@@ -86,3 +86,9 @@ export const outboxKindEnum = pgEnum('outbox_kind', [
   'send_refund',
   'expire_payment',
 ]);
+export const checkInResultEnum = pgEnum('check_in_result', [
+  'admitted',
+  'already_used',
+  'wrong_day',
+  'invalid',
+]);

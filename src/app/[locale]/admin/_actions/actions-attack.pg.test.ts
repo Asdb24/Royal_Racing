@@ -38,7 +38,8 @@ vi.mock('@/modules/identity', async () => {
   };
 });
 
-import { changeRaceDayStatusAction, updateStandPricesAction } from './race-day-actions';
+import { changeRaceDayStatusAction } from './race-day-status-action';
+import { updateStandPricesAction } from './stand-prices-action';
 import { saveSettingsAction } from './settings-actions';
 import { INITIAL_ADMIN_ACTION_STATE } from './types';
 import { changeUserRoleAction } from './users-actions';

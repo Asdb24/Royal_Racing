@@ -83,13 +83,13 @@
       "stands": {
         "bend": "コーナースタンド",
         "main": "メインスタンド",
-        "finish": "ゴールスタンド",
+        "finish": "ゴール前スタンド",
         "standing": "立ち見エリア"
       },
       "straightStands": {
         "bend": "第1障害側スタンド",
         "main": "第2障害・メインスタンド",
-        "finish": "ゴールスタンド",
+        "finish": "ゴール前スタンド",
         "standing": "コース沿い立ち見"
       },
       "standsRegion": "ホームストレッチ沿いのスタンド",

@@ -59,11 +59,14 @@ export function ProperName({
   const secondaryClasses =
     layout === 'stacked'
       ? 'mt-0.5 block text-[max(16px,0.9rem)] font-normal text-muted'
-      : 'ml-2 text-[max(16px,0.9rem)] font-normal text-muted';
+      : 'text-[max(16px,0.9rem)] font-normal text-muted';
 
   return (
     <span className={className}>
-      <span lang={needsPrimaryLangAttr ? resolved.primaryLang : undefined}>
+      <span
+        lang={needsPrimaryLangAttr ? resolved.primaryLang : undefined}
+        className={resolved.secondary && layout === 'inline' ? 'mr-2' : undefined}
+      >
         {resolved.primary}
       </span>
       {resolved.secondary && resolved.secondaryLang ? (

@@ -7,6 +7,7 @@ import {
   integer,
   pgTable,
   text,
+  timestamp,
   unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
@@ -49,6 +50,8 @@ export const venues = pgTable(
     status: venueStatusEnum().notNull(),
     circumferenceM: integer(),
     sourceUrl: text().notNull(),
+    version: integer().notNull().default(1),
+    editedByAdminAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     unique('venues_id_currency_unique').on(table.id, table.currency),
@@ -72,6 +75,7 @@ export const venues = pgTable(
       'venues_circumference_positive',
       sql`${table.circumferenceM} IS NULL OR ${table.circumferenceM} > 0`,
     ),
+    check('venues_version_positive', sql`${table.version} >= 1`),
   ],
 );
 

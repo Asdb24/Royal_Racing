@@ -3,6 +3,7 @@ import type { Db } from '@/db/client';
 import { horseJockeys, horses, jockeys } from '@/db/schema';
 import { chunks } from './batch';
 import type { ParsedCsvRow } from './csv';
+import type { ImporterIssue } from './errors';
 import type { HorseJockeyRow } from './rows';
 
 export interface HorseJockeyPlan {
@@ -25,21 +26,17 @@ export function validateHorseJockeyRefs(
   incoming: readonly ParsedCsvRow<HorseJockeyRow>[],
   availableHorseSlugs: ReadonlySet<string>,
   availableJockeySlugs: ReadonlySet<string>,
-): string[] {
-  const errors: string[] = [];
+): ImporterIssue[] {
+  const issues: ImporterIssue[] = [];
   for (const row of incoming) {
     if (!availableHorseSlugs.has(row.data.horse_slug)) {
-      errors.push(
-        `horse-jockeys.csv dòng ${row.line}: horse_slug "${row.data.horse_slug}" không tồn tại`,
-      );
+      issues.push({ code: 'HORSE_NOT_FOUND', file: 'horse-jockeys.csv', line: row.line, horseSlug: row.data.horse_slug });
     }
     if (!availableJockeySlugs.has(row.data.jockey_slug)) {
-      errors.push(
-        `horse-jockeys.csv dòng ${row.line}: jockey_slug "${row.data.jockey_slug}" không tồn tại`,
-      );
+      issues.push({ code: 'JOCKEY_NOT_FOUND', file: 'horse-jockeys.csv', line: row.line, jockeySlug: row.data.jockey_slug });
     }
   }
-  return errors;
+  return issues;
 }
 
 export function planHorseJockeys(

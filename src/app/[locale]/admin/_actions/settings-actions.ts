@@ -1,15 +1,15 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
-import { localizedPath } from '@/i18n/paths';
+import { requireActor } from '@/modules/access';
 import {
-  requireActor,
+  getSettings,
   updateSettings,
   type AdminSettingsValues,
   type SettingsFieldKey,
 } from '@/modules/admin';
+import { revalidateAdminPaths } from './form-support';
 import {
   makeAdminError,
   makeAdminSuccess,
@@ -17,6 +17,7 @@ import {
   readAdminLocale,
   type AdminActionState,
   type AdminFieldError,
+  type StaleValueItem,
 } from './types';
 import { readActionViewer } from './viewer';
 
@@ -78,16 +79,33 @@ function parseFormValues(formData: FormData): {
   return { rawValues, parsed, parseErrors };
 }
 
+function buildLatestSettingsValues(
+  values: AdminSettingsValues,
+  labels: Record<SettingsFieldKey, string>,
+): StaleValueItem[] {
+  return [
+    { label: labels.holdMinutes, value: String(values.holdMinutes) },
+    { label: labels.holdExtensions, value: String(values.holdExtensions) },
+    { label: labels.ticketsPerDay, value: String(values.ticketsPerDay) },
+    { label: labels.salesCloseMinutes, value: String(values.salesCloseMinutes) },
+    { label: labels.refundFullHours, value: String(values.refundFullHours) },
+    { label: labels.refundPartialHours, value: String(values.refundPartialHours) },
+    { label: labels.refundPartialBps, value: `${Math.round(values.refundPartialBps / 100)}%` },
+  ];
+}
+
 function mapSettingsError(
   prev: AdminActionState,
   error: Exclude<Awaited<ReturnType<typeof updateSettings>>, { ok: true }>['error'],
-  rawValues: Record<string, string>,
+  rawValues: Record<string, string> | undefined,
   msgs: {
     unauthenticated: string;
     unauthorized: string;
     stale: string;
+    labels: Record<SettingsFieldKey, string>;
     byCode: (code: 'INVALID_INTEGER' | 'OUT_OF_RANGE' | 'PARTIAL_AFTER_FULL') => string;
   },
+  latestValues?: StaleValueItem[],
 ): AdminActionState {
   if (error === 'UNAUTHENTICATED') {
     return makeAdminError(prev, [{ message: msgs.unauthenticated }], { values: rawValues });
@@ -99,13 +117,18 @@ function mapSettingsError(
     return makeAdminError(prev, [{ message: msgs.stale }], {
       values: rawValues,
       stale: true,
+      latestValues,
     });
   }
   const errs: AdminFieldError[] = [];
   for (const [k, code] of Object.entries(error.fields)) {
     const fieldKey = k as SettingsFieldKey;
     if (!code) continue;
-    errs.push({ fieldId: FIELD_INPUT_IDS[fieldKey], message: msgs.byCode(code) });
+    errs.push({
+      fieldId: FIELD_INPUT_IDS[fieldKey],
+      fieldLabel: msgs.labels[fieldKey],
+      message: msgs.byCode(code),
+    });
   }
   return makeAdminError(prev, errs, { values: rawValues });
 }
@@ -122,6 +145,14 @@ function formatSavedSettingsValues(values: AdminSettingsValues): Record<string, 
   };
 }
 
+async function fetchLatestSettings(
+  viewer: Awaited<ReturnType<typeof readActionViewer>>,
+  labels: Record<SettingsFieldKey, string>,
+): Promise<StaleValueItem[] | undefined> {
+  const latestRes = await getSettings(db(), viewer);
+  return latestRes.ok ? buildLatestSettingsValues(latestRes.value.values, labels) : undefined;
+}
+
 export async function saveSettingsAction(
   prev: AdminActionState,
   formData: FormData,
@@ -129,41 +160,45 @@ export async function saveSettingsAction(
   const locale = readAdminLocale(formData);
   const tShared = await getTranslations({ locale, namespace: 'admin.shared' });
   const t = await getTranslations({ locale, namespace: 'admin.settings' });
+  const labels: Record<SettingsFieldKey, string> = {
+    holdMinutes: t('holdMinutesLabel'),
+    holdExtensions: t('holdExtensionsLabel'),
+    ticketsPerDay: t('ticketsPerDayLabel'),
+    salesCloseMinutes: t('salesCloseMinutesLabel'),
+    refundFullHours: t('refundFullHoursLabel'),
+    refundPartialHours: t('refundPartialHoursLabel'),
+    refundPartialBps: t('refundPartialPercentLabel'),
+  };
   const msgs = {
     unauthenticated: tShared('unauthenticated'),
     unauthorized: tShared('unauthorized'),
     stale: tShared('staleNotice'),
-    byCode: (code: 'INVALID_INTEGER' | 'OUT_OF_RANGE' | 'PARTIAL_AFTER_FULL') =>
-      t(`errors.${code}`),
+    labels,
+    byCode: (code: 'INVALID_INTEGER' | 'OUT_OF_RANGE' | 'PARTIAL_AFTER_FULL') => t(`errors.${code}`),
   };
   const viewer = await readActionViewer();
   const auth = await requireActor(db(), viewer, 'admin');
-  if (!auth.ok) {
-    return mapSettingsError(prev, auth.error, {}, msgs);
-  }
+  if (!auth.ok) return mapSettingsError(prev, auth.error, undefined, msgs);
 
   const { rawValues, parsed, parseErrors } = parseFormValues(formData);
   const expectedVersion = parseWholeInt(readAdminFormString(formData, 'version'));
   if (expectedVersion === null || expectedVersion < 1) {
-    return mapSettingsError(prev, { code: 'STALE' }, rawValues, msgs);
+    return mapSettingsError(prev, { code: 'STALE' }, rawValues, msgs, await fetchLatestSettings(viewer, labels));
   }
-
   if (parseErrors.length > 0) {
-    const fieldErrs = parseErrors.map((e) => ({
-      fieldId: e.fieldId,
-      message: t('errors.INVALID_INTEGER'),
-    }));
-    return makeAdminError(prev, fieldErrs, { values: rawValues });
+    return makeAdminError(
+      prev,
+      parseErrors.map((e) => ({ fieldId: e.fieldId, fieldLabel: labels[e.key], message: t('errors.INVALID_INTEGER') })),
+      { values: rawValues },
+    );
   }
-
   const result = await updateSettings(db(), viewer, { expectedVersion, values: parsed });
   if (!result.ok) {
-    return mapSettingsError(prev, result.error, rawValues, msgs);
+    const isStale = typeof result.error === 'object' && result.error.code === 'STALE';
+    const latestValues = isStale ? await fetchLatestSettings(viewer, labels) : undefined;
+    return mapSettingsError(prev, result.error, rawValues, msgs, latestValues);
   }
-
-  revalidatePath(localizedPath(locale, '/admin/settings'));
-  revalidatePath(localizedPath(locale, '/admin'));
-  revalidatePath(localizedPath(locale, '/admin/audit'));
+  revalidateAdminPaths(locale, ['/admin/settings', '/admin', '/admin/audit']);
   return makeAdminSuccess(prev, t('savedMessage', { version: result.value.version }), {
     version: result.value.version,
     values: formatSavedSettingsValues(result.value.values),

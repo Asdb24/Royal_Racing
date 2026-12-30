@@ -97,7 +97,7 @@ function SecondaryControl({
           name={field.name}
           value={field.value ?? '1'}
           defaultChecked={Boolean(field.checked)}
-          className="h-5 w-5 accent-ink"
+          className="h-5 w-5 shrink-0 accent-ink"
         />
         <span>{field.label}</span>
       </label>

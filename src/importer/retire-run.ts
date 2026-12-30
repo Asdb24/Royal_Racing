@@ -1,21 +1,14 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { imports } from '@/db/schema';
+import { findAdminProtectedRetireBlocks } from './admin-edit-guard';
 import { writeAllEntities, type PlannedImport } from './orchestrate-write';
 import { executeRetirements } from './retire-exec';
+import { previewRetirements } from './retire-preview';
 import { checkRetireThresholds, loadMainRaceByDay } from './retire-safety';
 import { buildRetireTargets } from './retire-targets';
 import type { FileImportReport, ImportReport, LoadedImportData } from './types';
 import { assertNoFutureOpenDays } from './venues';
-
-export class DryRunRollback extends Error {
-  readonly report: ImportReport;
-
-  constructor(report: ImportReport) {
-    super('DRY_RUN_ROLLBACK');
-    this.report = report;
-  }
-}
 
 export async function logImports(
   tdb: Db,
@@ -44,6 +37,33 @@ function nothingWritten(planned: PlannedImport): FileImportReport[] {
   }));
 }
 
+async function runRetirePreview(
+  tdb: Db,
+  planned: PlannedImport,
+  targets: ReturnType<typeof buildRetireTargets>,
+  mainRaceByDay: Awaited<ReturnType<typeof loadMainRaceByDay>>,
+  nowIso: string,
+): Promise<ImportReport> {
+  const { blocked, emptiedRaceDayIds } = await previewRetirements(
+    tdb,
+    planned,
+    targets,
+    mainRaceByDay,
+    nowIso,
+  );
+  if (blocked.length > 0) {
+    return { files: nothingWritten(planned), ok: false, blocked };
+  }
+  if (planned.venuePlan && planned.existingVenues) {
+    await assertNoFutureOpenDays(tdb, planned.venuePlan, planned.existingVenues, nowIso, emptiedRaceDayIds);
+  }
+  const reportsWithRetired = planned.fileReports.map((rep) => ({
+    ...rep,
+    retired: [...rep.missing],
+  }));
+  return { files: reportsWithRetired, ok: true };
+}
+
 export async function runRetireTx(
   tdb: Db,
   data: LoadedImportData,
@@ -51,12 +71,15 @@ export async function runRetireTx(
   nowIso: string,
   write: boolean,
   maxRetire?: number,
+  overwriteAdminEdits = false,
 ): Promise<ImportReport> {
   const thresholdBlocks = checkRetireThresholds(planned, maxRetire);
-  if (thresholdBlocks.length > 0) {
+  const adminBlocks = overwriteAdminEdits ? [] : await findAdminProtectedRetireBlocks(tdb, planned);
+  const preBlocks = [...thresholdBlocks, ...adminBlocks];
+  if (preBlocks.length > 0) {
     const abortedFiles = nothingWritten(planned);
     if (write) await logImports(tdb, abortedFiles, false);
-    return { files: abortedFiles, ok: false, blocked: thresholdBlocks };
+    return { files: abortedFiles, ok: false, blocked: preBlocks };
   }
 
   const targets = buildRetireTargets(planned);
@@ -64,7 +87,10 @@ export async function runRetireTx(
     tdb,
     targets.races.map((r) => r.raceDayId),
   );
-  if (write) await tdb.execute(sql`SAVEPOINT rr_retire_import`);
+  if (!write) {
+    return runRetirePreview(tdb, planned, targets, mainRaceByDay, nowIso);
+  }
+  await tdb.execute(sql`SAVEPOINT rr_retire_import`);
   await writeAllEntities(tdb, data, planned, nowIso, {
     skipImportsLog: true,
     clearMissingSeriesMeta: true,
@@ -76,23 +102,21 @@ export async function runRetireTx(
   });
 
   if (blocked.length > 0) {
-    if (write) {
-      await tdb.execute(sql`ROLLBACK TO SAVEPOINT rr_retire_import`);
-      await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
-    }
+    await tdb.execute(sql`ROLLBACK TO SAVEPOINT rr_retire_import`);
+    await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
     const abortedFiles = nothingWritten(planned);
-    if (write) await logImports(tdb, abortedFiles, false);
+    await logImports(tdb, abortedFiles, false);
     return { files: abortedFiles, ok: false, blocked };
   }
 
   if (planned.venuePlan && planned.existingVenues) {
     await assertNoFutureOpenDays(tdb, planned.venuePlan, planned.existingVenues, nowIso);
   }
-  if (write) await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
+  await tdb.execute(sql`RELEASE SAVEPOINT rr_retire_import`);
   const reportsWithRetired = planned.fileReports.map((rep) => ({
     ...rep,
     retired: [...rep.missing],
   }));
-  if (write) await logImports(tdb, reportsWithRetired, true);
+  await logImports(tdb, reportsWithRetired, true);
   return { files: reportsWithRetired, ok: true };
 }

@@ -47,36 +47,25 @@ function resolveLocaleFromPath(pathname: string): Locale {
   return routing.defaultLocale;
 }
 
-function isPrivateNoIndexPath(normalizedPath?: string): boolean {
-  if (!normalizedPath) return false;
-  return (
-    normalizedPath === '/admin' ||
-    normalizedPath.startsWith('/admin/') ||
-    normalizedPath === '/account' ||
-    normalizedPath.startsWith('/account/') ||
-    normalizedPath === '/sign-in' ||
-    normalizedPath.startsWith('/sign-in/') ||
-    normalizedPath === '/sign-up' ||
-    normalizedPath.startsWith('/sign-up/') ||
-    normalizedPath === '/verify' ||
-    normalizedPath.startsWith('/verify/') ||
-    normalizedPath === '/forgot' ||
-    normalizedPath.startsWith('/forgot/') ||
-    normalizedPath === '/reset' ||
-    normalizedPath.startsWith('/reset/') ||
-    normalizedPath === '/race-days' ||
-    normalizedPath.startsWith('/race-days/') ||
-    normalizedPath === '/checkout' ||
-    normalizedPath.startsWith('/checkout/') ||
-    normalizedPath === '/orders' ||
-    normalizedPath.startsWith('/orders/') ||
-    normalizedPath === '/pay' ||
-    normalizedPath.startsWith('/pay/') ||
-    normalizedPath === '/tickets' ||
-    normalizedPath.startsWith('/tickets/') ||
-    normalizedPath === '/invoices/verify' ||
-    normalizedPath.startsWith('/invoices/verify/')
-  );
+const PRIVATE_SECTIONS = [
+  '/admin',
+  '/gate',
+  '/account',
+  '/sign-in',
+  '/sign-up',
+  '/verify',
+  '/forgot',
+  '/reset',
+  '/race-days',
+  '/checkout',
+  '/orders',
+  '/pay',
+  '/tickets',
+  '/invoices/verify',
+] as const;
+
+function isInSection(normalizedPath: string | undefined, section: string): boolean {
+  return normalizedPath === section || normalizedPath?.startsWith(`${section}/`) === true;
 }
 
 function applySecurityHeaders(
@@ -86,13 +75,14 @@ function applySecurityHeaders(
 ): NextResponse {
   const isDev = process.env.NODE_ENV === 'development';
   const isHttps = process.env.SITE_URL?.trim().toLowerCase().startsWith('https://') ?? false;
-  for (const { key, value } of buildSecurityHeaders({ nonce, isDev, isHttps })) {
+  const allowCamera = isInSection(normalizedPath, '/gate');
+  for (const { key, value } of buildSecurityHeaders({ nonce, isDev, isHttps, allowCamera })) {
     response.headers.set(key, value);
   }
   if (isDev || !isHttps) {
     response.headers.delete('Strict-Transport-Security');
   }
-  if (isPrivateNoIndexPath(normalizedPath)) {
+  if (PRIVATE_SECTIONS.some((section) => isInSection(normalizedPath, section))) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
   }

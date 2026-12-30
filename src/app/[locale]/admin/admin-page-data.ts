@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { buildPageMetadata } from '@/i18n/metadata';
 import type { Locale } from '@/i18n/routing';
-import { requireActor } from '@/modules/admin';
+import { requireActor } from '@/modules/access';
 import { getViewer, type Viewer } from '@/modules/identity';
 
 export function firstParam(value: string | string[] | undefined): string {
@@ -36,7 +36,23 @@ export async function buildAdminMetadata(
     | 'admin.users'
     | 'admin.audit'
     | 'admin.raceDays'
-    | 'admin.raceDayDetail',
+    | 'admin.raceDayDetail'
+    | 'admin.orders'
+    | 'admin.orderDetail'
+    | 'admin.cancelRaceDay'
+    | 'admin.recovery'
+    | 'admin.content.venuesPage'
+    | 'admin.content.venuesNew'
+    | 'admin.content.venuesEdit'
+    | 'admin.content.eventsNew'
+    | 'admin.content.eventsEdit'
+    | 'admin.content.horsesPage'
+    | 'admin.content.horsesNew'
+    | 'admin.content.horsesEdit'
+    | 'admin.content.jockeysPage'
+    | 'admin.content.jockeysNew'
+    | 'admin.content.jockeysEdit'
+    | 'admin.import',
   opts?: { title?: string; description?: string },
 ): Promise<Metadata> {
   const headerList = await headers();

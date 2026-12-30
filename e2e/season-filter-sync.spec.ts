@@ -79,7 +79,8 @@ test('the menu link for this page also drops a search that was typed but not sen
   const search = page.locator('input[name="q"]');
   await search.fill('Kyoto');
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Race days' }).click();
-  await expect(page).toHaveURL(/\/season$/);
+  // The unfiltered season is the largest page, so a busy machine needs longer than the usual limit.
+  await expect(page).toHaveURL(/\/season$/, { timeout: 15_000 });
   await expect(search).toHaveValue('');
 });
 

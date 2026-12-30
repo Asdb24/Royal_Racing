@@ -4,7 +4,7 @@ import type { Db } from '@/db/client';
 import { users } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import type { Viewer } from '@/modules/identity';
-import { requireActor } from './actor';
+import { requireActor } from './index';
 
 let db: Db;
 

@@ -59,6 +59,7 @@ export interface AuditLogItem {
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
   createdAt: Date;
+  currency?: Currency;
 }
 
 export interface AuditListResult {
@@ -92,7 +93,8 @@ export type ChangeRoleError =
   | 'NOT_FOUND'
   | 'INVALID_ROLE'
   | 'UNVERIFIED_USER'
-  | 'LAST_ADMIN';
+  | 'LAST_ADMIN'
+  | 'ROLE_CHANGED';
 
 export type GrantAdminError = 'INVALID_EMAIL' | 'NOT_FOUND' | 'EMAIL_NOT_VERIFIED';
 
@@ -101,6 +103,8 @@ export interface AdminOverview {
   userCounts: Record<Role, number>;
   auditTotal: number;
   recentAudit: AuditLogItem[];
+  failedRefundCount: number;
+  deadJobCount: number;
 }
 
 export interface AdminRaceDaySummary {
@@ -168,6 +172,8 @@ export interface AdminRaceDayDetail {
   status: RaceDayStatus;
   dateStatus: 'confirmed' | 'tentative';
   version: number;
+  gateOpen: boolean;
+  finishBlockedBeforeStart: boolean;
   refundPolicy: RefundPolicy;
   currentDefaultRefundPolicy: RefundPolicy;
   salesCloseMinutes: number;
@@ -180,6 +186,7 @@ export interface AdminRaceDayDetail {
   timezone: string;
   currency: Currency;
   activeOrderCount: number;
+  totalOrderCount: number;
   stands: AdminStandPriceRow[];
   races: AdminRaceDayRaceRow[];
   allowedTransitions: RaceDayStatus[];
@@ -200,7 +207,15 @@ export type ChangeStatusError =
   | 'INVALID_TRANSITION'
   | 'STALE_STATUS'
   | 'PAST_CUTOFF'
-  | 'NO_PRICES';
+  | 'VENUE_INACTIVE'
+  | 'NO_PRICES'
+  | 'BEFORE_FIRST_RACE';
+
+export type GateOpenError =
+  | 'UNAUTHENTICATED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'GATE_NOT_ALLOWED';
 
 export type UpdatePricesError =
   | 'UNAUTHENTICATED'

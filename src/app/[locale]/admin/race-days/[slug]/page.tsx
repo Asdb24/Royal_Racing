@@ -5,11 +5,15 @@ import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { formatRaceDate, formatShortDate, formatStart, formatTimeZoneAbbr } from '@/lib/dates';
+import { formatRaceDate, formatShortDate, formatStart, viewerTimeZone } from '@/lib/dates';
 import { formatDistance } from '@/lib/distance';
-import { getAdminRaceDay, requireActor } from '@/modules/admin';
+import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
+import { requireActor } from '@/modules/access';
+import { getAdminRaceDay } from '@/modules/admin';
 import { getViewer } from '@/modules/identity';
+import { buttonClasses } from '@/ui/button';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { RaceDayGatePanel } from '@/ui/admin/race-day-gate-panel';
 import { RaceDayStatusPanel } from '@/ui/admin/race-day-status-panel';
 import { StandPricesForm } from '@/ui/admin/stand-prices-form';
 import { AdminProperName } from '@/ui/admin/admin-proper-name';
@@ -40,7 +44,7 @@ export async function generateMetadata({
   }).primary;
   const dateLabel = formatShortDate(dayRes.value.onDate, resolved);
   return buildAdminMetadata(resolved, `/admin/race-days/${slug}`, 'admin.raceDayDetail', {
-    title: `${venueLabel} · ${dateLabel} | Royal Racing`,
+    title: `${venueLabel}, ${dateLabel} | Royal Racing`,
   });
 }
 
@@ -63,17 +67,29 @@ export default async function AdminRaceDayDetailPage({
     getTranslations({ locale, namespace: 'admin.status' }),
   ]);
 
+  const venueLabel = resolveProperName({
+    nameEn: day.venueNameEn,
+    nameJa: day.venueNameJa,
+    locale,
+  }).primary;
   const start = formatStart(day.firstRaceAt, day.timezone, locale);
-  const tzAbbr = formatTimeZoneAbbr(day.firstRaceAt, day.timezone, locale);
+  const tzAbbr = formatReadableTimeZoneAbbr(day.firstRaceAt, day.timezone, locale);
+  const viewerTzAbbr = formatReadableTimeZoneAbbr(day.firstRaceAt, viewerTimeZone(locale), locale);
 
   return (
     <div className="flex flex-col gap-8">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/admin/race-days"
           className="inline-flex min-h-[44px] items-center text-base font-medium text-ink underline hover:text-turf"
         >
           {t('backLink')}
+        </Link>
+        <Link
+          href={`/admin/orders?raceDay=${encodeURIComponent(`${venueLabel} ${day.onDate}`)}`}
+          className={buttonClasses('quiet')}
+        >
+          {t('viewOrdersLink', { count: day.totalOrderCount })}
         </Link>
       </div>
 
@@ -90,7 +106,7 @@ export default async function AdminRaceDayDetailPage({
           {start.viewer ? (
             <>
               {' '}
-              <span className="whitespace-nowrap">({start.viewer})</span>
+              <span className="whitespace-nowrap">({start.viewer} {viewerTzAbbr})</span>
             </>
           ) : null}
         </p>
@@ -119,7 +135,7 @@ export default async function AdminRaceDayDetailPage({
                 <span className="font-medium text-ink">
                   <AdminProperName nameEn={race.nameEn} nameJa={race.nameJa} locale={locale} />
                 </span>
-                <span className="text-[0.9rem] text-muted tabular-nums">
+                <span className="text-sm text-muted tabular-nums">
                   {[race.grade ?? race.localGrade, formatDistance(race.distanceM, locale, { country: day.country })].filter(Boolean).join(' · ')}
                 </span>
               </li>
@@ -129,6 +145,7 @@ export default async function AdminRaceDayDetailPage({
       </section>
 
       <RaceDayStatusPanel day={day} />
+      <RaceDayGatePanel day={day} />
       <StandPricesForm day={day} />
     </div>
   );

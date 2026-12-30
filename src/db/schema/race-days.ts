@@ -85,6 +85,7 @@ export const raceDays = pgTable(
       .$type<RefundPolicy>()
       .notNull()
       .default(sql`'{"fullBeforeHours":168,"partialBeforeHours":48,"partialBps":5000}'::jsonb`),
+    gateOpen: boolean().notNull().default(false),
     version: integer().notNull().default(1),
   },
   (table) => [
@@ -93,6 +94,9 @@ export const raceDays = pgTable(
     index('race_days_on_date_idx').on(table.onDate),
     index('race_days_venue_idx').on(table.venueId),
     index('race_days_status_on_date_idx').on(table.status, table.onDate),
+    index('race_days_gate_open_idx')
+      .on(table.gateOpen, table.onDate)
+      .where(sql`${table.gateOpen} = true`),
     check('race_days_slug_non_empty', sql`btrim(${table.slug}) <> ''`),
     check(
       'race_days_refund_policy_valid',

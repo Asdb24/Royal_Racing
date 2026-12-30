@@ -87,6 +87,9 @@ export default async function AdminOverviewPage({
             <Link href="/admin/race-days" className={buttonClasses('primary')}>
               {t('openRaceDays')}
             </Link>
+            <Link href="/admin/orders" className={buttonClasses('quiet')}>
+              {t('openOrders')}
+            </Link>
             <Link href="/admin/settings" className={buttonClasses('quiet')}>
               {t('openSettings')}
             </Link>
@@ -115,13 +118,53 @@ export default async function AdminOverviewPage({
         </section>
       </div>
 
+      <section aria-labelledby="overview-content-heading" className="border-t border-rule pt-6">
+        <h2 id="overview-content-heading" className="text-[1.4rem] font-semibold text-ink">
+          {t('contentHeading')}
+        </h2>
+        <p className="mt-1 text-base text-muted">{t('contentIntro')}</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href="/admin/venues" className={buttonClasses('quiet')}>
+            {t('openVenues')}
+          </Link>
+          <Link href="/admin/horses" className={buttonClasses('quiet')}>
+            {t('openHorses')}
+          </Link>
+          <Link href="/admin/jockeys" className={buttonClasses('quiet')}>
+            {t('openJockeys')}
+          </Link>
+          <Link href="/admin/import" className={buttonClasses('quiet')}>
+            {t('openImport')}
+          </Link>
+        </div>
+      </section>
+
+      <section aria-labelledby="overview-recovery-heading" className="border-t border-rule pt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h2 id="overview-recovery-heading" className="text-[1.4rem] font-semibold text-ink">
+              {t('recoveryHeading')}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {t('recoverySummary', {
+                refunds: data.failedRefundCount,
+                jobs: data.deadJobCount,
+              })}
+            </p>
+          </div>
+          <Link href="/admin/recovery" className={buttonClasses('quiet')}>
+            {t('openRecovery')}
+          </Link>
+        </div>
+      </section>
+
       <section aria-labelledby="overview-audit-heading" className="flex flex-col gap-4 border-t border-rule pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <h2 id="overview-audit-heading" className="text-[1.4rem] font-semibold text-ink">
               {t('auditHeading')}
             </h2>
-            <p className="mt-1 text-[0.9rem] text-muted tabular-nums">
+            <p className="mt-1 text-sm text-muted tabular-nums">
               {t('auditCount', { count: data.auditTotal })}
             </p>
           </div>

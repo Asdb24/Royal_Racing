@@ -24,6 +24,7 @@ export type AdminFilterField =
       label: string;
       value?: string;
       placeholder?: string;
+      hint?: string;
     };
 
 export interface AdminFilterFormProps {
@@ -57,11 +58,12 @@ export function AdminFilterForm({
           const id = `${idPrefix}-${field.name}`;
           return (
             <div key={field.name} className="flex min-w-0 flex-col gap-1.5">
-              <label htmlFor={id} className="text-[0.9rem] font-medium text-ink">
+              <label htmlFor={id} className="text-sm font-medium text-ink">
                 {field.label}
               </label>
               {field.kind === 'select' ? (
                 <select
+                  key={`${field.name}:${field.value ?? ''}`}
                   id={id}
                   name={field.name}
                   defaultValue={field.value ?? ''}
@@ -75,14 +77,23 @@ export function AdminFilterForm({
                   ))}
                 </select>
               ) : (
-                <input
-                  id={id}
-                  type="search"
-                  name={field.name}
-                  defaultValue={field.value ?? ''}
-                  placeholder={field.placeholder}
-                  className="min-h-[48px] w-full rounded-[6px] border border-field bg-surface px-3.5 text-base text-ink placeholder:text-muted"
-                />
+                <>
+                  <input
+                    key={`${field.name}:${field.value ?? ''}`}
+                    id={id}
+                    type="search"
+                    name={field.name}
+                    defaultValue={field.value ?? ''}
+                    placeholder={field.placeholder}
+                    aria-describedby={field.hint ? `${id}-hint` : undefined}
+                    className="min-h-[48px] w-full rounded-[6px] border border-field bg-surface px-3.5 text-base text-ink placeholder:text-muted"
+                  />
+                  {field.hint ? (
+                    <p id={`${id}-hint`} className="text-sm text-muted">
+                      {field.hint}
+                    </p>
+                  ) : null}
+                </>
               )}
             </div>
           );

@@ -1,0 +1,115 @@
+{
+  "gate": {
+    "metaTitle": "入場ゲート確認 | Royal Racing",
+    "metaDescription": "QRコードの読み取り、またはチケット番号の入力で入場を確認します。",
+    "shift": {
+      "heading": "担当ゲートを選択してください",
+      "intro": "入場受付中の開催日と担当ゲートを選んで開始します。",
+      "dayLabel": "開催日",
+      "gateLabel": "ゲート名",
+      "gatePlaceholder": "例：メインゲート",
+      "gatePresetsLabel": "よく使うゲート",
+      "presetMain": "メインゲート",
+      "presetA": "Aゲート",
+      "presetB": "Bゲート",
+      "presetNorth": "北ゲート",
+      "start": "確認を開始する",
+      "change": "担当を変更",
+      "emptyTitle": "現在受付中のゲートはありません",
+      "emptyBody": "管理者に入場ゲートの開放を依頼してからご利用ください。",
+      "closedWarning": "この開催日のゲートは閉鎖されています。受付中の開催日を選択してください。"
+    },
+    "stats": {
+      "label": "入場済み",
+      "count": "{admitted} / {total}"
+    },
+    "toggles": {
+      "sound": "効果音",
+      "vibrate": "振動",
+      "on": "オン",
+      "off": "オフ"
+    },
+    "camera": {
+      "heading": "カメラ読み取り",
+      "start": "カメラを起動",
+      "stop": "カメラを停止",
+      "hint": "背面のカメラをQRコードに向けてください。",
+      "starting": "カメラを起動しています...",
+      "scanning": "QRコードを読み取り中です...",
+      "errors": {
+        "insecureContext": "カメラの利用にはHTTPS接続が必要です。下の入力欄に番号をご入力ください。",
+        "noCamera": "この端末ではカメラが見つかりませんでした。下の入力欄をご利用ください。",
+        "permissionDenied": "カメラの使用が許可されていません。許可するか、下の入力欄をご利用ください。",
+        "generic": "カメラを起動できませんでした。下の入力欄をご利用ください。"
+      }
+    },
+    "manual": {
+      "heading": "チケット番号を入力",
+      "label": "チケット番号",
+      "placeholder": "T23456789ABC",
+      "hint": "12文字のチケット番号、またはQRコードの文字列を入力してください。",
+      "submit": "チケットを確認",
+      "checking": "確認中..."
+    },
+    "stands": {
+      "bend": "コーナースタンド",
+      "main": "メインスタンド",
+      "finish": "ゴール前スタンド",
+      "standing": "立ち見エリア"
+    },
+    "result": {
+      "admitted": {
+        "title": "入場できます",
+        "deduplicated": "この読み取りはすでに記録済みです（入場承認済み）。"
+      },
+      "alreadyUsed": {
+        "title": "入場済みです",
+        "description": "このチケットはすでに入場済みです。重複して入場させないでください。",
+        "previousGate": "最初のゲート",
+        "previousTime": "最初の入場時刻",
+        "unknown": "記録なし"
+      },
+      "wrongDay": {
+        "title": "開催日が異なります",
+        "description": "別の開催日のチケットです。",
+        "ticketVenue": "チケットの競馬場",
+        "ticketDate": "チケットの開催日"
+      },
+      "invalid": {
+        "title": "無効なチケットです",
+        "description": "有効なチケットが提示されるまで入場させないでください。",
+        "reasons": {
+          "EMPTY_CODE": "チケット番号を入力するかQRコードを読み取ってください。",
+          "INVALID_FORMAT": "チケット番号の形式が正しくありません。",
+          "INVALID_SIGNATURE": "このQRコードを検証できませんでした。",
+          "TICKET_NOT_FOUND": "該当するチケットが見つかりません。",
+          "STALE_QR": "このQRコードは古くなっています。チケット画面を再表示してもらってください。",
+          "TICKET_CANCELLED": "このチケットはキャンセル済みのため利用できません。"
+        }
+      },
+      "networkError": {
+        "title": "未記録",
+        "warning": "サーバーに接続できませんでした。確認が完了するまで入場させないでください。",
+        "retry": "同じ読み取りを再試行"
+      },
+      "authError": {
+        "title": "確認を中断しました",
+        "UNAUTHENTICATED": "続けるにはもう一度サインインしてください。",
+        "FORBIDDEN": "このアカウントには入場係の権限がありません。",
+        "GATE_NOT_OPEN": "このゲートは閉鎖されました。受付中の開催日を選択してください。",
+        "RACE_DAY_NOT_FOUND": "該当する開催日が見つかりません。",
+        "INVALID_GATE": "有効なゲート名を入力してください。"
+      },
+      "fields": {
+        "code": "チケット番号",
+        "stand": "スタンド",
+        "seat": "座席",
+        "generalAdmission": "立ち見エリア",
+        "gate": "ゲート",
+        "checkedInAt": "確認時刻",
+        "viewerTime": "日本時間：{time}"
+      },
+      "next": "次のチケットを確認"
+    }
+  }
+}

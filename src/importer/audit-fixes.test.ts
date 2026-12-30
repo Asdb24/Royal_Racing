@@ -40,7 +40,7 @@ afterEach(() => {
 
 describe('H3 + L5 + L6: field-schemas hardening', () => {
   it('rejects circumference_m exceeding PostgreSQL int4 max', () => {
-    const schema = optionalPositiveInt('circumference_m');
+    const schema = optionalPositiveInt();
     expect(schema.safeParse('9999999999').success).toBe(false);
     expect(schema.safeParse('2147483648').success).toBe(false);
     expect(schema.safeParse('2147483647').success).toBe(true);
@@ -74,8 +74,8 @@ describe('H3 + L5 + L6: field-schemas hardening', () => {
   });
 
   it('rejects hex, binary, and octal literals in finiteNumber', () => {
-    const lat = finiteNumber('lat', -90, 90);
-    const lng = finiteNumber('lng', -180, 180);
+    const lat = finiteNumber(-90, 90);
+    const lng = finiteNumber(-180, 180);
     expect(lat.safeParse('0x10').success).toBe(false);
     expect(lng.safeParse('0b10').success).toBe(false);
     expect(lat.safeParse('0o10').success).toBe(false);

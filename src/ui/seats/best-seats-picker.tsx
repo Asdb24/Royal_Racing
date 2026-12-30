@@ -127,7 +127,7 @@ export function BestSeatsPicker({
             type="checkbox"
             checked={wheelchair}
             onChange={(ev) => setWheelchair(ev.target.checked)}
-            className="h-5 w-5 accent-ink"
+            className="h-5 w-5 shrink-0 accent-ink"
           />
           <span>{labels.wheelchairLabel}</span>
         </label>

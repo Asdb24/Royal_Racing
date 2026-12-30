@@ -327,3 +327,63 @@ describe('migration upgrade from 0011 to 0012', () => {
     }
   }, 60_000);
 });
+
+describe('migration upgrade from 0012 to 0013', () => {
+  it('upgrades from 0012, times old refunds from the outbox, leaves the rest editable and rejects new NULL succeeded refunds', async () => {
+    const pool = new pg.Pool({ connectionString: dbUrlFor(await makeTempDb()), max: 5 });
+    try {
+      const db = drizzle(pool, { schema, casing: 'snake_case' });
+      await migrate(db, { migrationsFolder: buildMigrationsUpTo(12) });
+      await pool.query(`
+        INSERT INTO venues (slug, name_en, country, region, timezone, lat, lng, surface, direction, disciplines, organiser, status, source_url)
+        VALUES ('jp-v11', 'Tokyo', 'JP', 'Tokyo', 'Asia/Tokyo', 35.66, 139.48, ARRAY['turf']::venue_surface[], 'left', ARRAY['gallop']::discipline[], 'JRA', 'active', 'https://example.com/jp');
+        INSERT INTO race_days (slug, venue_id, on_date, first_race_at, status, date_status)
+        SELECT slug || '-2027-05-01', id, '2027-05-01', '2027-05-01T10:00:00Z', 'on_sale', 'confirmed' FROM venues LIMIT 1;
+        INSERT INTO users (id, name, email, email_verified) VALUES ('u-v11', 'Old Buyer', 'old11@example.com', true);
+      `);
+      const [day] = (await pool.query<{ id: number }>('SELECT id FROM race_days LIMIT 1')).rows;
+      const [ord] = (await pool.query<{ id: number }>(
+        `INSERT INTO orders (code, user_id, race_day_id, status, currency, total_minor, locale, expires_at) VALUES ('RR23456789', 'u-v11', $1, 'paid', 'JPY', 3000, 'ja', '2027-01-01T00:00:00Z') RETURNING id`,
+        [day!.id],
+      )).rows;
+      const [pay] = (await pool.query<{ id: number }>(
+        `INSERT INTO payments (order_id, gateway, gateway_ref, amount_minor, currency, status, paid_at) VALUES ($1, 'simulator', 'p0012', 3000, 'JPY', 'succeeded', now()) RETURNING id`,
+        [ord!.id],
+      )).rows;
+      await pool.query(
+        `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status)
+         VALUES ($1, $2, 1000, 'admin', 'k0012_timed', 'succeeded'), ($1, $2, 500, 'admin', 'k0012_queued', 'queued'),
+                ($1, $2, 1500, 'admin', 'k0012_legacy', 'succeeded')`,
+        [pay!.id, ord!.id],
+      );
+      await pool.query(`
+        INSERT INTO outbox (kind, payload, dedupe_key, done_at)
+        SELECT 'send_refund', jsonb_build_object('refundId', id, 'attempt', 1), 'send_refund:' || id, '2026-12-01T03:04:05Z'
+        FROM refunds WHERE key = 'k0012_timed'
+      `);
+
+      await migrate(db, { migrationsFolder: FULL_MIGRATIONS });
+      const [legacy] = (await pool.query<{ status: string; succeeded_at: Date | null; last_failed_at: Date | null }>(
+        `SELECT status, succeeded_at, last_failed_at FROM refunds WHERE key = 'k0012_legacy'`,
+      )).rows;
+      expect(legacy).toEqual({ status: 'succeeded', succeeded_at: null, last_failed_at: null });
+      const timed = await pool.query<{ succeeded_at: Date }>(`SELECT succeeded_at FROM refunds WHERE key = 'k0012_timed'`);
+      expect(timed.rows[0]?.succeeded_at.toISOString()).toBe('2026-12-01T03:04:05.000Z');
+      // A duplicate payout reported later adds a note to the old refund.
+      expect((await pool.query(`UPDATE refunds SET note = 'alert' WHERE key = 'k0012_legacy'`)).rowCount).toBe(1);
+
+      await expect(
+        pool.query(
+          `INSERT INTO refunds (payment_id, order_id, amount_minor, reason, key, status, succeeded_at) VALUES ($1, $2, 1000, 'admin', 'k0013_bad', 'succeeded', NULL)`,
+          [pay!.id, ord!.id],
+        ),
+      ).rejects.toThrow(/refunds_succeeded_requires_succeeded_at/);
+      // An older refund that had not been paid gets no exception either.
+      await expect(
+        pool.query(`UPDATE refunds SET status = 'succeeded' WHERE key = 'k0012_queued'`),
+      ).rejects.toThrow(/refunds_succeeded_requires_succeeded_at/);
+    } finally {
+      await pool.end();
+    }
+  }, 60_000);
+});

@@ -260,7 +260,10 @@ describe('item 4: retire safety rails on PostgreSQL', () => {
     writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [RACES_HEADER, 't-sub,Sub,副,tokyo,2027-05-30,confirmed,G2,,turf,2000,false,,https://jra.jp/s'].join('\n') + '\n');
     const mainBlocked = await importAll(db, dir, { write: true, retireMissing: true });
     expect(mainBlocked.ok).toBe(false);
-    expect(mainBlocked.blocked?.[0]?.raceDaySlug).toBe('tokyo-2027-05-30');
+    expect(mainBlocked.blocked?.[0]).toMatchObject({
+      code: 'RETIRE_MAIN_RACE_REFERENCED',
+      raceDaySlug: 'tokyo-2027-05-30',
+    });
     expect(await db.select({ id: races.id }).from(races)).toHaveLength(2);
 
     writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [RACES_HEADER, 't-main,Main,主,tokyo,2027-05-30,confirmed,G1,,turf,2400,false,,https://jra.jp/m'].join('\n') + '\n');
