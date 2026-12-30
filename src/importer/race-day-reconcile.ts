@@ -24,6 +24,7 @@ interface DepartedDayRow {
 export interface ReconcileDayLockOptions {
   nowIso?: string;
   oldTimezoneBySlug?: ReadonlyMap<string, string>;
+  keepExisting?: boolean;
 }
 
 interface RemainingAgg {
@@ -94,10 +95,12 @@ async function updateOccupiedDay(
   agg: RemainingAgg,
   locked: boolean,
   shortenedIds: number[],
+  keepExisting = false,
 ): Promise<void> {
   const nextDateStatus = resolveRaceDayDateStatus(agg.dateStatuses);
   const canAlert = day.status !== 'finished' && day.status !== 'cancelled';
   if (locked || !day.timeEstimated) {
+    if (keepExisting && !day.timeEstimated) return;
     if (day.dateStatus !== nextDateStatus) {
       const confirms = canAlert && day.dateStatus === 'tentative' && nextDateStatus === 'confirmed';
       const nextVersion = confirms ? day.version + 1 : day.version;
@@ -193,7 +196,7 @@ export async function reconcileDepartedRaceDays(
       if (!locked) emptyIds.push(day.id);
       continue;
     }
-    await updateOccupiedDay(tx, day, agg, locked, shortenedIds);
+    await updateOccupiedDay(tx, day, agg, locked, shortenedIds, opts?.keepExisting === true);
   }
 
   if (shortenedIds.length > 0) {

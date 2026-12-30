@@ -26,11 +26,28 @@ class DrawLotteryRollback extends Error {
   }
 }
 
-async function loadStandCapacities(tdb: Db, raceDayId: number): Promise<Map<number, number>> {
+async function loadStandCapacities(
+  tdb: Db,
+  raceDayId: number,
+  now: Date,
+): Promise<Map<number, number>> {
   const rows = await queryRows<{ stand_id: number; cap: number }>(
     tdb,
     sql`
-      SELECT rds.stand_id, count(s.id)::int AS cap
+      SELECT
+        rds.stand_id,
+        count(s.id) FILTER (
+          WHERE s.id IS NOT NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM seat_claims sc
+              WHERE sc.race_day_id = ${raceDayId}
+                AND sc.seat_id = s.id
+                AND (
+                  sc.state IN ('sold', 'waitlist_held')
+                  OR (sc.state = 'held' AND sc.expires_at > ${now.toISOString()}::timestamptz)
+                )
+            )
+        )::int AS cap
       FROM race_day_stands rds
       LEFT JOIN seats s ON s.stand_id = rds.stand_id
       WHERE rds.race_day_id = ${raceDayId}
@@ -156,7 +173,7 @@ async function runDrawLotteryTx(
   } catch {
     throw new DrawLotteryRollback('SEED_DECRYPT_FAILED');
   }
-  const standCapacities = await loadStandCapacities(tdb, Number(lottery.race_day_id));
+  const standCapacities = await loadStandCapacities(tdb, Number(lottery.race_day_id), now);
   const capsJson: Record<string, number> = Object.fromEntries([...standCapacities.entries()].map(([k, v]) => [String(k), v]));
   const draw = computeBallotDraw({
     lotteryId, seedSecret, standCapacities,

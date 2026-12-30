@@ -88,57 +88,74 @@ describe('current season summary', () => {
   });
 });
 
+const STAGE_LABELS = {
+  names: { bend: 'Bend', main: 'Main', finish: 'Finish', standing: 'Standing' },
+  details: { bend: 'd', main: 'd', finish: 'd', standing: 'd' },
+  fromPrice: (p: string) => `From ${p}`,
+};
+
+function makeFeaturedDay(overrides: Partial<FeaturedRaceDay> = {}): FeaturedRaceDay {
+  return {
+    raceSlug: 'tokyo-yushun',
+    raceNameEn: 'Tokyo Yushun',
+    raceNameJa: '東京優駿',
+    grade: 'G1',
+    localGrade: null,
+    discipline: 'gallop',
+    surface: 'turf',
+    distanceM: 2400,
+    dateStatus: 'confirmed',
+    raceDaySlug: 'tokyo-2027-05-30',
+    onDate: '2027-05-30',
+    firstRaceAt: new Date('2027-05-30T06:40:00Z'),
+    timeEstimated: false,
+    raceDayDateStatus: 'confirmed',
+    status: 'closed',
+    venue: {
+      slug: 'tokyo',
+      nameEn: 'Tokyo Racecourse',
+      nameJa: '東京競馬場',
+      country: 'JP',
+      region: 'Tokyo',
+      timezone: 'Asia/Tokyo',
+      surface: ['turf', 'dirt'],
+      direction: 'left',
+      status: 'active',
+    },
+    stands: [
+      { standId: 1, code: 'main', kind: 'reserved', capacity: 100, covered: true, trackView: 'finish', priceMinor: 5000, currency: 'JPY' },
+    ],
+    ...overrides,
+  } as FeaturedRaceDay;
+}
+
 describe('M2: buildStageDays price visibility', () => {
   it('hides fromPriceText when resolveRaceDaySaleState disallows reference prices', () => {
-    const sampleDay = {
-      raceSlug: 'tokyo-yushun',
-      raceNameEn: 'Tokyo Yushun',
-      raceNameJa: '東京優駿',
-      grade: 'G1',
-      localGrade: null,
-      discipline: 'gallop',
-      surface: 'turf',
-      distanceM: 2400,
-      dateStatus: 'confirmed',
-      raceDaySlug: 'tokyo-2027-05-30',
-      onDate: '2027-05-30',
-      firstRaceAt: new Date('2027-05-30T06:40:00Z'),
-      timeEstimated: false,
-      raceDayDateStatus: 'confirmed',
-      status: 'closed',
-      venue: {
-        slug: 'tokyo',
-        nameEn: 'Tokyo Racecourse',
-        nameJa: '東京競馬場',
-        country: 'JP',
-        region: 'Tokyo',
-        timezone: 'Asia/Tokyo',
-        surface: ['turf', 'dirt'],
-        direction: 'left',
-        status: 'active',
-      },
-      stands: [
-        { standId: 1, code: 'main', kind: 'reserved', capacity: 100, covered: true, trackView: 'finish', priceMinor: 5000, currency: 'JPY' },
-      ],
-    } as FeaturedRaceDay;
-
-    const labels = {
-      names: { bend: 'Bend', main: 'Main', finish: 'Finish', standing: 'Standing' },
-      details: { bend: 'd', main: 'd', finish: 'd', standing: 'd' },
-      fromPrice: (p: string) => `From ${p}`,
-    };
+    const sampleDay = makeFeaturedDay();
     const futureNow = new Date('2027-05-01T00:00:00Z');
     const pastNow = new Date('2027-06-01T00:00:00Z');
-    const [closedView] = buildStageDays([sampleDay], 'en', labels, {}, futureNow);
+    const [closedView] = buildStageDays([sampleDay], 'en', STAGE_LABELS, {}, futureNow);
     expect(closedView?.fromPriceText).toBeNull();
     expect(closedView?.stands[0]?.priceText).toBeNull();
 
-    const [pastOpenView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, {}, pastNow);
+    const [pastOpenView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', STAGE_LABELS, {}, pastNow);
     expect(pastOpenView?.fromPriceText).toBeNull();
     expect(pastOpenView?.stands[0]?.priceText).toBeNull();
 
-    const [openView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', labels, {}, futureNow);
+    const [openView] = buildStageDays([{ ...sampleDay, status: 'on_sale' }], 'en', STAGE_LABELS, {}, futureNow);
     expect(openView?.fromPriceText).toBe('From ¥5,000');
     expect(openView?.stands[0]?.priceText).toBe('¥5,000');
+  });
+
+  it('separates day-level isTentative from race-level isRaceTentative', () => {
+    const baseDay = makeFeaturedDay({ status: 'on_sale', dateStatus: 'tentative', raceDayDateStatus: 'confirmed', stands: [] });
+    const now = new Date('2027-05-01T00:00:00Z');
+    const [mixed] = buildStageDays([baseDay], 'en', STAGE_LABELS, {}, now);
+    expect(mixed?.isTentative).toBe(false);
+    expect(mixed?.isRaceTentative).toBe(true);
+
+    const [both] = buildStageDays([{ ...baseDay, raceDayDateStatus: 'tentative' }], 'en', STAGE_LABELS, {}, now);
+    expect(both?.isTentative).toBe(true);
+    expect(both?.isRaceTentative).toBe(true);
   });
 });

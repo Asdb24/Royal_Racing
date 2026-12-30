@@ -4,7 +4,7 @@ import { validateHorseJockeyRefs } from './horse-jockeys';
 import { readHorses, validateHorseTitleRefs, type ExistingHorses } from './horses';
 import { readJockeys, type ExistingJockeys } from './jockeys';
 import { readRaceSeriesMeta, validateRaceSeriesRefs, type ExistingRaceSeriesMeta } from './race-series';
-import { validateSeasonRefs } from './seasons';
+import { readSeasons, validateSeasonRefs } from './seasons';
 import type { LoadedImportData } from './types';
 import { validateVenueEventRefs } from './venue-events';
 import { buildVenueRefMaps } from './venue-transitions';
@@ -37,6 +37,7 @@ export async function loadAndValidateContext(
   db: Db,
   data: LoadedImportData,
   retireMissing: boolean,
+  keepExisting = false,
 ): Promise<BaseContext> {
   const needVenues =
     data.venues !== null || data.seasonFiles.length > 0 || data.venueEventFiles.length > 0;
@@ -52,6 +53,7 @@ export async function loadAndValidateContext(
     existingVenues,
     data.venues,
     retireMissing,
+    keepExisting,
   );
   const incomingSeasonSeriesSlugs = data.seasonFiles.flatMap((sf) => sf.rows.map((r) => r.data.slug));
   const seriesSlugs = existingSeriesMeta
@@ -71,8 +73,9 @@ export async function loadAndValidateContext(
     data.jockeys ? data.jockeys.map((r) => r.data.slug) : null,
     retireMissing,
   );
+  const existingSeasonsForKeep = keepExisting && data.seasonFiles.length > 0 ? await readSeasons(db) : null;
   const issues = [
-    ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug),
+    ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug, existingSeasonsForKeep),
     ...(data.raceSeries && existingSeriesMeta
       ? validateRaceSeriesRefs(data.raceSeries, seriesSlugs, existingSeriesMeta, retireMissing)
       : []),

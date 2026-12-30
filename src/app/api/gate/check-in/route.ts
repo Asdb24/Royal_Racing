@@ -57,5 +57,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   const form = new FormData();
   for (const [key, value] of new URLSearchParams(body)) form.append(key, value);
   const result = await checkInTicketAction(BEFORE_FIRST_SCAN, form);
-  return NextResponse.json(result, { headers: NO_STORE });
+  const status = result.authError === 'RATE_LIMITED' ? 429 : 200;
+  return NextResponse.json(result, { status, headers: NO_STORE });
 }

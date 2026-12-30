@@ -26,6 +26,8 @@ export function OrderStatusBanner({
   const isResale = order.resaleListingId != null;
   const showDeclined = order.status === 'pending' && (fromDeclined || hasDeclinedLatest);
   const showLateRefunded = order.status === 'refunded' && isLateOrMismatchRefund;
+  const holdsTickets = order.status === 'paid' || order.status === 'partially_refunded';
+  const noTicketsLeft = holdsTickets && order.items.every((item) => item.ticketStatus === 'cancelled');
   const showCancelledLate = order.status === 'cancelled' && isLateOrMismatchRefund;
 
   const badgeText = showLateRefunded
@@ -42,7 +44,9 @@ export function OrderStatusBanner({
           : t('statusBody.late_refunded')
         : order.status === 'expired' && isResale
           ? tResaleOrder('expiredBody')
-          : t(`statusBody.${order.status}`);
+          : noTicketsLeft
+            ? t('statusBody.noTicketsLeft')
+            : t(`statusBody.${order.status}`);
 
   const isAlertTone =
     showDeclined || order.status === 'expired' || showLateRefunded || showCancelledLate;
@@ -86,12 +90,13 @@ export function OrderStatusBanner({
               : t('actions.continueCheckout')}
           </Link>
         ) : null}
-        {order.status === 'paid' || order.status === 'partially_refunded' ? (
+        {holdsTickets && !noTicketsLeft ? (
           <Link href="/tickets" className={buttonClasses('primary')}>
             {t('actions.viewTickets')}
           </Link>
         ) : null}
-        {order.status === 'expired' ||
+        {noTicketsLeft ||
+        order.status === 'expired' ||
         order.status === 'cancelled' ||
         order.status === 'refunded' ? (
           <Link

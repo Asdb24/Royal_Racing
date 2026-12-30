@@ -4,20 +4,18 @@ import { queryRows, type Db } from '@/db/client';
 import { env } from '@/env';
 import type { Result } from '@/modules/identity';
 import {
-  findPriorAdmitted,
   findScanIdRow,
-  insertCheckInRow,
-  lockAndLoadTicket,
   lockActiveResaleForShare,
+  lockAndLoadTicket,
   lockPendingTransfersForShare,
   lockRaceDays,
   lockUsers,
   lookupTicketRef,
   readStaffRow,
-  toTicketSummary,
   type LockedTicketRow,
   type TicketRefRow,
 } from './check-in-queries';
+import { evaluateAndRecord } from './check-in-record';
 import {
   checkStaff,
   invalidReasonFor,
@@ -27,10 +25,10 @@ import {
   replayStoredScan,
 } from './check-in-replay';
 import { parseScanCode, type ParsedScanCode } from './parse-code';
+import { consumeGateCheckInQuota } from './rate-limit';
 import type {
   CheckInAuthError,
   CheckInInput,
-  CheckInInvalidReason,
   CheckInOutcome,
 } from './types';
 
@@ -42,110 +40,21 @@ class CheckInAuthRollback extends Error {
   }
 }
 
-async function recordInvalid(
+async function resolveExistingScan(
   tdb: Db,
-  ctx: { raceDayId: number; staffId: string; gate: string; ticketId: number | null; scanId: string | null; now: Date; reason: CheckInInvalidReason },
-): Promise<CheckInOutcome> {
-  const inserted = await insertCheckInRow(tdb, {
-    ticketId: ctx.ticketId,
-    raceDayId: ctx.raceDayId,
-    staffId: ctx.staffId,
-    gate: ctx.gate,
-    result: 'invalid',
-    reason: ctx.reason,
-    scanId: ctx.scanId,
-    checkedInAt: ctx.now,
-    ignoreScanConflict: ctx.scanId !== null,
-  });
-  if (!inserted && ctx.scanId !== null) {
-    const existing = await findScanIdRow(tdb, ctx.scanId);
-    if (existing && isRepeatOfScan(existing, ctx)) return { status: 'INVALID', reason: ctx.reason };
-    await insertCheckInRow(tdb, {
-      ticketId: ctx.ticketId,
-      raceDayId: ctx.raceDayId,
-      staffId: ctx.staffId,
-      gate: ctx.gate,
-      result: 'invalid',
-      reason: ctx.reason,
-      scanId: null,
-      checkedInAt: ctx.now,
-    });
+  params: { raceDayId: number; staffId: string; gate: string; scanId: string | null; parsed: ParsedScanCode },
+  ticket: LockedTicketRow | undefined,
+  flags: { hasPendingTransfer: boolean; isOnResale: boolean; staffIsDemo: boolean },
+): Promise<{ replay?: CheckInOutcome; effectiveScanId: string | null }> {
+  if (params.scanId === null) return { effectiveScanId: null };
+  const existing = await findScanIdRow(tdb, params.scanId);
+  if (!existing) return { effectiveScanId: params.scanId };
+  const ticketId = ticket ? Number(ticket.id) : null;
+  const reason = invalidReasonFor(params.parsed, ticket, flags.hasPendingTransfer, flags.isOnResale, flags.staffIsDemo);
+  if (isRepeatOfScan(existing, { ...params, ticketId, reason })) {
+    return { replay: await replayStoredScan(tdb, existing, ticket), effectiveScanId: params.scanId };
   }
-  return { status: 'INVALID', reason: ctx.reason };
-}
-
-async function insertScanRowSafely(
-  tdb: Db,
-  row: {
-    ticketId: number;
-    raceDayId: number;
-    staffId: string;
-    gate: string;
-    result: 'admitted' | 'already_used' | 'wrong_day';
-    reason: string;
-    scanId: string | null;
-    checkedInAt: Date;
-  },
-): Promise<boolean> {
-  const inserted = await insertCheckInRow(tdb, {
-    ...row,
-    ignoreScanConflict: row.scanId !== null,
-  });
-  if (!inserted && row.scanId !== null) {
-    await insertCheckInRow(tdb, { ...row, scanId: null });
-    return false;
-  }
-  return true;
-}
-
-async function evaluateAndRecord(
-  tdb: Db,
-  ctx: {
-    raceDayId: number;
-    staffId: string;
-    gate: string;
-    parsed: ParsedScanCode;
-    ticket: LockedTicketRow | undefined;
-    hasPendingTransfer: boolean;
-    isOnResale: boolean;
-    scanId: string | null;
-    now: Date;
-  },
-): Promise<CheckInOutcome> {
-  const reason = invalidReasonFor(ctx.parsed, ctx.ticket, ctx.hasPendingTransfer, ctx.isOnResale);
-  if (reason !== null || !ctx.ticket) {
-    return recordInvalid(tdb, { ...ctx, ticketId: ctx.ticket ? Number(ctx.ticket.id) : null, reason: reason ?? 'TICKET_NOT_FOUND' });
-  }
-  const ticketId = Number(ctx.ticket.id);
-  const summary = toTicketSummary(ctx.ticket);
-  if (Number(ctx.ticket.race_day_id) !== ctx.raceDayId) {
-    await insertScanRowSafely(tdb, {
-      ticketId, raceDayId: ctx.raceDayId, staffId: ctx.staffId, gate: ctx.gate,
-      result: 'wrong_day', reason: 'WRONG_DAY', scanId: ctx.scanId, checkedInAt: ctx.now,
-    });
-    return { status: 'WRONG_DAY', ticket: summary };
-  }
-  if (ctx.ticket.status === 'used') {
-    const prior = await findPriorAdmitted(tdb, ticketId);
-    await insertScanRowSafely(tdb, {
-      ticketId, raceDayId: ctx.raceDayId, staffId: ctx.staffId, gate: ctx.gate,
-      result: 'already_used', reason: 'ALREADY_USED', scanId: ctx.scanId, checkedInAt: ctx.now,
-    });
-    return {
-      status: 'ALREADY_USED',
-      ticket: summary,
-      previousGate: prior?.gate ?? null,
-      previousCheckedInAt: prior
-        ? new Date(prior.checked_in_at)
-        : ctx.ticket.used_at ? new Date(ctx.ticket.used_at) : null,
-    };
-  }
-  await tdb.execute(sql`UPDATE tickets SET status = 'used', used_at = ${ctx.now} WHERE id = ${ticketId} AND status = 'valid'`);
-  await insertScanRowSafely(tdb, {
-    ticketId, raceDayId: ctx.raceDayId, staffId: ctx.staffId, gate: ctx.gate,
-    result: 'admitted', reason: 'OK', scanId: ctx.scanId, checkedInAt: ctx.now,
-  });
-  return { status: 'ADMITTED', ticket: summary, gate: ctx.gate, checkedInAt: ctx.now, deduplicated: false };
+  return { effectiveScanId: null };
 }
 
 async function runCheckInTx(
@@ -191,18 +100,10 @@ async function runCheckInTx(
   const [clockRow] = await queryRows<{ now: Date | string }>(tdb, sql`SELECT clock_timestamp() AS now`);
   const now = new Date(clockRow!.now);
   const hasPendingTransfer = pendingRows.some((r) => new Date(r.expires_at).getTime() > now.getTime());
+  const staffIsDemo = Boolean(staff?.is_demo);
 
-  let effectiveScanId = params.scanId;
-  if (params.scanId !== null) {
-    const existing = await findScanIdRow(tdb, params.scanId);
-    if (existing) {
-      const ticketId = matchedTicket ? Number(matchedTicket.id) : null;
-      if (isRepeatOfScan(existing, { ...params, ticketId, reason: invalidReasonFor(params.parsed, matchedTicket, hasPendingTransfer, isOnResale) })) {
-        return replayStoredScan(tdb, existing, matchedTicket);
-      }
-      effectiveScanId = null;
-    }
-  }
+  const scanCheck = await resolveExistingScan(tdb, params, matchedTicket, { hasPendingTransfer, isOnResale, staffIsDemo });
+  if (scanCheck.replay) return scanCheck.replay;
 
   return evaluateAndRecord(tdb, {
     raceDayId: params.raceDayId,
@@ -212,7 +113,8 @@ async function runCheckInTx(
     ticket: matchedTicket,
     hasPendingTransfer,
     isOnResale,
-    scanId: effectiveScanId,
+    staffIsDemo,
+    scanId: scanCheck.effectiveScanId,
     now,
   });
 }
@@ -226,6 +128,9 @@ export async function checkIn(
   const preErr = checkStaff(preStaff);
   if (preErr) return { ok: false, error: preErr };
 
+  const allowed = await consumeGateCheckInQuota(db, input.staffId, input.rateLimit);
+  if (!allowed) return { ok: false, error: 'RATE_LIMITED' };
+
   const gate = normalizeGate(input.gate);
   if (!gate) return { ok: false, error: 'INVALID_GATE' };
   if (!isPgId(input.raceDayId)) {
@@ -235,6 +140,9 @@ export async function checkIn(
   const secret = input.ticketSecret ?? env().TICKET_SECRET;
   const parsed = parseScanCode(input.code, secret);
   const ref = parsed.ok ? await lookupTicketRef(db, parsed.code) : undefined;
+  if (preStaff?.is_demo && ref && !ref.order_is_demo) {
+    return { ok: false, error: 'FORBIDDEN' };
+  }
   const scanId = normalizeScanId(input.scanId);
 
   try {

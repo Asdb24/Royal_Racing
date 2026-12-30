@@ -79,7 +79,7 @@ npm run db:setup
 npm run dev
 ```
 
-When running the standalone bundle directly outside Docker, run `node scripts/start-standalone.mjs` (it copies `.next/static` and `public/`, sets `HOSTNAME=0.0.0.0`, and defaults `PORT` to `3100` or the port from `SITE_URL` if present). On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
+When running the standalone bundle directly outside Docker, run `node scripts/start-standalone.mjs` (it loads `.env` if present without overriding existing variables, copies `.next/static`, `public/`, `drizzle/meta/_journal.json`, and `data/`, sets `HOSTNAME=0.0.0.0`, and defaults `PORT` to `3100` or the port from `SITE_URL` if present). `npm run db:setup` runs migrations, `npm run data:import -- --keep-existing` (preserving admin edits and extra DB rows), and `npm run data:project -- 2028`. On Windows PowerShell where `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
 
 ## Checks and CI
 

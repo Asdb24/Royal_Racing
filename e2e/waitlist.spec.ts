@@ -17,9 +17,14 @@ async function runInternalJobs(request: APIRequestContext): Promise<void> {
   expect(res.ok(), `POST /api/internal/jobs returned ${res.status()}`).toBe(true);
 }
 
-async function readWaitlistOfferUrl(recipientEmail: string): Promise<string> {
-  const mail = await waitForMail(recipientEmail, '/account/waitlist');
-  return extractActionUrl(mail, '/account/waitlist');
+/** One run takes only so many jobs, and other tests queue theirs too, so it runs until the mail is out. */
+async function readWaitlistOfferUrl(request: APIRequestContext, recipientEmail: string): Promise<string> {
+  let offerUrl = '';
+  await expect(async () => {
+    await runInternalJobs(request);
+    offerUrl = extractActionUrl(await waitForMail(recipientEmail, '/account/waitlist', 1_000), '/account/waitlist');
+  }).toPass({ timeout: 60_000 });
+  return offerUrl;
 }
 
 async function waitReady(page: Page): Promise<void> {
@@ -76,9 +81,7 @@ test('full waiting list lifecycle: join, queue position, offer mail, waitlist_he
       [JSON.stringify({ raceDayId: dayId, standId }), `advance_waitlist:${dayId}:${standId}:e2e:${Date.now()}`],
     );
   });
-  await runInternalJobs(request);
-
-  const offerUrl = await readWaitlistOfferUrl(waiterCreds.email);
+  const offerUrl = await readWaitlistOfferUrl(request, waiterCreds.email);
   const offerRes = await waiterPage.goto(offerUrl);
   expect(offerRes?.headers()['referrer-policy']).toBe('same-origin');
   await waitReady(waiterPage);

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { isPgId } from '@/db/int4';
+import { lockHeldClaimsInOrder } from '@/modules/booking/hold-tx';
 import { checkDemoResaleAction } from '@/modules/demo';
 import { enqueue } from '@/modules/outbox';
 import type { ResaleError, ResaleResult, WithdrawResaleListingInput, WithdrawnResaleListingValue } from './types';
@@ -78,7 +79,7 @@ async function lockAndWithdrawTx(tdb: Db, pre: WithdrawPreRead, actorId: string)
     ? await queryRows<{ id: number; gateway: 'stripe' | 'simulator'; gateway_ref: string }>(tdb, sql`SELECT id, gateway, gateway_ref FROM payments WHERE order_id = ${pre.heldByOrderId} AND status = 'open' ORDER BY id ASC FOR UPDATE`)
     : [];
   await tdb.execute(sql`SELECT id FROM seats WHERE id = ${pre.seatId} FOR NO KEY UPDATE`);
-  if (pre.heldByOrderId !== null) await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${pre.heldByOrderId} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
+  if (pre.heldByOrderId !== null) await lockHeldClaimsInOrder(tdb, pre.heldByOrderId);
   await tdb.execute(sql`SELECT id FROM tickets WHERE id = ${pre.ticketId} FOR UPDATE`);
   const [listing] = await queryRows<{ status: string; seller_user_id: string | null; held_by_order_id: number | null; hold_expires_at: Date | string | null; is_demo: boolean }>(
     tdb, sql`SELECT status, seller_user_id, held_by_order_id, hold_expires_at, is_demo FROM resale_listings WHERE id = ${pre.id} FOR UPDATE`,

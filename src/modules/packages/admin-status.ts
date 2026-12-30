@@ -5,6 +5,7 @@ import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { getLimits, isBallotBlockingRegularSale, lockLotteriesForShare } from '@/modules/booking';
 import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
+import { closePendingBundleOrders } from '@/modules/payments/cancel-race-day-pending';
 import { loadAdminPackageRowById } from './admin-queries';
 import {
   lockDaysWithMetaForShare,
@@ -109,6 +110,7 @@ export async function changePackageStatus(
     const preDayIds = await preReadPackageDayIds(db, input.packageId);
     try {
       await db.transaction((tx) => runChangeStatusAttempt(tx as unknown as Db, actor, input, preDayIds));
+      if (input.to === 'cancelled') await closePendingBundleOrders(db, input.packageId);
       return { ok: true, value: (await loadAdminPackageRowById(db, input.packageId))! };
     } catch (err) {
       if (err instanceof PackageRetryError) continue;

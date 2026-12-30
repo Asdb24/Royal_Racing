@@ -23,7 +23,6 @@
     "badgeAcceptedOut": "Đã chuyển đi",
     "pendingInfo": "Đã gửi tới {email} · đến {time}",
     "resolvedInfo": "Đã gửi tới {email} · cập nhật {time}",
-    "pendingOnOrder": "Đang chờ {email} · đến {time}",
     "sentToOnOrder": "Đã chuyển cho {email}",
     "sentLabel": "Đã chuyển",
     "statusPending": "Đang chờ nhận",
@@ -43,9 +42,6 @@
     "accept": "Nhận vé",
     "decline": "Từ chối",
     "signInToAccept": "Đăng nhập để nhận vé",
-    "previewTitle": "Lời mời nhận vé",
-    "previewSender": "Từ {name}",
-    "previewExpires": "Hết hạn {time}",
     "outgoingSection": "Vé đã chuyển",
     "qrPausedNote": "Mã QR đang tạm dừng do chờ người nhận. Hãy thu hồi lời mời nếu bạn muốn tự dùng vé này.",
     "recipientDeletedNote": "Tài khoản người nhận đã xoá",
@@ -69,10 +65,9 @@
       "declining": "Đang từ chối...",
       "viewMyTickets": "Vé của tôi",
       "browseSeason": "Xem lịch đua",
-      "backHome": "Về trang chủ",
       "createAccountToAccept": "Tạo tài khoản",
-      "switchAccountNote": "Hãy đăng xuất tài khoản hiện tại rồi đăng nhập bằng đúng địa chỉ email nêu trên.",
       "switchAccountAction": "Đăng xuất để đổi tài khoản",
+      "switchingAccount": "Đang đăng xuất...",
       "signOutFailed": "Không thể tự đăng xuất. Hãy bấm Đăng xuất trên thanh đầu trang rồi đăng nhập bằng đúng email nêu trên.",
       "unverifiedTitle": "Hãy xác minh email trước",
       "unverifiedBody": "Xác nhận địa chỉ email của bạn trước khi nhận hoặc từ chối vé này. Bạn có thể quay lại liên kết này ngay sau khi xác minh.",
@@ -104,7 +99,7 @@
       "notFoundDemoHint": "Nếu bạn đang dùng tài khoản demo, bạn không thể mở liên kết chuyển vé giữa các tài khoản thật.",
       "dailyLimitTitle": "Đã đạt giới hạn vé trong ngày",
       "dailyLimitBody": "Nhận thêm vé này sẽ vượt quá giới hạn {limit} vé cho ngày đua này. Hãy từ chối lời mời hoặc báo cho người gửi để vé tiếp tục thuộc về họ.",
-      "inviteDemoNote": "Liên kết chuyển vé demo chỉ nhận được bằng tài khoản demo tương ứng."
+      "inviteDemoNote": "Liên kết chuyển vé demo chỉ nhận được bằng tài khoản demo được mời."
     },
     "error": {
       "INVALID_EMAIL": "Vui lòng nhập email hợp lệ, ví dụ banbe@example.com, rồi thử lại.",

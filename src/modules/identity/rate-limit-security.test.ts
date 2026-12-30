@@ -195,8 +195,56 @@ describe('limits that do not depend on the address of the visitor', () => {
   }, 20_000);
 });
 
-describe('A-7 sign-in IP+email scoping and canonical IP normalization', () => {
-  it('normalizes IPv4-mapped IPv6 and uppercase IPv6 in resolveClientIpFromXff', () => {
+describe('F-1 unresolved IP flood isolation', () => {
+  it('still allows signed-in /change-password and /delete-user up to their user quota after unauthenticated unresolved-IP flood', async () => {
+    const h = await createHarness(['10.0.0.1']);
+    await h.createVerifiedUser('signed-in@example.com');
+    const session = cookieHeader(
+      await h.post('/sign-in/email', { email: 'signed-in@example.com', password: PASSWORD }),
+    );
+    const body = { currentPassword: 'wrong-password-123', newPassword: 'updated-password-123', password: 'wrong-password-123' };
+
+    for (const path of ['/change-password', '/delete-user'] as const) {
+      let sawUnauth429 = false;
+      for (let i = 1; i <= 105; i++) {
+        const res = await h.post(path, body);
+        if (res.status === 429) {
+          sawUnauth429 = true;
+          break;
+        }
+      }
+      expect(sawUnauth429, `${path} unauth flood`).toBe(true);
+      for (let i = 1; i <= 5; i++) {
+        expect((await h.post(path, body, session)).status, `${path} signed-in ${i}`).not.toBe(429);
+      }
+      expect((await h.post(path, body, session)).status, `${path} signed-in 6`).toBe(429);
+    }
+  }, 30_000);
+
+  it('does not return 429 on /reset-password when the IP cannot be resolved', async () => {
+    const h = await createHarness(['10.0.0.1']);
+    for (let i = 1; i <= 105; i++) {
+      const res = await h.post('/reset-password', {
+        token: `bad-token-${i}`,
+        newPassword: 'updated-password-123',
+      });
+      expect(res.status, `reset ${i}`).not.toBe(429);
+    }
+  }, 30_000);
+
+  it('lets everybody open the link from a reset email when no client IP can be read', async () => {
+    const h = await createHarness(['10.0.0.1']);
+    for (let i = 1; i <= 105; i++) {
+      const res = await h.auth.handler(
+        new Request(`${SITE_URL}/api/auth/reset-password/some-token-${i}?callbackURL=%2F`),
+      );
+      expect(res.status, `open ${i}`).not.toBe(429);
+    }
+  }, 30_000);
+});
+
+describe('A-7 sign-in IP+email scoping and canonical IP normalisation', () => {
+  it('normalises IPv4-mapped IPv6 and uppercase IPv6 in resolveClientIpFromXff', () => {
     expect(resolveClientIpFromXff('::ffff:203.0.113.10, 10.0.0.1', ['10.0.0.1'])).toBe(
       '203.0.113.10',
     );

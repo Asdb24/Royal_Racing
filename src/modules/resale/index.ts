@@ -10,6 +10,7 @@ export {
 export { cancelResaleListingsForRaceDay, expireResaleListings } from './expire';
 export { adminCancelResaleListing } from './admin-cancel';
 export { getAdminResaleListing, listAdminResaleListings } from './admin-list';
+export { listActiveResaleByOrder, type AdminOrderActiveResale } from './admin-order-listings';
 export type {
   AdminCancelResaleError,
   AdminResaleFilter,

@@ -21,8 +21,8 @@ export interface QuotaRule {
 export const PASSWORD_CHECK_PATHS = new Set<string>(['/change-password', '/delete-user', '/verify-password']);
 export const PASSWORD_CHECK_RULE: QuotaRule = { windowMs: 60_000, max: 5 };
 
-/** Read on every page of a signed-in visitor, so it must never run out. */
-export const UNMETERED_PATHS = new Set<string>(['/get-session']);
+/** Read on every page of a signed-in visitor, or guarded by a one-time token rather than IP alone. */
+export const UNMETERED_PATHS = new Set<string>(['/get-session', '/reset-password', '/reset-password/:token']);
 
 export const UNRESOLVED_IP_DEFAULT_RULE: QuotaRule = { windowMs: 60_000, max: 100 };
 export const UNRESOLVED_IP_RULES: Readonly<Record<string, QuotaRule>> = {

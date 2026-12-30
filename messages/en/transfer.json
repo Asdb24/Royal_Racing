@@ -23,7 +23,6 @@
     "badgeAcceptedOut": "Sent",
     "pendingInfo": "Sent to {email} · until {time}",
     "resolvedInfo": "Sent to {email} · updated {time}",
-    "pendingOnOrder": "Waiting for {email} · until {time}",
     "sentToOnOrder": "Sent to {email}",
     "sentLabel": "Sent",
     "statusPending": "Pending transfer",
@@ -43,9 +42,6 @@
     "accept": "Accept ticket",
     "decline": "Decline",
     "signInToAccept": "Sign in to accept",
-    "previewTitle": "Ticket transfer invitation",
-    "previewSender": "From {name}",
-    "previewExpires": "Expires {time}",
     "outgoingSection": "Sent tickets",
     "qrPausedNote": "Your QR code is paused while waiting for the recipient. Take the invite back if you want to use this ticket yourself.",
     "recipientDeletedNote": "Recipient account deleted",
@@ -69,10 +65,9 @@
       "declining": "Declining...",
       "viewMyTickets": "My tickets",
       "browseSeason": "Browse race days",
-      "backHome": "Back home",
       "createAccountToAccept": "Create an account",
-      "switchAccountNote": "Sign out of your current account, then sign in with the email address shown above.",
       "switchAccountAction": "Sign out and switch account",
+      "switchingAccount": "Signing out...",
       "signOutFailed": "Could not sign out automatically. Use Sign out in the header, then sign in with the email address shown above.",
       "unverifiedTitle": "Verify your email first",
       "unverifiedBody": "Confirm your email address before accepting or declining this ticket. You can return to this link right after verifying.",
@@ -104,7 +99,7 @@
       "notFoundDemoHint": "If you are using a demo account, note that demo visitors cannot open transfer links sent between real accounts.",
       "dailyLimitTitle": "Daily ticket limit reached",
       "dailyLimitBody": "Accepting this ticket would put your account over the limit of {limit} tickets for this race day. Decline this invite or contact the sender, as the ticket stays with them.",
-      "inviteDemoNote": "Demo transfer links can only be accepted by a matching demo account."
+      "inviteDemoNote": "Demo transfer links can only be accepted by the invited demo account."
     },
     "error": {
       "INVALID_EMAIL": "Enter a valid email address, such as friend@example.com, and try again.",

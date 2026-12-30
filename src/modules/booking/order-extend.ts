@@ -6,6 +6,7 @@ import { isBallotBlockingRegularSale, lockLotteryForShare } from './ballot-gate'
 import {
   evaluateHeldOrderRaceDay,
   lockRaceDaysForShare,
+  lockHeldClaimsInOrder,
   lockSeatsInOrder,
   lockUserForHold,
   readClockTimestamp,
@@ -72,7 +73,7 @@ async function lockExtendHoldContext(tdb: Db, input: { userId: string; orderId: 
   )[0];
   if (!ref) throw new RollbackError<ExtendHoldError>('NOT_FOUND');
 
-  // Canonical lock order: race_days (1) -> packages (2) -> lotteries (3) -> users (5) -> orders (6) -> seats (9) -> lottery_entries (15)
+  // Canonical lock order: race_days (1) -> packages (2) -> lotteries (3) -> users (5) -> orders (6) -> seats (9) -> seat_claims (10) -> lottery_entries (15)
   const dayIds = await preReadOrderDayIds(tdb, input.orderId, Number(ref.race_day_id));
   const lockedDays = await lockRaceDaysForShare(tdb, dayIds);
   const pkgStatus =
@@ -109,6 +110,7 @@ async function lockExtendHoldContext(tdb: Db, input: { userId: string; orderId: 
     sql`SELECT DISTINCT seat_id FROM order_items WHERE order_id = ${input.orderId} ORDER BY seat_id`,
   );
   await lockSeatsInOrder(tdb, itemRows.map((r) => Number(r.seat_id)));
+  await lockHeldClaimsInOrder(tdb, input.orderId);
   const lotteryEntry = await lockLotteryEntryForUpdate(tdb, lockedEntryId);
   return {
     lockedDays: dayIds.map((id) => lockedDays.get(id) ?? null),

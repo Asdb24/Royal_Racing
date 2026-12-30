@@ -8,5 +8,6 @@ describe('isBundleOnSale', () => {
       expect(isBundleOnSale({ status: 'on_sale', days: [{ status: 'on_sale' }, { status }] }), status).toBe(false);
     }
     expect(isBundleOnSale({ status: 'closed', days: [{ status: 'on_sale' }] })).toBe(false);
+    expect(isBundleOnSale({ status: 'on_sale', days: [] })).toBe(false);
   });
 });

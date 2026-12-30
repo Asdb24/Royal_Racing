@@ -102,11 +102,11 @@ test('handles mixed-case spaced email, 200-char name, emoji, and Arabic RTL with
 
 test('expired/invalid verify and reset links show clear recovery UI', async ({ page }) => {
   await page.goto('/vi/verify?done=1&error=INVALID_TOKEN');
-  await expect(page.getByRole('alert').filter({ hasText: 'hết hạn' })).toBeVisible();
+  await expect(page.locator('main [role="alert"]').filter({ hasText: 'hết hạn' })).toBeVisible();
   await expect(page.locator('#verify-email')).toBeVisible();
 
   await page.goto('/vi/reset?error=INVALID_TOKEN');
-  await expect(page.getByRole('alert').filter({ hasText: 'hết hạn' })).toBeVisible();
+  await expect(page.locator('main [role="alert"]').filter({ hasText: 'hết hạn' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Yêu cầu liên kết mới' })).toBeVisible();
 
   await page.goto('/vi/reset');

@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { users } from '@/db/schema';
+import { isDemoMode } from '@/env';
 import type { Locale, Result, Role, Viewer } from '@/modules/identity';
 
 interface FreshUserRow {
@@ -18,6 +19,9 @@ export function verifyActorRow(
   roles: readonly Role[],
 ): Result<Viewer, 'UNAUTHENTICATED' | 'FORBIDDEN'> {
   if (!row) {
+    return { ok: false, error: 'UNAUTHENTICATED' };
+  }
+  if (row.isDemo && !isDemoMode()) {
     return { ok: false, error: 'UNAUTHENTICATED' };
   }
   if (!row.emailVerified || !roles.includes(row.role)) {

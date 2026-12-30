@@ -4,8 +4,6 @@
       "groupAria": "{stand}の座席図",
       "trackLabel": "コース",
       "straightTrackLabel": "200m直線コース",
-      "finishLabel": "ゴール",
-      "rowPrefix": "{row}列",
       "seatAria": "{stand}、{row}列{number}番、{type}、{price}、{state}",
       "seatAriaNoPrice": "{stand}、{row}列{number}番、{type}、{state}",
       "zoomLabel": "ブロック拡大",
@@ -55,7 +53,6 @@
       "chipShort": "{seat}"
     },
     "view": {
-      "heading": "座席からの眺め",
       "defaultCaption": "{stand}の中央からの眺めです（{surface}）。座席を選ぶと、その席からの眺めに変わります。",
       "seatCaption": "{stand}、{seat}席からの眺め。{surface}まで約{distance}m、高さ約{height}mです。",
       "standingCaption": "{stand}からの眺め。ラチ沿いから{surface}まで約{distance}m、目の高さ約{height}mです。",
@@ -108,7 +105,6 @@
       "totalLabel": "合計（デモ）",
       "holdAction": "座席を確保する",
       "holdingAction": "確保中…",
-      "standingHeading": "立ち見エリアの人数選択",
       "standingHint": "座席の指定はありません。コース沿いの立ち見枠を人数分まとめて確保します。",
       "standingCountLabel": "人数",
       "standingOption": "{count}名",
@@ -182,13 +178,10 @@
       "heading": "スタンド比較（{count}/3）",
       "intro": "最大3つのスタンドを並べて比較できます。",
       "limitNotice": "比較できるのは最大3つまでです。追加するには1つ外してください。",
-      "colStand": "スタンド",
-      "colPreview": "見え方",
       "colPrice": "料金",
       "colType": "種別",
       "colRoof": "屋根",
       "colSeats": "空席",
-      "colWheelchair": "車椅子席",
       "selectStand": "{stand}を選ぶ",
       "removeCompare": "{stand}を比較から外す"
     },

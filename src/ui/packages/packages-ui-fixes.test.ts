@@ -154,7 +154,9 @@ describe('packages sr-only spacing (C-05)', () => {
     expect(bannerHtml).toContain('View bundle <span class="sr-only">');
 
     const daysHtml = await renderLocale('en', createElement(PackageDaysList, { detail: DETAIL, locale: 'en' }));
-    expect(daysHtml).toContain('Book this day only <span class="sr-only">');
+    expect(daysHtml).toContain('aria-label="Book this day only ');
+    expect(daysHtml).toContain('min-[900px]:grid-cols-[minmax(0,0.5fr)_minmax(0,1.5fr)_minmax(0,1.1fr)]');
+    expect(daysHtml).not.toContain('96px_minmax(0,1fr)_auto');
   });
 });
 
@@ -216,4 +218,76 @@ describe('pruneUnavailableSeatIds (C-29)', () => {
     const pruned = pruneUnavailableSeatIds(selected, [SEAT_FREE, SEAT_HELD, SEAT_TAKEN]);
     expect([...pruned].sort((a, b) => a - b)).toEqual([1, 2]);
   });
+});
+
+const EXPECTED_DAY_STATUS: Record<
+  Locale,
+  {
+    viewThisDay: string;
+    bookThisDay: string;
+    labels: Record<'draft' | 'closed' | 'finished' | 'cancelled', string>;
+  }
+> = {
+  en: {
+    viewThisDay: 'View this day',
+    bookThisDay: 'Book this day only',
+    labels: {
+      draft: 'Not yet on sale',
+      closed: 'Sales closed',
+      finished: 'Finished',
+      cancelled: 'Cancelled',
+    },
+  },
+  ja: {
+    viewThisDay: 'この日の詳細を見る',
+    bookThisDay: 'この日だけ予約する',
+    labels: {
+      draft: '発売前',
+      closed: '販売終了',
+      finished: '終了',
+      cancelled: '中止',
+    },
+  },
+  vi: {
+    viewThisDay: 'Xem ngày này',
+    bookThisDay: 'Chỉ mua ngày này',
+    labels: {
+      draft: 'Chưa mở bán',
+      closed: 'Đã đóng bán',
+      finished: 'Đã kết thúc',
+      cancelled: 'Đã huỷ',
+    },
+  },
+};
+
+describe('PackageDaysList off-sale day status badges and link labels', () => {
+  it.each(['en', 'ja', 'vi'] as const)(
+    'shows status badge and viewThisDay for off-sale days while keeping bookThisDay without badge for on_sale (%s)',
+    async (locale) => {
+      const expected = EXPECTED_DAY_STATUS[locale];
+      const onSaleHtml = await renderLocale(locale, createElement(PackageDaysList, { detail: DETAIL, locale }));
+      expect(onSaleHtml).toContain(`aria-label="${expected.bookThisDay} `);
+      expect(onSaleHtml).not.toContain(expected.viewThisDay);
+      for (const label of Object.values(expected.labels)) {
+        expect(onSaleHtml).not.toContain(label);
+      }
+
+      for (const status of ['draft', 'closed', 'finished', 'cancelled'] as const) {
+        const offSaleDetail: PackageDetail = {
+          ...DETAIL,
+          days: [{ ...DETAIL.days[0]!, status }],
+        };
+        const html = await renderLocale(locale, createElement(PackageDaysList, { detail: offSaleDetail, locale }));
+        expect(html, `${locale}:${status}`).toContain(expected.labels[status]);
+        expect(html, `${locale}:${status}`).toContain(`aria-label="${expected.viewThisDay} `);
+        expect(html, `${locale}:${status}`).not.toContain(expected.bookThisDay);
+        if (status === 'cancelled') {
+          expect(html, `${locale}:${status}`).toContain('border-finish bg-surface');
+          expect(html, `${locale}:${status}`).toContain('text-finish');
+        } else {
+          expect(html, `${locale}:${status}`).toContain('border-field bg-mist');
+        }
+      }
+    },
+  );
 });

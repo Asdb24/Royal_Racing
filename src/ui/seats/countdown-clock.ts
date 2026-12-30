@@ -1,22 +1,28 @@
 export type CountdownMilestone = 'five_min' | 'two_min' | 'expired';
 
+/** Every `nowMs` here is `pageTimeMs()`, never the visitor's clock. */
 export interface ClockAnchor {
   initialRemainingMs: number;
-  anchorPerfMs: number;
-  anchorWallMs: number;
+  anchorMs: number;
   valid: boolean;
 }
 
 type ServerInstant = Date | string | number;
 
-const arrivalByRender = new Map<number, { perfMs: number; wallMs: number }>();
+const MAX_ARRIVALS = 500;
+const arrivalByRender = new Map<number, number>();
 
 /** Remembers when a server answer first reached this page. */
-export function noteRenderArrival(renderedAt: ServerInstant, nowPerfMs: number, nowWallMs: number) {
+export function noteRenderArrival(renderedAt: ServerInstant, nowMs: number): number {
   const key = toEpochMs(renderedAt);
-  const arrival = arrivalByRender.get(key) ?? { perfMs: nowPerfMs, wallMs: nowWallMs };
-  arrivalByRender.set(key, arrival);
-  return arrival;
+  const known = arrivalByRender.get(key);
+  if (known !== undefined) return known;
+  if (arrivalByRender.size >= MAX_ARRIVALS) {
+    const [oldest] = arrivalByRender.keys();
+    if (oldest !== undefined) arrivalByRender.delete(oldest);
+  }
+  arrivalByRender.set(key, nowMs);
+  return nowMs;
 }
 
 /**
@@ -26,11 +32,9 @@ export function noteRenderArrival(renderedAt: ServerInstant, nowPerfMs: number, 
 export function anchorRenderedDeadline(
   expiresAt: ServerInstant,
   renderedAt: ServerInstant,
-  nowPerfMs: number,
-  nowWallMs: number,
+  nowMs: number,
 ): ClockAnchor {
-  const arrival = noteRenderArrival(renderedAt, nowPerfMs, nowWallMs);
-  return createClockAnchor(expiresAt, renderedAt, arrival.perfMs, arrival.wallMs);
+  return createClockAnchor(expiresAt, renderedAt, noteRenderArrival(renderedAt, nowMs));
 }
 
 const FIVE_MIN_SECONDS = 300;
@@ -45,39 +49,22 @@ function toEpochMs(value: ServerInstant): number {
 export function createClockAnchor(
   expiresAt: ServerInstant,
   serverTime: ServerInstant,
-  nowPerfMs: number,
-  nowWallMs: number,
+  nowMs: number,
 ): ClockAnchor {
-  const expiresMs = toEpochMs(expiresAt);
-  const serverMs = toEpochMs(serverTime);
-  if (!Number.isFinite(expiresMs) || !Number.isFinite(serverMs)) {
-    return {
-      initialRemainingMs: 0,
-      anchorPerfMs: nowPerfMs,
-      anchorWallMs: nowWallMs,
-      valid: false,
-    };
-  }
-  return {
-    initialRemainingMs: Math.max(0, expiresMs - serverMs),
-    anchorPerfMs: nowPerfMs,
-    anchorWallMs: nowWallMs,
-    valid: true,
-  };
+  const remainingMs = toEpochMs(expiresAt) - toEpochMs(serverTime);
+  const valid = Number.isFinite(remainingMs);
+  return { initialRemainingMs: valid ? Math.max(0, remainingMs) : 0, anchorMs: nowMs, valid };
 }
 
-export function computeRemainingSeconds(
-  anchor: ClockAnchor,
-  nowPerfMs: number,
-  nowWallMs: number,
-): number {
+export function computeRemainingSeconds(anchor: ClockAnchor, nowMs: number): number {
   if (!anchor.valid) return 0;
-  const monotonicElapsed = Number.isFinite(nowPerfMs) ? nowPerfMs - anchor.anchorPerfMs : 0;
-  const wallElapsed = Number.isFinite(nowWallMs) ? nowWallMs - anchor.anchorWallMs : 0;
-  const elapsedMs = Math.max(0, monotonicElapsed, wallElapsed);
-  const remainingMs = anchor.initialRemainingMs - elapsedMs;
-  if (remainingMs <= 0) return 0;
-  return Math.ceil(remainingMs / 1000);
+  const elapsedMs = Number.isFinite(nowMs) ? Math.max(0, nowMs - anchor.anchorMs) : 0;
+  return Math.max(0, Math.ceil((anchor.initialRemainingMs - elapsedMs) / 1000));
+}
+
+/** What the server saw left, for the first draw. */
+export function secondsLeftAtRender(expiresAt: ServerInstant, serverTime: ServerInstant): number {
+  return computeRemainingSeconds(createClockAnchor(expiresAt, serverTime, 0), 0);
 }
 
 export function isUrgentCountdown(remainingSeconds: number): boolean {

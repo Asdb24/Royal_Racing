@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   type ButtonHTMLAttributes,
   type FormEventHandler,
@@ -12,7 +13,7 @@ import { useFormStatus } from 'react-dom';
 import { buttonClasses, type ButtonVariant } from '@/ui/button';
 
 export const DANGER_BUTTON_CLASSES =
-  'rr-btn inline-flex min-h-[48px] items-center justify-center rounded-[6px] border-2 border-finish bg-surface px-5 font-medium text-finish transition-[background-color,color,border-color,transform] duration-[var(--motion-fast)] ease-[var(--ease-rail)] hover:bg-finish hover:text-paper motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-field aria-disabled:bg-mist aria-disabled:text-ink';
+  "rr-btn inline-flex min-h-[48px] items-center justify-center rounded-[6px] border-2 border-finish bg-surface px-5 font-medium text-finish transition-[background-color,color,border-color,transform] duration-[var(--motion-fast)] ease-[var(--ease-rail)] [&:not(:disabled):not([aria-disabled='true'])]:hover:bg-finish [&:not(:disabled):not([aria-disabled='true'])]:hover:text-paper [&:not(:disabled):not([aria-disabled='true'])]:motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted [&[aria-disabled='true']:not([aria-busy='true'])]:cursor-not-allowed aria-busy:cursor-wait aria-disabled:border-dashed aria-disabled:border-field aria-disabled:bg-mist aria-disabled:text-ink";
 
 export type SubmitButtonVariant = ButtonVariant | 'danger' | 'unstyled';
 
@@ -58,7 +59,7 @@ export function SubmitButton({
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const pendingRef = useRef(isPending);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     pendingRef.current = isPending;
   }, [isPending]);
 
@@ -86,7 +87,6 @@ export function SubmitButton({
 
   const classes = [
     resolveVariantClasses(variant),
-    isPending ? 'cursor-wait' : '',
     className ?? '',
   ]
     .filter(Boolean)
@@ -136,7 +136,6 @@ export function PendingButton({
 
   const classes = [
     resolveVariantClasses(variant),
-    pending ? 'cursor-wait' : '',
     className ?? '',
   ]
     .filter(Boolean)

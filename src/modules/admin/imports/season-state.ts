@@ -72,7 +72,7 @@ export async function seasonStateParts(
       orderBy: sql`rs.id`,
     }),
     await digestRows(db, 'venues', {
-      columns: sql`v.id, v.slug, v.version`,
+      columns: sql`v.id, v.slug, v.country, v.timezone, v.status, v.disciplines`,
       from: sql`venues v
         WHERE v.slug = ANY(${textArray(fileRows.map((r) => r.venue_slug))})
           OR v.id IN (SELECT rd.venue_id FROM race_days rd WHERE rd.id = ANY(${dayIdArray}))`,

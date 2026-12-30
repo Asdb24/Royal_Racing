@@ -56,9 +56,7 @@
     "recordAsOf": "Tính đến {date}",
     "silkCaption": "Áo nài minh hoạ",
     "silkListNote": "Áo nài cạnh mỗi con ngựa chỉ là hình minh hoạ, không phải màu áo đăng ký chính thức.",
-    "sourceLabel": "Nguồn ngựa đua",
     "emptyTitle": "Không có ngựa đua phù hợp",
-    "emptyBody": "Không tìm thấy ngựa theo bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ danh sách.",
-    "notFoundTitle": "Không tìm thấy ngựa đua"
+    "emptyBody": "Không tìm thấy ngựa theo bộ lọc hiện tại. Xoá bộ lọc để xem toàn bộ danh sách."
   }
 }

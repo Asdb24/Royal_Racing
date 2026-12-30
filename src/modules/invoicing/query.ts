@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { invoices, orders, users } from '@/db/schema';
+import { isDemoMode } from '@/env';
 import { INVOICE_NUMBER_PATTERN, type Invoice } from './snapshot';
 
 export interface InvoiceViewer {
@@ -30,7 +31,9 @@ export async function getInvoiceForViewer(
     .where(eq(invoices.number, input.number));
 
   if (!row) return null;
-  if (row.ownerId !== input.viewer.id) {
+  if (row.ownerId === input.viewer.id) {
+    if (row.orderIsDemo && !isDemoMode()) return null;
+  } else {
     const [actorRow] = await db
       .select({ role: users.role, emailVerified: users.emailVerified, isDemo: users.isDemo })
       .from(users)
@@ -38,7 +41,7 @@ export async function getInvoiceForViewer(
     if (!actorRow || actorRow.role !== 'admin' || !actorRow.emailVerified) {
       return null;
     }
-    if (actorRow.isDemo && !row.orderIsDemo) {
+    if (actorRow.isDemo && (!isDemoMode() || !row.orderIsDemo)) {
       return null;
     }
   }

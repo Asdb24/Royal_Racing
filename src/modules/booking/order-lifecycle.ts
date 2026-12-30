@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import {
   buildResaleReleaseInstruction,
+  lockHeldClaimsInOrder,
   lockOpenPaymentsForOrder,
   lockPendingResaleForRelease,
   lockRaceDaysForShare,
@@ -68,7 +69,7 @@ async function runReleaseOrderTx(tdb: Db, input: { userId: string; orderId: numb
   const openPayments = await lockOpenPaymentsForOrder(tdb, Number(row.id));
   const itemRows = await queryRows<{ seat_id: number }>(tdb, sql`SELECT DISTINCT seat_id FROM order_items WHERE order_id = ${input.orderId} ORDER BY seat_id`);
   await lockSeatsInOrder(tdb, itemRows.map((r) => Number(r.seat_id)));
-  await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${input.orderId} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
+  await lockHeldClaimsInOrder(tdb, input.orderId);
   const lockedResale = await lockPendingResaleForRelease(tdb, {
     id: Number(row.id),
     context: { orderId: Number(row.id), raceDayIds: dayIds, seatIds: [], ticketIds, resaleListingId: refListingId },

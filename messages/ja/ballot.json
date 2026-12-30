@@ -51,6 +51,7 @@
       "detailsHeading": "抽選に使われた数値",
       "copyAction": "コピー",
       "copied": "コピーしました",
+      "copyFailed": "自動でコピーできませんでした。上の文字列を選択してコピーしてください。",
       "downloadJson": "検証用JSONをダウンロード",
       "cliHeading": "Node.jsで個別に確認する",
       "cliNote": "上のJSONファイルをダウンロードし、次のコマンドを実行してください。",

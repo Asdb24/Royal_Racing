@@ -26,16 +26,67 @@ async function deleteExpiredDemoUserBatch(tdb: Db, candidateIds: readonly string
         AND NOT EXISTS (
           SELECT 1 FROM resale_listings rl WHERE rl.seller_user_id = u.id AND rl.id IN (${PROTECTED_RESALE_LISTINGS})
         )
+        AND NOT EXISTS (
+          SELECT 1 FROM check_ins ci WHERE ci.staff_id = u.id AND ci.ticket_id IS NOT NULL
+        )
       ORDER BY u.id ASC
     `,
   );
   if (eligible.length === 0) return 0;
-  await lockRowsOfUsers(tdb, eligible.map((r) => r.id));
+  const eligibleIds = eligible.map((r) => r.id);
+  await lockRowsOfUsers(tdb, eligibleIds);
+  const eligibleArr = sql`${sql.param(eligibleIds)}::text[]`;
+  await tdb.execute(sql`DELETE FROM check_ins WHERE staff_id = ANY(${eligibleArr}) AND ticket_id IS NULL`);
   const deleted = await queryRows<{ id: string }>(
     tdb,
-    sql`DELETE FROM users WHERE id = ANY(${sql.param(eligible.map((r) => r.id))}::text[]) RETURNING id`,
+    sql`DELETE FROM users WHERE id = ANY(${eligibleArr}) RETURNING id`,
   );
   return deleted.length;
+}
+
+export async function deleteDemoStaffCheckInsBatched(
+  db: Db,
+  onBatch?: () => Promise<boolean>,
+): Promise<{ deletedCheckIns: number; leaseLost: boolean }> {
+  let afterId = '';
+  let deletedCheckIns = 0;
+
+  while (true) {
+    if (onBatch && !(await onBatch())) return { deletedCheckIns, leaseLost: true };
+    const candidates = await queryRows<{ id: string }>(
+      db,
+      sql`
+        SELECT id FROM users
+        WHERE is_demo = true AND id > ${afterId}
+        ORDER BY id ASC LIMIT ${USER_BATCH_SIZE}
+      `,
+    );
+    if (candidates.length === 0) break;
+    afterId = candidates[candidates.length - 1]!.id;
+    const candidateIds = candidates.map((r) => r.id);
+    const removed = await db.transaction(async (tx) => {
+      const tdb = tx as unknown as Db;
+      const idArr = sql`${sql.param(candidateIds)}::text[]`;
+      const locked = await queryRows<{ id: string }>(
+        tdb,
+        sql`SELECT id FROM users WHERE id = ANY(${idArr}) AND is_demo = true ORDER BY id ASC FOR SHARE`,
+      );
+      if (locked.length === 0) return 0;
+      const deleted = await queryRows<{ id: number }>(
+        tdb,
+        sql`
+          DELETE FROM check_ins
+          WHERE staff_id = ANY(${sql.param(locked.map((r) => r.id))}::text[])
+            AND ticket_id IS NULL
+          RETURNING id
+        `,
+      );
+      return deleted.length;
+    });
+    deletedCheckIns += removed;
+  }
+
+  return { deletedCheckIns, leaseLost: false };
 }
 
 export async function deleteExpiredDemoUsersBatched(

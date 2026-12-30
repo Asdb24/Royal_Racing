@@ -50,6 +50,7 @@ describe('closing resale listings', () => {
       expect((await adminCancelResaleListing(db, admin, { listingId, note: 'Reported' })).ok).toBe(true);
     }
     expect([await orderStatus(running.orderId), await orderStatus(lapsed.orderId)]).toEqual(['cancelled', 'expired']);
+    expect([await listingStatus(runningId), await listingStatus(lapsedId)]).toEqual(['cancelled_by_system', 'cancelled_by_system']);
   });
 
   it('closes the other listings when one of them fails', async () => {

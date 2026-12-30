@@ -15,7 +15,7 @@ const LONG_DASH_RE = /[\u2013\u2014\u2015\u2500]/;
 
 async function seedBallotAndTransfer(db: Db, fx: BallotTestWorld) {
   const now = Date.now();
-  const claimEnds = new Date('2027-05-20T09:00:00Z');
+  const claimEnds = new Date('2027-05-20T18:30:00Z');
   const seed = crypto.randomBytes(32).toString('hex');
   const commit = crypto.createHash('sha256').update(seed).digest('hex');
   const digest = crypto.createHash('sha256').update('entries').digest('hex');
@@ -50,7 +50,7 @@ async function seedBallotAndTransfer(db: Db, fx: BallotTestWorld) {
   const [tr] = await db.insert(ticketTransfers).values({
     ticketId: tkt!.id, fromUserId: fx.users[0]!, toEmail: 'friend@example.com',
     tokenHash: crypto.createHash('sha256').update(rawToken).digest('hex'),
-    status: 'pending', expiresAt: new Date('2027-05-25T09:00:00Z'),
+    status: 'pending', expiresAt: new Date('2027-05-25T18:30:00Z'),
   }).returning();
   return { wonEntryId: wonEntry!.id, lostEntryId: lostEntry!.id, transferId: tr!.id, rawToken };
 }
@@ -129,8 +129,17 @@ describe('ballot and transfer mail handlers formatting', () => {
       expect(m.text).not.toMatch(LONG_DASH_RE);
       expect(m.html).not.toMatch(LONG_DASH_RE);
     }
-    expect(sent[0]!.text).toContain('May 20, 2027');
-    expect(sent[1]!.text).toContain('2027年5月20日');
-    expect(sent[2]!.text).toContain('May 25, 2027');
+    expect(sent[0]!.text).toContain('May 21, 2027');
+    expect(sent[0]!.text).toContain('03:30');
+    expect(sent[0]!.text).not.toContain('18:30');
+    expect(sent[0]!.text).not.toContain('UTC');
+    expect(sent[1]!.text).toContain('2027年5月21日');
+    expect(sent[1]!.text).toContain('03:30');
+    expect(sent[1]!.text).not.toContain('18:30');
+    expect(sent[1]!.text).not.toContain('UTC');
+    expect(sent[2]!.text).toContain('May 26, 2027');
+    expect(sent[2]!.text).toContain('03:30');
+    expect(sent[2]!.text).not.toContain('18:30');
+    expect(sent[2]!.text).not.toContain('UTC');
   });
 });

@@ -21,7 +21,6 @@
       "US": "United States",
       "JP": "Japan"
     },
-    "countryLabel": "Country",
     "bioHeading": "Profile",
     "horsesHeading": "Notable mounts",
     "mountsCount": "{count, plural, one {# mount listed} other {# mounts listed}}",
@@ -30,9 +29,7 @@
     "silkListNote": "Each jockey is shown wearing the illustrative silks of their most accomplished mount in this catalogue.",
     "silkCaptionWithMount": "Illustrative silks ({horse})",
     "silkCaptionNone": "No illustrative silks assigned",
-    "sourceLabel": "Jockey source",
     "emptyTitle": "No matching jockeys",
-    "emptyBody": "No jockeys match your current filters. Clear filters to view the full list.",
-    "notFoundTitle": "Jockey not found"
+    "emptyBody": "No jockeys match your current filters. Clear filters to view the full list."
   }
 }

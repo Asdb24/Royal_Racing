@@ -65,6 +65,13 @@
     "errorSummaryTitle": "セット席を仮押さえできませんでした",
     "tryOtherStand": "{stand} に切り替える",
     "bookThisDay": "この日だけ予約する",
+    "viewThisDay": "この日の詳細を見る",
+    "dayStatus": {
+      "draft": "発売前",
+      "closed": "販売終了",
+      "finished": "終了",
+      "cancelled": "中止"
+    },
     "bookSingleDays": "単日の開催日を予約する",
     "queueHeading": "このスタンドはキャンセル待ち中です",
     "waitlistStandBlocked": "このセットに含まれる開催日のいずれかで、{stands} にキャンセル待ちのお客様がいらっしゃいます。別のスタンドを選ぶか、単日でご予約ください。",

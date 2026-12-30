@@ -1,5 +1,6 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { lockHeldClaimsInOrder } from '@/modules/booking/hold-tx';
 import { paymentEvents, payments } from '@/db/schema';
 import {
   deleteHeldClaimsAndEnqueueWaitlist,
@@ -77,9 +78,7 @@ async function lockConflictContext(
     const sList = sql.join(seatRows.map((s) => sql`${Number(s.seat_id)}::int`), sql`, `);
     await tdb.execute(sql`SELECT id, stand_id FROM seats WHERE id IN (${sList}) ORDER BY id FOR NO KEY UPDATE`);
   }
-  await tdb.execute(
-    sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${orderId} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`,
-  );
+  await lockHeldClaimsInOrder(tdb, orderId);
   if (order.lottery_entry_id !== null) {
     await tdb.execute(
       sql`SELECT id FROM lottery_entries WHERE id = ${Number(order.lottery_entry_id)} FOR UPDATE`,

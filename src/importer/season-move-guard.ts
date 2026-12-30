@@ -37,6 +37,8 @@ async function loadLeftRaceDays(db: Db, dayIds: readonly number[], lock: boolean
         SELECT rd.id, rd.slug, rd.status = 'finished' AS finished, (
           EXISTS (SELECT 1 FROM tickets t WHERE t.race_day_id = rd.id AND t.status IN ('valid', 'used'))
           OR EXISTS (SELECT 1 FROM orders o WHERE o.race_day_id = rd.id AND o.status IN ('pending', 'paid', 'partially_refunded'))
+          OR EXISTS (SELECT 1 FROM orders o JOIN payments p ON p.order_id = o.id WHERE o.race_day_id = rd.id AND o.status = 'expired' AND p.status = 'open')
+          OR EXISTS (SELECT 1 FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.race_day_id = rd.id AND (o.status IN ('pending', 'paid', 'partially_refunded') OR (o.status = 'expired' AND EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.id AND p.status = 'open'))))
           OR EXISTS (SELECT 1 FROM seat_claims sc WHERE sc.race_day_id = rd.id AND (sc.state = 'sold' OR sc.expires_at > clock_timestamp()))
         ) AS sold
         FROM race_days rd WHERE rd.id IN (${ids})

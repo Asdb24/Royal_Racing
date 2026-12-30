@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { computeDiscountedPriceMinor } from './pricing';
+import { demoPackageIsHealthySql } from './queries-demo-filter';
 import type {
   PackageCurrency,
   PackageDayInfo,
@@ -181,7 +182,9 @@ export async function listPackages(
 ): Promise<PackageSummary[]> {
   const demoFilter = opts.viewerIsDemo ? sql`p.is_demo = true` : sql`p.is_demo = false`;
   const statusFilter = opts.includeDraft ? sql`p.status IN ('draft', 'on_sale', 'closed')` : sql`p.status = 'on_sale'`;
-  const daysFilter = opts.includeDraft ? sql`` : sql`AND EXISTS (SELECT 1 FROM package_race_days prd2 WHERE prd2.package_id = p.id) AND NOT EXISTS (SELECT 1 FROM package_race_days prd2 JOIN race_days rd2 ON rd2.id = prd2.race_day_id WHERE prd2.package_id = p.id AND rd2.status <> 'on_sale')`;
+  const daysFilter = opts.includeDraft
+    ? sql``
+    : sql`AND EXISTS (SELECT 1 FROM package_race_days prd2 WHERE prd2.package_id = p.id) AND NOT EXISTS (SELECT 1 FROM package_race_days prd2 JOIN race_days rd2 ON rd2.id = prd2.race_day_id WHERE prd2.package_id = p.id AND rd2.status <> 'on_sale') AND ${demoPackageIsHealthySql()}`;
   const venueFilter = opts.venueSlug ? sql`AND v.slug = ${opts.venueSlug}` : sql``;
   const rows = await queryRows<SummaryQueryRow>(
     db,
@@ -233,12 +236,15 @@ export async function getPackageDetail(
         p.status, p.discount_bps, p.version, v.currency, p.is_demo
       FROM packages p JOIN venues v ON v.id = p.venue_id
       WHERE p.slug = ${slug} AND p.is_demo = ${demoFlag} AND p.status IN ('on_sale', 'closed')
+        AND (p.status <> 'on_sale' OR EXISTS (SELECT 1 FROM package_race_days prd_d WHERE prd_d.package_id = p.id))
+        AND (p.status <> 'on_sale' OR ${demoPackageIsHealthySql()})
       LIMIT 1
     `,
   );
   if (!row) return null;
   const packageId = Number(row.id);
   const days = await loadPackageDays(db, packageId);
+  if (row.status === 'on_sale' && days.length === 0) return null;
   const stands = await loadPackageStands(db, packageId, Number(row.discount_bps), days.map((d) => d.raceDayId));
   return {
     id: packageId, slug: row.slug, venueId: Number(row.venue_id), venueSlug: row.venue_slug,

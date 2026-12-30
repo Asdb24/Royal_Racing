@@ -56,9 +56,7 @@
     "recordAsOf": "As of {date}",
     "silkCaption": "Illustrative racing silks",
     "silkListNote": "Racing silks shown beside each horse are illustrative diagrams, not official registered colors.",
-    "sourceLabel": "Horse source",
     "emptyTitle": "No matching horses",
-    "emptyBody": "No horses match your current filters. Clear filters to view the full list.",
-    "notFoundTitle": "Horse not found"
+    "emptyBody": "No horses match your current filters. Clear filters to view the full list."
   }
 }

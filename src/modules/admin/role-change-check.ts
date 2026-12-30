@@ -55,6 +55,9 @@ export async function readUserRole(
 ): Promise<Role | null> {
   const auth = await requireActor(db, actor, 'admin');
   if (!auth.ok) return null;
-  const [target] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+  const whereClause = auth.value.isDemo === true
+    ? and(eq(users.id, userId), eq(users.isDemo, true))
+    : eq(users.id, userId);
+  const [target] = await db.select({ role: users.role }).from(users).where(whereClause);
   return target?.role ?? null;
 }

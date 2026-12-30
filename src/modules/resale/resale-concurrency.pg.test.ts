@@ -374,7 +374,7 @@ describe('resale PostgreSQL 2-connection late-pay and demo reset races', () => {
       startAndSettleOrder(db, fx.demoBuyer, held.value.order.orderId, held.value.order.code),
     ]);
     assertNoDeadlock(results);
-    expect(results[0]!.status).toBe('fulfilled');
+    expect(results[0]).toMatchObject({ status: 'fulfilled', value: { ok: true } });
     // Settlement always succeeds because pending demo orders are protected during reset.
     // Once settled, runDemoReset may either finish before the sale (leaving listing sold with refund + buyer ticket)
     // or wipe the expired seller's settled listing, refund, and buyer tickets together.

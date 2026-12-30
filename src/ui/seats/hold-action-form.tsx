@@ -1,5 +1,6 @@
 'use client';
 
+import { guardFormSubmit, SubmitButton } from '@/ui/submit-button';
 import styles from './hold-bar.module.css';
 
 export interface HoldActionFormProps {
@@ -8,27 +9,29 @@ export interface HoldActionFormProps {
   orderId: number;
   locale: string;
   returnTo: string;
-  disabled: boolean;
+  /** Something on the bar is being sent, so no other action may start. */
+  busy: boolean;
+  /** This form is the one being sent. */
   running: boolean;
   onRun: () => void;
   label: string;
 }
 
-export function HoldActionForm({ action, orderId, locale, returnTo, disabled, running, onRun, label }: HoldActionFormProps) {
+export function HoldActionForm({ action, orderId, locale, returnTo, busy, running, onRun, label }: HoldActionFormProps) {
   return (
     <form
       action={action}
-      onSubmit={(ev) => {
+      onSubmit={guardFormSubmit(busy, (ev) => {
         ev.preventDefault();
         onRun();
-      }}
+      })}
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="orderId" value={String(orderId)} />
       <input type="hidden" name="returnTo" value={returnTo} />
-      <button type="submit" disabled={disabled} aria-busy={running ? 'true' : undefined} className={styles.holdBarSecondary}>
+      <SubmitButton variant="unstyled" pending={busy} aria-busy={running || undefined} className={styles.holdBarSecondary}>
         {label}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

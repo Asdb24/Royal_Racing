@@ -41,7 +41,7 @@ describe('preview of a season file', () => {
   it.each([
     ['sales of its race day close', () => db.update(raceDays).set({ status: 'closed' }).where(eq(raceDays.slug, DERBY_DAY))],
     ['its race gets another rank', () => db.update(raceSeries).set({ featuredRank: 1 }).where(eq(raceSeries.slug, 'derby'))],
-    ['its racecourse is edited', () => db.update(venues).set({ version: sql`version + 1` }).where(eq(venues.slug, 'tokyo'))],
+    ['its racecourse is edited', () => db.update(venues).set({ timezone: 'America/New_York' }).where(eq(venues.slug, 'tokyo'))],
     ['a file of another group adds a race to its race day', () => importCsv(db, admin, {
       datasetType: 'jra-listed', season: SEASON, bytes: encodeCsv(RACE_HEADER, raceRow('morning-stakes', 'tokyo', '2029-05-27', { grade: 'L', start: '10:00' })),
     })],

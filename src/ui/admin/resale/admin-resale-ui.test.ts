@@ -104,7 +104,7 @@ describe('admin resale UI components SSR', () => {
       ),
     );
     expect(html).toContain('href="/admin/resale/7/cancel"');
-    expect(html).toContain('sr-only"> #7</span>');
+    expect(html).toContain('aria-label="Cancel listing #7"');
     expect(html).not.toContain('href="/admin/resale/8/cancel"');
     expect(html).toContain('Real customer listing. Cancelling is turned off in demo mode.');
     expect(html).toContain('href="/admin/orders/RR98765432"');

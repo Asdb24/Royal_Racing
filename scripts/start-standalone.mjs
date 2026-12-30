@@ -1,20 +1,44 @@
-import { cpSync, existsSync, rmSync } from 'node:fs';
+import { cpSync, copyFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const root = process.cwd();
-const standaloneDir = path.join(root, '.next', 'standalone');
-const staticSrc = path.join(root, '.next', 'static');
-const staticDest = path.join(standaloneDir, '.next', 'static');
-const publicSrc = path.join(root, 'public');
-const publicDest = path.join(standaloneDir, 'public');
+export function loadOptionalEnvFile(root = process.cwd()) {
+  const envPath = path.join(root, '.env');
+  if (existsSync(envPath) && statSync(envPath).isFile()) {
+    process.loadEnvFile(envPath);
+  }
+}
 
-rmSync(staticDest, { recursive: true, force: true });
-cpSync(staticSrc, staticDest, { recursive: true });
+export function prepareStandaloneAssets(root = process.cwd()) {
+  const standaloneDir = path.join(root, '.next', 'standalone');
+  const serverEntry = path.join(standaloneDir, 'server.js');
+  const staticSrc = path.join(root, '.next', 'static');
+  if (!existsSync(staticSrc) || !existsSync(serverEntry)) {
+    throw new Error('Standalone build output is missing. Run npm run build first.');
+  }
+  const staticDest = path.join(standaloneDir, '.next', 'static');
+  const publicSrc = path.join(root, 'public');
+  const publicDest = path.join(standaloneDir, 'public');
+  const journalSrc = path.join(root, 'drizzle', 'meta', '_journal.json');
+  const journalDest = path.join(standaloneDir, 'drizzle', 'meta', '_journal.json');
+  const dataSrc = path.join(root, 'data');
+  const dataDest = path.join(standaloneDir, 'data');
 
-if (existsSync(publicSrc)) {
-  rmSync(publicDest, { recursive: true, force: true });
-  cpSync(publicSrc, publicDest, { recursive: true });
+  rmSync(staticDest, { recursive: true, force: true });
+  cpSync(staticSrc, staticDest, { recursive: true });
+
+  if (existsSync(publicSrc)) {
+    rmSync(publicDest, { recursive: true, force: true });
+    cpSync(publicSrc, publicDest, { recursive: true });
+  }
+  if (existsSync(journalSrc)) {
+    mkdirSync(path.dirname(journalDest), { recursive: true });
+    copyFileSync(journalSrc, journalDest);
+  }
+  if (existsSync(dataSrc)) {
+    rmSync(dataDest, { recursive: true, force: true });
+    cpSync(dataSrc, dataDest, { recursive: true });
+  }
 }
 
 function resolveDefaultPort() {
@@ -29,7 +53,15 @@ function resolveDefaultPort() {
   return '3100';
 }
 
-process.env.HOSTNAME = '0.0.0.0';
-process.env.PORT = process.env.PORT || resolveDefaultPort();
+const isMain =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
-await import(pathToFileURL(path.join(standaloneDir, 'server.js')).href);
+if (isMain) {
+  const root = process.cwd();
+  loadOptionalEnvFile(root);
+  prepareStandaloneAssets(root);
+  process.env.HOSTNAME = process.env.HOSTNAME || '0.0.0.0';
+  process.env.PORT = process.env.PORT || resolveDefaultPort();
+  await import(pathToFileURL(path.join(root, '.next', 'standalone', 'server.js')).href);
+}

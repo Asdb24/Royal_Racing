@@ -1,3 +1,4 @@
+import { pageTimeMs } from '@/ui/page-time';
 import { noteRenderArrival } from './countdown-clock';
 import type { HoldBarOrder } from './hold-bar';
 
@@ -34,7 +35,7 @@ export function changedSinceRender(
 /** Answers can arrive out of order, so the server's own time decides which one is newer. */
 export function offerHold(next: HoldSnapshot): boolean {
   if (!next.serverTime || (latest && next.serverTime < latest.serverTime)) return false;
-  noteRenderArrival(next.serverTime, performance.now(), Date.now());
+  if (next.order) noteRenderArrival(next.serverTime, pageTimeMs());
   latest = next;
   for (const listener of listeners) listener();
   return true;

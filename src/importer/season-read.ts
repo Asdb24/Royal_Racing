@@ -110,6 +110,7 @@ export interface VenueRefMeta {
 export function validateSeasonRefs(
   seasonFiles: readonly LoadedSeasonFile[],
   venueMetaBySlug: ReadonlyMap<string, VenueRefMeta>,
+  existingSeasons?: ExistingSeasons | null,
 ): ImporterIssue[] {
   const issues: ImporterIssue[] = [];
   const seenBySeason = new Map<string, { file: string; line: number }>();
@@ -126,12 +127,15 @@ export function validateSeasonRefs(
       } else {
         seenBySeason.set(slugKey, { file: sf.file, line: row.line });
       }
+      const curRace = existingSeasons?.raceByKey.get(`${row.data.slug}|${sf.season}`);
+      const unchangedAtVenue = curRace !== undefined && curRace.venueSlug === row.data.venue_slug && curRace.onDate === row.data.on_date;
+      const unchangedDiscipline = curRace !== undefined && curRace.venueSlug === row.data.venue_slug && curRace.discipline === expected;
       const meta = venueMetaBySlug.get(row.data.venue_slug);
       if (!meta) {
         issues.push({ code: 'VENUE_NOT_FOUND', file: sf.file, line: row.line, venueSlug: row.data.venue_slug });
-      } else if (meta.status === 'closed' || meta.status === 'suspended') {
+      } else if (!unchangedAtVenue && (meta.status === 'closed' || meta.status === 'suspended')) {
         issues.push({ code: 'VENUE_INACTIVE', file: sf.file, line: row.line, venueSlug: row.data.venue_slug, status: meta.status });
-      } else if (!meta.disciplines.includes(expected)) {
+      } else if (!unchangedDiscipline && !meta.disciplines.includes(expected)) {
         issues.push({
           code: 'VENUE_DISCIPLINE_MISMATCH', file: sf.file, line: row.line,
           venueSlug: row.data.venue_slug, actual: meta.disciplines.join(';'), expected,

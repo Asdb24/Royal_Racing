@@ -25,6 +25,7 @@ export function buildVenueRefMaps(
   existingVenues: ExistingVenues | null,
   incomingVenues: LoadedImportData['venues'],
   retireMissing: boolean,
+  keepExisting = false,
 ) {
   const replace = retireMissing && incomingVenues !== null;
   const countryBySlug = new Map(replace ? [] : (existingVenues?.countryBySlug ?? []));
@@ -36,6 +37,10 @@ export function buildVenueRefMaps(
     }
   }
   for (const row of incomingVenues ?? []) {
+    const existing = existingVenues?.bySlug.get(row.data.slug);
+    if (keepExisting && existing && existing.editedByAdminAt !== null) {
+      continue;
+    }
     countryBySlug.set(row.data.slug, row.data.country);
     timezoneBySlug.set(row.data.slug, row.data.timezone);
     venueMetaBySlug.set(row.data.slug, { status: row.data.status, disciplines: row.data.discipline });

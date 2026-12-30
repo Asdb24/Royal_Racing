@@ -90,13 +90,12 @@ function buildAuthBeforeHook(db: Db, trustedProxies: readonly string[]) {
         ctx.request?.headers.get('x-forwarded-for') ??
         null;
       const ip = trustedProxies.length > 0 ? resolveClientIpFromXff(xff, trustedProxies) : null;
-      if (trustedProxies.length > 0 && !ip && !UNMETERED_PATHS.has(ctx.path)) {
+      const session = PASSWORD_CHECK_PATHS.has(ctx.path) ? await getSessionFromCtx(ctx) : null;
+      if (session) {
+        await enforceQuota(db, `user-rl:${ctx.path}:${session.user.id}`, PASSWORD_CHECK_RULE);
+      } else if (trustedProxies.length > 0 && !ip && !UNMETERED_PATHS.has(ctx.path)) {
         const rule = UNRESOLVED_IP_RULES[ctx.path] ?? UNRESOLVED_IP_DEFAULT_RULE;
         await enforceQuota(db, `unresolved-ip-rl:${ctx.path}`, rule);
-      }
-      if (PASSWORD_CHECK_PATHS.has(ctx.path)) {
-        const session = await getSessionFromCtx(ctx);
-        if (session) await enforceQuota(db, `user-rl:${ctx.path}:${session.user.id}`, PASSWORD_CHECK_RULE);
       }
       if (!RATE_LIMITED_EMAIL_PATHS.has(ctx.path) || typeof body?.email !== 'string') {
         return;

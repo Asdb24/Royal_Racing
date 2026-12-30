@@ -4,6 +4,7 @@ import type { Db } from '@/db/client';
 import { lotteries, orders, raceAlerts, raceDays, raceDayStands, stands, waitlistEntries } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { adminCancelRaceDay } from '@/modules/admin/orders/cancel-race-day';
+import { getLimits } from '@/modules/booking';
 import { createPackage, setPackageDays } from '@/modules/packages';
 import { createOnSalePackage, dbNow, seedPackageWorld, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { setRaceDayGateOpen } from './gate-open';
@@ -57,6 +58,53 @@ async function seedLottery(dayId: number, status: 'scheduled' | 'open' | 'claim_
   });
 }
 
+async function testDemoAdminAllowedWithoutRealOnSaleAlerts() {
+  const dayId = fx.dayIds[2];
+  await db.insert(raceDayStands).values({
+    raceDayId: dayId, standId: fx.finishStandId, venueId: fx.venueId, priceMinor: 10_000, currency: 'JPY',
+  });
+  const cases: Array<{ label: string; rows: Array<typeof raceAlerts.$inferInsert> }> = [
+    {
+      label: 'real day notifyOnSale false',
+      rows: [{ userId: fx.users[0]!, raceDayId: dayId, raceSeriesId: null, notifyOnSale: false, notifyDateConfirmed: true, notifyTimeChanged: false }],
+    },
+    {
+      label: 'real series notifyOnSale false',
+      rows: [{ userId: fx.users[0]!, raceDayId: null, raceSeriesId: fx.seriesId, notifyOnSale: false, notifyDateConfirmed: true, notifyTimeChanged: false }],
+    },
+    {
+      label: 'demo day notifyOnSale true',
+      rows: [{ userId: fx.demoUser, raceDayId: dayId, raceSeriesId: null, notifyOnSale: true, notifyDateConfirmed: false, notifyTimeChanged: false }],
+    },
+    {
+      label: 'demo series notifyOnSale true',
+      rows: [{ userId: fx.demoUser, raceDayId: null, raceSeriesId: fx.seriesId, notifyOnSale: true, notifyDateConfirmed: false, notifyTimeChanged: false }],
+    },
+  ];
+  for (const c of cases) {
+    await db.delete(raceAlerts);
+    await db.update(raceDays).set({ status: 'draft' }).where(eq(raceDays.id, dayId));
+    await db.insert(raceAlerts).values(c.rows);
+    expect((await changeRaceDayStatus(db, fx.demoAdmin, { raceDayId: dayId, from: 'draft', to: 'on_sale' })).ok, c.label).toBe(true);
+    expect((await changeRaceDayStatus(db, fx.demoAdmin, { raceDayId: dayId, from: 'on_sale', to: 'closed' })).ok, c.label).toBe(true);
+    expect((await changeRaceDayStatus(db, fx.demoAdmin, { raceDayId: dayId, from: 'closed', to: 'on_sale' })).ok, c.label).toBe(true);
+  }
+  const seriesDayId = fx.dayIds[0];
+  for (const [label, userId, notifyOnSale] of [
+    ['series day real notifyOnSale false', fx.users[0]!, false],
+    ['series day demo notifyOnSale true', fx.demoUser, true],
+  ] as const) {
+    await db.delete(raceAlerts);
+    await db.insert(raceAlerts).values({
+      userId, raceDayId: null, raceSeriesId: fx.seriesId, notifyOnSale, notifyDateConfirmed: !notifyOnSale, notifyTimeChanged: false,
+    });
+    await db.update(raceDays).set({ status: 'draft' }).where(eq(raceDays.id, seriesDayId));
+    expect((await changeRaceDayStatus(db, fx.demoAdmin, { raceDayId: seriesDayId, from: 'draft', to: 'on_sale' })).ok, label).toBe(true);
+    expect((await changeRaceDayStatus(db, fx.demoAdmin, { raceDayId: seriesDayId, from: 'on_sale', to: 'closed' })).ok, label).toBe(true);
+    expect((await changeRaceDayStatus(db, fx.demoAdmin, { raceDayId: seriesDayId, from: 'closed', to: 'on_sale' })).ok, label).toBe(true);
+  }
+}
+
 describe('P2-1 A: draft -> on_sale blocked by real on_sale alert subscribers', () => {
   it('blocks demo admin from opening a draft day with real day or series notify_on_sale alerts', async () => {
     await db.insert(raceDayStands).values({
@@ -100,6 +148,7 @@ describe('P2-1 A: draft -> on_sale blocked by real on_sale alert subscribers', (
       raceDayId: dayId, expectedVersion: day!.version, prices: [{ standId: fx.finishStandId, priceMinor: 1 }],
     })).toEqual(refused);
   });
+  it('allows demo admin across draft/on_sale/closed transitions when real alert has notifyOnSale false or only demo alert has notifyOnSale true', testDemoAdminAllowedWithoutRealOnSaleAlerts);
 });
 
 describe('P2-1 B & P2-8: demo admin blocked by real activity across status, prices, gate, and cancel', () => {
@@ -167,6 +216,40 @@ describe('P2-2: updateRaceDaySchedule respects active ballot windows', () => {
     expect(await updateRaceDaySchedule(db, fx.admin, {
       raceDayId: fx.dayIds[1], expectedVersion: 1, firstRaceAt: tooEarlyClaim, timeEstimated: false, dateStatus: 'confirmed', note: 'cut claim window',
     })).toEqual({ ok: false, error: 'LOTTERY_ACTIVE' });
+  });
+
+  it('enforces exact salesCloseMinutes boundaries for scheduled, open, and claim_window ballots', async () => {
+    const limits = await getLimits(db);
+    const closeOffsetMs = limits.salesCloseMinutes * 60_000;
+
+    for (const [idx, status] of [
+      [0, 'scheduled'],
+      [1, 'open'],
+    ] as const) {
+      const dayId = fx.dayIds[idx];
+      await seedLottery(dayId, status, false);
+      const [lot] = await db.select({ closes: lotteries.registrationClosesAt }).from(lotteries).where(eq(lotteries.raceDayId, dayId));
+      const boundary = lot!.closes.getTime() + closeOffsetMs;
+      expect(await updateRaceDaySchedule(db, fx.admin, {
+        raceDayId: dayId, expectedVersion: 1, firstRaceAt: new Date(boundary), timeEstimated: false, dateStatus: 'confirmed', note: 'at boundary',
+      })).toEqual({ ok: false, error: 'LOTTERY_ACTIVE' });
+      expect((await updateRaceDaySchedule(db, fx.admin, {
+        raceDayId: dayId, expectedVersion: 1, firstRaceAt: new Date(boundary + 1_000), timeEstimated: false, dateStatus: 'confirmed', note: 'past boundary',
+      })).ok).toBe(true);
+    }
+
+    await db.insert(raceDayStands).values({
+      raceDayId: fx.dayIds[2], standId: fx.finishStandId, venueId: fx.venueId, priceMinor: 10_000, currency: 'JPY',
+    });
+    await seedLottery(fx.dayIds[2], 'claim_window', false);
+    const [claimLot] = await db.select({ claimEnds: lotteries.claimEndsAt }).from(lotteries).where(eq(lotteries.raceDayId, fx.dayIds[2]));
+    const claimBoundary = claimLot!.claimEnds!.getTime() + closeOffsetMs;
+    expect(await updateRaceDaySchedule(db, fx.admin, {
+      raceDayId: fx.dayIds[2], expectedVersion: 1, firstRaceAt: new Date(claimBoundary - 1_000), timeEstimated: false, dateStatus: 'confirmed', note: 'before claim end',
+    })).toEqual({ ok: false, error: 'LOTTERY_ACTIVE' });
+    expect((await updateRaceDaySchedule(db, fx.admin, {
+      raceDayId: fx.dayIds[2], expectedVersion: 1, firstRaceAt: new Date(claimBoundary), timeEstimated: false, dateStatus: 'confirmed', note: 'at claim end',
+    })).ok).toBe(true);
   });
 });
 

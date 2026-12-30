@@ -223,6 +223,10 @@ it.each(['en', 'ja', 'vi'] as const)('renders open ballot panel with form, free 
         createElement(BallotProofDetails, { proof, standLabels: { main: 'Main stand' } }),
       ),
     );
+    expect(html).not.toContain('<button');
+    expect(html).toContain('<noscript>');
+    expect(html).toContain('Turn on JavaScript');
+    expect(html).toContain('/api/ballots/12/proof');
     expect(html).toContain('Verified: calculation matches commitment');
     expect(html).toContain(proof.seedCommitment);
     expect(html).toContain(proof.seedRevealed);

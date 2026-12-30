@@ -38,6 +38,7 @@ export async function listOpenGateRaceDays(
 ): Promise<Result<OpenGateRaceDay[], 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
   const auth = await requireActor(db, actor, 'gate', 'admin');
   if (!auth.ok) return auth;
+  const actorIsDemo = auth.value.isDemo === true;
 
   const rows = await queryRows<RawGateDayRow>(
     db,
@@ -51,11 +52,12 @@ export async function listOpenGateRaceDays(
         v.name_en AS venue_name_en,
         v.name_ja AS venue_name_ja,
         v.timezone AS venue_timezone,
-        COALESCE(SUM(CASE WHEN t.status = 'used' THEN 1 ELSE 0 END), 0)::int AS admitted_count,
-        COALESCE(SUM(CASE WHEN t.status IN ('valid', 'used') THEN 1 ELSE 0 END), 0)::int AS total_tickets_count
+        COALESCE(SUM(CASE WHEN o.is_demo = ${actorIsDemo} AND t.status = 'used' THEN 1 ELSE 0 END), 0)::int AS admitted_count,
+        COALESCE(SUM(CASE WHEN o.is_demo = ${actorIsDemo} AND t.status IN ('valid', 'used') THEN 1 ELSE 0 END), 0)::int AS total_tickets_count
       FROM race_days rd
       JOIN venues v ON v.id = rd.venue_id
       LEFT JOIN tickets t ON t.race_day_id = rd.id
+      LEFT JOIN orders o ON o.id = t.order_id
       WHERE rd.gate_open = true AND rd.status IN ('on_sale', 'closed')
       GROUP BY rd.id, v.name_en, v.name_ja, v.timezone
       ORDER BY rd.on_date ASC, rd.id ASC
@@ -88,6 +90,7 @@ export async function getGateRaceDayStats(
 ): Promise<Result<GateDayStats, 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND'>> {
   const auth = await requireActor(db, actor, 'gate', 'admin');
   if (!auth.ok) return auth;
+  const actorIsDemo = auth.value.isDemo === true;
 
   const cleanSlug = slug.trim();
   if (cleanSlug.length === 0) return { ok: false, error: 'NOT_FOUND' };
@@ -104,11 +107,12 @@ export async function getGateRaceDayStats(
         v.name_en AS venue_name_en,
         v.name_ja AS venue_name_ja,
         v.timezone AS venue_timezone,
-        COALESCE(SUM(CASE WHEN t.status = 'used' THEN 1 ELSE 0 END), 0)::int AS admitted_count,
-        COALESCE(SUM(CASE WHEN t.status IN ('valid', 'used') THEN 1 ELSE 0 END), 0)::int AS total_tickets_count
+        COALESCE(SUM(CASE WHEN o.is_demo = ${actorIsDemo} AND t.status = 'used' THEN 1 ELSE 0 END), 0)::int AS admitted_count,
+        COALESCE(SUM(CASE WHEN o.is_demo = ${actorIsDemo} AND t.status IN ('valid', 'used') THEN 1 ELSE 0 END), 0)::int AS total_tickets_count
       FROM race_days rd
       JOIN venues v ON v.id = rd.venue_id
       LEFT JOIN tickets t ON t.race_day_id = rd.id
+      LEFT JOIN orders o ON o.id = t.order_id
       WHERE rd.slug = ${cleanSlug}
         AND rd.gate_open = true
         AND rd.status IN ('on_sale', 'closed')

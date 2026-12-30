@@ -77,4 +77,16 @@ describe('HoldBar', () => {
     );
     expect(html).toBe('');
   });
+
+  it('keeps role="alert" live region mounted even when there is no error (U-18)', () => {
+    mockPathname = '/race-days/churchill-downs-2027-05-01';
+    const html = renderToStaticMarkup(
+      createElement(HoldBar, {
+        initialOrder: sampleOrder,
+        initialServerTime: '2027-05-01T12:00:00.000Z',
+        locale: 'en',
+      }),
+    );
+    expect(html).toContain('role="alert"');
+  });
 });

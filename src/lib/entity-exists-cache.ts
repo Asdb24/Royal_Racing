@@ -32,7 +32,7 @@ function isFresh(entries: Map<string, number>, key: string, now: number): boolea
   return false;
 }
 
-export function readEntityExists(key: string, now = Date.now()): boolean | undefined {
+export function readEntityExists(key: string, now = performance.now()): boolean | undefined {
   const { known, missing } = store();
   if (isFresh(known, key, now)) return true;
   if (isFresh(missing, key, now)) return false;
@@ -48,7 +48,7 @@ export function rememberEntityExists(
   key: string,
   exists: boolean,
   generation: number,
-  now = Date.now(),
+  now = performance.now(),
 ): void {
   const cache = store();
   // The catalogue changed while the query ran: its answer may already be old.

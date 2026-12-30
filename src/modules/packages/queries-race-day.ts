@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { isPgId } from '@/db/int4';
 import { loadPackageDays, loadPackageStands } from './queries';
+import { demoPackageIsHealthySql } from './queries-demo-filter';
 import type { PackageCurrency, RaceDayPackageBanner } from './types';
 
 export async function listPackagesForRaceDay(
@@ -32,6 +33,7 @@ export async function listPackagesForRaceDay(
           SELECT 1 FROM package_race_days prd2 JOIN race_days rd2 ON rd2.id = prd2.race_day_id
           WHERE prd2.package_id = p.id AND rd2.status <> 'on_sale'
         )
+        AND ${demoPackageIsHealthySql()}
       ORDER BY p.created_at DESC, p.id DESC
     `,
   );

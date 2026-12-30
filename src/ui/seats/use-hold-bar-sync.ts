@@ -46,48 +46,84 @@ export function useHoldBarOffset(visible: boolean, barRef: RefObject<HTMLElement
   }, [visible, barRef]);
 }
 
-/** Asks the server at once and then every few seconds, because checkout or another device can change the hold. */
+function applyHoldCheck(
+  check: HoldCheck,
+  onActive: ((check: { order: HoldBarOrder; serverTime: string }) => void) | undefined,
+  onRanOut: () => void,
+): void {
+  if (check.active) {
+    offerHold({ order: check.order, serverTime: check.serverTime });
+    onActive?.({ order: check.order, serverTime: check.serverTime });
+  } else if (check.ranOut) {
+    onRanOut();
+  } else {
+    offerHold({ order: null, serverTime: check.serverTime });
+  }
+}
+
+/** Asks the server at once and then regularly, because checkout or another device can change the hold. */
 export function useHoldPoll(opts: {
   active: boolean;
   orderId: number | null;
+  everyMs?: number;
+  checkNowToken?: number;
+  onActive?: (check: { order: HoldBarOrder; serverTime: string }) => void;
   onRanOut: () => void;
   onCheckActiveHold?: CheckActiveHold;
 }): void {
-  const { active, orderId, onRanOut, onCheckActiveHold } = opts;
+  const { active, orderId, everyMs = POLL_MS, checkNowToken, onActive, onRanOut, onCheckActiveHold } = opts;
   const inFlightRef = useRef(false);
+  const queuedCheckRef = useRef(false);
+  const pollRef = useRef<(() => Promise<void>) | null>(null);
+  const onActiveRef = useRef(onActive);
   const onRanOutRef = useRef(onRanOut);
 
   useEffect(() => {
+    onActiveRef.current = onActive;
     onRanOutRef.current = onRanOut;
-  }, [onRanOut]);
+  }, [onActive, onRanOut]);
 
   useEffect(() => {
     if (!onCheckActiveHold || !active) return;
+    let disposed = false;
     const poll = async () => {
-      if (document.hidden || inFlightRef.current) return;
+      if (disposed || document.hidden || inFlightRef.current) return;
       inFlightRef.current = true;
       const before = latestHold();
       try {
         const check = await onCheckActiveHold({ orderId });
-        if (latestHold() !== before) return;
-        if (check.active) offerHold({ order: check.order, serverTime: check.serverTime });
-        else if (check.ranOut) onRanOutRef.current();
-        else offerHold({ order: null, serverTime: check.serverTime });
+        if (disposed || latestHold() !== before) return;
+        applyHoldCheck(check, onActiveRef.current, onRanOutRef.current);
       } catch {
         // Keep the current display while offline.
       } finally {
         inFlightRef.current = false;
+        // The hold may have changed while this ran, so the newest poll takes over, not this one.
+        if (queuedCheckRef.current) {
+          queuedCheckRef.current = false;
+          void pollRef.current?.();
+        }
       }
     };
-    void poll();
-    const timer = window.setInterval(() => void poll(), POLL_MS);
+    pollRef.current = poll;
+    if (inFlightRef.current) queuedCheckRef.current = true;
+    else void poll();
+    const timer = window.setInterval(() => void poll(), everyMs);
     const onVisible = () => { if (!document.hidden) void poll(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
+      disposed = true;
+      pollRef.current = null;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [onCheckActiveHold, active, orderId]);
+  }, [onCheckActiveHold, active, orderId, everyMs]);
+
+  useEffect(() => {
+    if (!checkNowToken || !active || !onCheckActiveHold) return;
+    if (inFlightRef.current) { queuedCheckRef.current = true; return; }
+    void pollRef.current?.();
+  }, [checkNowToken, active, onCheckActiveHold]);
 }
 
 export function useBookingCheckoutFlag(active: boolean): void {

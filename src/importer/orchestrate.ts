@@ -15,11 +15,36 @@ export interface RunImportOptions {
   write: boolean;
   allowMissing: boolean;
   retireMissing?: boolean;
+  keepExisting?: boolean;
   maxRetire?: number;
   overwriteAdminEdits?: boolean;
   now?: Date;
   /** Caller already locked affected race days in ascending id order before locking users. */
   prelocked?: boolean;
+}
+
+function validateImportFlags(opts: Omit<RunImportOptions, 'write'>): void {
+  const retireMissing = opts.retireMissing === true;
+  const keepExisting = opts.keepExisting === true;
+  if (opts.allowMissing && retireMissing) {
+    throw new Error('Cannot combine allowMissing and retireMissing');
+  }
+  if (keepExisting && (opts.allowMissing || retireMissing || opts.overwriteAdminEdits)) {
+    throw new Error('Cannot combine keepExisting with allowMissing, retireMissing, or overwriteAdminEdits');
+  }
+  validateMaxRetireOption(retireMissing, opts.maxRetire);
+}
+
+function keptExistingReport(
+  fileReports: FileImportReport[],
+  adminConflicts: AdminEditConflict[],
+): ImportReport {
+  return {
+    files: fileReports,
+    ok: true,
+    keptExisting: true,
+    ...(adminConflicts.length > 0 ? { keptAdminEdits: adminConflicts } : {}),
+  };
 }
 
 function abortedAdminConflictReport(fileReports: readonly FileImportReport[], adminConflicts: AdminEditConflict[]): ImportReport {
@@ -35,18 +60,22 @@ export async function runImportDryRunInTx(
   data: LoadedImportData,
   opts: Omit<RunImportOptions, 'write'>,
 ): Promise<ImportReport> {
+  validateImportFlags(opts);
   const retireMissing = opts.retireMissing === true;
+  const keepExisting = opts.keepExisting === true;
   const overwriteAdminEdits = opts.overwriteAdminEdits === true;
-  if (opts.allowMissing && retireMissing) throw new Error('Cannot combine allowMissing and retireMissing');
-  validateMaxRetireOption(retireMissing, opts.maxRetire);
   const nowIso = (opts.now ?? new Date()).toISOString();
 
   const planned = await planAllEntities(tdb, data, nowIso, {
     retireMissing,
+    keepExisting,
     overwriteAdminEdits,
     lockMovedDays: false,
   });
   const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
+  if (keepExisting) {
+    return keptExistingReport(planned.fileReports, adminConflicts);
+  }
   if (adminConflicts.length > 0) {
     return abortedAdminConflictReport(planned.fileReports, adminConflicts);
   }
@@ -61,7 +90,9 @@ export async function runImportInTx(
   data: LoadedImportData,
   opts: RunImportOptions,
 ): Promise<ImportReport> {
+  validateImportFlags(opts);
   const retireMissing = opts.retireMissing === true;
+  const keepExisting = opts.keepExisting === true;
   const overwriteAdminEdits = opts.overwriteAdminEdits === true;
   const nowIso = (opts.now ?? new Date()).toISOString();
 
@@ -75,10 +106,15 @@ export async function runImportInTx(
   }
   const planned = await planAllEntities(tdb, data, nowIso, {
     retireMissing,
+    keepExisting,
     overwriteAdminEdits,
     lockMovedDays: opts.write,
   });
   const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
+  if (keepExisting) {
+    if (opts.write) await writeAllEntities(tdb, data, planned, nowIso);
+    return keptExistingReport(planned.fileReports, adminConflicts);
+  }
   if (adminConflicts.length > 0) {
     const rep = abortedAdminConflictReport(planned.fileReports, adminConflicts);
     if (opts.write) await logImports(tdb, rep.files, false);
@@ -97,9 +133,8 @@ export async function runImportInTx(
 }
 
 export async function runImport(db: Db, data: LoadedImportData, opts: RunImportOptions): Promise<ImportReport> {
+  validateImportFlags(opts);
   const retireMissing = opts.retireMissing === true;
-  if (opts.allowMissing && retireMissing) throw new Error('Cannot combine allowMissing and retireMissing');
-  validateMaxRetireOption(retireMissing, opts.maxRetire);
 
   if (!opts.write) {
     if (retireMissing) {

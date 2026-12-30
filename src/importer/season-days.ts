@@ -203,27 +203,30 @@ async function runDayUpsertBatches(
   normalEntries: readonly [string, RaceDayAggregate][],
   lockedEntries: readonly [string, RaceDayAggregate][],
   refundPolicy: RefundPolicy,
+  keepExisting: boolean,
   recordReturned: (rows: RaceDayAfterRow[]) => void,
 ): Promise<void> {
+  const dateStatusExpr = keepExisting ? sql`CASE WHEN ${raceDays.timeEstimated} THEN excluded.date_status ELSE ${raceDays.dateStatus} END` : sql`excluded.date_status`;
+  const dateStatusChanged = keepExisting ? sql`(${raceDays.timeEstimated} AND ${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status)` : sql`${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`;
   for (const batch of chunks(normalEntries)) {
     recordReturned(await tx.insert(raceDays).values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy))).onConflictDoUpdate({
       target: [raceDays.venueId, raceDays.onDate],
       set: {
         firstRaceAt: sql`CASE WHEN ${raceDays.timeEstimated} AND ${raceDays.status} <> 'finished' THEN excluded.first_race_at ELSE ${raceDays.firstRaceAt} END`,
-        dateStatus: sql`excluded.date_status`,
-        version: sql`CASE WHEN ${raceDays.status} NOT IN ('finished', 'cancelled') AND ((${raceDays.timeEstimated} AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR (${raceDays.dateStatus} = 'tentative' AND excluded.date_status = 'confirmed')) THEN ${raceDays.version} + 1 ELSE ${raceDays.version} END`,
+        dateStatus: dateStatusExpr,
+        version: sql`CASE WHEN ${raceDays.status} NOT IN ('finished', 'cancelled') AND ((${raceDays.timeEstimated} AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR (${dateStatusChanged} AND ${raceDays.dateStatus} = 'tentative' AND excluded.date_status = 'confirmed')) THEN ${raceDays.version} + 1 ELSE ${raceDays.version} END`,
       },
-      setWhere: sql`(${raceDays.timeEstimated} AND ${raceDays.status} <> 'finished' AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR ${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`,
+      setWhere: sql`(${raceDays.timeEstimated} AND ${raceDays.status} <> 'finished' AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR ${dateStatusChanged}`,
     }).returning(DAY_RETURNING));
   }
   for (const batch of chunks(lockedEntries)) {
     recordReturned(await tx.insert(raceDays).values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy))).onConflictDoUpdate({
       target: [raceDays.venueId, raceDays.onDate],
       set: {
-        dateStatus: sql`excluded.date_status`,
-        version: sql`CASE WHEN ${raceDays.status} NOT IN ('finished', 'cancelled') AND ${raceDays.dateStatus} = 'tentative' AND excluded.date_status = 'confirmed' THEN ${raceDays.version} + 1 ELSE ${raceDays.version} END`,
+        dateStatus: dateStatusExpr,
+        version: sql`CASE WHEN ${raceDays.status} NOT IN ('finished', 'cancelled') AND ${dateStatusChanged} AND ${raceDays.dateStatus} = 'tentative' AND excluded.date_status = 'confirmed' THEN ${raceDays.version} + 1 ELSE ${raceDays.version} END`,
       },
-      setWhere: sql`${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`,
+      setWhere: dateStatusChanged,
     }).returning(DAY_RETURNING));
   }
 }
@@ -233,6 +236,7 @@ export async function upsertRaceDays(
   dayAgg: ReadonlyMap<string, RaceDayAggregate>,
   knownDayIdsByKey: ReadonlyMap<string, number>,
   lockedPastKeys?: ReadonlySet<string>,
+  keepExisting = false,
 ): Promise<Map<string, number>> {
   const raceDayIdByKey = new Map(knownDayIdsByKey);
   if (dayAgg.size === 0) return raceDayIdByKey;
@@ -247,7 +251,7 @@ export async function upsertRaceDays(
     else normalEntries.push(entry);
   }
   const returnedAfter: RaceDayAfterRow[] = [];
-  await runDayUpsertBatches(tx, normalEntries, lockedEntries, refundPolicy, (rows) => {
+  await runDayUpsertBatches(tx, normalEntries, lockedEntries, refundPolicy, keepExisting, (rows) => {
     for (const row of rows) {
       raceDayIdByKey.set(`${venueSlugById.get(row.venueId)!}|${row.onDate}`, row.id);
       returnedAfter.push(row);

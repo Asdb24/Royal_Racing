@@ -13,6 +13,7 @@ export const DEFAULT_MAX_ACTIVE_SESSIONS = 5000;
 export const DEFAULT_MAX_ACTIVE_SESSIONS_PER_IP = 20;
 const DEFAULT_SESSION_TTL_HOURS = 24;
 const UNKNOWN_IP = 'direct';
+const UNRESOLVED_PROXY_IP = 'unresolved-proxy';
 const DEMO_ROLES = new Set<string>(['customer', 'gate', 'admin']);
 
 const DEMO_NAMES: Record<DemoRole, string> = {
@@ -25,8 +26,15 @@ function isDemoRole(value: string): value is DemoRole {
   return DEMO_ROLES.has(value);
 }
 
-function normalizeClientIp(rawIp: string | null | undefined): string {
-  return (rawIp ?? '').trim().toLowerCase() || UNKNOWN_IP;
+function normalizeClientIp(
+  rawIp: string | null | undefined,
+  trustedProxiesConfigured = false,
+): string {
+  const trimmed = (rawIp ?? '').trim().toLowerCase();
+  if (trustedProxiesConfigured) {
+    return trimmed && trimmed !== UNKNOWN_IP ? trimmed : UNRESOLVED_PROXY_IP;
+  }
+  return trimmed || UNKNOWN_IP;
 }
 
 function hashIpKey(normalizedIp: string): string {
@@ -154,7 +162,7 @@ export async function signInDemoRole(
   if (!input.demoMode) return { ok: false, error: 'DEMO_MODE_DISABLED' };
   if (!isDemoRole(input.role)) return { ok: false, error: 'INVALID_ROLE' };
   const role = input.role;
-  const normalizedIp = normalizeClientIp(input.clientIp);
+  const normalizedIp = normalizeClientIp(input.clientIp, input.trustedProxiesConfigured === true);
   const maxPerIp =
     input.maxRequestsPerIp ??
     (normalizedIp === UNKNOWN_IP ? DEFAULT_MAX_REQUESTS_FROM_UNKNOWN : DEFAULT_MAX_REQUESTS_PER_IP);

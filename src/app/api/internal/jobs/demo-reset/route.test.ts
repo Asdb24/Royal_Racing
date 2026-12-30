@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { orders, raceDays, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { type OutboxHandlers } from '@/modules/outbox';
@@ -168,5 +168,66 @@ describe('demo reset status and scheduler idempotency (DM-5, OP-4)', () => {
     );
     expect(secondPost.status).toBe(200);
     expect(await secondPost.json()).toMatchObject({ skipped: true, lastResetAt: afterBody.lastResetAt });
+  });
+});
+
+describe('demo reset onRestored callback', () => {
+  it('calls onRestored only after a successful restore and never on refusal or skip', async () => {
+    const { db } = await seedDemoState();
+    const onRestored = vi.fn();
+    const baseDeps = { db, secret: JOBS_SECRET, demoMode: true, dataDir: null, onRestored };
+    const post = (headers: Record<string, string>) =>
+      new Request('http://localhost/api/internal/jobs/demo-reset', { method: 'POST', headers });
+
+    const disabled = await handleDemoResetRequest(
+      post({ authorization: `Bearer ${JOBS_SECRET}` }),
+      { ...baseDeps, demoMode: false },
+    );
+    expect(disabled.status).toBe(404);
+    expect(onRestored).not.toHaveBeenCalled();
+
+    const wrongBearer = await handleDemoResetRequest(
+      post({ authorization: 'Bearer wrong-secret' }),
+      baseDeps,
+    );
+    expect(wrongBearer.status).toBe(401);
+    expect(onRestored).not.toHaveBeenCalled();
+
+    await db.execute(sql`
+      INSERT INTO settings (key, value, version, updated_at)
+      VALUES (
+        'demo_reset_lock',
+        jsonb_build_object(
+          'runId', 'other-run',
+          'lockedUntil', (clock_timestamp() + interval '10 minutes')::text
+        ),
+        1,
+        clock_timestamp()
+      )
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = clock_timestamp()
+    `);
+    const locked = await handleDemoResetRequest(
+      post({ authorization: `Bearer ${JOBS_SECRET}` }),
+      baseDeps,
+    );
+    expect(locked.status).toBe(409);
+    expect(await locked.json()).toMatchObject({ error: 'ALREADY_RUNNING' });
+    expect(onRestored).not.toHaveBeenCalled();
+
+    await db.execute(sql`DELETE FROM settings WHERE key = 'demo_reset_lock'`);
+    const restored = await handleDemoResetRequest(
+      post({ authorization: `Bearer ${JOBS_SECRET}` }),
+      baseDeps,
+    );
+    expect(restored.status).toBe(200);
+    expect(onRestored).toHaveBeenCalledTimes(1);
+
+    const skipped = await handleDemoResetRequest(
+      post({ authorization: `Bearer ${JOBS_SECRET}`, 'x-rr-scheduler': '1' }),
+      baseDeps,
+    );
+    expect(skipped.status).toBe(200);
+    expect(await skipped.json()).toMatchObject({ skipped: true });
+    expect(onRestored).toHaveBeenCalledTimes(1);
   });
 });

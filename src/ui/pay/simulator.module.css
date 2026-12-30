@@ -31,7 +31,7 @@
   transition: background-color var(--motion-fast) var(--ease-rail);
 }
 
-.outcomeButton:hover:not(:disabled) {
+.outcomeButton:hover:not([aria-disabled='true']) {
   background-color: var(--color-mist);
 }
 
@@ -40,7 +40,7 @@
   color: var(--color-paper);
 }
 
-.outcomeButtonPrimary:hover:not(:disabled) {
+.outcomeButtonPrimary:hover:not([aria-disabled='true']) {
   background-color: var(--color-turf);
 }
 
@@ -49,14 +49,28 @@
   color: var(--color-finish);
 }
 
-.outcomeButtonDanger:hover:not(:disabled) {
+.outcomeButtonDanger:hover:not([aria-disabled='true']) {
   background-color: var(--color-surface);
   border-width: 2px;
 }
 
-.outcomeButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
+.outcomeButton[aria-disabled='true'] {
+  cursor: wait;
+  border-style: dashed;
+}
+
+.outcomeButtonPrimary[aria-disabled='true'] {
+  background-color: var(--color-mist);
+  color: var(--color-ink);
+  border-color: var(--color-field);
+  border-style: dashed;
+}
+
+.outcomeButtonDanger[aria-disabled='true'] {
+  border-color: var(--color-field);
+  color: var(--color-ink);
+  background-color: var(--color-mist);
+  border-style: dashed;
 }
 
 @media (forced-colors: active) {

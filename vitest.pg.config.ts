@@ -5,6 +5,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    env: { DEMO_MODE: 'true' },
     include: ['src/**/*.pg.test.ts'],
     fileParallelism: false,
     maxWorkers: 1,

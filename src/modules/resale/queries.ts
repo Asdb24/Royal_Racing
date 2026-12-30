@@ -26,7 +26,7 @@ const cursorSchema = z.discriminatedUnion('sort', [
 
 type ResaleCursor = z.infer<typeof cursorSchema>;
 
-const encodeCursor = (cursor: ResaleCursor) => Buffer.from(JSON.stringify(cursor), 'utf8').toString('base64url');
+export const encodeResaleCursor = (cursor: ResaleCursor) => Buffer.from(JSON.stringify(cursor), 'utf8').toString('base64url');
 
 function decodeCursor(raw: string | null | undefined, sort: ResaleSort): ResaleCursor | null {
   if (!raw || raw.length > 256) return null;
@@ -63,53 +63,57 @@ function mapPublicRow(r: RawPublicRow, primaryRace: PrimaryRaceName | undefined,
   };
 }
 
-/** The cursor carries milliseconds, so rows are ordered by the same precision or some would be skipped. */
-const LISTED_AT_MS = sql`date_trunc('milliseconds', rl.listed_at)`;
-
 function buildCursorClause(cursor: ResaleCursor | null): SQL {
   if (!cursor) return sql``;
   return cursor.sort === 'price_asc'
     ? sql`AND (rl.currency, rl.ask_price_minor, rl.id) > (${cursor.currency}::currency, ${cursor.askPriceMinor}::int, ${cursor.id}::int)`
-    : sql`AND (${LISTED_AT_MS}, rl.id) < (${cursor.listedAt}::timestamptz, ${cursor.id}::int)`;
+    : sql`AND (rl.listed_at, rl.id) < (${cursor.listedAt}::timestamptz(3), ${cursor.id}::int)`;
+}
+
+export function buildPublicResaleSelectSql(filters: PublicResaleFilter, salesCloseMinutes: number): SQL {
+  const sort: ResaleSort = filters.sort === 'recent' ? 'recent' : 'price_asc';
+  const rawLimit = Number.isInteger(filters.limit) ? filters.limit! : DEFAULT_LIMIT;
+  const limit = Math.max(1, Math.min(rawLimit, MAX_LIMIT));
+  const viewerIsDemo = filters.viewerIsDemo === true;
+  const decoded = decodeCursor(filters.cursor, sort);
+  const currencyFilter = filters.currency === 'USD' || filters.currency === 'JPY' ? filters.currency : null;
+  const cursor = decoded && decoded.sort === 'price_asc' && currencyFilter && decoded.currency !== currencyFilter ? null : decoded;
+  const dayClause = filters.raceDayId !== undefined && isPgId(filters.raceDayId) ? sql`AND rl.race_day_id = ${filters.raceDayId}` : sql``;
+  const standClause = filters.standId !== undefined && isPgId(filters.standId) ? sql`AND rl.stand_id = ${filters.standId}` : sql``;
+  const currencyClause = currencyFilter ? sql`AND rl.currency = ${currencyFilter}::currency` : sql``;
+  // Yen and cents cannot be compared, so prices are ranked inside each currency.
+  const orderBy = sort === 'price_asc'
+    ? sql`ORDER BY rl.currency ASC, rl.ask_price_minor ASC, rl.id ASC`
+    : sql`ORDER BY rl.listed_at DESC, rl.id DESC`;
+
+  return sql`
+    SELECT rl.id, rl.race_day_id, rd.slug AS race_day_slug, rd.on_date::text AS on_date, rd.first_race_at,
+      v.name_en AS venue_name_en, v.name_ja AS venue_name_ja, v.timezone AS venue_timezone,
+      rl.stand_id, st.code AS stand_code, st.kind AS stand_kind, s.row AS seat_row, s.number AS seat_number,
+      rl.original_price_minor, rl.ask_price_minor, rl.currency, rl.status, rl.hold_expires_at, rl.listed_at
+    FROM resale_listings rl
+    JOIN race_days rd ON rd.id = rl.race_day_id JOIN tickets t ON t.id = rl.ticket_id
+    JOIN venues v ON v.id = rd.venue_id JOIN stands st ON st.id = rl.stand_id JOIN seats s ON s.id = rl.seat_id
+    WHERE rl.status = 'listed' AND rl.is_demo = ${viewerIsDemo} AND rd.status = 'on_sale'
+      AND rd.first_race_at - make_interval(mins => ${salesCloseMinutes}) > clock_timestamp()
+      AND t.status = 'valid' ${dayClause} ${standClause} ${currencyClause} ${buildCursorClause(cursor)}
+    ${orderBy} LIMIT ${limit + 1}
+  `;
 }
 
 export async function listPublicResaleListings(db: Db, filters: PublicResaleFilter = {}): Promise<PublicResalePage> {
   const sort: ResaleSort = filters.sort === 'recent' ? 'recent' : 'price_asc';
   const rawLimit = Number.isInteger(filters.limit) ? filters.limit! : DEFAULT_LIMIT;
   const limit = Math.max(1, Math.min(rawLimit, MAX_LIMIT));
-  const viewerIsDemo = filters.viewerIsDemo === true;
-  const cursor = decodeCursor(filters.cursor, sort);
   const limits = await getLimits(db);
-  const dayClause = filters.raceDayId !== undefined && isPgId(filters.raceDayId) ? sql`AND rl.race_day_id = ${filters.raceDayId}` : sql``;
-  const standClause = filters.standId !== undefined && isPgId(filters.standId) ? sql`AND rl.stand_id = ${filters.standId}` : sql``;
-  // Yen and cents cannot be compared, so prices are ranked inside each currency.
-  const orderBy = sort === 'price_asc'
-    ? sql`ORDER BY rl.currency ASC, rl.ask_price_minor ASC, rl.id ASC`
-    : sql`ORDER BY ${LISTED_AT_MS} DESC, rl.id DESC`;
-
-  const rows = await queryRows<RawPublicRow>(
-    db,
-    sql`
-      SELECT rl.id, rl.race_day_id, rd.slug AS race_day_slug, rd.on_date::text AS on_date, rd.first_race_at,
-        v.name_en AS venue_name_en, v.name_ja AS venue_name_ja, v.timezone AS venue_timezone,
-        rl.stand_id, st.code AS stand_code, st.kind AS stand_kind, s.row AS seat_row, s.number AS seat_number,
-        rl.original_price_minor, rl.ask_price_minor, rl.currency, rl.status, rl.hold_expires_at, rl.listed_at
-      FROM resale_listings rl
-      JOIN race_days rd ON rd.id = rl.race_day_id JOIN tickets t ON t.id = rl.ticket_id
-      JOIN venues v ON v.id = rd.venue_id JOIN stands st ON st.id = rl.stand_id JOIN seats s ON s.id = rl.seat_id
-      WHERE rl.status = 'listed' AND rl.is_demo = ${viewerIsDemo} AND rd.status = 'on_sale'
-        AND rd.first_race_at - make_interval(mins => ${limits.salesCloseMinutes}) > clock_timestamp()
-        AND t.status = 'valid' ${dayClause} ${standClause} ${buildCursorClause(cursor)}
-      ${orderBy} LIMIT ${limit + 1}
-    `,
-  );
+  const rows = await queryRows<RawPublicRow>(db, buildPublicResaleSelectSql(filters, limits.salesCloseMinutes));
   const hasMore = rows.length > limit;
   const slice = hasMore ? rows.slice(0, limit) : rows;
   const raceNames = await loadPrimaryRaceNames(db, slice.map((r) => Number(r.race_day_id)));
   const items = slice.map((r) => mapPublicRow(r, raceNames.get(Number(r.race_day_id)), limits.salesCloseMinutes));
   const last = items[items.length - 1];
   const nextCursor = hasMore && last
-    ? encodeCursor(sort === 'price_asc' ? { sort, currency: last.currency, askPriceMinor: last.askPriceMinor, id: last.id } : { sort, listedAt: last.listedAt.toISOString(), id: last.id })
+    ? encodeResaleCursor(sort === 'price_asc' ? { sort, currency: last.currency, askPriceMinor: last.askPriceMinor, id: last.id } : { sort, listedAt: last.listedAt.toISOString(), id: last.id })
     : null;
   return { items, nextCursor };
 }

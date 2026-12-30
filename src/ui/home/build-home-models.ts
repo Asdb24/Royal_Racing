@@ -92,7 +92,8 @@ export function buildStageDays(
       timeLocal: start.local,
       timeViewer: start.viewer ? formatViewerTimeWithZone(day.firstRaceAt, locale, start.viewer) : null,
       distanceText: formatDistance(day.distanceM, locale, { country: day.venue.country }),
-      isTentative: day.dateStatus === 'tentative' || day.raceDayDateStatus === 'tentative',
+      isTentative: day.raceDayDateStatus === 'tentative',
+      isRaceTentative: day.dateStatus === 'tentative',
       timeEstimated: day.timeEstimated,
       fromPriceText:
         saleState.showReferencePrices && minStand

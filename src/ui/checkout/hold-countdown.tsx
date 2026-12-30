@@ -7,11 +7,12 @@ import { extendHoldAction } from '@/app/[locale]/checkout/[code]/actions';
 import type { Locale } from '@/i18n/routing';
 import { formatVenueAndViewerClock } from '@/lib/timezone-display';
 import { browserCountdownHost, startCountdownTicker } from '@/ui/countdown-ticker';
+import { pageTimeMs } from '@/ui/page-time';
 import {
   anchorRenderedDeadline,
   computeRemainingSeconds,
-  createClockAnchor,
   isUrgentCountdown,
+  secondsLeftAtRender,
 } from '@/ui/seats/countdown-clock';
 import { guardFormSubmit, SubmitButton } from '@/ui/submit-button';
 
@@ -67,20 +68,12 @@ export function HoldCountdown({
     extendHoldAction,
     INITIAL_EXTEND_HOLD_STATE,
   );
-  const [remainingSeconds, setRemainingSeconds] = useState(() =>
-    computeRemainingSeconds(createClockAnchor(expiresAtIso, renderedAtIso, 0, 0), 0, 0),
-  );
+  const [remainingSeconds, setRemainingSeconds] = useState(() => secondsLeftAtRender(expiresAtIso, renderedAtIso));
 
-  // The visitor's clock can be wrong, so only the time that has passed is read from it.
   useEffect(() => {
-    const anchor = anchorRenderedDeadline(
-      expiresAtIso,
-      renderedAtIso,
-      performance.now(),
-      Date.now(),
-    );
+    const anchor = anchorRenderedDeadline(expiresAtIso, renderedAtIso, pageTimeMs());
     return startCountdownTicker(
-      () => computeRemainingSeconds(anchor, performance.now(), Date.now()),
+      () => computeRemainingSeconds(anchor, pageTimeMs()),
       (secs) => setRemainingSeconds((prev) => (prev === secs ? prev : secs)),
       browserCountdownHost(),
     );
@@ -148,6 +141,8 @@ export function HoldCountdown({
             {isResale ? tResaleCheckout('holdExpiringSoonNoExtend') : t('holdExpiringSoon')}
           </p>
         ) : null}
+      </div>
+      <div role="status">
         {extState.message && extState.status !== 'error' ? (
           <p className="mt-2 text-sm font-medium text-ink">{extState.message}</p>
         ) : null}

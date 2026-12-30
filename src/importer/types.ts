@@ -60,4 +60,6 @@ export interface ImportReport {
   ok: boolean;
   blocked?: RetireBlock[];
   adminConflicts?: AdminEditConflict[];
+  keptAdminEdits?: AdminEditConflict[];
+  keptExisting?: boolean;
 }

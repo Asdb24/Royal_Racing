@@ -53,6 +53,7 @@ export interface PlannedImport {
   addOnPlan?: AddOnPlan | null;
   fileReports: FileImportReport[];
   hasMissing: boolean;
+  keepExisting?: boolean;
 }
 
 async function writeCatalogEntities(
@@ -81,6 +82,31 @@ async function writeCatalogEntities(
   }
 }
 
+async function writeSeasonsAndSyncStatuses(
+  tx: Db,
+  data: LoadedImportData,
+  planned: PlannedImport,
+  writtenVenues: Awaited<ReturnType<typeof writeVenues>>,
+): Promise<void> {
+  await writeSeasons(
+    tx,
+    planned.seasonPlan!,
+    data.seasonFiles,
+    planned.existingSeasons!,
+    writtenVenues.venueBySlug,
+    writtenVenues.standsByVenueId,
+    writtenVenues.venuesWithNewStands,
+    planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
+    planned.existingVenues?.timezoneBySlug,
+    planned.keepExisting === true,
+  );
+  await syncRaceDayDateStatuses(
+    tx,
+    [...new Set(data.seasonFiles.map((file) => file.season))],
+    planned.keepExisting === true,
+  );
+}
+
 export async function writeAllEntities(
   tx: Db,
   data: LoadedImportData,
@@ -107,18 +133,7 @@ export async function writeAllEntities(
     );
   }
   if (planned.seasonPlan && planned.existingSeasons && writtenVenues) {
-    await writeSeasons(
-      tx,
-      planned.seasonPlan,
-      data.seasonFiles,
-      planned.existingSeasons,
-      writtenVenues.venueBySlug,
-      writtenVenues.standsByVenueId,
-      writtenVenues.venuesWithNewStands,
-      planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
-      planned.existingVenues?.timezoneBySlug,
-    );
-    await syncRaceDayDateStatuses(tx, [...new Set(data.seasonFiles.map((file) => file.season))]);
+    await writeSeasonsAndSyncStatuses(tx, data, planned, writtenVenues);
   }
   if (!opts?.skipVenueStatusCheck && planned.venuePlan && planned.existingVenues) {
     await assertNoFutureOpenDays(tx, planned.venuePlan, planned.existingVenues, nowIso);

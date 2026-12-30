@@ -12,6 +12,7 @@ import {
   type RefundActiveTicket,
   type RefundLoadContext,
 } from '@/modules/payments';
+import { closePendingResaleOrdersOfSeller } from '@/modules/payments/cancel-race-day-pending';
 import { recordAudit } from '../audit';
 import {
   lockOrderAndRows,
@@ -138,6 +139,7 @@ export async function adminRefundOrder(
         orderId: input.orderId, expectedAmountMinor: input.expectedAmountMinor, note: trimmedNote,
       }),
     );
+    await closePendingResaleOrdersOfSeller(db, input.orderId);
     return { ok: true, value };
   } catch (err) {
     if (err instanceof RefundRollbackError) return { ok: false, error: err.payload };

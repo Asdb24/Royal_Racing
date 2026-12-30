@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
+import { SubmitButton } from '@/ui/submit-button';
 import { formatMoneyMinor } from './format-money';
 import type { FullSeatMessages } from './labels';
 import type { CurrencyCode, SeatLocale, StandCode, StandSummary } from './types';
@@ -132,31 +133,42 @@ export function BestSeatsPicker({
           <span>{labels.wheelchairLabel}</span>
         </label>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          aria-busy={submitting ? 'true' : undefined}
-          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-paper px-5 text-base font-semibold text-ink hover:bg-surface disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted"
+        <SubmitButton
+          variant="quiet"
+          pending={submitting}
+          pendingLabel={labels.findingAction}
+          className="text-base"
         >
-          {submitting ? labels.findingAction : labels.action}
-        </button>
+          {labels.action}
+        </SubmitButton>
       </form>
 
-      {message ? (
-        <div
-          role={message.kind === 'error' ? 'alert' : 'status'}
-          className={`mt-4 border-l-4 px-4 py-3 ${
-            message.kind === 'error'
-              ? 'border-finish bg-surface text-finish'
-              : 'border-ink bg-surface text-ink'
-          }`}
-        >
-          <p className="font-semibold">{message.text}</p>
-          {message.suggestion ? (
-            <p className="mt-1 text-base text-ink">{message.suggestion}</p>
-          ) : null}
-        </div>
-      ) : null}
+      <div
+        role="alert"
+        className={message?.kind === 'error' ? 'mt-4 border-l-4 border-finish bg-surface px-4 py-3 text-finish' : 'sr-only'}
+      >
+        {message?.kind === 'error' ? (
+          <>
+            <p className="font-semibold">{message.text}</p>
+            {message.suggestion ? (
+              <p className="mt-1 text-base text-ink">{message.suggestion}</p>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      <div
+        role="status"
+        className={message?.kind === 'success' ? 'mt-4 border-l-4 border-ink bg-surface px-4 py-3 text-ink' : 'sr-only'}
+      >
+        {message?.kind === 'success' ? (
+          <>
+            <p className="font-semibold">{message.text}</p>
+            {message.suggestion ? (
+              <p className="mt-1 text-base text-ink">{message.suggestion}</p>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </section>
   );
 }

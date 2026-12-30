@@ -65,6 +65,13 @@
     "errorSummaryTitle": "Could not hold bundle seats",
     "tryOtherStand": "Choose {stand} instead",
     "bookThisDay": "Book this day only",
+    "viewThisDay": "View this day",
+    "dayStatus": {
+      "draft": "Not yet on sale",
+      "closed": "Sales closed",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
     "bookSingleDays": "Book single race days",
     "queueHeading": "This stand has a waiting list",
     "waitlistStandBlocked": "People are currently waiting for tickets in {stands} on one of the days in this bundle. Choose another stand below or book single race days instead.",

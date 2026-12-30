@@ -7,9 +7,10 @@ import { INITIAL_ADMIN_ACTION_STATE } from '@/app/[locale]/admin/_actions/types'
 import type { AdminRaceDayDetail } from '@/modules/admin';
 import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
 import { AdminSubmitButton } from './admin-submit-button';
+import { DemoBlockedNote } from './demo-blocked-note';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
-export function RaceDayGatePanel({ day }: { day: AdminRaceDayDetail }) {
+export function RaceDayGatePanel({ day, demoBlocked = false }: { day: AdminRaceDayDetail; demoBlocked?: boolean }) {
   const locale = useLocale();
   const t = useTranslations('admin.raceDayDetail');
   const tShared = useTranslations('admin.shared');
@@ -22,6 +23,7 @@ export function RaceDayGatePanel({ day }: { day: AdminRaceDayDetail }) {
   const canOpen = day.status === 'on_sale' || day.status === 'closed';
   const showOpenButton = !day.gateOpen && canOpen;
   const showCloseButton = day.gateOpen;
+  const describedBy = demoBlocked ? 'race-day-gate-demo-blocked' : undefined;
 
   return (
     <section
@@ -50,6 +52,10 @@ export function RaceDayGatePanel({ day }: { day: AdminRaceDayDetail }) {
         <p className="text-sm text-muted">{t('gateBlockedNote')}</p>
       ) : null}
 
+      {demoBlocked && (showOpenButton || showCloseButton) ? (
+        <DemoBlockedNote id="race-day-gate-demo-blocked">{t('gateDemoBlockedNote')}</DemoBlockedNote>
+      ) : null}
+
       <div className="flex flex-wrap gap-3">
         {showOpenButton ? (
           <form action={formAction}>
@@ -61,6 +67,8 @@ export function RaceDayGatePanel({ day }: { day: AdminRaceDayDetail }) {
               label={t('gateOpenButton')}
               pendingLabel={tShared('working')}
               variant="primary"
+              disabled={demoBlocked}
+              ariaDescribedBy={describedBy}
             />
           </form>
         ) : null}
@@ -75,6 +83,8 @@ export function RaceDayGatePanel({ day }: { day: AdminRaceDayDetail }) {
               label={t('gateCloseButton')}
               pendingLabel={tShared('working')}
               variant="quiet"
+              disabled={demoBlocked}
+              ariaDescribedBy={describedBy}
             />
           </form>
         ) : null}

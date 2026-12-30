@@ -4,7 +4,7 @@ import path from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { orders, raceDays, users, venues } from '@/db/schema';
+import { orderItems, orders, payments, raceDays, seats, stands, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { importAll } from './plan';
 import { RACES_HEADER, VENUES_HEADER, writeFixtureFile } from './test-fixtures';
@@ -36,12 +36,39 @@ async function statusOfDay(): Promise<string | undefined> {
   return day?.status;
 }
 
-async function addOrder(status: 'pending' | 'paid' | 'expired'): Promise<void> {
-  const [day] = await db.select({ id: raceDays.id }).from(raceDays).where(eq(raceDays.slug, DAY));
-  await db.insert(users).values({ id: 'buyer', email: 'buyer@example.com', name: 'Buyer', role: 'customer' });
-  await db.insert(orders).values({
-    code: 'RRMQVE2345', userId: 'buyer', raceDayId: day!.id, status, currency: 'JPY', totalMinor: 4000, locale: 'en', expiresAt: NOW,
-  });
+async function addOrder(
+  status: 'pending' | 'paid' | 'partially_refunded' | 'expired',
+  opts: {
+    code?: string;
+    daySlug?: string;
+    paymentStatus?: 'open' | 'expired' | 'declined';
+    itemDaySlug?: string;
+  } = {},
+): Promise<void> {
+  const daySlug = opts.daySlug ?? DAY;
+  const [day] = await db.select({ id: raceDays.id, venueId: raceDays.venueId }).from(raceDays).where(eq(raceDays.slug, daySlug));
+  await db.insert(users).values({ id: 'buyer', email: 'buyer@example.com', name: 'Buyer', role: 'customer' }).onConflictDoNothing();
+  const [order] = await db.insert(orders).values({
+    code: opts.code ?? 'RRMQVE2345', userId: 'buyer', raceDayId: day!.id, status, currency: 'JPY', totalMinor: 4000, locale: 'en', expiresAt: NOW,
+  }).returning({ id: orders.id });
+  if (opts.paymentStatus) {
+    await db.insert(payments).values({
+      orderId: order!.id,
+      gateway: 'simulator',
+      gatewayRef: `ref-${opts.code ?? 'RRMQVE2345'}`,
+      amountMinor: 4000,
+      currency: 'JPY',
+      status: opts.paymentStatus,
+    });
+  }
+  if (opts.itemDaySlug) {
+    const [itemDay] = await db.select({ id: raceDays.id, venueId: raceDays.venueId }).from(raceDays).where(eq(raceDays.slug, opts.itemDaySlug));
+    const [stand] = await db.select({ id: stands.id }).from(stands).where(eq(stands.venueId, itemDay!.venueId)).limit(1);
+    const [seat] = await db.select({ id: seats.id }).from(seats).where(eq(seats.standId, stand!.id)).limit(1);
+    await db.insert(orderItems).values({
+      orderId: order!.id, raceDayId: itemDay!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
+    });
+  }
 }
 
 beforeEach(async () => {
@@ -86,6 +113,58 @@ describe('moving races off a race day with sales', () => {
     expect((await run()).ok).toBe(true);
     expect(await statusOfDay()).toBe('on_sale');
   });
+
+  it('refuses when an expired order still has an open payment, in a check and in an import', async () => {
+    await addOrder('expired', { paymentStatus: 'open' });
+    writeRaces({ derby: 'tokyo,2027-05-31', undercard: 'tokyo,2027-05-31' });
+    for (const write of [false, true]) {
+      await expect(run(write)).rejects.toThrow(/tokyo-2027-05-30/);
+    }
+    expect(await statusOfDay()).toBe('on_sale');
+  });
+
+  it.each(['expired', 'declined'] as const)(
+    'allows moving races when an expired order has a %s payment',
+    async (paymentStatus) => {
+      await addOrder('expired', { paymentStatus });
+      writeRaces({ derby: 'tokyo,2027-05-31' });
+      expect((await run()).ok).toBe(true);
+    },
+  );
+
+  it('refuses moving races off a secondary race day referenced only via order_items on an expired order with an open payment', async () => {
+    writeRaces({ derby: 'tokyo,2027-05-30', undercard: 'nakayama,2027-06-06' });
+    await run();
+    await addOrder('expired', {
+      code: 'RRMQVE2346',
+      daySlug: 'nakayama-2027-06-06',
+      itemDaySlug: DAY,
+      paymentStatus: 'open',
+    });
+    writeRaces({ derby: 'tokyo,2027-05-31', undercard: 'nakayama,2027-06-06' });
+    for (const write of [false, true]) {
+      await expect(run(write)).rejects.toThrow(/tokyo-2027-05-30/);
+    }
+  });
+});
+
+describe('moving races off a secondary day referenced by bundle order items', () => {
+  it.each(['pending', 'paid', 'partially_refunded'] as const)(
+    'refuses when a secondary race day is referenced only via order_items on a %s order',
+    async (status) => {
+      writeRaces({ derby: 'tokyo,2027-05-30', undercard: 'nakayama,2027-06-06' });
+      await run();
+      await addOrder(status, {
+        code: 'RRMQVE2347',
+        daySlug: 'nakayama-2027-06-06',
+        itemDaySlug: DAY,
+      });
+      writeRaces({ derby: 'tokyo,2027-05-31', undercard: 'nakayama,2027-06-06' });
+      for (const write of [false, true]) {
+        await expect(run(write)).rejects.toThrow(/tokyo-2027-05-30/);
+      }
+    },
+  );
 });
 
 describe('closing a racecourse before a day whose sales have closed', () => {

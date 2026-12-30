@@ -1,10 +1,24 @@
 import { createElement, type ComponentProps, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SimulatorSessionData } from '@/app/[locale]/pay/simulator/[ref]/simulator-data';
 import { loadMessages } from '@/i18n/messages';
 import { SimulatorGateway } from './simulator-gateway';
+
+const actionStateMock = vi.hoisted(() => ({ pending: false }));
+
+vi.mock('react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react')>();
+  return {
+    ...actual,
+    useActionState: (action: unknown, initial: unknown) => [initial, action, actionStateMock.pending],
+  };
+});
+
+afterEach(() => {
+  actionStateMock.pending = false;
+});
 
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -61,5 +75,29 @@ describe('Item 3: non-technical demo payment gateway', () => {
     expect(html).not.toContain('name="outcome"');
     expect(html).toContain('href="/orders/RRDEMO1234"');
     expect(html).toContain('href="/checkout/RRDEMO1234"');
+  });
+
+  it('keeps fieldset enabled, shows status text, and only sets aria-busy on selected outcome while pending', async () => {
+    actionStateMock.pending = true;
+    const messages = await loadMessages('en');
+    const html = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' },
+        createElement(SimulatorGateway, { session: SESSION, locale: 'en' }),
+      ),
+    );
+    const fieldsetMatch = html.match(/<fieldset\b[^>]*>/);
+    expect(fieldsetMatch).not.toBeNull();
+    expect(fieldsetMatch![0]).not.toMatch(/\sdisabled(?:=|\s|>)/);
+
+    expect(html).toMatch(/<p[^>]*role="status"[^>]*aria-live="polite"[^>]*>Processing\.\.\.<\/p>/);
+
+    const buttons = html.match(/<button\b[^>]*name="outcome"[^>]*>/g) ?? [];
+    expect(buttons).toHaveLength(4);
+    const busyCount = buttons.filter((btn) => btn.includes('aria-busy="true"')).length;
+    expect(busyCount).toBeLessThan(4);
+    for (const btn of buttons) {
+      expect(btn).not.toMatch(/\sdisabled(?:=|\s|>)/);
+      expect(btn).toContain('aria-disabled="true"');
+    }
   });
 });

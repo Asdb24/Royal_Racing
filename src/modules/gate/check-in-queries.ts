@@ -21,6 +21,7 @@ export interface TicketRefRow {
   race_day_id: number;
   user_id: string | null;
   holder_id: string | null;
+  order_is_demo: boolean;
 }
 
 export interface LockedTicketRow {
@@ -64,7 +65,7 @@ export async function lookupTicketRef(db: Db, code: string): Promise<TicketRefRo
   const rows = await queryRows<TicketRefRow>(
     db,
     sql`
-      SELECT t.id AS ticket_id, t.order_id, t.race_day_id, o.user_id, t.holder_id
+      SELECT t.id AS ticket_id, t.order_id, t.race_day_id, o.user_id, t.holder_id, o.is_demo AS order_is_demo
       FROM tickets t
       JOIN orders o ON o.id = t.order_id
       WHERE t.code = ${code}

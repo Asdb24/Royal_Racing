@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useLayoutEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { returnTicketAction } from '@/app/[locale]/tickets/transfer-actions';
 import { INITIAL_TRANSFER_FORM_STATE } from '@/app/[locale]/tickets/transfer-action-types';
@@ -20,6 +20,7 @@ export interface ReturnTicketFormProps {
   descriptionId?: string;
   onCancel?: () => void;
   onReturned?: (message: string) => void;
+  onPendingChange?: (pending: boolean) => void;
 }
 
 export function ReturnTicketForm({
@@ -30,6 +31,7 @@ export function ReturnTicketForm({
   descriptionId,
   onCancel,
   onReturned,
+  onPendingChange,
 }: ReturnTicketFormProps) {
   const t = useTranslations('transfer');
   const [state, formAction, isPending] = useActionState(
@@ -37,6 +39,11 @@ export function ReturnTicketForm({
     INITIAL_TRANSFER_FORM_STATE,
   );
   const summaryRef = useTransferFormFocus(state);
+
+  useLayoutEffect(() => {
+    onPendingChange?.(isPending);
+    return () => onPendingChange?.(false);
+  }, [isPending, onPendingChange]);
 
   useEffect(() => {
     if (state.status === 'success' && state.message && onReturned) {
@@ -71,7 +78,14 @@ export function ReturnTicketForm({
           {t('returnConfirmButton')}
         </SubmitButton>
         {onCancel ? (
-          <Button type="button" variant="quiet" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="quiet"
+            aria-disabled={isPending || undefined}
+            onClick={() => {
+              if (!isPending) onCancel();
+            }}
+          >
             {t('returnKeepButton')}
           </Button>
         ) : cancelHref ? (

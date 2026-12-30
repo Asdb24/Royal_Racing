@@ -95,6 +95,7 @@ function createFakeHoldHost(initialHidden = false) {
       focusListeners.add(cb);
       return () => focusListeners.delete(cb);
     },
+    onPageShow: () => () => undefined,
   };
 
   return {

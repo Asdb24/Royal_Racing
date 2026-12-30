@@ -197,6 +197,7 @@ export async function writeSeasons(
   venuesWithNewStands: ReadonlySet<number>,
   changedTimezoneVenueSlugs: ReadonlySet<string>,
   oldTimezoneBySlug: ReadonlyMap<string, string> | undefined = plan.oldTimezoneBySlug,
+  keepExisting = false,
 ): Promise<void> {
   const dayKeysToUpsert = new Set(plan.affectedDayKeys);
   const dayKeysForStands = new Set(plan.affectedDayKeys);
@@ -229,7 +230,7 @@ export async function writeSeasons(
   const lockedPastDayKeys = new Set([...dayKeysToUpsert].filter(isLockedKey));
   const existingRacesForAgg = changedTimezoneVenueSlugs.size > 0 ? (await readSeasons(tx)).races : existing.races;
   const dayAgg = aggregateRaceDays(seasonFiles, existingRacesForAgg, venueBySlug, dayKeysToUpsert);
-  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys);
+  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys, keepExisting);
   await seedRaceDayStands(tx, dayKeysForStands, venueBySlug, raceDayIdByKey, standsByVenueId);
   const seriesIdBySlug = await upsertRaceSeries(tx, plan.seriesToUpsert, existing.seriesBySlug);
 
@@ -244,5 +245,6 @@ export async function writeSeasons(
   await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck, {
     nowIso: plan.nowIso,
     oldTimezoneBySlug,
+    keepExisting,
   });
 }

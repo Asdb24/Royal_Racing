@@ -75,9 +75,20 @@ describe('waitlist outbox mail delivery', () => {
       verifySecret: 'v'.repeat(32),
       authSecret: 'a'.repeat(32),
     });
+    const fixedExpiry = new Date('2027-05-20T18:30:00Z');
     const jobRes = await runJobs(db, {
       handlers,
-      waitlistJobs: { advanceAllWaitlists: () => advanceAllWaitlists(db) },
+      waitlistJobs: {
+        advanceAllWaitlists: async () => {
+          const res = await advanceAllWaitlists(db);
+          await db.execute(sql`
+            UPDATE waitlist_entries
+            SET offer_expires_at = ${fixedExpiry.toISOString()}::timestamptz
+            WHERE user_id = ${fx.users[1]!}
+          `);
+          return res;
+        },
+      },
     });
     expect(jobRes.waitlist?.totalOffered).toBe(1);
     expect((await runOutbox(db, handlers, { limit: 20 })).failed).toBe(0);
@@ -85,6 +96,9 @@ describe('waitlist outbox mail delivery', () => {
     expect(offerMails).toHaveLength(1);
     expect(offerMails[0]?.to).toBe(`${fx.users[1]}@example.com`);
     expect(offerMails[0]?.subject).toMatch(/45|キャンセル待ち/);
+    expect(offerMails[0]?.text).toContain('2027年5月21日 03:30 JST');
+    expect(offerMails[0]?.text).not.toContain('18:30');
+    expect(offerMails[0]?.text).not.toContain('UTC');
     expect(offerMails[0]?.text).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
 
     await db.execute(sql`DELETE FROM outbox WHERE kind = 'waitlist_offer_mail'`);

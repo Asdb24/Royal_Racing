@@ -147,4 +147,39 @@ describe('NEW-7 live invoice auth and prelock reuse', () => {
     });
     expect((await commitCsvImport(db, admin, preview)).ok).toBe(true);
   });
+
+  it('ignores non-schedule venue metadata edits in season state hash but reacts to schedule-affecting columns', async () => {
+    const parsed = parseCsvUploadBytes(
+      encodeCsv(RACE_HEADER, raceRow('derby', 'tokyo', '2029-05-27', { start: '15:50' }), raceRow('k-race', 'kyoto', '2029-06-03')),
+      'jra-graded',
+      2029,
+    );
+    if (!parsed.ok) throw new Error('parse failed');
+    const nowIso = '2027-01-01T00:00:00.000Z';
+    const hash = () => computeDatasetStateHash(db, 'jra-graded', 2029, parsed.data, nowIso);
+    const baseline = await hash();
+
+    await db.update(venues).set({
+      nameEn: 'Tokyo Renamed',
+      region: 'Kanto',
+      sourceUrl: 'https://example.com/tokyo-updated',
+      version: sql`version + 1`,
+    }).where(eq(venues.slug, 'tokyo'));
+    expect(await hash()).toBe(baseline);
+
+    await db.update(venues).set({ timezone: 'America/New_York' }).where(eq(venues.slug, 'tokyo'));
+    const afterTz = await hash();
+    expect(afterTz).not.toBe(baseline);
+
+    await db.update(venues).set({ status: 'seasonal' }).where(eq(venues.slug, 'tokyo'));
+    const afterStatus = await hash();
+    expect(afterStatus).not.toBe(afterTz);
+
+    await db.update(venues).set({ country: 'US' }).where(eq(venues.slug, 'kyoto'));
+    const afterCountry = await hash();
+    expect(afterCountry).not.toBe(afterStatus);
+
+    await db.update(venues).set({ disciplines: ['harness'] }).where(eq(venues.slug, 'tokyo'));
+    expect(await hash()).not.toBe(afterCountry);
+  });
 });

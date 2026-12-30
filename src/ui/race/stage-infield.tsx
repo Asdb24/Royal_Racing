@@ -51,6 +51,11 @@ export const StageInfield = memo(function StageInfield({
           nameJa={activeDay.raceNameJa}
           layout="stacked"
         />
+        {!activeDay.isTentative && activeDay.isRaceTentative ? (
+          <span className="mt-1 block">
+            <TentativeTag kind="date" />
+          </span>
+        ) : null}
       </h2>
       <p className="mt-1 mb-2.5 flex max-w-[46ch] flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[1rem] leading-[1.35] text-ink min-[900px]:justify-center">
         <span>{activeDay.dateText}</span>

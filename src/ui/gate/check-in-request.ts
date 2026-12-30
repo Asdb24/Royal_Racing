@@ -29,7 +29,9 @@ export async function sendCheckIn(
   const timer = setTimeout(() => request.abort(), timeoutMs);
   try {
     const response = await fetch('/api/gate/check-in', { method: 'POST', body, signal: request.signal });
-    if (!response.ok) throw new Error(`check-in answered ${response.status}`);
+    if (!response.ok && response.status !== 429) {
+      throw new Error(`check-in answered ${response.status}`);
+    }
     const result: unknown = await response.json();
     if (!isGateState(result)) throw new Error('check-in answered with an unknown result');
     return result;

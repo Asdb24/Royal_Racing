@@ -8,9 +8,7 @@
       "errorSummaryTitle": "Vui lòng sửa các mục sau:",
       "requiredHint": "Mọi ô đều bắt buộc trừ khi có ghi chú.",
       "working": "Đang xử lý...",
-      "signOut": "Đăng xuất",
-      "backToSignIn": "Quay lại đăng nhập",
-      "backHome": "Trang chủ"
+      "backToSignIn": "Quay lại đăng nhập"
     },
     "errors": {
       "nameRequired": "Hãy nhập tên của bạn.",
@@ -26,7 +24,6 @@
       "rateLimited": "Bạn đã thử quá nhiều lần. Vui lòng chờ {seconds} giây rồi thử lại.",
       "invalidCurrentPassword": "Mật khẩu hiện tại chưa đúng. Hãy kiểm tra lại rồi thử lần nữa.",
       "invalidToken": "Liên kết này đã hết hạn hoặc đã được dùng. Hãy yêu cầu liên kết mới để tiếp tục.",
-      "sessionExpired": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại để quay về đúng trang đang xem.",
       "deleteConfirmRequired": "Hãy đánh dấu ô xác nhận để xoá tài khoản.",
       "genericError": "Có lỗi xảy ra. Vui lòng chờ giây lát rồi thử lại."
     },

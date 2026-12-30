@@ -12,6 +12,7 @@ import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
 import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { AdminStaleBox } from './admin-stale-box';
 import { AdminSubmitButton } from './admin-submit-button';
+import { DemoBlockedNote } from './demo-blocked-note';
 import { formatMoneyInput } from './format-money-input';
 import { useAdminFormFocus } from './use-admin-form-focus';
 
@@ -23,7 +24,7 @@ function initialPriceValues(day: AdminRaceDayDetail): Record<string, string> {
   return out;
 }
 
-export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
+export function StandPricesForm({ day, demoBlocked = false }: { day: AdminRaceDayDetail; demoBlocked?: boolean }) {
   const locale = useLocale();
   const t = useTranslations('admin.raceDayDetail');
   const tStands = useTranslations('admin.stands');
@@ -39,7 +40,8 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
   const lastSyncedAttemptRef = useRef(0);
   const summaryRef = useAdminFormFocus(state);
   const currentVersion = Math.max(day.version, state.version ?? 0);
-  const isLocked = day.status === 'finished' || day.status === 'cancelled';
+  const isOver = day.status === 'finished' || day.status === 'cancelled';
+  const isLocked = isOver || demoBlocked;
 
   useEffect(() => {
     if (state.status !== 'success') return;
@@ -76,6 +78,10 @@ export function StandPricesForm({ day }: { day: AdminRaceDayDetail }) {
       <p className="rr-prose text-sm text-muted">
         {day.currency === 'USD' ? t('pricesIntroUsd') : t('pricesIntroJpy')}
       </p>
+
+      {demoBlocked && !isOver && day.stands.length > 0 ? (
+        <DemoBlockedNote>{t('pricesDemoBlockedNote')}</DemoBlockedNote>
+      ) : null}
 
       {day.stands.length === 0 ? (
         <p className="text-base text-muted">{t('noStands')}</p>

@@ -21,7 +21,6 @@
       "US": "アメリカ",
       "JP": "日本"
     },
-    "countryLabel": "主な拠点",
     "bioHeading": "プロフィール",
     "horsesHeading": "主な騎乗馬",
     "mountsCount": "騎乗馬 {count}頭",
@@ -30,9 +29,7 @@
     "silkListNote": "各騎手には、本サイトに登録された代表的な騎乗馬の勝負服イメージを表示しています。",
     "silkCaptionWithMount": "勝負服イメージ（{horse}）",
     "silkCaptionNone": "勝負服イメージなし",
-    "sourceLabel": "情報源",
     "emptyTitle": "該当する騎手がいません",
-    "emptyBody": "条件に合う騎手が見つかりませんでした。条件をリセットして一覧をご覧ください。",
-    "notFoundTitle": "騎手が見つかりません"
+    "emptyBody": "条件に合う騎手が見つかりませんでした。条件をリセットして一覧をご覧ください。"
   }
 }

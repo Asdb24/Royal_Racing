@@ -10,6 +10,8 @@ export interface AdminSubmitButtonProps {
   ariaDescribedBy?: string;
   variant?: ButtonVariant | 'danger';
   className?: string;
+  pending?: boolean;
+  disabled?: boolean;
   /** Sent with the form only when this button is the one pressed. */
   name?: string;
   value?: string;
@@ -22,13 +24,17 @@ export function AdminSubmitButton({
   ariaDescribedBy,
   variant = 'primary',
   className,
+  pending,
+  disabled,
   name,
   value,
 }: AdminSubmitButtonProps) {
   return (
     <SubmitButton
       variant={variant}
+      pending={pending}
       pendingLabel={pendingLabel}
+      disabled={disabled}
       name={name}
       value={value}
       aria-label={ariaLabel}

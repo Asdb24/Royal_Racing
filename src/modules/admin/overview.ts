@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, users } from '@/db/schema';
 import type { Result, Role, Viewer } from '@/modules/identity';
@@ -25,6 +25,7 @@ export async function getAdminOverview(
     db
       .select({ role: users.role, count: sql<number>`count(*)::int` })
       .from(users)
+      .where(demoOnly ? eq(users.isDemo, true) : undefined)
       .groupBy(users.role),
     countAuditRows(db, { demoOnly }),
     queryAuditRows(db, { limit: 5, offset: 0, demoOnly }),

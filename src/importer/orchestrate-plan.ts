@@ -17,6 +17,7 @@ import { planVenues } from './venues';
 export interface PlanOptions {
   retireMissing: boolean;
   overwriteAdminEdits: boolean;
+  keepExisting?: boolean;
   /** Set by a run that writes: keeps sales out of the days whose races move. */
   lockMovedDays: boolean;
 }
@@ -103,7 +104,7 @@ export async function planAllEntities(
   nowIso: string,
   opts: PlanOptions,
 ): Promise<PlannedImport> {
-  const ctx = await loadAndValidateContext(db, data, opts.retireMissing);
+  const ctx = await loadAndValidateContext(db, data, opts.retireMissing, opts.keepExisting === true);
   const fileReports: FileImportReport[] = [];
 
   const venueSeason = await planVenuesAndSeasons(db, data, ctx, nowIso, opts);
@@ -158,5 +159,6 @@ export async function planAllEntities(
     addOnPlan,
     fileReports,
     hasMissing: fileReports.some((f) => f.missing.length > 0),
+    keepExisting: opts.keepExisting === true,
   };
 }

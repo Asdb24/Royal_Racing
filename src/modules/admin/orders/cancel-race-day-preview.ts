@@ -4,6 +4,7 @@ import { queryRows, type Db } from '@/db/client';
 import { raceDays, venues } from '@/db/schema';
 import type { Result, Viewer } from '@/modules/identity';
 import { requireActor } from '@/modules/access';
+import { orderIsLiveOnDay } from '../race-days/live-orders';
 import type { Currency, RaceDayStatus } from '../types';
 import type {
   CancelRaceDayCurrencyTotal,
@@ -54,14 +55,7 @@ async function fetchOrderCounts(db: Db, raceDayId: number) {
         (SELECT count(*)::int FROM orders o
           WHERE o.status IN ('paid', 'partially_refunded')
             AND EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.race_day_id = ${raceDayId})
-            AND (
-              EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.race_day_id = ${raceDayId} AND t.status IN ('valid', 'used'))
-              OR EXISTS (
-                SELECT 1 FROM order_add_ons oa
-                JOIN race_day_add_ons rdao ON rdao.id = oa.race_day_add_on_id
-                WHERE oa.order_id = o.id AND rdao.race_day_id = ${raceDayId} AND oa.cancelled_at IS NULL
-              )
-            )
+            AND ${orderIsLiveOnDay(raceDayId)}
         ) AS refundable_orders,
         (SELECT count(*)::int FROM tickets t
           JOIN orders o ON o.id = t.order_id

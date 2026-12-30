@@ -7,7 +7,7 @@ export function isBundleOnSale(detail: {
   status: PackageDetail['status'];
   days: ReadonlyArray<Pick<PackageDayInfo, 'status'>>;
 }): boolean {
-  return detail.status === 'on_sale' && detail.days.every((day) => day.status === 'on_sale');
+  return detail.status === 'on_sale' && detail.days.length > 0 && detail.days.every((day) => day.status === 'on_sale');
 }
 
 export function localizedPackageName(

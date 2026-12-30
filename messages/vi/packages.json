@@ -65,6 +65,13 @@
     "errorSummaryTitle": "Chưa thể giữ ghế cho gói vé",
     "tryOtherStand": "Chọn {stand} thay thế",
     "bookThisDay": "Chỉ mua ngày này",
+    "viewThisDay": "Xem ngày này",
+    "dayStatus": {
+      "draft": "Chưa mở bán",
+      "closed": "Đã đóng bán",
+      "finished": "Đã kết thúc",
+      "cancelled": "Đã huỷ"
+    },
     "bookSingleDays": "Mua vé từng ngày",
     "queueHeading": "Khán đài này đang có danh sách chờ",
     "waitlistStandBlocked": "Hiện có người đang chờ mua ở khán đài {stands} trong một ngày của gói này. Hãy chọn khán đài khác bên dưới hoặc mua vé từng ngày.",

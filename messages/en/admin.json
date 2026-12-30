@@ -3,7 +3,7 @@
     "demoBanner": {
       "aria": "Demo mode notice",
       "title": "Demo mode",
-      "body": "You are trying the portfolio demo. You can change race-day status, gate check-in toggle, stand prices, booking rules, and demo orders, or cancel race days that have no active real customer orders. Racecourses, historical events, horses, jockeys, CSV imports, and account roles are view-only. Real customers' emails are hidden, and their orders, refunds, and invoice PDFs are protected.",
+      "body": "You are trying the portfolio demo. You can change booking rules and create bundles. Refunds, ballot draws, resale removals and changes to a race day's status, prices or check-in gate work only where no real customer is involved. Race times, new ballots, racecourses, historical events, horses, jockeys, CSV imports and account roles are view-only. Real customers' emails are hidden, and their orders, refunds and invoice PDFs are protected.",
       "lastReset": "Last reset: {time}",
       "neverReset": "Nightly reset runs automatically once per day."
     },
@@ -14,7 +14,7 @@
         "import": "Validating and importing CSV files is turned off in demo mode. You can still inspect the column guide and download template files.",
         "users": "Changing account roles is turned off in demo mode. Real customers' email addresses are hidden.",
         "order": "This order belongs to a real customer. In demo mode, refunds, invoice PDF downloads, and recovery actions are turned off for real customer orders.",
-        "cancelRaceDay": "This race day has active orders from real customers, so cancelling it is turned off in demo mode.",
+        "cancelRaceDay": "This race day has real customer orders, reminders, ballots, bundles or waiting list entries, so cancelling it is turned off in demo mode.",
         "resale": "Real customers' resale listings are view-only in demo mode, and their email addresses are masked."
       }
     },
@@ -282,6 +282,17 @@
       "boolNo": "No",
       "gateOpen": "Open",
       "gateClosed": "Closed",
+      "lotteryStatus": {
+        "scheduled": "Opens soon",
+        "open": "Registration open",
+        "claim_window": "Winners choosing seats",
+        "completed": "Draw completed",
+        "cancelled": "Cancelled"
+      },
+      "dateStatusValues": {
+        "confirmed": "Confirmed",
+        "tentative": "Tentative"
+      },
       "outboxStatus": {
         "queued": "Queued",
         "done": "Done",
@@ -351,6 +362,8 @@
         "venueId": "Venue ID",
         "isDemo": "Demo flag",
         "slug": "Page address",
+        "raceDayId": "Race day ID",
+        "claimWindowHours": "Ballot winner window (h)",
         "raceDayIds": "Race day IDs"
       }
     },
@@ -440,7 +453,6 @@
       "pricesIntroJpy": "Enter whole yen with no decimal point (for example 4000). Decimal values or negative numbers are rejected without rounding. Blank fields keep their current price.",
       "priceLabel": "Price for {stand} ({currency})",
       "inventorySummary": "{sold} sold · {held} held · {free} free of {capacity}",
-      "waitlistSummary": "{waiting} waiting · {offered} offered",
       "savePrices": "Save stand prices",
       "pricesUpdated": "{count, plural, one {Saved price for # updated stand. New holds will use this price.} other {Saved prices for # updated stands. New holds will use these prices.}}",
       "pricesNoChanges": "No price values changed.",
@@ -467,7 +479,10 @@
       "confirmFinishBody": "Marking this race day as finished locks its status and prices permanently. It cannot be reopened or cancelled afterwards.",
       "confirmFinishGateWarning": "The check-in gate is currently open and will close immediately when you confirm.",
       "confirmFinishButton": "Confirm finish race day",
-      "cancelDemoBlockedNote": "Cancelling this race day is turned off in demo mode because real customers or real sales already use it."
+      "gateDemoBlockedNote": "Opening and closing the gate is turned off in demo mode because real customers or real sales already use this race day.",
+      "pricesDemoBlockedNote": "Price changes are turned off in demo mode because real customers or real sales already use this race day.",
+      "cancelDemoBlockedNote": "Cancelling this race day is turned off in demo mode because real customers or real sales already use it.",
+      "statusDemoBlockedNote": "Status changes are turned off in demo mode because real customers or real sales already use this race day."
     },
     "orders": {
       "metaTitle": "Orders | Admin | Royal Racing",
@@ -1476,7 +1491,6 @@
         "seller": "Seller",
         "buyer": "Buyer",
         "prices": "Prices",
-        "dates": "Dates",
         "action": "Action"
       },
       "sellerOrderLabel": "Seller order",

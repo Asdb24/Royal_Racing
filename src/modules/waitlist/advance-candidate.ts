@@ -145,10 +145,8 @@ async function lockAndOfferSeats(tdb: Db, ctx: OfferContext): Promise<AdvanceCan
   const now = await readClock(tdb);
   const cutoffMs = ctx.firstRaceAt.getTime() - ctx.salesCloseMinutes * 60_000;
   const offerExpiresAt = new Date(Math.min(now.getTime() + ctx.offerMinutes * 60_000, cutoffMs));
-  if (offerExpiresAt.getTime() <= now.getTime()) {
-    const closed = await closeWaitlistForStandTx(tdb, ctx.raceDayId, ctx.standId, 'expired', { alreadyLockedStand: true });
-    return { progressed: false, offered: 0, skippedLimit: 0, ...closed, stoppedReason: 'sales_closed' };
-  }
+  // Closing the stand here would lock more seats after these, out of order. The next sweep closes it first thing.
+  if (offerExpiresAt.getTime() <= now.getTime()) return NO_PROGRESS('sales_closed');
   await writeOfferClaimsAndEntry(
     tdb,
     {

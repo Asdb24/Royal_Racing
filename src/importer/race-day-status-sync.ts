@@ -8,15 +8,21 @@ import { enqueueRaceAlertFanout } from '@/modules/alerts';
  * `resolveRaceDayDateStatus`, applied to every day of the imported seasons.
  * Other seasons are left alone: an admin import has not locked their days.
  */
-export async function syncRaceDayDateStatuses(tx: Db, seasons: readonly number[]): Promise<void> {
-  if (seasons.length === 0) return;
-  const mismatched = await queryRows<{
-    id: number;
-    status: string;
-    old_date_status: 'confirmed' | 'tentative';
-    date_status: 'confirmed' | 'tentative';
-    version: number;
-  }>(
+interface MismatchedDayRow {
+  id: number;
+  status: string;
+  old_date_status: 'confirmed' | 'tentative';
+  date_status: 'confirmed' | 'tentative';
+  version: number;
+}
+
+async function findMismatchedRaceDays(
+  tx: Db,
+  seasons: readonly number[],
+  keepExisting: boolean,
+): Promise<MismatchedDayRow[]> {
+  const adminTimeGuard = keepExisting ? sql`AND d.time_estimated = true` : sql``;
+  return queryRows<MismatchedDayRow>(
     tx,
     sql`
       SELECT d.id, d.status, d.date_status AS old_date_status, expected.date_status, d.version
@@ -30,10 +36,20 @@ export async function syncRaceDayDateStatuses(tx: Db, seasons: readonly number[]
         GROUP BY race_day_id
       ) expected ON expected.race_day_id = d.id
       WHERE d.date_status IS DISTINCT FROM expected.date_status
+        ${adminTimeGuard}
       ORDER BY d.id ASC
       FOR UPDATE OF d
     `,
   );
+}
+
+export async function syncRaceDayDateStatuses(
+  tx: Db,
+  seasons: readonly number[],
+  keepExisting = false,
+): Promise<void> {
+  if (seasons.length === 0) return;
+  const mismatched = await findMismatchedRaceDays(tx, seasons, keepExisting);
   if (mismatched.length === 0) return;
 
   const ids = mismatched.map((r) => Number(r.id));

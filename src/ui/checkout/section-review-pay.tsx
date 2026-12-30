@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
@@ -27,7 +28,7 @@ function HoldEnded({ raceDaySlug, isResale }: { raceDaySlug: string; isResale: b
   const t = useTranslations('checkout');
   const tResale = useTranslations('resale.market.checkout');
   return (
-    <div role="alert" className="mt-4 rounded-[6px] border-2 border-finish bg-surface p-4 text-ink">
+    <>
       <p className="font-semibold text-finish">{t('holdExpired')}</p>
       <p className="mt-1 text-base">{isResale ? tResale('holdEndedBody') : t('holdEndedBody')}</p>
       <Link
@@ -36,7 +37,7 @@ function HoldEnded({ raceDaySlug, isResale }: { raceDaySlug: string; isResale: b
       >
         {isResale ? tResale('backToResale') : t('chooseSeatsAgain')}
       </Link>
-    </div>
+    </>
   );
 }
 
@@ -122,6 +123,8 @@ function PaymentChoices({
 
 export function SectionReviewPay({ holdExpired, raceDaySlug, isResale = false, ...choices }: SectionReviewPayProps) {
   const t = useTranslations('checkout');
+  // A page that opens on an ended hold has nothing new to announce.
+  const [endedBefore] = useState(holdExpired);
 
   return (
     <section
@@ -131,7 +134,13 @@ export function SectionReviewPay({ holdExpired, raceDaySlug, isResale = false, .
       <h2 id="checkout-step-3" className="text-[1.45rem] font-semibold text-ink">
         {t('step3Heading')}
       </h2>
-      {holdExpired ? <HoldEnded raceDaySlug={raceDaySlug} isResale={isResale} /> : <PaymentChoices {...choices} />}
+      <div
+        role={endedBefore ? undefined : 'alert'}
+        className={holdExpired ? 'mt-4 rounded-[6px] border-2 border-finish bg-surface p-4 text-ink' : 'sr-only'}
+      >
+        {holdExpired ? <HoldEnded raceDaySlug={raceDaySlug} isResale={isResale} /> : null}
+      </div>
+      {holdExpired ? null : <PaymentChoices {...choices} />}
     </section>
   );
 }

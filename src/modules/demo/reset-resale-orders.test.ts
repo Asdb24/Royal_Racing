@@ -44,12 +44,12 @@ async function listingOf(orderId: number): Promise<number | null | 'deleted'> {
 }
 
 /** Unrelated demo orders, so that a seller and a buyer never share one delete batch by luck. */
-async function addUnrelatedDemoOrders(count: number) {
+async function addUnrelatedDemoOrders(count: number, startAt = 1) {
   await db.execute(sql`
     INSERT INTO orders (code, user_id, race_day_id, status, currency, total_minor, locale, expires_at, is_demo)
     SELECT 'RR' || translate(lpad(n::text, 8, '0'), '01', 'AB'), ${LAST_BUYER}, ${fx.raceDay2Id}, 'expired', 'JPY', 0, 'en',
       clock_timestamp() - interval '1 day', true
-    FROM generate_series(1, ${count}::int) AS n
+    FROM generate_series(${startAt}::int, ${startAt + count - 1}::int) AS n
   `);
 }
 
@@ -91,21 +91,35 @@ describe('nightly reset and resale orders', () => {
     expect(await db.select({ id: orders.id }).from(orders)).toEqual([]);
     expect(await db.select({ id: resaleListings.id }).from(resaleListings)).toEqual([]);
   });
+});
 
+describe('nightly reset batch boundaries and resale orders', () => {
   it('never leaves a surviving resale order without its listing when the reset stops halfway', async () => {
+    await addUnrelatedDemoOrders(60, 1);
     const bought = await buyReservedTicket(db, { userId: fx.demoSeller, raceDayId: fx.raceDayId, seatIds: [fx.finishSeats[0]!] });
-    await addUnrelatedDemoOrders(60);
+    await addUnrelatedDemoOrders(60, 61);
     const held = await listAndHold(fx.demoSeller, bought.ticketCodes[0]!, fx.demoBuyer, 8_000);
     await db.execute(sql`UPDATE orders SET expires_at = clock_timestamp() - interval '1 minute' WHERE id = ${held.orderId}`);
 
-    const outcomes: Array<number | null | 'deleted'> = [];
-    for (let allowedBatches = 1; allowedBatches <= 3; allowedBatches++) {
-      let batches = 0;
-      await deleteNonActiveDemoOrdersBatched(db, async () => ++batches <= allowedBatches);
-      outcomes.push(await listingOf(held.orderId));
-      expect(['deleted', held.listingId]).toContain(outcomes.at(-1));
-    }
-    expect(outcomes.at(-1)).toBe('deleted');
+    let batches = 0;
+    const pass1 = await deleteNonActiveDemoOrdersBatched(db, async () => ++batches <= 1);
+    expect(pass1).toEqual({ deletedOrders: 50, leaseLost: true });
+    expect(await listingOf(held.orderId)).toBe(held.listingId);
+    expect(await listingOf(bought.orderId)).toBeNull();
+
+    batches = 0;
+    const pass2 = await deleteNonActiveDemoOrdersBatched(db, async () => ++batches <= 1);
+    expect(pass2.leaseLost).toBe(true);
+    expect(pass2.deletedOrders).toBe(51);
+    expect(await listingOf(bought.orderId)).toBe('deleted');
+    expect(await listingOf(held.orderId)).toBe('deleted');
+    expect(await db.select({ id: resaleListings.id }).from(resaleListings).where(eq(resaleListings.id, held.listingId))).toEqual([]);
+
+    batches = 0;
+    const pass3 = await deleteNonActiveDemoOrdersBatched(db, async () => ++batches <= 5);
+    expect(pass3.leaseLost).toBe(false);
+    expect(await db.select({ id: orders.id }).from(orders).where(eq(orders.isDemo, true))).toEqual([]);
+    expect(await db.select({ id: resaleListings.id }).from(resaleListings)).toEqual([]);
   });
 
   it('clears a finished resale whose seller and buyer orders are far apart', async () => {

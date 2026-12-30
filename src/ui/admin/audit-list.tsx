@@ -17,6 +17,8 @@ const KNOWN_ENTITIES = new Set([
   'horse',
   'jockey',
   'import',
+  'lottery',
+  'package',
   'resale_listing',
 ]);
 
@@ -25,6 +27,7 @@ const ACTION_KEYS = {
   'user.change_role': 'user_change_role',
   'user.grant_admin_cli': 'user_grant_admin_cli',
   'race_day.status': 'race_day_status',
+  'race_day.schedule': 'race_day_schedule',
   'race_day.prices': 'race_day_prices',
   'race_day.gate_open': 'race_day_gate_open',
   'race_day.cancel_start': 'race_day_cancel_start',
@@ -42,6 +45,12 @@ const ACTION_KEYS = {
   'jockey.create': 'jockey_create',
   'jockey.update': 'jockey_update',
   'import.commit': 'import_commit',
+  'lottery.create': 'lottery_create',
+  'lottery.draw': 'lottery_draw',
+  'package.create': 'package_create',
+  'package.update': 'package_update',
+  'package.set_days': 'package_set_days',
+  'package.status': 'package_status',
   'resale_listing.cancel': 'resale_listing_cancel',
 } as const;
 
@@ -91,6 +100,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
   const tJobKinds = useTranslations('admin.recovery.jobKinds');
   const tContent = useTranslations('admin.content');
   const tResaleStatus = useTranslations('admin.resale.status');
+  const tPackageStatus = useTranslations('admin.packages.status');
 
   const safeAuditT = makeSafeTranslator(t);
   const technicalLabel = safeAuditT('technicalDetailsLabel');
@@ -105,6 +115,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
     tJobKinds: makeSimpleTranslator(tJobKinds),
     tContent: makeSimpleTranslator(tContent),
     tResaleStatus: makeSimpleTranslator(tResaleStatus),
+    tPackageStatus: makeSimpleTranslator(tPackageStatus),
   };
 
   if (items.length === 0) {
@@ -119,7 +130,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
     <div className="border-t border-rule">
       <div
         aria-hidden="true"
-        className="hidden border-b border-rule py-3 text-sm font-semibold text-muted min-[1200px]:grid min-[1200px]:grid-cols-[1.25fr_1fr_1.2fr_1fr] min-[1200px]:gap-4"
+        className="hidden border-b border-rule py-3 text-sm font-semibold text-muted min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] min-[1200px]:gap-4"
       >
         <span>{t('table.time')}</span>
         <span>{t('table.actor')}</span>
@@ -149,7 +160,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
           return (
             <li
               key={item.id}
-              className="grid grid-cols-1 gap-2 border-b border-rule py-4 min-[1200px]:grid-cols-[1.25fr_1fr_1.2fr_1fr] min-[1200px]:gap-4"
+              className="grid grid-cols-1 gap-2 border-b border-rule py-4 min-[1200px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)] min-[1200px]:gap-4"
             >
               <time
                 dateTime={item.createdAt.toISOString()}
@@ -160,13 +171,13 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
                 </span>
                 {formatOperationalDateTime(item.createdAt, locale)}
               </time>
-              <span className="break-words text-base text-ink" dir="auto">
+              <span className="min-w-0 break-words text-base text-ink" dir="auto">
                 <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.actor')}:{' '}
                 </span>
                 {actorLabel}
               </span>
-              <span className="text-base font-medium text-ink">
+              <span className="min-w-0 break-words text-base font-medium text-ink">
                 <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.action')}:{' '}
                 </span>

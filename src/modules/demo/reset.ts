@@ -8,6 +8,7 @@ import { deleteDemoBallotsBatched } from './reset-ballot';
 import { deleteDemoPackagesBatched, deleteDemoRaceAlertsBatched } from './reset-bundles';
 import { countActiveCheckoutDemoOrders, deleteNonActiveDemoOrdersBatched } from './reset-delete';
 import {
+  deleteDemoStaffCheckInsBatched,
   deleteExpiredDemoUsersBatched,
   deleteStaleRealCustomersBatched,
   resetInvoiceCounterIfEmpty,
@@ -158,6 +159,9 @@ async function executeResetPhases(
 
   const alertsRes = await deleteDemoRaceAlertsBatched(db, checkLease);
   if (alertsRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
+
+  const staffCheckInsRes = await deleteDemoStaffCheckInsBatched(db, checkLease);
+  if (staffCheckInsRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };
 
   const demoUsersRes = await deleteExpiredDemoUsersBatched(db, checkLease);
   if (demoUsersRes.leaseLost) return { ok: false, error: 'LEASE_LOST' };

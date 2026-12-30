@@ -46,6 +46,7 @@ describe('groupRacesByMonthAndDay', () => {
         country: 'US',
         onDate: '2027-06-05',
         dateStatus: 'tentative',
+        raceDayDateStatus: 'tentative',
       }),
     ]);
 
@@ -68,5 +69,18 @@ describe('groupRacesByMonthAndDay', () => {
     ]);
     expect(grouped[0]?.days[0]?.status).toBe('cancelled');
     expect(grouped[0]?.days[1]?.status).toBe('closed');
+  });
+
+  it('keeps allTentative false for a filtered tentative race on a confirmed race day', () => {
+    const grouped = groupRacesByMonthAndDay([
+      sampleRace({
+        id: 20,
+        slug: 'filtered-tentative',
+        dateStatus: 'tentative',
+        raceDayDateStatus: 'confirmed',
+      }),
+    ]);
+    expect(grouped[0]?.days[0]?.hasTentative).toBe(true);
+    expect(grouped[0]?.days[0]?.allTentative).toBe(false);
   });
 });

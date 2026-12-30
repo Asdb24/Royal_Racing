@@ -1,4 +1,5 @@
 import type { Db } from '@/db/client';
+import { isDemoMode } from '@/env';
 import {
   findPriorAdmitted,
   toTicketSummary,
@@ -27,6 +28,7 @@ export function normalizeScanId(raw: string | undefined): string | null {
 
 export function checkStaff(row: StaffRow | undefined): CheckInAuthError | null {
   if (!row) return 'UNAUTHENTICATED';
+  if (row.is_demo && !isDemoMode()) return 'UNAUTHENTICATED';
   if (!row.email_verified || (row.role !== 'gate' && row.role !== 'admin')) {
     return 'FORBIDDEN';
   }
@@ -39,9 +41,11 @@ export function invalidReasonFor(
   ticket: LockedTicketRow | undefined,
   hasPendingTransfer = false,
   isOnResale = false,
+  staffIsDemo = false,
 ): CheckInInvalidReason | null {
   if (!parsed.ok) return parsed.reason;
   if (!ticket) return 'TICKET_NOT_FOUND';
+  if (!staffIsDemo && ticket.order_is_demo) return 'DEMO_TICKET';
   if (parsed.fromQr && parsed.qrVersion !== Number(ticket.qr_version)) return 'STALE_QR';
   if (ticket.status === 'cancelled') return 'TICKET_CANCELLED';
   if (hasPendingTransfer) return 'TICKET_TRANSFER_PENDING';

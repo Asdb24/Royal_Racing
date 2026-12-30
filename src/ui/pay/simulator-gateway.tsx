@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { INITIAL_SIMULATOR_STATE } from '@/app/[locale]/pay/simulator/[ref]/action-types';
 import { simulateOutcomeAction } from '@/app/[locale]/pay/simulator/[ref]/actions';
@@ -9,11 +10,46 @@ import { Link, useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
 import { buttonClasses } from '@/ui/button';
+import { guardFormSubmit, SubmitButton } from '@/ui/submit-button';
 import styles from './simulator.module.css';
 
 export interface SimulatorGatewayProps {
   session: SimulatorSessionData;
   locale: Locale;
+}
+
+type OutcomeValue = 'succeeded' | 'declined' | 'close' | 'late';
+
+/** The form itself knows which outcome was sent, so choosing one draws nothing before it is sent. */
+function OutcomeButton({
+  value,
+  isPending,
+  tone = '',
+  title,
+  description,
+  descriptionClass = 'text-muted',
+}: {
+  value: OutcomeValue;
+  isPending: boolean;
+  tone?: string | undefined;
+  title: string;
+  description: string;
+  descriptionClass?: string;
+}) {
+  const { data } = useFormStatus();
+  return (
+    <SubmitButton
+      variant="unstyled"
+      pending={isPending}
+      aria-busy={isPending && data?.get('outcome') === value ? true : undefined}
+      name="outcome"
+      value={value}
+      className={`${styles.outcomeButton} ${tone}`}
+    >
+      <span className="text-[1.05rem] font-semibold">{title}</span>
+      <span className={`mt-1 text-sm ${descriptionClass}`}>{description}</span>
+    </SubmitButton>
+  );
 }
 
 function SimulatorOutcomeButtons({
@@ -29,44 +65,37 @@ function SimulatorOutcomeButtons({
 }) {
   const t = useTranslations('orders.simulator');
   return (
-    <form action={formAction} className="space-y-3">
+    <form action={formAction} onSubmit={guardFormSubmit(isPending)} className="space-y-3">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="gatewayRef" value={gatewayRef} />
 
-      <fieldset disabled={isPending} className="space-y-3">
+      <fieldset className="space-y-3">
         <legend className="mb-2 text-base font-semibold text-ink">
           {t('chooseOutcomeLegend')}
         </legend>
 
-        <button
-          type="submit"
-          name="outcome"
+        <p role="status" aria-live="polite" className={isPending ? 'text-base font-medium text-ink' : 'sr-only'}>
+          {isPending ? t('processing') : ''}
+        </p>
+
+        <OutcomeButton
           value="succeeded"
-          className={`${styles.outcomeButton} ${styles.outcomeButtonPrimary}`}
-        >
-          <span className="text-[1.05rem] font-semibold">{t('outcomeSucceeded')}</span>
-          <span className="mt-1 text-sm opacity-95">{t('outcomeSucceededDesc')}</span>
-        </button>
-
-        <button
-          type="submit"
-          name="outcome"
+          isPending={isPending}
+          tone={styles.outcomeButtonPrimary}
+          title={t('outcomeSucceeded')}
+          description={t('outcomeSucceededDesc')}
+          descriptionClass="opacity-95"
+        />
+        <OutcomeButton
           value="declined"
-          className={`${styles.outcomeButton} ${styles.outcomeButtonDanger}`}
-        >
-          <span className="text-[1.05rem] font-semibold">{t('outcomeDeclined')}</span>
-          <span className="mt-1 text-sm text-ink">{t('outcomeDeclinedDesc')}</span>
-        </button>
-
-        <button type="submit" name="outcome" value="close" className={styles.outcomeButton}>
-          <span className="text-[1.05rem] font-semibold">{t('outcomeClose')}</span>
-          <span className="mt-1 text-sm text-muted">{t('outcomeCloseDesc')}</span>
-        </button>
-
-        <button type="submit" name="outcome" value="late" className={styles.outcomeButton}>
-          <span className="text-[1.05rem] font-semibold">{t('outcomeLate')}</span>
-          <span className="mt-1 text-sm text-muted">{t('outcomeLateDesc')}</span>
-        </button>
+          isPending={isPending}
+          tone={styles.outcomeButtonDanger}
+          title={t('outcomeDeclined')}
+          description={t('outcomeDeclinedDesc')}
+          descriptionClass="text-ink"
+        />
+        <OutcomeButton value="close" isPending={isPending} title={t('outcomeClose')} description={t('outcomeCloseDesc')} />
+        <OutcomeButton value="late" isPending={isPending} title={t('outcomeLate')} description={t('outcomeLateDesc')} />
       </fieldset>
     </form>
   );
@@ -147,10 +176,10 @@ export function SimulatorGateway({ session, locale }: SimulatorGatewayProps) {
                 <span aria-hidden="true" className="hidden group-open:inline">−</span>
               </summary>
               <dl className="mt-3 grid grid-cols-1 gap-3 border-t border-rule pt-3 text-[max(16px,0.9rem)] min-[640px]:grid-cols-2">
-                <div><dt className="text-muted">{t('technicalRefLabel')}</dt><dd className="break-all font-mono text-ink">{session.gatewayRef}</dd></div>
-                <div><dt className="text-muted">{t('technicalWebhookLabel')}</dt><dd className="break-all font-mono text-ink">/api/webhooks/simulator</dd></div>
-                <div><dt className="text-muted">{t('technicalSignatureLabel')}</dt><dd className="break-all font-mono text-ink">x-simulator-signature</dd></div>
-                <div><dt className="text-muted">{t('technicalEventsLabel')}</dt><dd className="font-mono text-ink">payment.succeeded, payment.declined</dd></div>
+                <div className="min-w-0"><dt className="text-muted">{t('technicalRefLabel')}</dt><dd className="break-all font-mono text-ink">{session.gatewayRef}</dd></div>
+                <div className="min-w-0"><dt className="text-muted">{t('technicalWebhookLabel')}</dt><dd className="break-all font-mono text-ink">/api/webhooks/simulator</dd></div>
+                <div className="min-w-0"><dt className="text-muted">{t('technicalSignatureLabel')}</dt><dd className="break-all font-mono text-ink">x-simulator-signature</dd></div>
+                <div className="min-w-0"><dt className="text-muted">{t('technicalEventsLabel')}</dt><dd className="break-all font-mono text-ink">payment.succeeded, payment.declined</dd></div>
               </dl>
               <p className="mt-3 text-[max(16px,0.9rem)] text-muted">{t('technicalNote')}</p>
             </details>

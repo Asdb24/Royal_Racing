@@ -10,6 +10,7 @@ import {
   countUserDayTickets,
   evaluateRaceDayOpen,
   loadStandPrices,
+  lockHeldClaimsInOrder,
   lockOpenPaymentsForOrder,
   lockPendingOrder,
   lockPendingResaleForRelease,
@@ -134,7 +135,7 @@ async function lockAndVerifyGeneralContext(
   const openPayments = pending ? await lockOpenPaymentsForOrder(tdb, pending.id) : [];
   await lockSeatsInOrder(tdb, pending?.seatIds ?? []);
   if (pending && pending.context.resaleListingId !== null) {
-    await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${pending.id} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
+    await lockHeldClaimsInOrder(tdb, pending.id);
   }
   const lockedResale = await lockPendingResaleForRelease(tdb, pending);
   return { lockedDays, lockedDay, lottery, pending, openPayments, lockedResale };

@@ -138,7 +138,7 @@ test('attack 4, 5 & 6: globe switch before and after hold, Back button, and expi
   await setOrderRemainingSeconds(code, -1);
   await page.getByTestId('hold-bar').getByRole('link', { name: 'Đi tới thanh toán' }).click();
   await expect(page).toHaveURL(new RegExp(`/vi/checkout/${code}`));
-  await expect(page.getByRole('alert').getByText('Đã hết giờ giữ ghế')).toBeVisible();
+  await expect(page.locator('main').getByText('Đã hết giờ giữ ghế').first()).toBeVisible();
   await expect(page.getByTestId('checkout-pay-button')).toHaveCount(0);
   await page.getByRole('link', { name: 'Chọn lại ghế' }).click();
   await expect(page).toHaveURL(new RegExp(`/vi/race-days/${DAY_SLUG}`));

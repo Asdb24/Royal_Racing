@@ -45,16 +45,16 @@ function toSummary(row: LockedUserRow): AdminUserSummary {
 
 function buildUserFilter(filter: { q?: string; role?: Role }, actorIsDemo: boolean): SQL | undefined {
   const conditions: SQL[] = [];
+  if (actorIsDemo) {
+    conditions.push(eq(users.isDemo, true));
+  }
   if (filter.role && VALID_ROLES.has(filter.role)) {
     conditions.push(eq(users.role, filter.role));
   }
   const q = filter.q?.trim() ?? '';
   if (q.length > 0) {
     const pattern = `%${escapeLikePattern(q)}%`;
-    const emailCond = actorIsDemo
-      ? and(eq(users.isDemo, true), sql`${users.email} ILIKE ${pattern} ESCAPE '\\'`)!
-      : sql`${users.email} ILIKE ${pattern} ESCAPE '\\'`;
-    conditions.push(or(sql`${users.name} ILIKE ${pattern} ESCAPE '\\'`, emailCond)!);
+    conditions.push(or(sql`${users.name} ILIKE ${pattern} ESCAPE '\\'`, sql`${users.email} ILIKE ${pattern} ESCAPE '\\'`)!);
   }
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
@@ -78,7 +78,7 @@ export async function listAdminUsers(
   const [adminRow] = await db
     .select({ total: sql<number>`count(*)::int` })
     .from(users)
-    .where(and(eq(users.role, 'admin'), eq(users.emailVerified, true), eq(users.isDemo, false)));
+    .where(and(eq(users.role, 'admin'), eq(users.emailVerified, true), eq(users.isDemo, actorIsDemo)));
 
   const total = Number(counts?.total ?? 0);
   const adminCount = Number(adminRow?.total ?? 0);

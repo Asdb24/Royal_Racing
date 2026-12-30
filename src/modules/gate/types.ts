@@ -1,3 +1,5 @@
+import type { GateRateLimitOptions } from './rate-limit';
+
 export type CheckInStatus = 'ADMITTED' | 'ALREADY_USED' | 'WRONG_DAY' | 'INVALID';
 
 export type CheckInInvalidReason =
@@ -8,14 +10,16 @@ export type CheckInInvalidReason =
   | 'STALE_QR'
   | 'TICKET_CANCELLED'
   | 'TICKET_TRANSFER_PENDING'
-  | 'TICKET_ON_RESALE';
+  | 'TICKET_ON_RESALE'
+  | 'DEMO_TICKET';
 
 export type CheckInAuthError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
   | 'GATE_NOT_OPEN'
   | 'RACE_DAY_NOT_FOUND'
-  | 'INVALID_GATE';
+  | 'INVALID_GATE'
+  | 'RATE_LIMITED';
 
 export type CheckInTicketSummary = {
   code: string;
@@ -61,6 +65,7 @@ export type CheckInInput = {
   staffId: string;
   scanId?: string;
   ticketSecret?: string;
+  rateLimit?: GateRateLimitOptions;
 };
 
 export type OpenGateRaceDay = {

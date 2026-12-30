@@ -8,9 +8,7 @@
       "errorSummaryTitle": "Please fix the following:",
       "requiredHint": "All fields are required unless marked optional.",
       "working": "Working...",
-      "signOut": "Sign out",
-      "backToSignIn": "Back to sign in",
-      "backHome": "Home"
+      "backToSignIn": "Back to sign in"
     },
     "errors": {
       "nameRequired": "Enter your name.",
@@ -26,7 +24,6 @@
       "rateLimited": "Too many attempts. Wait {seconds, plural, one {# second} other {# seconds}} and try again.",
       "invalidCurrentPassword": "Your current password is incorrect. Check it and try again.",
       "invalidToken": "This link has expired or was already used. Request a new link to continue.",
-      "sessionExpired": "Your session ended. Sign in again to continue where you left off.",
       "deleteConfirmRequired": "Tick the confirmation box to delete your account.",
       "genericError": "Something went wrong. Wait a moment and try again."
     },

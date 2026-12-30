@@ -79,7 +79,8 @@ async function runCancelTicketTx(tdb: Db, input: CancelTicketInput, hooks?: Canc
   await hooks?.onStep?.('after_claim_delete');
 
   const paymentStatus = ctx.otherActiveCount === 0 ? 'refunded' : 'partially_refunded';
-  await tdb.update(orders).set({ status: paymentStatus }).where(eq(orders.id, ctx.orderId));
+  // With nothing to pay back the money stays where it is, and so does the order's payment status.
+  if (quote.totalRefund > 0) await tdb.update(orders).set({ status: paymentStatus }).where(eq(orders.id, ctx.orderId));
   const adjustmentId = await recordRefundAndAdjustment(tdb, ctx, quote, paymentStatus, hooks);
   await enqueue(tdb, {
     kind: 'ticket_cancelled_mail',

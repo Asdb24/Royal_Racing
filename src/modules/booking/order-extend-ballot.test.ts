@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { orders } from '@/db/schema';
+import { orders, seatClaims } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import {
   createLottery,
@@ -54,6 +54,14 @@ async function seedWonHold() {
   return { lotteryId: created.value.lotteryId, entryId: entry.value.entryId, order: hold.value };
 }
 
+async function claimExpiriesOf(orderId: number): Promise<Array<number | null>> {
+  const rows = await db
+    .select({ expiresAt: seatClaims.expiresAt })
+    .from(seatClaims)
+    .where(eq(seatClaims.orderId, orderId));
+  return rows.map((r) => (r.expiresAt ? r.expiresAt.getTime() : null));
+}
+
 describe('extendHold ballot entry guard (C18)', () => {
   it('succeeds while ballot entry is won and caps expiry at entry claim_expires_at', async () => {
     const { entryId, order } = await seedWonHold();
@@ -66,6 +74,7 @@ describe('extendHold ballot entry guard (C18)', () => {
     expect(extended.ok).toBe(true);
     if (!extended.ok) return;
     expect(extended.value.expiresAt.getTime()).toBe(entryCap.getTime());
+    expect(await claimExpiriesOf(order.orderId)).toEqual([entryCap.getTime()]);
   });
 
   it('returns EXPIRED when ballot entry is already claimed by another order', async () => {
@@ -90,6 +99,7 @@ describe('extendHold ballot entry guard (C18)', () => {
     const [after] = await db.select().from(orders).where(eq(orders.id, order.orderId));
     expect(after?.expiresAt.getTime()).toBe(order.expiresAt.getTime());
     expect(after?.extensions).toBe(0);
+    expect(await claimExpiriesOf(order.orderId)).toEqual([order.expiresAt.getTime()]);
   });
 
   it('returns EXPIRED when entry claim_expires_at has passed even if lottery claim_ends_at is future', async () => {
@@ -99,5 +109,6 @@ describe('extendHold ballot entry guard (C18)', () => {
     `);
     const res = await extendHold(db, { userId: fx.users[0]!, orderId: order.orderId });
     expect(res).toEqual({ ok: false, error: 'EXPIRED' });
+    expect(await claimExpiriesOf(order.orderId)).toEqual([order.expiresAt.getTime()]);
   });
 });

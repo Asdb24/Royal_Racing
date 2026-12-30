@@ -54,7 +54,8 @@ export async function checkInTicketAction(
       res.error === 'UNAUTHENTICATED' ||
       res.error === 'FORBIDDEN' ||
       res.error === 'GATE_NOT_OPEN' ||
-      res.error === 'RACE_DAY_NOT_FOUND';
+      res.error === 'RACE_DAY_NOT_FOUND' ||
+      res.error === 'RATE_LIMITED';
     const stats = denied ? prev.stats : await loadFreshStats(viewer, slug, prev.stats);
     return { status: 'error', outcome: null, authError: res.error, stats, ...base };
   }

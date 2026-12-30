@@ -40,7 +40,8 @@ docker compose up -d --no-deps app jobs
 | `TRUSTED_PROXIES` | No | Comma-separated proxy IPs or CIDRs allowed to supply `x-forwarded-for`. **Required behind a reverse proxy when `DEMO_MODE=true`**: when empty (`direct`), demo sign-in shares one `200` requests per 10 minutes rate-limit bucket (instead of `10` per IP) and skips the `20` active demo sessions per IP cap (the global `5000` active session cap still applies). |
 | `REVALIDATE_SECRET` | No | Optional secret for `POST /api/internal/revalidate`, sent in the `x-revalidate-secret` header (not `Authorization: Bearer`). When set, must be >= 32 non-whitespace chars, must not use a placeholder value, and must be distinct from `AUTH_SECRET`, `TICKET_SECRET`, `PAYMENT_SIMULATOR_SECRET`, `JOBS_SECRET`, and `BALLOT_SEED_KEY`. |
 | `BALLOT_SEED_KEY` | No | Optional dedicated secret for encrypting ballot draw seeds (>= 32 non-whitespace chars, no placeholder value, and distinct from `AUTH_SECRET`, `TICKET_SECRET`, `PAYMENT_SIMULATOR_SECRET`, `JOBS_SECRET`, and `REVALIDATE_SECRET`). Falls back to `AUTH_SECRET` when unset; setting it allows rotating `AUTH_SECRET` safely while a ballot is `scheduled` or `open`. |
-| `DOCKER_DATABASE_URL` | No | Overrides `DATABASE_URL` inside the `setup` and `app` Docker containers (defaults to the bundled `db` service `postgres://royal:royal@db:5432/royal`). Set this when using an external PostgreSQL server. |
+| `POSTGRES_PASSWORD` | No | Password for the bundled PostgreSQL `db` service (default `royal`). Change it before the first run because it is stored in the `pgdata` volume. `compose.yaml` embeds it verbatim in the default `DATABASE_URL`: use URL-safe characters, or keep it raw here and set `DOCKER_DATABASE_URL` (and host `DATABASE_URL`) with a percent-encoded password. |
+| `DOCKER_DATABASE_URL` | No | Overrides `DATABASE_URL` inside the `setup` and `app` Docker containers (defaults to the bundled `db` service `postgres://royal:${POSTGRES_PASSWORD:-royal}@db:5432/royal`). Set this when using an external PostgreSQL server. |
 | `DOCKER_SMTP_URL` | No | Overrides `SMTP_URL` inside the `app` Docker container (defaults to the bundled `mailpit` service `smtp://mailpit:1025`). Set this when using an external SMTP server. |
 | `PG_PORT` | No | Host port mapped to the bundled `db` service on `127.0.0.1` (default `5433`). |
 | `DEMO_MODE` | No | `false` by default (`true`, `false`, `1`, or `0`; invalid values cause `app` and `jobs` to exit with status `1`). Set `true` only on public portfolio demos (enables passwordless `/demo`, 24h visitor accounts, 30-day real customer account cleanup leaving real admin/gate accounts untouched, and nightly reset). |
@@ -116,7 +117,7 @@ docker compose up -d --wait app jobs
 
 1. Take a PostgreSQL backup (Section 5).
 2. Check out the target release tag or commit.
-3. Build the new images and run `setup` (idempotent migrations, CSV import, and `npm run data:project -- 2028`):
+3. Build the new images and run `setup` (idempotent migrations, `npm run data:import -- --keep-existing` to preserve admin edits and extra DB rows, and `npm run data:project -- 2028`). Note: renaming an imported venue event's `title_en` changes its `(venue, year, title_en)` key, so `--keep-existing` keeps the renamed row and may re-insert the old CSV title as a separate event.
 
    ```bash
    docker compose build

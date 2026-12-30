@@ -1,16 +1,21 @@
+import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
+import { lotteries, packages, raceDayStands } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import {
   changePackageStatus,
   getAdminPackageDetail,
+  getPackageDetail,
   getPackageStandSeats,
   listAdminPackages,
+  listPackages,
   listPackagesForRaceDay,
 } from './index';
 import {
   createOnSalePackage,
+  dbNow,
   seedPackageWorld,
   type PackageTestWorld,
 } from './package-test-fixtures';
@@ -107,8 +112,138 @@ async function testDemoAdminReadOnlyRealBundles() {
   })).ok).toBe(true);
 }
 
+async function insertLotteryRow(
+  status: 'scheduled' | 'open' | 'claim_window' | 'completed' | 'cancelled',
+  claimEndsOffsetMs: number | null,
+) {
+  const now = await dbNow(db);
+  const revealed = status === 'claim_window' || status === 'completed';
+  const hex64 = 'a'.repeat(64);
+  await db.delete(lotteries).where(eq(lotteries.raceDayId, fx.dayIds[0]));
+  await db.insert(lotteries).values({
+    raceDayId: fx.dayIds[0],
+    status,
+    registrationOpensAt: new Date(now.getTime() + 86_400_000),
+    registrationClosesAt: new Date(now.getTime() + 5 * 86_400_000),
+    claimEndsAt: claimEndsOffsetMs === null ? null : new Date(now.getTime() + claimEndsOffsetMs),
+    seedCommitment: hex64,
+    seedSecretCiphertext: `v1:${'0'.repeat(24)}:${'1'.repeat(32)}:${'2'.repeat(128)}`,
+    seedRevealed: revealed ? hex64 : null,
+    entriesDigest: revealed ? hex64 : null,
+    standCapacities: revealed ? {} : null,
+    drawnAt: revealed ? now : null,
+    isDemo: false,
+  });
+}
+
+async function expectDemoVisibility(slug: string, visible: boolean) {
+  const list = await listPackages(db, { viewerIsDemo: true });
+  const dayList = await listPackagesForRaceDay(db, fx.dayIds[0], { viewerIsDemo: true });
+  const detail = await getPackageDetail(db, slug, { viewerIsDemo: true });
+  expect(list.some((p) => p.slug === slug)).toBe(visible);
+  expect(dayList.some((p) => p.slug === slug)).toBe(visible);
+  expect(detail !== null).toBe(visible);
+}
+
+async function testDemoHiddenWhenBallotActive() {
+  await createOnSalePackage(db, fx.admin, fx, { slug: 'real-b8-ballot', discountBps: 1_500 });
+  await createOnSalePackage(db, fx.demoAdmin, fx, { slug: 'demo-b8-ballot', discountBps: 1_500 });
+
+  for (const [status, offset] of [
+    ['scheduled', null],
+    ['open', null],
+    ['claim_window', 3_600_000],
+  ] as const) {
+    await insertLotteryRow(status, offset);
+    await expectDemoVisibility('demo-b8-ballot', false);
+    expect((await listPackages(db, { viewerIsDemo: false })).map((p) => p.slug)).toEqual(['real-b8-ballot']);
+    expect((await listPackagesForRaceDay(db, fx.dayIds[0], { viewerIsDemo: false })).map((p) => p.slug)).toEqual(['real-b8-ballot']);
+    expect(await getPackageDetail(db, 'real-b8-ballot', { viewerIsDemo: false })).not.toBeNull();
+  }
+
+  for (const [status, offset] of [
+    ['completed', null],
+    ['cancelled', null],
+    ['claim_window', -60_000],
+  ] as const) {
+    await insertLotteryRow(status, offset);
+    await expectDemoVisibility('demo-b8-ballot', true);
+  }
+}
+
+async function testDemoHiddenWhenDiscountedPriceZero() {
+  await createOnSalePackage(db, fx.admin, fx, { slug: 'real-b8-price', discountBps: 5_000 });
+  await createOnSalePackage(db, fx.demoAdmin, fx, { slug: 'demo-b8-price', discountBps: 5_000 });
+
+  await db
+    .update(raceDayStands)
+    .set({ priceMinor: 1 })
+    .where(and(eq(raceDayStands.raceDayId, fx.dayIds[0]), eq(raceDayStands.standId, fx.finishStandId)));
+
+  await expectDemoVisibility('demo-b8-price', false);
+  expect((await listPackages(db, { viewerIsDemo: false })).map((p) => p.slug)).toEqual(['real-b8-price']);
+  expect((await listPackagesForRaceDay(db, fx.dayIds[0], { viewerIsDemo: false })).map((p) => p.slug)).toEqual(['real-b8-price']);
+  expect(await getPackageDetail(db, 'real-b8-price', { viewerIsDemo: false })).not.toBeNull();
+}
+
+async function testDemoHiddenWhenNoCommonReservedStand() {
+  await createOnSalePackage(db, fx.admin, fx, { slug: 'real-b8-no-common', discountBps: 1_500 });
+  await createOnSalePackage(db, fx.demoAdmin, fx, { slug: 'demo-b8-no-common', discountBps: 1_500 });
+
+  await db
+    .delete(raceDayStands)
+    .where(and(eq(raceDayStands.raceDayId, fx.dayIds[0]), eq(raceDayStands.standId, fx.mainStandId)));
+  await db
+    .delete(raceDayStands)
+    .where(and(eq(raceDayStands.raceDayId, fx.dayIds[1]), eq(raceDayStands.standId, fx.finishStandId)));
+
+  await expectDemoVisibility('demo-b8-no-common', false);
+  expect((await listPackages(db, { viewerIsDemo: false })).map((p) => p.slug)).toEqual(['real-b8-no-common']);
+  expect((await listPackagesForRaceDay(db, fx.dayIds[0], { viewerIsDemo: false })).map((p) => p.slug)).toEqual(['real-b8-no-common']);
+  expect(await getPackageDetail(db, 'real-b8-no-common', { viewerIsDemo: false })).not.toBeNull();
+}
+
+async function testZeroDayDetailFiltering() {
+  for (const [slug, status, isDemo] of [
+    ['real-empty-on-sale', 'on_sale', false],
+    ['demo-empty-on-sale', 'on_sale', true],
+    ['real-empty-closed', 'closed', false],
+    ['demo-empty-closed', 'closed', true],
+  ] as const) {
+    await db.insert(packages).values({
+      slug,
+      venueId: fx.venueId,
+      nameEn: slug,
+      nameJa: slug,
+      nameVi: slug,
+      descriptionEn: '',
+      descriptionJa: '',
+      descriptionVi: '',
+      status,
+      discountBps: 1_000,
+      version: 1,
+      isDemo,
+    });
+  }
+
+  expect(await getPackageDetail(db, 'real-empty-on-sale', { viewerIsDemo: false })).toBeNull();
+  expect(await getPackageDetail(db, 'demo-empty-on-sale', { viewerIsDemo: true })).toBeNull();
+
+  const realClosed = await getPackageDetail(db, 'real-empty-closed', { viewerIsDemo: false });
+  expect(realClosed?.status).toBe('closed');
+  expect(realClosed?.days).toEqual([]);
+
+  const demoClosed = await getPackageDetail(db, 'demo-empty-closed', { viewerIsDemo: true });
+  expect(demoClosed?.status).toBe('closed');
+  expect(demoClosed?.days).toEqual([]);
+}
+
 describe('packages UI read-only queries', () => {
   it('returns blockedRaceDayIds and heldByViewerRaceDayIds per seat', testBlockedAndHeldDayIds);
   it('lists on_sale bundles for a race day with savings and demo isolation', testRaceDayBundleBannerListing);
   it('lets demo admin read real bundles while keeping real mutations DEMO_READ_ONLY', testDemoAdminReadOnlyRealBundles);
+  it('hides stale demo bundles when a real admin adds an active ballot and shows real bundles unchanged', testDemoHiddenWhenBallotActive);
+  it('hides stale demo bundles when discounted price drops to zero or below and shows real bundles unchanged', testDemoHiddenWhenDiscountedPriceZero);
+  it('hides stale demo bundles when no reserved stand remains shared across all days and shows real bundles unchanged', testDemoHiddenWhenNoCommonReservedStand);
+  it('returns null from getPackageDetail for on_sale bundles with zero days while keeping closed bundles', testZeroDayDetailFiltering);
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import type { BallotProof } from '@/modules/ballot';
 import { Button } from '@/ui/button';
@@ -11,9 +11,14 @@ export interface BallotProofDetailsProps {
   standLabels: Readonly<Record<string, string>>;
 }
 
+const SUBSCRIBE_NOOP = () => () => {};
+const GET_CLIENT = () => true;
+const GET_SERVER = () => false;
+
 function HashCopyRow({ label, value }: { label: string; value: string }) {
   const t = useTranslations('ballot.proof');
-  const [copied, setCopied] = useState(false);
+  const hydrated = useSyncExternalStore(SUBSCRIBE_NOOP, GET_CLIENT, GET_SERVER);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const resetTimerRef = useRef<number | null>(null);
   const labelId = useId();
   const buttonId = useId();
@@ -27,18 +32,19 @@ function HashCopyRow({ label, value }: { label: string; value: string }) {
   }, []);
 
   async function onCopy() {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(true);
-      if (resetTimerRef.current !== null) {
-        window.clearTimeout(resetTimerRef.current);
-      }
+      setCopyState('copied');
       resetTimerRef.current = window.setTimeout(() => {
         resetTimerRef.current = null;
-        setCopied(false);
+        setCopyState('idle');
       }, 2000);
     } catch {
-      setCopied(false);
+      setCopyState('failed');
     }
   }
 
@@ -46,14 +52,20 @@ function HashCopyRow({ label, value }: { label: string; value: string }) {
     <div className="grid gap-x-6 gap-y-1 py-4 min-[760px]:grid-cols-[minmax(0,1fr)_auto]">
       <dt id={labelId} className="text-base font-semibold text-ink">{label}</dt>
       <dd className="break-all font-mono text-base text-ink select-all">{value}</dd>
-      <dd className="mt-1 min-[760px]:col-start-2 min-[760px]:row-span-2 min-[760px]:row-start-1 min-[760px]:mt-0">
-        <Button type="button" variant="quiet" id={buttonId} aria-labelledby={`${buttonId} ${labelId}`} onClick={() => void onCopy()}>
-          {copied ? t('copied') : t('copyAction')}
-        </Button>
-        <span role="status" aria-live="polite" className="sr-only">
-          {copied ? t('copied') : ''}
-        </span>
-      </dd>
+      {hydrated ? (
+        <dd className="mt-1 min-[760px]:col-start-2 min-[760px]:row-span-2 min-[760px]:row-start-1 min-[760px]:mt-0">
+          <Button type="button" variant="quiet" id={buttonId} aria-labelledby={`${buttonId} ${labelId}`} onClick={() => void onCopy()}>
+            {copyState === 'copied' ? t('copied') : t('copyAction')}
+          </Button>
+          <span
+            role="status"
+            aria-live="polite"
+            className={copyState === 'failed' ? 'mt-1 block max-w-[16rem] text-base text-finish' : 'sr-only'}
+          >
+            {copyState === 'copied' ? t('copied') : copyState === 'failed' ? t('copyFailed') : ''}
+          </span>
+        </dd>
+      ) : null}
     </div>
   );
 }

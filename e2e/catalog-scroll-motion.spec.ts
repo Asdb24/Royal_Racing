@@ -283,9 +283,23 @@ test('keeps full content with JS off, print media, reduced motion, and Stop moti
     els.map((el) => getComputedStyle(el).transform),
   );
   expect(mirrored.length).toBeGreaterThan(0);
-  for (const tf of mirrored) {
-    expect(tf).toContain('matrix(-1');
-  }
+  for (const tf of mirrored) expect(tf).toContain('matrix(-1');
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const stopMotion = page.getByText('Stop motion', { exact: true });
+  await stopMotion.click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  const stopHidden = await page.locator('main .rr-timeline-item').evaluateAll((els) =>
+    els.map((el) => Number.parseFloat(getComputedStyle(el).opacity || '1')).filter((op) => op < 0.99),
+  );
+  expect(stopHidden).toEqual([]);
+  const stopMirrored = await page.locator('svg g[transform*="scale(-1"]').evaluateAll((els) =>
+    els.map((el) => getComputedStyle(el).transform),
+  );
+  expect(stopMirrored.length).toBeGreaterThan(0);
+  for (const tf of stopMirrored) expect(tf).toContain('matrix(-1');
+  await stopMotion.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'off');
 });
 
 test('never loses content without animation-timeline, on #hash, Ctrl+F, Tab, or Back', async ({ browser }) => {

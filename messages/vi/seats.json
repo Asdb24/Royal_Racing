@@ -4,8 +4,6 @@
       "groupAria": "Sơ đồ ghế {stand}",
       "trackLabel": "Đường đua",
       "straightTrackLabel": "Đường thẳng 200 m",
-      "finishLabel": "Vạch đích",
-      "rowPrefix": "Hàng {row}",
       "seatAria": "{stand}, hàng {row}, ghế {number}, {type}, {price}, {state}",
       "seatAriaNoPrice": "{stand}, hàng {row}, ghế {number}, {type}, {state}",
       "zoomLabel": "Xem theo khu",
@@ -55,7 +53,6 @@
       "chipShort": "{seat}"
     },
     "view": {
-      "heading": "Góc nhìn từ ghế",
       "defaultCaption": "Đây là góc nhìn từ giữa {stand} ({surface}). Chọn một ghế để xem góc nhìn của ghế đó.",
       "seatCaption": "Từ {stand}, ghế {seat}: cách {surface} khoảng {distance} m, cao hơn mặt sân {height} m.",
       "standingCaption": "Từ {stand}: đứng dọc đường rào {surface}, cách đường đua khoảng {distance} m, tầm mắt cao {height} m.",
@@ -108,7 +105,6 @@
       "totalLabel": "Tổng tạm tính (demo)",
       "holdAction": "Giữ ghế",
       "holdingAction": "Đang giữ...",
-      "standingHeading": "Chọn số người khu đứng",
       "standingHint": "Không cần chọn ghế. Chọn số vé đứng dọc đường rào để giữ chỗ.",
       "standingCountLabel": "Số người",
       "standingOption": "{count} người",
@@ -182,13 +178,10 @@
       "heading": "So sánh khán đài ({count}/3)",
       "intro": "Đặt tối đa 3 khán đài cạnh nhau để dễ chọn.",
       "limitNotice": "Chỉ so sánh tối đa 3 khán đài cùng lúc. Bỏ chọn một nơi để thêm nơi khác.",
-      "colStand": "Khán đài",
-      "colPreview": "Góc nhìn",
       "colPrice": "Giá",
       "colType": "Loại chỗ",
       "colRoof": "Mái che",
       "colSeats": "Còn trống",
-      "colWheelchair": "Xe lăn",
       "selectStand": "Chọn {stand}",
       "removeCompare": "Bỏ {stand}"
     },

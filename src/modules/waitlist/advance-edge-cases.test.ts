@@ -1,10 +1,11 @@
+import type { PGlite } from '@electric-sql/pglite';
 import { and, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Db } from '@/db/client';
+import { queryRows, type Db } from '@/db/client';
 import { outbox, seatClaims, waitlistEntries } from '@/db/schema';
-import { createTestDb } from '@/db/testing';
+import { createTestDb, createTestDbWithClient } from '@/db/testing';
 import { finalizeExpiredLotteries } from '@/modules/ballot';
-import { getAvailability } from '@/modules/booking';
+import { getAvailability, getLimits } from '@/modules/booking';
 import { handleAdvanceWaitlist, type WaitlistMailHandlerDeps } from '@/modules/mail/waitlist-mail-handlers';
 import { createResaleListing, holdResaleListing } from '@/modules/resale';
 import { advanceAllWaitlists, advanceWaitlistForStand, joinWaitlist } from './index';
@@ -135,6 +136,113 @@ describe('waiting list after a ballot closes', () => {
   });
 });
 
+function overwriteClockRow(result: unknown, fakeNow: Date): void {
+  if (!result || typeof result !== 'object' || !('rows' in result)) return;
+  const rows = (result as { rows: unknown[] }).rows;
+  const first = rows[0];
+  if (!first) return;
+  if (Array.isArray(first)) {
+    first[0] = fakeNow;
+  } else if (typeof first === 'object' && 'now' in first) {
+    (first as { now: Date }).now = fakeNow;
+  }
+}
+
+interface CutoffInterceptor {
+  candidateSeatLockCounts: number[];
+  restore: () => void;
+  disable: () => void;
+}
+
+function installCutoffDuringSeatLockInterceptor(pglite: PGlite, cutoffMs: number): CutoffInterceptor {
+  const originalTransaction = pglite.transaction.bind(pglite);
+  const candidateSeatLockCounts: number[] = [];
+  let enabled = true;
+  pglite.transaction = (async (work: Parameters<PGlite['transaction']>[0]) =>
+    originalTransaction(async (tx) => {
+      let seatLockCount = 0;
+      let pastCutoff = false;
+      const originalQuery = tx.query.bind(tx);
+      tx.query = (async (...args: Parameters<typeof originalQuery>) => {
+        const text = String(args[0]);
+        const result = await originalQuery(...args);
+        if (enabled && /\bFROM\s+"?seats\b/i.test(text) && /\bFOR\s+NO\s+KEY\s+UPDATE\b/i.test(text)) {
+          seatLockCount += 1;
+          pastCutoff = true;
+          return result;
+        }
+        if (enabled && pastCutoff && /SELECT\s+clock_timestamp\(\)\s+AS\s+now/i.test(text)) {
+          pastCutoff = false;
+          overwriteClockRow(result, new Date(cutoffMs + 5_000));
+        }
+        return result;
+      }) as typeof originalQuery;
+      try {
+        return await work(tx);
+      } finally {
+        if (seatLockCount > 0) candidateSeatLockCounts.push(seatLockCount);
+      }
+    })) as PGlite['transaction'];
+  return {
+    candidateSeatLockCounts,
+    restore: () => {
+      pglite.transaction = originalTransaction;
+    },
+    disable: () => {
+      enabled = false;
+    },
+  };
+}
+
+async function setupCutoffSeatLockScenario() {
+  const { db: testDb, client } = await createTestDbWithClient();
+  const testFx = await seedWaitlistWorld(testDb, { finishCapacity: 2 });
+  const [sLow, sHigh] = [...testFx.finishSeats].sort((a, b) => a - b) as [number, number];
+  await buyReservedSeats(testDb, { userId: testFx.users[0]!, raceDayId: testFx.raceDayId, seatIds: [sLow, sHigh], ref: 'full' });
+  const j1 = await joinWaitlist(testDb, { userId: testFx.users[1]!, raceDayId: testFx.raceDayId, standId: testFx.finishStandId, quantity: 1 });
+  const j2 = await joinWaitlist(testDb, { userId: testFx.users[2]!, raceDayId: testFx.raceDayId, standId: testFx.finishStandId, quantity: 1 });
+  if (!j1.ok || !j2.ok) throw new Error('join failed');
+  await testDb.execute(sql`DELETE FROM seat_claims WHERE seat_id = ${sLow}`);
+  await advanceWaitlistForStand(testDb, testFx.raceDayId, testFx.finishStandId);
+  await testDb.execute(sql`DELETE FROM seat_claims WHERE seat_id = ${sHigh}`);
+  const { salesCloseMinutes } = await getLimits(testDb);
+  await testDb.execute(sql`UPDATE race_days SET first_race_at = clock_timestamp() + make_interval(mins => ${salesCloseMinutes + 1}::int) WHERE id = ${testFx.raceDayId}`);
+  const [dayRow] = await queryRows<{ first_race_at: Date | string }>(
+    testDb,
+    sql`SELECT first_race_at FROM race_days WHERE id = ${testFx.raceDayId}`,
+  );
+  const cutoffMs = new Date(dayRow!.first_race_at).getTime() - salesCloseMinutes * 60_000;
+  return { testDb, client, testFx, sLow, sHigh, entry1: j1.value.entryId, entry2: j2.value.entryId, cutoffMs };
+}
+
+describe('waiting list cut-off during seat lock', () => {
+  it('stops without locking extra seats when sales close during seat lock, then expires on the next sweep', async () => {
+    const s = await setupCutoffSeatLockScenario();
+    const interceptor = installCutoffDuringSeatLockInterceptor(s.client, s.cutoffMs);
+    const held = () => s.testDb.select().from(seatClaims).where(eq(seatClaims.state, 'waitlist_held'));
+    const entryStatus = async (id: number) =>
+      (await s.testDb.select({ status: waitlistEntries.status }).from(waitlistEntries).where(eq(waitlistEntries.id, id)))[0]?.status;
+    try {
+      const first = await advanceWaitlistForStand(s.testDb, s.testFx.raceDayId, s.testFx.finishStandId);
+      expect(first).toMatchObject({ offered: 0, expiredWaiting: 0, cancelled: 0, stoppedReason: 'sales_closed' });
+      expect(interceptor.candidateSeatLockCounts).toEqual([1]);
+      expect((await held()).map((row) => row.seatId)).toEqual([s.sLow]);
+      expect(await entryStatus(s.entry1)).toBe('offered');
+      expect(await entryStatus(s.entry2)).toBe('waiting');
+
+      interceptor.disable();
+      await s.testDb.execute(sql`UPDATE race_days SET first_race_at = clock_timestamp() + interval '1 minute' WHERE id = ${s.testFx.raceDayId}`);
+      const second = await advanceWaitlistForStand(s.testDb, s.testFx.raceDayId, s.testFx.finishStandId);
+      expect(second).toMatchObject({ stoppedReason: 'sales_closed', offered: 0, expiredWaiting: 1, expiredOffers: 1 });
+      expect(await held()).toEqual([]);
+      expect(await entryStatus(s.entry1)).toBe('expired');
+      expect(await entryStatus(s.entry2)).toBe('expired');
+    } finally {
+      interceptor.restore();
+    }
+  });
+});
+
 describe('demo waiters never jump ahead of waiting real customers', () => {
   beforeEach(() => seed(2));
 
@@ -151,7 +259,7 @@ describe('demo waiters never jump ahead of waiting real customers', () => {
     expect(await advanceWaitlistForStand(db, fx.raceDayId, fx.finishStandId, { isDemo: true })).toMatchObject({
       offered: 0,
     });
-    expect((await advanceAllWaitlists(db, { isDemo: true })).totalOffered).toBe(0);
+    expect(await advanceAllWaitlists(db, { isDemo: true })).toMatchObject({ standsProcessed: 0, totalOffered: 0 });
 
     expect(await statusOf(realEntry)).toBe('waiting');
     expect(await statusOf(demoEntry)).toBe('waiting');

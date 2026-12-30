@@ -13,9 +13,9 @@ vi.mock('@/lib/page-data', () => ({ revalidateContentTags: vi.fn() }));
 vi.mock('@/app/[locale]/admin/_actions/viewer', () => ({ readActionViewer: async () => currentViewer }));
 vi.mock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock('@/modules/access', () => ({
-  requireActor: async (_db: unknown, viewer: Viewer | null) => {
+  requireActor: async (_db: unknown, viewer: Viewer | null, role: string) => {
     if (!viewer) return { ok: false, error: 'UNAUTHENTICATED' };
-    return viewer.role === 'admin' ? { ok: true, value: viewer } : { ok: false, error: 'FORBIDDEN' };
+    return viewer.role === role ? { ok: true, value: viewer } : { ok: false, error: 'FORBIDDEN' };
   },
 }));
 vi.mock('@/modules/admin', () => ({
