@@ -19,7 +19,7 @@ export async function resetPhase4State(db: Db): Promise<void> {
   await db.execute(sql`
     TRUNCATE TABLE
       invoices, invoice_counters, outbox, order_add_ons, race_day_add_ons, add_ons,
-      tickets, refunds, payment_events, payments, seat_claims, order_items, orders,
+      ticket_transfers, tickets, refunds, payment_events, payments, seat_claims, order_items, orders,
       race_day_stands, races, race_days, race_series, seats, stands, venues,
       sessions, accounts, verifications, users
     RESTART IDENTITY CASCADE

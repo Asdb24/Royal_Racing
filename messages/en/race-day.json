@@ -61,7 +61,8 @@
       "day_cancelled": "Tickets are not sold because this race day was cancelled.",
       "day_closed": "Ticket sales for this race day are closed.",
       "day_finished": "Tickets are not sold because this race day has already finished.",
-      "day_draft": "Ticket sales for this race day have not opened yet."
+      "day_draft": "Ticket sales for this race day have not opened yet.",
+      "ballot_only": "Tickets for this race day are currently offered by ballot only."
     },
     "chooseSeatsCta": "Choose seats",
     "standReserved": "Reserved seat",

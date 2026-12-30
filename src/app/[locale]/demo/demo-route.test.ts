@@ -1,7 +1,14 @@
+import { isValidElement } from 'react';
+import { createTranslator } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { users } from '@/db/schema';
 import type { Db } from '@/db/client';
 import { createTestDb } from '@/db/testing';
+import enCommon from '../../../../messages/en/common.json';
+import jaCommon from '../../../../messages/ja/common.json';
+import viCommon from '../../../../messages/vi/common.json';
+
+const COMMON_MESSAGES = { en: enCommon, ja: jaCommon, vi: viCommon } as const;
 
 let currentDb: Db;
 let currentHeaders = new Headers({ 'user-agent': 'vitest', origin: 'http://localhost:3220' });
@@ -50,7 +57,11 @@ vi.mock('@/ui/page-transition', () => ({ PageTransition: ({ children }: { childr
 vi.mock('@/i18n/navigation', () => ({ Link: () => null }));
 
 vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
+  getTranslations: async ({ locale, namespace }: { locale: 'en' | 'ja' | 'vi'; namespace: string }) => {
+    const root = COMMON_MESSAGES[locale] ?? COMMON_MESSAGES.en;
+    const node = namespace.split('.').reduce<unknown>((acc, key) => (acc as Record<string, unknown>)[key], root);
+    return createTranslator({ locale, messages: node as Record<string, never>, onError: (e) => { throw e; } });
+  },
 }));
 
 function makeForm(entries: Record<string, string>): FormData {
@@ -143,31 +154,34 @@ describe('demo page and sign-in action', () => {
 });
 
 describe('demo sign-in validation and redirects', () => {
-  it('rejects INVALID_ORIGIN and INVALID_ROLE without setting a cookie', async () => {
+  it('rejects INVALID_ORIGIN and INVALID_ROLE with exact translations in en, ja, and vi', async () => {
     stubDemoEnv(true);
     const { demoSignInAction } = await import('../(account)/_actions/demo-actions');
 
-    currentHeaders = new Headers({ 'user-agent': 'vitest', origin: 'https://evil.example' });
-    const badOrigin = await demoSignInAction(
-      { status: 'idle', error: null, message: '' },
-      makeForm({ locale: 'en', role: 'customer' }),
-    );
-    expect(badOrigin).toEqual({
-      status: 'error',
-      error: 'INVALID_ORIGIN',
-      message: 'errors.INVALID_ORIGIN',
-    });
+    for (const locale of ['en', 'ja', 'vi'] as const) {
+      const demoErrors = COMMON_MESSAGES[locale].demo.errors;
+      currentHeaders = new Headers({ 'user-agent': 'vitest', origin: 'https://evil.example' });
+      const badOrigin = await demoSignInAction(
+        { status: 'idle', error: null, message: '' },
+        makeForm({ locale, role: 'customer' }),
+      );
+      expect(badOrigin).toEqual({
+        status: 'error',
+        error: 'INVALID_ORIGIN',
+        message: demoErrors.INVALID_ORIGIN,
+      });
 
-    currentHeaders = new Headers({ 'user-agent': 'vitest', origin: 'http://localhost:3220' });
-    const badRole = await demoSignInAction(
-      { status: 'idle', error: null, message: '' },
-      makeForm({ locale: 'en', role: 'superuser' }),
-    );
-    expect(badRole).toEqual({
-      status: 'error',
-      error: 'INVALID_ROLE',
-      message: 'errors.INVALID_ROLE',
-    });
+      currentHeaders = new Headers({ 'user-agent': 'vitest', origin: 'http://localhost:3220' });
+      const badRole = await demoSignInAction(
+        { status: 'idle', error: null, message: '' },
+        makeForm({ locale, role: 'superuser' }),
+      );
+      expect(badRole).toEqual({
+        status: 'error',
+        error: 'INVALID_ROLE',
+        message: demoErrors.INVALID_ROLE,
+      });
+    }
     expect(setCookieMock).not.toHaveBeenCalled();
   });
 
@@ -195,15 +209,17 @@ describe('demo sign-in real session confirmation and redirects', () => {
     };
 
     const { demoSignInAction } = await import('../(account)/_actions/demo-actions');
-    const refused = await demoSignInAction(
-      { status: 'idle', error: null, message: '' },
-      makeForm({ locale: 'en', role: 'customer' }),
-    );
-    expect(refused).toEqual({
-      status: 'error',
-      error: 'CONFIRM_REPLACE_REQUIRED',
-      message: 'errors.CONFIRM_REPLACE_REQUIRED',
-    });
+    for (const locale of ['en', 'ja', 'vi'] as const) {
+      const refused = await demoSignInAction(
+        { status: 'idle', error: null, message: '' },
+        makeForm({ locale, role: 'customer' }),
+      );
+      expect(refused).toEqual({
+        status: 'error',
+        error: 'CONFIRM_REPLACE_REQUIRED',
+        message: COMMON_MESSAGES[locale].demo.errors.CONFIRM_REPLACE_REQUIRED,
+      });
+    }
     expect(setCookieMock).not.toHaveBeenCalled();
 
     await expect(
@@ -254,8 +270,10 @@ describe('demo sign-in role-compatible redirects', () => {
     const open = (next: string) =>
       DemoPage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve({ next }) });
 
-    await expect(open('/admin')).resolves.toBeTruthy();
-    await expect(open('/ja/gate')).resolves.toBeTruthy();
+    expect(isValidElement(await open('/admin'))).toBe(true);
+    expect(isValidElement(await open('/ja/gate'))).toBe(true);
+    expect(redirectMock).not.toHaveBeenCalled();
+    expect(notFoundMock).not.toHaveBeenCalled();
     await expect(open('/tickets')).rejects.toThrow('REDIRECT:/tickets');
   });
 });

@@ -1,6 +1,30 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+
+function collectComponentFiles(dirRel: string): string[] {
+  const absDir = path.resolve(process.cwd(), dirRel);
+  const results: string[] = [];
+  for (const entry of readdirSync(absDir)) {
+    const full = path.join(absDir, entry);
+    const rel = path.relative(process.cwd(), full).replace(/\\/g, '/');
+    if (statSync(full).isDirectory()) {
+      results.push(...collectComponentFiles(rel));
+    } else if (/\.(?:ts|tsx)$/.test(entry) && !/\.test\.(?:ts|tsx)$/.test(entry)) {
+      results.push(rel);
+    }
+  }
+  return results.sort();
+}
+
+const EXPANDED_DIRS = [
+  'src/ui/waitlist',
+  'src/ui/ballot',
+  'src/ui/packages',
+  'src/ui/alerts',
+  'src/ui/admin/packages',
+  'src/ui/seats',
+] as const;
 
 const SHARED_FILES = [
   'src/ui/proper-name.tsx',
@@ -19,12 +43,25 @@ const SHARED_FILES = [
   'src/ui/motion/scroll-scene.tsx',
   'src/ui/motion/split-heading.tsx',
   'src/ui/tickets/ticket-pass.tsx',
+  'src/ui/tickets/ticket-pass-parts.tsx',
   'src/ui/tickets/cancel-ticket-dialog.tsx',
   'src/ui/orders/order-ticket-reveal.tsx',
+  'src/ui/orders/order-ticket-transfer-slot.tsx',
+  'src/ui/transfer/send-transfer-form.tsx',
+  'src/ui/transfer/send-transfer-dialog.tsx',
+  'src/ui/transfer/recall-transfer-form.tsx',
+  'src/ui/transfer/return-ticket-form.tsx',
+  'src/ui/transfer/return-ticket-dialog.tsx',
+  'src/ui/transfer/outgoing-transfers.tsx',
+  'src/ui/transfer/transfer-invite-actions.tsx',
+  'src/ui/transfer/transfer-invite-view.tsx',
   'src/app/[locale]/glossary/page.tsx',
   'src/ui/silk.tsx',
   'src/ui/filter-form.tsx',
+  ...EXPANDED_DIRS.flatMap(collectComponentFiles),
 ] as const;
+
+const UNIQUE_SHARED_FILES = [...new Set(SHARED_FILES)];
 
 const HOME_OVERRIDE_FILES = [
   'src/ui/race/stage-infield.tsx',
@@ -38,11 +75,12 @@ function readRel(rel: string): string {
 }
 
 describe('shared component 16px font floor', () => {
-  it.each(SHARED_FILES)('%s uses no sub-16px Tailwind text classes', (rel) => {
+  it.each(UNIQUE_SHARED_FILES)('%s uses no sub-16px Tailwind text classes', (rel) => {
     // Strip ruby furigana (<rt>) annotations, which are intentionally smaller than base kanji.
     const source = readRel(rel).replace(/<rt\b[^>]*>/g, '<rt>');
     expect(source).not.toMatch(/\btext-(?:xs|sm)\b/);
     expect(source).not.toMatch(/text-\[0\.(?:[0-7]\d*|8[0-8]\d*)(?:rem|em)\]/);
+    expect(source).not.toMatch(/text-\[(?:\d|1[0-5])(?:\.\d+)?px\]/);
   });
 
   it.each(['xs', 'sm'])('text-%s never renders below 16px', (size) => {

@@ -180,6 +180,7 @@ describe('admin Server Action authorization attack matrix', () => {
         holdExtensions: '9',
         ticketsPerDay: '19',
         salesCloseMinutes: '1',
+        ballotClaimHours: '48',
         refundFullHours: '500',
         refundPartialHours: '100',
         refundPartialPercent: '10',

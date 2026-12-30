@@ -54,9 +54,13 @@ async function claimOutboxBatch(db: Db, limit: number, now: Date): Promise<Claim
 }
 
 async function markDone(db: Db, row: ClaimedOutboxRow, now: Date): Promise<boolean> {
+  const payloadUpdate =
+    row.kind === 'transfer_invite_mail'
+      ? { payload: sql`${outbox.payload} - 'sealedToken'` }
+      : {};
   const updated = await db
     .update(outbox)
-    .set({ doneAt: now, lockedUntil: null, lastError: null })
+    .set({ doneAt: now, lockedUntil: null, lastError: null, ...payloadUpdate })
     .where(and(eq(outbox.id, row.id), eq(outbox.lockedUntil, row.leaseUntil)))
     .returning({ id: outbox.id });
   return updated.length > 0;
@@ -116,9 +120,13 @@ async function markFailed(
     }
     return;
   }
+  const stripToken =
+    nextAttempts >= OUTBOX_MAX_ATTEMPTS && row.kind === 'transfer_invite_mail'
+      ? { payload: sql`${outbox.payload} - 'sealedToken'` }
+      : {};
   const updated = await db
     .update(outbox)
-    .set({ attempts: nextAttempts, nextAttemptAt, lockedUntil: null, lastError })
+    .set({ attempts: nextAttempts, nextAttemptAt, lockedUntil: null, lastError, ...stripToken })
     .where(and(eq(outbox.id, row.id), eq(outbox.lockedUntil, row.leaseUntil)))
     .returning({ id: outbox.id });
   if (updated.length > 0 && nextAttempts >= OUTBOX_MAX_ATTEMPTS) {

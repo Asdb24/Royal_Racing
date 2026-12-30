@@ -136,7 +136,7 @@ const RACE_DAY_PAGE_SQL_BODY = sql.raw(`
   claim_agg AS (
     SELECT sc.race_day_id,
       count(*) FILTER (WHERE sc.state = 'sold')::int AS sold_count,
-      count(*) FILTER (WHERE sc.state = 'held' AND sc.expires_at > clock_timestamp())::int AS held_count
+      count(*) FILTER (WHERE sc.state = 'waitlist_held' OR (sc.state = 'held' AND sc.expires_at > clock_timestamp()))::int AS held_count
     FROM seat_claims sc
     WHERE sc.race_day_id IN (SELECT id FROM page_days)
     GROUP BY sc.race_day_id

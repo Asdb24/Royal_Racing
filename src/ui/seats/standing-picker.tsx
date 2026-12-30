@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { PendingButton } from '@/ui/submit-button';
 import { formatLabel, type FullSeatMessages } from './labels';
 import { RollingMoney } from './rolling-money';
 import type { CurrencyCode, SeatLocale } from './types';
@@ -24,6 +25,7 @@ export interface StandingPickerProps {
   onCountChange?: (count: number) => void;
   checkoutHref?: string | null;
   checkoutLabel?: string;
+  waitlistSlot?: React.ReactNode;
 }
 
 export function StandingPicker({
@@ -44,6 +46,7 @@ export function StandingPicker({
   onCountChange,
   checkoutHref = null,
   checkoutLabel,
+  waitlistSlot = null,
 }: StandingPickerProps) {
   const selectId = useId();
   const maxAllowed = Math.max(0, Math.min(maxTickets, freeCount));
@@ -59,7 +62,9 @@ export function StandingPicker({
       <h3 className="text-[1.25rem] font-semibold text-ink">{standName}</h3>
       <p className="mt-1 text-base text-muted">{labels.standingHint}</p>
 
-      {maxAllowed === 0 ? (
+      {waitlistSlot ? (
+        <div className="mt-5">{waitlistSlot}</div>
+      ) : maxAllowed === 0 ? (
         <p className="mt-4 border-l-4 border-finish bg-surface px-4 py-3 font-semibold text-finish">
           {labels.standingSoldOut}
         </p>
@@ -102,26 +107,26 @@ export function StandingPicker({
               {checkoutLabel}
             </Link>
           ) : (
-            <button
-              type="button"
-              disabled={submitting}
-              aria-busy={submitting ? 'true' : undefined}
+            <PendingButton
+              variant="unstyled"
+              pending={submitting}
+              pendingLabel={labels.holdingAction}
               onClick={() => {
                 setCount(effectiveCount);
                 onHold(effectiveCount);
               }}
-              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-ink px-6 text-base font-semibold text-paper hover:bg-turf disabled:opacity-60"
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] bg-ink px-6 text-base font-semibold text-paper hover:bg-turf aria-disabled:cursor-wait aria-disabled:border aria-disabled:border-dashed aria-disabled:border-field aria-disabled:bg-mist aria-disabled:text-ink aria-disabled:hover:bg-mist"
             >
-              {submitting ? labels.holdingAction : labels.standingHoldAction}
-            </button>
+              {labels.standingHoldAction}
+            </PendingButton>
           )}
         </div>
       )}
 
-      {viewerState === 'guest' ? (
+      {!waitlistSlot && viewerState === 'guest' ? (
         <p className="mt-3 text-base text-muted">{labels.signInNotice}</p>
       ) : null}
-      {viewerState === 'unverified' ? (
+      {!waitlistSlot && viewerState === 'unverified' ? (
         <p className="mt-3 text-base text-finish">
           {labels.verifyNotice}{' '}
           <a href={verifyHref} className="font-semibold underline">{labels.verifyLink}</a>

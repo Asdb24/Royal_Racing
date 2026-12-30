@@ -29,7 +29,7 @@ const LONG_JPY_ORDER = {
     refunds: [{ id: 1, reason: 'customer', status: 'succeeded', amountMinor: 1234567 }],
   },
   raceNameEn: 'Tokyo Yushun', raceNameJa: '東京優駿(日本ダービー)', venueSlug: 'tokyo',
-  venueSurface: ['turf', 'dirt'], venueDirection: 'left', ticketQrUrls: {}, hasDeclinedLatest: false, isLateOrMismatchRefund: false,
+  venueSurface: ['turf', 'dirt'], venueDirection: 'left', ticketQrUrls: {}, ticketTransfersByItemId: {}, hasDeclinedLatest: false, isLateOrMismatchRefund: false,
 } as unknown as OrderPageData;
 
 describe('Item 7: order page total row alignment and long JPY amounts', () => {

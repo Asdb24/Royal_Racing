@@ -1,6 +1,5 @@
 {
   "admin": {
-    "brand": "Administration",
     "demoBanner": {
       "aria": "Demo mode notice",
       "title": "Demo mode",
@@ -15,7 +14,8 @@
         "import": "Validating and importing CSV files is turned off in demo mode. You can still inspect the column guide and download template files.",
         "users": "Changing account roles is turned off in demo mode. Real customers' email addresses are hidden.",
         "order": "This order belongs to a real customer. In demo mode, refunds, invoice PDF downloads, and recovery actions are turned off for real customer orders.",
-        "cancelRaceDay": "This race day has active orders from real customers, so cancelling it is turned off in demo mode."
+        "cancelRaceDay": "This race day has active orders from real customers, so cancelling it is turned off in demo mode.",
+        "resale": "Real customers' resale listings are view-only in demo mode, and their email addresses are masked."
       }
     },
     "nav": {
@@ -28,7 +28,9 @@
       },
       "overview": "Overview",
       "raceDays": "Race days",
+      "packages": "Bundles",
       "orders": "Orders",
+      "resale": "Resale",
       "recovery": "Recovery",
       "settings": "Settings",
       "users": "Users",
@@ -138,7 +140,15 @@
       "ticketsPerDayLabel": "Max tickets per account per race day",
       "ticketsPerDayHint": "Allowed: 1 to 20 tickets, counting both held seats and paid tickets.",
       "salesCloseMinutesLabel": "Stop selling before first race (minutes)",
-      "salesCloseMinutesHint": "Allowed: 0 to 1,440 minutes.",
+      "salesCloseMinutesHint": "Allowed: 0 to 1,440 minutes. Applies to both primary sales and resale.",
+      "transferExpiryHoursLabel": "Transfer invite expiry (hours)",
+      "transferExpiryHoursHint": "Allowed: 1 to 168 hours (up to 7 days). Applies only to newly created invites.",
+      "waitlistOfferMinutesLabel": "Waitlist offer hold (minutes)",
+      "waitlistOfferMinutesHint": "Allowed: 5 to 120 minutes. Applies to new waitlist offers.",
+      "ballotClaimHoursLabel": "Ballot winner purchase window (hours)",
+      "ballotClaimHoursHint": "Allowed: 1 to 168 hours. Default for newly created ballots.",
+      "maxAlertsPerUserLabel": "Max race reminders per account",
+      "maxAlertsPerUserHint": "Allowed: 1 to 200 active reminders per account.",
       "refundFullHoursLabel": "100% refund window (hours before first race)",
       "refundFullHoursHint": "Allowed: 1 to 8,760 hours. Example: 168 hours is 7 days.",
       "refundPartialHoursLabel": "Partial refund window (hours before first race)",
@@ -217,7 +227,10 @@
         "venue_event": "Historical events",
         "horse": "Horses",
         "jockey": "Jockeys",
-        "import": "CSV imports"
+        "import": "CSV imports",
+        "lottery": "Ballots",
+        "package": "Bundles",
+        "resale_listing": "Resale listings"
       },
       "actions": {
         "settings_update": "Updated booking rules",
@@ -240,7 +253,15 @@
         "horse_update": "Updated horse",
         "jockey_create": "Added jockey",
         "jockey_update": "Updated jockey",
-        "import_commit": "Committed CSV import"
+        "import_commit": "Committed CSV import",
+        "lottery_create": "Created ballot",
+        "lottery_draw": "Drew ballot winners",
+        "race_day_schedule": "Updated race day schedule",
+        "package_create": "Created bundle",
+        "package_update": "Updated bundle",
+        "package_set_days": "Updated bundle race days",
+        "package_status": "Changed bundle status",
+        "resale_listing_cancel": "Cancelled resale listing"
       },
       "systemActor": "Server command",
       "unknownActor": "Former account",
@@ -271,6 +292,16 @@
         "holdExtensions": "Hold extensions",
         "ticketsPerDay": "Max tickets per day",
         "salesCloseMinutes": "Sales close (min before first race)",
+        "transferExpiryHours": "Transfer invite expiry (hours)",
+        "waitlistOfferMinutes": "Waitlist offer hold (min)",
+        "ballotClaimHours": "Ballot winner window (h)",
+        "seedCommitment": "Seed commitment",
+        "entriesDigest": "Entries digest",
+        "winnerCount": "Winners",
+        "loserCount": "Not selected",
+        "expiredImmediatelyCount": "Expired at draw",
+        "lotteryCancelled": "Ballot cancelled",
+        "closedPackageIds": "Bundles closed",
         "refundFullHours": "100% refund window (h)",
         "refundPartialHours": "Partial refund window (h)",
         "refundPartialBps": "Partial refund rate",
@@ -310,7 +341,17 @@
         "retireMissing": "Retire missing rows",
         "overwriteAdminEdits": "Replace admin edits",
         "contentHash": "File fingerprint",
-        "venueSlug": "Venue page address"
+        "venueSlug": "Venue page address",
+        "maxAlertsPerUser": "Max race reminders per user",
+        "firstRaceAt": "First race time",
+        "timeEstimated": "Estimated time",
+        "dateStatus": "Date status",
+        "soldTicketCount": "Sold tickets",
+        "discountBps": "Bundle discount (bps)",
+        "venueId": "Venue ID",
+        "isDemo": "Demo flag",
+        "slug": "Page address",
+        "raceDayIds": "Race day IDs"
       }
     },
     "raceDays": {
@@ -399,6 +440,7 @@
       "pricesIntroJpy": "Enter whole yen with no decimal point (for example 4000). Decimal values or negative numbers are rejected without rounding. Blank fields keep their current price.",
       "priceLabel": "Price for {stand} ({currency})",
       "inventorySummary": "{sold} sold · {held} held · {free} free of {capacity}",
+      "waitlistSummary": "{waiting} waiting · {offered} offered",
       "savePrices": "Save stand prices",
       "pricesUpdated": "{count, plural, one {Saved price for # updated stand. New holds will use this price.} other {Saved prices for # updated stands. New holds will use these prices.}}",
       "pricesNoChanges": "No price values changed.",
@@ -411,18 +453,21 @@
         "PAST_CUTOFF": "The sales cutoff time has already passed, so this race day cannot be opened for sale.",
         "NO_PRICES": "Set at least one stand price before opening this race day for sale.",
         "LOCKED_STATUS": "Finished or cancelled race days cannot have their prices edited.",
+        "LOTTERY_ACTIVE": "Prices and status are locked while a ballot is active.",
         "TOO_PRECISE": "Too many decimal places for {currency}. Values are never rounded automatically.",
         "OUT_OF_RANGE": "Enter an amount greater than 0 and up to {max}.",
         "BEFORE_FIRST_RACE": "This race day cannot be marked as finished before the first race starts.",
         "NO_PRICE_ENTERED": "Enter at least one stand price before saving.",
         "FORMAT_USD": "Enter a valid USD amount using digits and up to 2 decimal places (for example 45 or 45.50). Do not use commas or currency symbols.",
-        "FORMAT_JPY": "Enter a whole yen amount using digits only (for example 4000). Do not use decimals, commas, or currency symbols."
+        "FORMAT_JPY": "Enter a whole yen amount using digits only (for example 4000). Do not use decimals, commas, or currency symbols.",
+        "ZERO_DISCOUNTED_PRICE": "A bundle using this race day would drop to a price of 0 with these values. Raise the price or lower the bundle discount."
       },
+      "draftPackageWarning": "Draft bundles include this race day: {packages}. Review their discounted prices before opening them for sale.",
       "confirmFinishHeading": "Confirm marking this race day as finished",
       "confirmFinishBody": "Marking this race day as finished locks its status and prices permanently. It cannot be reopened or cancelled afterwards.",
       "confirmFinishGateWarning": "The check-in gate is currently open and will close immediately when you confirm.",
       "confirmFinishButton": "Confirm finish race day",
-      "cancelDemoBlockedNote": "Cancelling this race day is turned off in demo mode because it has active real customer orders."
+      "cancelDemoBlockedNote": "Cancelling this race day is turned off in demo mode because real customers or real sales already use it."
     },
     "orders": {
       "metaTitle": "Orders | Admin | Royal Racing",
@@ -473,6 +518,18 @@
       "ticketsHeading": "Tickets ({count})",
       "noTickets": "No tickets have been issued for this order.",
       "checkedInBadge": "Checked in at {gate} by {staff}",
+      "holderLine": "Current holder: {name}",
+      "holderDeleted": "Deleted account",
+      "transferStatusLabel": "Transfer",
+      "transferStatus": {
+        "pending": "Pending transfer",
+        "accepted": "Transferred",
+        "recalled": "Taken back",
+        "declined": "Declined",
+        "expired": "Expired",
+        "returned": "Returned to buyer",
+        "cancelled_by_system": "Closed by system"
+      },
       "ticketStatus": {
         "valid": "Valid",
         "used": "Used",
@@ -535,7 +592,12 @@
       "paymentGateways": {
         "stripe": "Card payment (Stripe)",
         "simulator": "Test payment"
-      }
+      },
+      "resaleWarningTitle": "Tickets on this order are listed for resale",
+      "resaleWarningBody": "{count, plural, one {# ticket on this order is currently listed for resale. Issuing a refund will cancel that listing and invalidate the ticket.} other {# tickets on this order are currently listed for resale. Issuing a refund will cancel those listings and invalidate the tickets.}} If a buyer is paying at that moment, their payment is refunded in full.",
+      "resaleWarningLink": "View resale listings",
+      "ticketResaleListed": "On resale ({price})",
+      "ticketResaleHeld": "On resale, buyer paying ({price})"
     },
     "cancelRaceDay": {
       "metaTitle": "Cancel race day | Admin | Royal Racing",
@@ -557,7 +619,7 @@
       "currencyTotalRow": "{currency} ({orders, plural, one {# order} other {# orders}}, {tickets, plural, one {# ticket} other {# tickets}})",
       "alreadyFinishedNote": "This race day is already finished and cannot be cancelled.",
       "alreadyCancelledDone": "This race day is already cancelled and no pending or refundable orders remain.",
-      "demoBlockedRealOrders": "This race day has active real customer orders and cannot be cancelled in demo mode.",
+      "demoBlockedRealOrders": "Real customers or real sales already use this race day, so it cannot be cancelled in demo mode.",
       "confirmLabel": "Type the venue name to confirm ({venue})",
       "confirmHint": "Enter exactly \"{venue}\" to unlock cancellation.",
       "noteLabel": "Internal cancellation reason",
@@ -597,7 +659,8 @@
         "admin": "Admin refund",
         "race_day_cancelled": "Race day cancelled (100% refund)",
         "late_payment": "Late payment automatic refund",
-        "amount_mismatch": "Payment amount mismatch refund"
+        "amount_mismatch": "Payment amount mismatch refund",
+        "resale": "Resale payout refund"
       },
       "deadJobsHeading": "Stopped background jobs ({count})",
       "deadJobsIntro": "These tasks reached the maximum number of automatic retries. Fix the underlying issue before retrying.",
@@ -610,7 +673,22 @@
         "late_refund_mail": "Late payment refund email",
         "ticket_cancelled_mail": "Ticket cancellation email",
         "send_refund": "Send refund to gateway",
-        "expire_payment": "Expire pending payment"
+        "expire_payment": "Expire pending payment",
+        "transfer_invite_mail": "Transfer invite email",
+        "transfer_accepted_mail": "Transfer accepted email",
+        "transfer_recalled_mail": "Transfer recalled email",
+        "transfer_returned_mail": "Transfer returned email",
+        "transfer_cancelled_mail": "Transfer cancelled email",
+        "advance_waitlist": "Advance waitlist queue",
+        "waitlist_offer_mail": "Waitlist offer email",
+        "waitlist_skipped_mail": "Waitlist skipped email",
+        "waitlist_cancelled_mail": "Waitlist cancelled email",
+        "ballot_won_mail": "Ballot win email",
+        "ballot_lost_mail": "Ballot result email",
+        "ballot_expired_mail": "Ballot expiry email",
+        "resale_sold_mail": "Resale sold email",
+        "dispatch_race_alerts": "Dispatch race alerts",
+        "race_alert_mail": "Race alert email"
       },
       "errors": {
         "NOT_FOUND": "That item no longer exists.",
@@ -618,7 +696,8 @@
         "NOT_DEAD": "This job is no longer stopped or its linked refund changed state.",
         "REFUND_ALREADY_SUCCEEDED": "The payment gateway had already refunded this customer. Nothing was sent again.",
         "REFUND_STILL_PENDING": "The payment gateway is still processing this refund. Nothing was sent again.",
-        "LOOKUP_UNAVAILABLE": "The payment gateway could not be reached to check this refund. Try again in a few minutes."
+        "LOOKUP_UNAVAILABLE": "The payment gateway could not be reached to check this refund. Try again in a few minutes.",
+        "MISSING_SEALED_TOKEN": "This transfer invite link can no longer be resent because its encrypted token was removed. Ask the sender to create a new transfer invite."
       },
       "lastFailedAtLabel": "Last failed: {time}",
       "noTimeRecorded": "No time recorded",
@@ -647,6 +726,10 @@
         "amount_mismatch": {
           "what": "An automatic amount-mismatch refund did not complete at the payment gateway.",
           "action": "Retry after checking the payment record."
+        },
+        "resale": {
+          "what": "A resale payout refund to the seller did not complete at the payment gateway.",
+          "action": "Check gateway status, then click Retry refund."
         }
       },
       "plainJobs": {
@@ -669,6 +752,66 @@
         "expire_payment": {
           "what": "Closing an expired checkout session stopped after repeated failures.",
           "action": "Check gateway connectivity, then click Retry job."
+        },
+        "transfer_invite_mail": {
+          "what": "The ticket transfer invitation email stopped after repeated failures.",
+          "action": "Check the mail server before retrying this job."
+        },
+        "transfer_accepted_mail": {
+          "what": "The ticket transfer accepted email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "transfer_recalled_mail": {
+          "what": "The ticket transfer recalled email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "transfer_returned_mail": {
+          "what": "The ticket transfer returned email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "transfer_cancelled_mail": {
+          "what": "The ticket transfer cancelled email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "advance_waitlist": {
+          "what": "Advancing the waitlist queue stopped after repeated failures.",
+          "action": "Check that this feature handler is deployed, then retry the job."
+        },
+        "waitlist_offer_mail": {
+          "what": "The waitlist offer email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "waitlist_skipped_mail": {
+          "what": "The waitlist skipped email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "waitlist_cancelled_mail": {
+          "what": "The waitlist cancelled email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "ballot_won_mail": {
+          "what": "The ballot winner email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "ballot_lost_mail": {
+          "what": "The ballot result email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "ballot_expired_mail": {
+          "what": "The ballot expiry email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "resale_sold_mail": {
+          "what": "The resale sold email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
+        },
+        "dispatch_race_alerts": {
+          "what": "Dispatching race alert emails stopped after repeated failures.",
+          "action": "Check that this feature handler is deployed, then retry the job."
+        },
+        "race_alert_mail": {
+          "what": "A race alert email stopped after repeated failures.",
+          "action": "Check the mail server, then click Retry job."
         }
       },
       "failedRefundsPaginationNav": "Failed refunds pages",
@@ -790,7 +933,6 @@
         "intro": "Changes appear right away on the public page."
       },
       "fields": {
-        "version": "Version",
         "venue_slug": "Venue",
         "slug": "Page address",
         "name": "Name",
@@ -826,7 +968,6 @@
         "sex": "Sex",
         "starts": "Starts",
         "wins": "Wins",
-        "record": "Record",
         "record_as_of": "Record date",
         "active": "Currently active",
         "legend": "Legend / Hall of Fame",
@@ -917,7 +1058,7 @@
         "INVALID_DATE": "Enter a valid date in YYYY-MM-DD format.",
         "INVALID_OPTIONAL_DATE": "Leave empty or enter a valid date in YYYY-MM-DD format.",
         "INVALID_TIMEZONE": "Choose a valid timezone from the list.",
-        "INVALID_BOOL": "Choose true or false.",
+        "INVALID_BOOL": "Choose yes (true) or no (false).",
         "INVALID_NUMBER": "Enter a valid number.",
         "NUMBER_OUT_OF_RANGE": "Enter a number between {min} and {max}.",
         "INVALID_INTEGER": "Enter a whole number.",
@@ -980,7 +1121,7 @@
       "countUnchanged": "Unchanged",
       "countMissing": "Missing from file",
       "missingBlockedHeading": "{count} existing rows are missing from this file",
-      "missingBlockedBody": "Import stops by default so nothing is removed accidentally. Add those rows back, or check \"Retire rows missing from this file (blocked if referenced by orders, tickets, or links)\" in Step 1 and preview again.",
+      "missingBlockedBody": "Import stops by default so nothing is removed accidentally. Add those rows back, or tick \"Retire rows missing from this file (blocked if referenced by orders, tickets, or links)\" in Step 1 and preview again.",
       "errorsHeading": "{count} validation errors found",
       "errorLine": "Line {line}",
       "errorFileLevel": "File error",
@@ -1088,10 +1229,10 @@
         "ALREADY_USED": "This preview was already committed once.",
         "HASH_MISMATCH": "File fingerprint did not match. Run preview again.",
         "DATA_CHANGED_SINCE_PREVIEW": "Live records changed after your preview. Run preview again to inspect the latest counts.",
-        "MISSING_ROWS": "Import stopped because existing rows are missing from the file. Add those rows back, or check \"Retire rows missing from this file (blocked if referenced by orders, tickets, or links)\" in Step 1 and preview again.",
+        "MISSING_ROWS": "Import stopped because existing rows are missing from the file. Add those rows back, or tick \"Retire rows missing from this file (blocked if referenced by orders, tickets, or links)\" in Step 1 and preview again.",
         "RETIRE_CONFIRM_MISMATCH": "Enter exactly {count} to confirm retiring missing rows.",
         "RETIRE_BLOCKED": "{count} missing rows are referenced and cannot be retired. No changes were saved. Keep those rows in the file or remove their references first.",
-        "ADMIN_CONFLICT": "{count} rows were edited by an admin. No changes were saved. Check \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again if you intend to replace them."
+        "ADMIN_CONFLICT": "{count} rows were edited by an admin. No changes were saved. Tick \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again if you intend to replace them."
       },
       "issues": {
         "EMPTY_FILE": "The CSV file is empty.",
@@ -1133,7 +1274,7 @@
         "RETIRE_MAX_EXCEEDED": "{file}: would retire {retireCount}/{existingCount} rows, exceeding limit {maxRetire}.",
         "RETIRE_SAFETY_THRESHOLD": "{file}: would retire {retireCount}/{existingCount} rows ({percent}%), exceeding the safety threshold (over 10 rows and 5%).",
         "RETIRE_RACE_DAY_OVER": "{file} [{key}] was on race day {daySlug}, which is finished or already past, so it stays.",
-        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] was added or edited by an admin. Check \"Allow overwriting rows previously edited by an admin\" in Step 1 if you intend to retire it.",
+        "RETIRE_ADMIN_PROTECTED": "{file} [{key}] was added or edited by an admin. Tick \"Allow overwriting rows previously edited by an admin\" in Step 1 if you intend to retire it.",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] is the main race of {raceDaySlug} and is referenced by: {refs}.",
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) is referenced by: {refs}."
       },
@@ -1174,6 +1315,201 @@
         "ROW_VALIDATION": "Update this cell to match the format shown in the column guide.",
         "DUPLICATE_KEY": "Keep only one row with this unique key in the file.",
         "REF_ERROR": "Check the referenced page address, status, or existing bookings before importing again."
+      }
+    },
+    "schedule": {
+      "heading": "Race day schedule",
+      "intro": "Update the first race time and whether the date or start time is confirmed. Pending holds are shortened automatically if the first race moves earlier.",
+      "demoReadOnlyNotice": "Schedule edits are turned off in demo mode so demo visitors cannot move race times or send schedule alerts. You can view the current values below.",
+      "lockedStatusNotice": "This race day is {status}. Its schedule can no longer be edited.",
+      "currentTimeLabel": "Current first race time",
+      "currentDateStatusLabel": "Date status",
+      "currentEstimatedLabel": "Start time is estimated",
+      "soldTicketsLabel": "Active sold tickets",
+      "dateStatusConfirmed": "Confirmed",
+      "dateStatusTentative": "Tentative",
+      "yesLabel": "Yes",
+      "noLabel": "No",
+      "fields": {
+        "firstRaceAt": "First race time ({tz})",
+        "dateStatus": "Date status",
+        "timeEstimated": "First race time is still estimated",
+        "note": "Internal reason",
+        "acknowledgeSoldTickets": "Confirm change for sold tickets"
+      },
+      "hints": {
+        "firstRaceAt": "Enter the local date and time at this racecourse.",
+        "note": "Saved in the audit log (up to 500 characters)."
+      },
+      "beforeCommitNote": "Saving notifies customers who turned on reminders for this race day or its named races.",
+      "soldWarningTitle": "{count, plural, one {# active ticket is already sold} other {# active tickets are already sold}}",
+      "soldWarningBody": "Changing the schedule notifies subscribed customers. Tick the box below to confirm you intend to update this race day.",
+      "ackCheckboxLabel": "I confirm updating a race day that already has sold tickets",
+      "saveButton": "Save schedule",
+      "savedMessage": "Race day schedule updated.",
+      "soldWarning": "This race day already has {count} sold tickets. Confirm that you want to update its schedule.",
+      "errors": {
+        "NOT_FOUND": "This race day no longer exists.",
+        "NOTE_REQUIRED": "Enter an internal reason before updating the schedule.",
+        "NOTE_TOO_LONG": "Internal reason must be 500 characters or fewer.",
+        "INVALID_STATUS": "Finished or cancelled race days cannot have their schedule updated.",
+        "STALE_VERSION": "Someone else updated this race day while the page was open. Reload and try again.",
+        "PAST_FIRST_RACE": "First race time must be in the future for draft or on-sale race days.",
+        "INVALID_DATE": "Enter a valid date and time.",
+        "LOTTERY_ACTIVE": "Cannot move sales close before an active ballot's registration close or winner payment deadline."
+      }
+    },
+    "packages": {
+      "metaTitle": "Bundles | Admin | Royal Racing",
+      "metaDescription": "Create, edit, open, and close multi-day seat bundles.",
+      "listHeading": "Multi-day bundles",
+      "listIntro": "Group two or more race days at the same racecourse so visitors can hold the same reserved seat at a discount.",
+      "createLink": "Create bundle",
+      "createHeading": "Create a bundle",
+      "createIntro": "New bundles start as drafts. Choose race days and review prices on the next screen before opening for sale.",
+      "detailBackLink": "Back to bundles",
+      "emptyList": "No bundles have been created yet.",
+      "status": {
+        "draft": "Draft",
+        "on_sale": "On sale",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "demoBadge": "Demo bundle",
+      "realReadOnlyBadge": "Real (view-only)",
+      "demoReadOnlyNotice": "This is a real bundle, so it is view-only in demo mode. You can still create and edit your own demo bundles.",
+      "fields": {
+        "slug": "Page address",
+        "venue": "Racecourse",
+        "discountPercent": "Discount (%)",
+        "nameEn": "Name (English)",
+        "nameJa": "Name (Japanese)",
+        "nameVi": "Name (Vietnamese)",
+        "descriptionEn": "Description (English)",
+        "descriptionJa": "Description (Japanese)",
+        "descriptionVi": "Description (Vietnamese)"
+      },
+      "hints": {
+        "slug": "Lowercase letters, numbers, and hyphens. Used in /packages/your-address.",
+        "discountPercent": "Taken off the single-day prices, from 0 to 50. Up to two decimal places, for example 7.5."
+      },
+      "sections": {
+        "details": "Bundle details",
+        "days": "Included race days",
+        "status": "Sales status",
+        "pricingPreview": "Pricing preview"
+      },
+      "daysIntro": "Choose at least two race days at this racecourse. Days are ordered automatically by start time.",
+      "daysLockedNote": "Included race days and discount can only be changed while a bundle is in draft.",
+      "daysEmpty": "No eligible race days exist at this racecourse yet.",
+      "daysSaveButton": "Save race days",
+      "detailsSaveButton": "Save bundle details",
+      "createSubmit": "Create draft bundle",
+      "createdLink": "Manage new bundle",
+      "statusHints": {
+        "on_sale": "Makes this bundle visible and bookable across every included race day.",
+        "closed": "Stops new holds immediately. Existing orders remain valid and you can reopen later.",
+        "cancelled": "Permanently cancels this bundle. New holds stop and open checkouts expire."
+      },
+      "statusActions": {
+        "on_sale": "Open for sale",
+        "reopen": "Reopen for sale",
+        "closed": "Close sales",
+        "cancelled": "Cancel bundle"
+      },
+      "confirmCancelHeading": "Cancel this bundle permanently?",
+      "confirmCancelBody": "This action cannot be undone. Visitors will no longer be able to book this bundle.",
+      "confirmCancelButton": "Confirm cancel bundle",
+      "pricingColStand": "Stand",
+      "pricingColSingle": "Single-day total",
+      "pricingColBundle": "Bundle total",
+      "pricingColSavings": "Savings",
+      "editItemAria": "Manage {name}",
+      "viewItemAria": "View {name}",
+      "manageLink": "Manage",
+      "viewLink": "View",
+      "discountSummary": "{percent}% off",
+      "daysSummary": "{count, plural, one {# day} other {# days}}",
+      "created": "Bundle created.",
+      "updated": "Bundle details updated.",
+      "daysUpdated": "Bundle race days updated.",
+      "statusUpdated": "Bundle status updated.",
+      "errors": {
+        "NOT_FOUND": "This bundle could not be found.",
+        "STALE_VERSION": "Someone else updated this bundle. Reload and try again.",
+        "PACKAGE_LOCKED": "This bundle cannot be edited in its current state.",
+        "PACKAGE_HAS_DAYS": "Remove all race days from this bundle before changing its racecourse.",
+        "ZERO_DISCOUNTED_PRICE": "The bundle discount would reduce a stand price to 0.",
+        "INVALID_STATUS": "That status transition is not allowed right now.",
+        "INVALID_INPUT": "Check the fields and try again.",
+        "SLUG_TAKEN": "That page address is already in use.",
+        "TOO_MANY_REQUESTS": "Too many requests. Wait a moment and try again.",
+        "BALLOT_ACTIVE": "One or more race days have an active ballot and cannot be added to a bundle.",
+        "DAYS_NOT_READY": "Every race day in the bundle must be ready for sale with reserved stand prices.",
+        "MIN_DAYS_REQUIRED": "A bundle must include at least two race days.",
+        "VENUE_MISMATCH": "All race days in a bundle must belong to the same racecourse."
+      }
+    },
+    "resale": {
+      "metaTitle": "Resale listings | Admin | Royal Racing",
+      "metaDescription": "Review ticket resale listings and cancel active listings with an internal note.",
+      "heading": "Resale listings",
+      "intro": "Inspect resale listings across race days, filter by status, and cancel active listings with a required internal note. Every cancellation is recorded in the audit log.",
+      "impactWhat": "Cancelling a listing stops it from being sold and releases any active buyer hold.",
+      "impactWho": "The seller keeps their original ticket as valid (unless the order itself is refunded). A buyer whose hold is closed is notified if payment arrives late and refunded automatically.",
+      "impactOrders": "Viewing this list never changes orders. Cancelling a listing updates the listing status and records an entry in the audit log.",
+      "statusFilterLabel": "Status",
+      "filterButton": "Filter listings",
+      "totalCount": "{count, plural, one {# listing} other {# listings}}",
+      "noResults": "No resale listings match the current filter.",
+      "status": {
+        "listed": "On sale",
+        "held": "Buyer paying",
+        "sold": "Sold",
+        "withdrawn": "Withdrawn",
+        "expired": "Expired",
+        "cancelled_by_system": "Cancelled"
+      },
+      "table": {
+        "listing": "Listing",
+        "raceDay": "Race day",
+        "seller": "Seller",
+        "buyer": "Buyer",
+        "prices": "Prices",
+        "dates": "Dates",
+        "action": "Action"
+      },
+      "sellerOrderLabel": "Seller order",
+      "buyerOrderLabel": "Buyer order",
+      "askPriceLabel": "Sale price",
+      "originalPriceLabel": "Paid",
+      "listedAtLabel": "Listed",
+      "holdExpiresLabel": "Hold ends",
+      "soldAtLabel": "Sold",
+      "resolvedAtLabel": "Closed",
+      "generalAdmission": "General admission",
+      "cancelLink": "Cancel listing",
+      "demoRealProtected": "Real customer listing. Cancelling is turned off in demo mode.",
+      "cancelledBanner": "Resale listing #{id} cancelled and recorded in the audit log.",
+      "cancelPage": {
+        "metaTitle": "Cancel resale listing | Admin | Royal Racing",
+        "metaDescription": "Confirm cancellation of an active resale listing with an internal note.",
+        "backLink": "Back to resale listings",
+        "heading": "Cancel resale listing #{id}",
+        "intro": "Confirm that you want to cancel this resale listing.",
+        "consequence": "This removes the listing from sale immediately and ends any active buyer hold. The action is recorded in the audit log with your internal note.",
+        "noteLabel": "Internal reason (not shown to customers)",
+        "noteHint": "Required. Stored only in admin records and the audit log (max 500 characters).",
+        "submitButton": "Confirm cancel listing",
+        "keepButton": "Keep listing",
+        "alreadyClosedNote": "This listing is already closed and cannot be cancelled again.",
+        "errors": {
+          "NOTE_REQUIRED": "Enter an internal reason before cancelling this listing.",
+          "NOTE_TOO_LONG": "Internal reason must be 500 characters or fewer.",
+          "LISTING_NOT_AVAILABLE": "This listing is no longer active. Return to the list and reload.",
+          "NOT_FOUND": "This resale listing could not be found.",
+          "GENERIC": "Could not cancel this listing. Reload and try again."
+        }
       }
     }
   }

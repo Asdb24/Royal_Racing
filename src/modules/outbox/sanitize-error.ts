@@ -9,6 +9,8 @@ const SECRET_PATTERNS: ReadonlyArray<{ regex: RegExp; replacement: string }> = [
   { regex: /\bx-simulator-signature\s*[:=]\s*[^\s,;]+/gi, replacement: '[REDACTED]' },
   { regex: /\b([a-z][a-z0-9+.-]*:\/\/)[^@/\s]*:[^@/\s]+@/gi, replacement: '$1[REDACTED]@' },
   { regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replacement: '[REDACTED]' },
+  { regex: /\/tickets\/transfer\/[A-Za-z0-9_-]+/g, replacement: '/tickets/transfer/[REDACTED]' },
+  { regex: /\bRRA1\.[A-Za-z0-9._-]+/g, replacement: '[REDACTED]' },
 ];
 
 export interface SecretConfig {
@@ -19,6 +21,7 @@ export interface SecretConfig {
   PAYMENT_SIMULATOR_SECRET?: string;
   JOBS_SECRET?: string;
   REVALIDATE_SECRET?: string;
+  BALLOT_SEED_KEY?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
 }
@@ -48,6 +51,7 @@ export function collectSecretsToRedact(config: SecretConfig): string[] {
     config.PAYMENT_SIMULATOR_SECRET ?? '',
     config.JOBS_SECRET ?? '',
     config.REVALIDATE_SECRET ?? '',
+    config.BALLOT_SEED_KEY ?? '',
     config.STRIPE_SECRET_KEY ?? '',
     config.STRIPE_WEBHOOK_SECRET ?? '',
   ];

@@ -100,6 +100,17 @@
   background: var(--color-mist);
 }
 
+.refreshBtn[aria-disabled='true'] {
+  border-style: dashed;
+  background: var(--color-mist);
+  color: var(--color-ink);
+  cursor: wait;
+}
+
+.refreshBtn[aria-disabled='true']:hover {
+  background: var(--color-mist);
+}
+
 .courseStage :global(.rr-stand-tilt) {
   transition: transform 420ms var(--ease-rail);
   transform-origin: center center;

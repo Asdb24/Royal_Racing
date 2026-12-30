@@ -5,7 +5,7 @@ import {
   seats, settings, stands, users, venues,
 } from '@/db/schema';
 import { standDisplayName } from '@/lib/stand-names';
-import { loadPrimaryRaceName } from './primary-race';
+import { loadPrimaryRaceName, loadPrimaryRaceNames, toLocalizedRaceName } from './primary-race';
 import { invoiceSellerSchema, type Currency, type InvoiceLine, type InvoiceSeller, type LocalizedText } from './snapshot';
 import { splitTax } from './tax';
 
@@ -49,39 +49,87 @@ export async function loadOrderHeaderForInvoice(tx: Db, orderId: number) {
   return { order: row, buyer: userRows[0] ?? { name: 'Deleted Account', email: 'deleted@royal-racing.example' }, raceName, venueName };
 }
 
-async function loadTicketLines(tx: Db, orderId: number, raceDate: string, raceName: LocalizedText, venueName: LocalizedText): Promise<InvoiceLine[]> {
-  const rows = await tx.select({ standCode: stands.code, standKind: stands.kind, row: seats.row, number: seats.number, priceMinor: orderItems.priceMinor, direction: venues.direction })
-    .from(orderItems).innerJoin(stands, eq(orderItems.standId, stands.id)).innerJoin(venues, eq(stands.venueId, venues.id)).innerJoin(seats, eq(orderItems.seatId, seats.id))
-    .where(eq(orderItems.orderId, orderId)).orderBy(asc(orderItems.id));
-  const grouped = new Map<string, { standName: LocalizedText; unitMinor: number; seatLabels: string[]; count: number }>();
+async function loadTicketLines(tx: Db, orderId: number, _fallbackRaceDate: string, _fallbackRaceName: LocalizedText, venueName: LocalizedText): Promise<InvoiceLine[]> {
+  const rows = await tx
+    .select({
+      raceDayId: orderItems.raceDayId,
+      onDate: raceDays.onDate,
+      firstRaceAt: raceDays.firstRaceAt,
+      standCode: stands.code,
+      standKind: stands.kind,
+      row: seats.row,
+      number: seats.number,
+      priceMinor: orderItems.priceMinor,
+      direction: venues.direction,
+    })
+    .from(orderItems)
+    .innerJoin(raceDays, eq(orderItems.raceDayId, raceDays.id))
+    .innerJoin(stands, eq(orderItems.standId, stands.id))
+    .innerJoin(venues, eq(stands.venueId, venues.id))
+    .innerJoin(seats, eq(orderItems.seatId, seats.id))
+    .where(eq(orderItems.orderId, orderId))
+    .orderBy(asc(raceDays.firstRaceAt), asc(orderItems.raceDayId), asc(stands.code), asc(orderItems.id));
+  const raceNames = await loadPrimaryRaceNames(tx, rows.map((r) => r.raceDayId));
+  const grouped = new Map<string, { raceDayId: number; onDate: string; standName: LocalizedText; unitMinor: number; seatLabels: string[]; count: number }>();
   for (const item of rows) {
-    const key = `${item.standCode}:${item.priceMinor}`;
-    const entry = grouped.get(key) ?? { standName: standDisplayName(item.standCode, item.direction), unitMinor: item.priceMinor, seatLabels: [], count: 0 };
+    const key = `${item.raceDayId}:${item.standCode}:${item.priceMinor}`;
+    const entry = grouped.get(key) ?? {
+      raceDayId: item.raceDayId,
+      onDate: item.onDate,
+      standName: standDisplayName(item.standCode, item.direction),
+      unitMinor: item.priceMinor,
+      seatLabels: [],
+      count: 0,
+    };
     entry.count++;
     if (item.standKind === 'reserved') entry.seatLabels.push(`${item.row}${item.number}`);
     grouped.set(key, entry);
   }
   return [...grouped.values()].map((g) => ({
-    kind: 'ticket' as const, raceName, venueName, standName: g.standName,
-    raceDate, seatLabels: g.seatLabels, unitMinor: g.unitMinor, quantity: g.count, totalMinor: g.unitMinor * g.count,
+    kind: 'ticket' as const,
+    raceName: toLocalizedRaceName(raceNames.get(g.raceDayId), venueName),
+    venueName,
+    standName: g.standName,
+    raceDate: g.onDate,
+    seatLabels: g.seatLabels,
+    unitMinor: g.unitMinor,
+    quantity: g.count,
+    totalMinor: g.unitMinor * g.count,
   }));
 }
 
-async function loadAddOnLines(tx: Db, orderId: number, raceDate: string, venueName: LocalizedText): Promise<InvoiceLine[]> {
-  const rows = await tx.select({ kind: addOns.kind, nameEn: addOns.nameEn, nameJa: addOns.nameJa, nameVi: addOns.nameVi, unitMinor: orderAddOns.unitMinor, quantity: orderAddOns.quantity })
-    .from(orderAddOns).innerJoin(raceDayAddOns, eq(orderAddOns.raceDayAddOnId, raceDayAddOns.id)).innerJoin(addOns, eq(raceDayAddOns.addOnId, addOns.id))
-    .where(eq(orderAddOns.orderId, orderId)).orderBy(asc(orderAddOns.id));
+async function loadAddOnLines(tx: Db, orderId: number, _fallbackRaceDate: string, venueName: LocalizedText): Promise<InvoiceLine[]> {
+  const rows = await tx
+    .select({
+      onDate: raceDays.onDate,
+      kind: addOns.kind,
+      nameEn: addOns.nameEn,
+      nameJa: addOns.nameJa,
+      nameVi: addOns.nameVi,
+      unitMinor: orderAddOns.unitMinor,
+      quantity: orderAddOns.quantity,
+    })
+    .from(orderAddOns)
+    .innerJoin(raceDayAddOns, eq(orderAddOns.raceDayAddOnId, raceDayAddOns.id))
+    .innerJoin(raceDays, eq(raceDayAddOns.raceDayId, raceDays.id))
+    .innerJoin(addOns, eq(raceDayAddOns.addOnId, addOns.id))
+    .where(eq(orderAddOns.orderId, orderId))
+    .orderBy(asc(raceDays.firstRaceAt), asc(orderAddOns.id));
   return rows.map((ao) => ({
-    kind: 'add_on' as const, addOnKind: ao.kind, name: { en: ao.nameEn, ja: ao.nameJa, vi: ao.nameVi },
-    venueName, raceDate, unitMinor: ao.unitMinor, quantity: ao.quantity, totalMinor: ao.unitMinor * ao.quantity,
+    kind: 'add_on' as const,
+    addOnKind: ao.kind,
+    name: { en: ao.nameEn, ja: ao.nameJa, vi: ao.nameVi },
+    venueName,
+    raceDate: ao.onDate,
+    unitMinor: ao.unitMinor,
+    quantity: ao.quantity,
+    totalMinor: ao.unitMinor * ao.quantity,
   }));
 }
 
 export async function loadInvoiceLines(tx: Db, orderId: number, raceDate: string, raceName: LocalizedText, venueName: LocalizedText): Promise<InvoiceLine[]> {
-  const [ticketLines, addOnLines] = await Promise.all([
-    loadTicketLines(tx, orderId, raceDate, raceName, venueName),
-    loadAddOnLines(tx, orderId, raceDate, venueName),
-  ]);
+  const ticketLines = await loadTicketLines(tx, orderId, raceDate, raceName, venueName);
+  const addOnLines = await loadAddOnLines(tx, orderId, raceDate, venueName);
   return [...ticketLines, ...addOnLines];
 }
 

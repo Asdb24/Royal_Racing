@@ -108,6 +108,8 @@
       "signOut": "Đăng xuất",
       "ticketsLink": "Vé của tôi",
       "ticketsIntro": "Xem vé QR, thêm vào lịch, huỷ vé và tải hoá đơn PDF.",
+      "ballotLink": "Phiếu rút thăm của tôi",
+      "ballotIntro": "Xem phiếu đang chờ, thanh toán khi trúng thăm hoặc rút phiếu trong thời gian đăng ký.",
       "profileSectionHeading": "Thông tin cá nhân",
       "nameLabel": "Họ tên",
       "emailLabel": "Địa chỉ email",

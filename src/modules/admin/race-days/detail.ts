@@ -1,4 +1,3 @@
-import { isPgId } from '@/db/int4';
 import { asc, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
@@ -26,6 +25,8 @@ interface StandQueryRow {
   price_minor: number | null;
   sold_count: number;
   held_count: number;
+  waiting_count: number;
+  offered_count: number;
 }
 
 async function fetchDayStands(
@@ -45,7 +46,15 @@ async function fetchDayStands(
         st.covered,
         rds.price_minor,
         count(sc.seat_id) FILTER (WHERE sc.state = 'sold')::int AS sold_count,
-        count(sc.seat_id) FILTER (WHERE sc.state = 'held' AND sc.expires_at > clock_timestamp())::int AS held_count
+        count(sc.seat_id) FILTER (WHERE sc.state = 'waitlist_held' OR (sc.state = 'held' AND sc.expires_at > clock_timestamp()))::int AS held_count,
+        COALESCE((
+          SELECT count(*)::int FROM waitlist_entries we
+          WHERE we.race_day_id = ${raceDayId} AND we.stand_id = st.id AND we.status = 'waiting'
+        ), 0)::int AS waiting_count,
+        COALESCE((
+          SELECT count(*)::int FROM waitlist_entries we
+          WHERE we.race_day_id = ${raceDayId} AND we.stand_id = st.id AND we.status = 'offered'
+        ), 0)::int AS offered_count
       FROM stands st
       LEFT JOIN race_day_stands rds
         ON rds.stand_id = st.id AND rds.race_day_id = ${raceDayId}
@@ -73,6 +82,8 @@ async function fetchDayStands(
       soldCount,
       heldCount,
       freeCount: Math.max(0, capacity - soldCount - heldCount),
+      waitingCount: Number(row.waiting_count),
+      offeredCount: Number(row.offered_count),
     };
   });
 }
@@ -86,12 +97,15 @@ async function fetchOrderCountsForDay(
     sql`
       SELECT
         count(*) FILTER (
-          WHERE status IN ('paid', 'partially_refunded')
-            OR (status = 'pending' AND expires_at > clock_timestamp())
+          WHERE o.status IN ('paid', 'partially_refunded')
+            OR (o.status = 'pending' AND o.expires_at > clock_timestamp())
         )::int AS active_c,
         count(*)::int AS total_c
-      FROM orders
-      WHERE race_day_id = ${raceDayId}
+      FROM orders o
+      WHERE EXISTS (
+        SELECT 1 FROM order_items oi
+        WHERE oi.order_id = o.id AND oi.race_day_id = ${raceDayId}
+      )
     `,
   );
   return {
@@ -207,22 +221,4 @@ export async function getAdminRaceDay(
       onSaleBlockReasons,
     },
   };
-}
-
-export async function getAdminRaceDayCurrency(
-  db: Db,
-  actor: Viewer | null,
-  raceDayId: number,
-): Promise<Result<Currency | null, 'UNAUTHENTICATED' | 'FORBIDDEN'>> {
-  const auth = await requireActor(db, actor, 'admin');
-  if (!auth.ok) return auth;
-  if (!isPgId(raceDayId)) {
-    return { ok: true, value: null };
-  }
-  const [row] = await db
-    .select({ currency: venues.currency })
-    .from(raceDays)
-    .innerJoin(venues, eq(raceDays.venueId, venues.id))
-    .where(eq(raceDays.id, raceDayId));
-  return { ok: true, value: row ? (row.currency as Currency) : null };
 }

@@ -17,6 +17,7 @@ const KNOWN_ENTITIES = new Set([
   'horse',
   'jockey',
   'import',
+  'resale_listing',
 ]);
 
 const ACTION_KEYS = {
@@ -41,6 +42,7 @@ const ACTION_KEYS = {
   'jockey.create': 'jockey_create',
   'jockey.update': 'jockey_update',
   'import.commit': 'import_commit',
+  'resale_listing.cancel': 'resale_listing_cancel',
 } as const;
 
 type TranslateFn = (key: string, values?: Record<string, string | number>) => string;
@@ -88,6 +90,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
   const tRefundStatus = useTranslations('admin.orderDetail.refundStatus');
   const tJobKinds = useTranslations('admin.recovery.jobKinds');
   const tContent = useTranslations('admin.content');
+  const tResaleStatus = useTranslations('admin.resale.status');
 
   const safeAuditT = makeSafeTranslator(t);
   const technicalLabel = safeAuditT('technicalDetailsLabel');
@@ -101,6 +104,7 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
     tRefundStatus: makeSimpleTranslator(tRefundStatus),
     tJobKinds: makeSimpleTranslator(tJobKinds),
     tContent: makeSimpleTranslator(tContent),
+    tResaleStatus: makeSimpleTranslator(tResaleStatus),
   };
 
   if (items.length === 0) {
@@ -115,13 +119,12 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
     <div className="border-t border-rule">
       <div
         aria-hidden="true"
-        className="hidden border-b border-rule py-3 text-sm font-semibold text-muted min-[900px]:grid min-[900px]:grid-cols-[12.5rem_10rem_12rem_9rem_minmax(0,1fr)] min-[900px]:gap-4"
+        className="hidden border-b border-rule py-3 text-sm font-semibold text-muted min-[1200px]:grid min-[1200px]:grid-cols-[1.25fr_1fr_1.2fr_1fr] min-[1200px]:gap-4"
       >
         <span>{t('table.time')}</span>
         <span>{t('table.actor')}</span>
         <span>{t('table.action')}</span>
         <span>{t('table.target')}</span>
-        <span>{t('table.changes')}</span>
       </div>
       <ul className="list-none p-0">
         {items.map((item) => {
@@ -146,37 +149,37 @@ export function AuditList({ items }: { items: readonly AuditLogItem[] }) {
           return (
             <li
               key={item.id}
-              className="grid grid-cols-1 gap-2 border-b border-rule py-4 min-[900px]:grid-cols-[12.5rem_10rem_12rem_9rem_minmax(0,1fr)] min-[900px]:gap-4"
+              className="grid grid-cols-1 gap-2 border-b border-rule py-4 min-[1200px]:grid-cols-[1.25fr_1fr_1.2fr_1fr] min-[1200px]:gap-4"
             >
               <time
                 dateTime={item.createdAt.toISOString()}
                 className="text-sm text-muted tabular-nums"
               >
-                <span className="font-medium text-ink min-[900px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.time')}:{' '}
                 </span>
                 {formatOperationalDateTime(item.createdAt, locale)}
               </time>
               <span className="break-words text-base text-ink" dir="auto">
-                <span className="font-medium text-ink min-[900px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.actor')}:{' '}
                 </span>
                 {actorLabel}
               </span>
               <span className="text-base font-medium text-ink">
-                <span className="font-medium text-ink min-[900px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.action')}:{' '}
                 </span>
                 {actionLabel}
               </span>
               <span className="break-all text-sm text-muted">
-                <span className="font-medium text-ink min-[900px]:sr-only">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.target')}:{' '}
                 </span>
                 {targetText}
               </span>
-              <div className="flex min-w-0 flex-col gap-2 text-sm">
-                <span className="font-medium text-ink min-[900px]:sr-only">
+              <div className="flex min-w-0 flex-col gap-2 text-sm min-[1200px]:col-span-full">
+                <span className="font-medium text-ink">
                   {t('table.changes')}
                 </span>
                 <p className="break-words text-muted">

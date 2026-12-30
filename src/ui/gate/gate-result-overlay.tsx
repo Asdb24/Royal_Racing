@@ -23,7 +23,7 @@ function actionBtnClasses(kind: 'WRONG_DAY' | 'OTHER'): string {
   if (kind === 'WRONG_DAY') {
     return 'inline-flex min-h-[52px] w-full items-center justify-center rounded-[6px] border-2 border-ink bg-ink px-6 text-[1.125rem] font-semibold text-paper hover:bg-turf focus-visible:outline-ink';
   }
-  return 'inline-flex min-h-[52px] w-full items-center justify-center rounded-[6px] border-2 border-paper bg-paper px-6 text-[1.125rem] font-semibold text-ink hover:bg-mist focus-visible:outline-paper aria-disabled:cursor-wait aria-disabled:border-dashed aria-disabled:bg-mist';
+  return 'inline-flex min-h-[52px] w-full items-center justify-center rounded-[6px] border-2 border-paper bg-paper px-6 text-[1.125rem] font-semibold text-ink hover:bg-mist focus-visible:outline-paper aria-disabled:cursor-wait aria-disabled:border-dashed aria-disabled:border-ink aria-disabled:bg-mist';
 }
 
 function DetailRow({ label, value, valueLang }: { label: string; value: ReactNode; valueLang?: string }) {
@@ -196,7 +196,7 @@ export function GateResultOverlay({
       <div className="mx-auto flex w-full max-w-[520px] min-w-0 flex-col gap-5">
         <div className="flex items-center gap-4">
           <GateResultIcon kind={kind} />
-          <h2 id="gate-result-heading" ref={headingRef} tabIndex={-1} aria-describedby={mode === 'overlay' && summaryText ? 'gate-result-summary' : undefined} className="min-w-0 break-words text-[clamp(1.75rem,7vw,2.5rem)] font-bold leading-tight focus:outline-none">
+          <h2 id="gate-result-heading" ref={headingRef} tabIndex={-1} aria-describedby={mode === 'overlay' && summaryText ? 'gate-result-summary' : undefined} className="min-w-0 break-words text-[clamp(1.75rem,7vw,2.5rem)] font-bold leading-tight focus-visible:outline-[3px] focus-visible:outline-current">
             {getHeadingText(t, kind)}
           </h2>
         </div>

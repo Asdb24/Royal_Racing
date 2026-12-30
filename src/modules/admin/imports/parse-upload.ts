@@ -36,6 +36,8 @@ export interface ParsedUploadFailure {
   errors: ImporterIssue[];
 }
 
+export type ParseUploadResult = ParsedUploadSuccess | ParsedUploadFailure;
+
 function emptyLoadedData(): LoadedImportData {
   return {
     venues: null, seasonFiles: [], raceSeries: null, horses: null,

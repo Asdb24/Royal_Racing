@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { checkInTicketAction } from '@/app/[locale]/gate/_actions/check-in-actions';
 import { readBodyWithLimit } from '@/lib/read-body';
+import { checkSameOrigin } from '@/security/check-origin';
 import type { GateActionState } from '@/ui/gate';
 
 export const dynamic = 'force-dynamic';
@@ -12,15 +13,23 @@ const BEFORE_FIRST_SCAN: GateActionState = {
   nextScanId: '', lastSubmittedCode: '', lastScanId: '', seq: 0,
 };
 
-/** Compares the page's own address with the one this request was sent to, as seen in front of any proxy. */
+/**
+ * Compares Origin against SITE_URL when configured (never trusting unverified forwarded
+ * headers because Request does not expose the peer socket IP), falling back to request host + scheme.
+ */
 function isSameOrigin(request: Request): boolean {
-  const firstOf = (name: string) => request.headers.get(name)?.split(',')[0]?.trim() || null;
-  if (request.headers.get('sec-fetch-site') === 'cross-site') return false;
-  const host = firstOf('x-forwarded-host') ?? request.headers.get('host');
+  if (request.headers.get('sec-fetch-site')?.trim().toLowerCase() === 'cross-site') return false;
   try {
     const origin = new URL(request.headers.get('origin') ?? '');
-    const protocol = firstOf('x-forwarded-proto') ?? origin.protocol.replace(/:$/, '');
-    return host !== null && origin.origin !== 'null' && new URL(`${protocol}://${host}`).origin === origin.origin;
+    if (origin.origin === 'null' || (origin.protocol !== 'http:' && origin.protocol !== 'https:')) {
+      return false;
+    }
+    const siteUrl = process.env.SITE_URL?.trim();
+    if (siteUrl) return checkSameOrigin(request, siteUrl);
+    const host = request.headers.get('host')?.trim();
+    const protocol = new URL(request.url).protocol.replace(/:$/, '');
+    if (!host || (protocol !== 'http' && protocol !== 'https')) return false;
+    return new URL(`${protocol}://${host}`).origin === origin.origin;
   } catch {
     return false;
   }

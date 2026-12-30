@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { orders, raceDays, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
-import type { OutboxHandlers } from '@/modules/outbox';
+import { type OutboxHandlers } from '@/modules/outbox';
 import { handleDemoResetRequest, handleDemoResetStatusRequest } from '../demo-reset-response';
 import { handleJobsRequest } from '../jobs-response';
 
@@ -11,6 +11,21 @@ const noopHandlers: OutboxHandlers = {
   order_paid_mail: async () => {},
   late_refund_mail: async () => {},
   ticket_cancelled_mail: async () => {},
+  transfer_invite_mail: async () => {},
+  transfer_accepted_mail: async () => {},
+  transfer_recalled_mail: async () => {},
+  transfer_returned_mail: async () => {},
+  transfer_cancelled_mail: async () => {},
+  ballot_won_mail: async () => {},
+  ballot_lost_mail: async () => {},
+  ballot_expired_mail: async () => {},
+  dispatch_race_alerts: async () => {},
+  race_alert_mail: async () => {},
+  advance_waitlist: async () => {},
+  waitlist_offer_mail: async () => {},
+  waitlist_skipped_mail: async () => {},
+  waitlist_cancelled_mail: async () => {},
+  resale_sold_mail: async () => {},
   send_refund: async () => {},
   expire_payment: async () => {},
 };

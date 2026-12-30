@@ -18,6 +18,7 @@ const DISALLOWED_SECTIONS = [
   '/reset',
   '/demo',
   '/race-days',
+  '/alerts/unsubscribe',
 ] as const;
 
 export function buildRobotsConfig(siteUrl: string): MetadataRoute.Robots {

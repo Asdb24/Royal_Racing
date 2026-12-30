@@ -6,6 +6,7 @@ import type { HoldBarOrder } from '@/ui/seats/hold-bar';
 import { RaceDayBooking, type HoldActionResponse } from '@/ui/seats/race-day-booking';
 import type { StandSummary, TrackDiscipline, TrackSurface } from '@/ui/seats/types';
 import type { AvailabilityPayload, AvailabilitySeatDto, AvailabilityStandDto } from '@/ui/seats/use-availability-poll';
+import type { RaceDayWaitlistData } from '@/ui/waitlist/types';
 import { StandDiagram } from './stand-diagram';
 
 export interface StandCourseStageProps {
@@ -33,7 +34,11 @@ export interface StandCourseStageProps {
   initialHoldOrder?: HoldBarOrder | null;
   initialHoldServerTime?: string | null;
   viewerState: 'guest' | 'unverified' | 'verified';
+  viewerIsDemo?: boolean;
   canBook: boolean;
+  canWaitlist?: boolean;
+  waitlistData?: RaceDayWaitlistData | null;
+  ballotClaimMode?: boolean;
   showPrices: boolean;
   signInBasePath: string;
   verifyHref: string;
@@ -71,7 +76,11 @@ export function StandCourseStage(props: StandCourseStageProps) {
       initialHoldOrder={props.initialHoldOrder}
       initialHoldServerTime={props.initialHoldServerTime}
       viewerState={props.viewerState}
+      viewerIsDemo={props.viewerIsDemo}
       canBook={props.canBook}
+      canWaitlist={props.canWaitlist}
+      waitlistData={props.waitlistData}
+      ballotClaimMode={props.ballotClaimMode}
       showPrices={props.showPrices}
       signInBasePath={props.signInBasePath}
       verifyHref={props.verifyHref}

@@ -69,6 +69,11 @@
       "errorAlreadyUsed": "Vé này đã quét vào cổng.",
       "errorTooLate": "Đã quá hạn tự huỷ vé.",
       "errorRaceDayCancelled": "Ngày đua đã bị huỷ nên hệ thống tự hoàn 100%.",
+      "errorTicketTransferred": "Vé đã chuyển cho người nhận, bạn không thể huỷ.",
+      "errorTransferPending": "Vé đang có lời mời chờ nhận. Hãy rút lại trước khi huỷ vé.",
+      "errorTicketOnResale": "Hãy rút tin đăng trên Chợ vé trước khi huỷ vé.",
+      "errorLastTicketWithAddOns": "Không thể huỷ vé cuối khi đơn còn dịch vụ kèm đang hiệu lực.",
+      "errorBundleMustCancelWhole": "Vé này thuộc gói nhiều ngày. Hãy huỷ toàn bộ đơn gói vé thay vì huỷ lẻ từng vé.",
       "errorNotFound": "Không tìm thấy vé này."
     },
     "cancelPage": {

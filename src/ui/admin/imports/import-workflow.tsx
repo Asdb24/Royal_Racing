@@ -187,20 +187,17 @@ export function ImportWorkflow({ datasets, defaultSeason, readOnly = false }: {
                 type="text"
                 inputMode="numeric"
                 required={meta.requiresSeason}
+                disabled={readOnly}
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
                 aria-invalid={previewState.fieldErrors?.['import-season'] ? true : undefined}
                 aria-describedby={fieldDescribedBy('import-season', { hasHint: true, hasError: Boolean(previewState.fieldErrors?.['import-season']) })}
-                className={`${inputClasses(Boolean(previewState.fieldErrors?.['import-season']))} max-w-[12rem] text-base tabular-nums`}
+                className={`${inputClasses(Boolean(previewState.fieldErrors?.['import-season']))} max-w-[12rem] text-base tabular-nums disabled:cursor-not-allowed disabled:bg-mist disabled:text-muted`}
               />
             </Field>
           </div>
 
-          {readOnly ? (
-            <p className="rounded-[6px] border border-field bg-mist px-4 py-3 text-base text-ink">
-              {tShared('demoReadOnly')}
-            </p>
-          ) : (
+          {readOnly ? null : (
             <>
               <Field id="import-file" label={t('fileLabel')} hint={t('fileHint')} error={previewState.fieldErrors?.['import-file']} required>
                 <input

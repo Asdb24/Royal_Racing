@@ -5,15 +5,15 @@ import { useTranslations } from 'next-intl';
 import { INITIAL_EXTEND_HOLD_STATE } from '@/app/[locale]/checkout/[code]/action-types';
 import { extendHoldAction } from '@/app/[locale]/checkout/[code]/actions';
 import type { Locale } from '@/i18n/routing';
-import { viewerTimeZone } from '@/lib/dates';
-import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
-import { Button } from '@/ui/button';
+import { formatVenueAndViewerClock } from '@/lib/timezone-display';
+import { browserCountdownHost, startCountdownTicker } from '@/ui/countdown-ticker';
 import {
   anchorRenderedDeadline,
   computeRemainingSeconds,
   createClockAnchor,
   isUrgentCountdown,
 } from '@/ui/seats/countdown-clock';
+import { guardFormSubmit, SubmitButton } from '@/ui/submit-button';
 
 export interface HoldCountdownProps {
   orderId: number;
@@ -25,6 +25,7 @@ export interface HoldCountdownProps {
   maxExtensions: number;
   holdMinutes: number;
   timezone: string;
+  isResale?: boolean;
   onExpiredChange: (expired: boolean) => void;
 }
 
@@ -35,15 +36,16 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-function formatDeadlineTime(iso: string, timezone: string, locale: Locale) {
+export function formatHoldDeadline(
+  iso: string,
+  timezone: string,
+  locale: Locale,
+): { venueTime: string; viewerTime: string | null } {
   const date = new Date(iso);
-  const clock = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale === 'ja' ? 'ja-JP' : 'vi-VN', {
-    timeZone: timezone,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(date);
-  return { clock, withZone: `${clock} ${formatReadableTimeZoneAbbr(date, timezone, locale)}` };
+  if (Number.isNaN(date.getTime())) {
+    return { venueTime: '', viewerTime: null };
+  }
+  return formatVenueAndViewerClock(date, timezone, locale);
 }
 
 export function HoldCountdown({
@@ -56,9 +58,11 @@ export function HoldCountdown({
   maxExtensions,
   holdMinutes,
   timezone,
+  isResale = false,
   onExpiredChange,
 }: HoldCountdownProps) {
   const t = useTranslations('checkout');
+  const tResaleCheckout = useTranslations('resale.market.checkout');
   const [extState, extAction, extPending] = useActionState(
     extendHoldAction,
     INITIAL_EXTEND_HOLD_STATE,
@@ -75,12 +79,11 @@ export function HoldCountdown({
       performance.now(),
       Date.now(),
     );
-    const tick = () => {
-      setRemainingSeconds(computeRemainingSeconds(anchor, performance.now(), Date.now()));
-    };
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
+    return startCountdownTicker(
+      () => computeRemainingSeconds(anchor, performance.now(), Date.now()),
+      (secs) => setRemainingSeconds((prev) => (prev === secs ? prev : secs)),
+      browserCountdownHost(),
+    );
   }, [expiresAtIso, renderedAtIso]);
 
   const isExpired = remainingSeconds <= 0;
@@ -88,15 +91,12 @@ export function HoldCountdown({
 
   const isUrgent = isUrgentCountdown(remainingSeconds);
   const remainingExtensions = Math.max(0, maxExtensions - extensionsUsed);
-  const atVenue = formatDeadlineTime(expiresAtIso, timezone, locale);
-  const atHome = formatDeadlineTime(expiresAtIso, viewerTimeZone(locale), locale);
+  const deadline = formatHoldDeadline(expiresAtIso, timezone, locale);
 
   return (
     <div
-      className={`rounded-[6px] border p-4 ${
-        isExpired || isUrgent
-          ? 'border-2 border-finish bg-surface'
-          : 'border-ink bg-surface'
+      className={`rounded-[6px] border-2 bg-surface p-4 ${
+        isExpired || isUrgent ? 'border-finish' : 'border-ink'
       }`}
     >
       <p className="text-sm font-medium text-muted">{t('holdHeading')}</p>
@@ -109,13 +109,44 @@ export function HoldCountdown({
         {isExpired ? t('holdExpired') : formatClock(remainingSeconds)}
       </p>
       <p className="mt-1 text-sm text-muted">
-        {t('holdUntil', { time: atVenue.withZone })}
-        {atHome.clock === atVenue.clock ? null : ` · ${t('viewerTimeLabel', { time: atHome.withZone })}`}
+        {t('holdUntil', { time: deadline.venueTime })}
+        {deadline.viewerTime
+          ? ` · ${t('viewerTimeLabel', { time: deadline.viewerTime })}`
+          : null}
       </p>
 
-      <div role="status">
+      {isExpired ? null : (
+        <div className="mt-3">
+          {remainingExtensions > 0 ? (
+            <form action={extAction} onSubmit={guardFormSubmit(extPending)} className="space-y-1.5">
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="orderId" value={String(orderId)} />
+              <input type="hidden" name="orderCode" value={orderCode} />
+              <SubmitButton
+                variant="quiet"
+                pending={extPending}
+                pendingLabel={t('extendHoldPending')}
+                className="w-full"
+              >
+                {t('extendHoldMinutes', { minutes: holdMinutes })}
+              </SubmitButton>
+              <p className="text-sm text-muted">
+                {t('extendHoldRemaining', { count: remainingExtensions })}
+              </p>
+            </form>
+          ) : (
+            <p className="text-sm text-muted">
+              {isResale ? tResaleCheckout('noExtendHoldNote') : t('extendHoldMax')}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div role="status" className="min-h-[1.5rem]">
         {isUrgent ? (
-          <p className="mt-2 text-sm font-medium text-finish">{t('holdExpiringSoon')}</p>
+          <p className="mt-2 text-sm font-medium text-finish">
+            {isResale ? tResaleCheckout('holdExpiringSoonNoExtend') : t('holdExpiringSoon')}
+          </p>
         ) : null}
         {extState.message && extState.status !== 'error' ? (
           <p className="mt-2 text-sm font-medium text-ink">{extState.message}</p>
@@ -126,31 +157,6 @@ export function HoldCountdown({
           <p className="mt-2 text-sm font-medium text-finish">{extState.message}</p>
         ) : null}
       </div>
-
-      {isExpired ? null : (
-        <div className="mt-3">
-          {remainingExtensions > 0 ? (
-            <form action={extAction} className="space-y-1.5">
-              <input type="hidden" name="locale" value={locale} />
-              <input type="hidden" name="orderId" value={String(orderId)} />
-              <input type="hidden" name="orderCode" value={orderCode} />
-              <Button
-                type="submit"
-                variant="quiet"
-                disabled={extPending}
-                className="w-full"
-              >
-                {extPending ? t('extendHoldPending') : t('extendHoldMinutes', { minutes: holdMinutes })}
-              </Button>
-              <p className="text-sm text-muted">
-                {t('extendHoldRemaining', { count: remainingExtensions })}
-              </p>
-            </form>
-          ) : (
-            <p className="text-sm text-muted">{t('extendHoldMax')}</p>
-          )}
-        </div>
-      )}
     </div>
   );
 }

@@ -268,7 +268,7 @@ describe('P3: NEW-4 UTC/DateStyle digest and race_days.version increment on canc
     const [ord] = await db.insert(orders).values({
       code: 'RR23456789', userId: admin.id, raceDayId: day2!.id, status: 'paid', currency: 'JPY', totalMinor: 1000, locale: 'en', expiresAt: new Date('2029-05-20T00:00:00Z'),
     }).returning();
-    const [oi] = await db.insert(orderItems).values({ orderId: ord!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 1000, currency: 'JPY' }).returning();
+    const [oi] = await db.insert(orderItems).values({ orderId: ord!.id, raceDayId: day2!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 1000, currency: 'JPY' }).returning();
     await db.insert(tickets).values({ code: 'T23456789ABC', orderId: ord!.id, orderItemId: oi!.id, raceDayId: day2!.id, seatId: seat!.id, holderId: admin.id, status: 'valid' });
     await db.update(raceDays).set({ status: 'on_sale' }).where(eq(raceDays.id, day2!.id));
     await reconcileDepartedRaceDays(db, new Set([day2!.id]), { nowIso: '2026-12-01T00:00:00Z' });

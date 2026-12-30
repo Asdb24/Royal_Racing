@@ -28,10 +28,11 @@ export async function expectNoSidewaysScroll(page: Page, label: string): Promise
   expect(fits, `no horizontal overflow on ${label}`).toBe(true);
 }
 
-/** Text of at least 16px, and links, buttons and fields of at least 44 by 44px. */
-export async function expectReadableAndTappable(page: Page, label: string): Promise<void> {
-  const tooSmall = await page.evaluate(({ minFont, minTarget }) => {
-    const main = document.querySelector('main')!;
+/** Text of at least 16px, and links, buttons and fields of at least 44 by 44px, inside `within`. */
+export async function expectReadableAndTappable(page: Page, label: string, within = 'main'): Promise<void> {
+  await expect(page.locator(within).first(), `${within} on ${label}`).toBeVisible();
+  const tooSmall = await page.evaluate(({ minFont, minTarget, root }) => {
+    const main = document.querySelector(root)!;
     const isShown = (el: Element) => {
       const { width, height } = el.getBoundingClientRect();
       return width > 1 && height > 1 && el.checkVisibility({ visibilityProperty: true }) && !el.closest('.sr-only');
@@ -53,7 +54,7 @@ export async function expectReadableAndTappable(page: Page, label: string): Prom
       return Math.min(width, height) < minTarget - 0.1 ? [`${name}: ${width.toFixed(1)} x ${height.toFixed(1)}`] : [];
     });
     return { texts, targets };
-  }, { minFont: MIN_FONT_PX, minTarget: MIN_TARGET_PX });
+  }, { minFont: MIN_FONT_PX, minTarget: MIN_TARGET_PX, root: within });
   expect(tooSmall.texts, `text of at least ${MIN_FONT_PX}px on ${label}`).toEqual([]);
   expect(tooSmall.targets, `targets of at least ${MIN_TARGET_PX}px on ${label}`).toEqual([]);
 }

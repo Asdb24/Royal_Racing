@@ -75,6 +75,7 @@
       "ADD_ON_SOLD_OUT": "Một dịch vụ bạn chọn không còn đủ suất. Hãy giảm số lượng hoặc bỏ chọn rồi thử lại.",
       "GATEWAY_UNAVAILABLE": "Cách thanh toán này tạm thời chưa dùng được. Hãy chọn cách khác hoặc thử lại sau ít phút.",
       "INVALID_BILLING": "Hãy kiểm tra lại thông tin hoá đơn. Tên công ty tối đa 200 ký tự, địa chỉ 400, mã số thuế 64.",
+      "INVALID_SELECTION": "Không thể thêm dịch vụ kèm cho đơn vé Chợ vé.",
       "TOO_MANY_REQUESTS": "Bạn đã bấm thanh toán quá nhiều lần trong một phút. Chờ một lát rồi thử lại.",
       "INVALID_INPUT": "Số lượng hoặc thông tin vừa nhập chưa hợp lệ. Hãy kiểm tra lại.",
       "EXTEND_FAILED": "Không gia hạn được. Có thể đơn đã hết giờ hoặc đã dùng hết lượt gia hạn.",

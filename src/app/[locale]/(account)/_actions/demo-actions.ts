@@ -93,6 +93,7 @@ export async function demoSignInAction(
     siteUrl: config.SITE_URL,
     clientIp,
     userAgent: incoming.get('user-agent'),
+    replacingDemoUserId: currentViewer?.isDemo ? currentViewer.id : null,
   });
 
   if (!result.ok) {
@@ -103,7 +104,7 @@ export async function demoSignInAction(
     };
   }
 
-  if (currentViewer) await endPreviousSession();
+  if (currentViewer && !currentViewer.isDemo) await endPreviousSession();
 
   const cookieStore = await cookies();
   cookieStore.set(result.value.cookieName, result.value.rawSignedCookieValue, {

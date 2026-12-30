@@ -4,6 +4,8 @@ import type { Locale } from '@/i18n/routing';
 import { formatRaceDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { splitTax } from '@/modules/invoicing';
+import { OrderBundleAddOnDay, OrderBundleCancelAction, OrderBundleSummaryRow } from '@/ui/packages/order-bundle-helpers';
+import { OrderResaleSummaryRow } from '@/ui/resale/market-order-helpers';
 import { OrderDocuments } from './order-documents';
 import { OrderStatusBanner } from './order-status-banner';
 import { OrderTicketReveal } from './order-ticket-reveal';
@@ -13,6 +15,10 @@ export interface OrderStatusViewProps {
   locale: Locale;
   returning: boolean;
   fromDeclined: boolean;
+  viewerIsDemo?: boolean;
+  viewerEmailVerified?: boolean;
+  initialTransferBanner?: string;
+  initialTransferKey?: string;
 }
 
 function formatTaxPercent(rateBps: number): string {
@@ -27,6 +33,10 @@ export function OrderStatusView({
   locale,
   returning,
   fromDeclined,
+  viewerIsDemo = false,
+  viewerEmailVerified = true,
+  initialTransferBanner,
+  initialTransferKey,
 }: OrderStatusViewProps) {
   const t = useTranslations('orders');
   const { order } = data;
@@ -75,6 +85,8 @@ export function OrderStatusView({
             <dd className="text-base font-medium text-ink">{venueTitle}</dd>
           </div>
         </dl>
+        <OrderBundleSummaryRow order={order} locale={locale} />
+        <OrderResaleSummaryRow order={order} locale={locale} />
 
         {order.addOns.length > 0 ? (
           <div className="mt-5 border-t border-rule pt-4">
@@ -90,6 +102,7 @@ export function OrderStatusView({
                   >
                     <span className="min-w-0 text-ink">
                       {name} × {ao.quantity}
+                      <OrderBundleAddOnDay isBundle={order.packageId != null} onDate={ao.onDate} locale={locale} />
                       {ao.cancelledAt ? ` (${t('addOnCancelled')})` : ''}
                     </span>
                     <span className="whitespace-nowrap text-right tabular-nums text-ink">
@@ -117,12 +130,17 @@ export function OrderStatusView({
             rate: formatTaxPercent(order.taxRateBps),
           })}
         </p>
+        <OrderBundleCancelAction order={order} />
       </section>
 
       <OrderTicketReveal
         data={data}
         locale={locale}
         shouldAnimateOnArrival={returning && order.status === 'paid'}
+        viewerIsDemo={viewerIsDemo}
+        viewerEmailVerified={viewerEmailVerified}
+        initialTransferBanner={initialTransferBanner}
+        initialTransferKey={initialTransferKey}
       />
 
       <OrderDocuments

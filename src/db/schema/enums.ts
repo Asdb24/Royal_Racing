@@ -56,7 +56,7 @@ export const orderStatusEnum = pgEnum('order_status', [
   'partially_refunded',
   'refunded',
 ]);
-export const seatClaimStateEnum = pgEnum('seat_claim_state', ['held', 'sold']);
+export const seatClaimStateEnum = pgEnum('seat_claim_state', ['held', 'sold', 'waitlist_held']);
 export const paymentGatewayEnum = pgEnum('payment_gateway', ['stripe', 'simulator']);
 export const paymentStatusEnum = pgEnum('payment_status', [
   'open',
@@ -70,6 +70,7 @@ export const refundReasonEnum = pgEnum('refund_reason', [
   'race_day_cancelled',
   'late_payment',
   'amount_mismatch',
+  'resale',
 ]);
 export const refundStatusEnum = pgEnum('refund_status', [
   'queued',
@@ -86,10 +87,72 @@ export const outboxKindEnum = pgEnum('outbox_kind', [
   'ticket_cancelled_mail',
   'send_refund',
   'expire_payment',
+  'transfer_invite_mail',
+  'transfer_accepted_mail',
+  'transfer_recalled_mail',
+  'transfer_returned_mail',
+  'transfer_cancelled_mail',
+  'advance_waitlist',
+  'waitlist_offer_mail',
+  'waitlist_skipped_mail',
+  'waitlist_cancelled_mail',
+  'ballot_won_mail',
+  'ballot_lost_mail',
+  'ballot_expired_mail',
+  'resale_sold_mail',
+  'dispatch_race_alerts',
+  'race_alert_mail',
 ]);
 export const checkInResultEnum = pgEnum('check_in_result', [
   'admitted',
   'already_used',
   'wrong_day',
   'invalid',
+]);
+export const ticketTransferStatusEnum = pgEnum('ticket_transfer_status', [
+  'pending',
+  'accepted',
+  'recalled',
+  'declined',
+  'expired',
+  'returned',
+  'cancelled_by_system',
+]);
+export const waitlistStatusEnum = pgEnum('waitlist_status', [
+  'waiting',
+  'offered',
+  'claimed',
+  'expired',
+  'cancelled',
+  'skipped_limit',
+]);
+export const lotteryStatusEnum = pgEnum('lottery_status', [
+  'scheduled',
+  'open',
+  'claim_window',
+  'completed',
+  'cancelled',
+]);
+export const lotteryEntryStatusEnum = pgEnum('lottery_entry_status', [
+  'submitted',
+  'withdrawn',
+  'won',
+  'lost',
+  'claimed',
+  'expired',
+  'cancelled',
+]);
+export const resaleListingStatusEnum = pgEnum('resale_listing_status', [
+  'listed',
+  'held',
+  'sold',
+  'withdrawn',
+  'expired',
+  'cancelled_by_system',
+]);
+export const packageStatusEnum = pgEnum('package_status', [
+  'draft',
+  'on_sale',
+  'closed',
+  'cancelled',
 ]);

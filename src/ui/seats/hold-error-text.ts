@@ -26,6 +26,20 @@ export function mapHoldErrorText(
       return b.companionError;
     case 'SALES_CLOSED':
       return b.salesClosedError;
+    case 'BALLOT_ONLY':
+      return b.ballotOnlyError;
+    case 'BALLOT_ENTRY_INVALID':
+      return b.ballotEntryInvalidError;
+    case 'BALLOT_WINDOW_EXPIRED':
+      return b.ballotWindowExpiredError;
+    case 'BALLOT_WRONG_STAND':
+      return b.ballotWrongStandError;
+    case 'BALLOT_QUANTITY_EXCEEDED':
+      return b.ballotQuantityExceededError;
+    case 'BALLOT_ALREADY_CLAIMED':
+      return b.ballotAlreadyClaimedError;
+    case 'WAITLIST_ACTIVE':
+      return b.waitlistActiveError;
     case 'SOLD_OUT':
       return b.soldOutError;
     case 'TOO_MANY_REQUESTS':

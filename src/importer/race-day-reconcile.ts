@@ -1,6 +1,8 @@
-import { eq, inArray, sql } from 'drizzle-orm';
-import type { Db } from '@/db/client';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
+import { queryRows, type Db } from '@/db/client';
 import { raceDayAddOns, raceDays, races, venues } from '@/db/schema';
+import { enqueueRaceAlertFanout } from '@/modules/alerts';
+import { truncatePendingHoldsForRaceDays } from '@/modules/booking';
 import { resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
 import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
 import { isRaceDayLocked, type RaceDayStatus } from './race-day-lock';
@@ -14,6 +16,7 @@ interface DepartedDayRow {
   timeEstimated: boolean;
   dateStatus: 'confirmed' | 'tentative';
   status: RaceDayStatus;
+  version: number;
   country: 'US' | 'JP';
   timezone: string;
 }
@@ -41,12 +44,15 @@ async function loadDepartedDays(tx: Db, ids: readonly number[]): Promise<Departe
         timeEstimated: raceDays.timeEstimated,
         dateStatus: raceDays.dateStatus,
         status: raceDays.status,
+        version: raceDays.version,
         country: venues.country,
         timezone: venues.timezone,
       })
       .from(raceDays)
       .innerJoin(venues, eq(raceDays.venueId, venues.id))
-      .where(inArray(raceDays.id, batch));
+      .where(inArray(raceDays.id, batch))
+      .orderBy(asc(raceDays.id))
+      .for('update');
     days.push(...rows);
   }
   return days;
@@ -87,11 +93,18 @@ async function updateOccupiedDay(
   day: DepartedDayRow,
   agg: RemainingAgg,
   locked: boolean,
+  shortenedIds: number[],
 ): Promise<void> {
   const nextDateStatus = resolveRaceDayDateStatus(agg.dateStatuses);
+  const canAlert = day.status !== 'finished' && day.status !== 'cancelled';
   if (locked || !day.timeEstimated) {
     if (day.dateStatus !== nextDateStatus) {
-      await tx.update(raceDays).set({ dateStatus: nextDateStatus }).where(eq(raceDays.id, day.id));
+      const confirms = canAlert && day.dateStatus === 'tentative' && nextDateStatus === 'confirmed';
+      const nextVersion = confirms ? day.version + 1 : day.version;
+      await tx.update(raceDays).set({ dateStatus: nextDateStatus, version: nextVersion }).where(eq(raceDays.id, day.id));
+      if (confirms) {
+        await enqueueRaceAlertFanout(tx, { event: 'date_confirmed', raceDayId: day.id, version: nextVersion, changes: { oldDateStatus: 'tentative', newDateStatus: 'confirmed' } });
+      }
     }
     return;
   }
@@ -102,14 +115,33 @@ async function updateOccupiedDay(
       ? defaultExpr
       : sql`LEAST(${defaultExpr}, ${agg.earliestStartsAt.toISOString()}::timestamptz)`;
 
-  await tx.execute(sql`
-    UPDATE race_days
-    SET date_status = ${nextDateStatus}::date_status,
-        first_race_at = ${firstRaceAtExpr}
-    WHERE id = ${day.id}::int
-      AND (date_status IS DISTINCT FROM ${nextDateStatus}::date_status
-           OR first_race_at IS DISTINCT FROM ${firstRaceAtExpr})
-  `);
+  const [updated] = await queryRows<{ first_race_at: Date | string; version: number }>(
+    tx,
+    sql`
+      UPDATE race_days
+      SET date_status = ${nextDateStatus}::date_status,
+          first_race_at = ${firstRaceAtExpr},
+          version = CASE
+            WHEN status NOT IN ('finished', 'cancelled')
+              AND ((date_status = 'tentative' AND ${nextDateStatus}::date_status = 'confirmed')
+                   OR first_race_at IS DISTINCT FROM ${firstRaceAtExpr})
+            THEN version + 1 ELSE version END
+      WHERE id = ${day.id}::int
+        AND (date_status IS DISTINCT FROM ${nextDateStatus}::date_status
+             OR first_race_at IS DISTINCT FROM ${firstRaceAtExpr})
+      RETURNING first_race_at, version
+    `,
+  );
+  if (!updated || !canAlert) return;
+  const nextAt = new Date(updated.first_race_at);
+  const nextVersion = Number(updated.version);
+  if (day.dateStatus === 'tentative' && nextDateStatus === 'confirmed') {
+    await enqueueRaceAlertFanout(tx, { event: 'date_confirmed', raceDayId: day.id, version: nextVersion, changes: { oldDateStatus: 'tentative', newDateStatus: 'confirmed' } });
+  }
+  if (nextAt.getTime() !== day.firstRaceAt.getTime()) {
+    if (nextAt.getTime() < day.firstRaceAt.getTime()) shortenedIds.push(day.id);
+    await enqueueRaceAlertFanout(tx, { event: 'time_changed', raceDayId: day.id, version: nextVersion, changes: { oldFirstRaceAt: day.firstRaceAt.toISOString(), newFirstRaceAt: nextAt.toISOString() } });
+  }
 }
 
 async function reconcileEmptyDays(tx: Db, emptyIds: readonly number[]): Promise<void> {
@@ -146,6 +178,7 @@ export async function reconcileDepartedRaceDays(
 
   const remainingByDay = await loadRemainingAggByDay(tx, ids);
   const emptyIds: number[] = [];
+  const shortenedIds: number[] = [];
 
   for (const day of days) {
     const locked = isRaceDayLocked({
@@ -160,8 +193,11 @@ export async function reconcileDepartedRaceDays(
       if (!locked) emptyIds.push(day.id);
       continue;
     }
-    await updateOccupiedDay(tx, day, agg, locked);
+    await updateOccupiedDay(tx, day, agg, locked, shortenedIds);
   }
 
+  if (shortenedIds.length > 0) {
+    await truncatePendingHoldsForRaceDays(tx, shortenedIds);
+  }
   await reconcileEmptyDays(tx, emptyIds);
 }

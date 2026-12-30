@@ -106,9 +106,10 @@ describe('gate-helpers', () => {
     expect(formatGateTime(summer, 'en', 'Invalid/Timezone', viewerTpl('en'))).toBe(summer.toISOString());
   });
 
-  it('repeats an unanswered scan only for the same ticket', () => {
+  it('repeats an unanswered scan only for the same ticket regardless of case', () => {
     const unanswered = { code: 'RR-ONE', scanId: 'scan-1' };
     expect(pickScanId(' RR-ONE ', 'scan-2', unanswered)).toBe('scan-1');
+    expect(pickScanId('rr-one', 'scan-2', unanswered)).toBe('scan-1');
     expect(pickScanId('RR-TWO', 'scan-2', unanswered)).toBe('scan-2');
     expect(pickScanId('RR-ONE', 'scan-2', null)).toBe('scan-2');
   });
@@ -198,6 +199,19 @@ it('GateShiftHeader renders ProperName in h1 and disables toggles when togglesDi
   expect(html).toContain('lang="ja"');
   expect(html).toContain('東京競馬場');
   expect(html.match(/<button[^>]*disabled=""/g)?.length).toBe(2);
+  expect(html).not.toContain('disabled:opacity-60');
+  expect(html).toContain('disabled:bg-mist');
+  expect(html).toContain('disabled:text-muted');
+});
+
+it('GateResultOverlay heading keeps focus-visible outline instead of focus:outline-none (C-26)', async () => {
+  const html = await renderGate('en', createElement(GateResultOverlay, {
+    outcome: { status: 'ADMITTED', ticket: SAMPLE_TICKET, gate: 'Gate A', checkedInAt: new Date('2027-05-30T06:40:25Z'), deduplicated: false },
+    authError: null, networkError: null, gateName: 'Gate A', venueTimezone: 'Asia/Tokyo',
+    mode: 'overlay', resetHref: '/gate', retrying: false, onDismiss: () => undefined, onRetry: () => undefined,
+  }));
+  expect(html).not.toContain('focus:outline-none');
+  expect(html).toContain('focus-visible:outline');
 });
 
 it('gate.json keeps en/ja/vi parity, removes unused keys, bans dashes/jargon, and aligns terms', () => {

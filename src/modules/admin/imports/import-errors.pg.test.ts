@@ -103,7 +103,7 @@ describe('structured move and venue transition errors', () => {
       currency: 'JPY', totalMinor: 4000, locale: 'en', expiresAt: new Date('2028-05-28T00:00:00Z'),
     }).returning();
     const [oi] = await db.insert(orderItems).values({
-      orderId: ord!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
+      orderId: ord!.id, raceDayId: day!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
     }).returning();
     await db.insert(seatClaims).values({ raceDayId: day!.id, seatId: seat!.id, userId: 'u-err-buy', orderId: ord!.id, state: 'sold', expiresAt: null });
     await db.insert(tickets).values({

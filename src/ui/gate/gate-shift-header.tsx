@@ -62,7 +62,7 @@ export function GateShiftHeader({
             disabled={togglesDisabled}
             aria-pressed={soundOn}
             onClick={onToggleSound}
-            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted ${
               soundOn ? 'border-ink bg-ink text-paper' : 'border-ink bg-paper text-ink'
             }`}
           >
@@ -73,7 +73,7 @@ export function GateShiftHeader({
             disabled={togglesDisabled}
             aria-pressed={vibrateOn}
             onClick={onToggleVibrate}
-            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`min-h-[44px] rounded-[6px] border px-3 text-base font-medium disabled:cursor-not-allowed disabled:border-field disabled:bg-mist disabled:text-muted ${
               vibrateOn ? 'border-ink bg-ink text-paper' : 'border-ink bg-paper text-ink'
             }`}
           >

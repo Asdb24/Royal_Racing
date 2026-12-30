@@ -1,6 +1,6 @@
 import { sql, type SQL } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { maskEmailForDemoAdmin } from '@/modules/demo';
+import { maskEmailForDemoAdmin, maskTextForDemoAdmin } from '@/modules/demo';
 import { escapeLikePattern } from '@/modules/race-days';
 import type { Result, Viewer } from '@/modules/identity';
 import { requireActor } from '@/modules/access';
@@ -33,13 +33,16 @@ function buildSearchCondition(q: string, actorIsDemo: boolean): SQL {
     return sql`o.code = ${q.toUpperCase()}`;
   }
   const pattern = `%${escapeLikePattern(q)}%`;
-  const emailMatch = actorIsDemo
-    ? sql`(u2.is_demo = true AND u2.email ILIKE ${pattern} ESCAPE '\\')`
-    : sql`u2.email ILIKE ${pattern} ESCAPE '\\'`;
   if (q.includes('@')) {
+    const emailMatch = actorIsDemo
+      ? sql`(u2.is_demo = true AND u2.email ILIKE ${pattern} ESCAPE '\\')`
+      : sql`u2.email ILIKE ${pattern} ESCAPE '\\'`;
     return sql`o.user_id IN (SELECT u2.id FROM users u2 WHERE ${emailMatch})`;
   }
-  return sql`(o.code ILIKE ${pattern} ESCAPE '\\' OR o.user_id IN (SELECT u2.id FROM users u2 WHERE ${emailMatch} OR u2.name ILIKE ${pattern} ESCAPE '\\'))`;
+  const userMatch = actorIsDemo
+    ? sql`(u2.is_demo = true AND (u2.email ILIKE ${pattern} ESCAPE '\\' OR u2.name ILIKE ${pattern} ESCAPE '\\'))`
+    : sql`(u2.email ILIKE ${pattern} ESCAPE '\\' OR u2.name ILIKE ${pattern} ESCAPE '\\')`;
+  return sql`(o.code ILIKE ${pattern} ESCAPE '\\' OR o.user_id IN (SELECT u2.id FROM users u2 WHERE ${userMatch}))`;
 }
 
 function buildWhereSql(filter: AdminOrderFilter, actorIsDemo: boolean): SQL {
@@ -65,10 +68,13 @@ function buildWhereSql(filter: AdminOrderFilter, actorIsDemo: boolean): SQL {
 interface RawOrderPageRow {
   id: number;
   code: string;
+  package_id: number | null;
+  day_count: number;
   status: OrderStatus;
   currency: Currency;
   total_minor: number;
   created_at: Date | string;
+  is_demo: boolean;
   buyer_name: string | null;
   buyer_email: string | null;
   buyer_is_demo: boolean | null;
@@ -85,12 +91,14 @@ function mapOrderRow(row: RawOrderPageRow, actorIsDemo: boolean): AdminOrderSumm
   return {
     id: Number(row.id),
     code: row.code,
+    packageId: row.package_id === null ? null : Number(row.package_id),
+    dayCount: Number(row.day_count),
     status: row.status,
     currency: row.currency,
     totalMinor: Number(row.total_minor),
     createdAt: new Date(row.created_at),
-    buyerName: row.buyer_name,
-    buyerEmail: maskEmailForDemoAdmin(row.buyer_email, Boolean(row.buyer_is_demo), actorIsDemo),
+    buyerName: maskTextForDemoAdmin(row.buyer_name, Boolean(row.buyer_is_demo) && Boolean(row.is_demo), actorIsDemo),
+    buyerEmail: maskEmailForDemoAdmin(row.buyer_email, Boolean(row.buyer_is_demo) && Boolean(row.is_demo), actorIsDemo),
     raceDayId: Number(row.race_day_id),
     raceDaySlug: row.race_day_slug,
     onDate: row.on_date,
@@ -111,11 +119,17 @@ async function fetchOrderPage(
     db,
     sql`
       WITH page_orders AS (
-        SELECT o.id, o.code, o.user_id, o.race_day_id, o.status, o.currency, o.total_minor, o.created_at
+        SELECT o.id, o.code, o.package_id, o.user_id, o.race_day_id, o.status, o.currency, o.total_minor, o.created_at, o.is_demo
         FROM orders o
         WHERE ${whereSql}
         ORDER BY o.created_at DESC, o.id DESC
         LIMIT ${ORDERS_PAGE_SIZE} OFFSET ${offset}
+      ),
+      day_agg AS (
+        SELECT oi.order_id, count(DISTINCT oi.race_day_id)::int AS day_count
+        FROM order_items oi
+        WHERE oi.order_id IN (SELECT id FROM page_orders)
+        GROUP BY oi.order_id
       ),
       ticket_agg AS (
         SELECT t.order_id, count(*)::int AS ticket_count
@@ -130,13 +144,15 @@ async function fetchOrderPage(
         GROUP BY r.order_id
       )
       SELECT
-        po.id, po.code, po.status, po.currency, po.total_minor, po.created_at,
+        po.id, po.code, po.package_id, coalesce(da.day_count, 1)::int AS day_count,
+        po.status, po.currency, po.total_minor, po.created_at, po.is_demo,
         u.name AS buyer_name, u.email AS buyer_email, u.is_demo AS buyer_is_demo,
         rd.id AS race_day_id, rd.slug AS race_day_slug, rd.on_date::text AS on_date,
         v.name_en AS venue_name_en, v.name_ja AS venue_name_ja,
         coalesce(ta.ticket_count, 0)::int AS ticket_count,
         coalesce(ra.refund_count, 0)::int AS refund_count
       FROM page_orders po
+      LEFT JOIN day_agg da ON da.order_id = po.id
       LEFT JOIN users u ON u.id = po.user_id
       JOIN race_days rd ON rd.id = po.race_day_id
       JOIN venues v ON v.id = rd.venue_id

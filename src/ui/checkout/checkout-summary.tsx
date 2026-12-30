@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import type { CheckoutPageData } from '@/app/[locale]/checkout/[code]/checkout-data';
 import type { Locale } from '@/i18n/routing';
 import { formatMoney } from '@/lib/money';
+import { CheckoutBundlePolicyNote } from '@/ui/packages/checkout-bundle-helpers';
+import { CheckoutResalePolicyNote } from '@/ui/resale/market-checkout-helpers';
 import { HoldCountdown } from './hold-countdown';
 
 function includedTaxMinor(totalMinor: number, rateBps: number): number {
@@ -47,6 +49,7 @@ export function CheckoutSummary({
   onExpiredChange,
 }: CheckoutSummaryProps) {
   const t = useTranslations('checkout');
+  const isResale = data.order.resaleListingId != null;
   const taxMinor = includedTaxMinor(totalMinor, data.order.taxRateBps);
   const policy = data.refundPolicy;
   const fullLabel = formatWindow(policy.fullBeforeHours, t);
@@ -68,6 +71,7 @@ export function CheckoutSummary({
         maxExtensions={data.maxExtensions}
         holdMinutes={data.holdMinutes}
         timezone={data.order.raceDay.venueTimezone}
+        isResale={isResale}
         onExpiredChange={onExpiredChange}
       />
 
@@ -128,7 +132,12 @@ export function CheckoutSummary({
             </li>
             <li>{t('refundPolicyNone', { hours: partialLabel })}</li>
           </ul>
-          <p className="mt-2 text-sm text-muted">{t('policyNote')}</p>
+          {isResale ? (
+            <CheckoutResalePolicyNote isResale />
+          ) : (
+            <p className="mt-2 text-sm text-muted">{t('policyNote')}</p>
+          )}
+          <CheckoutBundlePolicyNote isBundle={data.order.packageId != null} />
         </div>
       </div>
     </aside>

@@ -1,0 +1,42 @@
+@keyframes rr-transfer-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dialogPanel[open] {
+  animation: rr-transfer-panel-in var(--motion-fast) var(--ease-rail) 1 both;
+}
+
+.dialogPanel::backdrop {
+  background-color: color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+.statusPanel {
+  animation: rr-transfer-panel-in var(--motion-fast) var(--ease-rail) 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogPanel[open],
+  .statusPanel {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+:global(html[data-motion='off']) .dialogPanel[open],
+:global(html[data-motion='off']) .statusPanel {
+  animation: none !important;
+  transform: none !important;
+}
+
+@media (forced-colors: active) {
+  .dialogPanel {
+    border-color: CanvasText;
+  }
+}

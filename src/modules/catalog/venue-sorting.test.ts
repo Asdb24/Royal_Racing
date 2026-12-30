@@ -186,6 +186,7 @@ describe('enriched upcoming race days in getVenue (item 2)', () => {
     expect(first.onDate).toBe('2027-05-01');
     expect(first.raceCount).toBe(3);
     expect(first.headlineRace).toEqual({
+      seriesId: expect.any(Number),
       nameEn: 'Epsilon Crown',
       nameJa: 'イプシロン冠',
       grade: 'G1',

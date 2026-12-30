@@ -1,5 +1,5 @@
 import type { Viewer } from '@/modules/identity';
-import { REDACTED_EMAIL } from './types';
+import { REDACTED_EMAIL, REDACTED_VALUE } from './types';
 
 export type DemoActionRule = 'allow' | 'deny' | 'demo_only';
 
@@ -13,11 +13,19 @@ export const ADMIN_DEMO_POLICY = {
   cancelRaceDayAction: 'demo_only',
   retryFailedRefundAction: 'demo_only',
   retryDeadJobAction: 'demo_only',
-  changeRaceDayStatusAction: 'allow',
-  updateStandPricesAction: 'allow',
-  toggleRaceDayGateAction: 'allow',
+  changeRaceDayStatusAction: 'demo_only',
+  updateStandPricesAction: 'demo_only',
+  toggleRaceDayGateAction: 'demo_only',
   saveSettingsAction: 'allow',
-  // The nightly reset does not bring racecourses, horses or jockeys back, so visitors may only read them.
+  createLotteryAction: 'deny',
+  drawLotteryAction: 'demo_only',
+  createPackageAction: 'allow',
+  updatePackageAction: 'demo_only',
+  setPackageDaysAction: 'demo_only',
+  changePackageStatusAction: 'demo_only',
+  cancelAdminResaleListingAction: 'demo_only',
+  // The nightly reset does not bring race times, racecourses, horses or jockeys back, so visitors may only read them.
+  updateRaceDayScheduleAction: 'deny',
   createVenueAction: 'deny',
   updateVenueAction: 'deny',
   createVenueEventAction: 'deny',
@@ -56,4 +64,14 @@ export function maskEmailForDemoAdmin(
   if (email === null) return null;
   if (actorIsDemo && !targetIsDemo) return REDACTED_EMAIL;
   return email;
+}
+
+export function maskTextForDemoAdmin(
+  value: string | null,
+  targetIsDemo: boolean,
+  actorIsDemo: boolean,
+): string | null {
+  if (value === null) return null;
+  if (actorIsDemo && !targetIsDemo) return REDACTED_VALUE;
+  return value;
 }

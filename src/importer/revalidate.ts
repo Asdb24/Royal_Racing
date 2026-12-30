@@ -1,11 +1,18 @@
 import { readRevalidateSecret } from '@/env';
 import { resolveImportCacheTags, type ContentCacheTag } from '@/lib/cache-tags';
+import type { FileImportReport } from './types';
 
 export type RevalidationResult =
   | { status: 'skipped'; reason: 'not_configured' }
   | { status: 'revalidated'; tags: ContentCacheTag[] }
   | { status: 'failed'; httpStatus: number }
   | { status: 'unreachable'; message: string };
+
+export function selectChangedImportFiles<T extends Pick<FileImportReport, 'file' | 'added' | 'changed' | 'retired'>>(
+  files: readonly T[],
+): T[] {
+  return files.filter((f) => f.added > 0 || f.changed > 0 || (f.retired?.length ?? 0) > 0);
+}
 
 export async function notifyCacheRevalidation(
   files: readonly { file: string }[],

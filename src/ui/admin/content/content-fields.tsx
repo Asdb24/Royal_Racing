@@ -147,7 +147,7 @@ export function ContentCheckboxField({
   return (
     <label
       htmlFor={id}
-      className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[6px] border border-field bg-surface px-3 py-2 text-base text-ink"
+      className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[6px] border border-field bg-surface px-3 py-2 text-base text-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-mist has-[:disabled]:text-muted"
     >
       <input
         id={id}

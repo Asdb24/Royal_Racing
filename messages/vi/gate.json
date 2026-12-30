@@ -86,7 +86,9 @@
           "INVALID_SIGNATURE": "Không xác thực được mã QR này.",
           "TICKET_NOT_FOUND": "Không tìm thấy vé khớp với mã này.",
           "STALE_QR": "Mã QR này đã cũ. Nhờ khách mở lại vé của họ.",
-          "TICKET_CANCELLED": "Vé này đã bị huỷ và không còn hiệu lực."
+          "TICKET_CANCELLED": "Vé này đã bị huỷ và không còn hiệu lực.",
+          "TICKET_TRANSFER_PENDING": "Vé này đang chờ người nhận chấp nhận chuyển vé. Nhờ người gửi thu hồi lời mời, hoặc người nhận xác nhận và xuất trình mã QR mới.",
+          "TICKET_ON_RESALE": "Vé đang trên Chợ vé. Cần rút tin trước khi vào cổng."
         }
       },
       "networkError": {

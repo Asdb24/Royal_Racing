@@ -46,6 +46,7 @@ async function fetchRaceDayRaces(db: Db, raceDayId: number) {
   return db
     .select({
       id: races.id,
+      seriesId: races.seriesId,
       slug: raceSeries.slug,
       nameEn: raceSeries.nameEn,
       nameJa: raceSeries.nameJa,

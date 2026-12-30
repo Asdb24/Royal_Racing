@@ -96,10 +96,12 @@ describe('getStandSeats and getAvailability', () => {
     expect(summary).toEqual([
       {
         standCode: 'finish',
-        free: 177,
+        free: 176,
         wheelchairFree: 1,
         priceMinor: 30000,
         currency: 'JPY',
+        waitlistCount: 0,
+        hasWaitlist: false,
       },
     ]);
   });

@@ -15,6 +15,10 @@ describe('buildSitemapEntries', () => {
     expect(urls).toContain('https://royal.example/ja');
     expect(urls).toContain('https://royal.example/vi');
     expect(urls).toContain('https://royal.example/season');
+    expect(urls).toContain('https://royal.example/packages');
+    expect(urls).toContain('https://royal.example/resale');
+    expect(urls).toContain('https://royal.example/ja/resale');
+    expect(urls).toContain('https://royal.example/vi/resale');
     expect(urls).toContain('https://royal.example/ja/venues/tokyo');
     expect(urls).toContain('https://royal.example/vi/horses/deep-impact');
     expect(urls).toContain('https://royal.example/jockeys/yutaka-take');

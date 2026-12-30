@@ -40,6 +40,7 @@ function scheduleOutboxAfterCancel(): void {
         gateways,
         siteUrl: config.SITE_URL,
         verifySecret: config.TICKET_SECRET,
+        authSecret: config.AUTH_SECRET,
       });
       await runOutbox(database, handlers, {
         limit: 10,
@@ -61,6 +62,11 @@ function mapCancelErrorKey(
   | 'errorAlreadyUsed'
   | 'errorTooLate'
   | 'errorRaceDayCancelled'
+  | 'errorTicketTransferred'
+  | 'errorTransferPending'
+  | 'errorTicketOnResale'
+  | 'errorLastTicketWithAddOns'
+  | 'errorBundleMustCancelWhole'
   | 'errorNotFound'
   | 'errorGeneric' {
   switch (code) {
@@ -72,6 +78,16 @@ function mapCancelErrorKey(
       return 'errorTooLate';
     case 'RACE_DAY_CANCELLED':
       return 'errorRaceDayCancelled';
+    case 'TICKET_TRANSFERRED':
+      return 'errorTicketTransferred';
+    case 'TRANSFER_PENDING':
+      return 'errorTransferPending';
+    case 'TICKET_ON_RESALE':
+      return 'errorTicketOnResale';
+    case 'LAST_TICKET_WITH_ADD_ONS':
+      return 'errorLastTicketWithAddOns';
+    case 'BUNDLE_MUST_CANCEL_WHOLE':
+      return 'errorBundleMustCancelWhole';
     case 'NOT_FOUND':
       return 'errorNotFound';
     default:

@@ -1,7 +1,8 @@
 import { and, eq, lte, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
-import { raceDays, raceDayStands, stands } from '@/db/schema';
+import { lotteries, raceDays, raceDayStands, stands } from '@/db/schema';
 import { computeSalesStatus, getStandSeats } from './availability';
+import { isBallotBlockingRegularSale } from './ballot-gate';
 import { RESERVED_SEATS_PER_ROW } from './layout';
 import { getLimits } from './limits';
 import type { StandCode, StandSeat } from './types';
@@ -12,6 +13,7 @@ export interface FindBestSeatsInput {
   maxPriceMinor?: number;
   standCode?: StandCode;
   wheelchair?: boolean;
+  viewerIsDemo?: boolean;
 }
 
 const STAND_RANK: Record<StandCode, number> = {
@@ -180,7 +182,13 @@ async function readSaleClock(db: Db, raceDayId: number): Promise<{ asOf: Date; o
   if (!day || day.status === 'draft') return { asOf, open: false };
   const { salesCloseMinutes } = await getLimits(db);
   const status = computeSalesStatus(day.status, day.firstRaceAt, asOf, salesCloseMinutes);
-  return { asOf, open: status === 'on_sale' };
+  if (status !== 'on_sale') return { asOf, open: false };
+  const [lottery] = await db
+    .select({ status: lotteries.status, claimEndsAt: lotteries.claimEndsAt })
+    .from(lotteries)
+    .where(eq(lotteries.raceDayId, raceDayId));
+  if (isBallotBlockingRegularSale(lottery ?? null, asOf)) return { asOf, open: false };
+  return { asOf, open: true };
 }
 
 export async function findBestSeats(
@@ -204,6 +212,17 @@ export async function findBestSeats(
   if (input.standCode !== undefined) {
     conditions.push(eq(stands.code, input.standCode));
   }
+
+  const waitlistRealm = input.viewerIsDemo === true ? sql`` : sql`AND we.is_demo = false`;
+  conditions.push(
+    sql`NOT EXISTS (
+      SELECT 1 FROM waitlist_entries we
+      WHERE we.race_day_id = ${raceDayStands.raceDayId}
+        AND we.stand_id = ${raceDayStands.standId}
+        AND we.status = 'waiting'
+        ${waitlistRealm}
+    )`,
+  );
 
   const candidateStands = await db
     .select({

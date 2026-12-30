@@ -62,9 +62,11 @@ services:
       MAIL_FROM: ${MAIL_FROM:-Royal Racing <noreply@royal-racing.example>}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
+      BALLOT_SEED_KEY: ${BALLOT_SEED_KEY:-}
     mem_limit: 512m
     security_opt:
       - no-new-privileges:true
+    restart: unless-stopped
     healthcheck:
       test:
         [

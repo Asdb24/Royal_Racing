@@ -123,6 +123,10 @@ const envSchema = databaseEnvSchema
       normalizeOptionalSecret,
       secretSchema('REVALIDATE_SECRET').optional(),
     ),
+    BALLOT_SEED_KEY: z.preprocess(
+      normalizeOptionalSecret,
+      secretSchema('BALLOT_SEED_KEY').optional(),
+    ),
     SMTP_URL: z
       .string({ error: 'SMTP_URL is required' })
       .trim()
@@ -157,7 +161,7 @@ const envSchema = databaseEnvSchema
   })
   .superRefine((data, ctx) => {
     const seen = new Map<string, string>();
-    const secretKeys = [...REQUIRED_SECRETS, 'REVALIDATE_SECRET'] as const;
+    const secretKeys = [...REQUIRED_SECRETS, 'REVALIDATE_SECRET', 'BALLOT_SEED_KEY'] as const;
     for (const key of secretKeys) {
       const value = data[key];
       if (!value) continue;
@@ -200,10 +204,18 @@ export function readRevalidateSecret(source: EnvSource = process.env): string | 
   if (trimmed.length === 0) return undefined;
   const parsed = secretSchema('REVALIDATE_SECRET').safeParse(trimmed);
   if (!parsed.success) return undefined;
-  for (const name of REQUIRED_SECRETS) {
+  for (const name of [...REQUIRED_SECRETS, 'BALLOT_SEED_KEY'] as const) {
     if (source[name]?.trim() === parsed.data) return undefined;
   }
   return parsed.data;
+}
+
+export function resolveBallotMasterSecrets(
+  config: Pick<Env, 'BALLOT_SEED_KEY' | 'AUTH_SECRET'> = env(),
+): string[] {
+  return [config.BALLOT_SEED_KEY, config.AUTH_SECRET].filter(
+    (value): value is string => typeof value === 'string' && value.length > 0,
+  );
 }
 
 export function isDemoMode(source: EnvSource = process.env): boolean {

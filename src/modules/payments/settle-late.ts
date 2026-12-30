@@ -1,6 +1,11 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { orders, refunds, seatClaims } from '@/db/schema';
+import {
+  deleteHeldClaimsAndEnqueueWaitlist,
+  findWaitlistBlockedStands,
+  type RaceDayStandPair,
+} from '@/modules/booking';
 import { issueInvoice } from '@/modules/invoicing';
 import { enqueue } from '@/modules/outbox';
 import { issueTicketsForOrder } from '@/modules/tickets';
@@ -13,6 +18,8 @@ export interface RefundOutcomeInput {
   currency: Currency; reason: RefundReason; refundKey: string; note: string;
   nextOrderStatus?: 'refunded' | 'cancelled'; releaseHeldClaims: boolean;
   sendLateMail: boolean; lateMailReason?: string;
+  /** Race days still on sale: only their freed seats go to the waiting list. */
+  openRaceDayIds?: readonly number[]; isDemo?: boolean;
 }
 
 export async function recordRefundOutcome(
@@ -21,7 +28,12 @@ export async function recordRefundOutcome(
   hooks?: SettleHooks,
 ): Promise<'REFUNDED'> {
   if (input.releaseHeldClaims) {
-    await tdb.delete(seatClaims).where(and(eq(seatClaims.orderId, input.orderId), eq(seatClaims.state, 'held')));
+    await deleteHeldClaimsAndEnqueueWaitlist(tdb, input.orderId, {
+      reason: 'late_refund',
+      refId: input.paymentId,
+      isDemo: input.isDemo === true,
+      onlyRaceDayIds: input.openRaceDayIds ?? [],
+    });
   }
   if (input.nextOrderStatus) {
     await tdb.update(orders).set({ status: input.nextOrderStatus }).where(eq(orders.id, input.orderId));
@@ -54,29 +66,44 @@ export async function recordRefundOutcome(
 export async function finalizePaidOrder(
   tdb: Db,
   input: {
-    orderId: number; raceDayId: number; userId: string; paymentId: number;
-    items: ReadonlyArray<{ orderItemId: number; seatId: number }>;
-    late: boolean; now: Date; hooks?: SettleHooks;
+    orderId: number; userId: string; paymentId: number;
+    items: ReadonlyArray<{ orderItemId: number; raceDayId: number; seatId: number }>;
+    late: boolean; now: Date; lotteryEntryId?: number | null; hooks?: SettleHooks;
   },
 ): Promise<'PAID' | 'PAID_LATE'> {
   if (input.late) {
+    const sorted = [...input.items].sort((a, b) => a.raceDayId - b.raceDayId || a.seatId - b.seatId);
     const valuesSql = sql.join(
-      input.items.map((item) => sql`(${input.raceDayId}::int, ${item.seatId}::int, ${input.userId}::text, ${input.orderId}::int, 'sold'::seat_claim_state, NULL::timestamptz)`),
+      sorted.map((item) => sql`(${item.raceDayId}::int, ${item.seatId}::int, ${input.userId}::text, ${input.orderId}::int, NULL::int, 'sold'::seat_claim_state, NULL::timestamptz)`),
       sql`, `,
     );
     await tdb.execute(sql`
-      INSERT INTO seat_claims (race_day_id, seat_id, user_id, order_id, state, expires_at)
+      INSERT INTO seat_claims (race_day_id, seat_id, user_id, order_id, waitlist_entry_id, state, expires_at)
       VALUES ${valuesSql}
       ON CONFLICT (race_day_id, seat_id) DO UPDATE SET
-        user_id = EXCLUDED.user_id, order_id = EXCLUDED.order_id, state = 'sold', expires_at = NULL
+        user_id = EXCLUDED.user_id, order_id = EXCLUDED.order_id, waitlist_entry_id = NULL, state = 'sold', expires_at = NULL
     `);
   } else {
     await tdb.update(seatClaims).set({ state: 'sold', expiresAt: null }).where(and(eq(seatClaims.orderId, input.orderId), eq(seatClaims.state, 'held')));
   }
   await input.hooks?.onStep?.('after_claims_update');
   await tdb.update(orders).set({ status: 'paid' }).where(eq(orders.id, input.orderId));
-  await issueTicketsForOrder(tdb, { orderId: input.orderId, raceDayId: input.raceDayId, holderId: input.userId, items: input.items });
+  await issueTicketsForOrder(tdb, { orderId: input.orderId, holderId: input.userId, items: input.items });
   await input.hooks?.onStep?.('after_tickets_issue');
+  if (input.lotteryEntryId !== null && input.lotteryEntryId !== undefined) {
+    const claimed = await queryRows<{ id: number }>(
+      tdb,
+      sql`
+        UPDATE lottery_entries
+        SET status = 'claimed', order_id = ${input.orderId}, resolved_at = ${input.now.toISOString()}::timestamptz
+        WHERE id = ${input.lotteryEntryId} AND status = 'won'
+        RETURNING id
+      `,
+    );
+    if (claimed.length === 0) {
+      throw new Error('Ballot entry could not be claimed');
+    }
+  }
   const invoice = await issueInvoice(tdb, input.orderId, { paymentId: input.paymentId, issuedAt: input.now });
   await input.hooks?.onStep?.('after_invoice_issue');
   await enqueue(tdb, { kind: 'order_paid_mail', payload: { orderId: input.orderId, invoiceId: invoice.id }, dedupeKey: `order_paid_mail:${input.orderId}` });
@@ -105,26 +132,49 @@ async function hasAddOnCapacityForLateOrder(tdb: Db, orderId: number, nowIso: st
 
 export async function checkLateReclaimEligibility(
   tdb: Db,
-  input: { orderId: number; raceDayId: number; userId: string; seatIds: readonly number[]; now: Date; ticketsPerDay: number },
+  input: {
+    orderId: number; userId: string;
+    items: ReadonlyArray<{ raceDayId: number; seatId: number }>;
+    now: Date; ticketsPerDay: number;
+    standPairs: ReadonlyArray<RaceDayStandPair>; isDemo: boolean;
+  },
 ): Promise<string | null> {
   const nowIso = input.now.toISOString();
-  const heldCountRows = await queryRows<{ c: number }>(
-    tdb,
-    sql`
-      SELECT count(*)::int AS c FROM seat_claims
-      WHERE user_id = ${input.userId} AND race_day_id = ${input.raceDayId} AND order_id <> ${input.orderId}
-        AND (state = 'sold' OR expires_at > ${nowIso}::timestamptz)
-    `,
-  );
-  if (Number(heldCountRows[0]!.c) + input.seatIds.length > input.ticketsPerDay) return 'ticket_limit_exceeded';
+  const countByDay = new Map<number, number>();
+  for (const item of input.items) {
+    countByDay.set(item.raceDayId, (countByDay.get(item.raceDayId) ?? 0) + 1);
+  }
+  for (const [dayId, needed] of countByDay.entries()) {
+    const heldCountRows = await queryRows<{ c: number }>(
+      tdb,
+      sql`
+        SELECT (
+          (SELECT count(*)::int FROM seat_claims
+            WHERE user_id = ${input.userId} AND race_day_id = ${dayId}
+              AND (order_id IS NULL OR order_id <> ${input.orderId})
+              AND (state = 'sold' OR expires_at > ${nowIso}::timestamptz))
+          +
+          (SELECT count(*)::int FROM resale_listings rl
+            JOIN orders o2 ON o2.id = rl.held_by_order_id
+            WHERE o2.user_id = ${input.userId} AND rl.race_day_id = ${dayId}
+              AND o2.id <> ${input.orderId}
+              AND rl.status = 'held' AND rl.hold_expires_at > ${nowIso}::timestamptz
+              AND o2.status = 'pending')
+        ) AS c
+      `,
+    );
+    if (Number(heldCountRows[0]!.c) + needed > input.ticketsPerDay) return 'ticket_limit_exceeded';
+  }
   if (!(await hasAddOnCapacityForLateOrder(tdb, input.orderId, nowIso))) return 'add_on_sold_out';
-  const idList = sql.join(input.seatIds.map((id) => sql`${id}::int`), sql`, `);
+  if ((await findWaitlistBlockedStands(tdb, input.standPairs, { actorIsDemo: input.isDemo })).length > 0) return 'waitlist_active';
+  const pairSql = sql.join(input.items.map((i) => sql`(${i.raceDayId}::int, ${i.seatId}::int)`), sql`, `);
   const blockedSeats = await queryRows<{ seat_id: number }>(
     tdb,
     sql`
       SELECT seat_id FROM seat_claims
-      WHERE race_day_id = ${input.raceDayId} AND seat_id IN (${idList}) AND order_id <> ${input.orderId}
-        AND (state = 'sold' OR expires_at > ${nowIso}::timestamptz)
+      WHERE (race_day_id, seat_id) IN (${pairSql})
+        AND (order_id IS NULL OR order_id <> ${input.orderId})
+        AND (state IN ('sold', 'waitlist_held') OR expires_at > ${nowIso}::timestamptz)
     `,
   );
   return blockedSeats.length > 0 ? 'seats_taken' : null;

@@ -8,7 +8,12 @@ import { loadMessages } from '@/i18n/messages';
 import { SeasonRaceDayRow } from '@/ui/season/season-race-day-row';
 import type { GroupedRaceDay } from '@/ui/season/group-races';
 import { formatStart } from './dates';
-import { formatViewerTimeWithZone } from './timezone-display';
+import {
+  formatVenueAndViewerClock,
+  formatVenueAndViewerDateTime,
+  formatViewerTimeLabel,
+  formatViewerTimeWithZone,
+} from './timezone-display';
 
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -70,5 +75,60 @@ describe('Item 8: explicit viewer timezone labels and US DST handling', () => {
     );
     expect(html).toContain('New York time');
     expect(html).toContain('EDT');
+  });
+});
+
+describe('formatVenueAndViewerClock and formatVenueAndViewerDateTime', () => {
+  it('returns null viewerTime when venue and viewer date/time match', () => {
+    const tokyo = new Date('2027-05-30T06:40:00Z');
+    const ny = new Date('2027-06-05T22:40:00Z');
+    expect(formatVenueAndViewerClock(tokyo, 'Asia/Tokyo', 'ja')).toEqual({
+      venueTime: '15:40 JST',
+      viewerTime: null,
+    });
+    expect(formatVenueAndViewerClock(ny, 'America/New_York', 'en')).toEqual({
+      venueTime: '18:40 EDT',
+      viewerTime: null,
+    });
+  });
+
+  it('shows venue time first and viewer time when zones differ on the same day', () => {
+    const tokyo = new Date('2027-05-30T06:40:00Z');
+    expect(formatVenueAndViewerClock(tokyo, 'Asia/Tokyo', 'en')).toEqual({
+      venueTime: '15:40 JST',
+      viewerTime: '02:40 EDT',
+    });
+    expect(formatVenueAndViewerClock(tokyo, 'Asia/Tokyo', 'vi')).toEqual({
+      venueTime: '15:40 JST',
+      viewerTime: '13:40',
+    });
+    expect(formatVenueAndViewerDateTime(tokyo, 'Asia/Tokyo', 'en')).toBe(
+      'May 30, 2027, 15:40 JST · New York time: 02:40 EDT',
+    );
+    expect(formatVenueAndViewerDateTime(tokyo, 'Asia/Tokyo', 'vi')).toBe(
+      '30/05/2027, 15:40 JST · Giờ Việt Nam: 13:40',
+    );
+    expect(formatVenueAndViewerDateTime(tokyo, 'Asia/Tokyo', 'ja')).toBe(
+      '2027年5月30日 15:40 JST',
+    );
+  });
+
+  it('includes viewer short date when crossing midnight and uses no em-dash or en-dash', () => {
+    const tokyoMidnight = new Date('2027-05-30T15:15:00Z');
+    expect(formatVenueAndViewerClock(tokyoMidnight, 'Asia/Tokyo', 'en')).toEqual({
+      venueTime: '00:15 JST',
+      viewerTime: '11:15, May 30 EDT',
+    });
+    const usMorningToJaNextDay = new Date('2027-05-30T15:15:00Z');
+    expect(formatVenueAndViewerClock(usMorningToJaNextDay, 'America/New_York', 'ja')).toEqual({
+      venueTime: '11:15 EDT',
+      viewerTime: '00:15, 5/31',
+    });
+    const formatted = formatVenueAndViewerDateTime(usMorningToJaNextDay, 'America/New_York', 'ja');
+    expect(formatted).toBe('2027年5月30日 11:15 EDT · 日本時間：00:15, 5/31');
+    expect(formatted).not.toMatch(/[—–]/);
+    expect(formatViewerTimeLabel('en', '02:40 EDT')).toBe('New York time: 02:40 EDT');
+    expect(formatViewerTimeLabel('ja', '07:57')).toBe('日本時間：07:57');
+    expect(formatViewerTimeLabel('vi', '13:40')).toBe('Giờ Việt Nam: 13:40');
   });
 });

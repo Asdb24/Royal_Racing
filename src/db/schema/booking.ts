@@ -20,6 +20,7 @@ import {
   seatTypeEnum,
 } from './enums';
 import { users } from './identity';
+import { packages } from './packages';
 import { raceDays } from './race-days';
 import { stands } from './venues';
 
@@ -67,6 +68,9 @@ export const orders = pgTable(
     locale: localeEnum().notNull(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     extensions: integer().notNull().default(0),
+    packageId: integer().references(() => packages.id, { onDelete: 'restrict' }),
+    lotteryEntryId: integer(),
+    resaleListingId: integer(),
     isDemo: boolean().notNull().default(false),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
@@ -78,6 +82,22 @@ export const orders = pgTable(
     index('orders_is_demo_idx')
       .on(table.isDemo)
       .where(sql`${table.isDemo} = true`),
+    index('orders_package_idx')
+      .on(table.packageId)
+      .where(sql`${table.packageId} IS NOT NULL`),
+    check(
+      'orders_source_exclusive',
+      sql`num_nonnulls(${table.packageId}, ${table.lotteryEntryId}, ${table.resaleListingId}) <= 1`,
+    ),
+    uniqueIndex('orders_lottery_entry_paid_unique')
+      .on(table.lotteryEntryId)
+      .where(sql`${table.lotteryEntryId} IS NOT NULL AND ${table.status} IN ('paid', 'partially_refunded', 'refunded')`),
+    index('orders_lottery_entry_idx')
+      .on(table.lotteryEntryId)
+      .where(sql`${table.lotteryEntryId} IS NOT NULL`),
+    index('orders_resale_listing_idx')
+      .on(table.resaleListingId)
+      .where(sql`${table.resaleListingId} IS NOT NULL`),
     index('orders_user_created_idx').on(table.userId, table.createdAt),
     index('orders_race_day_idx').on(table.raceDayId),
     index('orders_race_day_status_idx').on(table.raceDayId, table.status),
@@ -107,6 +127,9 @@ export const orderItems = pgTable(
     orderId: integer()
       .notNull()
       .references(() => orders.id, { onDelete: 'restrict' }),
+    raceDayId: integer()
+      .notNull()
+      .references(() => raceDays.id, { onDelete: 'restrict' }),
     seatId: integer()
       .notNull()
       .references(() => seats.id, { onDelete: 'restrict' }),
@@ -117,7 +140,10 @@ export const orderItems = pgTable(
     currency: currencyEnum().notNull(),
   },
   (table) => [
-    uniqueIndex('order_items_order_seat_unique').on(table.orderId, table.seatId),
+    unique('order_items_id_day_seat_unique').on(table.id, table.raceDayId, table.seatId),
+    uniqueIndex('order_items_order_day_seat_unique').on(table.orderId, table.raceDayId, table.seatId),
+    index('order_items_day_order_idx').on(table.raceDayId, table.orderId),
+    index('order_items_order_day_idx').on(table.orderId, table.raceDayId),
     index('order_items_seat_idx').on(table.seatId),
     index('order_items_stand_idx').on(table.standId),
     check('order_items_price_positive', sql`${table.priceMinor} > 0`),
@@ -134,9 +160,8 @@ export const seatClaims = pgTable(
       .notNull()
       .references(() => seats.id, { onDelete: 'restrict' }),
     userId: text().references(() => users.id, { onDelete: 'set null' }),
-    orderId: integer()
-      .notNull()
-      .references(() => orders.id, { onDelete: 'restrict' }),
+    orderId: integer().references(() => orders.id, { onDelete: 'restrict' }),
+    waitlistEntryId: integer(),
     state: seatClaimStateEnum().notNull(),
     expiresAt: timestamp({ withTimezone: true }),
   },
@@ -144,13 +169,16 @@ export const seatClaims = pgTable(
     primaryKey({ columns: [table.raceDayId, table.seatId] }),
     index('seat_claims_order_idx').on(table.orderId),
     index('seat_claims_user_day_idx').on(table.userId, table.raceDayId),
+    index('seat_claims_waitlist_entry_idx')
+      .on(table.waitlistEntryId)
+      .where(sql`${table.waitlistEntryId} IS NOT NULL`),
     check(
-      'seat_claims_held_expiry_consistency',
-      sql`(${table.state} = 'held' AND ${table.expiresAt} IS NOT NULL) OR (${table.state} = 'sold' AND ${table.expiresAt} IS NULL)`,
-    ),
-    check(
-      'seat_claims_held_requires_user',
-      sql`${table.state} <> 'held' OR ${table.userId} IS NOT NULL`,
+      'seat_claims_state_consistency',
+      sql`(
+        (${table.state} = 'held' AND ${table.orderId} IS NOT NULL AND ${table.waitlistEntryId} IS NULL AND ${table.userId} IS NOT NULL AND ${table.expiresAt} IS NOT NULL)
+        OR (${table.state} NOT IN ('held', 'sold') AND ${table.orderId} IS NULL AND ${table.waitlistEntryId} IS NOT NULL AND ${table.userId} IS NOT NULL AND ${table.expiresAt} IS NOT NULL)
+        OR (${table.state} = 'sold' AND ${table.orderId} IS NOT NULL AND ${table.waitlistEntryId} IS NULL AND ${table.expiresAt} IS NULL)
+      )`,
     ),
   ],
 );

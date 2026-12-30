@@ -140,6 +140,7 @@ describe('admin settings', () => {
       expectedVersion: 1,
       values: {
         holdMinutes: 0, holdExtensions: 11, ticketsPerDay: 25, salesCloseMinutes: -1,
+        transferExpiryHours: 200, waitlistOfferMinutes: 200, ballotClaimHours: 48, maxAlertsPerUser: 50,
         refundFullHours: 24, refundPartialHours: 48, refundPartialBps: 10001,
       },
     });
@@ -148,6 +149,7 @@ describe('admin settings', () => {
       expect(Object.keys(invalid.error.fields).sort()).toEqual([
         'holdExtensions', 'holdMinutes', 'refundPartialBps',
         'refundPartialHours', 'salesCloseMinutes', 'ticketsPerDay',
+        'transferExpiryHours', 'waitlistOfferMinutes',
       ]);
     } else {
       throw new Error('Expected INVALID error');

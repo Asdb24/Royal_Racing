@@ -75,6 +75,7 @@
       "ADD_ON_SOLD_OUT": "One of the selected add-ons does not have enough spots left. Lower the quantity or remove it and try again.",
       "GATEWAY_UNAVAILABLE": "The selected payment method is temporarily unavailable. Choose another method or try again shortly.",
       "INVALID_BILLING": "Please check your invoice details. Company name max 200 characters, address max 400, tax ID max 64.",
+      "INVALID_SELECTION": "Add-ons cannot be added to a resale ticket order.",
       "TOO_MANY_REQUESTS": "Too many payment attempts in one minute. Wait a moment and try again.",
       "INVALID_INPUT": "One of the quantities or fields was invalid. Review your selections and try again.",
       "EXTEND_FAILED": "Could not extend the hold. It may have expired or reached the maximum extensions.",

@@ -10,7 +10,42 @@ import { projectSeason } from '@/modules/race-days';
 import { ImporterValidationError } from './errors';
 import { formatImporterIssueVi, formatRetireBlockVi } from './format-vi';
 import { importAll, type ImportReport } from './plan';
-import { notifyCacheRevalidation } from './revalidate';
+import { notifyCacheRevalidation, selectChangedImportFiles, type RevalidationResult } from './revalidate';
+import type { FileImportReport } from './types';
+
+type RevalidateOpts = Parameters<typeof notifyCacheRevalidation>[1];
+
+function logRevalidation(reval: RevalidationResult): void {
+  if (reval.status === 'revalidated') {
+    console.log(`cache revalidated: ${reval.tags.join(', ')}`);
+  } else if (reval.status === 'unreachable') {
+    console.log(`cache revalidation skipped (server unreachable): ${reval.message}`);
+  } else if (reval.status === 'failed') {
+    console.warn(`cache revalidation failed: HTTP ${reval.httpStatus}`);
+  }
+}
+
+export async function revalidateAfterImport(
+  files: readonly FileImportReport[],
+  opts?: RevalidateOpts,
+): Promise<RevalidationResult | null> {
+  const changed = selectChangedImportFiles(files);
+  if (changed.length === 0) return null;
+  const reval = await notifyCacheRevalidation(changed, opts);
+  logRevalidation(reval);
+  return reval;
+}
+
+export async function revalidateAfterProject(
+  toYear: number,
+  created: number,
+  opts?: RevalidateOpts,
+): Promise<RevalidationResult | null> {
+  if (created <= 0) return null;
+  const reval = await notifyCacheRevalidation([{ file: `seasons/${toYear}.csv` }], opts);
+  logRevalidation(reval);
+  return reval;
+}
 
 function formatReport(report: ImportReport): string {
   if (report.files.length === 0) {
@@ -69,6 +104,7 @@ async function runProjectCommand(database: Db, args: readonly string[]): Promise
     console.warn(warning);
   }
   console.log(`Projected season ${fromYear} -> ${toYear}: created=${result.created}`);
+  await revalidateAfterProject(toYear, result.created);
 }
 
 export function parseMaxRetireArg(args: readonly string[]): number | undefined {
@@ -135,14 +171,7 @@ async function runCli(): Promise<void> {
     if (!report.ok) {
       process.exitCode = 1;
     } else if (write) {
-      const reval = await notifyCacheRevalidation(report.files);
-      if (reval.status === 'revalidated') {
-        console.log(`cache revalidated: ${reval.tags.join(', ')}`);
-      } else if (reval.status === 'unreachable') {
-        console.log(`cache revalidation skipped (server unreachable): ${reval.message}`);
-      } else if (reval.status === 'failed') {
-        console.warn(`cache revalidation failed: HTTP ${reval.httpStatus}`);
-      }
+      await revalidateAfterImport(report.files);
     }
   } finally {
     await pool.end();

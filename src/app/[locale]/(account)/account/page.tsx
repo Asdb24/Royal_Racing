@@ -11,17 +11,16 @@ import { getSharedAuth } from '@/modules/identity';
 import { ChangePasswordForm } from '@/ui/account/change-password-form';
 import { DeleteAccountForm } from '@/ui/account/delete-account-form';
 import { ProfileForm } from '@/ui/account/profile-form';
+import { AccountAlertsSection } from '@/ui/alerts/account-alerts-section';
 import { SessionsList, type SessionViewItem } from '@/ui/account/sessions-list';
 import { SubmitButton } from '@/ui/account/submit-button';
 import { summarizeUserAgent } from '@/ui/account/user-agent';
 import { buttonClasses } from '@/ui/button';
+import { AccountWaitlistSection } from '@/ui/waitlist';
+import { SellerAccountResaleSection } from '@/ui/resale/seller-account-section';
 import { buildSignInRedirect } from '../_actions/next-target';
 import { signOutAction } from '../_actions/profile-actions';
-import {
-  buildAccountMetadata,
-  firstParam,
-  getCurrentViewer,
-} from '../account-page-data';
+import { buildAccountMetadata, firstParam, getCurrentViewer } from '../account-page-data';
 
 export async function generateMetadata({
   params,
@@ -70,6 +69,29 @@ async function loadSessions(
   } catch {
     return null;
   }
+}
+
+function AccountQuickLinks({ ticketsHeading, ticketsIntro, ballotHeading, ballotIntro }: {
+  ticketsHeading: string; ticketsIntro: string; ballotHeading: string; ballotIntro: string;
+}) {
+  return (
+    <>
+      <section aria-labelledby="my-tickets-heading" className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8">
+        <div className="min-w-0">
+          <h2 id="my-tickets-heading" className="text-[1.4rem] font-semibold text-ink">{ticketsHeading}</h2>
+          <p className="mt-1 text-base text-muted">{ticketsIntro}</p>
+        </div>
+        <Link href="/tickets" transitionTypes={['nav-forward']} className={buttonClasses('primary')}>{ticketsHeading}</Link>
+      </section>
+      <section aria-labelledby="my-ballots-heading" className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8">
+        <div className="min-w-0">
+          <h2 id="my-ballots-heading" className="text-[1.4rem] font-semibold text-ink">{ballotHeading}</h2>
+          <p className="mt-1 text-base text-muted">{ballotIntro}</p>
+        </div>
+        <Link href="/ballot" transitionTypes={['nav-forward']} className={buttonClasses('quiet')}>{ballotHeading}</Link>
+      </section>
+    </>
+  );
 }
 
 export default async function AccountPage({
@@ -139,24 +161,16 @@ export default async function AccountPage({
         </form>
       </div>
 
-      <section
-        aria-labelledby="my-tickets-heading"
-        className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8"
-      >
-        <div className="min-w-0">
-          <h2 id="my-tickets-heading" className="text-[1.4rem] font-semibold text-ink">
-            {t('ticketsLink')}
-          </h2>
-          <p className="mt-1 text-base text-muted">{t('ticketsIntro')}</p>
-        </div>
-        <Link
-          href="/tickets"
-          transitionTypes={['nav-forward']}
-          className={buttonClasses('primary')}
-        >
-          {t('ticketsLink')}
-        </Link>
-      </section>
+      <AccountWaitlistSection userId={viewer.id} viewerIsDemo={viewer.isDemo === true} locale={locale} />
+
+      <AccountQuickLinks
+        ticketsHeading={t('ticketsLink')}
+        ticketsIntro={t('ticketsIntro')}
+        ballotHeading={t('ballotLink')}
+        ballotIntro={t('ballotIntro')}
+      />
+
+      <SellerAccountResaleSection userId={viewer.id} locale={locale} />
 
       <section
         id="profile"
@@ -174,6 +188,8 @@ export default async function AccountPage({
           initialMailLocale={viewer.locale}
         />
       </section>
+
+      <AccountAlertsSection userId={viewer.id} emailVerified={viewer.emailVerified} locale={locale} />
 
       {viewer.isDemo ? (
         <section

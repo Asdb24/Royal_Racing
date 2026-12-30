@@ -46,8 +46,8 @@ async function seedTwoPaidOrders(db: Db) {
     { standId: stand!.id, block: 1, row: 'A', number: 2, type: 'standard' },
   ]).returning();
   await db.insert(orderItems).values([
-    { orderId: order1!.id, standId: stand!.id, seatId: seat1!.id, priceMinor: 5000, currency: 'JPY' },
-    { orderId: order2!.id, standId: stand!.id, seatId: seat2!.id, priceMinor: 5000, currency: 'JPY' },
+    { orderId: order1!.id, raceDayId: day!.id, standId: stand!.id, seatId: seat1!.id, priceMinor: 5000, currency: 'JPY' },
+    { orderId: order2!.id, raceDayId: day!.id, standId: stand!.id, seatId: seat2!.id, priceMinor: 5000, currency: 'JPY' },
   ]);
   await db.insert(payments).values([
     { orderId: order1!.id, gateway: 'simulator', gatewayRef: 'sim_addr_1', amountMinor: 5000, currency: 'JPY', status: 'succeeded', paidAt: new Date('2026-12-28T00:00:00Z') },

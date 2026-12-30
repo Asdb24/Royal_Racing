@@ -73,7 +73,7 @@ export function pickScanId(
   freshScanId: string,
   unanswered: UnansweredScan | null,
 ): string {
-  return unanswered !== null && unanswered.code.trim() === rawCode.trim()
+  return unanswered !== null && unanswered.code.trim().toUpperCase() === rawCode.trim().toUpperCase()
     ? unanswered.scanId
     : freshScanId;
 }
@@ -82,5 +82,5 @@ export function isInvalidGateParam(
   rawGateParam: string | string[] | undefined,
   trimmedGateName: string,
 ): boolean {
-  return typeof rawGateParam === 'string' && trimmedGateName.length === 0;
+  return rawGateParam !== undefined && trimmedGateName.length === 0;
 }

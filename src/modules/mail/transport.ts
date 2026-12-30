@@ -40,6 +40,7 @@ export function createSmtpMailer(config: SmtpMailerConfig): Mailer {
         subject: mail.subject,
         text: mail.text,
         html: mail.html,
+        ...(mail.headers ? { headers: mail.headers } : {}),
         ...(mail.attachments && mail.attachments.length > 0
           ? {
               attachments: mail.attachments.map((att) => ({

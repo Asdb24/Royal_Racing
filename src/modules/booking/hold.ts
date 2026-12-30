@@ -1,21 +1,35 @@
+import { sql } from 'drizzle-orm';
 import { isPgId } from '@/db/int4';
 import type { Db } from '@/db/client';
+import { isBallotBlockingRegularSale, lockLotteryForShare } from './ballot-gate';
 import {
   assertRaceDayOpen,
+  buildResaleReleaseInstruction,
   checkOrderRateLimit,
   countUserDayTickets,
   evaluateRaceDayOpen,
   loadStandPrices,
   lockOpenPaymentsForOrder,
   lockPendingOrder,
-  lockRaceDayForShare,
+  lockPendingResaleForRelease,
+  lockRaceDaysForShare,
   lockSeatsInOrder,
-  lockUserForHold,
+  MAX_PENDING_CONTEXT_RETRIES,
+  pendingOrderContextMatches,
   persistHoldOrder,
+  preReadPendingOrderContext,
   readClockTimestamp,
   releaseLockedPendingOrder,
   RollbackError,
+  type PendingOrderContext,
 } from './hold-tx';
+import {
+  assertNoWaitlistForStands,
+  lockRaceDayStandsForShare,
+  lockUserForHoldWithMeta,
+  preReadStandPairsForSeats,
+  type RaceDayStandPair,
+} from './waitlist-guard';
 import { getLimits } from './limits';
 import type { HeldOrder, HoldError, Locale, Result, SeatType } from './types';
 
@@ -38,7 +52,7 @@ function validateBasicSeatIds(input: HoldSeatsInput): boolean {
   return true;
 }
 
-function hasUnpairedCompanion(
+export function hasUnpairedCompanion(
   selected: ReadonlyArray<{ standId: number; row: string; number: number; type: SeatType }>,
 ): boolean {
   return selected.some(
@@ -56,7 +70,7 @@ function hasUnpairedCompanion(
 
 type LockedSeat = Awaited<ReturnType<typeof lockSeatsInOrder>>[number];
 
-async function resolveReservedSeatPrices(
+export async function resolveReservedSeatPrices(
   tdb: Db,
   raceDayId: number,
   seatIds: readonly number[],
@@ -94,16 +108,62 @@ async function resolveReservedSeatPrices(
   };
 }
 
-async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder> {
-  const lockedDay = await lockRaceDayForShare(tdb, input.raceDayId);
-  if (!(await lockUserForHold(tdb, input.userId))) {
+async function lockAndCheckHoldSeats(
+  tdb: Db,
+  input: HoldSeatsInput,
+  preRead: PendingOrderContext | null,
+  standPairs: ReadonlyArray<RaceDayStandPair>,
+) {
+  const lockedDays = await lockRaceDaysForShare(tdb, [
+    input.raceDayId,
+    ...(preRead?.raceDayIds ?? []),
+  ]);
+  const lockedDay = lockedDays.get(input.raceDayId) ?? null;
+  const lottery = await lockLotteryForShare(tdb, input.raceDayId);
+  await lockRaceDayStandsForShare(tdb, standPairs);
+  const user = await lockUserForHoldWithMeta(tdb, input.userId);
+  if (!user?.emailVerified) {
     throw new RollbackError<HoldError>({ code: 'EMAIL_NOT_VERIFIED' });
   }
+  await assertNoWaitlistForStands(tdb, standPairs, { actorIsDemo: user.isDemo });
   const pending = await lockPendingOrder(tdb, input.userId);
-  // Canonical lock order: race_days -> users -> orders -> payments -> seats
+  if (!pendingOrderContextMatches(preRead, pending?.context ?? null)) {
+    throw new RollbackError<'PENDING_CONTEXT_CHANGED'>('PENDING_CONTEXT_CHANGED');
+  }
+  // Canonical lock order: 1 race_days -> 3 lotteries -> 4 race_day_stands -> 5 users -> 6 orders -> 7 payments -> 9 seats -> 10 seat_claims -> 11 tickets -> 13 resale_listings
   const openPayments = pending ? await lockOpenPaymentsForOrder(tdb, pending.id) : [];
   const lockedSeats = await lockSeatsInOrder(tdb, [...(pending?.seatIds ?? []), ...input.seatIds]);
+  if (pending?.context.resaleListingId !== null && pending) {
+    await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${pending.id} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
+  }
+  const lockedResale = await lockPendingResaleForRelease(tdb, pending);
   const now = await readClockTimestamp(tdb);
+  if (isBallotBlockingRegularSale(lottery, now)) {
+    throw new RollbackError<HoldError>({
+      code: 'BALLOT_ONLY',
+      lotteryId: lottery!.id,
+      status: lottery!.status as 'scheduled' | 'open' | 'claim_window',
+    });
+  }
+  return { lockedDays, lockedDay, pending, openPayments, lockedSeats, lockedResale, now };
+}
+
+async function runHoldSeatsTx(
+  tdb: Db,
+  input: HoldSeatsInput,
+  preRead: PendingOrderContext | null,
+  standPairs: ReadonlyArray<RaceDayStandPair>,
+): Promise<HeldOrder> {
+  const { lockedDays, lockedDay, pending, openPayments, lockedSeats, lockedResale, now } = await lockAndCheckHoldSeats(
+    tdb,
+    input,
+    preRead,
+    standPairs,
+  );
+  const lockedStandIds = new Set(standPairs.map((p) => p.standId));
+  if (lockedSeats.some((s) => input.seatIds.includes(s.id) && !lockedStandIds.has(s.standId))) {
+    throw new RollbackError<'PENDING_CONTEXT_CHANGED'>('PENDING_CONTEXT_CHANGED');
+  }
   const limits = await getLimits(tdb);
   if (input.seatIds.length > limits.ticketsPerDay) {
     throw new RollbackError<HoldError>({ code: 'INVALID_SELECTION' });
@@ -116,7 +176,8 @@ async function runHoldSeatsTx(tdb: Db, input: HoldSeatsInput): Promise<HeldOrder
     input.seatIds,
     lockedSeats,
   );
-  await releaseLockedPendingOrder(tdb, pending, now, openPayments);
+  const resaleRelease = buildResaleReleaseInstruction(lockedResale, lockedDays, now, limits);
+  await releaseLockedPendingOrder(tdb, pending, now, openPayments, { resaleRelease });
   if (!(await checkOrderRateLimit(tdb, input.userId, now))) {
     throw new RollbackError<HoldError>({ code: 'TOO_MANY_REQUESTS' });
   }
@@ -147,13 +208,24 @@ export async function holdSeats(
   if (!validateBasicSeatIds(input)) {
     return { ok: false, error: { code: 'INVALID_SELECTION' } };
   }
-  try {
-    const order = await db.transaction((tx) => runHoldSeatsTx(tx as unknown as Db, input));
-    return { ok: true, value: order };
-  } catch (err) {
-    if (err instanceof RollbackError) {
-      return { ok: false, error: err.payload as HoldError };
+  for (let attempt = 1; attempt <= MAX_PENDING_CONTEXT_RETRIES; attempt++) {
+    const preRead = await preReadPendingOrderContext(db, input.userId);
+    const standPairs = await preReadStandPairsForSeats(db, input.raceDayId, input.seatIds);
+    try {
+      const order = await db.transaction((tx) =>
+        runHoldSeatsTx(tx as unknown as Db, input, preRead, standPairs),
+      );
+      return { ok: true, value: order };
+    } catch (err) {
+      if (err instanceof RollbackError) {
+        if (err.payload === 'PENDING_CONTEXT_CHANGED') {
+          if (attempt < MAX_PENDING_CONTEXT_RETRIES) continue;
+          return { ok: false, error: { code: 'TOO_MANY_REQUESTS' } };
+        }
+        return { ok: false, error: err.payload as HoldError };
+      }
+      throw err;
     }
-    throw err;
   }
+  return { ok: false, error: { code: 'TOO_MANY_REQUESTS' } };
 }

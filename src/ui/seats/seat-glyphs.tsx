@@ -90,7 +90,7 @@ export function SeatGlyph({ state, type, bgClassName }: SeatGlyphProps) {
   const isCompanion = type === 'companion';
   const rx = isCompanion ? 7 : 4;
   const isSelected = state === 'mine';
-  const isHeld = state === 'held';
+  const isHeld = state === 'held' || state === 'waitlist_held';
   const isSold = state === 'sold';
 
   let fill = 'var(--color-surface)';
@@ -148,7 +148,7 @@ export function SeatChipIcon({ state, type }: { state: SeatState; type: SeatType
   return (
     <svg viewBox="-10 -10 20 20" aria-hidden="true" width="14" height="14" style={{ flexShrink: 0 }}>
       {state === 'mine' && <CheckMark color="currentColor" />}
-      {state === 'held' && <ClockMark color="currentColor" />}
+      {(state === 'held' || state === 'waitlist_held') && <ClockMark color="currentColor" />}
       {state === 'sold' && <SoldMark color="currentColor" />}
       {state === 'free' && type === 'wheelchair' && <WheelchairMark color="currentColor" />}
       {state === 'free' && type === 'companion' && <CompanionMark color="currentColor" />}

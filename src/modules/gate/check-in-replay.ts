@@ -34,11 +34,18 @@ export function checkStaff(row: StaffRow | undefined): CheckInAuthError | null {
 }
 
 /** Why this code cannot be a ticket for anybody, or null when it names a ticket that still stands. */
-export function invalidReasonFor(parsed: ParsedScanCode, ticket: LockedTicketRow | undefined): CheckInInvalidReason | null {
+export function invalidReasonFor(
+  parsed: ParsedScanCode,
+  ticket: LockedTicketRow | undefined,
+  hasPendingTransfer = false,
+  isOnResale = false,
+): CheckInInvalidReason | null {
   if (!parsed.ok) return parsed.reason;
   if (!ticket) return 'TICKET_NOT_FOUND';
   if (parsed.fromQr && parsed.qrVersion !== Number(ticket.qr_version)) return 'STALE_QR';
   if (ticket.status === 'cancelled') return 'TICKET_CANCELLED';
+  if (hasPendingTransfer) return 'TICKET_TRANSFER_PENDING';
+  if (isOnResale) return 'TICKET_ON_RESALE';
   return null;
 }
 

@@ -6,6 +6,9 @@ import {
   formatContentFieldLabel,
   formatContentScalarValue,
 } from './format-audit-content';
+import { formatOperationalDateTime } from './format-operational-time';
+
+const ISO_UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 
 export interface AuditFormatContext {
   locale: Locale;
@@ -19,6 +22,7 @@ export interface AuditFormatContext {
   tRefundStatus?: (key: string) => string;
   tJobKinds?: (key: string) => string;
   tContent?: (key: string) => string;
+  tResaleStatus?: (key: string) => string;
 }
 
 const INTL_LOCALE: Record<Locale, string> = {
@@ -32,6 +36,18 @@ const KNOWN_FIELDS = new Set([
   'holdExtensions',
   'ticketsPerDay',
   'salesCloseMinutes',
+  'transferExpiryHours',
+  'waitlistOfferMinutes',
+  'ballotClaimHours',
+  'maxAlertsPerUser', 'firstRaceAt', 'timeEstimated', 'dateStatus', 'soldTicketCount',
+  'discountBps', 'venueId', 'isDemo', 'slug', 'raceDayIds',
+  'seedCommitment',
+  'entriesDigest',
+  'winnerCount',
+  'loserCount',
+  'expiredImmediatelyCount',
+  'lotteryCancelled',
+  'closedPackageIds',
   'refundFullHours',
   'refundPartialHours',
   'refundPartialBps',
@@ -93,6 +109,14 @@ const ORDER_STATUSES = new Set([
   'partially_refunded',
   'refunded',
 ]);
+const RESALE_STATUSES = new Set([
+  'listed',
+  'held',
+  'sold',
+  'withdrawn',
+  'expired',
+  'cancelled_by_system',
+]);
 const REFUND_STATUSES = new Set(['queued', 'sent', 'succeeded', 'failed']);
 const OUTBOX_STATUSES = new Set(['queued', 'done', 'dead']);
 const ROLE_VALUES = new Set(['customer', 'gate', 'admin']);
@@ -102,6 +126,21 @@ const JOB_KINDS = new Set([
   'ticket_cancelled_mail',
   'send_refund',
   'expire_payment',
+  'transfer_invite_mail',
+  'transfer_accepted_mail',
+  'transfer_recalled_mail',
+  'transfer_returned_mail',
+  'transfer_cancelled_mail',
+  'advance_waitlist',
+  'waitlist_offer_mail',
+  'waitlist_skipped_mail',
+  'waitlist_cancelled_mail',
+  'ballot_won_mail',
+  'ballot_lost_mail',
+  'ballot_expired_mail',
+  'resale_sold_mail',
+  'dispatch_race_alerts',
+  'race_alert_mail',
 ]);
 
 function readCurrency(obj: Record<string, unknown>): Currency | undefined {
@@ -152,10 +191,14 @@ function formatStatusValue(val: string, ctx: AuditFormatContext): string {
   if (ctx.entity === 'outbox' && OUTBOX_STATUSES.has(val)) {
     return ctx.t(`outboxStatus.${val}`);
   }
+  if (ctx.entity === 'resale_listing' && RESALE_STATUSES.has(val) && ctx.tResaleStatus) {
+    return ctx.tResaleStatus(val);
+  }
   return val;
 }
 
 function formatStringValue(key: string, val: string, ctx: AuditFormatContext): string {
+  if (ISO_UTC_RE.test(val)) return formatOperationalDateTime(new Date(val), ctx.locale);
   if (key === 'role' && ROLE_VALUES.has(val) && ctx.tRoles) return ctx.tRoles(val);
   if (key === 'status') return formatStatusValue(val, ctx);
   if (key === 'kind') {

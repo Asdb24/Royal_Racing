@@ -32,6 +32,7 @@ export interface VenueEventItem {
 }
 
 export interface VenueUpcomingHeadlineRace {
+  seriesId: number;
   nameEn: string;
   nameJa: string | null;
   grade: 'G1' | 'G2' | 'G3' | 'L' | null;
@@ -41,6 +42,7 @@ export interface VenueUpcomingHeadlineRace {
 }
 
 export interface VenueUpcomingRaceDay {
+  raceDayId: number;
   slug: string;
   onDate: string;
   dateStatus: 'confirmed' | 'tentative';
@@ -52,11 +54,13 @@ export interface VenueUpcomingRaceDay {
 }
 
 interface RawUpcomingRow {
+  race_day_id: number | string;
   slug: string;
   on_date: string;
   date_status: 'confirmed' | 'tentative';
   status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
   race_count: number | string | null;
+  headline_series_id: number | string | null;
   headline_name_en: string | null;
   headline_name_ja: string | null;
   headline_grade: 'G1' | 'G2' | 'G3' | 'L' | null;
@@ -69,8 +73,9 @@ interface RawUpcomingRow {
 
 function mapUpcomingRow(row: RawUpcomingRow): VenueUpcomingRaceDay {
   const headlineRace: VenueUpcomingHeadlineRace | null =
-    row.headline_name_en
+    row.headline_name_en && row.headline_series_id !== null
       ? {
+          seriesId: Number(row.headline_series_id),
           nameEn: row.headline_name_en,
           nameJa: row.headline_name_ja ?? null,
           grade: row.headline_grade,
@@ -81,6 +86,7 @@ function mapUpcomingRow(row: RawUpcomingRow): VenueUpcomingRaceDay {
       : null;
 
   return {
+    raceDayId: Number(row.race_day_id),
     slug: row.slug,
     onDate: String(row.on_date).slice(0, 10),
     dateStatus: row.date_status,
@@ -114,11 +120,13 @@ function buildUpcomingRaceDaysQuery(venueId: number, timezone: string, nowIso: s
       LIMIT 20
     )
     SELECT
+      u.id AS race_day_id,
       u.slug,
       u.on_date,
       u.date_status,
       u.status,
       COALESCE(rc.race_count, 0)::int AS race_count,
+      top_r.series_id AS headline_series_id,
       top_r.name_en AS headline_name_en,
       top_r.name_ja AS headline_name_ja,
       top_r.grade AS headline_grade,
@@ -134,7 +142,7 @@ function buildUpcomingRaceDaysQuery(venueId: number, timezone: string, nowIso: s
       WHERE r.race_day_id = u.id
     ) rc ON true
     LEFT JOIN LATERAL (
-      SELECT rs.name_en, rs.name_ja, r.grade, r.local_grade, r.obstacle, r.pending_grade
+      SELECT rs.id AS series_id, rs.name_en, rs.name_ja, r.grade, r.local_grade, r.obstacle, r.pending_grade
       FROM races r
       INNER JOIN race_series rs ON rs.id = r.series_id
       WHERE r.race_day_id = u.id

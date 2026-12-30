@@ -23,6 +23,7 @@ import { parseStandPrices, readStandPriceForm, standPriceFieldId } from './stand
 import {
   makeAdminError,
   makeAdminSuccess,
+  makeAdminWarning,
   readAdminFormString,
   readAdminLocale,
   type AdminActionState,
@@ -51,6 +52,26 @@ async function readLatestPrices(
         ? t('shared.emptyDash')
         : formatMoney(stand.priceMinor, currency, locale),
   }));
+}
+
+function buildPriceSaveResponse(
+  prev: AdminActionState,
+  changedCount: number,
+  version: number,
+  warnings: ReadonlyArray<{ slug: string }> | undefined,
+  values: Record<string, string>,
+  t: Awaited<ReturnType<typeof getTranslations<'admin.raceDayDetail'>>>,
+): AdminActionState {
+  const message =
+    changedCount > 0 ? t('pricesUpdated', { count: changedCount, version }) : t('pricesNoChanges');
+  if (warnings && warnings.length > 0) {
+    const slugs = warnings.map((w) => w.slug).join(', ');
+    return makeAdminWarning(prev, `${message} ${t('draftPackageWarning', { packages: slugs })}`, {
+      values: withoutEmpty(values),
+      version,
+    });
+  }
+  return makeAdminSuccess(prev, message, { values: withoutEmpty(values), version });
 }
 
 export async function updateStandPricesAction(
@@ -87,9 +108,7 @@ export async function updateStandPricesAction(
     OUT_OF_RANGE: outOfRange,
   });
   if (errors.length > 0) return makeAdminError(prev, errors, { values });
-  if (prices.length === 0) {
-    return makeAdminError(prev, [{ message: t('errors.NO_PRICE_ENTERED') }], { values });
-  }
+  if (prices.length === 0) return makeAdminError(prev, [{ message: t('errors.NO_PRICE_ENTERED') }], { values });
 
   const result = await updateStandPrices(db(), viewer, { raceDayId, expectedVersion, prices });
   if (!result.ok) {
@@ -98,18 +117,13 @@ export async function updateStandPricesAction(
       return adminAuthError(prev, error, tShared, values);
     }
     if (typeof error !== 'string' && error.code === 'STALE') return staleError();
-    const refused =
-      typeof error === 'string'
-        ? [{ message: t(`errors.${error}`) }]
-        : error.standIds.map((id) => ({ fieldId: standPriceFieldId(id), message: outOfRange }));
+    const refused = typeof error === 'string'
+      ? [{ message: t(`errors.${error}`) }]
+      : error.standIds.map((id) => ({ fieldId: standPriceFieldId(id), message: outOfRange }));
     return makeAdminError(prev, refused, { values });
   }
-
   revalidateContentTags(['races']);
   revalidateRaceDayPages(locale, slug);
   revalidateAdminPaths(locale, ['/admin/race-days', '/admin/audit']);
-  const { changedCount, version } = result.value;
-  const message =
-    changedCount > 0 ? t('pricesUpdated', { count: changedCount, version }) : t('pricesNoChanges');
-  return makeAdminSuccess(prev, message, { values: withoutEmpty(values), version });
+  return buildPriceSaveResponse(prev, result.value.changedCount, result.value.version, result.value.warnings, values, t);
 }

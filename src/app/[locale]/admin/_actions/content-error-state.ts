@@ -54,7 +54,9 @@ export function contentErrorState<T>(
   return refuse(
     Object.entries(error.fields).map(([key, issue]) => {
       const message = formatFieldIssue(issue, content);
-      return key === '_form' ? { message } : onField(key, message);
+      if (key === '_form') return { message };
+      if (key === 'venue_slug') return { fieldLabel: content('fields.venue_slug'), message };
+      return onField(key, message);
     }),
   );
 }

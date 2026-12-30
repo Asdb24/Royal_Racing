@@ -145,7 +145,7 @@ describe('CSV import retire-missing and race move guards', () => {
       currency: 'JPY', totalMinor: 4000, locale: 'ja', expiresAt: new Date('2027-05-30T00:00:00Z'),
     }).returning();
     const [oi] = await db.insert(orderItems).values({
-      orderId: ord!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
+      orderId: ord!.id, raceDayId: day!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
     }).returning();
     await db.insert(seatClaims).values({
       raceDayId: day!.id, seatId: seat!.id, userId: 'u-buyer', orderId: ord!.id, state: 'sold', expiresAt: null,

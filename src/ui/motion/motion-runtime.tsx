@@ -4,7 +4,23 @@ import { useEffect } from 'react';
 import { isMotionReduced, useMotionReduced } from './motion-pref';
 import { observeElement } from './shared-observer';
 
-const REVEAL_SELECTOR = '[data-rr-reveal]:not([data-rr-visible="1"])';
+export const REVEAL_SELECTOR = '[data-rr-reveal]:not([data-rr-visible="1"])';
+
+export function mutationsContainRevealNode(
+  records: ReadonlyArray<{ addedNodes: ArrayLike<Node> }>,
+  selector: string,
+): boolean {
+  for (const record of records) {
+    const added = record.addedNodes;
+    for (let i = 0; i < added.length; i += 1) {
+      const node = added[i];
+      if (!node || node.nodeType !== 1) continue;
+      const el = node as Element;
+      if (el.matches?.(selector) || el.querySelector?.(selector)) return true;
+    }
+  }
+  return false;
+}
 
 function supportsViewTimeline(): boolean {
   return (
@@ -17,6 +33,7 @@ function supportsViewTimeline(): boolean {
 /** Reveals blocks one by one, including blocks that arrive later through client navigation. */
 function watchReveals(): () => void {
   const watched = new Map<HTMLElement, () => void>();
+  let rafId: number | null = null;
 
   function watch(node: HTMLElement): void {
     if (watched.has(node)) return;
@@ -42,12 +59,28 @@ function watchReveals(): () => void {
     document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach(watch);
   }
 
+  function scheduleSync(): void {
+    if (rafId !== null) return;
+    rafId = window.requestAnimationFrame(() => {
+      rafId = null;
+      sync();
+    });
+  }
+
   sync();
-  const mutations = new MutationObserver(sync);
+  const mutations = new MutationObserver((records) => {
+    if (mutationsContainRevealNode(records, REVEAL_SELECTOR)) {
+      scheduleSync();
+    }
+  });
   mutations.observe(document.body, { childList: true, subtree: true });
 
   return () => {
     mutations.disconnect();
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     for (const stop of watched.values()) stop();
     watched.clear();
   };

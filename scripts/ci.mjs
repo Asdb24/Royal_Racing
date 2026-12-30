@@ -9,6 +9,8 @@ const unitTestDatabase = 'royal_ci_test';
 // The selling specs only touch databases whose name starts with rr_test_.
 const browserTestDatabase = 'rr_test_e2e';
 const defaultSiteUrl = 'http://127.0.0.1:3100';
+// GitHub splits the two longest steps over several machines: CI_SHARD=2/4 runs the second quarter of them.
+const shardArgs = process.env.CI_SHARD ? [`--shard=${process.env.CI_SHARD}`] : [];
 
 /**
  * @typedef {{ name: string; status: 'PASS' | 'FAIL' | 'SKIP'; durationMs: number; output: string }} StepResult
@@ -139,7 +141,7 @@ function sequentialSteps() {
     { name: 'db:test', command: 'docker', args: recreateTestDbs, env: runEnv },
     npmStep('test:pg', ['test:pg'], pgEnv),
     npmStep('db:setup', ['db:setup'], appEnv),
-    npmStep('e2e', ['e2e', '--', '--project=chromium', '--grep-invert', '4x.CPU'], appEnv),
+    npmStep('e2e', ['e2e', '--', '--project=chromium', '--grep-invert', '4x.CPU', ...shardArgs], appEnv),
     // Changes the booking rules, so it runs after the specs that rely on them.
     npmStep('e2e:rules', ['e2e', '--', '--project=booking-rules', '--no-deps'], appEnv),
     npmStep('e2e:demo', ['e2e', '--', '--project=demo'], { ...appEnv, E2E_DEMO: '1' }),
@@ -148,18 +150,34 @@ function sequentialSteps() {
   ];
 }
 
+function parallelSteps() {
+  return [
+    { name: 'typecheck', command: npmCmd, args: ['run', 'typecheck'], env: process.env },
+    { name: 'lint', command: npmCmd, args: ['run', 'lint'], env: process.env },
+    { name: 'test', command: npmCmd, args: ['run', 'test', '--', ...shardArgs], env: process.env },
+  ];
+}
+
+/** Runs every step, or only the ones named on the command line: `npm run ci -- typecheck lint`. */
 async function main() {
+  const wanted = process.argv.slice(2);
+  const known = [...parallelSteps(), ...sequentialSteps()].map((step) => step.name);
+  const unknown = wanted.filter((name) => !known.includes(name));
+  if (unknown.length > 0) {
+    console.error(`Unknown step: ${unknown.join(', ')}. Choose from: ${known.join(', ')}`);
+    process.exitCode = 1;
+    return;
+  }
+  /** @param {{ name: string }} step */
+  const isWanted = (step) => wanted.length === 0 || wanted.includes(step.name);
+
   /** @type {StepResult[]} */
   const results = [];
-  console.log('Running typecheck, lint and test in parallel...');
-  const phase1 = await Promise.all([
-    runStep('typecheck', npmCmd, ['run', 'typecheck'], process.env),
-    runStep('lint', npmCmd, ['run', 'lint'], process.env),
-    runStep('test', npmCmd, ['run', 'test'], process.env),
-  ]);
-  results.push(...phase1);
+  const together = parallelSteps().filter(isWanted);
+  if (together.length > 0) console.log(`Running ${together.map((step) => step.name).join(', ')} in parallel...`);
+  results.push(...(await Promise.all(together.map((s) => runStep(s.name, s.command, s.args, s.env)))));
 
-  await runInOrder(results, sequentialSteps());
+  await runInOrder(results, sequentialSteps().filter(isWanted));
 
   printFailures(results);
   printSummary(results);

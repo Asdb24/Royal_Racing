@@ -6,6 +6,7 @@ export { changeRole, listAdminUsers } from './roles';
 export {
   DEFAULT_SETTINGS,
   getSettings,
+  readSettingsSnapshot,
   updateSettings,
   validateSettingsValues,
 } from './settings';
@@ -15,14 +16,19 @@ export {
   formatMoneyInput,
   getAdminRaceDay,
   getAdminRaceDayCurrency,
+  getAdminRaceDayTimezone,
   listAdminRaceDays,
   MAX_PRICE_MINOR,
   parseMoney,
   setRaceDayGateOpen,
+  updateRaceDaySchedule,
   updateStandPrices,
   type AdminRaceDayFilter,
   type ChangeRaceDayStatusResult,
   type SetRaceDayGateOpenResult,
+  type UpdateRaceDayScheduleError,
+  type UpdateRaceDayScheduleInput,
+  type UpdateRaceDayScheduleResult,
   type UpdateStandPricesResult,
 } from './race-days';
 export {

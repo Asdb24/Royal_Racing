@@ -1,0 +1,61 @@
+@keyframes rr-ballot-rail-settle {
+  0% {
+    opacity: 0.45;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rr-ballot-post-settle {
+  0% {
+    opacity: 0.35;
+    transform: scaleY(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+.railWrap {
+  overflow: hidden;
+}
+
+.runner {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.finishPost {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.railWrap[data-verified='true'] .runner {
+  animation: rr-ballot-rail-settle 320ms var(--ease-rail) 1 both;
+}
+
+.railWrap[data-verified='true'] .finishPost {
+  animation: rr-ballot-post-settle 280ms var(--ease-rail) 120ms 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railWrap[data-verified='true'] .runner,
+  .railWrap[data-verified='true'] .finishPost {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+:global(html[data-motion='off']) .railWrap[data-verified='true'] .runner,
+:global(html[data-motion='off']) .railWrap[data-verified='true'] .finishPost {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}

@@ -12,41 +12,13 @@ import { FormErrorSummary, FormStatusBanner } from '@/ui/form-error';
 import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { AdminStaleBox } from './admin-stale-box';
 import { AdminSubmitButton } from './admin-submit-button';
+import {
+  HOLD_FIELDS,
+  initialSettingsFormValues,
+  REFUND_FIELDS,
+  type NumericFieldSpec,
+} from './settings-fields';
 import { useAdminFormFocus } from './use-admin-form-focus';
-
-interface NumericFieldSpec {
-  id: string;
-  name: string;
-  labelKey: string;
-  hintKey: string;
-  min: number;
-  max: number;
-}
-
-const HOLD_FIELDS: readonly NumericFieldSpec[] = [
-  { id: 'setting-hold-minutes', name: 'holdMinutes', labelKey: 'holdMinutesLabel', hintKey: 'holdMinutesHint', min: 1, max: 120 },
-  { id: 'setting-hold-extensions', name: 'holdExtensions', labelKey: 'holdExtensionsLabel', hintKey: 'holdExtensionsHint', min: 0, max: 10 },
-  { id: 'setting-tickets-per-day', name: 'ticketsPerDay', labelKey: 'ticketsPerDayLabel', hintKey: 'ticketsPerDayHint', min: 1, max: 20 },
-  { id: 'setting-sales-close-minutes', name: 'salesCloseMinutes', labelKey: 'salesCloseMinutesLabel', hintKey: 'salesCloseMinutesHint', min: 0, max: 1440 },
-];
-
-const REFUND_FIELDS: readonly NumericFieldSpec[] = [
-  { id: 'setting-refund-full-hours', name: 'refundFullHours', labelKey: 'refundFullHoursLabel', hintKey: 'refundFullHoursHint', min: 1, max: 8760 },
-  { id: 'setting-refund-partial-hours', name: 'refundPartialHours', labelKey: 'refundPartialHoursLabel', hintKey: 'refundPartialHoursHint', min: 0, max: 8760 },
-  { id: 'setting-refund-partial-percent', name: 'refundPartialPercent', labelKey: 'refundPartialPercentLabel', hintKey: 'refundPartialPercentHint', min: 0, max: 100 },
-];
-
-function initialFormValues(initial: AdminSettingsSnapshot): Record<string, string> {
-  return {
-    holdMinutes: String(initial.values.holdMinutes),
-    holdExtensions: String(initial.values.holdExtensions),
-    ticketsPerDay: String(initial.values.ticketsPerDay),
-    salesCloseMinutes: String(initial.values.salesCloseMinutes),
-    refundFullHours: String(initial.values.refundFullHours),
-    refundPartialHours: String(initial.values.refundPartialHours),
-    refundPartialPercent: String(Math.round(initial.values.refundPartialBps / 100)),
-  };
-}
 
 export function SettingsForm({ initial }: { initial: AdminSettingsSnapshot }) {
   const locale = useLocale();
@@ -54,7 +26,7 @@ export function SettingsForm({ initial }: { initial: AdminSettingsSnapshot }) {
   const tShared = useTranslations('admin.shared');
   const [state, formAction] = useActionState(saveSettingsAction, INITIAL_ADMIN_ACTION_STATE);
   const [values, setValues] = useState<Record<string, string>>(() => ({
-    ...initialFormValues(initial),
+    ...initialSettingsFormValues(initial),
     ...(state.values ?? {}),
   }));
   const summaryRef = useAdminFormFocus(state);

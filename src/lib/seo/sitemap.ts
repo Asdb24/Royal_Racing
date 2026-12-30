@@ -5,6 +5,9 @@ import { routing } from '@/i18n/routing';
 const STATIC_PUBLIC_PATHS = [
   '/',
   '/season',
+  '/packages',
+  '/ballot',
+  '/resale',
   '/venues',
   '/horses',
   '/jockeys',

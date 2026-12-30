@@ -157,10 +157,7 @@ function buildDescription(ticket: CalendarTicket, locale: CalendarLocale): strin
   return parts.map(escapeIcsText).join('\\n');
 }
 
-export function ticketCalendar(
-  ticket: CalendarTicket,
-  locale: CalendarLocale,
-): string {
+function buildVEventLines(ticket: CalendarTicket, locale: CalendarLocale): string[] {
   if (!Number.isFinite(ticket.startsAt.getTime())) {
     throw new RangeError('startsAt must be a valid date');
   }
@@ -187,12 +184,7 @@ export function ticketCalendar(
     throw new RangeError('sequence must be a non-negative integer');
   }
   const location = `${sanitizeText(ticket.venueName[locale])}, ${sanitizeText(ticket.venueRegion)}`;
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Royal Racing//Ticket Calendar//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
+  return [
     'BEGIN:VEVENT',
     `UID:ticket-${safeCode}@royal-racing.example`,
     `DTSTAMP:${formatUtcTimestamp(generatedAt)}`,
@@ -204,6 +196,38 @@ export function ticketCalendar(
     `DESCRIPTION:${buildDescription(ticket, locale)}`,
     'STATUS:CONFIRMED',
     'END:VEVENT',
+  ];
+}
+
+export function ticketCalendar(
+  ticket: CalendarTicket,
+  locale: CalendarLocale,
+): string {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Royal Racing//Ticket Calendar//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    ...buildVEventLines(ticket, locale),
+    'END:VCALENDAR',
+  ];
+  return `${lines.map(foldIcsLine).join(CRLF)}${CRLF}`;
+}
+
+export function bundleCalendar(
+  input: { orderCode: string; events: ReadonlyArray<CalendarTicket> },
+  locale: CalendarLocale,
+): string {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Royal Racing//Ticket Calendar//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    ...input.events.flatMap((event) =>
+      buildVEventLines({ ...event, orderCode: event.orderCode ?? input.orderCode }, locale),
+    ),
     'END:VCALENDAR',
   ];
   return `${lines.map(foldIcsLine).join(CRLF)}${CRLF}`;

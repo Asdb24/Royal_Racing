@@ -8,6 +8,8 @@ import {
   findScanIdRow,
   insertCheckInRow,
   lockAndLoadTicket,
+  lockActiveResaleForShare,
+  lockPendingTransfersForShare,
   lockRaceDays,
   lockUsers,
   lookupTicketRef,
@@ -104,11 +106,13 @@ async function evaluateAndRecord(
     gate: string;
     parsed: ParsedScanCode;
     ticket: LockedTicketRow | undefined;
+    hasPendingTransfer: boolean;
+    isOnResale: boolean;
     scanId: string | null;
     now: Date;
   },
 ): Promise<CheckInOutcome> {
-  const reason = invalidReasonFor(ctx.parsed, ctx.ticket);
+  const reason = invalidReasonFor(ctx.parsed, ctx.ticket, ctx.hasPendingTransfer, ctx.isOnResale);
   if (reason !== null || !ctx.ticket) {
     return recordInvalid(tdb, { ...ctx, ticketId: ctx.ticket ? Number(ctx.ticket.id) : null, reason: reason ?? 'TICKET_NOT_FOUND' });
   }
@@ -148,11 +152,13 @@ async function runCheckInTx(
   tdb: Db,
   params: { raceDayId: number; staffId: string; gate: string; scanId: string | null; parsed: ParsedScanCode; ref: TicketRefRow | undefined },
 ): Promise<CheckInOutcome> {
-  // Canonical lock order: race_days (asc id) -> users (asc id) -> orders -> tickets
+  // Canonical lock order: 1. race_days (asc id) -> 5. users (asc id) -> 6. orders -> 11. tickets -> 12. ticket_transfers
   const dayIds = params.ref ? [params.raceDayId, Number(params.ref.race_day_id)] : [params.raceDayId];
   const dayMap = await lockRaceDays(tdb, dayIds);
 
-  const userIds = params.ref?.user_id ? [params.staffId, params.ref.user_id] : [params.staffId];
+  const userIds = [params.staffId, params.ref?.user_id, params.ref?.holder_id].filter(
+    (id): id is string => Boolean(id),
+  );
   const userMap = await lockUsers(tdb, userIds);
 
   const staff = userMap.get(params.staffId);
@@ -171,27 +177,41 @@ async function runCheckInTx(
   if (staff?.is_demo && ticket && !ticket.order_is_demo) {
     throw new CheckInAuthRollback('FORBIDDEN');
   }
+  const matchedTicket =
+    ticket && params.parsed.ok && ticket.code === params.parsed.code
+      ? ticket
+      : undefined;
+  const pendingRows = matchedTicket
+    ? await lockPendingTransfersForShare(tdb, Number(matchedTicket.id))
+    : [];
+  const isOnResale = matchedTicket
+    ? await lockActiveResaleForShare(tdb, Number(matchedTicket.id))
+    : false;
+
+  const [clockRow] = await queryRows<{ now: Date | string }>(tdb, sql`SELECT clock_timestamp() AS now`);
+  const now = new Date(clockRow!.now);
+  const hasPendingTransfer = pendingRows.some((r) => new Date(r.expires_at).getTime() > now.getTime());
 
   let effectiveScanId = params.scanId;
   if (params.scanId !== null) {
     const existing = await findScanIdRow(tdb, params.scanId);
     if (existing) {
-      const ticketId = ticket ? Number(ticket.id) : null;
-      if (isRepeatOfScan(existing, { ...params, ticketId, reason: invalidReasonFor(params.parsed, ticket) })) {
-        return replayStoredScan(tdb, existing, ticket);
+      const ticketId = matchedTicket ? Number(matchedTicket.id) : null;
+      if (isRepeatOfScan(existing, { ...params, ticketId, reason: invalidReasonFor(params.parsed, matchedTicket, hasPendingTransfer, isOnResale) })) {
+        return replayStoredScan(tdb, existing, matchedTicket);
       }
       effectiveScanId = null;
     }
   }
 
-  const [clockRow] = await queryRows<{ now: Date | string }>(tdb, sql`SELECT clock_timestamp() AS now`);
-  const now = new Date(clockRow!.now);
   return evaluateAndRecord(tdb, {
     raceDayId: params.raceDayId,
     staffId: params.staffId,
     gate: params.gate,
     parsed: params.parsed,
-    ticket,
+    ticket: matchedTicket,
+    hasPendingTransfer,
+    isOnResale,
     scanId: effectiveScanId,
     now,
   });

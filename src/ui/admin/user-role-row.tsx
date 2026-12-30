@@ -169,6 +169,16 @@ export function UserRoleRow({
           <input type="hidden" name="userId" value={user.id} />
           <input type="hidden" name="expectedRole" value={user.role} />
 
+          {state.stale ? (
+            <AdminStaleBox
+              heading={tShared('staleHeading')}
+              body={tShared('staleBody')}
+              latestValues={state.latestValues}
+              reloadHref={resolvedReloadHref}
+              reloadLabel={tShared('reloadPage')}
+            />
+          ) : null}
+
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor={selectId} className="sr-only">
               {t('roleSelectLabel', { name: user.name })}
@@ -210,16 +220,6 @@ export function UserRoleRow({
               message={state.message}
               isDemotingAdmin={isDemotingAdmin}
               reloadHref={resolvedReloadHref}
-            />
-          ) : null}
-
-          {state.stale ? (
-            <AdminStaleBox
-              heading={tShared('staleHeading')}
-              body={tShared('staleBody')}
-              latestValues={state.latestValues}
-              reloadHref={resolvedReloadHref}
-              reloadLabel={tShared('reloadPage')}
             />
           ) : null}
 

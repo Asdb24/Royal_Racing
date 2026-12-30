@@ -133,7 +133,7 @@ describe('admin content stale value formatters', () => {
       const t = makeTranslator(locale);
       const entries = formatHorseLatestValues(SAMPLE_HORSE, t);
       const labels = entries.map((e) => e.label);
-      expect(labels).not.toContain(t('fields.version'));
+      expect(labels).not.toContain(locale === 'en' ? 'Version' : locale === 'ja' ? '版' : 'Phiên bản');
       expect(entries).toHaveLength(14);
       expect(entries.find((e) => e.label === t('fields.country'))?.value).toBe(t('options.country.JP'));
       expect(entries.find((e) => e.label === t('fields.sex'))?.value).toBe(t('options.sex.horse'));
@@ -146,7 +146,7 @@ describe('admin content stale value formatters', () => {
     it(`formats all editable jockey fields without version in ${locale}`, () => {
       const t = makeTranslator(locale);
       const entries = formatJockeyLatestValues(SAMPLE_JOCKEY, t);
-      expect(entries.map((e) => e.label)).not.toContain(t('fields.version'));
+      expect(entries.map((e) => e.label)).not.toContain(locale === 'en' ? 'Version' : locale === 'ja' ? '版' : 'Phiên bản');
       expect(entries).toHaveLength(7);
       expect(entries.find((e) => e.label === t('fields.name_ja'))?.value).toBe('-');
       expect(entries.find((e) => e.label === t('fields.country'))?.value).toBe(t('options.country.US'));
@@ -157,7 +157,7 @@ describe('admin content stale value formatters', () => {
     it(`formats all editable venue fields without version in ${locale}`, () => {
       const t = makeTranslator(locale);
       const entries = formatVenueLatestValues(SAMPLE_VENUE, t);
-      expect(entries.map((e) => e.label)).not.toContain(t('fields.version'));
+      expect(entries.map((e) => e.label)).not.toContain(locale === 'en' ? 'Version' : locale === 'ja' ? '版' : 'Phiên bản');
       expect(entries).toHaveLength(14);
       expect(entries.find((e) => e.label === t('fields.surface'))?.value).toBe(
         `${t('options.surface.turf')}, ${t('options.surface.dirt')}`,
@@ -172,7 +172,7 @@ describe('admin content stale value formatters', () => {
     it(`formats all editable event fields without version in ${locale}`, () => {
       const t = makeTranslator(locale);
       const entries = formatEventLatestValues(SAMPLE_EVENT, t);
-      expect(entries.map((e) => e.label)).not.toContain(t('fields.version'));
+      expect(entries.map((e) => e.label)).not.toContain(locale === 'en' ? 'Version' : locale === 'ja' ? '版' : 'Phiên bản');
       expect(entries).toHaveLength(15);
       expect(entries.find((e) => e.label === t('fields.on_date'))?.value).toBe('-');
       expect(entries.find((e) => e.label === t('fields.kind'))?.value).toBe(t('options.eventKind.founding'));

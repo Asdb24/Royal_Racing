@@ -69,6 +69,11 @@
       "errorAlreadyUsed": "This ticket has already been used at the gate.",
       "errorTooLate": "It is too late to self-cancel this ticket.",
       "errorRaceDayCancelled": "This race day was cancelled. A 100% refund is issued automatically.",
+      "errorTicketTransferred": "This ticket has been transferred. Only the current holder can return it.",
+      "errorTransferPending": "A transfer is pending for this ticket. Recall the invite before cancelling.",
+      "errorTicketOnResale": "Withdraw your resale listing before cancelling this ticket.",
+      "errorLastTicketWithAddOns": "Cannot cancel this ticket while active add-ons depend on it.",
+      "errorBundleMustCancelWhole": "This ticket is part of a multi-day bundle. Cancel the entire bundle order instead.",
       "errorNotFound": "This ticket could not be found."
     },
     "cancelPage": {

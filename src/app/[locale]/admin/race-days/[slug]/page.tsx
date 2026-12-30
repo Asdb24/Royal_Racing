@@ -10,18 +10,23 @@ import { formatDistance } from '@/lib/distance';
 import { formatReadableTimeZoneAbbr } from '@/lib/timezone-display';
 import { requireActor } from '@/modules/access';
 import { getAdminRaceDay } from '@/modules/admin';
+import { getAdminLotteryDetail } from '@/modules/ballot';
+import { getPhase7Limits } from '@/modules/booking';
 import { getViewer } from '@/modules/identity';
 import { buttonClasses } from '@/ui/button';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
+import { RaceDayBallotPanel } from '@/ui/admin/race-day-ballot-panel';
 import { RaceDayGatePanel } from '@/ui/admin/race-day-gate-panel';
+import { RaceDaySchedulePanel } from '@/ui/admin/race-day-schedule-panel';
 import { RaceDayStatusPanel } from '@/ui/admin/race-day-status-panel';
 import { StandPricesForm } from '@/ui/admin/stand-prices-form';
 import { AdminProperName } from '@/ui/admin/admin-proper-name';
+import { AdminRaceDayWaitlistPanel } from '@/ui/waitlist';
 import { resolveProperName } from '@/ui/proper-name';
 import { headers } from 'next/headers';
 import {
   buildAdminMetadata,
-  hasActiveRealOrdersForRaceDay,
+  isRaceDayLockedForDemo,
   isDemoAdminViewer,
   requireAdminPage,
 } from '../../admin-page-data';
@@ -70,11 +75,16 @@ export default async function AdminRaceDayDetailPage({
   const cancelDemoBlocked =
     isDemoAdminViewer(viewer) &&
     day.status !== 'finished' &&
-    (await hasActiveRealOrdersForRaceDay(day.id));
-  const [t, tStatus] = await Promise.all([
+    (await isRaceDayLockedForDemo(day.id));
+  const [t, tStatus, lotteryRes, phase7Limits] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.raceDayDetail' }),
     getTranslations({ locale, namespace: 'admin.status' }),
+    getAdminLotteryDetail(db(), viewer, day.id),
+    getPhase7Limits(db()),
   ]);
+  const lottery = lotteryRes.ok ? lotteryRes.value : null;
+  const ballotDemoBlocked = !lotteryRes.ok && lotteryRes.error === 'FORBIDDEN';
+  const now = new Date();
 
   const venueLabel = resolveProperName({
     nameEn: day.venueNameEn,
@@ -154,7 +164,23 @@ export default async function AdminRaceDayDetailPage({
       </section>
 
       <RaceDayStatusPanel day={day} cancelDemoBlocked={cancelDemoBlocked} />
+      <RaceDaySchedulePanel
+        day={day}
+        soldTicketCount={day.stands.reduce((sum, s) => sum + s.soldCount, 0)}
+        isDemoAdmin={isDemoAdminViewer(viewer)}
+        locale={locale}
+      />
+      <RaceDayBallotPanel
+        day={day}
+        lottery={lottery}
+        demoBlocked={ballotDemoBlocked}
+        viewerIsDemo={viewer.isDemo === true}
+        defaultClaimHours={phase7Limits.ballotClaimHours}
+        now={now}
+        locale={locale}
+      />
       <RaceDayGatePanel day={day} />
+      <AdminRaceDayWaitlistPanel stands={day.stands} offerMinutes={phase7Limits.waitlistOfferMinutes} locale={locale} />
       <StandPricesForm day={day} />
     </div>
   );

@@ -104,12 +104,33 @@ test('two tabs concurrent checkout creates only one open payment and one ticket 
       p1.getByTestId('checkout-pay-button').click(),
       p2.getByTestId('checkout-pay-button').click(),
     ]);
-    await p1.waitForTimeout(800);
-    const openPayments = await pool.query<{ c: string }>(
-      `SELECT count(*)::text AS c FROM payments WHERE order_id = $1 AND status = 'open'`,
+    const outcomeSelector = 'button[name="outcome"][value="succeeded"], main [role="alert"]:not(:empty)';
+    await Promise.all([
+      expect(p1.locator(outcomeSelector).first()).toBeVisible({ timeout: 20_000 }),
+      expect(p2.locator(outcomeSelector).first()).toBeVisible({ timeout: 20_000 }),
+    ]);
+    const openPayments = await pool.query<{ gateway_ref: string }>(
+      `SELECT gateway_ref FROM payments WHERE order_id = $1 AND status = 'open'`,
       [held.orderId],
     );
-    expect(Number(openPayments.rows[0]!.c)).toBeLessThanOrEqual(1);
+    expect(openPayments.rows).toHaveLength(1);
+
+    const openRef = openPayments.rows[0]!.gateway_ref;
+    const live = [p1, p2].filter((page) => page.url().includes(openRef));
+    expect(live.length, 'one tab must be on the payment that is still open').toBeGreaterThan(0);
+    const payButton = 'button[name="outcome"][value="succeeded"]';
+    const stale = [p1, p2].find((page) => !live.includes(page));
+    if (stale && (await stale.locator(payButton).count()) > 0) {
+      await stale.locator(payButton).click();
+      await expect(stale.getByRole('heading', { name: 'This payment session is closed' })).toBeVisible({ timeout: 20_000 });
+    }
+    await live[0]!.locator(payButton).click();
+    await expect(live[0]!.locator('#order-tickets-heading')).toBeVisible({ timeout: 20_000 });
+    const tickets = await pool.query<{ c: string }>(
+      `SELECT count(*)::text AS c FROM tickets WHERE order_id = $1`,
+      [held.orderId],
+    );
+    expect(Number(tickets.rows[0]!.c)).toBe(1);
   } finally {
     await ctx.close();
     await pool.end();
@@ -375,7 +396,7 @@ test('direct Server Action tampering against another user records is rejected', 
     await buySingleTicket(pageB, db, userB.id, raceDay.raceDayId, raceDay.seatIds[3]!);
     await pageB.goto('/tickets');
     await pageB.getByRole('link', { name: 'Cancel ticket' }).first().click();
-    const dialog = pageB.locator('dialog').first();
+    const dialog = pageB.getByRole('dialog', { name: /cancel ticket/i });
     await expect(dialog).toBeVisible();
     await dialog.evaluate((dlg, targetCode) => {
       (dlg.querySelector('form input[name="ticketCode"]') as HTMLInputElement).value = targetCode;

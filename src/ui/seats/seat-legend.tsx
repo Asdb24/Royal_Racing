@@ -23,6 +23,12 @@ export function SeatLegend({ labels }: SeatLegendProps) {
       </li>
       <li className={styles.legendItem}>
         <span className={styles.legendIcon}>
+          <SeatLegendIcon state="waitlist_held" type="standard" />
+        </span>
+        <span>{labels.waitlist_held}</span>
+      </li>
+      <li className={styles.legendItem}>
+        <span className={styles.legendIcon}>
           <SeatLegendIcon state="sold" type="standard" />
         </span>
         <span>{labels.sold}</span>

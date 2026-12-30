@@ -151,6 +151,29 @@ function buildFixtureInvoiceSnapshot(
   };
 }
 
+async function insertFixtureInvoice(
+  client: pg.Client,
+  orderId: number,
+  invoiceSnapshot: ReturnType<typeof buildFixtureInvoiceSnapshot>,
+  totalMinor: number,
+  currency: 'USD' | 'JPY',
+): Promise<void> {
+  await client.query('BEGIN');
+  try {
+    await client.query('SELECT pg_advisory_xact_lock(728191527)');
+    await client.query(
+      `INSERT INTO invoices (number, year, seq, kind, order_id, snapshot, total_minor, currency, issued_at)
+       SELECT 'RR-2027-' || lpad(next_seq::text, 6, '0'), 2027, next_seq, 'invoice', $1, $2::jsonb, $3, $4, now()
+       FROM (SELECT GREATEST(COALESCE(MAX(seq), 100000), 100000) + 1 AS next_seq FROM invoices WHERE year = 2027) s`,
+      [orderId, JSON.stringify(invoiceSnapshot), totalMinor, currency],
+    );
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  }
+}
+
 async function seedPaidOrderWithInvoice(
   client: pg.Client,
   userId: string,
@@ -166,12 +189,12 @@ async function seedPaidOrderWithInvoice(
   );
   const orderId = ordRes.rows[0]!.id;
   const oi1 = await client.query<{ id: number }>(
-    `INSERT INTO order_items (order_id, seat_id, stand_id, price_minor, currency) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [orderId, dayA.seatIds[0]!, dayA.standId, dayA.priceMinor, dayA.currency],
+    `INSERT INTO order_items (order_id, race_day_id, seat_id, stand_id, price_minor, currency) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [orderId, dayA.raceDayId, dayA.seatIds[0]!, dayA.standId, dayA.priceMinor, dayA.currency],
   );
   const oi2 = await client.query<{ id: number }>(
-    `INSERT INTO order_items (order_id, seat_id, stand_id, price_minor, currency) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [orderId, dayA.seatIds[1]!, dayA.standId, dayA.priceMinor, dayA.currency],
+    `INSERT INTO order_items (order_id, race_day_id, seat_id, stand_id, price_minor, currency) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [orderId, dayA.raceDayId, dayA.seatIds[1]!, dayA.standId, dayA.priceMinor, dayA.currency],
   );
   await client.query(
     `INSERT INTO seat_claims (race_day_id, seat_id, user_id, order_id, state, expires_at) VALUES ($1, $2, $3, $4, 'sold', NULL)`,
@@ -195,12 +218,7 @@ async function seedPaidOrderWithInvoice(
     [cancelledTicketCode, orderId, oi2.rows[0]!.id, dayA.raceDayId, dayA.seatIds[1]!, userId],
   );
   const invoiceSnapshot = buildFixtureInvoiceSnapshot(orderCode, buyerEmail, dayA, totalMinor);
-  const invSeq = Math.floor(Math.random() * 800000) + 100000;
-  await client.query(
-    `INSERT INTO invoices (number, year, seq, kind, order_id, snapshot, total_minor, currency, issued_at)
-     VALUES ($1, 2027, $2, 'invoice', $3, $4::jsonb, $5, $6, now())`,
-    [`RR-2027-${String(invSeq).padStart(6, '0')}`, invSeq, orderId, JSON.stringify(invoiceSnapshot), totalMinor, dayA.currency],
-  );
+  await insertFixtureInvoice(client, orderId, invoiceSnapshot, totalMinor, dayA.currency);
   return { orderId, orderCode, paymentId: payRes.rows[0]!.id, totalMinor, validTicketCode, cancelledTicketCode };
 }
 
@@ -220,8 +238,8 @@ async function seedOtherDayTicketAndRecovery(
     [ordBCode, userId, dayB.raceDayId, dayB.currency, dayB.priceMinor],
   );
   const oiB = await client.query<{ id: number }>(
-    `INSERT INTO order_items (order_id, seat_id, stand_id, price_minor, currency) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [ordB.rows[0]!.id, dayB.seatIds[0]!, dayB.standId, dayB.priceMinor, dayB.currency],
+    `INSERT INTO order_items (order_id, race_day_id, seat_id, stand_id, price_minor, currency) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [ordB.rows[0]!.id, dayB.raceDayId, dayB.seatIds[0]!, dayB.standId, dayB.priceMinor, dayB.currency],
   );
   const wrongDayTicketCode = makeTicketCode();
   await client.query(

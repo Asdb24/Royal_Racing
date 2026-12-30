@@ -142,7 +142,7 @@ async function seedFixture() {
     currency: 'JPY', totalMinor: 4000, locale: 'en', expiresAt: new Date(Date.now() + 600_000),
   }).returning();
   const [oi] = await db.insert(orderItems).values({
-    orderId: ord!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
+    orderId: ord!.id, raceDayId: dayOpen!.id, seatId: seat!.id, standId: stand!.id, priceMinor: 4000, currency: 'JPY',
   }).returning();
   await db.insert(seatClaims).values({ raceDayId: dayOpen!.id, seatId: seat!.id, userId: 'u-cust', orderId: ord!.id, state: 'sold', expiresAt: null });
   const [pay] = await db.insert(payments).values({

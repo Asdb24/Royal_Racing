@@ -196,8 +196,9 @@ describe('migration upgrade from populated databases', () => {
       expect(await countTables(dstPool)).toEqual(beforeCounts);
       const settingsRows = await queryRows<{ key: string }>(dstDb as unknown as Db, sql`SELECT key FROM settings ORDER BY key`);
       expect(settingsRows.map((r) => r.key)).toEqual([
-        'hold_extensions', 'hold_minutes', 'refund_policy', 'sales_close_minutes',
-        'seller_info', 'tax_rate_jp_bps', 'tax_rate_us_bps', 'tickets_per_day',
+        'ballot_claim_hours', 'hold_extensions', 'hold_minutes', 'max_alerts_per_user', 'refund_policy',
+        'sales_close_minutes', 'seller_info', 'tax_rate_jp_bps', 'tax_rate_us_bps',
+        'tickets_per_day', 'transfer_expiry_hours', 'waitlist_offer_minutes',
       ]);
       const reimport = await importAll(dstDb as unknown as Db, DATA_DIR, { write: true });
       expect(reimport.ok).toBe(true);

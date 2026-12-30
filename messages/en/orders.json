@@ -69,7 +69,8 @@
       "admin": "Admin refund",
       "race_day_cancelled": "Race day cancelled",
       "late_payment": "Late payment refund",
-      "amount_mismatch": "Amount mismatch refund"
+      "amount_mismatch": "Amount mismatch refund",
+      "resale": "Resale payout refund"
     },
     "refundStatus": {
       "queued": "Queued",

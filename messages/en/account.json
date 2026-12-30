@@ -27,7 +27,7 @@
       "invalidCurrentPassword": "Your current password is incorrect. Check it and try again.",
       "invalidToken": "This link has expired or was already used. Request a new link to continue.",
       "sessionExpired": "Your session ended. Sign in again to continue where you left off.",
-      "deleteConfirmRequired": "Check the confirmation box to delete your account.",
+      "deleteConfirmRequired": "Tick the confirmation box to delete your account.",
       "genericError": "Something went wrong. Wait a moment and try again."
     },
     "signIn": {
@@ -108,6 +108,8 @@
       "signOut": "Sign out",
       "ticketsLink": "My tickets",
       "ticketsIntro": "View your QR passes, calendar downloads, cancellations, and invoices.",
+      "ballotLink": "My ballot entries",
+      "ballotIntro": "Check waiting entries, pay for winning ballots, or withdraw while registration is open.",
       "profileSectionHeading": "Profile",
       "nameLabel": "Name",
       "emailLabel": "Email address",

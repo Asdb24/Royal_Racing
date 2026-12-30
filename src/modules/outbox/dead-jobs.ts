@@ -38,7 +38,8 @@ export type RetryDeadJobError =
   | 'NOT_DEAD'
   | 'REFUND_ALREADY_SUCCEEDED'
   | 'REFUND_STILL_PENDING'
-  | 'LOOKUP_UNAVAILABLE';
+  | 'LOOKUP_UNAVAILABLE'
+  | 'MISSING_SEALED_TOKEN';
 
 export type RetryDeadJobResult =
   | { ok: true; value: { id: number; kind: OutboxKind } }
@@ -63,16 +64,55 @@ function isDead(demoOnly: boolean) {
     isNull(outbox.doneAt),
     gte(outbox.attempts, OUTBOX_MAX_ATTEMPTS),
     demoOnly
-      ? sql`EXISTS (
+      ? sql`(EXISTS (
           SELECT 1 FROM orders o
           LEFT JOIN refunds r ON r.order_id = o.id
           LEFT JOIN payments p ON p.order_id = o.id
+          LEFT JOIN tickets t ON t.order_id = o.id
+          LEFT JOIN ticket_transfers tt ON tt.ticket_id = t.id
           WHERE o.is_demo AND (
             o.id::text = ${outbox.payload}->>'orderId'
             OR r.id::text = ${outbox.payload}->>'refundId'
             OR p.id::text = ${outbox.payload}->>'paymentId'
+            OR t.id::text = ${outbox.payload}->>'ticketId'
+            OR tt.id::text = ${outbox.payload}->>'transferId'
           )
-        )`
+        ) OR (
+          ${outbox.kind} IN ('waitlist_offer_mail', 'waitlist_skipped_mail', 'waitlist_cancelled_mail')
+          AND EXISTS (
+            SELECT 1 FROM waitlist_entries we
+            WHERE we.is_demo AND we.id::text = ${outbox.payload}->>'entryId'
+          )
+        ) OR (
+          ${outbox.kind} IN ('ballot_won_mail', 'ballot_lost_mail', 'ballot_expired_mail')
+          AND EXISTS (
+            SELECT 1 FROM lottery_entries le
+            WHERE le.is_demo = true AND le.id::text = ${outbox.payload}->>'entryId'
+          )
+        ) OR (
+          ${outbox.kind} = 'resale_sold_mail'
+          AND EXISTS (
+            SELECT 1 FROM resale_listings rl
+            WHERE rl.is_demo AND rl.id::text = ${outbox.payload}->>'listingId'
+          )
+        ) OR (
+          ${outbox.kind} = 'advance_waitlist'
+          AND (${outbox.payload}->>'isDemo') = 'true'
+        ) OR (
+          ${outbox.kind} = 'dispatch_race_alerts'
+          AND (${outbox.payload}->>'actorIsDemo') = 'true'
+        ) OR (
+          ${outbox.kind} = 'race_alert_mail'
+          AND (
+            EXISTS (
+              SELECT 1 FROM users u
+              WHERE u.id = ${outbox.payload}->>'userId' AND u.is_demo = true
+            ) OR (
+              NOT EXISTS (SELECT 1 FROM users u WHERE u.id = ${outbox.payload}->>'userId')
+              AND (${outbox.payload}->>'actorIsDemo') = 'true'
+            )
+          )
+        ))`
       : undefined,
   );
 }
@@ -152,6 +192,9 @@ export async function retryDeadJob(
     if (!row) return { ok: false as const, error: 'NOT_FOUND' as const };
     if (row.done_at !== null || Number(row.attempts) < OUTBOX_MAX_ATTEMPTS) {
       return { ok: false as const, error: 'NOT_DEAD' as const };
+    }
+    if (row.kind === 'transfer_invite_mail' && !row.payload.sealedToken) {
+      return { ok: false as const, error: 'MISSING_SEALED_TOKEN' as const };
     }
     if (row.kind === 'send_refund') {
       const outcome = await reconcileLockedDeadRefund(tdb, jobId, row.payload, checked);

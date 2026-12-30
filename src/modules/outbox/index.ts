@@ -32,6 +32,7 @@ export {
   sanitizeErrorMessage,
   type SecretConfig,
 } from './sanitize-error';
+export { expirePendingTransfers } from './transfer-expiry';
 export type {
   EnqueueInput,
   OutboxHandler,

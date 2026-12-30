@@ -61,7 +61,8 @@
       "day_cancelled": "この開催日は中止となったため、チケットは販売していません。",
       "day_closed": "この開催日の販売は終了しました。",
       "day_finished": "この開催日はすでに終了しています。",
-      "day_draft": "この開催日はまだ販売開始前です。"
+      "day_draft": "この開催日はまだ販売開始前です。",
+      "ballot_only": "この開催日は現在、抽選販売のみ受け付けています。"
     },
     "chooseSeatsCta": "座席を選ぶ",
     "standReserved": "指定席",

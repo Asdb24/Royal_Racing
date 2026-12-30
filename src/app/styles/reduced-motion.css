@@ -1,4 +1,8 @@
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+  }
+
   *:not(svg *),
   *::before,
   *::after {
@@ -87,6 +91,10 @@
   ::view-transition-new(.locale-switch) {
     animation: 160ms linear both rr-fade-in !important;
   }
+}
+
+html[data-motion='off'] {
+  --motion-fast: 0.01ms;
 }
 
 html[data-motion='off'] *:not(svg *),

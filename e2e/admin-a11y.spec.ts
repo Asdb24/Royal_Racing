@@ -75,3 +75,17 @@ test('admin pages pass axe AAA, >=16px text, >=44px targets, and no overflow acr
   await expectNoSidewaysScroll(page, 'settings, largest text');
   await expectAxeClean(page, 'settings, high contrast and largest text');
 });
+
+test('the audit log keeps its changes readable on a small desktop with the largest text', async ({ page }) => {
+  const adminAccount = randomAccount('a11y-audit');
+  await signUpVerifyAndSignIn(page, adminAccount);
+  grantAdminCli(adminAccount.email);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/admin/audit');
+  await page.evaluate(() => {
+    document.documentElement.dataset.size = 'largest';
+  });
+  const changes = await page.locator('main li details').first().boundingBox();
+  expect(changes!.width, 'audit changes, largest text').toBeGreaterThan(600);
+  await expectNoSidewaysScroll(page, 'audit, largest text');
+});

@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 
-export type DemoReadOnlyScope = 'catalog' | 'import' | 'users' | 'order' | 'cancelRaceDay';
+export type DemoReadOnlyScope = 'catalog' | 'import' | 'users' | 'order' | 'cancelRaceDay' | 'resale';
 
 export async function DemoReadOnlyNotice({
   locale,

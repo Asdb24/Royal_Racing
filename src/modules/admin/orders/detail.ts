@@ -1,5 +1,5 @@
 import type { Db } from '@/db/client';
-import { maskEmailForDemoAdmin } from '@/modules/demo';
+import { maskEmailForDemoAdmin, maskTextForDemoAdmin } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { selectSettlingPayment } from '@/modules/payments';
 import { requireActor } from '@/modules/access';
@@ -13,7 +13,9 @@ import {
   fetchOrderRefunds,
   fetchOrderTickets,
 } from './detail-queries';
+import { redactOrderRelationsForDemoAdmin } from './detail-redact';
 import { computeAdminRefundPreview } from './refund-preview';
+import { fetchOrderActiveResaleCount } from './resale-queries';
 import { buildOrderTimeline } from './timeline';
 import type { AdminOrderDetail, OrderStatus } from './types';
 
@@ -25,6 +27,7 @@ function buildOrderPreview(
     refunds: Awaited<ReturnType<typeof fetchOrderRefunds>>;
   },
   hasSettlingPayment: boolean,
+  activeResaleListingCount: number,
   actorIsDemo: boolean,
 ) {
   const alreadyRefunded = rel.refunds.some((r) => r.key === `admin_order:${header.id}`);
@@ -33,6 +36,7 @@ function buildOrderPreview(
     currency: header.currency as Currency,
     hasSettlingPayment,
     alreadyRefunded,
+    activeResaleListingCount,
     tickets: rel.tickets,
     addOns: rel.addOns,
   });
@@ -50,20 +54,22 @@ function assembleOrderDetail(
     checkIns: Awaited<ReturnType<typeof fetchOrderCheckIns>>;
   },
   hasSettlingPayment: boolean,
+  activeResaleListingCount: number,
   actorIsDemo: boolean,
 ): AdminOrderDetail & { demoProtected: boolean } {
   const demoProtected = actorIsDemo && !header.isDemo;
-  const refundPreview = buildOrderPreview(header, rel, hasSettlingPayment, actorIsDemo);
+  const effectiveRel = demoProtected ? redactOrderRelationsForDemoAdmin(rel) : rel;
+  const refundPreview = buildOrderPreview(header, rel, hasSettlingPayment, activeResaleListingCount, actorIsDemo);
   const timeline = buildOrderTimeline({
     orderCode: header.code,
     orderCreatedAt: header.createdAt,
     currency: header.currency as Currency,
     totalMinor: header.totalMinor,
-    payments: rel.payments,
-    tickets: rel.tickets,
-    invoices: rel.invoices,
-    checkIns: rel.checkIns,
-    refunds: rel.refunds,
+    payments: effectiveRel.payments,
+    tickets: effectiveRel.tickets,
+    invoices: effectiveRel.invoices,
+    checkIns: effectiveRel.checkIns,
+    refunds: effectiveRel.refunds,
   });
   return {
     id: header.id, code: header.code, status: header.status as OrderStatus,
@@ -71,15 +77,16 @@ function assembleOrderDetail(
     taxRateBps: header.taxRateBps, locale: header.locale, expiresAt: header.expiresAt,
     extensions: header.extensions, createdAt: header.createdAt,
     buyer: {
-      id: header.buyerId ?? null, name: header.buyerName ?? null,
-      email: maskEmailForDemoAdmin(header.buyerEmail ?? null, Boolean(header.buyerIsDemo), actorIsDemo),
+      id: demoProtected ? null : (header.buyerId ?? null),
+      name: maskTextForDemoAdmin(header.buyerName ?? null, Boolean(header.buyerIsDemo) && Boolean(header.isDemo), actorIsDemo),
+      email: maskEmailForDemoAdmin(header.buyerEmail ?? null, Boolean(header.buyerIsDemo) && Boolean(header.isDemo), actorIsDemo),
     },
     raceDay: {
       id: header.raceDayId, slug: header.raceDaySlug, onDate: header.onDate,
       firstRaceAt: header.firstRaceAt, status: header.raceDayStatus, venueNameEn: header.venueNameEn,
       venueNameJa: header.venueNameJa, venueTimezone: header.venueTimezone,
     },
-    ...rel, timeline, refundPreview, demoProtected,
+    ...effectiveRel, timeline, refundPreview, demoProtected,
   };
 }
 
@@ -94,7 +101,7 @@ export async function getAdminOrderDetail(
   const header = await fetchOrderHeader(db, code);
   if (!header) return { ok: true, value: null };
 
-  const [ticketRows, addOnRows, paymentRows, refundRows, invoiceRows, checkInRows, settling] =
+  const [ticketRows, addOnRows, paymentRows, refundRows, invoiceRows, checkInRows, activeResaleCount, settling] =
     await Promise.all([
       fetchOrderTickets(db, header.id),
       fetchOrderAddOns(db, header.id),
@@ -102,6 +109,7 @@ export async function getAdminOrderDetail(
       fetchOrderRefunds(db, header.id),
       fetchOrderInvoices(db, header.id),
       fetchOrderCheckIns(db, header.id),
+      fetchOrderActiveResaleCount(db, header.id),
       selectSettlingPayment(db, {
         id: header.id,
         currency: header.currency as Currency,
@@ -122,6 +130,7 @@ export async function getAdminOrderDetail(
         checkIns: checkInRows,
       },
       settling !== null,
+      activeResaleCount,
       auth.value.isDemo === true,
     ),
   };

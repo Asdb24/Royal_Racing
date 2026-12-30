@@ -37,7 +37,7 @@ export const SeatNode = memo(function SeatNode({
   isPressing,
   ariaLabel,
 }: SeatNodeProps) {
-  const isUnavailable = state === 'sold' || state === 'held';
+  const isUnavailable = state === 'sold' || state === 'held' || state === 'waitlist_held';
   const isSelected = state === 'mine';
   const nodeClass = isSelected
     ? `${styles.seatNode} ${styles.seatNodeSelected}`

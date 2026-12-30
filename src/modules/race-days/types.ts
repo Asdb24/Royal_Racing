@@ -104,6 +104,7 @@ export interface RaceDayDetail {
   };
   races: Array<{
     id: number;
+    seriesId: number;
     slug: string;
     nameEn: string;
     nameJa: string | null;

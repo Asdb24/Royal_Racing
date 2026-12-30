@@ -40,6 +40,11 @@ export const tickets = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    foreignKey({
+      name: 'tickets_order_item_day_seat_fk',
+      columns: [table.orderItemId, table.raceDayId, table.seatId],
+      foreignColumns: [orderItems.id, orderItems.raceDayId, orderItems.seatId],
+    }).onDelete('restrict'),
     uniqueIndex('tickets_order_item_unique').on(table.orderItemId),
     uniqueIndex('tickets_active_day_seat_unique')
       .on(table.raceDayId, table.seatId)

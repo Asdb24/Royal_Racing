@@ -132,7 +132,7 @@ export function buildRaceDayFilterSql(rawInput: string): SQL {
   const parsed = parseRaceDayFilterInput(rawInput);
   if (parsed.kind === 'id') {
     return parsed.id && parsed.id > 0
-      ? sql`o.race_day_id = ${parsed.id}`
+      ? sql`EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.race_day_id = ${parsed.id})`
       : sql`false`;
   }
 
@@ -150,8 +150,8 @@ export function buildRaceDayFilterSql(rawInput: string): SQL {
   }
 
   if (parts.length === 0) {
-    return sql`o.race_day_id IN (SELECT rd.id FROM race_days rd WHERE rd.slug = ${parsed.raw})`;
+    return sql`EXISTS (SELECT 1 FROM order_items oi JOIN race_days rd ON rd.id = oi.race_day_id WHERE oi.order_id = o.id AND rd.slug = ${parsed.raw})`;
   }
   const combined = sql.join(parts, sql` AND `);
-  return sql`o.race_day_id IN (SELECT rd.id FROM race_days rd JOIN venues v ON v.id = rd.venue_id WHERE rd.slug = ${parsed.raw} OR (${combined}))`;
+  return sql`EXISTS (SELECT 1 FROM order_items oi JOIN race_days rd ON rd.id = oi.race_day_id JOIN venues v ON v.id = rd.venue_id WHERE oi.order_id = o.id AND (rd.slug = ${parsed.raw} OR (${combined})))`;
 }

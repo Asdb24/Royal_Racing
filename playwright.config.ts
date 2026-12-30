@@ -14,6 +14,8 @@ const skipBuild = process.env.PLAYWRIGHT_SKIP_BUILD === '1';
 // The demo entrance changes the header and the sign-in page, so its spec gets a run of its own.
 const demoRun = process.env.E2E_DEMO === '1';
 const devMode = process.env.E2E_DEV_MODE === '1';
+// Each worker needs about 1 GB of memory. By default Playwright starts one for every two CPU cores.
+const workers = Number(process.env.E2E_WORKERS);
 const port = new URL(siteUrl).port || '3100';
 // Test mail always goes to the catcher of this run, never to a real server.
 process.env.SMTP_URL = `smtp://127.0.0.1:${Number(port) + 7000}`;
@@ -28,6 +30,7 @@ const serverCommand = devMode
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/support/global-setup.ts',
+  ...(workers > 0 ? { workers } : {}),
   use: {
     baseURL: siteUrl,
   },

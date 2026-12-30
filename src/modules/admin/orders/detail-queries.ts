@@ -28,6 +28,7 @@ export async function fetchOrderHeader(db: Db, code: string) {
     .select({
       id: orders.id,
       code: orders.code,
+      packageId: orders.packageId,
       status: orders.status,
       currency: orders.currency,
       totalMinor: orders.totalMinor,
@@ -59,36 +60,77 @@ export async function fetchOrderHeader(db: Db, code: string) {
   return row ?? null;
 }
 
+interface RawAdminOrderTicketRow {
+  id: number;
+  code: string;
+  race_day_id: number;
+  on_date: string;
+  status: 'valid' | 'used' | 'cancelled';
+  holder_id: string | null;
+  holder_name: string | null;
+  latest_transfer_status: AdminOrderTicketRow['latestTransferStatus'];
+  stand_code: 'bend' | 'main' | 'finish' | 'standing';
+  stand_kind: 'reserved' | 'general';
+  row: string;
+  number: number;
+  price_minor: number;
+  used_at: Date | string | null;
+  cancelled_at: Date | string | null;
+  created_at: Date | string;
+  admitted_gate: string | null;
+  admitted_at: Date | string | null;
+  admitted_staff_name: string | null;
+}
+
+function mapAdminOrderTicketRow(r: RawAdminOrderTicketRow): AdminOrderTicketRow {
+  return {
+    id: Number(r.id),
+    code: r.code,
+    raceDayId: Number(r.race_day_id),
+    onDate: r.on_date,
+    status: r.status,
+    holderId: r.holder_id,
+    holderName: r.holder_name,
+    latestTransferStatus: r.latest_transfer_status ?? null,
+    standCode: r.stand_code,
+    standKind: r.stand_kind,
+    row: r.row,
+    number: Number(r.number),
+    priceMinor: Number(r.price_minor),
+    usedAt: r.used_at ? new Date(r.used_at) : null,
+    cancelledAt: r.cancelled_at ? new Date(r.cancelled_at) : null,
+    createdAt: new Date(r.created_at),
+    admittedGate: r.admitted_gate,
+    admittedAt: r.admitted_at ? new Date(r.admitted_at) : null,
+    admittedStaffName: r.admitted_staff_name,
+  };
+}
+
 export async function fetchOrderTickets(db: Db, orderId: number): Promise<AdminOrderTicketRow[]> {
-  const rows = await queryRows<{
-    id: number;
-    code: string;
-    status: 'valid' | 'used' | 'cancelled';
-    stand_code: 'bend' | 'main' | 'finish' | 'standing';
-    stand_kind: 'reserved' | 'general';
-    row: string;
-    number: number;
-    price_minor: number;
-    used_at: Date | string | null;
-    cancelled_at: Date | string | null;
-    created_at: Date | string;
-    admitted_gate: string | null;
-    admitted_at: Date | string | null;
-    admitted_staff_name: string | null;
-  }>(
+  const rows = await queryRows<RawAdminOrderTicketRow>(
     db,
     sql`
       SELECT
-        t.id, t.code, t.status,
+        t.id, t.code, t.race_day_id, rd.on_date::text AS on_date, t.status, t.holder_id, holder.name AS holder_name,
+        tt.status AS latest_transfer_status,
         st.code AS stand_code, st.kind AS stand_kind,
         s.row, s.number, oi.price_minor,
         t.used_at, t.cancelled_at, t.created_at,
         ci.gate AS admitted_gate, ci.checked_in_at AS admitted_at,
         staff.name AS admitted_staff_name
       FROM tickets t
+      JOIN race_days rd ON rd.id = t.race_day_id
       JOIN order_items oi ON oi.id = t.order_item_id
       JOIN stands st ON st.id = oi.stand_id
       JOIN seats s ON s.id = t.seat_id
+      LEFT JOIN users holder ON holder.id = t.holder_id
+      LEFT JOIN LATERAL (
+        SELECT status
+        FROM ticket_transfers
+        WHERE ticket_id = t.id
+        ORDER BY id DESC
+        LIMIT 1
+      ) tt ON true
       LEFT JOIN LATERAL (
         SELECT gate, checked_in_at, staff_id
         FROM check_ins
@@ -101,28 +143,15 @@ export async function fetchOrderTickets(db: Db, orderId: number): Promise<AdminO
       ORDER BY t.id ASC
     `,
   );
-  return rows.map((r) => ({
-    id: Number(r.id),
-    code: r.code,
-    status: r.status,
-    standCode: r.stand_code,
-    standKind: r.stand_kind,
-    row: r.row,
-    number: Number(r.number),
-    priceMinor: Number(r.price_minor),
-    usedAt: r.used_at ? new Date(r.used_at) : null,
-    cancelledAt: r.cancelled_at ? new Date(r.cancelled_at) : null,
-    createdAt: new Date(r.created_at),
-    admittedGate: r.admitted_gate,
-    admittedAt: r.admitted_at ? new Date(r.admitted_at) : null,
-    admittedStaffName: r.admitted_staff_name,
-  }));
+  return rows.map(mapAdminOrderTicketRow);
 }
 
 export async function fetchOrderAddOns(db: Db, orderId: number): Promise<AdminOrderAddOnRow[]> {
   const rows = await db
     .select({
       id: orderAddOns.id,
+      raceDayId: raceDayAddOns.raceDayId,
+      onDate: raceDays.onDate,
       kind: addOns.kind,
       nameEn: addOns.nameEn,
       nameJa: addOns.nameJa,
@@ -133,6 +162,7 @@ export async function fetchOrderAddOns(db: Db, orderId: number): Promise<AdminOr
     })
     .from(orderAddOns)
     .innerJoin(raceDayAddOns, eq(orderAddOns.raceDayAddOnId, raceDayAddOns.id))
+    .innerJoin(raceDays, eq(raceDayAddOns.raceDayId, raceDays.id))
     .innerJoin(addOns, eq(raceDayAddOns.addOnId, addOns.id))
     .where(eq(orderAddOns.orderId, orderId))
     .orderBy(asc(orderAddOns.id));

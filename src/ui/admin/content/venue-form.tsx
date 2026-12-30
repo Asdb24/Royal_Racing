@@ -65,7 +65,7 @@ function MultiCheckGroup({
           <label
             key={opt}
             htmlFor={`venue-${name}-${opt}`}
-            className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[6px] bg-surface px-3 text-base text-ink ${error ? 'border-2 border-finish' : 'border border-field'}`}
+            className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[6px] bg-surface px-3 text-base text-ink has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-mist has-[:disabled]:text-muted ${error ? 'border-2 border-finish' : 'border border-field'}`}
           >
             <input
               id={`venue-${name}-${opt}`}
@@ -82,7 +82,7 @@ function MultiCheckGroup({
         ))}
       </div>
       {error ? (
-        <p id={`venue-${name}-error`} className="mt-0.5 flex items-start gap-1.5 text-[max(16px,0.9rem)] font-medium text-finish">
+        <p id={`venue-${name}-error`} className="mt-0.5 flex items-start gap-1.5 text-sm font-medium text-finish">
           <svg
             aria-hidden="true"
             viewBox="0 0 16 16"

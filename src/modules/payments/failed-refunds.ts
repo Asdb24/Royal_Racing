@@ -10,7 +10,7 @@ export interface FailedRefundView {
   paymentId: number;
   amountMinor: number;
   currency: 'USD' | 'JPY';
-  reason: 'customer' | 'admin' | 'race_day_cancelled' | 'late_payment' | 'amount_mismatch';
+  reason: 'customer' | 'admin' | 'race_day_cancelled' | 'late_payment' | 'amount_mismatch' | 'resale';
   note: string | null;
   key: string;
   attempt: number;

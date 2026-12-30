@@ -47,24 +47,32 @@ async function fetchOrderCounts(db: Db, raceDayId: number) {
     db,
     sql`
       SELECT
-        (SELECT count(*)::int FROM orders WHERE race_day_id = ${raceDayId} AND status = 'pending') AS pending_orders,
         (SELECT count(*)::int FROM orders o
-          WHERE o.race_day_id = ${raceDayId}
-            AND o.status IN ('paid', 'partially_refunded')
+          WHERE o.status = 'pending'
+            AND EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.race_day_id = ${raceDayId})
+        ) AS pending_orders,
+        (SELECT count(*)::int FROM orders o
+          WHERE o.status IN ('paid', 'partially_refunded')
+            AND EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.race_day_id = ${raceDayId})
             AND (
-              EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.status IN ('valid', 'used'))
-              OR EXISTS (SELECT 1 FROM order_add_ons oa WHERE oa.order_id = o.id AND oa.cancelled_at IS NULL)
+              EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.race_day_id = ${raceDayId} AND t.status IN ('valid', 'used'))
+              OR EXISTS (
+                SELECT 1 FROM order_add_ons oa
+                JOIN race_day_add_ons rdao ON rdao.id = oa.race_day_add_on_id
+                WHERE oa.order_id = o.id AND rdao.race_day_id = ${raceDayId} AND oa.cancelled_at IS NULL
+              )
             )
         ) AS refundable_orders,
         (SELECT count(*)::int FROM tickets t
           JOIN orders o ON o.id = t.order_id
-          WHERE o.race_day_id = ${raceDayId}
+          WHERE t.race_day_id = ${raceDayId}
             AND o.status IN ('paid', 'partially_refunded')
             AND t.status IN ('valid', 'used')
         ) AS refundable_tickets,
         (SELECT count(*)::int FROM order_add_ons oa
+          JOIN race_day_add_ons rdao ON rdao.id = oa.race_day_add_on_id
           JOIN orders o ON o.id = oa.order_id
-          WHERE o.race_day_id = ${raceDayId}
+          WHERE rdao.race_day_id = ${raceDayId}
             AND o.status IN ('paid', 'partially_refunded')
             AND oa.cancelled_at IS NULL
         ) AS active_add_ons
@@ -93,23 +101,28 @@ async function fetchTotalsByCurrency(
       WITH ref_orders AS (
         SELECT o.id, o.currency
         FROM orders o
-        WHERE o.race_day_id = ${raceDayId}
-          AND o.status IN ('paid', 'partially_refunded')
+        WHERE o.status IN ('paid', 'partially_refunded')
+          AND EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id AND oi.race_day_id = ${raceDayId})
           AND (
-            EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.status IN ('valid', 'used'))
-            OR EXISTS (SELECT 1 FROM order_add_ons oa WHERE oa.order_id = o.id AND oa.cancelled_at IS NULL)
+            EXISTS (SELECT 1 FROM tickets t WHERE t.order_id = o.id AND t.race_day_id = ${raceDayId} AND t.status IN ('valid', 'used'))
+            OR EXISTS (
+              SELECT 1 FROM order_add_ons oa
+              JOIN race_day_add_ons rdao ON rdao.id = oa.race_day_add_on_id
+              WHERE oa.order_id = o.id AND rdao.race_day_id = ${raceDayId} AND oa.cancelled_at IS NULL
+            )
           )
       ),
       ticket_totals AS (
         SELECT t.order_id, count(*)::int AS tc, coalesce(sum(oi.price_minor), 0)::bigint AS tm
         FROM tickets t JOIN order_items oi ON oi.id = t.order_item_id
-        WHERE t.order_id IN (SELECT id FROM ref_orders) AND t.status IN ('valid', 'used')
+        WHERE t.order_id IN (SELECT id FROM ref_orders) AND t.race_day_id = ${raceDayId} AND t.status IN ('valid', 'used')
         GROUP BY t.order_id
       ),
       addon_totals AS (
         SELECT oa.order_id, coalesce(sum(oa.unit_minor * oa.quantity), 0)::bigint AS am
         FROM order_add_ons oa
-        WHERE oa.order_id IN (SELECT id FROM ref_orders) AND oa.cancelled_at IS NULL
+        JOIN race_day_add_ons rdao ON rdao.id = oa.race_day_add_on_id
+        WHERE oa.order_id IN (SELECT id FROM ref_orders) AND rdao.race_day_id = ${raceDayId} AND oa.cancelled_at IS NULL
         GROUP BY oa.order_id
       )
       SELECT

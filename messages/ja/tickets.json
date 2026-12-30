@@ -69,6 +69,11 @@
       "errorAlreadyUsed": "このチケットはすでに入場済みです。",
       "errorTooLate": "キャンセル期限を過ぎています。",
       "errorRaceDayCancelled": "この開催日は中止されたため、自動で100%返金されます。",
+      "errorTicketTransferred": "このチケットはすでに譲渡済みです。返却は現在の保有者のみ行えます。",
+      "errorTransferPending": "このチケットは譲渡手続き中です。キャンセルする前に譲渡を取り消してください。",
+      "errorTicketOnResale": "キャンセル前にリセール出品を取り下げてください。",
+      "errorLastTicketWithAddOns": "有効なオプションサービスが残っているため、このチケットをキャンセルできません。",
+      "errorBundleMustCancelWhole": "このチケットは複数日セット券の一部です。セット注文全体をキャンセルしてください。",
       "errorNotFound": "チケットが見つかりません。"
     },
     "cancelPage": {

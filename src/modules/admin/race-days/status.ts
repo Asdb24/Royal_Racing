@@ -2,7 +2,12 @@ import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { isPgId } from '@/db/int4';
 import { raceDays } from '@/db/schema';
-import { checkDemoAdminAction } from '@/modules/demo';
+import { enqueueRaceAlertFanout } from '@/modules/alerts';
+import { lockLotteryForShare } from '@/modules/booking';
+import {
+  checkDemoAdminAction,
+  isRaceDayStatusProtectedFromDemo,
+} from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { lockAndVerifyActor, requireActor } from '@/modules/access';
 import { recordAudit } from '../audit';
@@ -81,28 +86,47 @@ async function ensureRaceStartedIfFinishing(tdb: Db, dayId: number, to: RaceDayS
   }
 }
 
+async function assertDemoMayChangeStatus(
+  tdb: Db,
+  actor: Viewer,
+  raceDayId: number,
+): Promise<void> {
+  if (actor.isDemo !== true) return;
+  const targetIsDemo = !(await isRaceDayStatusProtectedFromDemo(tdb, raceDayId));
+  if (checkDemoAdminAction(actor, 'changeRaceDayStatusAction', { targetIsDemo }) !== 'ALLOW') {
+    throw new StatusRollbackError('DEMO_READ_ONLY');
+  }
+}
+
 async function runChangeStatusTx(
   tdb: Db,
   actor: Viewer | null,
   input: { raceDayId: number; from: RaceDayStatus; to: RaceDayStatus },
 ): Promise<ChangeRaceDayStatusResult> {
-  // Lock order: race_days, then users, then the venue.
+  // Lock order: race_days (1), lotteries (3), then users (5), then the venue.
   const dayRows = await queryRows<{
     id: number; status: RaceDayStatus; first_race_at: Date | string; version: number; refund_policy: RefundPolicy;
   }>(tdb, sql`SELECT id, status, first_race_at, version, refund_policy FROM race_days WHERE id = ${input.raceDayId} FOR UPDATE`);
+  const lottery = await lockLotteryForShare(tdb, input.raceDayId);
 
   // Verify admin BEFORE checking race day existence or state.
   const auth = await lockAndVerifyActor(tdb, actor, 'admin');
   if (!auth.ok) throw new StatusRollbackError(auth.error);
-  if (checkDemoAdminAction(auth.value, 'changeRaceDayStatusAction') !== 'ALLOW') {
-    throw new StatusRollbackError('DEMO_READ_ONLY');
-  }
 
   const day = dayRows[0];
   if (!day) throw new StatusRollbackError('NOT_FOUND');
+  await assertDemoMayChangeStatus(tdb, auth.value, Number(day.id));
   const allowed = ALLOWED_TRANSITIONS[input.from];
   if (!allowed || !allowed.includes(input.to)) throw new StatusRollbackError('INVALID_TRANSITION');
   if (day.status !== input.from) throw new StatusRollbackError('STALE_STATUS');
+  if (
+    input.from === 'on_sale' &&
+    input.to === 'closed' &&
+    lottery &&
+    (lottery.status === 'scheduled' || lottery.status === 'open' || lottery.status === 'claim_window')
+  ) {
+    throw new StatusRollbackError('LOTTERY_ACTIVE');
+  }
   await ensureRaceStartedIfFinishing(tdb, day.id, input.to);
 
   if (input.to === 'on_sale') await requireOpenVenue(tdb, day.id);
@@ -117,6 +141,16 @@ async function runChangeStatusTx(
     before: { status: day.status },
     after: { status: input.to, ...(day.status === 'draft' && input.to === 'on_sale' ? { refundPolicy: nextPolicy } : {}) },
   });
+  const hasActiveLottery =
+    lottery !== null && lottery.status !== 'completed' && lottery.status !== 'cancelled';
+  if (input.to === 'on_sale' && !hasActiveLottery) {
+    await enqueueRaceAlertFanout(tdb, {
+      event: 'on_sale',
+      raceDayId: Number(day.id),
+      version: nextVersion,
+      actorIsDemo: auth.value.isDemo === true,
+    });
+  }
   return { id: Number(day.id), status: input.to, version: nextVersion, refundPolicy: nextPolicy };
 }
 

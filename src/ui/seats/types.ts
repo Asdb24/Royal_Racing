@@ -2,7 +2,7 @@ export type SeatLocale = 'en' | 'ja' | 'vi';
 
 export type SeatType = 'standard' | 'wheelchair' | 'companion';
 
-export type SeatState = 'free' | 'held' | 'sold' | 'mine';
+export type SeatState = 'free' | 'held' | 'sold' | 'mine' | 'waitlist_held';
 
 export type StandCode = 'bend' | 'main' | 'finish' | 'standing';
 
@@ -44,4 +44,6 @@ export interface StandSummary {
   viewLabel: string;
   freeCount: number;
   wheelchairFreeCount: number;
+  waitlistCount?: number;
+  hasWaitlist?: boolean;
 }
