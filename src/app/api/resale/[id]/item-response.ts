@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { Db } from '@/db/client';
 import { isDemoMode } from '@/env';
+import { readBodyWithLimit } from '@/lib/read-body';
 import { isDemoResetInProgress } from '@/modules/demo';
 import type { Viewer } from '@/modules/identity';
 import { getPublicResaleListing, holdResaleListing, withdrawResaleListing } from '@/modules/resale';
@@ -61,9 +62,12 @@ export async function handleHoldResaleResponse(
   }
   const listingId = parsePositiveIntParam(rawId);
   if (!listingId) return jsonError('NOT_FOUND', 404);
+  const text = await readBodyWithLimit(request, 16_384);
+  if (text === null) {
+    return jsonError('PAYLOAD_TOO_LARGE', 413);
+  }
   let rawBody: unknown = {};
   try {
-    const text = await request.text();
     if (text.trim().length > 0) rawBody = JSON.parse(text);
   } catch {
     return jsonError('INVALID_INPUT', 400);

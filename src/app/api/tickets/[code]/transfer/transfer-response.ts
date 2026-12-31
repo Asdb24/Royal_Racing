@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import type { Db } from '@/db/client';
+import { readBodyWithLimit } from '@/lib/read-body';
 import type { Viewer } from '@/modules/identity';
 import {
   consumeTransferRateLimit,
@@ -40,9 +41,13 @@ export async function handleCreateTransferRequest(
   if (!deps.viewer) {
     return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401, headers: NO_STORE });
   }
+  const rawText = await readBodyWithLimit(request, 16_384);
+  if (rawText === null) {
+    return NextResponse.json({ error: 'PAYLOAD_TOO_LARGE' }, { status: 413, headers: NO_STORE });
+  }
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    rawBody = JSON.parse(rawText);
   } catch {
     return NextResponse.json({ error: 'INVALID_EMAIL' }, { status: 400, headers: NO_STORE });
   }

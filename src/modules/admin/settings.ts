@@ -251,6 +251,9 @@ export async function updateSettings(
 ): Promise<Result<AdminSettingsSnapshot, UpdateSettingsError>> {
   const preAuth = await requireActor(db, actor, 'admin');
   if (!preAuth.ok) return preAuth;
+  if (checkDemoAdminAction(preAuth.value, 'saveSettingsAction') !== 'ALLOW') {
+    return { ok: false, error: 'DEMO_READ_ONLY' };
+  }
 
   try {
     const snapshot = await db.transaction((tx) =>

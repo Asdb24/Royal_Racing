@@ -17,6 +17,9 @@ import {
   returnTransferredTicket,
 } from '@/modules/tickets';
 import { checkDemoTransferAction, runDemoReset } from './index';
+import { enableDemoModeForTest } from './demo-test-fixtures';
+
+enableDemoModeForTest();
 
 const TICKET_SECRET = 'demo-transfer-ticket-secret-0123456789ab';
 const sim = createSimulatorGateway({ secret: 'demo-transfer-sim-secret-0123456789abcde', siteUrl: 'http://localhost:3000' });

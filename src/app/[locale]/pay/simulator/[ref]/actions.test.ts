@@ -57,7 +57,21 @@ describe('"the bank replies late" on the payment simulator', () => {
     expect(webhook).toHaveBeenCalledOnce();
   });
 
-  it.each([['paid', 'succeeded'], ['cancelled', 'expired']])('sends nothing when the order is already %s', async (orderStatus, paymentStatus) => {
+  it('sends nothing when the order was paid in another tab and this payment was left open', async () => {
+    expireEarly.mockResolvedValue(false);
+    loadSession.mockResolvedValueOnce(session('paid', 'open'));
+    await expect(replyLate()).rejects.toThrow(/^REDIRECT \/orders\/RR23456789$/);
+    expect(webhook).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when the order is gone', async () => {
+    expireEarly.mockResolvedValue(false);
+    loadSession.mockResolvedValueOnce(null);
+    expect(await replyLate()).toEqual({ status: 'error', message: 'errorGeneric' });
+    expect(webhook).not.toHaveBeenCalled();
+  });
+
+  it.each([['paid', 'succeeded'], ['cancelled', 'expired'], ['expired', 'declined']])('sends nothing when the order is already %s', async (orderStatus, paymentStatus) => {
     expireEarly.mockResolvedValue(false);
     loadSession.mockResolvedValueOnce(session(orderStatus, paymentStatus));
     expect(await replyLate()).toMatchObject({ status: 'closed', paymentStatus });

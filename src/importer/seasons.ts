@@ -63,7 +63,7 @@ function isExistingDayOver(cur: ExistingRace, lockCtx: SeasonPlanLockCtx): boole
   const newTz = lockCtx.newTimezoneBySlug.get(cur.venueSlug);
   const oldTz = lockCtx.oldTimezoneBySlug.get(cur.venueSlug);
   const timezone = newTz ?? oldTz;
-  if (timezone === undefined) return cur.raceDayStatus === 'finished';
+  if (timezone === undefined) return cur.raceDayStatus === 'finished' || cur.raceDayStatus === 'cancelled';
   return isRaceDayLocked({
     onDate: cur.onDate,
     status: cur.raceDayStatus,
@@ -120,7 +120,9 @@ function planSingleSeasonFile(
       racesToUpsert.push(entry);
       affectedDayKeys.add(dayKey);
       if (moved) {
-        movedRaceDays.push({ raceDayId: cur.raceDayId, raceSlug: r.slug, file: sf.file, line: entry.line, dayIsOver });
+        // Nothing was run on a cancelled day, so its races may be held again on another date.
+        const wasRun = dayIsOver && cur.raceDayStatus !== 'cancelled';
+        movedRaceDays.push({ raceDayId: cur.raceDayId, raceSlug: r.slug, file: sf.file, line: entry.line, dayIsOver: wasRun });
       }
     }
     if (raceChanged || seriesChangedForFile) {
@@ -197,7 +199,7 @@ export async function writeSeasons(
   venuesWithNewStands: ReadonlySet<number>,
   changedTimezoneVenueSlugs: ReadonlySet<string>,
   oldTimezoneBySlug: ReadonlyMap<string, string> | undefined = plan.oldTimezoneBySlug,
-  keepExisting = false,
+  overwriteAdminEdits = false,
 ): Promise<void> {
   const dayKeysToUpsert = new Set(plan.affectedDayKeys);
   const dayKeysForStands = new Set(plan.affectedDayKeys);
@@ -218,6 +220,7 @@ export async function writeSeasons(
   };
 
   for (const key of plan.touchedDayKeys) {
+    if (overwriteAdminEdits && existing.dayByKey.get(key)?.editedByAdminAt && !isLockedKey(key)) dayKeysToUpsert.add(key);
     const venueSlug = key.slice(0, key.indexOf('|'));
     if (changedTimezoneVenueSlugs.has(venueSlug) && !isLockedKey(key)) {
       dayKeysToUpsert.add(key);
@@ -230,7 +233,7 @@ export async function writeSeasons(
   const lockedPastDayKeys = new Set([...dayKeysToUpsert].filter(isLockedKey));
   const existingRacesForAgg = changedTimezoneVenueSlugs.size > 0 ? (await readSeasons(tx)).races : existing.races;
   const dayAgg = aggregateRaceDays(seasonFiles, existingRacesForAgg, venueBySlug, dayKeysToUpsert);
-  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys, keepExisting);
+  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys, overwriteAdminEdits);
   await seedRaceDayStands(tx, dayKeysForStands, venueBySlug, raceDayIdByKey, standsByVenueId);
   const seriesIdBySlug = await upsertRaceSeries(tx, plan.seriesToUpsert, existing.seriesBySlug);
 
@@ -245,6 +248,6 @@ export async function writeSeasons(
   await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck, {
     nowIso: plan.nowIso,
     oldTimezoneBySlug,
-    keepExisting,
+    overwriteAdminEdits,
   });
 }

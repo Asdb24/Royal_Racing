@@ -13,7 +13,7 @@ interface DepartedDayRow {
   venueSlug: string;
   onDate: string;
   firstRaceAt: Date;
-  timeEstimated: boolean;
+  editedByAdminAt: Date | null;
   dateStatus: 'confirmed' | 'tentative';
   status: RaceDayStatus;
   version: number;
@@ -24,7 +24,8 @@ interface DepartedDayRow {
 export interface ReconcileDayLockOptions {
   nowIso?: string;
   oldTimezoneBySlug?: ReadonlyMap<string, string>;
-  keepExisting?: boolean;
+  /** Lets the file replace the schedule an admin set on a day that is not over. */
+  overwriteAdminEdits?: boolean;
 }
 
 interface RemainingAgg {
@@ -42,7 +43,7 @@ async function loadDepartedDays(tx: Db, ids: readonly number[]): Promise<Departe
         venueSlug: venues.slug,
         onDate: raceDays.onDate,
         firstRaceAt: raceDays.firstRaceAt,
-        timeEstimated: raceDays.timeEstimated,
+        editedByAdminAt: raceDays.editedByAdminAt,
         dateStatus: raceDays.dateStatus,
         status: raceDays.status,
         version: raceDays.version,
@@ -95,12 +96,13 @@ async function updateOccupiedDay(
   agg: RemainingAgg,
   locked: boolean,
   shortenedIds: number[],
-  keepExisting = false,
+  overwriteAdminEdits = false,
 ): Promise<void> {
+  if (day.status === 'cancelled') return;
+  if (day.editedByAdminAt !== null && (locked || !overwriteAdminEdits)) return;
   const nextDateStatus = resolveRaceDayDateStatus(agg.dateStatuses);
-  const canAlert = day.status !== 'finished' && day.status !== 'cancelled';
-  if (locked || !day.timeEstimated) {
-    if (keepExisting && !day.timeEstimated) return;
+  const canAlert = day.status !== 'finished';
+  if (locked) {
     if (day.dateStatus !== nextDateStatus) {
       const confirms = canAlert && day.dateStatus === 'tentative' && nextDateStatus === 'confirmed';
       const nextVersion = confirms ? day.version + 1 : day.version;
@@ -124,6 +126,8 @@ async function updateOccupiedDay(
       UPDATE race_days
       SET date_status = ${nextDateStatus}::date_status,
           first_race_at = ${firstRaceAtExpr},
+          time_estimated = time_estimated OR edited_by_admin_at IS NOT NULL,
+          edited_by_admin_at = NULL,
           version = CASE
             WHEN status NOT IN ('finished', 'cancelled')
               AND ((date_status = 'tentative' AND ${nextDateStatus}::date_status = 'confirmed')
@@ -131,7 +135,8 @@ async function updateOccupiedDay(
             THEN version + 1 ELSE version END
       WHERE id = ${day.id}::int
         AND (date_status IS DISTINCT FROM ${nextDateStatus}::date_status
-             OR first_race_at IS DISTINCT FROM ${firstRaceAtExpr})
+             OR first_race_at IS DISTINCT FROM ${firstRaceAtExpr}
+             OR edited_by_admin_at IS NOT NULL)
       RETURNING first_race_at, version
     `,
   );
@@ -196,7 +201,7 @@ export async function reconcileDepartedRaceDays(
       if (!locked) emptyIds.push(day.id);
       continue;
     }
-    await updateOccupiedDay(tx, day, agg, locked, shortenedIds, opts?.keepExisting === true);
+    await updateOccupiedDay(tx, day, agg, locked, shortenedIds, opts?.overwriteAdminEdits === true);
   }
 
   if (shortenedIds.length > 0) {

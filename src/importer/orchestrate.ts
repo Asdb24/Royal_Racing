@@ -35,16 +35,19 @@ function validateImportFlags(opts: Omit<RunImportOptions, 'write'>): void {
   validateMaxRetireOption(retireMissing, opts.maxRetire);
 }
 
-function keptExistingReport(
-  fileReports: FileImportReport[],
-  adminConflicts: AdminEditConflict[],
-): ImportReport {
+/** Adds what happens to rows an admin edited, so nobody has to find out later. */
+function withAdminEdits(report: ImportReport, planned: PlannedImport, keptRows: AdminEditConflict[] = []): ImportReport {
+  const kept = [...keptRows, ...planned.raceDayEdits.kept];
+  const { lost } = planned.raceDayEdits;
   return {
-    files: fileReports,
-    ok: true,
-    keptExisting: true,
-    ...(adminConflicts.length > 0 ? { keptAdminEdits: adminConflicts } : {}),
+    ...report,
+    ...(kept.length > 0 ? { keptAdminEdits: kept } : {}),
+    ...(lost.length > 0 ? { lostAdminEdits: lost } : {}),
   };
+}
+
+function keptExistingReport(planned: PlannedImport, adminConflicts: AdminEditConflict[]): ImportReport {
+  return withAdminEdits({ files: planned.fileReports, ok: true, keptExisting: true }, planned, adminConflicts);
 }
 
 function abortedAdminConflictReport(fileReports: readonly FileImportReport[], adminConflicts: AdminEditConflict[]): ImportReport {
@@ -74,15 +77,15 @@ export async function runImportDryRunInTx(
   });
   const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
   if (keepExisting) {
-    return keptExistingReport(planned.fileReports, adminConflicts);
+    return keptExistingReport(planned, adminConflicts);
   }
   if (adminConflicts.length > 0) {
     return abortedAdminConflictReport(planned.fileReports, adminConflicts);
   }
   if (retireMissing) {
-    return runRetireTx(tdb, data, planned, nowIso, false, opts.maxRetire, overwriteAdminEdits);
+    return withAdminEdits(await runRetireTx(tdb, data, planned, nowIso, false, opts.maxRetire, overwriteAdminEdits), planned);
   }
-  return { files: planned.fileReports, ok: !planned.hasMissing || opts.allowMissing };
+  return withAdminEdits({ files: planned.fileReports, ok: !planned.hasMissing || opts.allowMissing }, planned);
 }
 
 export async function runImportInTx(
@@ -113,7 +116,7 @@ export async function runImportInTx(
   const adminConflicts = overwriteAdminEdits ? [] : collectAdminEditConflicts(planned);
   if (keepExisting) {
     if (opts.write) await writeAllEntities(tdb, data, planned, nowIso);
-    return keptExistingReport(planned.fileReports, adminConflicts);
+    return keptExistingReport(planned, adminConflicts);
   }
   if (adminConflicts.length > 0) {
     const rep = abortedAdminConflictReport(planned.fileReports, adminConflicts);
@@ -121,7 +124,7 @@ export async function runImportInTx(
     return rep;
   }
   if (retireMissing) {
-    return runRetireTx(tdb, data, planned, nowIso, opts.write, opts.maxRetire, overwriteAdminEdits);
+    return withAdminEdits(await runRetireTx(tdb, data, planned, nowIso, opts.write, opts.maxRetire, overwriteAdminEdits), planned);
   }
   if (planned.hasMissing && !opts.allowMissing) {
     const abortedFiles = planned.fileReports.map((rep) => ({ file: rep.file, added: 0, changed: 0, missing: rep.missing }));
@@ -129,7 +132,7 @@ export async function runImportInTx(
     return { files: abortedFiles, ok: false };
   }
   if (opts.write) await writeAllEntities(tdb, data, planned, nowIso);
-  return { files: planned.fileReports, ok: true };
+  return withAdminEdits({ files: planned.fileReports, ok: true }, planned);
 }
 
 export async function runImport(db: Db, data: LoadedImportData, opts: RunImportOptions): Promise<ImportReport> {
@@ -137,7 +140,7 @@ export async function runImport(db: Db, data: LoadedImportData, opts: RunImportO
   const retireMissing = opts.retireMissing === true;
 
   if (!opts.write) {
-    if (retireMissing) {
+    if (retireMissing || opts.keepExisting) {
       return db.transaction(async (tx) => {
         const tdb = tx as unknown as Db;
         await tdb.execute(sql`SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY`);

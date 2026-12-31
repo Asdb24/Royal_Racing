@@ -178,3 +178,15 @@ describe('import alert removal and status region live control (A11Y-NEW-3)', () 
     expect(clientHtml).toMatch(/id="import-commit-success-heading"[^>]*aria-describedby="import-commit-success-body"/);
   });
 });
+
+describe('race days whose schedule an admin set', () => {
+  it('names the days that keep it and the days that lose it, without blocking the import', async () => {
+    const summary = { ...makePreview().summary, keptRaceDays: ['tokyo-2029-05-27'], lostRaceDays: ['nakayama-2029-01-07', 'nakayama-2029-01-08'] };
+    const html = await renderEn(createElement(ImportPreviewPanel, { preview: makePreview({ summary }), commitAction: () => {} }));
+    expect(html).toContain('1 race day keeps the schedule an admin set');
+    expect(html).toContain('tokyo-2029-05-27');
+    expect(html).toContain('2 race days lose the schedule an admin set');
+    expect(html).toContain('nakayama-2029-01-08');
+    expect(html).toContain('Commit import');
+  });
+});

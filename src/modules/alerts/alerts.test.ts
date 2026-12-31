@@ -6,8 +6,11 @@ import { createTestDb } from '@/db/testing';
 import { updateRaceDaySchedule } from '@/modules/admin';
 import { holdSeats } from '@/modules/booking';
 import { runDemoReset } from '@/modules/demo';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { dbNow, seedPackageWorld, TEST_PKG_AUTH_SECRET, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { deleteRaceAlert, dispatchRaceAlertBatch, enqueueRaceAlertFanout, listUserRaceAlerts, previewAlertByToken, signAlertUnsubToken, subscribeRaceAlert, unsubscribeByToken, updateRaceAlert } from './index';
+
+enableDemoModeForTest();
 
 let db: Db;
 let fx: PackageTestWorld;
@@ -126,6 +129,25 @@ async function testDraftSkipsOnSaleOnly() {
 describe('race alerts CRUD, limits, and unsubscribe', () => {
   it('checks email verification before TARGET_NOT_FOUND and enforces max_alerts_per_user with upsert at ceiling', testVerifyBeforeTargetAndCeiling);
   it('previews without deleting on GET and unsubscribes via valid token only', testPreviewAndUnsubscribeToken);
+  it('handles repeated unsubscribeByToken idempotently without touching other alerts', async () => {
+    await subscribeRaceAlert(db, {
+      userId: fx.users[0]!,
+      target: { kind: 'race_day', raceDayId: fx.dayIds[0] },
+      flags: { notifyOnSale: true, notifyDateConfirmed: false, notifyTimeChanged: false },
+    });
+    await subscribeRaceAlert(db, {
+      userId: fx.users[1]!,
+      target: { kind: 'race_day', raceDayId: fx.dayIds[0] },
+      flags: { notifyOnSale: true, notifyDateConfirmed: false, notifyTimeChanged: false },
+    });
+    const rows = await db.select().from(raceAlerts);
+    const first = rows.find((r) => r.userId === fx.users[0])!;
+    const second = rows.find((r) => r.userId === fx.users[1])!;
+    const token = signAlertUnsubToken({ alertId: first.id, userId: first.userId }, TEST_PKG_AUTH_SECRET);
+    expect((await unsubscribeByToken(db, token, TEST_PKG_AUTH_SECRET)).ok).toBe(true);
+    expect((await unsubscribeByToken(db, token, TEST_PKG_AUTH_SECRET)).ok).toBe(true);
+    expect((await db.select().from(raceAlerts)).map((r) => r.id)).toEqual([second.id]);
+  });
 });
 
 describe('fanout pagination, dedupe, schedule update, and demo reset', () => {

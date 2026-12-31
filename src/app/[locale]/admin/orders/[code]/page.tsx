@@ -55,11 +55,14 @@ export default async function AdminOrderDetailPage({
   }
 
   const order = result.value;
-  const activeResaleRes = await listActiveResaleByOrder(db(), viewer, order.id);
-  if (!activeResaleRes.ok) {
-    notFound();
+  let activeResaleByTicketId = new Map<number, { status: 'listed' | 'held'; askPriceMinor: number }>();
+  if (!order.demoProtected) {
+    const activeResaleRes = await listActiveResaleByOrder(db(), viewer, order.id);
+    if (!activeResaleRes.ok) {
+      notFound();
+    }
+    activeResaleByTicketId = activeResaleRes.value;
   }
-  const activeResaleByTicketId = activeResaleRes.value;
   const [t, tStatus, tShared] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.orderDetail' }),
     getTranslations({ locale, namespace: 'admin.orderStatus' }),

@@ -271,7 +271,7 @@ describe('importer --keep-existing historical race and dateStatus guards', () =>
     seedBaseCsvs(dir);
     expect((await importAll(db, dir, { write: true })).ok).toBe(true);
 
-    await db.update(raceDays).set({ status: 'finished', timeEstimated: false, dateStatus: 'tentative' }).where(eq(raceDays.slug, 'nakayama-2027-01-10'));
+    await db.update(raceDays).set({ status: 'finished', timeEstimated: false, dateStatus: 'tentative', editedByAdminAt: new Date() }).where(eq(raceDays.slug, 'nakayama-2027-01-10'));
     const [nakayama] = await db.select().from(venues).where(eq(venues.slug, 'nakayama'));
     expect((await updateAdminVenue(db, admin, {
       id: nakayama!.id,

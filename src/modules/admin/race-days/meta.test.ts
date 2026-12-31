@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { raceDays, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import type { Viewer } from '@/modules/identity';
+
+enableDemoModeForTest();
 import { dbNow, seedPackageWorld, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { getAdminRaceDayCurrency, getAdminRaceDayTimezone } from './meta';
 

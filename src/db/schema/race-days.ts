@@ -87,6 +87,7 @@ export const raceDays = pgTable(
       .default(sql`'{"fullBeforeHours":168,"partialBeforeHours":48,"partialBps":5000}'::jsonb`),
     gateOpen: boolean().notNull().default(false),
     version: integer().notNull().default(1),
+    editedByAdminAt: timestamp({ withTimezone: true }),
   },
   (table) => [
     unique('race_days_id_venue_unique').on(table.id, table.venueId),

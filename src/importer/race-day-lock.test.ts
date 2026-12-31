@@ -105,7 +105,7 @@ describe('isRaceDayLocked matrix', () => {
             nowIso: MIDNIGHT_NOW_ISO,
           });
           expect(locked, `${status} / ${tc.label} / ${d.label}`).toBe(
-            status === 'finished' || d.expectedPast,
+            status === 'finished' || status === 'cancelled' || d.expectedPast,
           );
         }
       }
@@ -294,7 +294,7 @@ describe('integration matrix: 0-race days across statuses', () => {
       { slug: 'd1', onDate: '2027-04-29', status: 'draft', shouldLock: true },
       { slug: 'd2', onDate: '2027-05-02', status: 'finished', shouldLock: true },
       { slug: 'd3', onDate: '2027-05-01', status: 'closed', shouldLock: false },
-      { slug: 'd4', onDate: '2027-05-03', status: 'cancelled', shouldLock: false },
+      { slug: 'd4', onDate: '2027-05-03', status: 'cancelled', shouldLock: true },
     ];
     for (const c of cases) {
       await db.insert(raceDays).values({

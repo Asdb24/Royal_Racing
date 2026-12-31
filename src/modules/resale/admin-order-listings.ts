@@ -19,6 +19,13 @@ export async function listActiveResaleByOrder(
   if (!auth.ok) return auth;
   const byTicketId = new Map<number, AdminOrderActiveResale>();
   if (!isPgId(orderId)) return { ok: true, value: byTicketId };
+  const conditions = [
+    eq(resaleListings.sellerOrderId, orderId),
+    inArray(resaleListings.status, ['listed', 'held']),
+  ];
+  if (auth.value.isDemo) {
+    conditions.push(eq(resaleListings.isDemo, true));
+  }
   const rows = await db
     .select({
       ticketId: resaleListings.ticketId,
@@ -26,7 +33,7 @@ export async function listActiveResaleByOrder(
       askPriceMinor: resaleListings.askPriceMinor,
     })
     .from(resaleListings)
-    .where(and(eq(resaleListings.sellerOrderId, orderId), inArray(resaleListings.status, ['listed', 'held'])));
+    .where(and(...conditions));
   for (const row of rows) {
     if (row.status === 'listed' || row.status === 'held') {
       byTicketId.set(row.ticketId, { status: row.status, askPriceMinor: row.askPriceMinor });

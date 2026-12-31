@@ -169,9 +169,24 @@ describe('DEMO_READ_ONLY error mapping and notice component (F2, F3)', () => {
     }
   });
 
-  it('renders DemoReadOnlyNotice for all 5 scopes across three languages', async () => {
+  it('tells visitors that booking rules are view-only, in the banner and on the role card', () => {
+    const cases = [
+      [enAdmin, enCommon, 'booking rules', /view-only/, /\. /],
+      [jaAdmin, jaCommon, '予約ルール', /閲覧のみ/, /。/],
+      [viAdmin, viCommon, 'quy tắc đặt vé', /chỉ xem được/, /\. /],
+    ] as const;
+    for (const [admin, common, rules, viewOnly, sentenceEnd] of cases) {
+      for (const text of [admin.admin.demoBanner.body, common.demo.roles.admin.description]) {
+        const sentences = text.split(sentenceEnd).filter((s) => s.toLowerCase().includes(rules));
+        expect(sentences).toHaveLength(1);
+        expect(sentences[0]).toMatch(viewOnly);
+      }
+    }
+  });
+
+  it('renders DemoReadOnlyNotice for all scopes across three languages', async () => {
     for (const locale of ['en', 'ja', 'vi'] as const) {
-      for (const scope of ['catalog', 'import', 'users', 'order', 'cancelRaceDay'] as const) {
+      for (const scope of ['catalog', 'import', 'users', 'order', 'cancelRaceDay', 'resale', 'settings'] as const) {
         const html = renderToStaticMarkup(await DemoReadOnlyNotice({ locale, scope }));
         expect(html).toContain('role="region"');
         expect(html).toContain('border-field');

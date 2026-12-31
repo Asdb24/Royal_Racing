@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { users } from '@/db/schema';
-import { isDemoMode } from '@/env';
+import { isDemoAccountActive } from '@/lib/demo-active';
 import type { Locale, Result, Role, Viewer } from '@/modules/identity';
 
 interface FreshUserRow {
@@ -12,6 +12,8 @@ interface FreshUserRow {
   role: Role;
   locale: Locale;
   isDemo?: boolean;
+  demoExpiresAt?: Date | string | null;
+  dbNow?: Date | string;
 }
 
 export function verifyActorRow(
@@ -21,7 +23,7 @@ export function verifyActorRow(
   if (!row) {
     return { ok: false, error: 'UNAUTHENTICATED' };
   }
-  if (row.isDemo && !isDemoMode()) {
+  if (!isDemoAccountActive(row, row.dbNow)) {
     return { ok: false, error: 'UNAUTHENTICATED' };
   }
   if (!row.emailVerified || !roles.includes(row.role)) {
@@ -58,6 +60,8 @@ export async function requireActor(
       role: users.role,
       locale: users.locale,
       isDemo: users.isDemo,
+      demoExpiresAt: users.demoExpiresAt,
+      dbNow: sql<Date | string>`clock_timestamp()`,
     })
     .from(users)
     .where(eq(users.id, viewer.id));
@@ -75,9 +79,11 @@ async function lockUserRow(tx: Db, id: string, lock: UserLock): Promise<FreshUse
     role: Role;
     locale: Locale;
     is_demo: boolean;
+    demo_expires_at: Date | string | null;
+    db_now: Date | string;
   }>(
     tx,
-    sql`SELECT id, name, email, email_verified, role, locale, is_demo FROM users WHERE id = ${id} ${sql.raw(lock)}`,
+    sql`SELECT id, name, email, email_verified, role, locale, is_demo, demo_expires_at, clock_timestamp() AS db_now FROM users WHERE id = ${id} ${sql.raw(lock)}`,
   );
   return row && {
     id: row.id,
@@ -87,6 +93,8 @@ async function lockUserRow(tx: Db, id: string, lock: UserLock): Promise<FreshUse
     role: row.role,
     locale: row.locale,
     isDemo: Boolean(row.is_demo),
+    demoExpiresAt: row.demo_expires_at,
+    dbNow: row.db_now,
   };
 }
 

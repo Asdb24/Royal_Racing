@@ -1,9 +1,10 @@
 import { eq } from 'drizzle-orm';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { users } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { signInDemoRole } from '@/modules/demo';
+import { withDemoModeEnv } from '@/modules/demo/demo-test-fixtures';
 import { checkStaff } from '@/modules/gate/check-in-replay';
 import { getSharedAuth, getViewer, registerAuthBackground } from '@/modules/identity';
 import { requireActor, verifyActorRow } from './index';
@@ -56,10 +57,6 @@ beforeEach(async () => {
   db = await createTestDb();
 });
 
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
 const OFF_VALUES: Array<string | undefined> = ['false', '0', '', undefined];
 
 it('rejects unexpired demo sessions in getViewer when DEMO_MODE is off while allowing real sessions', async () => {
@@ -67,62 +64,72 @@ it('rejects unexpired demo sessions in getViewer when DEMO_MODE is off while all
   const real = await createRealSessionCookie(db, 'real-viewer@example.com');
 
   for (const val of OFF_VALUES) {
-    if (val === undefined) {
-      delete process.env.DEMO_MODE;
-    } else {
-      vi.stubEnv('DEMO_MODE', val);
-    }
-    expect(await getViewer(db, new Headers({ cookie: demo.cookie }), { secret: AUTH_SECRET, siteUrl: SITE_URL })).toBeNull();
-    const realViewer = await getViewer(db, new Headers({ cookie: real.cookie }), { secret: AUTH_SECRET, siteUrl: SITE_URL });
-    expect(realViewer?.id).toBe(real.userId);
-    expect(realViewer?.isDemo).toBe(false);
+    await withDemoModeEnv(val, async () => {
+      expect(await getViewer(db, new Headers({ cookie: demo.cookie }), { secret: AUTH_SECRET, siteUrl: SITE_URL })).toBeNull();
+      const realViewer = await getViewer(db, new Headers({ cookie: real.cookie }), { secret: AUTH_SECRET, siteUrl: SITE_URL });
+      expect(realViewer?.id).toBe(real.userId);
+      expect(realViewer?.isDemo).toBe(false);
+    });
   }
 
-  vi.stubEnv('DEMO_MODE', 'true');
-  const demoViewer = await getViewer(db, new Headers({ cookie: demo.cookie }), { secret: AUTH_SECRET, siteUrl: SITE_URL });
-  expect(demoViewer?.id).toBe(demo.userId);
-  expect(demoViewer?.isDemo).toBe(true);
+  await withDemoModeEnv('true', async () => {
+    const demoViewer = await getViewer(db, new Headers({ cookie: demo.cookie }), { secret: AUTH_SECRET, siteUrl: SITE_URL });
+    expect(demoViewer?.id).toBe(demo.userId);
+    expect(demoViewer?.isDemo).toBe(true);
+  });
 });
 
 it('rejects demo users in verifyActorRow and requireActor when DEMO_MODE is off while allowing real users', async () => {
-  const demoRow = { id: 'u-demo', name: 'Demo', email: 'd@demo.invalid', emailVerified: true, role: 'gate' as const, locale: 'en' as const, isDemo: true };
+  const demoExpiresAt = new Date(Date.now() + 86_400_000);
+  const demoRow = {
+    id: 'u-demo',
+    name: 'Demo',
+    email: 'd@demo.invalid',
+    emailVerified: true,
+    role: 'gate' as const,
+    locale: 'en' as const,
+    isDemo: true,
+    demoExpiresAt,
+  };
   const realRow = { id: 'u-real', name: 'Real', email: 'r@example.com', emailVerified: true, role: 'gate' as const, locale: 'en' as const, isDemo: false };
   await db.insert(users).values([
-    { ...demoRow, demoKind: 'gate', demoExpiresAt: new Date(Date.now() + 86_400_000) },
+    { ...demoRow, demoKind: 'gate', demoExpiresAt },
     realRow,
   ]);
 
   for (const val of OFF_VALUES) {
-    if (val === undefined) {
-      delete process.env.DEMO_MODE;
-    } else {
-      vi.stubEnv('DEMO_MODE', val);
-    }
-    expect(verifyActorRow(demoRow, ['gate'])).toEqual({ ok: false, error: 'UNAUTHENTICATED' });
-    expect(await requireActor(db, demoRow, 'gate')).toEqual({ ok: false, error: 'UNAUTHENTICATED' });
-    expect(verifyActorRow(realRow, ['gate']).ok).toBe(true);
-    expect((await requireActor(db, realRow, 'gate')).ok).toBe(true);
+    await withDemoModeEnv(val, async () => {
+      expect(verifyActorRow(demoRow, ['gate'])).toEqual({ ok: false, error: 'UNAUTHENTICATED' });
+      expect(await requireActor(db, demoRow, 'gate')).toEqual({ ok: false, error: 'UNAUTHENTICATED' });
+      expect(verifyActorRow(realRow, ['gate']).ok).toBe(true);
+      expect((await requireActor(db, realRow, 'gate')).ok).toBe(true);
+    });
   }
 
-  vi.stubEnv('DEMO_MODE', 'true');
-  expect(verifyActorRow(demoRow, ['gate']).ok).toBe(true);
-  expect((await requireActor(db, demoRow, 'gate')).ok).toBe(true);
+  await withDemoModeEnv('true', async () => {
+    expect(verifyActorRow(demoRow, ['gate']).ok).toBe(true);
+    expect((await requireActor(db, demoRow, 'gate')).ok).toBe(true);
+  });
 });
 
-it('rejects demo staff in checkStaff when DEMO_MODE is off while allowing real staff', () => {
-  const demoStaff = { id: 'u-demo', email_verified: true, role: 'gate', is_demo: true };
+it('rejects demo staff in checkStaff when DEMO_MODE is off while allowing real staff', async () => {
+  const demoStaff = {
+    id: 'u-demo',
+    email_verified: true,
+    role: 'gate',
+    is_demo: true,
+    demo_expires_at: new Date(Date.now() + 86_400_000),
+  };
   const realStaff = { id: 'u-real', email_verified: true, role: 'gate', is_demo: false };
 
   for (const val of OFF_VALUES) {
-    if (val === undefined) {
-      delete process.env.DEMO_MODE;
-    } else {
-      vi.stubEnv('DEMO_MODE', val);
-    }
-    expect(checkStaff(demoStaff)).toBe('UNAUTHENTICATED');
-    expect(checkStaff(realStaff)).toBeNull();
+    await withDemoModeEnv(val, () => {
+      expect(checkStaff(demoStaff)).toBe('UNAUTHENTICATED');
+      expect(checkStaff(realStaff)).toBeNull();
+    });
   }
 
-  vi.stubEnv('DEMO_MODE', 'true');
-  expect(checkStaff(demoStaff)).toBeNull();
+  await withDemoModeEnv('true', () => {
+    expect(checkStaff(demoStaff)).toBeNull();
+  });
 });

@@ -2,6 +2,9 @@ import net from 'node:net';
 
 const DIGITS_ONLY = /^\d+$/;
 
+/** Shared rate-limit bucket key when TRUSTED_PROXIES is set but XFF cannot yield a client IP. */
+export const UNRESOLVED_PROXY_KEY = 'unresolved-proxy';
+
 function expandIpv6(input: string): string[] {
   const lastColon = input.lastIndexOf(':');
   const tail = input.slice(lastColon + 1);
@@ -50,24 +53,14 @@ interface ParsedCidr {
 }
 
 function parseCidr(entry: string): ParsedCidr | null {
-  const slash = entry.lastIndexOf('/');
-  const addr = slash === -1 ? entry : entry.slice(0, slash);
-  const family = net.isIP(addr);
+  const checked = validateTrustedProxy(entry);
+  if (!checked.ok) return null;
+  const slash = checked.normalized.lastIndexOf('/');
+  const addr = slash === -1 ? checked.normalized : checked.normalized.slice(0, slash);
   const bytes = ipToBytes(addr);
-  if (!bytes || (family !== 4 && family !== 6)) return null;
-
-  const isMappedIpv4 = family === 6 && bytes.length === 4;
-  const maxBits = family === 6 ? 128 : 32;
+  if (!bytes) return null;
   if (slash === -1) return { bytes, prefix: bytes.length * 8 };
-
-  const prefixPart = entry.slice(slash + 1);
-  if (!DIGITS_ONLY.test(prefixPart)) return null;
-  const prefix = Number(prefixPart);
-  if (prefix > maxBits) return null;
-  if (isMappedIpv4) {
-    return prefix >= 96 ? { bytes, prefix: prefix - 96 } : null;
-  }
-  return { bytes, prefix };
+  return { bytes, prefix: Number(checked.normalized.slice(slash + 1)) };
 }
 
 function matchesCidr(ipBytes: Uint8Array, netCidr: ParsedCidr): boolean {
@@ -84,8 +77,65 @@ function matchesCidr(ipBytes: Uint8Array, netCidr: ParsedCidr): boolean {
   return true;
 }
 
+export type TrustedProxyValidation =
+  | { ok: true; normalized: string }
+  | { ok: false; reason: string };
+
+/**
+ * Validates one TRUSTED_PROXIES IP/CIDR entry and normalizes IPv4-mapped IPv6
+ * entries (`::ffff:a.b.c.d/n` with `n >= 96`) to canonical IPv4 form so both
+ * app logic and Better Auth interpret them identically.
+ */
+export function validateTrustedProxy(entry: string): TrustedProxyValidation {
+  const trimmed = entry.trim();
+  const slash = trimmed.lastIndexOf('/');
+  const addr = slash === -1 ? trimmed : trimmed.slice(0, slash);
+  const family = net.isIP(addr);
+  const bytes = ipToBytes(addr);
+  if (!bytes || (family !== 4 && family !== 6)) {
+    return { ok: false, reason: `Invalid IP or CIDR "${trimmed}"` };
+  }
+  const isMappedIpv4 = family === 6 && bytes.length === 4;
+  const maxBits = family === 6 ? 128 : 32;
+  if (slash === -1) {
+    return { ok: true, normalized: formatCanonicalIp(bytes) };
+  }
+  const prefixPart = trimmed.slice(slash + 1);
+  if (!DIGITS_ONLY.test(prefixPart)) {
+    return { ok: false, reason: `Invalid CIDR prefix in "${trimmed}"` };
+  }
+  const prefix = Number(prefixPart);
+  if (prefix > maxBits) {
+    return { ok: false, reason: `CIDR prefix out of range in "${trimmed}"` };
+  }
+  if (isMappedIpv4) {
+    if (prefix < 96) {
+      return {
+        ok: false,
+        reason: `IPv4-mapped IPv6 CIDR "${trimmed}" must use a prefix of at least /96 (got /${prefix})`,
+      };
+    }
+    return { ok: true, normalized: `${formatCanonicalIp(bytes)}/${prefix - 96}` };
+  }
+  return { ok: true, normalized: `${formatCanonicalIp(bytes)}/${prefix}` };
+}
+
+export function normalizeTrustedProxies(entries: readonly string[]): string[] {
+  const normalized: string[] = [];
+  const reasons: string[] = [];
+  for (const entry of entries) {
+    const result = validateTrustedProxy(entry);
+    if (result.ok) normalized.push(result.normalized);
+    else reasons.push(result.reason);
+  }
+  if (reasons.length > 0) {
+    throw new Error(`Invalid TRUSTED_PROXIES entries: ${reasons.join('; ')}`);
+  }
+  return normalized;
+}
+
 export function isValidTrustedProxy(entry: string): boolean {
-  return parseCidr(entry) !== null;
+  return validateTrustedProxy(entry).ok;
 }
 
 function formatCanonicalIp(bytes: Uint8Array): string {
@@ -118,6 +168,41 @@ function formatCanonicalIp(bytes: Uint8Array): string {
   const left = groups.slice(0, bestStart).join(':');
   const right = groups.slice(bestStart + bestLen).join(':');
   return `${left}::${right}`;
+}
+
+/** Returns the full canonical IP (IPv4-mapped IPv6 unwrapped to IPv4, full IPv6 host kept) or null. */
+export function canonicalizeIp(rawIp: string | null | undefined): string | null {
+  const trimmed = (rawIp ?? '').trim();
+  if (!trimmed) return null;
+  const bytes = ipToBytes(trimmed);
+  return bytes ? formatCanonicalIp(bytes) : null;
+}
+
+/**
+ * Shared rate-limit IP key: IPv4 (including IPv4-mapped IPv6) stays exact,
+ * IPv6 collapses to its `/64` prefix, and unresolvable input maps to
+ * `UNRESOLVED_PROXY_KEY` when trusted proxies are configured.
+ */
+export function toRateLimitIpKey(
+  rawIp: string | null | undefined,
+  opts: { trustedProxiesConfigured?: boolean } = {},
+): string | null {
+  const trimmed = (rawIp ?? '').trim();
+  const bytes = trimmed ? ipToBytes(trimmed) : null;
+  if (!bytes) return opts.trustedProxiesConfigured ? UNRESOLVED_PROXY_KEY : null;
+  if (bytes.length === 4) return formatCanonicalIp(bytes);
+  const masked = new Uint8Array(16);
+  masked.set(bytes.subarray(0, 8), 0);
+  return `${formatCanonicalIp(masked)}/64`;
+}
+
+export function resolveRateLimitIpKeyFromXff(
+  xffHeader: string | null,
+  trustedProxies: readonly string[],
+): string | null {
+  if (trustedProxies.length === 0) return null;
+  const clientIp = resolveClientIpFromXff(xffHeader, trustedProxies);
+  return toRateLimitIpKey(clientIp, { trustedProxiesConfigured: true });
 }
 
 export function resolveClientIpFromXff(

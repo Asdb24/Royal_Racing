@@ -8,6 +8,7 @@ import { getLimits } from '@/modules/booking';
 import { checkDemoAdminAction } from '@/modules/demo';
 import type { Result, Viewer } from '@/modules/identity';
 import { enqueue } from '@/modules/outbox';
+import { drawableSeatConditionSql } from './drawable-seats';
 import { computeBallotDraw } from './algorithm';
 import { notifyGeneralSaleIfOpen } from './notify-general-sale';
 import { decryptSeedSecret } from './seed-crypto';
@@ -37,16 +38,7 @@ async function loadStandCapacities(
       SELECT
         rds.stand_id,
         count(s.id) FILTER (
-          WHERE s.id IS NOT NULL
-            AND NOT EXISTS (
-              SELECT 1 FROM seat_claims sc
-              WHERE sc.race_day_id = ${raceDayId}
-                AND sc.seat_id = s.id
-                AND (
-                  sc.state IN ('sold', 'waitlist_held')
-                  OR (sc.state = 'held' AND sc.expires_at > ${now.toISOString()}::timestamptz)
-                )
-            )
+          WHERE s.id IS NOT NULL AND ${drawableSeatConditionSql(sql`${raceDayId}::int`, sql`${now.toISOString()}::timestamptz`)}
         )::int AS cap
       FROM race_day_stands rds
       LEFT JOIN seats s ON s.stand_id = rds.stand_id

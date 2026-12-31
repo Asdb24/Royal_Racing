@@ -157,6 +157,7 @@
       "noExtensionsLeft": "No extensions left",
       "extendErrorExpired": "This hold already expired.",
       "extendErrorLimit": "No more extensions are available for this hold.",
+      "extendErrorBallot": "Cannot extend while a ballot is active for this race day. You can still pay before the hold expires.",
       "extendErrorGeneric": "Could not extend hold. Please try again.",
       "releaseErrorGeneric": "Could not release hold. Please try again.",
       "expiredStatus": "Hold expired. Choose seats again to continue.",

@@ -64,7 +64,7 @@ it('P2-5: deletes expired demo staff check_ins and user without leaving orphan r
     expect(remaining[0]?.staffId).toBe('real-gate');
   });
 
-it('P3-2: applies strict 10/10m limit and session cap to unresolved-proxy without sharing direct bucket', async () => {
+  it('applies strict 10/10m limit and session cap to unresolved-proxy without sharing direct bucket', async () => {
     const db = await createTestDb();
     const unresolved = (overrides: { maxActiveSessionsPerIp?: number } = {}) =>
       signInDemoRole(db, {
@@ -91,6 +91,17 @@ it('P3-2: applies strict 10/10m limit and session cap to unresolved-proxy withou
     if (!directRes.ok) return;
     const [directRow] = await db.select({ ipAddress: sessions.ipAddress }).from(sessions).where(eq(sessions.token, directRes.value.sessionToken));
     expect(directRow?.ipAddress).toBe('direct');
+  });
+
+  it('does not let a proxied visitor use the shared direct bucket', async () => {
+    const db = await createTestDb();
+    const res = await signInDemoRole(db, {
+      demoMode: true, role: 'customer', locale: 'en', authSecret: AUTH_SECRET, siteUrl: SITE_URL,
+      clientIp: 'direct', trustedProxiesConfigured: true,
+    });
+    expect(res.ok).toBe(true);
+    const [row] = await db.select({ ipAddress: sessions.ipAddress }).from(sessions);
+    expect(row?.ipAddress).toBe('unresolved-proxy');
   });
 
   it('enforces maxActiveSessionsPerIp for unresolved-proxy while leaving direct uncapped', async () => {

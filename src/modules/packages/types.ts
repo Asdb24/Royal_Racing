@@ -190,6 +190,7 @@ export type PackageAdminError =
   | 'INVALID_STATUS'
   | 'INVALID_INPUT'
   | 'SLUG_TAKEN'
+  | 'RESERVED_DEMO_SLUG'
   | 'TOO_MANY_REQUESTS'
   | 'BALLOT_ACTIVE'
   | 'DAYS_NOT_READY'

@@ -3,7 +3,7 @@
     "demoBanner": {
       "aria": "Thông báo chế độ demo",
       "title": "Chế độ demo",
-      "body": "Bạn đang dùng thử bản demo. Bạn có thể đổi quy tắc đặt vé và tạo gói vé. Hoàn tiền, quay thăm, gỡ tin trên Chợ vé, đổi trạng thái, giá vé hay cổng soát vé của ngày đua chỉ làm được khi không liên quan đến khách thật. Giờ đua, tạo đợt rút thăm, trường đua, sự kiện lịch sử, ngựa, nài ngựa, nhập CSV và vai trò tài khoản chỉ xem được. Email của khách thật được ẩn, còn đơn hàng, hoàn tiền và hoá đơn PDF của họ luôn được bảo vệ.",
+      "body": "Bạn đang dùng thử bản demo. Bạn có thể tạo gói vé. Hoàn tiền, quay thăm, gỡ tin trên Chợ vé, đổi trạng thái, giá vé hay cổng soát vé của ngày đua chỉ làm được khi không liên quan đến khách thật. Quy tắc đặt vé, giờ đua, tạo đợt rút thăm, trường đua, sự kiện lịch sử, ngựa, nài ngựa, nhập CSV và vai trò tài khoản chỉ xem được. Email của khách thật được ẩn, còn đơn hàng, hoàn tiền và hoá đơn PDF của họ luôn được bảo vệ.",
       "lastReset": "Lần làm mới gần nhất: {time}",
       "neverReset": "Dữ liệu được làm mới tự động mỗi đêm."
     },
@@ -15,7 +15,8 @@
         "users": "Đổi vai trò tài khoản đang tắt trong chế độ demo. Địa chỉ email của khách thật được ẩn.",
         "order": "Đây là đơn của khách thật. Trong chế độ demo, hoàn tiền, tải hoá đơn PDF và khôi phục đang tắt cho đơn của khách thật.",
         "cancelRaceDay": "Ngày đua này đang có đơn hàng, thông báo, rút thăm, gói vé hoặc danh sách chờ của khách thật nên thao tác huỷ ngày đua đang tắt trong chế độ demo.",
-        "resale": "Tin bán lại vé của khách thật chỉ xem được trong chế độ demo và email người bán được ẩn bớt."
+        "resale": "Tin bán lại vé của khách thật chỉ xem được trong chế độ demo và email người bán được ẩn bớt.",
+        "settings": "Chế độ demo tắt chức năng thay đổi cài đặt đặt vé và hoàn tiền vì cài đặt áp dụng toàn hệ thống. Bạn vẫn xem được các giá trị hiện tại bên dưới."
       }
     },
     "nav": {
@@ -1097,7 +1098,9 @@
       },
       "transitions": {
         "VENUE_HAS_FUTURE_OPEN_DAYS": "Không thể chuyển trạng thái sang {status} khi còn {count} ngày đua chưa diễn ra.",
-        "VENUE_COUNTRY_HAS_PRICED_STANDS": "Không thể đổi quốc gia từ {from} sang {to} khi đã có {count} mức giá khán đài."
+        "VENUE_COUNTRY_HAS_PRICED_STANDS": "Không thể đổi quốc gia từ {from} sang {to} khi đã có {count} mức giá khán đài.",
+        "VENUE_COUNTRY_HAS_EVENTS": "Không thể đổi quốc gia từ {from} sang {to} khi đã có {count} sự kiện của trường đua.",
+        "VENUE_COUNTRY_HAS_RACES": "Không thể đổi quốc gia từ {from} sang {to} khi đã có {count} giải đua."
       }
     },
     "import": {
@@ -1144,6 +1147,11 @@
       "errorFixLabel": "Cách sửa",
       "adminConflictsHeading": "Có {count} dòng đã được quản trị viên sửa",
       "adminConflictsIntro": "Hệ thống không tự ghi đè các dòng này. Chỉ bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 rồi xem trước lại nếu bạn chắc chắn muốn thay thế.",
+      "moreRaceDaysCount": "...và còn {count} ngày đua khác.",
+      "keptRaceDaysHeading": "{count} ngày đua giữ lịch do quản trị viên đặt",
+      "keptRaceDaysIntro": "Tệp này không đổi trạng thái ngày và giờ đua đầu tiên của các ngày đó. Nếu muốn dùng số liệu trong tệp, hãy bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 rồi xem trước lại.",
+      "lostRaceDaysHeading": "{count} ngày đua mất lịch do quản trị viên đặt",
+      "lostRaceDaysIntro": "Tệp này dời hoặc bỏ hết các giải của những ngày đó, nên ngày đua sẽ bị xoá, hoặc bị huỷ nếu còn dữ liệu khác nhắc tới. Nếu giải dời sang ngày mới, hãy đặt lại lịch ở ngày mới sau khi nhập.",
       "blockedHeading": "Không thể gỡ {count} dòng",
       "sampleRowsTitle": "Xem trước {count} dòng hợp lệ đầu tiên",
       "step3Heading": "Bước 3: Xác nhận ghi đúng bản đã xem trước",
@@ -1281,6 +1289,8 @@
         "EVENT_RENAME_DETECTED": "Phát hiện khả năng đổi tên sự kiện ({venueSlug}, {year}) từ \"{oldTitle}\" sang \"{newTitle}\".",
         "VENUE_HAS_FUTURE_OPEN_DAYS": "Không thể chuyển trường đua \"{venueSlug}\" sang {status} khi còn {count} ngày đua chưa diễn ra.",
         "VENUE_COUNTRY_HAS_PRICED_STANDS": "Không thể đổi quốc gia của \"{venueSlug}\" từ {from} sang {to} khi đã có {count} mức giá khán đài.",
+        "VENUE_COUNTRY_HAS_EVENTS": "Không thể đổi quốc gia của \"{venueSlug}\" từ {from} sang {to} khi đã có {count} sự kiện của trường đua.",
+        "VENUE_COUNTRY_HAS_RACES": "Không thể đổi quốc gia của \"{venueSlug}\" từ {from} sang {to} khi đã có {count} giải đua.",
         "RACE_DAY_HAS_ORDERS": "Không thể đổi ngày của giải \"{raceSlug}\" vì ngày đua {daySlug} đã có vé, đơn hàng hoặc ghế đang giữ.",
         "RACE_DAY_OVER": "Không thể đổi ngày hoặc trường đua của giải \"{raceSlug}\" vì ngày đua {daySlug} đã qua hoặc đã kết thúc.",
         "MISSING_ROWS_ABORTED": "Tệp \"{file}\" còn thiếu một số dữ liệu hiện có."
@@ -1288,7 +1298,7 @@
       "retireBlocks": {
         "RETIRE_MAX_EXCEEDED": "{file}: dự định gỡ {retireCount}/{existingCount} dòng, vượt quá giới hạn {maxRetire}.",
         "RETIRE_SAFETY_THRESHOLD": "{file}: dự định gỡ {retireCount}/{existingCount} dòng ({percent}%), vượt ngưỡng an toàn (trên 10 dòng và trên 5%).",
-        "RETIRE_RACE_DAY_OVER": "{file} [{key}] thuộc ngày đua {daySlug} đã qua hoặc đã kết thúc nên phải giữ lại.",
+        "RETIRE_RACE_DAY_OVER": "{file} [{key}] thuộc ngày đua {daySlug} đã qua, đã kết thúc hoặc đã huỷ nên phải giữ lại.",
         "RETIRE_ADMIN_PROTECTED": "{file} [{key}] đã được quản trị viên thêm hoặc sửa. Chỉ bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 nếu bạn thực sự muốn gỡ.",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] là giải chính của ngày {raceDaySlug} và đang được tham chiếu bởi: {refs}.",
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) đang được tham chiếu bởi: {refs}."
@@ -1458,6 +1468,7 @@
         "INVALID_STATUS": "Không thể chuyển sang trạng thái đó lúc này.",
         "INVALID_INPUT": "Hãy kiểm tra lại các trường thông tin.",
         "SLUG_TAKEN": "Địa chỉ trang này đã được sử dụng.",
+        "RESERVED_DEMO_SLUG": "Địa chỉ trang bắt đầu bằng \"demo-\" được dành riêng cho gói thử nghiệm. Hãy chọn địa chỉ khác.",
         "TOO_MANY_REQUESTS": "Thao tác quá nhanh. Hãy chờ một lát rồi thử lại.",
         "BALLOT_ACTIVE": "Một hoặc nhiều ngày đua đang có đợt rút thăm hoạt động nên không thể thêm vào gói.",
         "DAYS_NOT_READY": "Mọi ngày đua trong gói cần sẵn sàng mở bán và có giá ghế đánh số.",

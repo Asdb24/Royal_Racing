@@ -90,7 +90,9 @@ describe('paying late for a resale ticket', () => {
     expect(await expirePendingOrderEarly(db, at.orderId, fx.stranger)).toBe(false);
     expect((await orderOf(at.orderId)).status).toBe('pending');
     expect(await expirePendingOrderEarly(db, at.orderId, fx.buyer)).toBe(true);
-    expect((await orderOf(at.orderId)).status).toBe('expired');
+    const ended = await orderOf(at.orderId);
+    expect(ended.status).toBe('expired');
+    expect(ended.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 1000);
     expect(await listingOf(at.listingId)).toMatchObject({ status: 'listed', heldByOrderId: null });
     expect(await pay(at)).toBe('PAID_LATE');
   });

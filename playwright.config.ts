@@ -11,7 +11,8 @@ process.env.SITE_URL = siteUrl;
 process.env.DATABASE_URL = databaseUrl;
 const mailFrom = process.env.MAIL_FROM || 'Royal Racing <noreply@royal-racing.example>';
 const skipBuild = process.env.PLAYWRIGHT_SKIP_BUILD === '1';
-// The demo entrance changes the header and the sign-in page, so its spec gets a run of its own.
+// The demo entrance changes the header and the sign-in page, so its specs get a run of their own.
+const DEMO_SPECS = '**/demo*.spec.ts';
 const demoRun = process.env.E2E_DEMO === '1';
 const devMode = process.env.E2E_DEV_MODE === '1';
 // Each worker needs about 1 GB of memory. By default Playwright starts one for every two CPU cores.
@@ -34,10 +35,10 @@ export default defineConfig({
   use: {
     baseURL: siteUrl,
   },
-  projects: demoRun ? [{ name: 'demo', testMatch: 'demo.spec.ts', use: { ...devices['Desktop Chrome'] } }] : [
+  projects: demoRun ? [{ name: 'demo', testMatch: DEMO_SPECS, use: { ...devices['Desktop Chrome'] } }] : [
     {
       name: 'chromium',
-      testIgnore: ['admin.spec.ts', 'demo.spec.ts'],
+      testIgnore: ['admin.spec.ts', DEMO_SPECS],
       use: { ...devices['Desktop Chrome'] },
     },
     {
@@ -60,6 +61,10 @@ export default defineConfig({
             ...process.env,
             MAIL_FROM: mailFrom,
             DEMO_MODE: String(demoRun),
+            // The start script reads .env, which must not move the port or bring in Stripe keys.
+            PORT: port,
+            STRIPE_SECRET_KEY: '',
+            STRIPE_WEBHOOK_SECRET: '',
             ...(devMode ? { NEXT_TELEMETRY_DISABLED: '1' } : {}),
           },
         },

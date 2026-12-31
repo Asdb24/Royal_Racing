@@ -61,5 +61,7 @@ export interface ImportReport {
   blocked?: RetireBlock[];
   adminConflicts?: AdminEditConflict[];
   keptAdminEdits?: AdminEditConflict[];
+  /** Race days that lose every race, and the schedule an admin set with them. */
+  lostAdminEdits?: AdminEditConflict[];
   keptExisting?: boolean;
 }

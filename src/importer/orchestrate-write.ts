@@ -19,6 +19,7 @@ import {
   type ExistingRaceSeriesMeta,
   type RaceSeriesPlan,
 } from './race-series';
+import type { RaceDayEditReport } from './race-day-admin-edits';
 import { syncRaceDayDateStatuses } from './race-day-status-sync';
 import { writeSeasons, type ExistingSeasons, type SeasonPlan } from './seasons';
 import { recalculateVenueTimezones } from './timezone-recalc';
@@ -53,7 +54,8 @@ export interface PlannedImport {
   addOnPlan?: AddOnPlan | null;
   fileReports: FileImportReport[];
   hasMissing: boolean;
-  keepExisting?: boolean;
+  overwriteAdminEdits: boolean;
+  raceDayEdits: RaceDayEditReport;
 }
 
 async function writeCatalogEntities(
@@ -98,13 +100,9 @@ async function writeSeasonsAndSyncStatuses(
     writtenVenues.venuesWithNewStands,
     planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
     planned.existingVenues?.timezoneBySlug,
-    planned.keepExisting === true,
+    planned.overwriteAdminEdits,
   );
-  await syncRaceDayDateStatuses(
-    tx,
-    [...new Set(data.seasonFiles.map((file) => file.season))],
-    planned.keepExisting === true,
-  );
+  await syncRaceDayDateStatuses(tx, [...new Set(data.seasonFiles.map((file) => file.season))]);
 }
 
 export async function writeAllEntities(

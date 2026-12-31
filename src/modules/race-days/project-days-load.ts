@@ -32,6 +32,7 @@ export type ExistingTargetDay = {
   onDate: string;
   firstRaceAt: Date;
   timeEstimated: boolean;
+  editedByAdminAt: Date | null;
   status: 'draft' | 'on_sale' | 'closed' | 'finished' | 'cancelled';
   dateStatus: 'confirmed' | 'tentative';
 };
@@ -87,6 +88,7 @@ export async function loadExistingTargetDays(
     onDate: raceDays.onDate,
     firstRaceAt: raceDays.firstRaceAt,
     timeEstimated: raceDays.timeEstimated,
+    editedByAdminAt: raceDays.editedByAdminAt,
     status: raceDays.status,
     dateStatus: raceDays.dateStatus,
   };

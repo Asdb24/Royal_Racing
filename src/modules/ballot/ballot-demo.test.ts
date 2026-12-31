@@ -9,7 +9,10 @@ import { auditLogs, lotteries, lotteryEntries, outbox, raceDays, users } from '@
 import { createTestDb } from '@/db/testing';
 import { adminCancelRaceDay } from '@/modules/admin';
 import { runDemoReset } from '@/modules/demo';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { createOutboxHandlers } from '@/modules/mail';
+
+enableDemoModeForTest();
 import { runOutbox } from '@/modules/outbox';
 import { createSimulatorGateway } from '@/modules/payments';
 import {

@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { invoices, orders } from '@/db/schema';
+import { isDemoMode } from '@/env';
 import type { Currency, InvoiceKind } from './snapshot';
 import { readInvoiceVerifyToken } from './verify';
 
@@ -29,12 +30,13 @@ export async function verifyInvoiceByToken(
       totalMinor: invoices.totalMinor,
       currency: invoices.currency,
       orderStatus: orders.status,
+      orderIsDemo: orders.isDemo,
       snapshot: invoices.snapshot,
     })
     .from(invoices)
     .innerJoin(orders, eq(invoices.orderId, orders.id))
     .where(eq(invoices.number, verified.invoiceNumber));
-  if (!row) return null;
+  if (!row || (row.orderIsDemo && !isDemoMode())) return null;
 
   const liveStatus: InvoiceVerificationView['status'] =
     row.orderStatus === 'refunded'

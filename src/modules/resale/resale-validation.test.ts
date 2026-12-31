@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MAX_PG_INT4 } from '@/db/int4';
 import { createTestDb } from '@/db/testing';
 import { resaleSoldMail } from '@/modules/mail';
-import { createResaleListing } from './index';
+import { createResaleListing, listPublicResaleListings } from './index';
+import { seedResaleWorld } from './resale-test-fixtures';
 
 describe('resale validation and mail templates', () => {
   it('rejects invalid prices before touching the database', async () => {
@@ -14,6 +15,16 @@ describe('resale validation and mail templates', () => {
         askPriceMinor: bad,
       });
       expect(res).toEqual({ ok: false, error: 'INVALID_PRICE' });
+    }
+  });
+
+  it('clamps extreme limit values and rejects malformed or oversized cursors', async () => {
+    const db = await createTestDb();
+    await seedResaleWorld(db);
+    for (const limit of [1_000_000_000, -1, 0, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const page = await listPublicResaleListings(db, { limit, cursor: 'a'.repeat(10_000) });
+      expect(page.items).toEqual([]);
+      expect(page.nextCursor).toBeNull();
     }
   });
 

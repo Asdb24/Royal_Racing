@@ -10,6 +10,7 @@ import {
   type AdminSettingsValues,
   type SettingsFieldKey,
 } from '@/modules/admin';
+import { checkDemoAdminAction } from '@/modules/demo';
 import { revalidateAdminPaths } from './form-support';
 import {
   makeAdminError,
@@ -225,6 +226,9 @@ export async function saveSettingsAction(
   const viewer = await readActionViewer();
   const auth = await requireActor(db(), viewer, 'admin');
   if (!auth.ok) return mapSettingsError(prev, auth.error, undefined, msgs);
+  if (checkDemoAdminAction(auth.value, 'saveSettingsAction') !== 'ALLOW') {
+    return mapSettingsError(prev, 'DEMO_READ_ONLY', undefined, msgs);
+  }
 
   const needFallback =
     formData.get('transferExpiryHours') === null || formData.get('waitlistOfferMinutes') === null;

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import type { Db } from '@/db/client';
 import { orders, raceDays, seats, stands, tickets, venues } from '@/db/schema';
+import { isDemoMode } from '@/env';
 import { standDisplayName } from '@/lib/stand-names';
 import { requireActor } from '@/modules/access';
 import type { Viewer } from '@/modules/identity';
@@ -46,6 +47,7 @@ export async function handleTicketCalendarRequest(
     locale = parsed.data;
   }
   const row = await loadCalendarTicketRow(deps.db, context.code);
+  if (row?.orderIsDemo && !isDemoMode()) return notFound();
   const isHolder = row !== null && row.holderId === deps.viewer.id;
   const isAdmin =
     row !== null &&

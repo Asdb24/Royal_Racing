@@ -7,6 +7,7 @@ import { SubmitButton } from '@/ui/account/submit-button';
 import { Field, fieldDescribedBy, inputClasses } from '@/ui/field';
 import { CollapsiblePanel } from '../collapsible-panel';
 import { ImportErrorList } from './import-error-list';
+import { ImportRaceDayEdits } from './import-race-day-edits';
 
 function RetireConfirmField({
   missingCount,
@@ -101,6 +102,7 @@ export function ImportPreviewPanel({
       ) : null}
 
       <ImportErrorList preview={preview} />
+      <ImportRaceDayEdits summary={preview.summary} />
 
       {preview.sampleRows.length > 0 ? (
         <CollapsiblePanel title={t('sampleRowsTitle', { count: preview.sampleRows.length })}>

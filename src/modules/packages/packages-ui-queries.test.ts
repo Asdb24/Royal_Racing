@@ -4,6 +4,7 @@ import type { Db } from '@/db/client';
 import { lotteries, packages, raceDayStands } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import {
   changePackageStatus,
   getAdminPackageDetail,
@@ -22,6 +23,7 @@ import {
 
 let db: Db;
 let fx: PackageTestWorld;
+enableDemoModeForTest();
 
 beforeEach(async () => {
   db = await createTestDb();

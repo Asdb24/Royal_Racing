@@ -11,7 +11,7 @@ import { ImporterValidationError } from './errors';
 import { formatImporterIssueVi, formatRetireBlockVi } from './format-vi';
 import { importAll, type ImportReport } from './plan';
 import { notifyCacheRevalidation, selectChangedImportFiles, type RevalidationResult } from './revalidate';
-import type { FileImportReport } from './types';
+import type { AdminEditConflict, FileImportReport } from './types';
 
 type RevalidateOpts = Parameters<typeof notifyCacheRevalidation>[1];
 
@@ -47,14 +47,13 @@ export async function revalidateAfterProject(
   return reval;
 }
 
+function formatAdminEditLines(heading: string, edits: readonly AdminEditConflict[] = []): string[] {
+  if (edits.length === 0) return [];
+  return [heading, ...edits.map((c) => `  - ${c.file}${c.line ? ` line ${c.line}` : ''} [${c.key}] (${c.table})`)];
+}
+
 function formatKeptExistingLines(report: ImportReport): string[] {
   const lines: string[] = [];
-  if (report.keptAdminEdits && report.keptAdminEdits.length > 0) {
-    lines.push('kept admin edits:');
-    for (const c of report.keptAdminEdits) {
-      lines.push(`  - ${c.file}${c.line ? ` line ${c.line}` : ''} [${c.key}] (${c.table})`);
-    }
-  }
   const withMissing = report.files.filter((f) => f.missing.length > 0);
   if (withMissing.length > 0) {
     lines.push('kept existing rows not in CSV:');
@@ -80,6 +79,10 @@ export function formatReport(report: ImportReport): string {
         : '';
     return `${f.file}: added=${f.added} changed=${f.changed}${missingText}${retiredText}`;
   });
+  lines.push(
+    ...formatAdminEditLines('kept admin edits:', report.keptAdminEdits),
+    ...formatAdminEditLines('admin edits lost because every race of the day moved away:', report.lostAdminEdits),
+  );
   if (report.keptExisting) {
     lines.push(...formatKeptExistingLines(report));
     lines.push(`status: ${report.ok ? 'OK' : 'FAILED'}`);

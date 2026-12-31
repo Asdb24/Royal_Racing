@@ -161,20 +161,36 @@ it('validates optional Stripe test key pair strictly', () => {
   ).toThrow(/STRIPE_WEBHOOK_SECRET/);
 });
 
-it('rejects non-SMTP mail server and sender without an address', () => {
+it('rejects non-SMTP mail server, sender without an address, and MAIL_FROM newlines', () => {
   expect(() => parseEnv({ ...VALID_ENV, SMTP_URL: 'http://127.0.0.1:1025' })).toThrow(/SMTP_URL/);
   expect(() => parseEnv({ ...VALID_ENV, MAIL_FROM: 'not-an-email' })).toThrow(/MAIL_FROM/);
+  for (const badFrom of [
+    'Royal Racing <a@example.com>\r\nBcc: evil@example.com',
+    'Royal Racing <a@example.com>\n',
+    'Royal Racing <a@example.com>\r',
+    'Royal\u2028Racing <a@example.com>',
+    'Royal Racing <a@example.com>\0',
+    'Royal\x0bRacing <a@example.com>',
+    'Royal\x85Racing <a@example.com>',
+  ]) {
+    expect(() => parseEnv({ ...VALID_ENV, MAIL_FROM: badFrom })).toThrow(/MAIL_FROM/);
+  }
 });
 
-it('splits and validates optional TRUSTED_PROXIES entries', () => {
+it('splits, normalizes IPv4-mapped CIDRs, and validates optional TRUSTED_PROXIES entries', () => {
   expect(parseEnv(VALID_ENV).TRUSTED_PROXIES).toEqual([]);
   expect(parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: ' 127.0.0.1, 10.0.0.1 , ' }).TRUSTED_PROXIES).toEqual([
     '127.0.0.1',
     '10.0.0.1',
   ]);
+  expect(parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: '::ffff:10.0.0.0/104, ::ffff:192.0.2.1' }).TRUSTED_PROXIES).toEqual([
+    '10.0.0.0/8',
+    '192.0.2.1',
+  ]);
   for (const bad of ['not-an-ip', '10.0.0.999', '10.0.0.0/33', '2001:db8::/129', '::ffff:10.0.0.0/24']) {
     expect(() => parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: `127.0.0.1, ${bad}` })).toThrow(/TRUSTED_PROXIES/);
   }
+  expect(() => parseEnv({ ...VALID_ENV, TRUSTED_PROXIES: '::ffff:10.0.0.0/80' })).toThrow(/96/);
 });
 
 it('trims REVALIDATE_SECRET, rejects short/placeholder/duplicate values, and treats blank as undefined', () => {
@@ -213,6 +229,7 @@ it('parses DEMO_MODE strictly and defaults to false', async () => {
   for (const bad of ['yes', 'no', 'maybe', '2']) {
     expect(() => parseEnv({ ...VALID_ENV, DEMO_MODE: bad })).toThrow(/DEMO_MODE/);
   }
+  expect(isDemoMode()).toBe(false);
   expect(isDemoMode({})).toBe(false);
   expect(isDemoMode({ DEMO_MODE: 'false' })).toBe(false);
   expect(isDemoMode({ DEMO_MODE: '0' })).toBe(false);

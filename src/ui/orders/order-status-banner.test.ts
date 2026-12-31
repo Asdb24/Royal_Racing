@@ -37,6 +37,11 @@ async function renderBanner(locale: Locale, status: 'paid' | 'partially_refunded
 }
 
 describe('order banner once every ticket is cancelled', () => {
+  it('does not say so for an order whose tickets are not listed', async () => {
+    const { html, text } = await renderBanner('en', 'paid', []);
+    expect(html).toContain(text.paid);
+  });
+
   it.each([
     ['en', 'paid'], ['ja', 'paid'], ['vi', 'paid'],
     ['en', 'partially_refunded'], ['ja', 'partially_refunded'], ['vi', 'partially_refunded'],

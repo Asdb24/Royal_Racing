@@ -20,6 +20,7 @@ import { createTestDb } from '@/db/testing';
 import type { Viewer } from '@/modules/identity';
 import { signTicket } from '@/modules/tickets';
 import { checkIn } from './check-in';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { getGateRaceDayStats, listOpenGateRaceDays } from './queries';
 import {
   GATE_CHECK_IN_MAX_SCANS,
@@ -155,6 +156,7 @@ async function setupFixture(): Promise<Fixture> {
 }
 
 let fx: Fixture;
+enableDemoModeForTest();
 
 beforeEach(async () => {
   fx = await setupFixture();
@@ -207,11 +209,11 @@ it('deduplicates repeated DEMO_TICKET scans by same place and inserts separately
   expect(await fx.db.select().from(checkIns)).toHaveLength(4);
 });
 
-it('still rejects demo staff scanning a real ticket with FORBIDDEN and leaves ticket valid', async () => {
+it('rejects demo staff scanning a real ticket with REAL_TICKET_FORBIDDEN and leaves ticket valid', async () => {
   const res = await checkIn(fx.db, {
     code: fx.realValidCode, raceDayId: fx.day1Id, gate: 'Main', staffId: 'u-demo-gate', ticketSecret: SECRET,
   });
-  expect(res).toEqual({ ok: false, error: 'FORBIDDEN' });
+  expect(res).toEqual({ ok: false, error: 'REAL_TICKET_FORBIDDEN' });
   const [ticket] = await fx.db.select().from(tickets).where(eq(tickets.id, fx.realValidId));
   expect(ticket?.status).toBe('valid');
   expect(await fx.db.select().from(checkIns)).toHaveLength(0);
@@ -235,20 +237,19 @@ it('counts only tickets matching actor is_demo in listOpenGateRaceDays and getGa
 
 it('enforces gate check-in quota defaults and rejects scans beyond custom limit without logging', async () => {
   expect(GATE_CHECK_IN_WINDOW_MS).toBe(10 * 60_000);
-  expect(GATE_CHECK_IN_MAX_SCANS).toBeGreaterThanOrEqual(1200);
-  expect(GATE_CHECK_IN_MAX_SCANS).toBe(1800);
+  expect(GATE_CHECK_IN_MAX_SCANS).toBe(6000);
 
   const staffHash = crypto.createHash('sha256').update('u-real-gate').digest('hex');
   await fx.db.insert(rateLimits).values({
     id: 'rl-gate-seed',
     key: `gate-rl:${staffHash}`,
-    count: 1199,
+    count: 5999,
     lastRequest: Date.now(),
   });
-  expect(await consumeGateCheckInQuota(fx.db, 'u-real-gate')).toBe(true);
+  expect((await consumeGateCheckInQuota(fx.db, 'u-real-gate')).allowed).toBe(true);
 
-  await fx.db.update(rateLimits).set({ count: 1800 }).where(eq(rateLimits.id, 'rl-gate-seed'));
-  expect(await consumeGateCheckInQuota(fx.db, 'u-real-gate')).toBe(false);
+  await fx.db.update(rateLimits).set({ count: 6000 }).where(eq(rateLimits.id, 'rl-gate-seed'));
+  expect((await consumeGateCheckInQuota(fx.db, 'u-real-gate')).allowed).toBe(false);
 
   await fx.db.delete(rateLimits).where(eq(rateLimits.id, 'rl-gate-seed'));
   const rateLimit = { max: 3, windowMs: 60_000 };
@@ -261,7 +262,8 @@ it('enforces gate check-in quota defaults and rejects scans beyond custom limit 
   const blocked = await checkIn(fx.db, {
     code: fx.realValidCode, raceDayId: fx.day1Id, gate: 'Main', staffId: 'u-real-gate', ticketSecret: SECRET, rateLimit,
   });
-  expect(blocked).toEqual({ ok: false, error: 'RATE_LIMITED' });
+  expect(blocked).toMatchObject({ ok: false, error: 'RATE_LIMITED' });
+  expect(!blocked.ok && blocked.error === 'RATE_LIMITED' && blocked.retryAfterSeconds).toBeGreaterThanOrEqual(1);
   expect(await fx.db.select().from(checkIns)).toHaveLength(3);
 });
 
@@ -276,10 +278,10 @@ it('contains DEMO_TICKET and RATE_LIMITED messages in en, ja, and vi gate catalo
   }
 });
 
-it('returns HTTP 429 from POST /api/gate/check-in when rate limited', async () => {
+it('returns HTTP 429 with Retry-After from POST /api/gate/check-in when rate limited', async () => {
   vi.stubEnv('SITE_URL', SITE_URL);
   checkInActionMock.mockResolvedValue({
-    status: 'error', outcome: null, authError: 'RATE_LIMITED', stats: null,
+    status: 'error', outcome: null, authError: 'RATE_LIMITED', retryAfterSeconds: 42, stats: null,
     nextScanId: 'next-1', lastSubmittedCode: 'T1', lastScanId: 's-1', seq: 1,
   });
   const routePath = '@/app/api/gate/check-in/route';
@@ -292,7 +294,8 @@ it('returns HTTP 429 from POST /api/gate/check-in when rate limited', async () =
     body: new URLSearchParams({ raceDayId: '1', slug: 'tokyo', gate: 'Main', code: 'T1', scanId: 's-1' }).toString(),
   }));
   expect(res.status).toBe(429);
-  expect(await res.json()).toMatchObject({ status: 'error', authError: 'RATE_LIMITED' });
+  expect(res.headers.get('retry-after')).toBe('42');
+  expect(await res.json()).toMatchObject({ status: 'error', authError: 'RATE_LIMITED', retryAfterSeconds: 42 });
 });
 
 it('parses HTTP 429 cleanly in sendCheckIn without throwing', async () => {

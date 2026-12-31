@@ -4,13 +4,37 @@ import { isPgId } from '@/db/int4';
 import { requireActor } from '@/modules/access';
 import type { StandCode } from '@/modules/booking';
 import type { Result, Viewer } from '@/modules/identity';
+import { drawableSeatConditionSql } from './drawable-seats';
 import type { AdminLotteryDetail, AdminLotteryStandStat, LotteryStatus } from './types';
 
-async function loadStandCapacities(db: Db, raceDayId: number) {
+async function loadStandCapacities(
+  db: Db,
+  raceDayId: number,
+  snapshotted: Record<string, number> | null,
+) {
+  if (snapshotted !== null) {
+    const stands = await queryRows<{ stand_id: number; stand_code: StandCode }>(
+      db,
+      sql`
+        SELECT rds.stand_id, st.code AS stand_code
+        FROM race_day_stands rds
+        JOIN stands st ON st.id = rds.stand_id
+        WHERE rds.race_day_id = ${raceDayId}
+        ORDER BY CASE st.code WHEN 'bend' THEN 1 WHEN 'main' THEN 2 WHEN 'finish' THEN 3 ELSE 4 END
+      `,
+    );
+    return stands.map((r) => ({
+      stand_id: r.stand_id,
+      stand_code: r.stand_code,
+      capacity: Number(snapshotted[String(r.stand_id)] ?? 0),
+    }));
+  }
+  const drawable = drawableSeatConditionSql(sql`${raceDayId}::int`, sql`clock_timestamp()`);
   return queryRows<{ stand_id: number; stand_code: StandCode; capacity: number }>(
     db,
     sql`
-      SELECT rds.stand_id, st.code AS stand_code, count(s.id)::int AS capacity
+      SELECT rds.stand_id, st.code AS stand_code,
+        count(s.id) FILTER (WHERE s.id IS NOT NULL AND ${drawable})::int AS capacity
       FROM race_day_stands rds
       JOIN stands st ON st.id = rds.stand_id
       LEFT JOIN seats s ON s.stand_id = rds.stand_id
@@ -60,13 +84,14 @@ export async function getAdminLotteryDetail(
     registration_opens_at: Date | string; registration_closes_at: Date | string;
     claim_window_hours: number; claim_ends_at: Date | string | null;
     seed_commitment: string; seed_revealed: string | null;
-    entries_digest: string | null; drawn_at: Date | string | null; is_demo: boolean;
+    entries_digest: string | null; stand_capacities: Record<string, number> | null;
+    drawn_at: Date | string | null; is_demo: boolean;
   }>(
     db,
     sql`
       SELECT id, race_day_id, status, registration_opens_at, registration_closes_at,
         claim_window_hours, claim_ends_at, seed_commitment, seed_revealed,
-        entries_digest, drawn_at, is_demo
+        entries_digest, stand_capacities, drawn_at, is_demo
       FROM lotteries WHERE race_day_id = ${raceDayId}
     `,
   );
@@ -75,7 +100,7 @@ export async function getAdminLotteryDetail(
   if (auth.value.isDemo && !lottery.is_demo) return { ok: false, error: 'FORBIDDEN' };
 
   const [caps, byStand] = await Promise.all([
-    loadStandCapacities(db, raceDayId),
+    loadStandCapacities(db, raceDayId, lottery.stand_capacities),
     loadStandEntryStats(db, Number(lottery.id)),
   ]);
   const stands: AdminLotteryStandStat[] = caps.map((r) => {

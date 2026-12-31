@@ -5,6 +5,7 @@ export {
   GATE_CHECK_IN_MAX_SCANS,
   GATE_CHECK_IN_WINDOW_MS,
   consumeGateCheckInQuota,
+  type GateQuotaResult,
   type GateRateLimitOptions,
 } from './rate-limit';
 export type {
@@ -12,6 +13,7 @@ export type {
   CheckInInput,
   CheckInInvalidReason,
   CheckInOutcome,
+  CheckInResult,
   CheckInStatus,
   CheckInTicketSummary,
   GateDayStats,

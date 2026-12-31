@@ -52,7 +52,7 @@ export async function seasonStateParts(
   return [
     await digestRows(db, 'days', {
       // A day that is over keeps its times, so passing midnight counts as a change.
-      columns: sql`rd.id, v.slug, ${isoDate(sql`rd.on_date`)}, rd.status, rd.date_status, ${utcTimestamp(sql`rd.first_race_at`)}, rd.time_estimated,
+      columns: sql`rd.id, v.slug, ${isoDate(sql`rd.on_date`)}, rd.status, rd.date_status, ${utcTimestamp(sql`rd.first_race_at`)}, rd.time_estimated, ${utcTimestamp(sql`rd.edited_by_admin_at`)},
         rd.on_date < (${nowIso}::timestamptz AT TIME ZONE v.timezone)::date`,
       from: sql`race_days rd JOIN venues v ON v.id = rd.venue_id WHERE rd.id = ANY(${dayIdArray})`,
       orderBy: sql`rd.id`,

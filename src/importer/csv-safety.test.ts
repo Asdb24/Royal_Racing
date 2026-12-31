@@ -7,7 +7,7 @@ import {
 } from './csv-safety';
 
 describe('csv safety utilities', () => {
-  it('neutralizes formula prefixes =, +, -, @, tab, and CR', () => {
+  it('neutralizes formula prefixes =, +, -, @, tab, CR, fullwidth chars, and DDE pipe', () => {
     expect(neutralizeCsvFormulaCell('=CMD("calc")')).toBe("'=CMD(\"calc\")");
     expect(neutralizeCsvFormulaCell('+1+1')).toBe("'+1+1");
     expect(neutralizeCsvFormulaCell('-1+1')).toBe("'-1+1");
@@ -16,6 +16,9 @@ describe('csv safety utilities', () => {
     expect(neutralizeCsvFormulaCell('\r=1')).toBe("'\r=1");
     expect(neutralizeCsvFormulaCell('  =1')).toBe("'  =1");
     expect(neutralizeCsvFormulaCell('\n=1')).toBe("'\n=1");
+    for (const v of ['\u00A0=1+1', '\u3000=1+1', '\u200b=1+1', '＝1+1', '＋1+1', '－1+1', '＠SUM(1+1)', '|calc!A0', '｜calc!A0', '  |calc']) {
+      expect(neutralizeCsvFormulaCell(v).startsWith("'"), JSON.stringify(v)).toBe(true);
+    }
     expect(neutralizeCsvFormulaCell('Tokyo Racecourse')).toBe('Tokyo Racecourse');
     expect(neutralizeCsvFormulaCell('42')).toBe('42');
   });
@@ -33,7 +36,9 @@ describe('csv safety utilities', () => {
     );
     expect(escapeDisplaySnippet('a'.repeat(300), 40)).toHaveLength(41);
   });
+});
 
+describe('raw CSV byte validation', () => {
   it('rejects oversized, binary, NUL-containing, invalid UTF-8, and over-limit row files', () => {
     const tooBig = new Uint8Array(100);
     expect(validateRawCsvBytes(tooBig, { maxBytes: 50, maxRows: 10 })).toEqual({
@@ -52,6 +57,17 @@ describe('csv safety utilities', () => {
       ok: false,
       error: 'BINARY_FILE',
     });
+
+    const withBell = new TextEncoder().encode('a,b\n1,\u0007');
+    expect(validateRawCsvBytes(withBell, { maxBytes: 1024, maxRows: 10 })).toEqual({
+      ok: false,
+      error: 'BINARY_FILE',
+    });
+
+    const quotedNewline = new TextEncoder().encode('name,note\n"Alice","line1\nline2"\n"Bob","ok"');
+    const qnRes = validateRawCsvBytes(quotedNewline, { maxBytes: 500, maxRows: 2 });
+    expect(qnRes.ok).toBe(true);
+    if (qnRes.ok) expect(qnRes.rowCount).toBe(2);
 
     const bomCrlf = new TextEncoder().encode('\uFEFFslug,name\r\n"tokyo,jp","カ\u3099"\r\nsecond,"a\r\nb"');
     const okRes = validateRawCsvBytes(bomCrlf, { maxBytes: 1024, maxRows: 10 });

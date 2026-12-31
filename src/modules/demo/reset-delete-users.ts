@@ -27,7 +27,10 @@ async function deleteExpiredDemoUserBatch(tdb: Db, candidateIds: readonly string
           SELECT 1 FROM resale_listings rl WHERE rl.seller_user_id = u.id AND rl.id IN (${PROTECTED_RESALE_LISTINGS})
         )
         AND NOT EXISTS (
-          SELECT 1 FROM check_ins ci WHERE ci.staff_id = u.id AND ci.ticket_id IS NOT NULL
+          SELECT 1 FROM check_ins ci
+          JOIN tickets t ON t.id = ci.ticket_id
+          JOIN orders o ON o.id = t.order_id
+          WHERE ci.staff_id = u.id AND o.is_demo = true
         )
       ORDER BY u.id ASC
     `,
@@ -56,9 +59,10 @@ export async function deleteDemoStaffCheckInsBatched(
     const candidates = await queryRows<{ id: string }>(
       db,
       sql`
-        SELECT id FROM users
-        WHERE is_demo = true AND id > ${afterId}
-        ORDER BY id ASC LIMIT ${USER_BATCH_SIZE}
+        SELECT u.id FROM users u
+        WHERE u.is_demo = true AND u.id > ${afterId}
+          AND EXISTS (SELECT 1 FROM check_ins ci WHERE ci.staff_id = u.id AND ci.ticket_id IS NULL)
+        ORDER BY u.id ASC LIMIT ${USER_BATCH_SIZE}
       `,
     );
     if (candidates.length === 0) break;

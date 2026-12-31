@@ -1,4 +1,5 @@
 import { cpSync, copyFileSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { isIP } from 'node:net';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -27,8 +28,10 @@ export function prepareStandaloneAssets(root = process.cwd()) {
   rmSync(staticDest, { recursive: true, force: true });
   cpSync(staticSrc, staticDest, { recursive: true });
 
+  // The old copies go first, so a folder deleted from the source is not served from the last build.
+  rmSync(publicDest, { recursive: true, force: true });
+  rmSync(dataDest, { recursive: true, force: true });
   if (existsSync(publicSrc)) {
-    rmSync(publicDest, { recursive: true, force: true });
     cpSync(publicSrc, publicDest, { recursive: true });
   }
   if (existsSync(journalSrc)) {
@@ -36,9 +39,14 @@ export function prepareStandaloneAssets(root = process.cwd()) {
     copyFileSync(journalSrc, journalDest);
   }
   if (existsSync(dataSrc)) {
-    rmSync(dataDest, { recursive: true, force: true });
     cpSync(dataSrc, dataDest, { recursive: true });
   }
+}
+
+/** Docker and many shells set HOSTNAME to the machine's own name, so only an address is taken from it. */
+export function resolveBindHost(hostname) {
+  const value = hostname?.trim() ?? '';
+  return value === 'localhost' || isIP(value) !== 0 ? value : '0.0.0.0';
 }
 
 function resolveDefaultPort() {
@@ -61,7 +69,7 @@ if (isMain) {
   const root = process.cwd();
   loadOptionalEnvFile(root);
   prepareStandaloneAssets(root);
-  process.env.HOSTNAME = process.env.HOSTNAME || '0.0.0.0';
+  process.env.HOSTNAME = resolveBindHost(process.env.HOSTNAME);
   process.env.PORT = process.env.PORT || resolveDefaultPort();
   await import(pathToFileURL(path.join(root, '.next', 'standalone', 'server.js')).href);
 }

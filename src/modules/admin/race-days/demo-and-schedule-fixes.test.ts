@@ -5,7 +5,10 @@ import { lotteries, orders, raceAlerts, raceDays, raceDayStands, stands, waitlis
 import { createTestDb } from '@/db/testing';
 import { adminCancelRaceDay } from '@/modules/admin/orders/cancel-race-day';
 import { getLimits } from '@/modules/booking';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { createPackage, setPackageDays } from '@/modules/packages';
+
+enableDemoModeForTest();
 import { createOnSalePackage, dbNow, seedPackageWorld, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { setRaceDayGateOpen } from './gate-open';
 import { updateStandPrices } from './prices';

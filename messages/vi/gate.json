@@ -101,10 +101,13 @@
         "title": "Tạm dừng soát vé",
         "UNAUTHENTICATED": "Vui lòng đăng nhập lại để tiếp tục soát vé.",
         "FORBIDDEN": "Tài khoản của bạn không còn quyền nhân viên soát vé.",
+        "REAL_TICKET_FORBIDDEN": "Nhân viên soát vé dùng thử chỉ quét được vé dùng thử.",
         "GATE_NOT_OPEN": "Cổng này đã đóng. Hãy chọn một ngày đua đang mở.",
         "RACE_DAY_NOT_FOUND": "Không tìm thấy ngày đua này.",
         "INVALID_GATE": "Vui lòng nhập tên cổng hợp lệ.",
-        "RATE_LIMITED": "Quét quá nhanh. Vui lòng chờ một lát rồi thử lại."
+        "RATE_LIMITED": "Quét quá nhanh. Vui lòng chờ một lát rồi thử lại.",
+        "RATE_LIMITED_SECONDS": "Quét quá nhanh. Vui lòng chờ khoảng {seconds} giây rồi thử lại.",
+        "RATE_LIMITED_MINUTES": "Quét quá nhanh. Vui lòng chờ khoảng {minutes} phút rồi thử lại."
       },
       "fields": {
         "code": "Mã vé",

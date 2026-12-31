@@ -50,7 +50,8 @@ async function loadLeftRaceDays(db: Db, dayIds: readonly number[], lock: boolean
 }
 
 /**
- * A race that was run stays on its day. A race on a day with sales stays too:
+ * A race that was run stays on its day. A race on a cancelled day may be held
+ * again on another date; the cancelled day itself stays. A race on a day with sales stays too:
  * moving the last one would cancel the day and refund everybody, and moving
  * another one changes what they paid to see.
  */

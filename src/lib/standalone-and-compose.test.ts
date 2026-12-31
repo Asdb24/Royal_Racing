@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -43,6 +44,18 @@ describe('start-standalone.mjs helpers', () => {
     expect(fs.readFileSync(path.join(out, 'data/venues.csv'), 'utf8')).toBe('slug\ntokyo\n');
   });
 
+  it('drops copies of folders that no longer exist in the source', () => {
+    writeTemp('.next/static/chunks/main.js', '1');
+    writeTemp('.next/standalone/server.js', '// built');
+    writeTemp('.next/standalone/public/old.txt', 'old');
+    writeTemp('.next/standalone/data/old.csv', 'old');
+
+    prepareStandaloneAssets(tmpRoot);
+
+    expect(fs.existsSync(path.join(tmpRoot, '.next/standalone/public'))).toBe(false);
+    expect(fs.existsSync(path.join(tmpRoot, '.next/standalone/data'))).toBe(false);
+  });
+
   it('refuses to delete existing static assets when standalone build output is missing', () => {
     writeTemp('.next/standalone/.next/static/keep.js', 'keep');
     expect(() => prepareStandaloneAssets(tmpRoot)).toThrow(/npm run build/i);
@@ -75,6 +88,29 @@ describe('start-standalone.mjs helpers', () => {
       logSpy.mockRestore();
       errSpy.mockRestore();
     }
+  });
+});
+
+describe('starting the standalone server', () => {
+  // Docker and many shells set HOSTNAME to the machine's own name, which the server cannot always listen on.
+  it('listens on every address and takes its port from the environment first', () => {
+    writeTemp('.next/static/a.js', '');
+    writeTemp('.next/standalone/server.js', 'console.log(JSON.stringify([process.env.HOSTNAME, process.env.PORT]));');
+    const start = (extra: Record<string, string>) => {
+      const env: NodeJS.ProcessEnv = { ...process.env, HOSTNAME: 'container-abc123', SITE_URL: 'http://127.0.0.1:3123', ...extra };
+      if (!extra.PORT) delete env.PORT;
+      const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts/start-standalone.mjs')], { cwd: tmpRoot, env, encoding: 'utf8' });
+      return JSON.parse(run.stdout) as unknown;
+    };
+    expect(start({})).toEqual(['0.0.0.0', '3123']);
+    expect(start({ PORT: '3999' })).toEqual(['0.0.0.0', '3999']);
+    // An address is a choice somebody made, for example behind a proxy on the same machine.
+    for (const address of ['127.0.0.1', '::1', 'localhost']) expect(start({ HOSTNAME: address })).toEqual([address, '3123']);
+  });
+
+  it('gives the browser tests their own port and no payment keys, whatever .env says', () => {
+    const config = fs.readFileSync(path.join(ROOT, 'playwright.config.ts'), 'utf8');
+    for (const line of ['PORT: port', "STRIPE_SECRET_KEY: ''", "STRIPE_WEBHOOK_SECRET: ''"]) expect(config).toContain(line);
   });
 });
 

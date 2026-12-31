@@ -6,9 +6,10 @@ import { planHorses, planHorseTitles, readHorseTitles } from './horses';
 import { planJockeys } from './jockeys';
 import { loadAndValidateContext, type BaseContext } from './orchestrate-context';
 import type { PlannedImport } from './orchestrate-write';
+import { reportRaceDayEdits } from './race-day-admin-edits';
 import { planRaceSeriesMeta } from './race-series';
 import { validateMovedRaceDays } from './season-move-guard';
-import { planSeasons, readSeasons } from './seasons';
+import { planSeasons, type ExistingSeasons } from './seasons';
 import type { FileImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents } from './venue-events';
 import { missingRaceKeys, throwVenueTransitionIssues, validateVenueTransitions } from './venue-transitions';
@@ -53,7 +54,7 @@ async function planEventFiles(db: Db, data: LoadedImportData, opts: PlanOptions)
 }
 
 function countNewRaceDays(
-  existing: Awaited<ReturnType<typeof readSeasons>> | null,
+  existing: ExistingSeasons | null,
   plan: Awaited<ReturnType<typeof planSeasons>> | null,
 ): number {
   const newKeys = new Set<string>();
@@ -74,7 +75,7 @@ async function planVenuesAndSeasons(
   opts: PlanOptions,
 ) {
   const venuePlan = data.venues && ctx.existingVenues ? planVenues(ctx.existingVenues, data.venues, opts) : null;
-  const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
+  const existingSeasons = ctx.existingSeasons;
   const seasonPlan = existingSeasons
     ? await planSeasons(
         db,
@@ -95,7 +96,12 @@ async function planVenuesAndSeasons(
     });
     throwVenueTransitionIssues(issues);
   }
-  return { venuePlan, existingSeasons, seasonPlan };
+  const retiredKeys = opts.retireMissing ? missingRaceKeys(seasonPlan) : new Set<string>();
+  const raceDayEdits =
+    existingSeasons && seasonPlan && !opts.overwriteAdminEdits
+      ? reportRaceDayEdits(data.seasonFiles, existingSeasons, seasonPlan.movedRaceDays, retiredKeys)
+      : { kept: [], lost: [] };
+  return { venuePlan, existingSeasons, seasonPlan, raceDayEdits };
 }
 
 export async function planAllEntities(
@@ -159,6 +165,6 @@ export async function planAllEntities(
     addOnPlan,
     fileReports,
     hasMissing: fileReports.some((f) => f.missing.length > 0),
-    keepExisting: opts.keepExisting === true,
+    overwriteAdminEdits: opts.overwriteAdminEdits,
   };
 }

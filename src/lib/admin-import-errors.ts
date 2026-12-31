@@ -140,6 +140,8 @@ function issueMessageRefs(issue: ImporterIssue, tImport: AdminTranslator, tConte
     case 'EVENT_RENAME_DETECTED': return tImport('issues.EVENT_RENAME_DETECTED', { venueSlug: issue.venueSlug, year: issue.year, oldTitle: issue.oldTitle, newTitle: issue.newTitle });
     case 'VENUE_HAS_FUTURE_OPEN_DAYS': return tImport('issues.VENUE_HAS_FUTURE_OPEN_DAYS', { venueSlug: issue.venueSlug, status: translateVenueStatus(issue.targetStatus, tContent), count: issue.count });
     case 'VENUE_COUNTRY_HAS_PRICED_STANDS': return tImport('issues.VENUE_COUNTRY_HAS_PRICED_STANDS', { venueSlug: issue.venueSlug, from: translateCountryCode(issue.fromCountry, tContent), to: translateCountryCode(issue.toCountry, tContent), count: issue.count });
+    case 'VENUE_COUNTRY_HAS_EVENTS': return tImport('issues.VENUE_COUNTRY_HAS_EVENTS', { venueSlug: issue.venueSlug, from: translateCountryCode(issue.fromCountry, tContent), to: translateCountryCode(issue.toCountry, tContent), count: issue.count });
+    case 'VENUE_COUNTRY_HAS_RACES': return tImport('issues.VENUE_COUNTRY_HAS_RACES', { venueSlug: issue.venueSlug, from: translateCountryCode(issue.fromCountry, tContent), to: translateCountryCode(issue.toCountry, tContent), count: issue.count });
     case 'RACE_DAY_HAS_ORDERS': return tImport('issues.RACE_DAY_HAS_ORDERS', { raceSlug: issue.raceSlug, daySlug: issue.daySlug });
     case 'RACE_DAY_OVER': return tImport('issues.RACE_DAY_OVER', { raceSlug: issue.raceSlug, daySlug: issue.daySlug });
     default: return tImport('issues.CSV_SYNTAX');

@@ -93,6 +93,17 @@ describe('Admin order detail transfer visibility', () => {
     expect(html).toContain('id="setting-transfer-expiry-hours"');
     expect(html).toContain('name="transferExpiryHours"');
     expect(html).toContain('value="48"');
+
+    const readOnlyHtml = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' },
+        createElement(SettingsForm, { initial: snapshot, readOnly: true }),
+      ),
+    );
+    expect(readOnlyHtml).toContain('<fieldset disabled=""');
+    expect(readOnlyHtml).toContain('<legend class="sr-only">');
+    expect(readOnlyHtml).not.toContain('type="submit"');
+    expect(readOnlyHtml).not.toContain('aria-hidden="true">*');
+    expect(readOnlyHtml).toContain('This action is turned off in demo mode.');
   });
 });
 

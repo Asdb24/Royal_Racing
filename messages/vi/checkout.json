@@ -75,6 +75,7 @@
       "TOO_MANY_REQUESTS": "Bạn đã bấm thanh toán quá nhiều lần trong một phút. Chờ một lát rồi thử lại.",
       "INVALID_INPUT": "Số lượng hoặc thông tin vừa nhập chưa hợp lệ. Hãy kiểm tra lại.",
       "EXTEND_FAILED": "Không gia hạn được. Có thể đơn đã hết giờ hoặc đã dùng hết lượt gia hạn.",
+      "EXTEND_BALLOT_ACTIVE": "Không thể gia hạn khi ngày đua đang có đợt rút thăm. Bạn vẫn có thể thanh toán trong thời gian giữ ghế hiện tại.",
       "DEMO_RESET_IN_PROGRESS": "Đợt làm mới dữ liệu demo hằng đêm đang chạy. Vui lòng chờ một phút rồi thử lại.",
       "GENERIC": "Có lỗi xảy ra khi mở thanh toán. Thông tin bạn đã nhập vẫn được giữ nguyên."
     }

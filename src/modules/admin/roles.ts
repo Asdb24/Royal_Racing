@@ -29,6 +29,8 @@ interface LockedUserRow {
   locale: Locale;
   created_at: Date | string;
   is_demo?: boolean;
+  demo_expires_at?: Date | string | null;
+  db_now?: Date | string;
 }
 
 function toSummary(row: LockedUserRow): AdminUserSummary {
@@ -120,7 +122,19 @@ async function ensureCanDemoteAdmin(tdb: Db, targetId: string): Promise<void> {
 
 function verifyLockedActor(row: LockedUserRow | undefined) {
   return verifyActorRow(
-    row ? { id: row.id, name: row.name, email: row.email, emailVerified: row.email_verified, role: row.role, locale: row.locale, isDemo: Boolean(row.is_demo) } : undefined,
+    row
+      ? {
+          id: row.id,
+          name: row.name,
+          email: row.email,
+          emailVerified: row.email_verified,
+          role: row.role,
+          locale: row.locale,
+          isDemo: Boolean(row.is_demo),
+          demoExpiresAt: row.demo_expires_at,
+          dbNow: row.db_now,
+        }
+      : undefined,
     ['admin'],
   );
 }
@@ -138,7 +152,7 @@ async function runChangeRoleTx(
   const locked = await queryRows<LockedUserRow>(
     tdb,
     sql`
-      SELECT id, name, email, email_verified, role, locale, created_at, is_demo
+      SELECT id, name, email, email_verified, role, locale, created_at, is_demo, demo_expires_at, clock_timestamp() AS db_now
       FROM users WHERE id IN (${idList}) ORDER BY id FOR UPDATE
     `,
   );

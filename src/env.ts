@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isValidTrustedProxy } from '@/security/trusted-proxies';
+import { normalizeTrustedProxies } from '@/security/trusted-proxies';
 
 const postgresProtocols = new Set(['postgres:', 'postgresql:']);
 const httpProtocols = new Set(['http:', 'https:']);
@@ -137,6 +137,10 @@ const envSchema = databaseEnvSchema
       ),
     MAIL_FROM: z
       .string({ error: 'MAIL_FROM is required' })
+      .refine(
+        (value) => !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value),
+        'MAIL_FROM must not contain newline or control characters',
+      )
       .trim()
       .min(3, 'MAIL_FROM is required')
       .refine((value) => value.includes('@'), 'MAIL_FROM must contain an email address'),
@@ -144,19 +148,16 @@ const envSchema = databaseEnvSchema
       .string()
       .default('')
       .transform((value, ctx) => {
-        const entries = value
-          .split(',')
-          .map((entry) => entry.trim())
-          .filter((entry) => entry.length > 0);
-        const invalid = entries.filter((entry) => !isValidTrustedProxy(entry));
-        if (invalid.length > 0) {
+        const entries = value.split(',').map((entry) => entry.trim()).filter(Boolean);
+        try {
+          return normalizeTrustedProxies(entries);
+        } catch (err) {
           ctx.addIssue({
             code: 'custom',
-            message: `TRUSTED_PROXIES contains invalid IP or CIDR entries: ${invalid.join(', ')}`,
+            message: err instanceof Error ? err.message : 'Invalid TRUSTED_PROXIES entries',
           });
           return z.NEVER;
         }
-        return entries;
       }),
   })
   .superRefine((data, ctx) => {

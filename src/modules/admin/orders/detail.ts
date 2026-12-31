@@ -101,6 +101,7 @@ export async function getAdminOrderDetail(
   const header = await fetchOrderHeader(db, code);
   if (!header) return { ok: true, value: null };
 
+  const demoProtected = auth.value.isDemo === true && !header.isDemo;
   const [ticketRows, addOnRows, paymentRows, refundRows, invoiceRows, checkInRows, activeResaleCount, settling] =
     await Promise.all([
       fetchOrderTickets(db, header.id),
@@ -109,7 +110,7 @@ export async function getAdminOrderDetail(
       fetchOrderRefunds(db, header.id),
       fetchOrderInvoices(db, header.id),
       fetchOrderCheckIns(db, header.id),
-      fetchOrderActiveResaleCount(db, header.id),
+      demoProtected ? Promise.resolve(0) : fetchOrderActiveResaleCount(db, header.id),
       selectSettlingPayment(db, {
         id: header.id,
         currency: header.currency as Currency,

@@ -117,5 +117,17 @@ export function formatVenueTransitionIssue(issue: VenueTransitionIssue, tContent
         to: translateCountry(issue.toCountry, tContent),
         count: issue.count,
       });
+    case 'VENUE_COUNTRY_HAS_EVENTS':
+      return tContent('transitions.VENUE_COUNTRY_HAS_EVENTS', {
+        from: translateCountry(issue.fromCountry, tContent),
+        to: translateCountry(issue.toCountry, tContent),
+        count: issue.count,
+      });
+    case 'VENUE_COUNTRY_HAS_RACES':
+      return tContent('transitions.VENUE_COUNTRY_HAS_RACES', {
+        from: translateCountry(issue.fromCountry, tContent),
+        to: translateCountry(issue.toCountry, tContent),
+        count: issue.count,
+      });
   }
 }

@@ -319,6 +319,47 @@ async function testGeneralSoldOutWhenDemoTakesLastSeat() {
   expect(claimed).toEqual({ ok: false, error: { code: 'SOLD_OUT' } });
 }
 
+/** A companion seat is only sold together with the wheelchair seat beside it, so a lone winner could never take it. */
+async function testCompanionSeatsAreNotPromised(demoTakesWheelchairSeat: boolean) {
+  await db.update(seats).set({ type: 'wheelchair' }).where(eq(seats.id, fx.finishSeats[0]));
+  await db.update(seats).set({ type: 'companion' }).where(eq(seats.id, fx.finishSeats[1]));
+  if (demoTakesWheelchairSeat) await holdAndOptionallyPay(fx.demoUser, [fx.finishSeats[0]]);
+  const { drawn, entries } = await setupDrawWithTwoEntrants(fx.finishStandId);
+  expect(drawn.winnersCount).toBe(demoTakesWheelchairSeat ? 0 : 1);
+  for (const winner of entries.filter((e) => e.status === 'won')) {
+    const hold = await holdBallotSeats(db, { userId: winner.userId!, entryId: winner.id, seatIds: [fx.finishSeats[0]], locale: 'en' });
+    expect(hold.ok).toBe(true);
+  }
+}
+
+async function testWaitlistHeldSeatReducesCapacity() {
+  const { lotteryId } = await (async () => {
+    const created = await createOpenBallotForDay();
+    if (!created.ok) throw new Error(created.error);
+    return created.value;
+  })();
+  for (const userId of fx.users) {
+    expect((await submitBallotEntry(db, { userId, lotteryId, standId: fx.finishStandId, quantity: 1 })).ok).toBe(true);
+  }
+  const wlId = await seedRawWaitlistEntry(fx.demoUser, true);
+  await db.insert(seatClaims).values({
+    raceDayId: fx.raceDayId, seatId: fx.finishSeats[0], userId: fx.demoUser, waitlistEntryId: wlId,
+    state: 'waitlist_held', expiresAt: new Date((await dbNow(db)).getTime() + 600_000),
+  });
+  await shiftLotteryPastClose(db, lotteryId);
+  const drawn = await drawLottery(db, fx.admin, lotteryId, { masterSecrets: [TEST_BALLOT_SECRET] });
+  expect(drawn.ok && drawn.value.winnersCount).toBe(1);
+}
+
+async function testDemoOfferedSeatAllowsCreate() {
+  const wlId = await seedRawWaitlistEntry(fx.demoUser, true);
+  await db.insert(seatClaims).values({
+    raceDayId: fx.raceDayId, seatId: fx.finishSeats[0], userId: fx.demoUser, waitlistEntryId: wlId,
+    state: 'waitlist_held', expiresAt: new Date((await dbNow(db)).getTime() + 600_000),
+  });
+  expect((await createOpenBallotForDay()).ok).toBe(true);
+}
+
 async function testExpiredDemoHoldDoesNotReduceCapacity() {
   const held = await holdAndOptionallyPay(fx.demoUser, [fx.finishSeats[0]]);
   await db.execute(sql`UPDATE seat_claims SET expires_at = clock_timestamp() - interval '1 minute' WHERE order_id = ${held.orderId}`);
@@ -332,6 +373,7 @@ async function testExpiredDemoHoldDoesNotReduceCapacity() {
 describe('ballot create allows demo-only activity and blocks real activity', () => {
   it('allows create when only a cancelled demo order exists', testDemoOnlyActivityAllowsCreate);
   it('allows create when only a demo waitlist entry exists', testDemoWaitlistAllowsCreate);
+  it('allows create when only a seat offered to a demo visitor exists', testDemoOfferedSeatAllowsCreate);
   it('allows create when only an active demo held seat exists', testDemoHeldSeatAllowsCreate);
   it('allows create when only a paid demo ticket and sold seat exist', testDemoPaidTicketAllowsCreate);
   it('blocks create with HAS_EXISTING_ORDERS on a real order', testRealOrderBlocksCreate);
@@ -348,5 +390,8 @@ describe('ballot draw capacity excludes demo-occupied seats', () => {
   it('general stand with 1 demo held seat gives capacity 1 and allocates free seat', () => assertGeneralOneDemoSeat());
   it('general stand with 1 demo sold seat gives capacity 1 and allocates free seat', () => assertGeneralOneDemoSeat('pg-gen-sold-1'));
   it('general stand returns SOLD_OUT when all seats are occupied at claim time', testGeneralSoldOutWhenDemoTakesLastSeat);
+  it('counts a seat offered from the waiting list as taken', testWaitlistHeldSeatReducesCapacity);
+  it('promises no companion seat when its wheelchair seat is free', () => testCompanionSeatsAreNotPromised(false));
+  it('promises no companion seat when its wheelchair seat is gone', () => testCompanionSeatsAreNotPromised(true));
   it('ignores expired demo held seat when computing draw capacity', testExpiredDemoHoldDoesNotReduceCapacity);
 });

@@ -28,11 +28,32 @@ interface LockedOrderRow {
 async function lockAdminAndBuyerUsers(tdb: Db, actorId: string, heldBuyerId: string | null) {
   const userIds = [...new Set([actorId, ...(heldBuyerId ? [heldBuyerId] : [])])].sort();
   const rows = await queryRows<{
-    id: string; name: string; email: string; email_verified: boolean; role: Role; locale: Locale; is_demo: boolean;
-  }>(tdb, sql`SELECT id, name, email, email_verified, role, locale, is_demo FROM users WHERE id = ANY(${sql.param(userIds)}::text[]) ORDER BY id ASC FOR UPDATE`);
+    id: string;
+    name: string;
+    email: string;
+    email_verified: boolean;
+    role: Role;
+    locale: Locale;
+    is_demo: boolean;
+    demo_expires_at: Date | string | null;
+    db_now: Date | string;
+  }>(
+    tdb,
+    sql`SELECT id, name, email, email_verified, role, locale, is_demo, demo_expires_at, clock_timestamp() AS db_now FROM users WHERE id = ANY(${sql.param(userIds)}::text[]) ORDER BY id ASC FOR UPDATE`,
+  );
   const a = rows.find((r) => r.id === actorId);
   return verifyActorRow(
-    a && { id: a.id, name: a.name, email: a.email, emailVerified: a.email_verified, role: a.role, locale: a.locale, isDemo: Boolean(a.is_demo) },
+    a && {
+      id: a.id,
+      name: a.name,
+      email: a.email,
+      emailVerified: a.email_verified,
+      role: a.role,
+      locale: a.locale,
+      isDemo: Boolean(a.is_demo),
+      demoExpiresAt: a.demo_expires_at,
+      dbNow: a.db_now,
+    },
     ['admin'],
   );
 }

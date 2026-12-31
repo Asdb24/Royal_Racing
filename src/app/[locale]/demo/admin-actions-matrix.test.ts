@@ -262,7 +262,7 @@ it('keeps all 10 catalog and CSV import actions read-only with exact refusals in
   }
 });
 
-it('allows demo admin status, prices, gate toggle on demo days, blocks real days, and allows settings', async () => {
+it('allows demo admin status, prices, gate toggle on demo days, blocks real days and settings', async () => {
   const world = await seedMatrixWorld(currentDb);
   const { changeRaceDayStatusAction } = await import('@/app/[locale]/admin/_actions/race-day-status-action');
   const { updateStandPricesAction } = await import('@/app/[locale]/admin/_actions/stand-prices-action');
@@ -286,6 +286,6 @@ it('allows demo admin status, prices, gate toggle on demo days, blocks real days
   expect((await updateStandPricesAction(init, makeForm({ locale: 'en', raceDayId: String(world.dayDemo.id), slug: world.dayDemo.slug, version: String(demoVer!.version + 1), standIds: String(world.stand.id), [`price_${world.stand.id}`]: '16000' }))).status).toBe('success');
   expect((await setRaceDayGateOpen(currentDb, DEMO_ADMIN, { raceDayId: world.dayDemo.id, gateOpen: true })).ok).toBe(true);
   expect((await toggleRaceDayGateAction(init, makeForm({ locale: 'en', raceDayId: String(world.dayDemo.id), slug: world.dayDemo.slug, gateOpen: 'false' }))).status).toBe('success');
-  expect((await updateSettings(currentDb, DEMO_ADMIN, { expectedVersion: 1, values: { holdMinutes: 12, holdExtensions: 2, ticketsPerDay: 6, salesCloseMinutes: 60, transferExpiryHours: 48, waitlistOfferMinutes: 30, ballotClaimHours: 48, maxAlertsPerUser: 50, refundFullHours: 168, refundPartialHours: 48, refundPartialBps: 5000 } })).ok).toBe(true);
-  expect((await saveSettingsAction(init, makeForm({ locale: 'en', version: '2', holdMinutes: '15', holdExtensions: '2', ticketsPerDay: '6', salesCloseMinutes: '60', waitlistOfferMinutes: '30', ballotClaimHours: '48', maxAlertsPerUser: '50', refundFullHours: '168', refundPartialHours: '48', refundPartialPercent: '50' }))).status).toBe('success');
+  expect(await updateSettings(currentDb, DEMO_ADMIN, { expectedVersion: 1, values: { holdMinutes: 12, holdExtensions: 2, ticketsPerDay: 6, salesCloseMinutes: 60, transferExpiryHours: 48, waitlistOfferMinutes: 30, ballotClaimHours: 48, maxAlertsPerUser: 50, refundFullHours: 168, refundPartialHours: 48, refundPartialBps: 5000 } })).toEqual({ ok: false, error: 'DEMO_READ_ONLY' });
+  expect(errorMsg(await saveSettingsAction(init, makeForm({ locale: 'en', version: '1', holdMinutes: '15', holdExtensions: '2', ticketsPerDay: '6', salesCloseMinutes: '60', waitlistOfferMinutes: '30', ballotClaimHours: '48', maxAlertsPerUser: '50', refundFullHours: '168', refundPartialHours: '48', refundPartialPercent: '50' })))).toBe(demoMsg);
 });

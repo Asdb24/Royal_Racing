@@ -222,7 +222,7 @@
       },
       "admin": {
         "label": "Quản trị",
-        "description": "Quản lý ngày đua, giá vé và quy tắc đặt vé. Trường đua, ngựa, nài ngựa, nhập CSV và vai trò chỉ xem được; email và đơn hàng của khách thật luôn được bảo vệ.",
+        "description": "Quản lý ngày đua, giá vé và gói vé. Quy tắc đặt vé, trường đua, ngựa, nài ngựa, nhập CSV và vai trò chỉ xem được; email và đơn hàng của khách thật luôn được bảo vệ.",
         "cta": "Vào với vai trò quản trị"
       }
     },

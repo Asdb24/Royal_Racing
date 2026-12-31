@@ -116,6 +116,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
       if (res.ok) publishHold({ order: res.order, serverTime: res.serverTime });
       else if (res.error === 'EXPIRED') { setConfirmedEnded(key); showError(labels.holdBar.extendErrorExpired); }
       else if (res.error === 'NO_EXTENSIONS_LEFT') showError(labels.holdBar.extendErrorLimit);
+      else if (res.error === 'BALLOT_ACTIVE') showError(labels.holdBar.extendErrorBallot);
       else showError(labels.holdBar.extendErrorGeneric);
     } catch { showError(labels.holdBar.extendErrorGeneric); }
     finally { setBusy(null); }

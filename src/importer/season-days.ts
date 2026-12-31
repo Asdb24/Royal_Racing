@@ -1,10 +1,9 @@
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays } from '@/db/schema';
-import { DEFAULT_RACE_DAY_STATUS } from '@/lib/baseline-defaults';
-import { loadDefaultRefundPolicy, resolveRaceDayDateStatus, type DateStatus } from '@/modules/race-days';
-import type { RefundPolicy } from '@/modules/tickets';
-import { chunks, defaultOpeningTime, sqlLocalTimestamp } from './batch';
+import { loadDefaultRefundPolicy, type DateStatus } from '@/modules/race-days';
+import { chunks } from './batch';
+import { runDayUpsertBatches } from './race-day-upsert';
 import {
   processRaceDayImportAlerts,
   type RaceDayAfterRow,
@@ -91,29 +90,6 @@ export function aggregateRaceDays(
   return dayAgg;
 }
 
-function buildRaceDayValues(agg: RaceDayAggregate, refundPolicy: RefundPolicy) {
-  const defaultTime = defaultOpeningTime(agg.country);
-  const candidates = [sqlLocalTimestamp(agg.onDate, defaultTime, agg.timezone)];
-  if (agg.earliestIncomingStartLocal !== null) {
-    candidates.push(sqlLocalTimestamp(agg.onDate, agg.earliestIncomingStartLocal, agg.timezone));
-  }
-  if (agg.earliestExistingStartsAt !== null) {
-    candidates.push(sql`${agg.earliestExistingStartsAt.toISOString()}::timestamptz`);
-  }
-  const firstRaceAtExpr =
-    candidates.length === 1 ? candidates[0]! : sql`LEAST(${sql.join(candidates, sql`, `)})`;
-  return {
-    slug: `${agg.venueSlug}-${agg.onDate}`,
-    venueId: agg.venueId,
-    onDate: agg.onDate,
-    firstRaceAt: firstRaceAtExpr,
-    timeEstimated: true,
-    status: DEFAULT_RACE_DAY_STATUS,
-    dateStatus: resolveRaceDayDateStatus(agg.dateStatuses),
-    refundPolicy,
-  };
-}
-
 async function fillMissingRaceDayIds(
   tx: Db,
   dayEntries: readonly [string, RaceDayAggregate][],
@@ -193,50 +169,12 @@ async function lockAndSortRaceDayEntries(
   return { sorted, beforeById };
 }
 
-const DAY_RETURNING = {
-  id: raceDays.id, venueId: raceDays.venueId, onDate: raceDays.onDate,
-  status: raceDays.status, dateStatus: raceDays.dateStatus, firstRaceAt: raceDays.firstRaceAt, version: raceDays.version,
-};
-
-async function runDayUpsertBatches(
-  tx: Db,
-  normalEntries: readonly [string, RaceDayAggregate][],
-  lockedEntries: readonly [string, RaceDayAggregate][],
-  refundPolicy: RefundPolicy,
-  keepExisting: boolean,
-  recordReturned: (rows: RaceDayAfterRow[]) => void,
-): Promise<void> {
-  const dateStatusExpr = keepExisting ? sql`CASE WHEN ${raceDays.timeEstimated} THEN excluded.date_status ELSE ${raceDays.dateStatus} END` : sql`excluded.date_status`;
-  const dateStatusChanged = keepExisting ? sql`(${raceDays.timeEstimated} AND ${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status)` : sql`${raceDays.dateStatus} IS DISTINCT FROM excluded.date_status`;
-  for (const batch of chunks(normalEntries)) {
-    recordReturned(await tx.insert(raceDays).values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy))).onConflictDoUpdate({
-      target: [raceDays.venueId, raceDays.onDate],
-      set: {
-        firstRaceAt: sql`CASE WHEN ${raceDays.timeEstimated} AND ${raceDays.status} <> 'finished' THEN excluded.first_race_at ELSE ${raceDays.firstRaceAt} END`,
-        dateStatus: dateStatusExpr,
-        version: sql`CASE WHEN ${raceDays.status} NOT IN ('finished', 'cancelled') AND ((${raceDays.timeEstimated} AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR (${dateStatusChanged} AND ${raceDays.dateStatus} = 'tentative' AND excluded.date_status = 'confirmed')) THEN ${raceDays.version} + 1 ELSE ${raceDays.version} END`,
-      },
-      setWhere: sql`(${raceDays.timeEstimated} AND ${raceDays.status} <> 'finished' AND ${raceDays.firstRaceAt} IS DISTINCT FROM excluded.first_race_at) OR ${dateStatusChanged}`,
-    }).returning(DAY_RETURNING));
-  }
-  for (const batch of chunks(lockedEntries)) {
-    recordReturned(await tx.insert(raceDays).values(batch.map(([, agg]) => buildRaceDayValues(agg, refundPolicy))).onConflictDoUpdate({
-      target: [raceDays.venueId, raceDays.onDate],
-      set: {
-        dateStatus: dateStatusExpr,
-        version: sql`CASE WHEN ${raceDays.status} NOT IN ('finished', 'cancelled') AND ${dateStatusChanged} AND ${raceDays.dateStatus} = 'tentative' AND excluded.date_status = 'confirmed' THEN ${raceDays.version} + 1 ELSE ${raceDays.version} END`,
-      },
-      setWhere: dateStatusChanged,
-    }).returning(DAY_RETURNING));
-  }
-}
-
 export async function upsertRaceDays(
   tx: Db,
   dayAgg: ReadonlyMap<string, RaceDayAggregate>,
   knownDayIdsByKey: ReadonlyMap<string, number>,
   lockedPastKeys?: ReadonlySet<string>,
-  keepExisting = false,
+  overwriteAdminEdits = false,
 ): Promise<Map<string, number>> {
   const raceDayIdByKey = new Map(knownDayIdsByKey);
   if (dayAgg.size === 0) return raceDayIdByKey;
@@ -251,7 +189,7 @@ export async function upsertRaceDays(
     else normalEntries.push(entry);
   }
   const returnedAfter: RaceDayAfterRow[] = [];
-  await runDayUpsertBatches(tx, normalEntries, lockedEntries, refundPolicy, keepExisting, (rows) => {
+  await runDayUpsertBatches(tx, normalEntries, lockedEntries, refundPolicy, overwriteAdminEdits, (rows) => {
     for (const row of rows) {
       raceDayIdByKey.set(`${venueSlugById.get(row.venueId)!}|${row.onDate}`, row.id);
       returnedAfter.push(row);

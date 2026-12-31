@@ -41,6 +41,20 @@ export type VenueTransitionIssue =
       fromCountry: string;
       toCountry: string;
       count: number;
+    }
+  | {
+      code: 'VENUE_COUNTRY_HAS_EVENTS';
+      venueSlug: string;
+      fromCountry: string;
+      toCountry: string;
+      count: number;
+    }
+  | {
+      code: 'VENUE_COUNTRY_HAS_RACES';
+      venueSlug: string;
+      fromCountry: string;
+      toCountry: string;
+      count: number;
     };
 
 export type ImporterIssue =
@@ -83,6 +97,8 @@ export type ImporterIssue =
   | { code: 'EVENT_RENAME_DETECTED'; file: string; line: number; venueSlug: string; year: number; oldTitle: string; newTitle: string }
   | { code: 'VENUE_HAS_FUTURE_OPEN_DAYS'; file: string; line: number; venueSlug: string; targetStatus: 'closed' | 'suspended'; count: number }
   | { code: 'VENUE_COUNTRY_HAS_PRICED_STANDS'; file: string; line: number; venueSlug: string; fromCountry: string; toCountry: string; count: number }
+  | { code: 'VENUE_COUNTRY_HAS_EVENTS'; file: string; line: number; venueSlug: string; fromCountry: string; toCountry: string; count: number }
+  | { code: 'VENUE_COUNTRY_HAS_RACES'; file: string; line: number; venueSlug: string; fromCountry: string; toCountry: string; count: number }
   | { code: 'RACE_DAY_HAS_ORDERS'; file: string; line: number; raceSlug: string; daySlug: string }
   | { code: 'RACE_DAY_OVER'; file: string; line: number; raceSlug: string; daySlug: string }
   | { code: 'MISSING_ROWS_ABORTED'; file: string };

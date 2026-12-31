@@ -1,6 +1,6 @@
 import { and, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
-import { raceDays, raceDayStands } from '@/db/schema';
+import { raceDays, raceDayStands, races, venueEvents } from '@/db/schema';
 import type { VenueTransitionIssue } from './errors';
 import { throwImporterIssues } from './format-vi';
 import { raceDayLockCutoffDate, type RaceDayStatus } from './race-day-lock';
@@ -33,7 +33,11 @@ export function buildVenueRefMaps(
   const venueMetaBySlug = new Map<string, VenueRefMeta>();
   if (!replace && existingVenues) {
     for (const [slug, v] of existingVenues.bySlug) {
-      venueMetaBySlug.set(slug, { status: v.status, disciplines: v.disciplines });
+      venueMetaBySlug.set(slug, {
+        status: v.status,
+        disciplines: v.disciplines,
+        editedByAdmin: keepExisting && v.editedByAdminAt !== null,
+      });
     }
   }
   for (const row of incomingVenues ?? []) {
@@ -131,22 +135,42 @@ async function findOpenDaysIssue(
   return { code: 'VENUE_HAS_FUTURE_OPEN_DAYS', venueSlug: r.slug, targetStatus: r.status, count };
 }
 
-async function findPricedStandsIssue(db: Db, r: VenueRow, cur: ExistingVenue): Promise<VenueTransitionIssue | null> {
-  if (cur.country === r.country) return null;
+async function findCountryBlockIssues(db: Db, r: VenueRow, cur: ExistingVenue): Promise<VenueTransitionIssue[]> {
+  if (cur.country === r.country) return [];
+  const issues: VenueTransitionIssue[] = [];
   const [standCount] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(raceDayStands)
     .innerJoin(raceDays, eq(raceDayStands.raceDayId, raceDays.id))
     .where(eq(raceDays.venueId, cur.id));
-  const count = standCount?.count ?? 0;
-  if (count === 0) return null;
-  return {
-    code: 'VENUE_COUNTRY_HAS_PRICED_STANDS',
-    venueSlug: r.slug,
-    fromCountry: cur.country,
-    toCountry: r.country,
-    count,
-  };
+  if ((standCount?.count ?? 0) > 0) {
+    issues.push({
+      code: 'VENUE_COUNTRY_HAS_PRICED_STANDS', venueSlug: r.slug,
+      fromCountry: cur.country, toCountry: r.country, count: standCount!.count,
+    });
+  }
+  const [eventCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(venueEvents)
+    .where(eq(venueEvents.venueId, cur.id));
+  if ((eventCount?.count ?? 0) > 0) {
+    issues.push({
+      code: 'VENUE_COUNTRY_HAS_EVENTS', venueSlug: r.slug,
+      fromCountry: cur.country, toCountry: r.country, count: eventCount!.count,
+    });
+  }
+  const [raceCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(races)
+    .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
+    .where(eq(raceDays.venueId, cur.id));
+  if ((raceCount?.count ?? 0) > 0) {
+    issues.push({
+      code: 'VENUE_COUNTRY_HAS_RACES', venueSlug: r.slug,
+      fromCountry: cur.country, toCountry: r.country, count: raceCount!.count,
+    });
+  }
+  return issues;
 }
 
 export async function validateVenueTransitions(
@@ -162,8 +186,9 @@ export async function validateVenueTransitions(
     if (!cur) continue;
     const openDays = await findOpenDaysIssue(db, data, cur, nowIso, seasonCtx);
     if (openDays) issues.push({ line, issue: openDays });
-    const priced = await findPricedStandsIssue(db, data, cur);
-    if (priced) issues.push({ line, issue: priced });
+    for (const issue of await findCountryBlockIssues(db, data, cur)) {
+      issues.push({ line, issue });
+    }
   }
   return issues;
 }

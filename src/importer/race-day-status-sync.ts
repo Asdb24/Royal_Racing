@@ -7,6 +7,8 @@ import { enqueueRaceAlertFanout } from '@/modules/alerts';
  * stored under an older rule would keep a stale status. Same rule as
  * `resolveRaceDayDateStatus`, applied to every day of the imported seasons.
  * Other seasons are left alone: an admin import has not locked their days.
+ * A day whose schedule an admin set keeps it. An import that may replace such
+ * edits has already done so for the days in its file.
  */
 interface MismatchedDayRow {
   id: number;
@@ -19,9 +21,7 @@ interface MismatchedDayRow {
 async function findMismatchedRaceDays(
   tx: Db,
   seasons: readonly number[],
-  keepExisting: boolean,
 ): Promise<MismatchedDayRow[]> {
-  const adminTimeGuard = keepExisting ? sql`AND d.time_estimated = true` : sql``;
   return queryRows<MismatchedDayRow>(
     tx,
     sql`
@@ -36,7 +36,8 @@ async function findMismatchedRaceDays(
         GROUP BY race_day_id
       ) expected ON expected.race_day_id = d.id
       WHERE d.date_status IS DISTINCT FROM expected.date_status
-        ${adminTimeGuard}
+        AND d.status <> 'cancelled'
+        AND d.edited_by_admin_at IS NULL
       ORDER BY d.id ASC
       FOR UPDATE OF d
     `,
@@ -46,10 +47,9 @@ async function findMismatchedRaceDays(
 export async function syncRaceDayDateStatuses(
   tx: Db,
   seasons: readonly number[],
-  keepExisting = false,
 ): Promise<void> {
   if (seasons.length === 0) return;
-  const mismatched = await findMismatchedRaceDays(tx, seasons, keepExisting);
+  const mismatched = await findMismatchedRaceDays(tx, seasons);
   if (mismatched.length === 0) return;
 
   const ids = mismatched.map((r) => Number(r.id));

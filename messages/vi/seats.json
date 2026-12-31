@@ -157,6 +157,7 @@
       "noExtensionsLeft": "Đã hết lượt thêm giờ",
       "extendErrorExpired": "Đơn giữ ghế đã hết hạn.",
       "extendErrorLimit": "Đã dùng hết lượt thêm giờ cho đơn này.",
+      "extendErrorBallot": "Không thể gia hạn khi ngày đua đang có đợt rút thăm. Bạn vẫn có thể thanh toán trong hạn giữ ghế hiện tại.",
       "extendErrorGeneric": "Chưa thêm được giờ. Vui lòng thử lại.",
       "releaseErrorGeneric": "Chưa bỏ giữ được. Vui lòng thử lại.",
       "expiredStatus": "Hết giờ giữ ghế. Hãy chọn lại ghế để tiếp tục.",

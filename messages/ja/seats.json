@@ -157,6 +157,7 @@
       "noExtensionsLeft": "延長上限に達しました",
       "extendErrorExpired": "確保時間はすでに終了しています。",
       "extendErrorLimit": "これ以上延長できません。",
+      "extendErrorBallot": "抽選受付中のため延長できません。現在の期限内であればお支払いいただけます。",
       "extendErrorGeneric": "延長できませんでした。もう一度お試しください。",
       "releaseErrorGeneric": "確保を解除できませんでした。もう一度お試しください。",
       "expiredStatus": "確保時間が終了しました。もう一度座席をお選びください。",

@@ -27,7 +27,7 @@ export function OrderStatusBanner({
   const showDeclined = order.status === 'pending' && (fromDeclined || hasDeclinedLatest);
   const showLateRefunded = order.status === 'refunded' && isLateOrMismatchRefund;
   const holdsTickets = order.status === 'paid' || order.status === 'partially_refunded';
-  const noTicketsLeft = holdsTickets && order.items.every((item) => item.ticketStatus === 'cancelled');
+  const noTicketsLeft = holdsTickets && order.items.length > 0 && order.items.every((item) => item.ticketStatus === 'cancelled');
   const showCancelledLate = order.status === 'cancelled' && isLateOrMismatchRefund;
 
   const badgeText = showLateRefunded

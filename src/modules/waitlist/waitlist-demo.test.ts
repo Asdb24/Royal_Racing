@@ -5,7 +5,10 @@ import { outbox, seatClaims, waitlistEntries } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { adminCancelRaceDay, adminRetryDeadJob } from '@/modules/admin';
 import { checkDemoWaitlistAction, runDemoReset } from '@/modules/demo';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { listDeadJobsPage, OUTBOX_MAX_ATTEMPTS } from '@/modules/outbox';
+
+enableDemoModeForTest();
 import { createSimulatorGateway } from '@/modules/payments';
 import {
   advanceAllWaitlists,

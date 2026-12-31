@@ -15,6 +15,7 @@ import { KeepEarlyInput } from '@/ui/keep-early-input';
 import { SubmitButton } from '@/ui/submit-button';
 import { GateCameraScanner } from './gate-camera-scanner';
 import { readGatePref, writeGatePref } from './gate-feedback';
+import { formatGateAuthError } from './gate-helpers';
 import { GateResultOverlay } from './gate-result-overlay';
 import { GateShiftHeader } from './gate-shift-header';
 import type { GateActionState, GateNetworkError } from './types';
@@ -26,7 +27,10 @@ function summarizeOutcome(
   netErr: GateNetworkError | null,
 ): string {
   if (netErr) return `${t('result.networkError.title')}. ${t('result.networkError.warning')}`;
-  if (state.authError) return `${t('result.authError.title')}. ${t(`result.authError.${state.authError}`)}`;
+  if (state.authError) {
+    const detail = formatGateAuthError((k, v) => t(k as Parameters<typeof t>[0], v), state.authError, state.retryAfterSeconds);
+    return `${t('result.authError.title')}. ${detail}`;
+  }
   if (!state.outcome) return '';
   if (state.outcome.status === 'ADMITTED') {
     const seat = state.outcome.ticket.seatLabel ?? t('result.fields.generalAdmission');
@@ -117,7 +121,7 @@ export function GateScannerScreen({
       </div>
       {hasVisibleResult ? (
         <GateResultOverlay
-          outcome={activeState.outcome} authError={activeState.authError} networkError={networkError}
+          outcome={activeState.outcome} authError={activeState.authError} retryAfterSeconds={activeState.retryAfterSeconds} networkError={networkError}
           gateName={gateName} venueTimezone={stats.venueTimezone} mode={hydrated ? 'overlay' : 'inline'}
           resetHref={resetHref} retrying={pending} summaryText={summaryText} onDismiss={handleDismiss} onRetry={scan.retry}
         />

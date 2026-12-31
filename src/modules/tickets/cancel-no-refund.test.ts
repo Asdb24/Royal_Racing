@@ -57,6 +57,11 @@ it('keeps the order paid when half of a one yen ticket rounds down to nothing, a
   expect((await cancelTicket(db, { userId: fx.seller, ticketCode: bought.ticketCodes[1]!, expectedAmountMinor: 0 })).ok).toBe(true);
   expect(await statusOf(bought.orderId)).toBe('paid');
   expect(await live()).toEqual([0, 1]);
+
+  await db.execute(sql`INSERT INTO order_add_ons (order_id, race_day_add_on_id, quantity, unit_minor, currency) SELECT ${bought.orderId}, id, 1, price_minor, currency FROM race_day_add_ons WHERE race_day_id = ${fx.raceDayId} LIMIT 1`);
+  expect(await live()).toEqual([1, 1]);
+  await db.execute(sql`UPDATE order_add_ons SET cancelled_at = clock_timestamp()`);
+  expect(await live()).toEqual([0, 1]);
 });
 
 it.each([2_147_483_648, 99_999_999_999, 0, 1.5])('answers "not found" for transfer number %s, which no row can have', async (transferId) => {

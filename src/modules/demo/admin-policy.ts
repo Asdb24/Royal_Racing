@@ -16,7 +16,7 @@ export const ADMIN_DEMO_POLICY = {
   changeRaceDayStatusAction: 'demo_only',
   updateStandPricesAction: 'demo_only',
   toggleRaceDayGateAction: 'demo_only',
-  saveSettingsAction: 'allow',
+  saveSettingsAction: 'deny',
   createLotteryAction: 'deny',
   drawLotteryAction: 'demo_only',
   createPackageAction: 'allow',

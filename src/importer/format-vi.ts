@@ -76,6 +76,8 @@ export function formatImporterIssueVi(issue: ImporterIssue): string {
     case 'EVENT_RENAME_DETECTED': return `${issue.file} dòng ${issue.line}: phát hiện đổi title_en sự kiện (${issue.venueSlug}, ${issue.year}) từ "${issue.oldTitle}" sang "${issue.newTitle}"`;
     case 'VENUE_HAS_FUTURE_OPEN_DAYS': return `${issue.file} dòng ${issue.line}: không thể chuyển "${issue.venueSlug}" sang ${issue.targetStatus} khi còn ${issue.count} ngày đua on_sale hoặc closed trong tương lai`;
     case 'VENUE_COUNTRY_HAS_PRICED_STANDS': return `${issue.file} dòng ${issue.line}: không thể đổi country của "${issue.venueSlug}" từ ${issue.fromCountry} sang ${issue.toCountry} khi đã có ${issue.count} mức giá khán đài`;
+    case 'VENUE_COUNTRY_HAS_EVENTS': return `${issue.file} dòng ${issue.line}: không thể đổi country của "${issue.venueSlug}" từ ${issue.fromCountry} sang ${issue.toCountry} khi đã có ${issue.count} sự kiện`;
+    case 'VENUE_COUNTRY_HAS_RACES': return `${issue.file} dòng ${issue.line}: không thể đổi country của "${issue.venueSlug}" từ ${issue.fromCountry} sang ${issue.toCountry} khi đã có ${issue.count} giải đua`;
     case 'RACE_DAY_HAS_ORDERS': return `${issue.file} dòng ${issue.line}: không thể đổi ngày hoặc trường đua của giải "${issue.raceSlug}" vì ngày đua ${issue.daySlug} đã có vé, đơn hàng hoặc ghế đang giữ`;
     case 'RACE_DAY_OVER': return `${issue.file} dòng ${issue.line}: không thể đổi ngày hoặc trường đua của giải "${issue.raceSlug}" vì ngày đua ${issue.daySlug} đã qua hoặc đã kết thúc`;
     case 'MISSING_ROWS_ABORTED': return `${issue.file}: có dòng bị thiếu so với dữ liệu hiện tại`;
@@ -93,7 +95,7 @@ export function formatRetireBlockVi(block: RetireBlock): string {
     case 'RETIRE_MAIN_RACE_REFERENCED':
       return `${block.file} [${block.key}] là giải chính của ngày ${block.raceDaySlug} đang được tham chiếu bởi ${block.referencedBy.join(', ')}`;
     case 'RETIRE_RACE_DAY_OVER':
-      return `${block.file} [${block.key}] thuộc ngày đua ${block.raceDaySlug} đã qua hoặc đã kết thúc nên phải giữ lại`;
+      return `${block.file} [${block.key}] thuộc ngày đua ${block.raceDaySlug} đã qua, đã kết thúc hoặc đã huỷ nên phải giữ lại`;
     case 'RETIRE_REFERENCED':
       return `${block.file} [${block.key}] (${block.table}) đang được tham chiếu bởi ${block.referencedBy.join(', ')}`;
   }

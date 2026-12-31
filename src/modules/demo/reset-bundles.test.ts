@@ -9,6 +9,9 @@ import { createPackage, setPackageDays } from '@/modules/packages';
 import { createOnSalePackage, dbNow, seedPackageWorld, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { runDemoReset } from './reset';
 import { restoreDemoBaseline } from './reset-restore';
+import { enableDemoModeForTest } from './demo-test-fixtures';
+
+enableDemoModeForTest();
 
 let db: Db;
 let fx: PackageTestWorld;

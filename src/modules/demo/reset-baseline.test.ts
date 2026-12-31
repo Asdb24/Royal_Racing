@@ -13,6 +13,9 @@ import { getLimits } from '@/modules/booking';
 import type { Viewer } from '@/modules/identity';
 import { DEFAULT_REFUND_POLICY } from '@/modules/tickets';
 import { runDemoReset } from './index';
+import { enableDemoModeForTest } from './demo-test-fixtures';
+
+enableDemoModeForTest();
 
 async function seedVenuesForBaseline(db: Db) {
   const [jpVenue] = await db.insert(venues).values({

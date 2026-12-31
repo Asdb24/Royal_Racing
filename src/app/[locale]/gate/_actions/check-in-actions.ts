@@ -53,13 +53,23 @@ export async function checkInTicketAction(
     const denied =
       res.error === 'UNAUTHENTICATED' ||
       res.error === 'FORBIDDEN' ||
+      res.error === 'REAL_TICKET_FORBIDDEN' ||
       res.error === 'GATE_NOT_OPEN' ||
       res.error === 'RACE_DAY_NOT_FOUND' ||
       res.error === 'RATE_LIMITED';
     const stats = denied ? prev.stats : await loadFreshStats(viewer, slug, prev.stats);
-    return { status: 'error', outcome: null, authError: res.error, stats, ...base };
+    const rateLimited = res.error === 'RATE_LIMITED';
+    return {
+      status: 'error',
+      outcome: null,
+      authError: res.error,
+      retryAfterSeconds: rateLimited ? res.retryAfterSeconds : null,
+      stats,
+      ...base,
+      nextScanId: rateLimited && rawScanId.length > 0 ? rawScanId : nextScanId,
+    };
   }
 
   const stats = await loadFreshStats(viewer, slug, prev.stats);
-  return { status: 'result', outcome: res.value, authError: null, stats, ...base };
+  return { status: 'result', outcome: res.value, authError: null, retryAfterSeconds: null, stats, ...base };
 }

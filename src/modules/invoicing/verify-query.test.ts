@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { invoices, payments, raceDays, seats, stands, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
@@ -8,6 +8,8 @@ import { signInvoiceVerifyToken } from './verify';
 import { verifyInvoiceByToken } from './verify-query';
 
 const SECRET = 'verify-query-secret-0123456789abcdef';
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('verifyInvoiceByToken', () => {
   it('returns public invoice metadata without buyer name or email', async () => {
@@ -54,5 +56,12 @@ describe('verifyInvoiceByToken', () => {
 
     expect(await verifyInvoiceByToken(db, { token: `${token}x`, secret: SECRET })).toBeNull();
     expect(await verifyInvoiceByToken(db, { token: signInvoiceVerifyToken('RR-2026-999999', SECRET), secret: SECRET })).toBeNull();
+
+    // An invoice from the demo can be checked only while the demo is running.
+    await db.execute(sql`UPDATE orders SET is_demo = true`);
+    vi.stubEnv('DEMO_MODE', 'false');
+    expect(await verifyInvoiceByToken(db, { token, secret: SECRET })).toBeNull();
+    vi.stubEnv('DEMO_MODE', 'true');
+    expect(await verifyInvoiceByToken(db, { token, secret: SECRET })).toEqual(view);
   });
 });

@@ -4,7 +4,7 @@ import { validateHorseJockeyRefs } from './horse-jockeys';
 import { readHorses, validateHorseTitleRefs, type ExistingHorses } from './horses';
 import { readJockeys, type ExistingJockeys } from './jockeys';
 import { readRaceSeriesMeta, validateRaceSeriesRefs, type ExistingRaceSeriesMeta } from './race-series';
-import { readSeasons, validateSeasonRefs } from './seasons';
+import { readSeasons, validateSeasonRefs, type ExistingSeasons } from './seasons';
 import type { LoadedImportData } from './types';
 import { validateVenueEventRefs } from './venue-events';
 import { buildVenueRefMaps } from './venue-transitions';
@@ -12,6 +12,7 @@ import { readVenues, type ExistingVenues } from './venues';
 
 export interface BaseContext {
   existingVenues: ExistingVenues | null;
+  existingSeasons: ExistingSeasons | null;
   existingSeriesMeta: ExistingRaceSeriesMeta | null;
   existingHorses: ExistingHorses | null;
   existingJockeys: ExistingJockeys | null;
@@ -73,9 +74,9 @@ export async function loadAndValidateContext(
     data.jockeys ? data.jockeys.map((r) => r.data.slug) : null,
     retireMissing,
   );
-  const existingSeasonsForKeep = keepExisting && data.seasonFiles.length > 0 ? await readSeasons(db) : null;
+  const existingSeasons = data.seasonFiles.length > 0 ? await readSeasons(db) : null;
   const issues = [
-    ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug, existingSeasonsForKeep),
+    ...validateSeasonRefs(data.seasonFiles, venueMetaBySlug, keepExisting ? existingSeasons : null),
     ...(data.raceSeries && existingSeriesMeta
       ? validateRaceSeriesRefs(data.raceSeries, seriesSlugs, existingSeriesMeta, retireMissing)
       : []),
@@ -84,5 +85,5 @@ export async function loadAndValidateContext(
     ...validateVenueEventRefs(data.venueEventFiles, countryBySlug, horseSlugs),
   ];
   if (issues.length > 0) throwImporterIssues(issues);
-  return { existingVenues, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
+  return { existingVenues, existingSeasons, existingSeriesMeta, existingHorses, existingJockeys, timezoneBySlug };
 }

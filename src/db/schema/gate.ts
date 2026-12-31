@@ -37,6 +37,9 @@ export const checkIns = pgTable(
       .where(sql`${table.scanId} IS NOT NULL`),
     index('check_ins_ticket_idx').on(table.ticketId, table.checkedInAt),
     index('check_ins_race_day_result_idx').on(table.raceDayId, table.result),
+    index('check_ins_staff_id_idx')
+      .on(table.staffId)
+      .where(sql`${table.staffId} IS NOT NULL`),
     check(
       'check_ins_gate_non_empty',
       sql`btrim(${table.gate}) <> '' AND length(${table.gate}) <= 64`,

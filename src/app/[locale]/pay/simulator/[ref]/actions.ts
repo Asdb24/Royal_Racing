@@ -128,7 +128,9 @@ export async function simulateOutcomeAction(
     if (!(await expirePendingOrderEarly(db(), session.orderId, viewer.id))) {
       // Another tab may have paid or cancelled it. An order that just ran out by itself still gets its late payment.
       const latest = await loadSimulatorSession(viewer.id, gatewayRef);
-      if (latest && latest.paymentStatus !== 'open' && latest.orderStatus !== 'expired') {
+      if (!latest) return { status: 'error', message: t('errorGeneric') };
+      if (latest.paymentStatus === 'open') redirect(localizedPath(locale, `/orders/${session.orderCode}`));
+      if (latest.orderStatus !== 'expired' || latest.paymentStatus !== 'expired') {
         return closedState(locale, gatewayRef, latest.paymentStatus);
       }
     }

@@ -52,8 +52,9 @@ async function reconcileExistingTargetDay(
 
   const nextDateStatus = resolveRaceDayDateStatus([...existingStatuses, 'tentative']);
 
-  if (!existing.timeEstimated) {
-    if (existing.dateStatus !== nextDateStatus) {
+  const setByAdmin = existing.editedByAdminAt !== null;
+  if (setByAdmin || !existing.timeEstimated) {
+    if (!setByAdmin && existing.dateStatus !== nextDateStatus) {
       await db.update(raceDays).set({ dateStatus: nextDateStatus }).where(eq(raceDays.id, existing.id));
     }
     if (earliestProjected && earliestProjected.ts.getTime() < existing.firstRaceAt.getTime()) {

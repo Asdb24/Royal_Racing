@@ -131,8 +131,9 @@ describe('NEW-2: country change lock, venue FOR SHARE, and FK 23503 handling', (
     const [tokyo] = await db.select().from(venues).where(eq(venues.slug, 'tokyo'));
     const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2029-05-27'));
     const [stand] = await db.select().from(stands).where(eq(stands.venueId, tokyo!.id));
-    // Remove seeded stand prices so country change can proceed while still locking race_days.
+    // Remove seeded stand prices and races so country change can proceed while still locking race_days.
     await db.delete(raceDayStands).where(eq(raceDayStands.venueId, tokyo!.id));
+    await db.delete(races);
 
     const spy = traceQueries(client);
     const upd = await updateAdminVenue(db, admin, {

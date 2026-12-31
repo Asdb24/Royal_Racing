@@ -162,6 +162,13 @@
       "when": 1798652374776,
       "tag": "0022_resale_public_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798663153089,
+      "tag": "0023_race_days_admin_edit_and_checkin_staff_idx",
+      "breakpoints": true
     }
   ]
 }

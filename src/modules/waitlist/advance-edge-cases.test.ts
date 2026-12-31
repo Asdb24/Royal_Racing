@@ -6,6 +6,7 @@ import { outbox, seatClaims, waitlistEntries } from '@/db/schema';
 import { createTestDb, createTestDbWithClient } from '@/db/testing';
 import { finalizeExpiredLotteries } from '@/modules/ballot';
 import { getAvailability, getLimits } from '@/modules/booking';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { handleAdvanceWaitlist, type WaitlistMailHandlerDeps } from '@/modules/mail/waitlist-mail-handlers';
 import { createResaleListing, holdResaleListing } from '@/modules/resale';
 import { advanceAllWaitlists, advanceWaitlistForStand, joinWaitlist } from './index';
@@ -82,6 +83,7 @@ describe('waiting list and resale holds', () => {
 });
 
 describe('waiting list after a ballot closes', () => {
+  enableDemoModeForTest();
   beforeEach(() => seed(1));
 
   it('never offers a seat of a live ballot to a demo visitor', async () => {

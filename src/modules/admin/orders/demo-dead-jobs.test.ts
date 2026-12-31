@@ -12,7 +12,10 @@ import {
   waitlistEntries,
 } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import type { Viewer } from '@/modules/identity';
+
+enableDemoModeForTest();
 import { countDeadJobs, listDeadJobsPage, OUTBOX_MAX_ATTEMPTS } from '@/modules/outbox';
 import { createSimulatorGateway } from '@/modules/payments';
 import { isDemoJob } from './demo-targets';

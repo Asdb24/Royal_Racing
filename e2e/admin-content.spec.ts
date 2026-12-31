@@ -215,7 +215,7 @@ test('recovery page paginates in DB with plain-language copy and collapsible tec
     await detail.locator('summary').click();
     await expect(detail).toHaveAttribute('open', '');
     // Pagination link to page 2 works.
-    await page.getByRole('link', { name: /^Next$/i }).click();
+    await page.locator('section[aria-labelledby="dead-jobs-heading"]').getByRole('link', { name: /^Next$/i }).click();
     await expect(page).toHaveURL(/jobPage=2/);
 
     const noJs = await browser.newContext({ javaScriptEnabled: false });

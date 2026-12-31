@@ -16,10 +16,16 @@ export type CheckInInvalidReason =
 export type CheckInAuthError =
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'
+  | 'REAL_TICKET_FORBIDDEN'
   | 'GATE_NOT_OPEN'
   | 'RACE_DAY_NOT_FOUND'
   | 'INVALID_GATE'
   | 'RATE_LIMITED';
+
+export type CheckInResult =
+  | { ok: true; value: CheckInOutcome }
+  | { ok: false; error: Exclude<CheckInAuthError, 'RATE_LIMITED'> }
+  | { ok: false; error: 'RATE_LIMITED'; retryAfterSeconds: number };
 
 export type CheckInTicketSummary = {
   code: string;

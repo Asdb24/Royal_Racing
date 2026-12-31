@@ -101,10 +101,13 @@
         "title": "Check-in stopped",
         "UNAUTHENTICATED": "Sign in again to continue checking tickets.",
         "FORBIDDEN": "Your account no longer has gate staff access.",
+        "REAL_TICKET_FORBIDDEN": "Demo gate staff can only scan demo tickets.",
         "GATE_NOT_OPEN": "This gate is now closed. Select an open race day.",
         "RACE_DAY_NOT_FOUND": "This race day could not be found.",
         "INVALID_GATE": "Enter a valid gate name.",
-        "RATE_LIMITED": "Too many scan attempts. Wait a moment before scanning again."
+        "RATE_LIMITED": "Too many scan attempts. Wait a moment before scanning again.",
+        "RATE_LIMITED_SECONDS": "Too many scan attempts. Wait about {seconds, plural, one {# second} other {# seconds}} before scanning again.",
+        "RATE_LIMITED_MINUTES": "Too many scan attempts. Wait about {minutes, plural, one {# minute} other {# minutes}} before scanning again."
       },
       "fields": {
         "code": "Ticket code",
