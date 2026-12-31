@@ -54,16 +54,18 @@ function findOccupiedDayIds({ seasonFiles, existing, movedRaceDays, retiringRace
 
 /**
  * What a season import does to the race days whose schedule an admin set by hand.
- * Days that are over never change, so they are only worth a word when the admin
- * asked to overwrite such edits.
+ * A schedule that goes away with its last race is always reported. Days that are
+ * over never change, so they are only worth a word when the admin asked to
+ * overwrite such edits.
  */
 export function reportRaceDayEdits(input: RaceDayEditInput): RaceDayEditReport {
   const occupied = findOccupiedDayIds(input);
   const report: RaceDayEditReport = { kept: [], lost: [] };
   for (const { day, file, line } of findTouchedEditedDays(input)) {
     const isOver = input.isOver(day);
-    if (isOver !== input.overwriteAdminEdits) continue;
-    report[isOver || occupied.has(day.id) ? 'kept' : 'lost'].push({ file, line, key: day.slug, table: 'race_days' });
+    const isLost = !isOver && !occupied.has(day.id);
+    if (!isLost && isOver !== input.overwriteAdminEdits) continue;
+    report[isLost ? 'lost' : 'kept'].push({ file, line, key: day.slug, table: 'race_days' });
   }
   return report;
 }

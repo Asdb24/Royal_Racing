@@ -192,6 +192,8 @@ describe('projecting into a target race day an admin edited', () => {
     const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, 'churchill-downs-2028-05-06'));
     expect(day).toMatchObject(schedule);
     expect(result.warnings[0]).toContain('churchill-downs-2028-05-06');
+    expect(result.warnings[0]).toContain('set by an admin');
+    expect(result.warnings[0]).not.toContain('confirmed');
   });
 });
 

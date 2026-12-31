@@ -58,9 +58,10 @@ async function reconcileExistingTargetDay(
       await db.update(raceDays).set({ dateStatus: nextDateStatus }).where(eq(raceDays.id, existing.id));
     }
     if (earliestProjected && earliestProjected.ts.getTime() < existing.firstRaceAt.getTime()) {
+      const source = setByAdmin ? 'set by an admin' : 'confirmed';
       const msg =
-        `Warning: ${existing.slug} has confirmed first_race_at ${existing.firstRaceAt.toISOString()} ` +
-        `which is later than projected race ${earliestProjected.slug} (${earliestProjected.ts.toISOString()}); keeping confirmed time.`;
+        `Warning: ${existing.slug} has a first_race_at ${source}: ${existing.firstRaceAt.toISOString()} ` +
+        `which is later than projected race ${earliestProjected.slug} (${earliestProjected.ts.toISOString()}); keeping it.`;
       warnings.push(msg);
       console.warn(msg);
     }

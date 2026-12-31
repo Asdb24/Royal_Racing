@@ -172,6 +172,13 @@ describe('identity rate limit with TRUSTED_PROXIES', () => {
 });
 
 describe('limits that last longer than a sign-in window', () => {
+  it('has no web address of its own that a visitor could call', async () => {
+    const h = await createHarness(['203.0.113.0/24']);
+    const response = await h.auth.handler(new Request(`${SITE_URL}/api/auth/rate-limit-retention`));
+    expect(response.status).toBe(404);
+    expect(await h.db.select({ key: rateLimits.key }).from(rateLimits)).toEqual([]);
+  });
+
   it('are still counted after the sign-in limiter cleans up', async () => {
     const h = await createHarness(['10.0.0.1']);
     await h.createVerifiedUser('cleanup@example.com');

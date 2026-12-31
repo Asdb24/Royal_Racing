@@ -42,7 +42,8 @@ export const UNRESOLVED_IP_RULES: Readonly<Record<string, QuotaRule>> = {
  * longest fixed window. This rule names no real route; it makes that window long
  * enough for the site's own limits, which run for up to an hour.
  */
-export const RATE_LIMIT_RETENTION_PATH = '/rate-limit-retention';
+/** Has no leading slash, so no request path can ever match it. */
+const RATE_LIMIT_RETENTION_RULE = 'rate-limit-retention';
 export const RATE_LIMIT_RETENTION_SECONDS = 86_400;
 
 interface RateLimitRule {
@@ -184,7 +185,7 @@ export function buildRateLimitConfig(trustedProxies: readonly string[]) {
 
   // Keep specific routes before '/**' because Better Auth matches customRules in insertion order.
   const customRules: Record<string, RateLimitRule | RateLimitRuleResolver> = {
-    [RATE_LIMIT_RETENTION_PATH]: { window: RATE_LIMIT_RETENTION_SECONDS, max: 100 },
+    [RATE_LIMIT_RETENTION_RULE]: { window: RATE_LIMIT_RETENTION_SECONDS, max: 100 },
     '/sign-in/email': gateByResolvedIp(normalizedProxies, { window: 60, max: 5 }),
     '/sign-up/email': gateByResolvedIp(normalizedProxies, { window: 60, max: 10 }),
     '/request-password-reset': gateByResolvedIp(normalizedProxies, { window: 60, max: 5 }),

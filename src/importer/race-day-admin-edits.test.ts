@@ -28,10 +28,16 @@ beforeEach(async () => {
 
 afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-function writeRaces(...rows: Array<[slug: string, date: string, status: 'confirmed' | 'tentative', start: string]>): void {
+type RaceLine = [slug: string, date: string, status: 'confirmed' | 'tentative', start: string];
+
+function writeRaces(...rows: RaceLine[]): void {
+  writeRaceFile('jra-graded', rows);
+}
+
+function writeRaceFile(group: 'jra-graded' | 'jra-listed', rows: readonly RaceLine[]): void {
   const lines = rows.map(([slug, date, status, start]) =>
     `${slug},Race ${slug},レース${slug},nakayama,${date},${status},G3,,turf,1600,false,${start},https://jra.jp/${slug}`);
-  writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [RACES_HEADER, ...lines].join('\n') + '\n');
+  writeFixtureFile(dir, `seasons/2027/${group}.csv`, [RACES_HEADER, ...lines].join('\n') + '\n');
 }
 
 /** Alerts are only queued for days somebody follows, so a fan follows every edited day. */
@@ -102,10 +108,13 @@ describe('an import that may overwrite admin edits', () => {
   });
 
   it('hands back a day that a race left', async () => {
-    writeRaces(['a', '2027-01-10', 'confirmed', '15:30'], ['b', '2027-01-10', 'confirmed', '12:00']);
+    writeRaceFile('jra-listed', [['a', '2027-01-10', 'confirmed', '15:30']]);
+    writeRaces(['b', '2027-01-10', 'confirmed', '12:00']);
     await importAll(db, dir, { write: true, ...EARLY });
     await editByAdmin();
-    writeRaces(['a', '2027-01-10', 'confirmed', '15:30'], ['b', '2027-01-11', 'confirmed', '12:00']);
+    // Only the file of the race that moves is imported, so nothing else names the day it leaves.
+    fs.rmSync(path.join(dir, 'seasons/2027/jra-listed.csv'));
+    writeRaces(['b', '2027-01-11', 'confirmed', '12:00']);
     await importAll(db, dir, { write: true, overwriteAdminEdits: true, ...EARLY });
     expect(await findDay(EDITED)).toMatchObject({ dateStatus: 'confirmed', timeEstimated: true, editedByAdminAt: null });
   });
@@ -114,6 +123,8 @@ describe('an import that may overwrite admin edits', () => {
     writeRaces(['a', '2027-01-10', 'confirmed', '15:30']);
     await importAll(db, dir, { write: true, ...EARLY });
     await editByAdmin();
+    // The race itself must change too, or the import has no reason to write the day at all.
+    await db.update(races).set({ grade: 'G1' }).where(eq(races.id, (await raceIdOf('a'))));
     writeRaces(['a', '2027-01-10', 'confirmed', '10:00']);
     await importAll(db, dir, { write: true, overwriteAdminEdits: true, now: new Date('2027-02-01T00:00:00.000Z') });
     expect(await findDay(EDITED)).toMatchObject({ dateStatus: 'tentative', firstRaceAt: ADMIN_TIME, timeEstimated: false });
@@ -145,6 +156,23 @@ describe('an import that removes races and may overwrite admin edits', () => {
     expect(await alertJobs()).toEqual(['time_changed']);
   });
 
+  it.each([
+    ['an edited day', true, ['time_changed']],
+    ['a day nobody edited', false, ['time_changed']],
+  ])('tells the followers of %s once when one race moves away and another is removed', async (_name, edited, jobs) => {
+    writeRaces(['a', '2027-01-10', 'tentative', '15:30'], ['b', '2027-01-10', 'confirmed', '09:00'], ['c', '2027-01-10', 'confirmed', '08:00']);
+    await importAll(db, dir, { write: true, ...EARLY });
+    await editByAdmin();
+    if (!edited) await db.update(raceDays).set({ editedByAdminAt: null, timeEstimated: true, firstRaceAt: new Date('2027-01-09T23:00:00.000Z') });
+    const before = await findDay(EDITED);
+    writeRaces(['a', '2027-01-10', 'tentative', '15:30'], ['c', '2027-01-17', 'confirmed', '08:00']);
+    await importAll(db, dir, { write: true, retireMissing: true, maxRetire: 5, overwriteAdminEdits: edited, ...EARLY });
+    expect(await findDay(EDITED)).toMatchObject({
+      dateStatus: 'tentative', firstRaceAt: new Date('2027-01-10T01:00:00.000Z'), version: before!.version + 1,
+    });
+    expect(await alertJobs()).toEqual(jobs);
+  });
+
   it('does not report a lost schedule when removing the race is blocked', async () => {
     writeRaces(['a', '2027-01-10', 'confirmed', '15:30'], ['b', '2027-01-17', 'confirmed', '15:30']);
     await importAll(db, dir, { write: true, ...EARLY });
@@ -171,6 +199,30 @@ describe('races that leave an edited or cancelled day', () => {
     expect(report.keptAdminEdits).toBeUndefined();
     expect(report.lostAdminEdits).toEqual([kept(EDITED)]);
     expect(formatReport(report)).toContain('admin edits lost');
+  });
+
+  it('reports the lost schedule when admin edits may be overwritten too', async () => {
+    writeRaces(['a', '2027-01-10', 'confirmed', '15:30']);
+    await importAll(db, dir, { write: true, ...EARLY });
+    await editByAdmin();
+    writeRaces(['a', '2027-01-17', 'confirmed', '15:30']);
+    for (const write of [false, true]) {
+      const report = await importAll(db, dir, { write, overwriteAdminEdits: true, ...EARLY });
+      expect(report.lostAdminEdits).toEqual([kept(EDITED)]);
+      expect(report.keptAdminEdits).toBeUndefined();
+    }
+  });
+
+  it('says nothing about schedules when missing rows stop the import', async () => {
+    writeRaces(['a', '2027-01-10', 'confirmed', '15:30'], ['b', '2027-01-17', 'confirmed', '15:30']);
+    await importAll(db, dir, { write: true, ...EARLY });
+    await editByAdmin();
+    writeRaces(['a', '2027-01-10', 'confirmed', '15:30']);
+    for (const write of [false, true]) {
+      const report = await importAll(db, dir, { write, ...EARLY });
+      expect(report.ok).toBe(false);
+      expect(report.keptAdminEdits).toBeUndefined();
+    }
   });
 
   it('holds a race of a cancelled day again on a new date and leaves the cancelled day alone', async () => {

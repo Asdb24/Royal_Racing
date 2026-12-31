@@ -191,6 +191,14 @@ export async function planSeasons(
   return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, movedRaceDays, affectedDayKeys, touchedDayKeys, nowIso, oldTimezoneBySlug };
 }
 
+/** A day that also loses a race to retirement is worked out once, after that race is deleted. */
+function departedDayIds(plan: SeasonPlan, existing: ExistingSeasons): Set<number> {
+  const retiringDayIds = new Set(
+    existing.races.filter((race) => plan.retiringRaceKeys?.has(`${race.seriesSlug}|${race.season}`)).map((race) => race.raceDayId),
+  );
+  return new Set([...plan.oldRaceDayIdsToCheck].filter((id) => !retiringDayIds.has(id)));
+}
+
 export async function writeSeasons(
   tx: Db,
   plan: SeasonPlan,
@@ -248,7 +256,7 @@ export async function writeSeasons(
       await tx.insert(races).values(vals).onConflictDoUpdate({ target: [races.seriesId, races.season], set: RACE_UPDATE_SET });
     }
   }
-  await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck, {
+  await reconcileDepartedRaceDays(tx, departedDayIds(plan, existing), {
     nowIso: plan.nowIso,
     oldTimezoneBySlug,
     overwriteAdminEdits,
