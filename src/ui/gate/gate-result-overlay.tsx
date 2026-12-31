@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
@@ -156,7 +156,8 @@ export function GateResultOverlay({
   const kind: ResultKind | null = networkError ? 'NETWORK_ERROR' : authError ? 'AUTH_ERROR' : outcome?.status ?? null;
   const isOpen = kind !== null;
 
-  useEffect(() => {
+  // Before the paint, so that a key pressed as soon as the result shows is never lost.
+  useLayoutEffect(() => {
     if (mode !== 'overlay' || !isOpen) return;
     const dialog = dialogRef.current;
     const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -175,12 +176,12 @@ export function GateResultOverlay({
     };
   }, [mode, isOpen]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode !== 'overlay' || !kind) return;
     headingRef.current?.focus();
   }, [kind, mode, networkError?.seq]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode !== 'overlay' || !kind) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
