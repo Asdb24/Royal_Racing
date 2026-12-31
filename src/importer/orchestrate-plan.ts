@@ -7,8 +7,10 @@ import { planJockeys } from './jockeys';
 import { loadAndValidateContext, type BaseContext } from './orchestrate-context';
 import type { PlannedImport } from './orchestrate-write';
 import { reportRaceDayEdits } from './race-day-admin-edits';
+import { isRaceDayLocked } from './race-day-lock';
 import { planRaceSeriesMeta } from './race-series';
 import { validateMovedRaceDays } from './season-move-guard';
+import type { ExistingDayInfo } from './season-read';
 import { planSeasons, type ExistingSeasons } from './seasons';
 import type { FileImportReport, LoadedImportData } from './types';
 import { planVenueEvents, readVenueEvents } from './venue-events';
@@ -67,6 +69,12 @@ function countNewRaceDays(
   return newKeys.size;
 }
 
+function isDayOver(day: ExistingDayInfo, ctx: BaseContext, nowIso: string): boolean {
+  const newTimezone = ctx.timezoneBySlug.get(day.venueSlug)!;
+  const oldTimezone = ctx.existingVenues?.timezoneBySlug.get(day.venueSlug) ?? newTimezone;
+  return isRaceDayLocked({ onDate: day.onDate, status: day.status, oldTimezone, newTimezone, nowIso });
+}
+
 async function planVenuesAndSeasons(
   db: Db,
   data: LoadedImportData,
@@ -88,20 +96,26 @@ async function planVenuesAndSeasons(
     : null;
   const moveIssues = await validateMovedRaceDays(db, seasonPlan?.movedRaceDays ?? [], { lock: opts.lockMovedDays });
   if (moveIssues.length > 0) throwImporterIssues(moveIssues);
+  const retiringRaceKeys = opts.retireMissing ? missingRaceKeys(seasonPlan) : new Set<string>();
   if (venuePlan && ctx.existingVenues) {
     const issues = await validateVenueTransitions(db, venuePlan, ctx.existingVenues, nowIso, {
       seasonFiles: data.seasonFiles,
       existingSeasons,
-      retiringRaceKeys: opts.retireMissing ? missingRaceKeys(seasonPlan) : new Set(),
+      retiringRaceKeys,
     });
     throwVenueTransitionIssues(issues);
   }
-  const retiredKeys = opts.retireMissing ? missingRaceKeys(seasonPlan) : new Set<string>();
-  const raceDayEdits =
-    existingSeasons && seasonPlan && !opts.overwriteAdminEdits
-      ? reportRaceDayEdits(data.seasonFiles, existingSeasons, seasonPlan.movedRaceDays, retiredKeys)
-      : { kept: [], lost: [] };
-  return { venuePlan, existingSeasons, seasonPlan, raceDayEdits };
+  const raceDayEdits = existingSeasons && seasonPlan
+    ? reportRaceDayEdits({
+        seasonFiles: data.seasonFiles,
+        existing: existingSeasons,
+        movedRaceDays: seasonPlan.movedRaceDays,
+        retiringRaceKeys,
+        isOver: (day) => isDayOver(day, ctx, nowIso),
+        overwriteAdminEdits: opts.overwriteAdminEdits,
+      })
+    : { kept: [], lost: [] };
+  return { venuePlan, existingSeasons, seasonPlan: seasonPlan && { ...seasonPlan, retiringRaceKeys }, raceDayEdits };
 }
 
 export async function planAllEntities(

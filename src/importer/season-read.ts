@@ -43,6 +43,8 @@ export interface ExistingSeries {
 export interface ExistingDayInfo {
   id: number;
   slug: string;
+  venueSlug: string;
+  onDate: string;
   status: RaceDayStatus;
   editedByAdminAt: Date | null;
 }
@@ -75,7 +77,7 @@ function indexExistingSeasons(
   const dayByKey = new Map<string, ExistingDayInfo>();
   const dayById = new Map<number, ExistingDayInfo>();
   for (const d of existingDays) {
-    const info: ExistingDayInfo = { id: d.id, slug: d.slug, status: d.status, editedByAdminAt: d.editedByAdminAt };
+    const info: ExistingDayInfo = { id: d.id, slug: d.slug, venueSlug: d.venueSlug, onDate: d.onDate, status: d.status, editedByAdminAt: d.editedByAdminAt };
     dayIdByKey.set(`${d.venueSlug}|${d.onDate}`, d.id);
     dayStatusByKey.set(`${d.venueSlug}|${d.onDate}`, d.status);
     dayByKey.set(`${d.venueSlug}|${d.onDate}`, info);

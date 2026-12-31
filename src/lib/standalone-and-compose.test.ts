@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   loadOptionalEnvFile,
   prepareStandaloneAssets,
+  resolveBindHost,
 } from '../../scripts/start-standalone.mjs';
 
 const ROOT = process.cwd();
@@ -106,6 +107,10 @@ describe('starting the standalone server', () => {
     expect(start({ PORT: '3999' })).toEqual(['0.0.0.0', '3999']);
     // An address is a choice somebody made, for example behind a proxy on the same machine.
     for (const address of ['127.0.0.1', '::1', 'localhost']) expect(start({ HOSTNAME: address })).toEqual([address, '3123']);
+  });
+
+  it.each([['[::1]', '::1'], ['fe80::1%eth0', '0.0.0.0'], ['  ', '0.0.0.0'], [undefined, '0.0.0.0']])('binds %s to %s', (given, bound) => {
+    expect(resolveBindHost(given)).toBe(bound);
   });
 
   it('gives the browser tests their own port and no payment keys, whatever .env says', () => {

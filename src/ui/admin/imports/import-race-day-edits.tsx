@@ -20,17 +20,17 @@ function RaceDayList({ id, heading, intro, slugs }: { id: string; heading: strin
 }
 
 /** Tells the admin what a season file does to race days whose schedule somebody set by hand. */
-export function ImportRaceDayEdits({ summary }: { summary: ImportPreviewResult['summary'] }) {
+export function ImportRaceDayEdits({ preview }: { preview: Pick<ImportPreviewResult, 'summary' | 'overwriteAdminEdits'> }) {
   const t = useTranslations('admin.import');
-  const kept = summary.keptRaceDays ?? [];
-  const lost = summary.lostRaceDays ?? [];
+  const kept = preview.summary.keptRaceDays ?? [];
+  const lost = preview.summary.lostRaceDays ?? [];
   return (
     <>
       {lost.length > 0 ? (
         <RaceDayList id="import-lost-days-heading" heading={t('lostRaceDaysHeading', { count: lost.length })} intro={t('lostRaceDaysIntro')} slugs={lost} />
       ) : null}
       {kept.length > 0 ? (
-        <RaceDayList id="import-kept-days-heading" heading={t('keptRaceDaysHeading', { count: kept.length })} intro={t('keptRaceDaysIntro')} slugs={kept} />
+        <RaceDayList id="import-kept-days-heading" heading={t('keptRaceDaysHeading', { count: kept.length })} intro={preview.overwriteAdminEdits ? t('keptOverRaceDaysIntro') : t('keptRaceDaysIntro')} slugs={kept} />
       ) : null}
     </>
   );

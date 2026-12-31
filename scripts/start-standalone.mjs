@@ -45,8 +45,10 @@ export function prepareStandaloneAssets(root = process.cwd()) {
 
 /** Docker and many shells set HOSTNAME to the machine's own name, so only an address is taken from it. */
 export function resolveBindHost(hostname) {
-  const value = hostname?.trim() ?? '';
-  return value === 'localhost' || isIP(value) !== 0 ? value : '0.0.0.0';
+  const value = (hostname?.trim() ?? '').replace(/^\[(.*)\]$/, '$1');
+  // Next.js cannot build page addresses from an IPv6 zone such as fe80::1%eth0.
+  const usable = value === 'localhost' || (isIP(value) !== 0 && !value.includes('%'));
+  return usable ? value : '0.0.0.0';
 }
 
 function resolveDefaultPort() {

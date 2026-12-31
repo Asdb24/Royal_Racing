@@ -49,6 +49,8 @@ export interface SeasonPlan {
   movedRaceDays: MovedRaceDayRef[];
   affectedDayKeys: Set<string>;
   touchedDayKeys: Set<string>;
+  /** `slug|season` of the races this run removes once everything else is written. */
+  retiringRaceKeys?: ReadonlySet<string>;
   nowIso?: string;
   oldTimezoneBySlug?: ReadonlyMap<string, string>;
 }
@@ -232,7 +234,8 @@ export async function writeSeasons(
 
   const lockedPastDayKeys = new Set([...dayKeysToUpsert].filter(isLockedKey));
   const existingRacesForAgg = changedTimezoneVenueSlugs.size > 0 ? (await readSeasons(tx)).races : existing.races;
-  const dayAgg = aggregateRaceDays(seasonFiles, existingRacesForAgg, venueBySlug, dayKeysToUpsert);
+  const stayingRaces = existingRacesForAgg.filter((race) => !plan.retiringRaceKeys?.has(`${race.seriesSlug}|${race.season}`));
+  const dayAgg = aggregateRaceDays(seasonFiles, stayingRaces, venueBySlug, dayKeysToUpsert);
   const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys, overwriteAdminEdits);
   await seedRaceDayStands(tx, dayKeysForStands, venueBySlug, raceDayIdByKey, standsByVenueId);
   const seriesIdBySlug = await upsertRaceSeries(tx, plan.seriesToUpsert, existing.seriesBySlug);

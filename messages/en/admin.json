@@ -1150,6 +1150,7 @@
       "moreRaceDaysCount": "...and {count, plural, one {# more race day} other {# more race days}}.",
       "keptRaceDaysHeading": "{count, plural, one {# race day keeps} other {# race days keep}} the schedule an admin set",
       "keptRaceDaysIntro": "This file does not change their date status or first race time. To use the file instead, tick \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again.",
+      "keptOverRaceDaysIntro": "These race days are finished, cancelled or already past, so no import changes them, even with overwriting allowed.",
       "lostRaceDaysHeading": "{count, plural, one {# race day loses} other {# race days lose}} the schedule an admin set",
       "lostRaceDaysIntro": "This file moves or removes every race on them, so they are deleted, or cancelled if something still refers to them. If the races move to a new date, set the schedule again there after the import.",
       "blockedHeading": "{count} rows cannot be retired",

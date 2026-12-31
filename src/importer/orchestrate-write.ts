@@ -102,7 +102,9 @@ async function writeSeasonsAndSyncStatuses(
     planned.existingVenues?.timezoneBySlug,
     planned.overwriteAdminEdits,
   );
-  await syncRaceDayDateStatuses(tx, [...new Set(data.seasonFiles.map((file) => file.season))]);
+  const retiring = planned.seasonPlan!.retiringRaceKeys;
+  const retiringRaceIds = planned.existingSeasons!.races.filter((race) => retiring?.has(`${race.seriesSlug}|${race.season}`)).map((race) => race.id);
+  await syncRaceDayDateStatuses(tx, [...new Set(data.seasonFiles.map((file) => file.season))], retiringRaceIds);
 }
 
 export async function writeAllEntities(

@@ -188,5 +188,13 @@ describe('race days whose schedule an admin set', () => {
     expect(html).toContain('2 race days lose the schedule an admin set');
     expect(html).toContain('nakayama-2029-01-08');
     expect(html).toContain('Commit import');
+    expect(html).toContain('To use the file instead');
+  });
+
+  it('does not suggest overwriting once it is allowed, because the days left are over', async () => {
+    const summary = { ...makePreview().summary, keptRaceDays: ['tokyo-2029-05-27'] };
+    const html = await renderEn(createElement(ImportPreviewPanel, { preview: makePreview({ summary, overwriteAdminEdits: true }), commitAction: () => {} }));
+    expect(html).toContain('no import changes them');
+    expect(html).not.toContain('To use the file instead');
   });
 });

@@ -1150,6 +1150,7 @@
       "moreRaceDaysCount": "...và còn {count} ngày đua khác.",
       "keptRaceDaysHeading": "{count} ngày đua giữ lịch do quản trị viên đặt",
       "keptRaceDaysIntro": "Tệp này không đổi trạng thái ngày và giờ đua đầu tiên của các ngày đó. Nếu muốn dùng số liệu trong tệp, hãy bật \"Cho phép ghi đè dòng mà quản trị viên đã sửa trên web\" ở Bước 1 rồi xem trước lại.",
+      "keptOverRaceDaysIntro": "Các ngày đua này đã kết thúc, đã huỷ hoặc đã qua, nên việc nhập tệp không thay đổi chúng, kể cả khi cho phép ghi đè.",
       "lostRaceDaysHeading": "{count} ngày đua mất lịch do quản trị viên đặt",
       "lostRaceDaysIntro": "Tệp này dời hoặc bỏ hết các giải của những ngày đó, nên ngày đua sẽ bị xoá, hoặc bị huỷ nếu còn dữ liệu khác nhắc tới. Nếu giải dời sang ngày mới, hãy đặt lại lịch ở ngày mới sau khi nhập.",
       "blockedHeading": "Không thể gỡ {count} dòng",

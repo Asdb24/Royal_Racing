@@ -8,7 +8,8 @@ import { enqueueRaceAlertFanout } from '@/modules/alerts';
  * `resolveRaceDayDateStatus`, applied to every day of the imported seasons.
  * Other seasons are left alone: an admin import has not locked their days.
  * A day whose schedule an admin set keeps it. An import that may replace such
- * edits has already done so for the days in its file.
+ * edits has already done so for the days in its file. Races that the same run
+ * is about to remove do not count.
  */
 interface MismatchedDayRow {
   id: number;
@@ -21,6 +22,7 @@ interface MismatchedDayRow {
 async function findMismatchedRaceDays(
   tx: Db,
   seasons: readonly number[],
+  retiringRaceIds: readonly number[],
 ): Promise<MismatchedDayRow[]> {
   return queryRows<MismatchedDayRow>(
     tx,
@@ -33,6 +35,7 @@ async function findMismatchedRaceDays(
           CASE WHEN bool_or(date_status = 'confirmed') THEN 'confirmed' ELSE 'tentative' END::date_status AS date_status
         FROM races
         WHERE race_day_id IN (SELECT race_day_id FROM races WHERE season = ANY(${sql.param([...seasons])}::int[]))
+          AND id <> ALL(${sql.param([...retiringRaceIds])}::int[])
         GROUP BY race_day_id
       ) expected ON expected.race_day_id = d.id
       WHERE d.date_status IS DISTINCT FROM expected.date_status
@@ -47,9 +50,10 @@ async function findMismatchedRaceDays(
 export async function syncRaceDayDateStatuses(
   tx: Db,
   seasons: readonly number[],
+  retiringRaceIds: readonly number[] = [],
 ): Promise<void> {
   if (seasons.length === 0) return;
-  const mismatched = await findMismatchedRaceDays(tx, seasons);
+  const mismatched = await findMismatchedRaceDays(tx, seasons, retiringRaceIds);
   if (mismatched.length === 0) return;
 
   const ids = mismatched.map((r) => Number(r.id));

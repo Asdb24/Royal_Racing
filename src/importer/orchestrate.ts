@@ -37,6 +37,7 @@ function validateImportFlags(opts: Omit<RunImportOptions, 'write'>): void {
 
 /** Adds what happens to rows an admin edited, so nobody has to find out later. */
 function withAdminEdits(report: ImportReport, planned: PlannedImport, keptRows: AdminEditConflict[] = []): ImportReport {
+  if (report.blocked && report.blocked.length > 0) return report;
   const kept = [...keptRows, ...planned.raceDayEdits.kept];
   const { lost } = planned.raceDayEdits;
   return {

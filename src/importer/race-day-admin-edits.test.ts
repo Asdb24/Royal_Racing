@@ -4,7 +4,7 @@ import path from 'node:path';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { outbox, raceDays, raceSeries, races } from '@/db/schema';
+import { outbox, raceAlerts, raceDays, raceSeries, races, users } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { formatReport } from './cli';
 import { importAll } from './plan';
@@ -34,7 +34,11 @@ function writeRaces(...rows: Array<[slug: string, date: string, status: 'confirm
   writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [RACES_HEADER, ...lines].join('\n') + '\n');
 }
 
+/** Alerts are only queued for days somebody follows, so a fan follows every edited day. */
 async function editByAdmin(slug = EDITED): Promise<void> {
+  await db.insert(users).values({ id: 'fan', name: 'Fan', email: 'fan@example.com', emailVerified: true, role: 'customer', locale: 'en' }).onConflictDoNothing();
+  await db.insert(raceAlerts).values({ userId: 'fan', raceDayId: (await findDay(slug))!.id });
+  await db.delete(outbox);
   await db.update(raceDays)
     .set({ dateStatus: 'tentative', firstRaceAt: ADMIN_TIME, timeEstimated: false, editedByAdminAt: new Date() })
     .where(eq(raceDays.slug, slug));
@@ -45,9 +49,15 @@ async function findDay(slug: string) {
   return day;
 }
 
-async function dateConfirmedJobs() {
-  const jobs = await db.select().from(outbox);
-  return jobs.filter((job) => (job.payload as { event?: string }).event === 'date_confirmed');
+async function raceIdOf(slug: string): Promise<number> {
+  const [row] = await db.select({ id: races.id }).from(races)
+    .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id)).where(eq(raceSeries.slug, slug));
+  return row!.id;
+}
+
+async function alertJobs(): Promise<unknown[]> {
+  const jobs = await db.select().from(outbox).where(eq(outbox.kind, 'dispatch_race_alerts'));
+  return jobs.map((job) => (job.payload as { event?: string }).event);
 }
 
 const kept = (key: string) => expect.objectContaining({ table: 'race_days', key });
@@ -61,7 +71,7 @@ describe('an ordinary import keeps the schedule an admin set', () => {
     expect(await findDay(EDITED)).toMatchObject({ dateStatus: 'tentative', firstRaceAt: ADMIN_TIME, timeEstimated: false });
     expect(report.keptAdminEdits).toEqual([kept(EDITED)]);
     expect(formatReport(report)).toContain('kept admin edits:');
-    expect(await dateConfirmedJobs()).toHaveLength(0);
+    expect(await alertJobs()).toEqual([]);
   });
 
   it('when a race on the day changes and another one leaves it', async () => {
@@ -73,7 +83,7 @@ describe('an ordinary import keeps the schedule an admin set', () => {
     const day = await findDay(EDITED);
     expect(day).toMatchObject({ dateStatus: 'tentative', firstRaceAt: ADMIN_TIME, timeEstimated: false });
     expect(day?.editedByAdminAt).toBeInstanceOf(Date);
-    expect(await dateConfirmedJobs()).toHaveLength(0);
+    expect(await alertJobs()).toEqual([]);
   });
 });
 
@@ -87,6 +97,7 @@ describe('an import that may overwrite admin edits', () => {
     expect(await findDay(EDITED)).toMatchObject({
       dateStatus: 'confirmed', firstRaceAt: fromFile!.firstRaceAt, timeEstimated: true, editedByAdminAt: null,
     });
+    expect(await alertJobs()).toEqual(['date_confirmed', 'time_changed']);
     expect(report.keptAdminEdits).toBeUndefined();
   });
 
@@ -107,6 +118,45 @@ describe('an import that may overwrite admin edits', () => {
     await importAll(db, dir, { write: true, overwriteAdminEdits: true, now: new Date('2027-02-01T00:00:00.000Z') });
     expect(await findDay(EDITED)).toMatchObject({ dateStatus: 'tentative', firstRaceAt: ADMIN_TIME, timeEstimated: false });
   });
+
+  it('says that a day that is over stays, and does not offer overwriting for it', async () => {
+    writeRaces(['a', '2027-01-10', 'confirmed', '15:30'], ['b', '2027-03-07', 'confirmed', '15:30']);
+    await importAll(db, dir, { write: true, ...EARLY });
+    await editByAdmin();
+    await editByAdmin('nakayama-2027-03-07');
+    const later = { write: false, now: new Date('2027-02-01T00:00:00.000Z') };
+    expect((await importAll(db, dir, later)).keptAdminEdits).toEqual([kept('nakayama-2027-03-07')]);
+    expect((await importAll(db, dir, { ...later, overwriteAdminEdits: true })).keptAdminEdits).toEqual([kept(EDITED)]);
+  });
+});
+
+describe('an import that removes races and may overwrite admin edits', () => {
+  it('works out the day once, without the race it removes', async () => {
+    writeRaces(['a', '2027-01-10', 'tentative', '15:30'], ['b', '2027-01-10', 'confirmed', '09:00']);
+    await importAll(db, dir, { write: true, ...EARLY });
+    await db.update(races).set({ grade: 'G1' }).where(eq(races.id, (await raceIdOf('a'))));
+    await editByAdmin();
+    const before = await findDay(EDITED);
+    writeRaces(['a', '2027-01-10', 'tentative', '15:30']);
+    const report = await importAll(db, dir, { write: true, retireMissing: true, maxRetire: 5, overwriteAdminEdits: true, ...EARLY });
+    expect(report.blocked).toBeUndefined();
+    const day = await findDay(EDITED);
+    expect(day).toMatchObject({ dateStatus: 'tentative', timeEstimated: true, editedByAdminAt: null, version: before!.version + 1 });
+    expect(await alertJobs()).toEqual(['time_changed']);
+  });
+
+  it('does not report a lost schedule when removing the race is blocked', async () => {
+    writeRaces(['a', '2027-01-10', 'confirmed', '15:30'], ['b', '2027-01-17', 'confirmed', '15:30']);
+    await importAll(db, dir, { write: true, ...EARLY });
+    await editByAdmin();
+    writeRaces(['b', '2027-01-17', 'confirmed', '15:30']);
+    for (const write of [false, true]) {
+      const report = await importAll(db, dir, { write, retireMissing: true, maxRetire: 0, ...EARLY });
+      expect(report.blocked?.length).toBeGreaterThan(0);
+      expect(report.lostAdminEdits).toBeUndefined();
+    }
+    expect(await findDay(EDITED)).toMatchObject({ firstRaceAt: ADMIN_TIME });
+  });
 });
 
 describe('races that leave an edited or cancelled day', () => {
@@ -116,7 +166,8 @@ describe('races that leave an edited or cancelled day', () => {
     await editByAdmin();
     writeRaces(['a', '2027-01-17', 'confirmed', '15:30']);
     const report = await importAll(db, dir, { write: true, ...EARLY });
-    expect(await findDay(EDITED)).toBeUndefined();
+    // Somebody follows the day, so it is cancelled instead of deleted.
+    expect(await findDay(EDITED)).toMatchObject({ status: 'cancelled' });
     expect(report.keptAdminEdits).toBeUndefined();
     expect(report.lostAdminEdits).toEqual([kept(EDITED)]);
     expect(formatReport(report)).toContain('admin edits lost');

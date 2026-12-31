@@ -102,7 +102,7 @@ export function ImportPreviewPanel({
       ) : null}
 
       <ImportErrorList preview={preview} />
-      <ImportRaceDayEdits summary={preview.summary} />
+      <ImportRaceDayEdits preview={preview} />
 
       {preview.sampleRows.length > 0 ? (
         <CollapsiblePanel title={t('sampleRowsTitle', { count: preview.sampleRows.length })}>
