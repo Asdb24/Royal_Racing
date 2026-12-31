@@ -1,6 +1,5 @@
 {
   "raceDay": {
-    "metaTitle": "Race day | Royal Racing",
     "metaDescription": "Race schedule, post times, stands, and demo reference prices for this race day.",
     "backToSeason": "Back to season",
     "countries": {
@@ -43,11 +42,9 @@
     "colPostTime": "Post time",
     "standsHeading": "Stands and prices",
     "standPickerHint": "Select a stand or track block to compare views.",
-    "standsListAria": "Choose a stand",
     "standSelected": "Selected",
     "standPreviewing": "Viewing",
     "firstRace": "First race",
-    "estimatedTime": "Estimated time",
     "localTime": "Course time",
     "viewerTime": "New York time",
     "postTimeTba": "Time TBA",

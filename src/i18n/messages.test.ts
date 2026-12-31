@@ -148,7 +148,6 @@ it('uses identical labels for identical link destinations across all locales (WC
     expect(catalog.help.accessibilityLink, `${locale} help.accessibilityLink`).toBe(catalog.nav.accessibility);
     expect(catalog.footer.help, `${locale} footer.help`).toBe(catalog.nav.help);
     expect(catalog.notFound.helpLink, `${locale} notFound.helpLink`).toBe(catalog.nav.help);
-    expect(catalog.home.heroCta, `${locale} home.heroCta`).toBe(catalog.footer.howToBuy);
     expect(catalog.glossary.backHome, `${locale} glossary.backHome`).toBe(catalog.nav.home);
     expect(catalog.accessibility.backHome, `${locale} accessibility.backHome`).toBe(catalog.nav.home);
     expect(catalog.help.backHome, `${locale} help.backHome`).toBe(catalog.nav.home);

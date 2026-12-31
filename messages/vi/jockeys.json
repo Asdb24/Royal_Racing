@@ -21,7 +21,6 @@
       "US": "Mỹ",
       "JP": "Nhật Bản"
     },
-    "countryLabel": "Quốc gia",
     "bioHeading": "Tiểu sử ngắn",
     "horsesHeading": "Ngựa gắn liền",
     "mountsCount": "{count} ngựa đã ghi nhận",
@@ -30,9 +29,7 @@
     "silkListNote": "Mỗi nài mặc áo nài minh hoạ của chú ngựa nổi tiếng nhất từng cưỡi trong danh mục này.",
     "silkCaptionWithMount": "Áo nài minh hoạ ({horse})",
     "silkCaptionNone": "Chưa có áo nài minh hoạ",
-    "sourceLabel": "Nguồn nài ngựa",
     "emptyTitle": "Không có nài ngựa phù hợp",
-    "emptyBody": "Không tìm thấy nài ngựa theo bộ lọc hiện tại. Xoá bộ lọc để xem lại toàn bộ.",
-    "notFoundTitle": "Không tìm thấy nài ngựa"
+    "emptyBody": "Không tìm thấy nài ngựa theo bộ lọc hiện tại. Xoá bộ lọc để xem lại toàn bộ."
   }
 }

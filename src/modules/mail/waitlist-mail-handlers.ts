@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, stands, users, venues, waitlistEntries } from '@/db/schema';
+import { isDemoMode } from '@/env';
 import { standDisplayName } from '@/lib/stand-names';
 import { getLimits, getPhase7Limits } from '@/modules/booking';
 import { formatInvoiceMoney, type Locale } from '@/modules/invoicing';
@@ -66,7 +67,9 @@ export async function handleAdvanceWaitlist(
     return;
   }
   // Demo visitors must never lock seats of a live sale, so a job that does not say otherwise serves real visitors.
-  await advanceWaitlistForStand(deps.db, raceDayId, standId, { isDemo: payload.isDemo === true });
+  const isDemo = payload.isDemo === true;
+  if (isDemo && !isDemoMode()) return;
+  await advanceWaitlistForStand(deps.db, raceDayId, standId, { isDemo });
 }
 
 export async function handleWaitlistOfferMail(

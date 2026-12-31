@@ -169,6 +169,34 @@ describe('item 5: projecting into an existing target race day with estimated tim
   });
 });
 
+describe('projecting into a target race day an admin edited', () => {
+  it('keeps the schedule an admin set on the target day, even with an estimated time', async () => {
+    writeFixtureFile(dir, 'venues.csv', [
+      VENUES_HEADER,
+      'churchill-downs,Churchill Downs,,US,Kentucky,America/Kentucky/Louisville,38.20294,-85.77003,dirt;turf,left,gallop,US,active,1609,https://www.kentuckyderby.com',
+    ].join('\n') + '\n');
+    const derby = (season: number, date: string) => writeFixtureFile(dir, `seasons/${season}/us-graded.csv`, [
+      RACES_HEADER,
+      `kentucky-derby,Kentucky Derby,,churchill-downs,${date},confirmed,G1,,dirt,2012,false,18:57,https://example.com/d`,
+      ...(season === 2027 ? [`early-stake,Early Stake,,churchill-downs,${date},tentative,G2,,turf,1800,false,09:30,https://example.com/e`] : []),
+    ].join('\n') + '\n');
+    derby(2027, '2027-05-01');
+    derby(2028, '2028-05-06');
+    writeFixtureFile(dir, 'race-series.csv', 'slug,featured_rank,date_rule,anchor_slug,source_url\nkentucky-derby,1,first-sat-may,,https://www.kentuckyderby.com\n');
+    await importAll(db, dir, { write: true });
+    const schedule = { firstRaceAt: new Date('2028-05-06T14:30:00.000Z'), timeEstimated: true, dateStatus: 'tentative' as const };
+    await db.update(raceDays).set({ ...schedule, editedByAdminAt: new Date() }).where(eq(raceDays.slug, 'churchill-downs-2028-05-06'));
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const result = await projectSeason(db, 2027, 2028);
+    warnSpy.mockRestore();
+    const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, 'churchill-downs-2028-05-06'));
+    expect(day).toMatchObject(schedule);
+    expect(result.warnings[0]).toContain('churchill-downs-2028-05-06');
+    expect(result.warnings[0]).toContain('set by an admin');
+    expect(result.warnings[0]).not.toContain('confirmed');
+  });
+});
+
 describe('item 5: projecting into an existing target race day with confirmed time', () => {
 
   it('keeps admin-confirmed firstRaceAt (timeEstimated=false) and warns when projected race is earlier', async () => {

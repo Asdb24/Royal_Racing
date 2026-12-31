@@ -3,11 +3,14 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { Db } from '@/db/client';
 import { packages, raceDays } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import type { Viewer } from '@/modules/identity';
 import { createOnSalePackage, seedPackageWorld, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { changePackageStatusAction, createPackageAction, setPackageDaysAction, updatePackageAction } from '@/app/[locale]/admin/_actions/package-actions';
 import { updateRaceDayScheduleAction } from '@/app/[locale]/admin/_actions/race-day-schedule-action';
 import { INITIAL_ADMIN_ACTION_STATE as init, type AdminActionState } from '@/app/[locale]/admin/_actions/types';
+
+enableDemoModeForTest();
 
 let db: Db;
 let fx: PackageTestWorld;
@@ -63,4 +66,15 @@ it('lets the demo admin make, fill and close a demo bundle', async () => {
   expect((await changePackageStatusAction(init, form({ ...(await target()), from: 'draft', to: 'on_sale' }))).status).toBe('success');
   expect((await changePackageStatusAction(init, form({ ...(await target()), from: 'on_sale', to: 'closed' }))).status).toBe('success');
   expect(await read()).toMatchObject({ nameEn: 'Demo two days', status: 'closed' });
+});
+
+it('rejects demo- prefixed slug from a real admin on pkg-slug', async () => {
+  viewer = fx.admin;
+  const names = { nameEn: 'Real', nameJa: '公式', nameVi: 'Gói thật' };
+  const res = await createPackageAction(
+    init,
+    form({ slug: 'demo-reserved-name', venueId: fx.venueId, discountPercent: 10, ...names }),
+  );
+  expect(res.status).toBe('error');
+  expect(res.fieldErrors['pkg-slug']).toBe('errors.RESERVED_DEMO_SLUG');
 });

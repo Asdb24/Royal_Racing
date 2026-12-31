@@ -12,6 +12,7 @@ import { requireActor } from '@/modules/access';
 import { getAdminRaceDay } from '@/modules/admin';
 import { getAdminLotteryDetail } from '@/modules/ballot';
 import { getPhase7Limits } from '@/modules/booking';
+import { hasRealRaceDayActivity } from '@/modules/demo';
 import { getViewer } from '@/modules/identity';
 import { buttonClasses } from '@/ui/button';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
@@ -72,10 +73,9 @@ export default async function AdminRaceDayDetailPage({
   }
 
   const day = result.value;
-  const cancelDemoBlocked =
-    isDemoAdminViewer(viewer) &&
-    day.status !== 'finished' &&
-    (await isRaceDayLockedForDemo(day.id));
+  const [demoLocked, gateDemoLocked] = isDemoAdminViewer(viewer)
+    ? await Promise.all([isRaceDayLockedForDemo(day.id), hasRealRaceDayActivity(db(), day.id)])
+    : [false, false];
   const [t, tStatus, lotteryRes, phase7Limits] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.raceDayDetail' }),
     getTranslations({ locale, namespace: 'admin.status' }),
@@ -163,7 +163,7 @@ export default async function AdminRaceDayDetailPage({
         )}
       </section>
 
-      <RaceDayStatusPanel day={day} cancelDemoBlocked={cancelDemoBlocked} />
+      <RaceDayStatusPanel day={day} cancelDemoBlocked={demoLocked && day.status !== 'finished'} />
       <RaceDaySchedulePanel
         day={day}
         soldTicketCount={day.stands.reduce((sum, s) => sum + s.soldCount, 0)}
@@ -179,9 +179,9 @@ export default async function AdminRaceDayDetailPage({
         now={now}
         locale={locale}
       />
-      <RaceDayGatePanel day={day} />
+      <RaceDayGatePanel day={day} demoBlocked={gateDemoLocked} />
       <AdminRaceDayWaitlistPanel stands={day.stands} offerMinutes={phase7Limits.waitlistOfferMinutes} locale={locale} />
-      <StandPricesForm day={day} />
+      <StandPricesForm day={day} demoBlocked={demoLocked} />
     </div>
   );
 }

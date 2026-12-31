@@ -8,9 +8,7 @@
       "errorSummaryTitle": "次の項目を確認してください：",
       "requiredHint": "特に記載がない限り、すべて必須項目です。",
       "working": "処理中...",
-      "signOut": "ログアウト",
-      "backToSignIn": "ログインへ戻る",
-      "backHome": "トップ"
+      "backToSignIn": "ログインへ戻る"
     },
     "errors": {
       "nameRequired": "お名前を入力してください。",
@@ -26,7 +24,6 @@
       "rateLimited": "試行回数が多すぎます。{seconds}秒待ってからもう一度お試しください。",
       "invalidCurrentPassword": "現在のパスワードが正しくありません。ご確認のうえ、もう一度お試しください。",
       "invalidToken": "このリンクは有効期限が切れているか、すでに使用済みです。新しいリンクをリクエストしてください。",
-      "sessionExpired": "セッションが切れました。元のページへ戻るには、もう一度ログインしてください。",
       "deleteConfirmRequired": "削除の確認チェックボックスにチェックを入れてください。",
       "genericError": "エラーが発生しました。少し待ってからもう一度お試しください。"
     },

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { Db } from '@/db/client';
 import { isDemoMode } from '@/env';
+import { readBodyWithLimit } from '@/lib/read-body';
 import { isDemoResetInProgress } from '@/modules/demo';
 import type { Viewer } from '@/modules/identity';
 import { createResaleListing, listPublicResaleListings } from '@/modules/resale';
@@ -50,9 +51,13 @@ export async function handleCreateResaleResponse(
   if (isDemoMode() && deps.viewer.isDemo && (await isDemoResetInProgress(deps.db))) {
     return jsonError('DEMO_RESET_IN_PROGRESS', 503);
   }
+  const rawText = await readBodyWithLimit(request, 16_384);
+  if (rawText === null) {
+    return jsonError('PAYLOAD_TOO_LARGE', 413);
+  }
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    rawBody = JSON.parse(rawText);
   } catch {
     return jsonError('INVALID_INPUT', 400);
   }

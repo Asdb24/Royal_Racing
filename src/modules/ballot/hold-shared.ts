@@ -6,6 +6,7 @@ import {
   type PendingOrderContext,
 } from '@/modules/booking';
 import {
+  lockHeldClaimsInOrder,
   lockOpenPaymentsForOrder,
   lockPendingOrder,
   lockPendingResaleForRelease,
@@ -42,9 +43,7 @@ export async function lockBallotHoldContext(
   // Canonical lock order: race_days (1) -> lotteries (3) -> users (5) -> orders (6) -> payments (7) -> seats (9) -> seat_claims (10) -> tickets (11) -> resale_listings (13)
   const openPayments = pending ? await lockOpenPaymentsForOrder(tdb, pending.id) : [];
   const lockedSeats = await lockSeatsInOrder(tdb, [...(pending?.seatIds ?? []), ...seatIdsToLock]);
-  if (pending && pending.context.resaleListingId !== null) {
-    await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${pending.id} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
-  }
+  if (pending) await lockHeldClaimsInOrder(tdb, pending.id);
   const lockedResale = await lockPendingResaleForRelease(tdb, pending);
   return { lockedDays, lockedDay, lottery, user, pending, openPayments, lockedSeats, lockedResale };
 }

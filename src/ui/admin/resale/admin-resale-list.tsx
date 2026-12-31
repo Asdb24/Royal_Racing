@@ -27,7 +27,7 @@ function BreakableEmail({ email }: { email: string }) {
 }
 
 const GRID_COLS =
-  'min-[1200px]:grid min-[1200px]:grid-cols-[7.5rem_minmax(0,1fr)_minmax(0,1.25fr)_7.5rem_minmax(0,0.9fr)_minmax(0,1fr)_8.5rem] min-[1200px]:gap-4';
+  'min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1.25fr)_minmax(0,0.95fr)_minmax(0,1.1fr)_minmax(0,1.15fr)] min-[1200px]:gap-4';
 
 export function AdminResaleList({ items }: { items: readonly AdminResaleListing[] }) {
   const locale = useLocale() as Locale;
@@ -54,7 +54,6 @@ export function AdminResaleList({ items }: { items: readonly AdminResaleListing[
         <span>{t('table.seller')}</span>
         <span>{t('table.buyer')}</span>
         <span>{t('table.prices')}</span>
-        <span>{t('table.dates')}</span>
         <span>{t('table.action')}</span>
       </div>
       <ul className="list-none p-0">
@@ -89,7 +88,7 @@ export function AdminResaleList({ items }: { items: readonly AdminResaleListing[
                   <span className="font-medium text-ink min-[1200px]:sr-only">{t('table.seller')}: </span>
                   <Link
                     href={`/admin/orders/${encodeURIComponent(item.sellerOrderCode)}`}
-                    className="inline-flex min-h-[44px] items-center font-medium text-ink underline hover:text-turf"
+                    className="inline-flex min-h-[44px] items-center break-words font-medium text-ink underline hover:text-turf"
                   >
                     {item.sellerOrderCode}
                   </Link>
@@ -105,7 +104,7 @@ export function AdminResaleList({ items }: { items: readonly AdminResaleListing[
                   {item.buyerOrderCode ? (
                     <Link
                       href={`/admin/orders/${encodeURIComponent(item.buyerOrderCode)}`}
-                      className="inline-flex min-h-[44px] items-center font-medium text-ink underline hover:text-turf"
+                      className="inline-flex min-h-[44px] items-center break-words font-medium text-ink underline hover:text-turf"
                     >
                       {item.buyerOrderCode}
                     </Link>
@@ -125,7 +124,25 @@ export function AdminResaleList({ items }: { items: readonly AdminResaleListing[
                 </p>
               </div>
 
-              <div className="min-w-0 space-y-1 text-sm text-muted tabular-nums">
+              <div className="min-w-0">
+                {canCancel ? (
+                  item.demoProtected ? (
+                    <p className="break-words text-sm text-muted">{t('demoRealProtected')}</p>
+                  ) : (
+                    <Link
+                      href={`/admin/resale/${item.id}/cancel`}
+                      aria-label={`${t('cancelLink')} #${item.id}`}
+                      className={`${buttonClasses('quiet')} w-full min-[1200px]:w-auto min-[1200px]:px-3`}
+                    >
+                      {t('cancelLink')}
+                    </Link>
+                  )
+                ) : (
+                  <span className="text-sm text-muted">{tShared('emptyDash')}</span>
+                )}
+              </div>
+
+              <div className="flex min-w-0 flex-wrap gap-x-6 gap-y-1 text-sm text-muted tabular-nums min-[1200px]:col-span-full">
                 <p>
                   {t('listedAtLabel')}: {formatOperationalDateTime(item.listedAt, locale)}
                 </p>
@@ -143,24 +160,6 @@ export function AdminResaleList({ items }: { items: readonly AdminResaleListing[
                     {t('resolvedAtLabel')}: {formatOperationalDateTime(item.resolvedAt, locale)}
                   </p>
                 ) : null}
-              </div>
-
-              <div className="min-w-0">
-                {canCancel ? (
-                  item.demoProtected ? (
-                    <p className="text-sm text-muted">{t('demoRealProtected')}</p>
-                  ) : (
-                    <Link
-                      href={`/admin/resale/${item.id}/cancel`}
-                      className={`${buttonClasses('quiet')} w-full min-[1200px]:w-auto`}
-                    >
-                      {t('cancelLink')}
-                      <span className="sr-only"> #{item.id}</span>
-                    </Link>
-                  )
-                ) : (
-                  <span className="text-sm text-muted">{tShared('emptyDash')}</span>
-                )}
               </div>
             </li>
           );

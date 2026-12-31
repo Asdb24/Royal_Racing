@@ -66,7 +66,7 @@ export type HoldActionResult =
 
 export type ExtendActionResult =
   | { ok: true; order: SerializedHeldOrder; serverTime: string }
-  | { ok: false; error: 'UNAUTHENTICATED' | 'NOT_FOUND' | 'EXPIRED' | 'NO_EXTENSIONS_LEFT' | 'INVALID_INPUT' };
+  | { ok: false; error: 'UNAUTHENTICATED' | 'NOT_FOUND' | 'EXPIRED' | 'NO_EXTENSIONS_LEFT' | 'BALLOT_ACTIVE' | 'INVALID_INPUT' };
 
 export type ReleaseActionResult =
   | { ok: true; serverTime: string }

@@ -67,6 +67,10 @@ const PRIVATE_SECTIONS = [
   '/demo',
 ] as const;
 
+const NO_STORE_SECTIONS = [...PRIVATE_SECTIONS, '/resale', '/packages'] as const;
+const NOINDEX_SECTIONS = [...PRIVATE_SECTIONS, '/ballot'] as const;
+const NOINDEX_SUBPATH_SECTIONS = ['/resale', '/packages'] as const;
+
 function decodeNormalizedPath(pathname: string): string {
   try {
     return normalizePath(decodeURIComponent(pathname));
@@ -79,6 +83,19 @@ function isInSection(normalizedPath: string | undefined, section: string): boole
   if (!normalizedPath) return false;
   const decoded = decodeNormalizedPath(normalizedPath);
   return decoded === section || decoded.startsWith(`${section}/`);
+}
+
+function isInSubpath(normalizedPath: string | undefined, section: string): boolean {
+  if (!normalizedPath) return false;
+  const decoded = decodeNormalizedPath(normalizedPath);
+  return decoded.startsWith(`${section}/`);
+}
+
+function isBallotProofPath(normalizedPath: string | undefined): boolean {
+  if (!normalizedPath) return false;
+  const once = decodeNormalizedPath(normalizedPath);
+  const twice = decodeNormalizedPath(once);
+  return /^\/ballot\/[^/]+\/proof\/?$/.test(once) && /^\/ballot\/[^/]+\/proof\/?$/.test(twice);
 }
 
 function applySecurityHeaders(
@@ -99,8 +116,16 @@ function applySecurityHeaders(
   if (requestId) {
     response.headers.set('x-request-id', requestId);
   }
-  if (PRIVATE_SECTIONS.some((section) => isInSection(normalizedPath, section))) {
+  const shouldNoIndex =
+    NOINDEX_SECTIONS.some((section) => isInSection(normalizedPath, section)) ||
+    NOINDEX_SUBPATH_SECTIONS.some((section) => isInSubpath(normalizedPath, section));
+  const shouldNoStore =
+    NO_STORE_SECTIONS.some((section) => isInSection(normalizedPath, section)) ||
+    (isInSection(normalizedPath, '/ballot') && !isBallotProofPath(normalizedPath));
+  if (shouldNoIndex) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  if (shouldNoStore) {
     response.headers.set('Cache-Control', 'private, no-store, must-revalidate');
   }
   if (

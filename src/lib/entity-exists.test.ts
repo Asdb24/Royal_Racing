@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 const { limitMock } = vi.hoisted(() => ({ limitMock: vi.fn<() => Promise<unknown[]>>() }));
 
@@ -7,6 +7,8 @@ vi.mock('@/db/client', () => ({
 }));
 
 const FOUND = [{ ok: 1 }];
+
+let logLine: MockInstance<typeof process.stdout.write>;
 
 async function load() {
   vi.resetModules();
@@ -21,7 +23,7 @@ async function load() {
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2027-01-01T00:00:00Z') });
   vi.stubEnv('DATABASE_URL', 'postgres://unused');
-  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  logLine = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
   limitMock.mockReset();
   limitMock.mockResolvedValue(FOUND);
 });
@@ -89,6 +91,47 @@ describe('entityExistsForPath', () => {
     limitMock.mockResolvedValue([]);
     await vi.advanceTimersByTimeAsync(5_001);
     expect(await entityExistsForPath('/jockeys/nobody')).toBe(false);
+  });
+});
+
+describe('entityExistsForPath monotonic clock (C-6)', () => {
+  it('keeps cache TTLs and failure pause immune to forward and backward wall-clock jumps', async () => {
+    const { entityExistsForPath, cache } = await load();
+    expect(await entityExistsForPath('/venues/tokyo')).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + 3_600_000);
+    expect(await entityExistsForPath('/venues/tokyo')).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(1);
+
+    limitMock.mockRejectedValueOnce(new Error('db down'));
+    expect(await entityExistsForPath('/venues/kyoto')).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(2);
+
+    vi.setSystemTime(Date.now() + 3_600_000);
+    expect(await entityExistsForPath('/venues/hanshin')).toBe(true);
+    expect(limitMock).toHaveBeenCalledTimes(2);
+
+    vi.setSystemTime(Date.now() - 7_200_000);
+    await vi.advanceTimersByTimeAsync(5_001);
+    limitMock.mockResolvedValue([]);
+    expect(await entityExistsForPath('/venues/hanshin')).toBe(false);
+    expect(limitMock).toHaveBeenCalledTimes(3);
+
+    vi.setSystemTime(Date.now() + 3_600_000);
+    expect(cache.readEntityExists('venues/hanshin')).toBe(false);
+  });
+});
+
+describe('entityExistsForPath when the database fails', () => {
+  it('lets the page through and logs one line without the password', async () => {
+    const { entityExistsForPath } = await load();
+    limitMock.mockRejectedValueOnce(new Error('cannot reach postgres://royal:hunter2-secret@db:5432/royal'));
+    expect(await entityExistsForPath('/venues/kyoto')).toBe(true);
+    expect(logLine).toHaveBeenCalledOnce();
+    const line = String(logLine.mock.calls[0]![0]);
+    expect(JSON.parse(line)).toMatchObject({ level: 'warn', event: 'entity_exists.fail_open', page: 'venues/kyoto' });
+    expect(line).not.toContain('hunter2-secret');
   });
 });
 

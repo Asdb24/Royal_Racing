@@ -40,8 +40,12 @@ function replayText(field: HTMLInputElement | HTMLTextAreaElement): (() => void)
   };
 }
 
+function isDisabled(control: Control): boolean {
+  return control.disabled || Boolean(control.matches?.(':disabled'));
+}
+
 function replayFor(control: Control): (() => void) | null {
-  if (control.disabled) return null;
+  if (isDisabled(control)) return null;
   if (control instanceof HTMLSelectElement) return replaySelect(control);
   if (control instanceof HTMLTextAreaElement) return replayText(control);
   if (control.type === 'hidden' || control.type === 'file') return null;
@@ -55,6 +59,8 @@ export function captureEarlyInput(scope: ParentNode): () => void {
     return replay ? [{ control, replay }] : [];
   });
   return () => {
-    for (const { control, replay } of replays) if (control.isConnected) replay();
+    for (const { control, replay } of replays) {
+      if (control.isConnected && !isDisabled(control)) replay();
+    }
   };
 }

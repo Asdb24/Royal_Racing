@@ -11,7 +11,7 @@ import { ImporterValidationError } from './errors';
 import { formatImporterIssueVi, formatRetireBlockVi } from './format-vi';
 import { importAll, type ImportReport } from './plan';
 import { notifyCacheRevalidation, selectChangedImportFiles, type RevalidationResult } from './revalidate';
-import type { FileImportReport } from './types';
+import type { AdminEditConflict, FileImportReport } from './types';
 
 type RevalidateOpts = Parameters<typeof notifyCacheRevalidation>[1];
 
@@ -47,7 +47,24 @@ export async function revalidateAfterProject(
   return reval;
 }
 
-function formatReport(report: ImportReport): string {
+function formatAdminEditLines(heading: string, edits: readonly AdminEditConflict[] = []): string[] {
+  if (edits.length === 0) return [];
+  return [heading, ...edits.map((c) => `  - ${c.file}${c.line ? ` line ${c.line}` : ''} [${c.key}] (${c.table})`)];
+}
+
+function formatKeptExistingLines(report: ImportReport): string[] {
+  const lines: string[] = [];
+  const withMissing = report.files.filter((f) => f.missing.length > 0);
+  if (withMissing.length > 0) {
+    lines.push('kept existing rows not in CSV:');
+    for (const f of withMissing) {
+      lines.push(`  - ${f.file}: ${f.missing.join(', ')}`);
+    }
+  }
+  return lines;
+}
+
+export function formatReport(report: ImportReport): string {
   if (report.files.length === 0) {
     return 'No CSV files found to import.';
   }
@@ -62,7 +79,14 @@ function formatReport(report: ImportReport): string {
         : '';
     return `${f.file}: added=${f.added} changed=${f.changed}${missingText}${retiredText}`;
   });
-  if (report.adminConflicts && report.adminConflicts.length > 0) {
+  lines.push(
+    ...formatAdminEditLines('kept admin edits:', report.keptAdminEdits),
+    ...formatAdminEditLines('admin edits lost because every race of the day moved away:', report.lostAdminEdits),
+  );
+  if (report.keptExisting) {
+    lines.push(...formatKeptExistingLines(report));
+    lines.push(`status: ${report.ok ? 'OK' : 'FAILED'}`);
+  } else if (report.adminConflicts && report.adminConflicts.length > 0) {
     lines.push('admin edit conflicts:');
     for (const c of report.adminConflicts) {
       lines.push(`  - ${c.file}${c.line ? ` line ${c.line}` : ''} [${c.key}] (${c.table}) was edited by admin`);
@@ -134,12 +158,37 @@ export function parseMaxRetireArg(args: readonly string[]): number | undefined {
   return value;
 }
 
+export interface ParsedImportCliFlags {
+  dir: string;
+  allowMissing: boolean;
+  retireMissing: boolean;
+  overwriteAdminEdits: boolean;
+  keepExisting: boolean;
+  maxRetire: number | undefined;
+}
+
+export function parseImportCliFlags(args: readonly string[]): ParsedImportCliFlags {
+  const dir = parseDirArg(args);
+  const allowMissing = args.includes('--allow-missing');
+  const retireMissing = args.includes('--retire-missing');
+  const overwriteAdminEdits = args.includes('--overwrite-admin-edits');
+  const keepExisting = args.includes('--keep-existing');
+  const maxRetire = parseMaxRetireArg(args);
+  if (allowMissing && retireMissing) {
+    throw new Error('Cannot combine --allow-missing and --retire-missing');
+  }
+  if (keepExisting && (allowMissing || retireMissing || overwriteAdminEdits)) {
+    throw new Error('Cannot combine --keep-existing with --allow-missing, --retire-missing, or --overwrite-admin-edits');
+  }
+  return { dir, allowMissing, retireMissing, overwriteAdminEdits, keepExisting, maxRetire };
+}
+
 async function runCli(): Promise<void> {
   const args = process.argv.slice(2);
   const command = args[0];
   if (command !== 'check' && command !== 'import' && command !== 'project') {
     throw new Error(
-      'Usage: cli.ts <check|import> [--dir <path>] [--allow-missing | --retire-missing [--max-retire <n>]] | project <toYear> [--from <fromYear>]',
+      'Usage: cli.ts <check|import> [--dir <path>] [--keep-existing | --allow-missing | --retire-missing [--max-retire <n>]] [--overwrite-admin-edits] | project <toYear> [--from <fromYear>]',
     );
   }
 
@@ -156,17 +205,10 @@ async function runCli(): Promise<void> {
       return;
     }
 
-    const dir = parseDirArg(args.slice(1));
-    const allowMissing = args.includes('--allow-missing');
-    const retireMissing = args.includes('--retire-missing');
-    const overwriteAdminEdits = args.includes('--overwrite-admin-edits');
-    const maxRetire = parseMaxRetireArg(args.slice(1));
-    if (allowMissing && retireMissing) {
-      throw new Error('Cannot combine --allow-missing and --retire-missing');
-    }
+    const flags = parseImportCliFlags(args.slice(1));
     const write = command === 'import';
 
-    const report = await importAll(database, dir, { write, allowMissing, retireMissing, maxRetire, overwriteAdminEdits });
+    const report = await importAll(database, flags.dir, { write, ...flags });
     console.log(formatReport(report));
     if (!report.ok) {
       process.exitCode = 1;

@@ -67,7 +67,11 @@ function toListing(r: AdminResaleRow, actorIsDemo: boolean): AdminResaleListing 
     standCode: r.stand_code,
     seatLabel: r.stand_kind === 'reserved' ? `${r.seat_row}${Number(r.seat_number)}` : null,
     sellerOrderCode: r.seller_order_code,
-    sellerEmail: maskEmailForDemoAdmin(r.seller_email, Boolean(r.seller_is_demo), actorIsDemo),
+    sellerEmail: maskEmailForDemoAdmin(
+      r.seller_email,
+      Boolean(r.seller_is_demo) && Boolean(r.is_demo),
+      actorIsDemo,
+    ),
     buyerOrderCode: r.buyer_order_code,
     originalPriceMinor: Number(r.original_price_minor),
     askPriceMinor: Number(r.ask_price_minor),

@@ -13,7 +13,7 @@ import { localizedPath } from '@/i18n/paths';
 import type { Locale } from '@/i18n/routing';
 import { buttonClasses } from '@/ui/button';
 import { FormErrorSummary } from '@/ui/form-error';
-import { SubmitButton } from '@/ui/submit-button';
+import { guardFormSubmit, SubmitButton } from '@/ui/submit-button';
 import type { ResaleBlockReason } from './market-format';
 
 export interface MarketHoldPanelProps {
@@ -114,7 +114,12 @@ function BlockedState({
   if (blockReason === 'held_by_other' || blockReason === 'viewer_holding') {
     return (
       <div className="space-y-4">
-        <Heading id="resale-action-heading" className="text-[1.25rem] font-semibold text-ink">{t('heldByOtherTitle')}</Heading>
+        <Heading
+          id={ACTIONABLE_HEADING_REASONS.has(blockReason) ? undefined : 'resale-action-heading'}
+          className="text-[1.25rem] font-semibold text-ink"
+        >
+          {t('heldByOtherTitle')}
+        </Heading>
         <p className="text-base text-ink">{t('heldByOtherBody')}</p>
         <div className="flex flex-col gap-3">
           <Link href={`/resale/${listingId}`} onClick={onCheckAgain} className={`${buttonClasses('quiet')} w-full`}>{t('refreshStatusAction')}</Link>
@@ -168,7 +173,7 @@ export function MarketHoldPanel({
   if (blockReason !== seenReason) {
     setSeenReason(blockReason);
     // The refresh after a failed try changes 'ready' to the reason, and the error explains that step.
-    if (seenReason !== 'ready' || blockReason === 'ready') setSettledAttemptId(state.attemptId);
+    if (seenReason !== 'ready') setSettledAttemptId(state.attemptId);
   }
 
   useEffect(() => {
@@ -205,7 +210,7 @@ export function MarketHoldPanel({
         summaryRef={summaryRef}
       />
       {blockReason === 'ready' ? (
-        <form action={formAction} noValidate className="space-y-4">
+        <form action={formAction} onSubmit={guardFormSubmit(isPending)} noValidate className="space-y-4">
           <input type="hidden" name="listingId" value={String(listingId)} />
           <input type="hidden" name="locale" value={locale} />
           <p className="text-base text-ink">{tDetail('beforeCommit', { minutes: holdMinutes })}</p>

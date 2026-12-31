@@ -23,7 +23,6 @@
     "badgeAcceptedOut": "譲渡済み",
     "pendingInfo": "{email} 宛に送信済み · 期限 {time}",
     "resolvedInfo": "{email} 宛 · {time}",
-    "pendingOnOrder": "{email} 宛の承認待ち · 期限 {time}",
     "sentToOnOrder": "{email} 宛に譲渡済み",
     "sentLabel": "譲渡済み",
     "statusPending": "譲渡手続き中",
@@ -43,9 +42,6 @@
     "accept": "チケットを受け取る",
     "decline": "辞退する",
     "signInToAccept": "ログインして受け取る",
-    "previewTitle": "チケット譲渡のご案内",
-    "previewSender": "送り主：{name}様",
-    "previewExpires": "承認期限：{time}",
     "outgoingSection": "譲渡したチケット",
     "qrPausedNote": "受け取り待ちのためQRコードを一時停止しています。ご自身で入場される場合は譲渡を取り消してください。",
     "recipientDeletedNote": "受け取り側のアカウントは削除されました",
@@ -69,10 +65,9 @@
       "declining": "辞退中...",
       "viewMyTickets": "マイチケット",
       "browseSeason": "開催日程を見る",
-      "backHome": "ホームに戻る",
       "createAccountToAccept": "アカウントを作成する",
-      "switchAccountNote": "現在のアカウントからログアウトし、上記のメールアドレスでログインし直してください。",
       "switchAccountAction": "ログアウトしてアカウントを切り替える",
+      "switchingAccount": "ログアウト中...",
       "signOutFailed": "自動でログアウトできませんでした。ヘッダーのログアウトから終了し、上記のメールアドレスでログインしてください。",
       "unverifiedTitle": "先にメールアドレスを確認してください",
       "unverifiedBody": "このチケットを承認または辞退する前に、メールアドレスの確認を完了してください。確認後、このリンクに戻って手続きできます。",
@@ -104,7 +99,7 @@
       "notFoundDemoHint": "デモアカウントをご利用中は、一般アカウント間の譲渡リンクは開けません。",
       "dailyLimitTitle": "1日の保有上限に達しています",
       "dailyLimitBody": "このチケットを受け取ると、この開催日の上限（{limit}枚）を超えてしまいます。辞退するか送り主へご連絡ください。チケットは送り主の手元に残ります。",
-      "inviteDemoNote": "デモ用の譲渡リンクは同じデモアカウントでのみ受け取れます。"
+      "inviteDemoNote": "デモ用の譲渡リンクは、招待先のデモアカウントでのみ受け取れます。"
     },
     "error": {
       "INVALID_EMAIL": "friend@example.com のような正しいメールアドレスを入力して再度お試しください。",

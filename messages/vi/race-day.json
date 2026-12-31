@@ -1,6 +1,5 @@
 {
   "raceDay": {
-    "metaTitle": "Ngày đua | Royal Racing",
     "metaDescription": "Lịch các giải đua, giờ chạy, khán đài và giá vé tham khảo của ngày đua.",
     "backToSeason": "Về mùa giải",
     "countries": {
@@ -43,11 +42,9 @@
     "colPostTime": "Giờ chạy",
     "standsHeading": "Khán đài và giá",
     "standPickerHint": "Chọn khán đài hoặc khu trên sơ đồ để xem vị trí và góc nhìn.",
-    "standsListAria": "Chọn khán đài",
     "standSelected": "Đang chọn",
     "standPreviewing": "Đang xem",
     "firstRace": "Giải đầu tiên",
-    "estimatedTime": "Giờ dự kiến",
     "localTime": "Giờ trường đua",
     "viewerTime": "Giờ Việt Nam",
     "postTimeTba": "Chưa có giờ",

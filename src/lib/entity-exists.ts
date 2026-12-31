@@ -7,13 +7,14 @@ import {
   readEntityExists,
   rememberEntityExists,
 } from './entity-exists-cache';
+import { logEvent } from './logger';
 
 const QUERY_BUDGET_MS = 1_500;
 const PAUSE_AFTER_FAILURE_MS = 5_000;
 /** Half the connection pool, so invented addresses never starve the pages themselves. */
 export const MAX_RUNNING_QUERIES = 5;
 
-let pausedUntil = 0;
+let pausedUntil = -Infinity;
 let runningQueries = 0;
 const pending = new Map<string, Promise<boolean>>();
 
@@ -116,9 +117,8 @@ async function lookUp(section: EntitySection, slug: string, key: string): Promis
   } catch (error) {
     // Fail open so a database outage reaches error.tsx instead of a fake 404,
     // and stop asking for a moment so an outage is not made slower by us.
-    pausedUntil = Date.now() + PAUSE_AFTER_FAILURE_MS;
-    const message = error instanceof Error ? error.message : String(error);
-    console.warn(`[entity-exists] fail-open for ${key}: ${message}`);
+    pausedUntil = performance.now() + PAUSE_AFTER_FAILURE_MS;
+    logEvent('warn', 'entity_exists.fail_open', { page: key, error });
     return true;
   }
 }
@@ -137,7 +137,7 @@ export async function entityExistsForPath(strippedPathname: string): Promise<boo
   const key = `${route.section}/${slug}`;
   const cached = readEntityExists(key);
   if (cached !== undefined) return cached;
-  if (Date.now() < pausedUntil) return true;
+  if (performance.now() < pausedUntil) return true;
 
   // A request made after the catalogue changed must not wait for a query from before.
   const pendingKey = `${entityExistsGeneration()}:${key}`;

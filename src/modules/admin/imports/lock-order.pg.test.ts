@@ -6,7 +6,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { queryRows, type Db } from '@/db/client';
 import * as schema from '@/db/schema';
-import { raceDays, raceDayStands, stands, venues } from '@/db/schema';
+import { raceDays, raceDayStands, races, stands, venues } from '@/db/schema';
 import { createPgTestDb, type PgTestDb } from '@/db/testing-pg';
 import { loadImportDir } from '@/importer/load';
 import { runImport } from '@/importer/orchestrate';
@@ -146,12 +146,17 @@ describe('lock order of an import with extras on two real PostgreSQL connections
   });
 });
 
+async function clearVenueStandPricesAndRaces(venueId: number): Promise<void> {
+  await db.delete(raceDayStands).where(eq(raceDayStands.venueId, venueId));
+  await db.delete(races);
+}
+
 describe('NEW-2 venue country change and updateStandPrices on two real PostgreSQL connections', () => {
   it('waits on race_days before locking venues for country-only updateAdminVenue and CSV commitCsvImport', async () => {
     const [tokyo] = await db.select().from(venues).where(eq(venues.slug, 'tokyo'));
     const versionBefore = await dayVersion();
-    // Clear auto-seeded prices so country change can proceed while still locking race_days.
-    await db.delete(raceDayStands).where(eq(raceDayStands.venueId, tokyo!.id));
+    // Clear auto-seeded prices and races so country change can proceed while still locking race_days.
+    await clearVenueStandPricesAndRaces(tokyo!.id);
     const c2 = await pgDb.pool.connect();
     try {
       const c2Db = drizzle(c2, { schema, casing: 'snake_case' }) as unknown as Db;
@@ -181,8 +186,8 @@ describe('NEW-2 venue country change and updateStandPrices on two real PostgreSQ
     const [tokyo] = await db.select().from(venues).where(eq(venues.slug, 'tokyo'));
     const [day] = await db.select().from(raceDays).where(eq(raceDays.slug, 'tokyo-2029-05-27'));
     const [stand] = await db.select().from(stands).where(eq(stands.venueId, tokyo!.id));
-    // Clear auto-seeded prices so updateAdminVenue races against inserting the first price row.
-    await db.delete(raceDayStands).where(eq(raceDayStands.venueId, tokyo!.id));
+    // Clear auto-seeded prices and races so updateAdminVenue races against inserting the first price row.
+    await clearVenueStandPricesAndRaces(tokyo!.id);
     await db.update(raceDays).set({ status: 'draft' }).where(eq(raceDays.id, day!.id));
 
     const [c1, c2] = await Promise.all([pgDb.pool.connect(), pgDb.pool.connect()]);

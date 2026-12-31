@@ -27,7 +27,7 @@ function BreakableEmail({ email }: { email: string }) {
 }
 
 const GRID_COLS =
-  'min-[1200px]:grid min-[1200px]:grid-cols-[8.5rem_minmax(0,1.65fr)_minmax(0,1.1fr)_8.5rem_7rem_6rem] min-[1200px]:gap-4';
+  'min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,1.05fr)_minmax(0,1.45fr)_minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.8fr)] min-[1200px]:gap-4';
 
 export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
   const locale = useLocale() as Locale;
@@ -112,7 +112,7 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
             </div>
 
             <div className="min-w-0">
-              <p className="text-base font-medium text-ink">
+              <p className="break-words text-base font-medium text-ink">
                 <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.status')}:{' '}
                 </span>
@@ -125,18 +125,18 @@ export function OrdersList({ items }: { items: readonly AdminOrderSummary[] }) {
               ) : null}
             </div>
 
-            <p className="text-base font-semibold text-ink tabular-nums">
+            <p className="min-w-0 break-words text-base font-semibold text-ink tabular-nums">
               <span className="font-medium text-ink min-[1200px]:sr-only">
                 {t('table.total')}:{' '}
               </span>
               {formatMoney(item.totalMinor, item.currency, locale)}
             </p>
 
-            <div>
+            <div className="min-w-0">
               <Link
                 href={`/admin/orders/${item.code}`}
                 aria-label={`${t('viewLink')} ${item.code}`}
-                className={`${buttonClasses('quiet')} w-full min-[1200px]:w-auto`}
+                className={`${buttonClasses('quiet')} w-full min-[1200px]:w-auto min-[1200px]:px-3`}
               >
                 {t('viewLink')}
               </Link>

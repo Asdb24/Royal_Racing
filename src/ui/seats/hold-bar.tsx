@@ -61,25 +61,46 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
   const pathname = usePathname();
   const labels = getSeatLabels(locale);
   const barRef = useRef<HTMLElement | null>(null);
+  const forcedCheckForRef = useRef<string | null>(null);
   const { order, serverTime } = useNewestHold(initialOrder, initialServerTime);
-  const [ended, setEnded] = useState<string | null>(null);
+  const [localEnded, setLocalEnded] = useState<string | null>(null);
+  const [confirmedEnded, setConfirmedEnded] = useState<string | null>(null);
+  const [checkNowToken, setCheckNowToken] = useState(0);
   const [error, setError] = useState<{ key: string; text: string } | null>(null);
   const [busy, setBusy] = useState<'extend' | 'release' | null>(null);
 
   const key = order ? holdKey(order) : '';
   const reading = holdReading({ order, serverTime });
-  const expired = order !== null && ended === reading;
+  const confirmedExpired = order !== null && confirmedEnded === key;
+  const expired = order !== null && (confirmedExpired || localEnded === reading);
   const errorMsg = error?.key === key ? error.text : null;
   const hidden = isHiddenRoute(pathname);
   const visible = order !== null && !hidden;
   // Checkout and payment pages are drawn without the hold, so the first page after them has to ask.
   const unknown = !order && !serverTime && !hidden;
+  const markLocalExpired = () => {
+    setLocalEnded(reading);
+    if (forcedCheckForRef.current !== reading) {
+      forcedCheckForRef.current = reading;
+      setCheckNowToken((n) => n + 1);
+    }
+  };
 
   useHoldBarOffset(visible, barRef);
   useHoldPoll({
     active: visible || unknown,
+    // A late payment, or a new hold on another device, can still replace a hold that ran out.
+    everyMs: confirmedExpired ? 60_000 : undefined,
     orderId: order?.orderId ?? null,
-    onRanOut: () => setEnded(reading),
+    checkNowToken,
+    onActive: (check) => {
+      if (secondsLeftOnHold(check.order, check.serverTime) > 0) {
+        forcedCheckForRef.current = null;
+        setLocalEnded(null);
+        setConfirmedEnded(null);
+      }
+    },
+    onRanOut: () => setConfirmedEnded(key),
     onCheckActiveHold,
   });
 
@@ -93,8 +114,9 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
     try {
       const res = await onExtendHold({ orderId: order.orderId });
       if (res.ok) publishHold({ order: res.order, serverTime: res.serverTime });
-      else if (res.error === 'EXPIRED') { setEnded(reading); showError(labels.holdBar.extendErrorExpired); }
+      else if (res.error === 'EXPIRED') { setConfirmedEnded(key); showError(labels.holdBar.extendErrorExpired); }
       else if (res.error === 'NO_EXTENSIONS_LEFT') showError(labels.holdBar.extendErrorLimit);
+      else if (res.error === 'BALLOT_ACTIVE') showError(labels.holdBar.extendErrorBallot);
       else showError(labels.holdBar.extendErrorGeneric);
     } catch { showError(labels.holdBar.extendErrorGeneric); }
     finally { setBusy(null); }
@@ -112,7 +134,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
   }
 
   const holdMinutes = Math.max(1, Math.round(order.holdDurationSeconds / 60));
-  const formProps = { orderId: order.orderId, locale, returnTo: localizedPath(locale, pathname), disabled: busy !== null };
+  const formProps = { orderId: order.orderId, locale, returnTo: localizedPath(locale, pathname), busy: busy !== null };
   const extLabel = order.extensionsLeft > 0
     ? formatLabel(labels.holdBar.extensionsRemaining, { count: order.extensionsLeft })
     : labels.holdBar.noExtensionsLeft;
@@ -121,18 +143,19 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
     <aside ref={barRef} data-testid="hold-bar" data-order-code={order.code} data-expired={expired ? 'true' : 'false'} aria-label={labels.holdBar.regionAria} className={styles.holdBar}>
       <div className={styles.holdBarInner}>
         <CountdownRail
-          expiresAt={expired ? new Date(0) : order.expiresAt}
+          expiresAt={order.expiresAt}
+          expired={expired}
           serverTime={serverTime || order.expiresAt}
           totalDurationSeconds={order.holdDurationSeconds}
           extensionsLeft={expired ? 0 : order.extensionsLeft}
           hideExtendButton
-          onExpire={() => setEnded(reading)}
+          onExpire={confirmedExpired ? undefined : markLocalExpired}
           labels={labels.countdown}
         />
         <div className={styles.holdBarInfo}>
           <p className={styles.holdBarSummary}>{summarizeHoldItems(order.items, locale)}</p>
           <p className={styles.holdBarMeta}>{formatMoneyMinor(order.totalMinor, order.currency, locale)} · {order.code} · {extLabel}</p>
-          {errorMsg ? <p role="alert" className={styles.holdBarError}>{errorMsg}</p> : null}
+          <p role="alert" className={errorMsg ? styles.holdBarError : 'sr-only'}>{errorMsg ?? ''}</p>
         </div>
         <div className={styles.holdBarActions}>
           {onExtendHold && !expired && order.extensionsLeft > 0 ? (
@@ -151,7 +174,7 @@ export function HoldBar({ initialOrder, initialServerTime, locale, onExtendHold,
               prefetch={false}
               className={styles.holdBarCheckout}
               onClick={(ev) => {
-                if (secondsLeftOnHold(order, serverTime) <= 0) { ev.preventDefault(); setEnded(reading); showError(labels.holdBar.expiredStatus); }
+                if (secondsLeftOnHold(order, serverTime) <= 0) { ev.preventDefault(); markLocalExpired(); showError(labels.holdBar.expiredStatus); }
               }}
             >
               {labels.holdBar.checkoutAction}

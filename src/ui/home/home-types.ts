@@ -34,6 +34,7 @@ export interface StageDayView {
   timeViewer: string | null;
   distanceText: string;
   isTentative: boolean;
+  isRaceTentative?: boolean;
   timeEstimated: boolean;
   fromPriceText: string | null;
   canSell?: boolean;

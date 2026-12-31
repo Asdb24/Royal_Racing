@@ -26,6 +26,7 @@
       "cancelled": "Đơn này đã được huỷ. Nếu có tiền về muộn, hệ thống sẽ tự động hoàn 100%.",
       "cancelledLateRefund": "Đơn đã huỷ nhưng vẫn nhận được tiền về muộn. Hệ thống đã tự động tạo lệnh hoàn 100%.",
       "partially_refunded": "Một phần vé trong đơn đã được huỷ và hoàn tiền. Các vé hợp lệ còn lại vẫn dùng bình thường.",
+      "noTicketsLeft": "Đơn này không còn vé hợp lệ nào. Nếu có khoản hoàn tiền, bạn sẽ thấy ở bên dưới.",
       "refunded": "Đơn hàng này đã được hoàn tiền toàn bộ. Không còn vé hợp lệ nào.",
       "late_refunded": "Thanh toán đến sau khi ghế không còn giữ được (hoặc số tiền không khớp đơn). Hệ thống đã tự động hoàn 100%."
     },
@@ -51,7 +52,6 @@
     },
     "ticketQrAlt": "Mã QR của vé {code}",
     "seatLabel": "Ghế {seat}",
-    "generalAdmission": "Vé đứng",
     "calendarLink": "Thêm vào lịch (.ics)",
     "paymentsHeading": "Các lần thanh toán",
     "paymentStatus": {
@@ -118,6 +118,7 @@
       "closedBody": "Trạng thái phiên: {status}. Bạn không thể gửi kết quả mới cho phiên đã đóng.",
       "returnToOrder": "Xem đơn hàng",
       "returnToCheckout": "Quay lại thanh toán",
+      "processing": "Đang xử lý...",
       "errorGeneric": "Chưa hoàn tất được bước thanh toán thử. Vui lòng thử lại."
     }
   }

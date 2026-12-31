@@ -49,6 +49,8 @@ export interface SeasonPlan {
   movedRaceDays: MovedRaceDayRef[];
   affectedDayKeys: Set<string>;
   touchedDayKeys: Set<string>;
+  /** `slug|season` of the races this run removes once everything else is written. */
+  retiringRaceKeys?: ReadonlySet<string>;
   nowIso?: string;
   oldTimezoneBySlug?: ReadonlyMap<string, string>;
 }
@@ -63,7 +65,7 @@ function isExistingDayOver(cur: ExistingRace, lockCtx: SeasonPlanLockCtx): boole
   const newTz = lockCtx.newTimezoneBySlug.get(cur.venueSlug);
   const oldTz = lockCtx.oldTimezoneBySlug.get(cur.venueSlug);
   const timezone = newTz ?? oldTz;
-  if (timezone === undefined) return cur.raceDayStatus === 'finished';
+  if (timezone === undefined) return cur.raceDayStatus === 'finished' || cur.raceDayStatus === 'cancelled';
   return isRaceDayLocked({
     onDate: cur.onDate,
     status: cur.raceDayStatus,
@@ -120,7 +122,9 @@ function planSingleSeasonFile(
       racesToUpsert.push(entry);
       affectedDayKeys.add(dayKey);
       if (moved) {
-        movedRaceDays.push({ raceDayId: cur.raceDayId, raceSlug: r.slug, file: sf.file, line: entry.line, dayIsOver });
+        // Nothing was run on a cancelled day, so its races may be held again on another date.
+        const wasRun = dayIsOver && cur.raceDayStatus !== 'cancelled';
+        movedRaceDays.push({ raceDayId: cur.raceDayId, raceSlug: r.slug, file: sf.file, line: entry.line, dayIsOver: wasRun });
       }
     }
     if (raceChanged || seriesChangedForFile) {
@@ -187,6 +191,14 @@ export async function planSeasons(
   return { filePlans, seriesToUpsert, oldRaceDayIdsToCheck, movedRaceDays, affectedDayKeys, touchedDayKeys, nowIso, oldTimezoneBySlug };
 }
 
+/** A day that also loses a race to retirement is worked out once, after that race is deleted. */
+function departedDayIds(plan: SeasonPlan, existing: ExistingSeasons): Set<number> {
+  const retiringDayIds = new Set(
+    existing.races.filter((race) => plan.retiringRaceKeys?.has(`${race.seriesSlug}|${race.season}`)).map((race) => race.raceDayId),
+  );
+  return new Set([...plan.oldRaceDayIdsToCheck].filter((id) => !retiringDayIds.has(id)));
+}
+
 export async function writeSeasons(
   tx: Db,
   plan: SeasonPlan,
@@ -197,6 +209,7 @@ export async function writeSeasons(
   venuesWithNewStands: ReadonlySet<number>,
   changedTimezoneVenueSlugs: ReadonlySet<string>,
   oldTimezoneBySlug: ReadonlyMap<string, string> | undefined = plan.oldTimezoneBySlug,
+  overwriteAdminEdits = false,
 ): Promise<void> {
   const dayKeysToUpsert = new Set(plan.affectedDayKeys);
   const dayKeysForStands = new Set(plan.affectedDayKeys);
@@ -217,6 +230,7 @@ export async function writeSeasons(
   };
 
   for (const key of plan.touchedDayKeys) {
+    if (overwriteAdminEdits && existing.dayByKey.get(key)?.editedByAdminAt && !isLockedKey(key)) dayKeysToUpsert.add(key);
     const venueSlug = key.slice(0, key.indexOf('|'));
     if (changedTimezoneVenueSlugs.has(venueSlug) && !isLockedKey(key)) {
       dayKeysToUpsert.add(key);
@@ -228,8 +242,9 @@ export async function writeSeasons(
 
   const lockedPastDayKeys = new Set([...dayKeysToUpsert].filter(isLockedKey));
   const existingRacesForAgg = changedTimezoneVenueSlugs.size > 0 ? (await readSeasons(tx)).races : existing.races;
-  const dayAgg = aggregateRaceDays(seasonFiles, existingRacesForAgg, venueBySlug, dayKeysToUpsert);
-  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys);
+  const stayingRaces = existingRacesForAgg.filter((race) => !plan.retiringRaceKeys?.has(`${race.seriesSlug}|${race.season}`));
+  const dayAgg = aggregateRaceDays(seasonFiles, stayingRaces, venueBySlug, dayKeysToUpsert);
+  const raceDayIdByKey = await upsertRaceDays(tx, dayAgg, existing.dayIdByKey, lockedPastDayKeys, overwriteAdminEdits);
   await seedRaceDayStands(tx, dayKeysForStands, venueBySlug, raceDayIdByKey, standsByVenueId);
   const seriesIdBySlug = await upsertRaceSeries(tx, plan.seriesToUpsert, existing.seriesBySlug);
 
@@ -241,8 +256,9 @@ export async function writeSeasons(
       await tx.insert(races).values(vals).onConflictDoUpdate({ target: [races.seriesId, races.season], set: RACE_UPDATE_SET });
     }
   }
-  await reconcileDepartedRaceDays(tx, plan.oldRaceDayIdsToCheck, {
+  await reconcileDepartedRaceDays(tx, departedDayIds(plan, existing), {
     nowIso: plan.nowIso,
     oldTimezoneBySlug,
+    overwriteAdminEdits,
   });
 }

@@ -60,6 +60,7 @@ export interface PublicResaleListing {
 export interface PublicResaleFilter {
   raceDayId?: number;
   standId?: number;
+  currency?: Currency;
   sort?: ResaleSort;
   cursor?: string | null;
   limit?: number;

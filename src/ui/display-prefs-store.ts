@@ -14,6 +14,7 @@ import {
   VALID_MOTION,
   VALID_SIZES,
   compareFieldStamp,
+  maxStampTsFromRaw,
   parseSyncMessage,
   type FieldStamp,
   type PrefKey,
@@ -169,7 +170,17 @@ function handleVisibilityChange(): void {
   if (document.visibilityState === 'visible') syncFromCookie();
 }
 
+function seedLatestStampTsFromStorage(): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    latestStampTs = Math.max(latestStampTs, maxStampTsFromRaw(localStorage.getItem(STORAGE_SYNC_KEY)));
+  } catch {
+    // localStorage may be blocked in restricted browser contexts
+  }
+}
+
 function startExternalSync(): void {
+  seedLatestStampTsFromStorage();
   cookieSync.init();
   lastNotifiedSnapshot = { ...getDisplayPrefsSnapshot() };
   observer = new MutationObserver(() => {
@@ -204,6 +215,7 @@ function stopExternalSync(): void {
 }
 
 function commitPatch(patch: Partial<DisplayPrefs>, next: DisplayPrefs): void {
+  seedLatestStampTsFromStorage();
   // Never earlier than a change already seen, even when the computer's clock moves back.
   latestStampTs = Math.max(Date.now(), latestStampTs + 1);
   localSeq += 1;

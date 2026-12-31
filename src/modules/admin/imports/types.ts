@@ -14,6 +14,9 @@ export interface ImportPreviewCounts {
   unchanged: number;
   missing: string[];
   totalRows: number;
+  /** Race days that keep the schedule an admin set, and those that lose it with their last race. */
+  keptRaceDays?: string[];
+  lostRaceDays?: string[];
 }
 
 export interface ImportPreviewDisplayRow {

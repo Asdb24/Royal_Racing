@@ -23,6 +23,7 @@ export interface AuditFormatContext {
   tJobKinds?: (key: string) => string;
   tContent?: (key: string) => string;
   tResaleStatus?: (key: string) => string;
+  tPackageStatus?: (key: string) => string;
 }
 
 const INTL_LOCALE: Record<Locale, string> = {
@@ -30,64 +31,24 @@ const INTL_LOCALE: Record<Locale, string> = {
   ja: 'ja-JP',
   vi: 'vi-VN',
 };
+const LIST_SEP: Record<Locale, string> = { en: ', ', ja: '、', vi: ', ' };
+const ID_LIST_FIELDS = new Set(['closedPackageIds', 'raceDayIds']);
 
 const KNOWN_FIELDS = new Set([
-  'holdMinutes',
-  'holdExtensions',
-  'ticketsPerDay',
-  'salesCloseMinutes',
-  'transferExpiryHours',
-  'waitlistOfferMinutes',
-  'ballotClaimHours',
+  'holdMinutes', 'holdExtensions', 'ticketsPerDay', 'salesCloseMinutes',
+  'transferExpiryHours', 'waitlistOfferMinutes', 'ballotClaimHours',
   'maxAlertsPerUser', 'firstRaceAt', 'timeEstimated', 'dateStatus', 'soldTicketCount',
-  'discountBps', 'venueId', 'isDemo', 'slug', 'raceDayIds',
-  'seedCommitment',
-  'entriesDigest',
-  'winnerCount',
-  'loserCount',
-  'expiredImmediatelyCount',
-  'lotteryCancelled',
-  'closedPackageIds',
-  'refundFullHours',
-  'refundPartialHours',
-  'refundPartialBps',
-  'refundPolicy',
-  'status',
-  'role',
-  'gateOpen',
-  'refundMinor',
-  'refundedMinor',
-  'refundId',
-  'currency',
-  'note',
-  'resuming',
-  'expiredOrders',
-  'refundedOrders',
-  'remainingPendingOrders',
-  'remainingPaidOrders',
-  'actorRevokedDuringRun',
-  'kind',
-  'attempt',
-  'bend',
-  'main',
-  'finish',
-  'standing',
-  'name',
-  'nameEn',
-  'nameJa',
-  'country',
-  'version',
-  'file',
-  'added',
-  'changed',
-  'unchanged',
-  'missing',
-  'retired',
-  'retiredKeys',
-  'retireMissing',
-  'overwriteAdminEdits',
-  'contentHash',
-  'venueSlug',
+  'discountBps', 'venueId', 'isDemo', 'slug', 'raceDayId', 'raceDayIds', 'claimWindowHours',
+  'seedCommitment', 'entriesDigest', 'winnerCount', 'loserCount',
+  'expiredImmediatelyCount', 'lotteryCancelled', 'closedPackageIds',
+  'refundFullHours', 'refundPartialHours', 'refundPartialBps', 'refundPolicy',
+  'status', 'role', 'gateOpen', 'refundMinor', 'refundedMinor', 'refundId',
+  'currency', 'note', 'resuming', 'expiredOrders', 'refundedOrders',
+  'remainingPendingOrders', 'remainingPaidOrders', 'actorRevokedDuringRun',
+  'kind', 'attempt', 'bend', 'main', 'finish', 'standing',
+  'name', 'nameEn', 'nameJa', 'country', 'version', 'file',
+  'added', 'changed', 'unchanged', 'missing', 'retired', 'retiredKeys',
+  'retireMissing', 'overwriteAdminEdits', 'contentHash', 'venueSlug',
 ]);
 
 const MONEY_FIELDS = new Set([
@@ -109,6 +70,9 @@ const ORDER_STATUSES = new Set([
   'partially_refunded',
   'refunded',
 ]);
+const PACKAGE_STATUSES = new Set(['draft', 'on_sale', 'closed', 'cancelled']);
+const LOTTERY_STATUSES = new Set(['scheduled', 'open', 'claim_window', 'completed', 'cancelled']);
+const DATE_STATUSES = new Set(['confirmed', 'tentative']);
 const RESALE_STATUSES = new Set([
   'listed',
   'held',
@@ -182,6 +146,9 @@ function formatStatusValue(val: string, ctx: AuditFormatContext): string {
   if (ctx.entity === 'race_day' && RACE_DAY_STATUSES.has(val) && ctx.tStatus) {
     return ctx.tStatus(val);
   }
+  if (ctx.entity === 'package' && PACKAGE_STATUSES.has(val) && ctx.tPackageStatus) {
+    return ctx.tPackageStatus(val);
+  }
   if (ctx.entity === 'order' && ORDER_STATUSES.has(val) && ctx.tOrderStatus) {
     return ctx.tOrderStatus(val);
   }
@@ -190,6 +157,9 @@ function formatStatusValue(val: string, ctx: AuditFormatContext): string {
   }
   if (ctx.entity === 'outbox' && OUTBOX_STATUSES.has(val)) {
     return ctx.t(`outboxStatus.${val}`);
+  }
+  if (ctx.entity === 'lottery' && LOTTERY_STATUSES.has(val)) {
+    return ctx.t(`lotteryStatus.${val}`);
   }
   if (ctx.entity === 'resale_listing' && RESALE_STATUSES.has(val) && ctx.tResaleStatus) {
     return ctx.tResaleStatus(val);
@@ -201,6 +171,7 @@ function formatStringValue(key: string, val: string, ctx: AuditFormatContext): s
   if (ISO_UTC_RE.test(val)) return formatOperationalDateTime(new Date(val), ctx.locale);
   if (key === 'role' && ROLE_VALUES.has(val) && ctx.tRoles) return ctx.tRoles(val);
   if (key === 'status') return formatStatusValue(val, ctx);
+  if (key === 'dateStatus' && DATE_STATUSES.has(val)) return ctx.t(`dateStatusValues.${val}`);
   if (key === 'kind') {
     if (ctx.entity === 'venue_event') {
       return formatContentScalarValue(key, val, ctx.entity, ctx.tContent) ?? val;
@@ -236,9 +207,17 @@ function formatEntryValue(
     return new Intl.NumberFormat(INTL_LOCALE[ctx.locale]).format(val);
   }
   if (typeof val === 'string') return formatStringValue(key, val, ctx);
+  if (Array.isArray(val) && val.every((item) => typeof item === 'number')) {
+    if (val.length === 0) return ctx.t('emptyValue');
+    if (ID_LIST_FIELDS.has(key)) {
+      return val.map((id) => `#${id}`).join(LIST_SEP[ctx.locale]);
+    }
+    const fmt = new Intl.NumberFormat(INTL_LOCALE[ctx.locale]);
+    return val.map((n) => fmt.format(n)).join(LIST_SEP[ctx.locale]);
+  }
   if (Array.isArray(val) && val.every((item) => typeof item === 'string')) {
     if (val.length === 0) return ctx.t('emptyValue');
-    return formatContentArrayValue(key, val, ctx.tContent) ?? val.join(', ');
+    return formatContentArrayValue(key, val, ctx.tContent) ?? val.join(LIST_SEP[ctx.locale]);
   }
   if (typeof val === 'object') return JSON.stringify(val);
   return String(val);

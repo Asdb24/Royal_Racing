@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createHookDriver, stubWakeGlobals } from '@/ui/testing-hooks';
 import type { HoldBarOrder } from './hold-bar';
 
 const order = (code: string, expiresAt = '2027-05-01T12:10:00.000Z'): HoldBarOrder => ({
@@ -100,5 +101,56 @@ describe('a hold that looked finished', () => {
     const ended = holdReading({ order: order('RRJUMP'), serverTime: at('12:01:00') });
     expect(holdReading({ order: order('RRJUMP'), serverTime: at('12:01:00') })).toBe(ended);
     expect(holdReading({ order: order('RRJUMP'), serverTime: at('12:01:08') })).not.toBe(ended);
+  });
+
+  it('useLiveHold ends a hold that ran out while the computer slept', async () => {
+    vi.resetModules();
+    vi.useFakeTimers({ now: Date.parse(at('12:00:00')) });
+    const { setHidden } = stubWakeGlobals();
+    const driver = createHookDriver({ useMemo: <T,>(fn: () => T) => fn(), useSyncExternalStore: () => null });
+    const held = order('RRSLEEP');
+    let shown: HoldBarOrder | null = null;
+    try {
+      const { useLiveHold } = await import('./use-hold');
+      const draw = () => driver.run(() => { shown = useLiveHold(held, at('12:00:00')); });
+      draw();
+      expect(shown).toBe(held);
+      setHidden(true);
+      vi.setSystemTime(Date.now() + 700_000);
+      setHidden(false);
+      draw();
+      expect(shown).toBeNull();
+      expect(driver.states[0]).not.toBeNull();
+    } finally {
+      driver.cleanup();
+      vi.doUnmock('react');
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('useLiveHold returns null synchronously and skips setTimeout when remaining time is <= 0 (4c)', async () => {
+    vi.resetModules();
+    const setTimeoutSpy = vi.fn(() => 1 as unknown as ReturnType<typeof setTimeout>);
+    vi.stubGlobal('window', { setTimeout: setTimeoutSpy, clearTimeout: vi.fn() });
+    const effects: Array<() => void | (() => void)> = [];
+    vi.doMock('react', () => ({
+      useMemo: <T,>(fn: () => T) => fn(),
+      useState: <T,>(init: T) => [init, vi.fn()] as const,
+      useSyncExternalStore: () => null,
+      useEffect: (fn: () => void | (() => void)) => {
+        effects.push(fn);
+      },
+    }));
+    const { useLiveHold } = await import('./use-hold');
+    try {
+      const expiredResult = useLiveHold(order('RREXP', at('12:00:00')), at('12:00:05'));
+      expect(expiredResult).toBeNull();
+      for (const eff of effects) eff();
+      expect(setTimeoutSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.doUnmock('react');
+      vi.unstubAllGlobals();
+    }
   });
 });

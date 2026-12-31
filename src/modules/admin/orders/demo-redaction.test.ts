@@ -15,7 +15,10 @@ import {
 } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { REDACTED_EMAIL, REDACTED_VALUE } from '@/modules/demo';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import type { Viewer } from '@/modules/identity';
+
+enableDemoModeForTest();
 import { maskTicketCode } from '@/modules/tickets';
 import { listAudit, recordAudit } from '../audit';
 import { getAdminOverview } from '../overview';

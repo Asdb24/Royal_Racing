@@ -1,27 +1,27 @@
-import { isValidElement } from 'react';
-import { createTranslator } from 'next-intl';
+import { createElement, type ComponentProps, type ComponentType, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { eq } from 'drizzle-orm';
+import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { users } from '@/db/schema';
+import { sessions, users } from '@/db/schema';
 import type { Db } from '@/db/client';
 import { createTestDb } from '@/db/testing';
+import { loadMessages } from '@/i18n/messages';
+import { getSharedAuth, getViewer, registerAuthBackground } from '@/modules/identity';
 import enCommon from '../../../../messages/en/common.json';
 import jaCommon from '../../../../messages/ja/common.json';
 import viCommon from '../../../../messages/vi/common.json';
 
 const COMMON_MESSAGES = { en: enCommon, ja: jaCommon, vi: viCommon } as const;
+const AUTH_SECRET = 'demo-route-auth-secret-0123456789abcd';
+const SITE_URL = 'http://localhost:3220';
+
+const Provider = NextIntlClientProvider as unknown as ComponentType<
+  Omit<ComponentProps<typeof NextIntlClientProvider>, 'children'> & { children?: ReactNode }
+>;
 
 let currentDb: Db;
-let currentHeaders = new Headers({ 'user-agent': 'vitest', origin: 'http://localhost:3220' });
-let currentViewer: {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-  role: 'customer' | 'gate' | 'admin';
-  locale: 'en' | 'ja' | 'vi';
-  isDemo?: boolean;
-  demoKind?: 'customer' | 'gate' | 'admin' | null;
-} | null = null;
+let currentHeaders = new Headers({ 'user-agent': 'vitest', origin: SITE_URL });
 const setCookieMock = vi.fn();
 const redirectMock = vi.fn((url: string) => {
   throw new Error(`REDIRECT:${url}`);
@@ -30,31 +30,44 @@ const notFoundMock = vi.fn(() => {
   throw new Error('NOT_FOUND');
 });
 
+function readCookieFromHeaders(hdrs: Headers, name: string): { name: string; value: string } | undefined {
+  const header = hdrs.get('cookie');
+  if (!header) return undefined;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (key !== name) continue;
+    const rawValue = part.slice(idx + 1).trim();
+    try {
+      return { name: key, value: decodeURIComponent(rawValue) };
+    } catch {
+      return { name: key, value: rawValue };
+    }
+  }
+  return undefined;
+}
+
 vi.mock('@/db/client', async () => {
   const actual = await vi.importActual<typeof import('@/db/client')>('@/db/client');
   return { ...actual, db: () => currentDb };
 });
-vi.mock('@/modules/identity', async () => {
-  const actual = await vi.importActual<typeof import('@/modules/identity')>('@/modules/identity');
-  return {
-    ...actual,
-    getViewer: vi.fn(async (db, hdrs, opts) => {
-      if (hdrs === currentHeaders && currentViewer) return currentViewer;
-      return actual.getViewer(db, hdrs, opts);
-    }),
-  };
-});
 vi.mock('next/headers', () => ({
   headers: async () => currentHeaders,
-  cookies: async () => ({ set: setCookieMock, get: () => (currentViewer ? { value: 'signed-in' } : undefined) }),
+  cookies: async () => ({
+    set: setCookieMock,
+    get: (name: string) => readCookieFromHeaders(currentHeaders, name),
+  }),
 }));
 vi.mock('next/navigation', () => ({
   redirect: redirectMock,
   notFound: notFoundMock,
 }));
-vi.mock('@/ui/demo', () => ({ DemoRolePicker: () => null }));
-vi.mock('@/ui/page-transition', () => ({ PageTransition: ({ children }: { children: unknown }) => children }));
-vi.mock('@/i18n/navigation', () => ({ Link: () => null }));
+vi.mock('@/ui/page-transition', () => ({ PageTransition: ({ children }: { children: ReactNode }) => children }));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...props }: { href: string; children?: ReactNode }) =>
+    createElement('a', { href, ...props }, children),
+}));
 
 vi.mock('next-intl/server', () => ({
   getTranslations: async ({ locale, namespace }: { locale: 'en' | 'ja' | 'vi'; namespace: string }) => {
@@ -82,10 +95,43 @@ function stubDemoEnv(enabled: boolean) {
   vi.stubEnv('DEMO_MODE', enabled ? 'true' : 'false');
 }
 
+async function createRealSession(email: string, name: string) {
+  registerAuthBackground((work) => {
+    void work;
+  });
+  const auth = getSharedAuth(currentDb, { secret: AUTH_SECRET, siteUrl: SITE_URL });
+  const password = 'RealUserPass123!';
+  const hdrs = new Headers({ origin: SITE_URL, 'user-agent': 'vitest', 'content-type': 'application/json' });
+  const signUpRes = await auth.handler(
+    new Request(`${SITE_URL}/api/auth/sign-up/email`, {
+      method: 'POST',
+      headers: hdrs,
+      body: JSON.stringify({ email, name, password, locale: 'en' }),
+    }),
+  );
+  if (!signUpRes.ok) throw new Error(`Expected sign-up to succeed, got ${signUpRes.status}`);
+  const signUp = (await signUpRes.json()) as { user: { id: string } };
+  await currentDb.update(users).set({ emailVerified: true }).where(eq(users.id, signUp.user.id));
+  const signInRes = await auth.api.signInEmail({
+    asResponse: true,
+    body: { email, password },
+    headers: hdrs,
+  });
+  const sessionPair = signInRes.headers
+    .getSetCookie()
+    .map((header) => header.split(';', 1)[0]!.trim())
+    .find(
+      (pair) =>
+        pair.startsWith('better-auth.session_token=') ||
+        pair.startsWith('__Secure-better-auth.session_token='),
+    );
+  if (!sessionPair) throw new Error('Expected Better Auth session cookie');
+  return { userId: signUp.user.id, cookieHeader: sessionPair };
+}
+
 beforeEach(async () => {
   currentDb = await createTestDb();
-  currentHeaders = new Headers({ 'user-agent': 'vitest', origin: 'http://localhost:3220' });
-  currentViewer = null;
+  currentHeaders = new Headers({ 'user-agent': 'vitest', origin: SITE_URL });
   setCookieMock.mockClear();
   redirectMock.mockClear();
   notFoundMock.mockClear();
@@ -188,25 +234,23 @@ describe('demo sign-in validation and redirects', () => {
 });
 
 describe('demo sign-in real session confirmation and redirects', () => {
-  it('requires explicit confirmation before replacing a real signed-in session (F1)', async () => {
+  it('requires explicit confirmation before replacing and revoking a real signed-in session (F1)', async () => {
     stubDemoEnv(true);
-    await currentDb.insert(users).values({
-      id: 'real-user-1',
-      name: 'Alice Real',
-      email: 'alice@example.com',
-      emailVerified: true,
-      role: 'customer',
-      isDemo: false,
+    const session = await createRealSession('alice@example.com', 'Alice Real');
+    currentHeaders = new Headers({
+      'user-agent': 'vitest',
+      origin: SITE_URL,
+      cookie: session.cookieHeader,
     });
-    currentViewer = {
-      id: 'real-user-1',
-      name: 'Alice Real',
-      email: 'alice@example.com',
-      emailVerified: true,
-      role: 'customer',
-      locale: 'en',
-      isDemo: false,
-    };
+
+    const viewer = await getViewer(currentDb, currentHeaders, {
+      secret: AUTH_SECRET,
+      siteUrl: SITE_URL,
+    });
+    expect(viewer).toMatchObject({ id: session.userId, email: 'alice@example.com', isDemo: false });
+    expect(
+      await currentDb.select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, session.userId)),
+    ).toHaveLength(1);
 
     const { demoSignInAction } = await import('../(account)/_actions/demo-actions');
     for (const locale of ['en', 'ja', 'vi'] as const) {
@@ -221,6 +265,9 @@ describe('demo sign-in real session confirmation and redirects', () => {
       });
     }
     expect(setCookieMock).not.toHaveBeenCalled();
+    expect(
+      await currentDb.select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, session.userId)),
+    ).toHaveLength(1);
 
     await expect(
       demoSignInAction(
@@ -228,6 +275,9 @@ describe('demo sign-in real session confirmation and redirects', () => {
         makeForm({ locale: 'en', role: 'customer', confirmReplace: 'yes' }),
       ),
     ).rejects.toThrow('REDIRECT:/season');
+    expect(
+      await currentDb.select({ id: sessions.id }).from(sessions).where(eq(sessions.userId, session.userId)),
+    ).toHaveLength(0);
     // Signing the old session out clears its cookies first; the demo session must be set last.
     const cookieCalls = setCookieMock.mock.calls;
     expect(cookieCalls.length).toBeGreaterThan(1);
@@ -261,17 +311,29 @@ describe('demo sign-in role-compatible redirects', () => {
     }
   });
 
-  it('keeps a real customer on /demo instead of sending them to a staff page that answers not found', async () => {
+  it('keeps a real customer on /demo with DemoRolePicker instead of redirecting to staff pages', async () => {
     stubDemoEnv(true);
-    currentViewer = {
-      id: 'real-2', name: 'Bea Real', email: 'bea@example.com', emailVerified: true, role: 'customer', locale: 'en', isDemo: false,
-    };
+    const session = await createRealSession('bea@example.com', 'Bea Real');
+    currentHeaders = new Headers({
+      'user-agent': 'vitest',
+      origin: SITE_URL,
+      cookie: session.cookieHeader,
+    });
     const { default: DemoPage } = await import('./page');
+    const messages = await loadMessages('en');
     const open = (next: string) =>
       DemoPage({ params: Promise.resolve({ locale: 'en' }), searchParams: Promise.resolve({ next }) });
 
-    expect(isValidElement(await open('/admin'))).toBe(true);
-    expect(isValidElement(await open('/ja/gate'))).toBe(true);
+    for (const next of ['/admin', '/ja/gate']) {
+      const node = await open(next);
+      const html = renderToStaticMarkup(
+        createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' }, node),
+      );
+      expect(html).toContain('name="confirmReplace"');
+      expect(html).toContain('name="next"');
+      expect(html).toContain(`value="${next}"`);
+      expect(html).toContain('Bea Real');
+    }
     expect(redirectMock).not.toHaveBeenCalled();
     expect(notFoundMock).not.toHaveBeenCalled();
     await expect(open('/tickets')).rejects.toThrow('REDIRECT:/tickets');

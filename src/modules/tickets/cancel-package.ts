@@ -174,10 +174,9 @@ export async function cancelPackageOrder(
       if (ctx.addOns.length > 0) {
         await tdb.update(orderAddOns).set({ cancelledAt: ctx.now }).where(inArray(orderAddOns.id, ctx.addOns.map((a) => Number(a.id))));
       }
-      await tdb.update(orders).set({ status: 'refunded' }).where(eq(orders.id, orderId));
-
       let adjustmentId: number | undefined;
       if (totalRefund > 0) {
+        await tdb.update(orders).set({ status: 'refunded' }).where(eq(orders.id, orderId));
         const key = `package_cancel:${orderId}:v${activeTicketIds.length}`;
         const [refRow] = await tdb.insert(refunds).values({
           paymentId: ctx.settling.id, orderId, amountMinor: totalRefund, reason: 'customer', key, status: 'queued', attempt: 1,

@@ -99,6 +99,7 @@ export async function runRetireTx(
   const blocked = await executeRetirements(tdb, targets, mainRaceByDay, {
     nowIso,
     oldTimezoneBySlug: planned.existingVenues?.timezoneBySlug,
+    overwriteAdminEdits,
   });
 
   if (blocked.length > 0) {

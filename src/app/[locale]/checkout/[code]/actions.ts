@@ -175,7 +175,8 @@ export async function extendHoldAction(
   }
   const result = await extendHold(db(), { userId: viewer.id, orderId });
   if (!result.ok) {
-    return { status: 'error', message: t('errors.EXTEND_FAILED') };
+    const key = result.error === 'BALLOT_ACTIVE' ? 'errors.EXTEND_BALLOT_ACTIVE' : 'errors.EXTEND_FAILED';
+    return { status: 'error', message: t(key) };
   }
   const limits = await getLimits(db());
   revalidatePath(localizedPath(locale, `/checkout/${orderCode}`));

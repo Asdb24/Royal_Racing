@@ -100,12 +100,13 @@
   white-space: nowrap;
 }
 
-.holdBarSecondary:hover:not(:disabled) {
+.holdBarSecondary:hover:not([aria-disabled='true']) {
   background: var(--color-mist);
 }
 
-.holdBarSecondary:disabled {
-  opacity: 0.6;
+.holdBarSecondary[aria-disabled='true'] {
+  border-style: dashed;
+  background: var(--color-mist);
   cursor: wait;
 }
 

@@ -1,4 +1,3 @@
-import { sql } from 'drizzle-orm';
 import { isPgId } from '@/db/int4';
 import type { Db } from '@/db/client';
 import { isBallotBlockingRegularSale, lockLotteryForShare } from './ballot-gate';
@@ -9,6 +8,7 @@ import {
   countUserDayTickets,
   evaluateRaceDayOpen,
   loadStandPrices,
+  lockHeldClaimsInOrder,
   lockOpenPaymentsForOrder,
   lockPendingOrder,
   lockPendingResaleForRelease,
@@ -134,7 +134,7 @@ async function lockAndCheckHoldSeats(
   const openPayments = pending ? await lockOpenPaymentsForOrder(tdb, pending.id) : [];
   const lockedSeats = await lockSeatsInOrder(tdb, [...(pending?.seatIds ?? []), ...input.seatIds]);
   if (pending?.context.resaleListingId !== null && pending) {
-    await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${pending.id} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
+    await lockHeldClaimsInOrder(tdb, pending.id);
   }
   const lockedResale = await lockPendingResaleForRelease(tdb, pending);
   const now = await readClockTimestamp(tdb);

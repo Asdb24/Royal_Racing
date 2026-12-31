@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { readRevalidateSecret } from '@/env';
 import { ALL_CONTENT_CACHE_TAGS, revalidateContentTags } from '@/lib/page-data';
+import { readBodyWithLimit } from '@/lib/read-body';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,38 +33,6 @@ function isJsonContentType(headerValue: string | null): boolean {
   return mediaType === 'application/json';
 }
 
-async function readBoundedBody(request: Request, maxBytes: number): Promise<string | null> {
-  const declaredLength = request.headers.get('content-length');
-  if (declaredLength !== null) {
-    const parsedLength = Number(declaredLength);
-    if (Number.isFinite(parsedLength) && parsedLength > maxBytes) {
-      return null;
-    }
-  }
-
-  const reader = request.body?.getReader();
-  if (!reader) return '';
-
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      totalBytes += value.byteLength;
-      if (totalBytes > maxBytes) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-
-  return Buffer.concat(chunks, totalBytes).toString('utf8');
-}
-
 function jsonNoStore(body: unknown, status: number): NextResponse {
   return NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
@@ -73,7 +42,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     return jsonNoStore({ error: 'forbidden' }, 403);
   }
 
-  const raw = await readBoundedBody(request, MAX_BODY_BYTES);
+  const raw = await readBodyWithLimit(request, MAX_BODY_BYTES);
   if (raw === null) {
     return jsonNoStore({ error: 'payload_too_large' }, 413);
   }

@@ -2,14 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_BOOKING_LIMITS } from '@/lib/booking-limits';
+import { browserCountdownHost, startCountdownTicker } from '@/ui/countdown-ticker';
+import { pageTimeMs } from '@/ui/page-time';
+import { PendingButton } from '@/ui/submit-button';
 import {
-  computeRemainingSeconds,
   anchorRenderedDeadline,
-  createClockAnchor,
+  computeRemainingSeconds,
   formatMmSs,
   isUrgentCountdown,
   nextCountdownMilestone,
-  type ClockAnchor,
+  secondsLeftAtRender,
   type CountdownMilestone,
 } from './countdown-clock';
 import styles from './countdown-rail.module.css';
@@ -21,6 +23,8 @@ const RAIL_PATH = 'M27 49H69A22 22 0 0 0 69 5H27A22 22 0 0 0 27 49Z';
 export interface CountdownRailProps {
   expiresAt: Date | string | number;
   serverTime: Date | string | number;
+  /** The server said that the hold is over, whatever this clock shows. */
+  expired?: boolean;
   totalDurationSeconds?: number;
   extensionsLeft?: number;
   alwaysShowExtend?: boolean;
@@ -59,15 +63,9 @@ function CountdownActions({
   return (
     <div className={styles.countdownActions}>
       {canExtend && (
-        <button
-          type="button"
-          disabled={extending}
-          aria-busy={extending ? 'true' : undefined}
-          className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-ink bg-transparent px-5 font-medium text-ink hover:bg-mist disabled:opacity-60"
-          onClick={onExtend}
-        >
+        <PendingButton pending={extending} onClick={onExtend}>
           {formatLabel(labels.extendActionMinutes, { minutes: holdMinutes })}
-        </button>
+        </PendingButton>
       )}
       {showChooseAgain && (
         <button
@@ -85,6 +83,7 @@ function CountdownActions({
 export function CountdownRail({
   expiresAt,
   serverTime,
+  expired = false,
   totalDurationSeconds = DEFAULT_BOOKING_LIMITS.holdMinutes * 60,
   extensionsLeft = 0,
   alwaysShowExtend = false,
@@ -103,17 +102,12 @@ export function CountdownRail({
   const serverKey = serverTime instanceof Date ? serverTime.getTime() : String(serverTime);
   const pairKey = `${expiresKey}|${serverKey}`;
 
-  const anchorRef = useRef<ClockAnchor | null>(null);
   const lastMilestoneRef = useRef<CountdownMilestone | null>(null);
   const expiredForKeyRef = useRef<string | number | null>(null);
   const onExpireRef = useRef(onExpire);
   const labelsRef = useRef(labels);
 
-  const initialSeconds = computeRemainingSeconds(
-    createClockAnchor(expiresKey, serverKey, 0, 0),
-    0,
-    0,
-  );
+  const initialSeconds = secondsLeftAtRender(expiresKey, serverKey);
   const [clockState, setClockState] = useState<{
     key: string;
     seconds: number;
@@ -125,10 +119,7 @@ export function CountdownRail({
     labelsRef.current = labels;
   }, [onExpire, labels]);
 
-  const syncClock = useCallback(() => {
-    const anchor = anchorRef.current;
-    if (!anchor) return;
-    const secs = computeRemainingSeconds(anchor, performance.now(), Date.now());
+  const showSeconds = useCallback((secs: number) => {
     const milestone = nextCountdownMilestone(secs, lastMilestoneRef.current);
     const nextAnnouncement = milestone
       ? getAnnouncementText(milestone, labelsRef.current, holdMinutes)
@@ -152,9 +143,9 @@ export function CountdownRail({
   }, [expiresKey, holdMinutes, pairKey]);
 
   useEffect(() => {
-    const anchor = anchorRenderedDeadline(expiresKey, serverKey, performance.now(), Date.now());
-    anchorRef.current = anchor;
-    const startSecs = computeRemainingSeconds(anchor, performance.now(), Date.now());
+    const anchor = anchorRenderedDeadline(expiresKey, serverKey, pageTimeMs());
+    const readSeconds = () => (expired ? 0 : computeRemainingSeconds(anchor, pageTimeMs()));
+    const startSecs = readSeconds();
     if (startSecs > 300) {
       lastMilestoneRef.current = null;
       expiredForKeyRef.current = null;
@@ -165,25 +156,15 @@ export function CountdownRail({
       // A hold that came back, or a new short one, still has its last minutes to announce.
       if (lastMilestoneRef.current === 'expired') lastMilestoneRef.current = null;
       expiredForKeyRef.current = null;
+    } else if (expiredForKeyRef.current !== expiresKey) {
+      lastMilestoneRef.current = null;
     }
 
-    const initTimer = window.setTimeout(syncClock, 0);
-    const intervalTimer = window.setInterval(syncClock, 1000);
-    const onWake = () => syncClock();
-    document.addEventListener('visibilitychange', onWake);
-    window.addEventListener('focus', onWake);
-    window.addEventListener('pageshow', onWake);
+    return startCountdownTicker(readSeconds, showSeconds, browserCountdownHost());
+  }, [expired, expiresKey, serverKey, showSeconds]);
 
-    return () => {
-      window.clearTimeout(initTimer);
-      window.clearInterval(intervalTimer);
-      document.removeEventListener('visibilitychange', onWake);
-      window.removeEventListener('focus', onWake);
-      window.removeEventListener('pageshow', onWake);
-    };
-  }, [expiresKey, serverKey, syncClock]);
-
-  const remainingSeconds = clockState.key === pairKey ? clockState.seconds : initialSeconds;
+  const shownSeconds = clockState.key === pairKey ? clockState.seconds : initialSeconds;
+  const remainingSeconds = expired ? 0 : shownSeconds;
   const announcement = clockState.key === pairKey ? clockState.announcement : '';
   const fraction = Math.max(0, Math.min(1, remainingSeconds / safeTotal));
   const isExpired = remainingSeconds <= 0;

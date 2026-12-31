@@ -92,6 +92,7 @@ export async function demoSignInAction(
     authSecret: config.AUTH_SECRET,
     siteUrl: config.SITE_URL,
     clientIp,
+    trustedProxiesConfigured: config.TRUSTED_PROXIES.length > 0,
     userAgent: incoming.get('user-agent'),
     replacingDemoUserId: currentViewer?.isDemo ? currentViewer.id : null,
   });

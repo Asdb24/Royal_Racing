@@ -10,6 +10,7 @@ import {
   type CancelRaceDayHooks,
   type CancelRaceDayResult,
 } from './cancel-race-day';
+import { closePendingResaleOrdersOfSeller } from './cancel-race-day-pending';
 import {
   findFailedRefundPage,
   listFailedRefunds,
@@ -112,5 +113,6 @@ export async function refundOrder(
   );
   if (res.authError) return { ok: false, error: res.authError };
   if (res.skipped && !res.refundId) return { ok: false, error: 'NOT_REFUNDABLE' };
+  await closePendingResaleOrdersOfSeller(db, input.orderId);
   return { ok: true, value: { refundMinor: res.refundMinor, refundId: res.refundId, alreadyRefunded: res.skipped } };
 }

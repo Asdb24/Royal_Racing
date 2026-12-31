@@ -6,6 +6,7 @@ export interface CountdownHost {
   clearTimeout: (id: number) => void;
   onVisibilityChange: (cb: () => void) => () => void;
   onFocus: (cb: () => void) => () => void;
+  onPageShow: (cb: () => void) => () => void;
 }
 
 /** Ticks once a second while the page is seen, stops at zero, and catches up when the visitor comes back. */
@@ -51,6 +52,7 @@ export function startCountdownTicker(
   const initTimer = host.setTimeout(runTick, 0);
   ensureInterval();
   const offVis = host.onVisibilityChange(onWake);
+  const offPageShow = host.onPageShow(onWake);
   const offFocus = host.onFocus(onWake);
 
   return () => {
@@ -58,6 +60,7 @@ export function startCountdownTicker(
     host.clearTimeout(initTimer);
     stopInterval();
     offVis();
+    offPageShow();
     offFocus();
   };
 }
@@ -76,6 +79,10 @@ export function browserCountdownHost(): CountdownHost {
     onFocus: (cb) => {
       window.addEventListener('focus', cb);
       return () => window.removeEventListener('focus', cb);
+    },
+    onPageShow: (cb) => {
+      window.addEventListener('pageshow', cb);
+      return () => window.removeEventListener('pageshow', cb);
     },
   };
 }

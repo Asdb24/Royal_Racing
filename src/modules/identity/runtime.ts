@@ -1,5 +1,6 @@
 import type { Db } from '@/db/client';
 import { env } from '@/env';
+import { isDemoAccountActive } from '@/lib/demo-active';
 import { createSmtpMailer, type Mailer } from '@/modules/mail';
 import { createAuth, normalizeLocale, normalizeRole, type AuthInstance } from './auth';
 import type { Viewer } from './guards';
@@ -79,12 +80,8 @@ export async function getViewer(
     demoExpiresAt?: unknown;
   };
   const isDemo = user.isDemo === true;
-  if (isDemo) {
-    if (!user.demoExpiresAt) return null;
-    const expiresMs = new Date(user.demoExpiresAt as Date | string).getTime();
-    if (!Number.isFinite(expiresMs) || expiresMs <= Date.now()) {
-      return null;
-    }
+  if (!isDemoAccountActive({ isDemo, demoExpiresAt: user.demoExpiresAt as Date | string | null | undefined })) {
+    return null;
   }
   const demoKind =
     user.demoKind === 'customer' || user.demoKind === 'gate' || user.demoKind === 'admin'

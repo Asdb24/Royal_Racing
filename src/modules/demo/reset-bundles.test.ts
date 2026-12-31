@@ -9,6 +9,9 @@ import { createPackage, setPackageDays } from '@/modules/packages';
 import { createOnSalePackage, dbNow, seedPackageWorld, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { runDemoReset } from './reset';
 import { restoreDemoBaseline } from './reset-restore';
+import { enableDemoModeForTest } from './demo-test-fixtures';
+
+enableDemoModeForTest();
 
 let db: Db;
 let fx: PackageTestWorld;
@@ -131,5 +134,47 @@ describe('demo reset real activity protection', () => {
     await db.update(raceDays).set({ status: 'closed' }).where(eq(raceDays.id, fx.dayIds[0]));
     await restoreDemoBaseline(db, null);
     expect(await readDay()).toMatchObject({ status: 'on_sale' });
+  });
+});
+
+describe('demo reset real activity negative cases', () => {
+  it('restores closed days when only cancelled real packages, inactive real waitlist entries, or demo records exist', async () => {
+    await db.insert(raceDayStands).values({
+      raceDayId: fx.dayIds[2], standId: fx.finishStandId, venueId: fx.venueId, priceMinor: 11_000, currency: 'JPY',
+    });
+    await db.update(raceDays).set({ status: 'on_sale' }).where(eq(raceDays.id, fx.dayIds[2]));
+    const cancelledPkgId = await createOnSalePackage(db, fx.admin, fx, {
+      slug: 'cancelled-real-bundle',
+      raceDayIds: [fx.dayIds[0], fx.dayIds[1]],
+    });
+    await db.update(packages).set({ status: 'cancelled' }).where(eq(packages.id, cancelledPkgId));
+
+    await createOnSalePackage(db, fx.demoAdmin, fx, {
+      slug: 'demo-active-bundle',
+      raceDayIds: [fx.dayIds[2], fx.dayIds[0]],
+    });
+
+    const resolvedAt = await dbNow(db);
+    const [demoOrder] = await db.insert(orders).values({
+      code: 'RR23456789', userId: fx.demoUser, raceDayId: fx.dayIds[2], status: 'expired',
+      currency: 'JPY', totalMinor: 11_000, locale: 'en', expiresAt: resolvedAt, isDemo: true,
+    }).returning({ id: orders.id });
+    await db.insert(waitlistEntries).values([
+      { raceDayId: fx.dayIds[1], standId: fx.finishStandId, venueId: fx.venueId, userId: fx.users[0]!, quantity: 1, status: 'cancelled', resolvedAt, currency: 'JPY', isDemo: false },
+      { raceDayId: fx.dayIds[1], standId: fx.finishStandId, venueId: fx.venueId, userId: fx.users[1]!, quantity: 1, status: 'expired', resolvedAt, currency: 'JPY', isDemo: false },
+      { raceDayId: fx.dayIds[1], standId: fx.finishStandId, venueId: fx.venueId, userId: fx.users[2]!, quantity: 1, status: 'claimed', offeredPriceMinor: 12_000, offerExpiresAt: resolvedAt, orderId: demoOrder!.id, resolvedAt, currency: 'JPY', isDemo: false },
+      { raceDayId: fx.dayIds[2], standId: fx.finishStandId, venueId: fx.venueId, userId: fx.demoUser, quantity: 1, status: 'waiting', currency: 'JPY', isDemo: true },
+    ]);
+
+    for (const dayId of [fx.dayIds[0], fx.dayIds[1], fx.dayIds[2]]) {
+      await db.update(raceDays).set({ status: 'closed', gateOpen: true }).where(eq(raceDays.id, dayId));
+    }
+
+    await restoreDemoBaseline(db, null);
+
+    for (const dayId of [fx.dayIds[0], fx.dayIds[1], fx.dayIds[2]]) {
+      const [day] = await db.select().from(raceDays).where(eq(raceDays.id, dayId));
+      expect(day).toMatchObject({ status: 'on_sale', gateOpen: false });
+    }
   });
 });

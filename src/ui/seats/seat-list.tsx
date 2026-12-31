@@ -184,7 +184,7 @@ export function SeatList({
         </div>
       )}
 
-      {shownAlert && <p role="alert" className={shared.alertBox}>{shownAlert}</p>}
+      <p role="alert" className={shownAlert ? shared.alertBox : shared.srOnly}>{shownAlert ?? ''}</p>
       <div role="status" aria-live="polite" aria-atomic="true" className={shared.srOnly}>{statusMessage}</div>
     </div>
   );

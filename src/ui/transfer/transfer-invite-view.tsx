@@ -7,9 +7,10 @@ import type { Locale } from '@/i18n/routing';
 import { formatRaceDate, formatStart } from '@/lib/dates';
 import { standNameKey } from '@/lib/stand-names';
 import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
-import { Button, buttonClasses } from '@/ui/button';
+import { buttonClasses } from '@/ui/button';
 import { Reveal } from '@/ui/motion';
 import { ProperName } from '@/ui/proper-name';
+import { SubmitButton } from '@/ui/submit-button';
 import { formatTransferDateTime } from './format-transfer-time';
 import { TransferInviteActions } from './transfer-invite-actions';
 import { resolveInviteViewKind, type InviteViewKind } from './transfer-invite-state';
@@ -60,7 +61,7 @@ function InviteEventDetails({
       </div>
       <div>
         <dt className="text-[max(16px,0.9rem)] text-muted">{t('senderLabel')}</dt>
-        <dd className="mt-0.5 text-base font-semibold text-ink">{senderName}</dd>
+        <dd className="mt-0.5 break-words text-base font-semibold text-ink">{senderName}</dd>
       </div>
       <div className="min-[560px]:col-span-2">
         <dt className="text-[max(16px,0.9rem)] text-muted">{t('expiresLabel')}</dt>
@@ -166,7 +167,7 @@ export function TransferInviteView({
         <div className="space-y-5 border-t border-rule pt-6">
           <div className="space-y-2">
             {kind !== 'not_found' ? <h2 className="text-[1.25rem] font-semibold text-ink">{copy.title}</h2> : null}
-            <p className="max-w-[60ch] text-base text-ink">{copy.body}</p>
+            <p className="max-w-[60ch] break-words text-base text-ink">{copy.body}</p>
             {kind === 'not_found' && data.viewerIsDemo ? (
               <p className="max-w-[60ch] text-base text-muted">{tInvite('notFoundDemoHint')}</p>
             ) : null}
@@ -188,7 +189,9 @@ export function TransferInviteView({
               <form action={switchAccountForTransferAction}>
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="token" value={data.token} />
-                <Button type="submit" variant="primary">{tInvite('switchAccountAction')}</Button>
+                <SubmitButton variant="primary" pendingLabel={tInvite('switchingAccount')}>
+                  {tInvite('switchAccountAction')}
+                </SubmitButton>
               </form>
             ) : kind === 'race_day_closed' || kind === 'race_day_cancelled' || isAnonymous ? (
               <Link href="/season" className={buttonClasses('primary')}>{tInvite('browseSeason')}</Link>

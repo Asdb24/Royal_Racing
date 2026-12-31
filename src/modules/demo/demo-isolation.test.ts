@@ -18,6 +18,9 @@ import { checkIn } from '@/modules/gate';
 import { getSharedAuth } from '@/modules/identity';
 import { settlePayment } from '@/modules/payments';
 import { signInDemoRole } from './index';
+import { enableDemoModeForTest } from './demo-test-fixtures';
+
+enableDemoModeForTest();
 
 const AUTH_SECRET = 'isolation-test-auth-secret-0123456789';
 const SITE_URL = 'http://localhost:3220';
@@ -72,10 +75,10 @@ it('blocks demo gate and demo admin from checking in real customer tickets', asy
   const { dayId, realTicket, demoTicket } = await seedGateWorld(db);
 
   const byDemoGate = await checkIn(db, { code: realTicket.code, raceDayId: dayId, gate: 'Main', staffId: 'demo-gate', ticketSecret: TICKET_SECRET });
-  expect(byDemoGate).toEqual({ ok: false, error: 'FORBIDDEN' });
+  expect(byDemoGate).toEqual({ ok: false, error: 'REAL_TICKET_FORBIDDEN' });
 
   const byDemoAdmin = await checkIn(db, { code: realTicket.code, raceDayId: dayId, gate: 'Main', staffId: 'demo-admin', ticketSecret: TICKET_SECRET });
-  expect(byDemoAdmin).toEqual({ ok: false, error: 'FORBIDDEN' });
+  expect(byDemoAdmin).toEqual({ ok: false, error: 'REAL_TICKET_FORBIDDEN' });
 
   expect((await db.select().from(tickets).where(eq(tickets.id, realTicket.id)))[0]?.status).toBe('valid');
   expect(await db.select().from(checkIns)).toHaveLength(0);

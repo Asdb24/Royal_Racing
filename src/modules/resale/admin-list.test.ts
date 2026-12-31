@@ -2,7 +2,10 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { createTestDb } from '@/db/testing';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import type { Viewer } from '@/modules/identity';
+
+enableDemoModeForTest();
 import { createResaleListing, getAdminResaleListing, listAdminResaleListings } from './index';
 import { buyReservedTicket, seedResaleWorld, type ResaleTestWorld } from './resale-test-fixtures';
 

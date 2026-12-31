@@ -110,7 +110,8 @@ export function TicketsShell({
   }
 
   useEffect(() => {
-    if (statusBanner.message) statusBannerRef.current?.focus();
+    // A message that came with the page is read in its place; only a new one takes the focus.
+    if (statusBanner.seq > 0 && statusBanner.message) statusBannerRef.current?.focus();
   }, [statusBanner]);
 
   useEffect(() => {

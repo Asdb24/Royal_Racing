@@ -2,12 +2,12 @@ import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { raceDays, raceSeries, races, venues } from '@/db/schema';
 import { chunks } from './batch';
-import type { ImporterIssue } from './errors';
 import { isRaceDayLocked, type RaceDayStatus } from './race-day-lock';
 import { DISCIPLINE_BY_SOURCE_GROUP, type Discipline, type RaceRow, type SourceGroup } from './rows';
+import { validateSeasonRefs, type VenueRefMeta } from './season-validate';
 import type { LoadedSeasonFile } from './types';
 
-export { isRaceDayLocked, type RaceDayStatus };
+export { isRaceDayLocked, validateSeasonRefs, type RaceDayStatus, type VenueRefMeta };
 
 export interface ExistingRace {
   id: number;
@@ -40,106 +40,80 @@ export interface ExistingSeries {
   nameJa: string | null;
 }
 
+export interface ExistingDayInfo {
+  id: number;
+  slug: string;
+  venueSlug: string;
+  onDate: string;
+  status: RaceDayStatus;
+  editedByAdminAt: Date | null;
+}
+
 export interface ExistingSeasons {
   races: ExistingRace[];
   raceByKey: Map<string, ExistingRace>;
   seriesBySlug: Map<string, ExistingSeries>;
   dayIdByKey: Map<string, number>;
   dayStatusByKey: Map<string, RaceDayStatus>;
+  dayByKey: Map<string, ExistingDayInfo>;
+  dayById: Map<number, ExistingDayInfo>;
+}
+
+function indexExistingSeasons(
+  existingRaces: ExistingRace[],
+  existingDays: Array<{
+    id: number;
+    slug: string;
+    onDate: string;
+    status: RaceDayStatus;
+    editedByAdminAt: Date | null;
+    venueSlug: string;
+  }>,
+  existingSeries: ExistingSeries[],
+): ExistingSeasons {
+  const raceByKey = new Map<string, ExistingRace>();
+  const dayIdByKey = new Map<string, number>();
+  const dayStatusByKey = new Map<string, RaceDayStatus>();
+  const dayByKey = new Map<string, ExistingDayInfo>();
+  const dayById = new Map<number, ExistingDayInfo>();
+  for (const d of existingDays) {
+    const info: ExistingDayInfo = { id: d.id, slug: d.slug, venueSlug: d.venueSlug, onDate: d.onDate, status: d.status, editedByAdminAt: d.editedByAdminAt };
+    dayIdByKey.set(`${d.venueSlug}|${d.onDate}`, d.id);
+    dayStatusByKey.set(`${d.venueSlug}|${d.onDate}`, d.status);
+    dayByKey.set(`${d.venueSlug}|${d.onDate}`, info);
+    dayById.set(d.id, info);
+  }
+  for (const r of existingRaces) raceByKey.set(`${r.seriesSlug}|${r.season}`, r);
+  const seriesBySlug = new Map<string, ExistingSeries>();
+  for (const s of existingSeries) seriesBySlug.set(s.slug, s);
+  return { races: existingRaces, raceByKey, seriesBySlug, dayIdByKey, dayStatusByKey, dayByKey, dayById };
 }
 
 export async function readSeasons(db: Db): Promise<ExistingSeasons> {
   const existingRaces = await db
     .select({
-      id: races.id,
-      seriesId: races.seriesId,
-      seriesSlug: raceSeries.slug,
-      nameEn: raceSeries.nameEn,
-      nameJa: raceSeries.nameJa,
-      season: races.season,
-      raceDayId: races.raceDayId,
-      raceDayStatus: raceDays.status,
-      venueSlug: venues.slug,
-      onDate: raceDays.onDate,
-      startsAt: races.startsAt,
-      dateStatus: races.dateStatus,
-      grade: races.grade,
-      localGrade: races.localGrade,
-      discipline: races.discipline,
-      obstacle: races.obstacle,
-      distanceM: races.distanceM,
-      surface: races.surface,
-      pendingGrade: races.pendingGrade,
-      sourceGroup: races.sourceGroup,
-      sourceUrl: races.sourceUrl,
+      id: races.id, seriesId: races.seriesId, seriesSlug: raceSeries.slug,
+      nameEn: raceSeries.nameEn, nameJa: raceSeries.nameJa, season: races.season,
+      raceDayId: races.raceDayId, raceDayStatus: raceDays.status,
+      venueSlug: venues.slug, onDate: raceDays.onDate, startsAt: races.startsAt,
+      dateStatus: races.dateStatus, grade: races.grade, localGrade: races.localGrade,
+      discipline: races.discipline, obstacle: races.obstacle, distanceM: races.distanceM,
+      surface: races.surface, pendingGrade: races.pendingGrade,
+      sourceGroup: races.sourceGroup, sourceUrl: races.sourceUrl,
     })
     .from(races)
     .innerJoin(raceSeries, eq(races.seriesId, raceSeries.id))
     .innerJoin(raceDays, eq(races.raceDayId, raceDays.id))
     .innerJoin(venues, eq(raceDays.venueId, venues.id));
-
   const existingDays = await db
-    .select({ id: raceDays.id, onDate: raceDays.onDate, status: raceDays.status, venueSlug: venues.slug })
+    .select({
+      id: raceDays.id, slug: raceDays.slug, onDate: raceDays.onDate,
+      status: raceDays.status, editedByAdminAt: raceDays.editedByAdminAt, venueSlug: venues.slug,
+    })
     .from(raceDays)
     .innerJoin(venues, eq(raceDays.venueId, venues.id));
   const existingSeries = await db.select().from(raceSeries);
-  const raceByKey = new Map<string, ExistingRace>();
-  const dayIdByKey = new Map<string, number>();
-  const dayStatusByKey = new Map<string, RaceDayStatus>();
-  for (const d of existingDays) {
-    dayIdByKey.set(`${d.venueSlug}|${d.onDate}`, d.id);
-    dayStatusByKey.set(`${d.venueSlug}|${d.onDate}`, d.status);
-  }
-  for (const r of existingRaces) {
-    raceByKey.set(`${r.seriesSlug}|${r.season}`, r);
-  }
-
-  const seriesBySlug = new Map<string, ExistingSeries>();
-  for (const s of existingSeries) {
-    seriesBySlug.set(s.slug, s);
-  }
-
-  return { races: existingRaces, raceByKey, seriesBySlug, dayIdByKey, dayStatusByKey };
-}
-
-export interface VenueRefMeta {
-  status: 'active' | 'seasonal' | 'suspended' | 'closed';
-  disciplines: readonly Discipline[];
-}
-
-export function validateSeasonRefs(
-  seasonFiles: readonly LoadedSeasonFile[],
-  venueMetaBySlug: ReadonlyMap<string, VenueRefMeta>,
-): ImporterIssue[] {
-  const issues: ImporterIssue[] = [];
-  const seenBySeason = new Map<string, { file: string; line: number }>();
-  for (const sf of seasonFiles) {
-    const expected = DISCIPLINE_BY_SOURCE_GROUP[sf.sourceGroup];
-    for (const row of sf.rows) {
-      const slugKey = `${sf.season}|${row.data.slug}`;
-      const prev = seenBySeason.get(slugKey);
-      if (prev !== undefined) {
-        issues.push({
-          code: 'DUPLICATE_KEY', file: sf.file, line: row.line, key: row.data.slug,
-          firstLine: prev.line, firstFile: prev.file,
-        });
-      } else {
-        seenBySeason.set(slugKey, { file: sf.file, line: row.line });
-      }
-      const meta = venueMetaBySlug.get(row.data.venue_slug);
-      if (!meta) {
-        issues.push({ code: 'VENUE_NOT_FOUND', file: sf.file, line: row.line, venueSlug: row.data.venue_slug });
-      } else if (meta.status === 'closed' || meta.status === 'suspended') {
-        issues.push({ code: 'VENUE_INACTIVE', file: sf.file, line: row.line, venueSlug: row.data.venue_slug, status: meta.status });
-      } else if (!meta.disciplines.includes(expected)) {
-        issues.push({
-          code: 'VENUE_DISCIPLINE_MISMATCH', file: sf.file, line: row.line,
-          venueSlug: row.data.venue_slug, actual: meta.disciplines.join(';'), expected,
-        });
-      }
-    }
-  }
-  return issues;
+  return indexExistingSeasons(existingRaces, existingDays, existingSeries);
 }
 
 export async function checkStartsAtChanges(

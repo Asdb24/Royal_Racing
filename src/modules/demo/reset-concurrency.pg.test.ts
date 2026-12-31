@@ -13,6 +13,7 @@ import { checkIn } from '@/modules/gate';
 import { settlePayment } from '@/modules/payments';
 import { cancelTicket } from '@/modules/tickets';
 import { readDemoLastResetAt, runDemoReset } from './index';
+import { enableDemoModeForTest } from './demo-test-fixtures';
 import {
   isDeadlockError,
   seedConcurrencyWorld,
@@ -26,6 +27,7 @@ const TICKET_SECRET = 'pg-reset-conc-ticket-secret-01234567';
 
 let pgDb: PgTestDb;
 let db: Db;
+enableDemoModeForTest();
 
 beforeAll(async () => {
   pgDb = await createPgTestDb();

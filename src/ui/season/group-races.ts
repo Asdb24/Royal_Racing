@@ -50,7 +50,7 @@ export function groupRacesByMonthAndDay(
         timezone: race.timezone,
         status: race.status,
         hasTentative: false,
-        allTentative: true,
+        allTentative: race.raceDayDateStatus === 'tentative',
         races: [],
       };
       dayIndex.set(dayKey, dayGroup);
@@ -58,6 +58,9 @@ export function groupRacesByMonthAndDay(
     }
 
     dayGroup.races.push(race);
+    if (race.raceDayDateStatus === 'confirmed') {
+      dayGroup.allTentative = false;
+    }
     if (race.dateStatus === 'tentative') {
       dayGroup.hasTentative = true;
     } else {

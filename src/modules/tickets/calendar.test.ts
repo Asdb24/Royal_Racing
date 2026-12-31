@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ticketCalendar, type CalendarTicket } from './calendar';
+import { bundleCalendar, ticketCalendar, type CalendarTicket } from './calendar';
 
 const derbyTicket: CalendarTicket = {
   code: 'T-DERBY0001',
@@ -193,6 +193,36 @@ describe('ticketCalendar folding and escaping', () => {
     expect(unfolded).toContain('SUMMARY:Safe Next Line EndRLO');
     expect(unfolded).not.toContain('\u202E');
     expect(unfolded).not.toContain('\u0085');
+  });
+});
+
+describe('ticketCalendar UID sanitization and bundleCalendar folding', () => {
+  it('strips dangerous characters from UID and folds bundleCalendar lines within 75 UTF-8 octets', () => {
+    const ics = ticketCalendar({ ...derbyTicket, code: 'AB12\r\nATTENDEE:mailto:evil@attacker.com' }, 'en');
+    const lines = unfoldIcs(ics).split('\r\n').filter((l) => l.length > 0);
+    expect(lines.filter((l) => l.startsWith('ATTENDEE:'))).toHaveLength(0);
+    expect(lines.find((l) => l.startsWith('UID:'))).toBe('UID:ticket-AB12-ATTENDEE-mailto-evil-attacker.com@royal-racing.example');
+
+    const bundle = bundleCalendar(
+      {
+        orderCode: 'ORD-MULTI',
+        events: [
+          {
+            ...derbyTicket,
+            raceName: {
+              en: 'A'.repeat(120),
+              ja: '東京優駿日本ダービー記念競走'.repeat(5),
+              vi: 'Giải đua ngựa hoàng gia đặc biệt'.repeat(5),
+            },
+          },
+        ],
+      },
+      'ja',
+    );
+    const enc = new TextEncoder();
+    for (const rawLine of bundle.split('\r\n')) {
+      expect(enc.encode(rawLine).length).toBeLessThanOrEqual(75);
+    }
   });
 });
 

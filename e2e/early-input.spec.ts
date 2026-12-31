@@ -83,21 +83,28 @@ test('extras and billing filled in before the scripts arrive are in the total', 
     const payButton = page.getByTestId('checkout-pay-button');
     const before = await payButton.innerText();
     await quantity.selectOption('2');
+    await page.locator('summary', { hasText: 'Add company name, address, or tax ID to your invoice' }).click();
+    await page.locator('#billing-company').fill('Acme Turf Club');
+    await page.locator('#billing-address').fill('1 Derby Way, Del Mar, CA');
+    await page.locator('#billing-tax-id').fill('TAX-98765');
     await finishLoading();
 
     await expect(quantity).toHaveValue('2');
+    await expect(page.locator('#billing-company')).toHaveValue('Acme Turf Club');
+    await expect(page.locator('#billing-address')).toHaveValue('1 Derby Way, Del Mar, CA');
+    await expect(page.locator('#billing-tax-id')).toHaveValue('TAX-98765');
     await expect(payButton).not.toHaveText(before);
   } finally {
     await pool.end();
   }
 });
 
-test('seats clicked in quick succession are all selected', async ({ page }) => {
+test('seats clicked in quick succession after hydration are all selected', async ({ page }) => {
   await page.goto(`/race-days/${DAY_SLUG}?stand=main`);
   await expect(page.locator('html')).toHaveAttribute('data-motion-ready', '1');
   const keys = ['E9', 'E10', 'E11', 'E12', 'E13', 'E14'];
   await expect(page.locator(`[data-seat-key="${keys[0]}"]`)).toBeVisible();
-  // Playwright's own clicks are too slow to meet the moment React stops listening.
+  // Rapid synthetic clicks after hydration verify the seat map retains every toggle in a burst.
   await page.evaluate(async (seatKeys) => {
     for (const key of seatKeys) {
       document.querySelector(`[data-seat-key="${key}"]`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));

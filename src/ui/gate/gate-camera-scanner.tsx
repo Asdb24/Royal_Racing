@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { buttonClasses } from '@/ui/button';
 
@@ -36,6 +36,9 @@ function useQrCamera(
   const cancelLoopRef = useRef<(() => void) | null>(null);
   const inFlightRef = useRef(false);
   const activeSessionRef = useRef(0);
+  // The camera keeps running while staff turn sound or vibration on and off, so it always calls the newest handler.
+  const onDecodedRef = useRef(onDecoded);
+  useLayoutEffect(() => { onDecodedRef.current = onDecoded; }, [onDecoded]);
   const [state, setState] = useState<CameraState>('idle');
   const [errorKey, setErrorKey] = useState<CameraErrorKey | null>(null);
 
@@ -92,14 +95,14 @@ function useQrCamera(
         void camera.readFrame(canvas).then((decoded) => {
           if (session === activeSessionRef.current && typeof decoded === 'string' && decoded.trim().length > 0) {
             stopCamera('idle');
-            onDecoded(decoded);
+            onDecodedRef.current(decoded);
           }
         }).catch(() => undefined).finally(() => { inFlightRef.current = false; });
       }, video);
     } catch (err) {
       if (session === activeSessionRef.current) failCamera(classifyCameraError(err));
     }
-  }, [failCamera, onDecoded, stopCamera]);
+  }, [failCamera, stopCamera]);
 
   return { videoRef, overlayRef, state, errorKey, startCamera, stopCamera };
 }

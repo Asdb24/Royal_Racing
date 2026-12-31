@@ -45,7 +45,8 @@ function parseStamp(raw: unknown): FieldStamp | null {
   const r = raw as Record<string, unknown>;
   if (
     typeof r.ts !== 'number' ||
-    !Number.isFinite(r.ts) ||
+    // A bigger number could never be passed again, so no later change would count.
+    !Number.isSafeInteger(r.ts) ||
     typeof r.seq !== 'number' ||
     !Number.isFinite(r.seq) ||
     typeof r.tab !== 'string' ||
@@ -103,4 +104,20 @@ export function parseSyncMessage(data: unknown): ParsedSyncMessage | null {
       motion: record.motion as MotionPref,
     },
   };
+}
+
+export function maxStampTsFromRaw(raw: string | null): number {
+  if (!raw) return 0;
+  try {
+    const parsed = parseSyncMessage(JSON.parse(raw));
+    if (!parsed || parsed.kind !== 'patch') return 0;
+    let maxTs = 0;
+    for (const key of PREF_KEYS) {
+      const ts = parsed.message.stamps[key]?.ts;
+      if (typeof ts === 'number' && Number.isFinite(ts) && ts > maxTs) maxTs = ts;
+    }
+    return maxTs;
+  } catch {
+    return 0;
+  }
 }

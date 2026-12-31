@@ -4,9 +4,22 @@ import { orders, raceDays } from '@/db/schema';
 import { getLimits, getPhase7Limits, isWaitlistOrder, type HeldOrder } from '@/modules/booking';
 import type { SerializedHeldOrder } from './actions';
 
+/** How far the database clock is ahead of the clock of this computer, as last seen. */
+let databaseAheadMs = 0;
+const TRUSTED_ANSWER_MS = 1_000;
+
 export async function readServerTimeIso(database: ReturnType<typeof db>): Promise<string> {
+  const askedAt = performance.now();
   const rows = await queryRows<{ now: Date | string }>(database, sql`SELECT clock_timestamp() AS now`);
-  return new Date(rows[0]!.now).toISOString();
+  const now = new Date(rows[0]!.now);
+  // A slow answer says little about the difference between the two clocks.
+  if (performance.now() - askedAt < TRUSTED_ANSWER_MS) databaseAheadMs = now.getTime() - Date.now();
+  return now.toISOString();
+}
+
+/** The database time without asking for it: answers dated by two different clocks could not be compared. */
+export function estimateServerTimeIso(): string {
+  return new Date(Date.now() + databaseAheadMs).toISOString();
 }
 
 export async function serializeHeldOrder(

@@ -1,4 +1,5 @@
 import type { Db } from '@/db/client';
+import { isDemoAccountActive } from '@/lib/demo-active';
 import {
   findPriorAdmitted,
   toTicketSummary,
@@ -7,7 +8,7 @@ import {
   type StaffRow,
 } from './check-in-queries';
 import type { ParsedScanCode } from './parse-code';
-import type { CheckInAuthError, CheckInInvalidReason, CheckInOutcome } from './types';
+import type { CheckInInvalidReason, CheckInOutcome } from './types';
 
 const MAX_GATE_LEN = 64;
 const MAX_SCAN_ID_LEN = 128;
@@ -25,8 +26,11 @@ export function normalizeScanId(raw: string | undefined): string | null {
   return trimmed;
 }
 
-export function checkStaff(row: StaffRow | undefined): CheckInAuthError | null {
+export function checkStaff(row: StaffRow | undefined): 'UNAUTHENTICATED' | 'FORBIDDEN' | null {
   if (!row) return 'UNAUTHENTICATED';
+  if (!isDemoAccountActive({ isDemo: row.is_demo, demoExpiresAt: row.demo_expires_at }, row.db_now)) {
+    return 'UNAUTHENTICATED';
+  }
   if (!row.email_verified || (row.role !== 'gate' && row.role !== 'admin')) {
     return 'FORBIDDEN';
   }
@@ -39,9 +43,11 @@ export function invalidReasonFor(
   ticket: LockedTicketRow | undefined,
   hasPendingTransfer = false,
   isOnResale = false,
+  staffIsDemo = false,
 ): CheckInInvalidReason | null {
   if (!parsed.ok) return parsed.reason;
   if (!ticket) return 'TICKET_NOT_FOUND';
+  if (!staffIsDemo && ticket.order_is_demo) return 'DEMO_TICKET';
   if (parsed.fromQr && parsed.qrVersion !== Number(ticket.qr_version)) return 'STALE_QR';
   if (ticket.status === 'cancelled') return 'TICKET_CANCELLED';
   if (hasPendingTransfer) return 'TICKET_TRANSFER_PENDING';

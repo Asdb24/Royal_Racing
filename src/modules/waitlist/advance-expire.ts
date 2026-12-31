@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { isDemoMode } from '@/env';
 import { enqueueAdvanceWaitlistForPairs, evaluateRaceDayOpen, getLimits, lockRaceDayForShare } from '@/modules/booking';
 import { enqueue } from '@/modules/outbox';
 
@@ -165,7 +166,7 @@ export async function closeWaitlistForStandTx(
 
 /** The regular sweep serves real visitors only, so nothing else would call the next demo visitor. */
 async function callNextDemoVisitor(tdb: Db, raceDayId: number, standId: number, expiredDemoIds: number[]): Promise<void> {
-  if (expiredDemoIds.length === 0) return;
+  if (expiredDemoIds.length === 0 || !isDemoMode()) return;
   await enqueueAdvanceWaitlistForPairs(tdb, [{ raceDayId, standId }], {
     reason: 'demo_offer_expired', refId: Math.max(...expiredDemoIds), isDemo: true,
   });

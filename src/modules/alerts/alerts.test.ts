@@ -6,8 +6,11 @@ import { createTestDb } from '@/db/testing';
 import { updateRaceDaySchedule } from '@/modules/admin';
 import { holdSeats } from '@/modules/booking';
 import { runDemoReset } from '@/modules/demo';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { dbNow, seedPackageWorld, TEST_PKG_AUTH_SECRET, type PackageTestWorld } from '@/modules/packages/package-test-fixtures';
 import { deleteRaceAlert, dispatchRaceAlertBatch, enqueueRaceAlertFanout, listUserRaceAlerts, previewAlertByToken, signAlertUnsubToken, subscribeRaceAlert, unsubscribeByToken, updateRaceAlert } from './index';
+
+enableDemoModeForTest();
 
 let db: Db;
 let fx: PackageTestWorld;
@@ -111,15 +114,47 @@ async function testClosedSkipsOnSaleOnly() {
   expect(await dispatchRaceAlertBatch(db, { event: 'time_changed', raceDayId: fx.dayIds[0], version: 2, cursor: 0 })).toEqual({ scanned: 1, enqueued: 1, continued: false });
 }
 
+async function testDraftSkipsOnSaleOnly() {
+  await subscribeRaceAlert(db, {
+    userId: fx.users[0]!,
+    target: { kind: 'race_day', raceDayId: fx.dayIds[0] },
+    flags: { notifyOnSale: true, notifyDateConfirmed: true, notifyTimeChanged: true },
+  });
+  await db.update(raceDays).set({ status: 'draft' }).where(eq(raceDays.id, fx.dayIds[0]));
+  expect(await dispatchRaceAlertBatch(db, { event: 'on_sale', raceDayId: fx.dayIds[0], version: 2, cursor: 0 })).toEqual({ scanned: 0, enqueued: 0, continued: false });
+  expect(await dispatchRaceAlertBatch(db, { event: 'date_confirmed', raceDayId: fx.dayIds[0], version: 2, cursor: 0 })).toEqual({ scanned: 1, enqueued: 1, continued: false });
+  expect(await dispatchRaceAlertBatch(db, { event: 'time_changed', raceDayId: fx.dayIds[0], version: 2, cursor: 0 })).toEqual({ scanned: 1, enqueued: 1, continued: false });
+}
+
 describe('race alerts CRUD, limits, and unsubscribe', () => {
   it('checks email verification before TARGET_NOT_FOUND and enforces max_alerts_per_user with upsert at ceiling', testVerifyBeforeTargetAndCeiling);
   it('previews without deleting on GET and unsubscribes via valid token only', testPreviewAndUnsubscribeToken);
+  it('handles repeated unsubscribeByToken idempotently without touching other alerts', async () => {
+    await subscribeRaceAlert(db, {
+      userId: fx.users[0]!,
+      target: { kind: 'race_day', raceDayId: fx.dayIds[0] },
+      flags: { notifyOnSale: true, notifyDateConfirmed: false, notifyTimeChanged: false },
+    });
+    await subscribeRaceAlert(db, {
+      userId: fx.users[1]!,
+      target: { kind: 'race_day', raceDayId: fx.dayIds[0] },
+      flags: { notifyOnSale: true, notifyDateConfirmed: false, notifyTimeChanged: false },
+    });
+    const rows = await db.select().from(raceAlerts);
+    const first = rows.find((r) => r.userId === fx.users[0])!;
+    const second = rows.find((r) => r.userId === fx.users[1])!;
+    const token = signAlertUnsubToken({ alertId: first.id, userId: first.userId }, TEST_PKG_AUTH_SECRET);
+    expect((await unsubscribeByToken(db, token, TEST_PKG_AUTH_SECRET)).ok).toBe(true);
+    expect((await unsubscribeByToken(db, token, TEST_PKG_AUTH_SECRET)).ok).toBe(true);
+    expect((await db.select().from(raceAlerts)).map((r) => r.id)).toEqual([second.id]);
+  });
 });
 
 describe('fanout pagination, dedupe, schedule update, and demo reset', () => {
   it('pages past 120 consecutive unverified rows and deduplicates series+day alerts', testFanoutPaginationAndDedupe);
   it('skips finished/cancelled days and updates schedule with hold truncation + alert enqueue', testSkipFinishedAndScheduleTruncate);
   it('skips on_sale fanout for closed days while allowing date_confirmed and time_changed', testClosedSkipsOnSaleOnly);
+  it('skips on_sale fanout for draft days while allowing date_confirmed and time_changed', testDraftSkipsOnSaleOnly);
   it('deletes demo alerts during nightly reset while keeping real alerts', testDemoResetAlerts);
   it('keeps the demo admin from moving a race day, which the nightly reset would not undo', testDemoAdminCannotReschedule);
 });

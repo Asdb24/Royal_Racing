@@ -3,6 +3,7 @@ import { beforeEach, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { orders, outbox, payments, raceDays, raceDayStands, refunds, seats, stands, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import {
   adminCancelRaceDay,
   adminRefundOrder,
@@ -23,6 +24,8 @@ import {
   updateAdminVenueEvent,
 } from '@/modules/admin';
 import type { Viewer } from '@/modules/identity';
+
+enableDemoModeForTest();
 import { OUTBOX_MAX_ATTEMPTS } from '@/modules/outbox';
 import { createSimulatorGateway, settlePayment } from '@/modules/payments';
 

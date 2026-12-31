@@ -1,7 +1,6 @@
 'use server';
 
 import crypto from 'node:crypto';
-import { and, eq, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -9,11 +8,11 @@ import { after } from 'next/server';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
-import { orders, seatClaims } from '@/db/schema';
 import { env } from '@/env';
 import { localizedPath } from '@/i18n/paths';
 import { routing, type Locale } from '@/i18n/routing';
 import { getViewer } from '@/modules/identity';
+import { expirePendingOrderEarly } from '@/modules/outbox';
 import {
   SIMULATOR_SIGNATURE_HEADER,
   signSimulatorWebhook,
@@ -67,27 +66,6 @@ function buildSucceededPayload(
   };
 }
 
-async function expireOrderForLateSimulation(orderId: number, userId: string): Promise<void> {
-  await db().transaction(async (tx) => {
-    await tx
-      .update(orders)
-      .set({
-        status: 'expired',
-        expiresAt: sql`clock_timestamp() - interval '60 seconds'`,
-      })
-      .where(
-        and(
-          eq(orders.id, orderId),
-          eq(orders.userId, userId),
-          eq(orders.status, 'pending'),
-        ),
-      );
-    await tx
-      .delete(seatClaims)
-      .where(and(eq(seatClaims.orderId, orderId), eq(seatClaims.state, 'held')));
-  });
-}
-
 function scheduleSucceededWebhook(payload: Record<string, unknown>): void {
   after(async () => {
     await new Promise((resolve) => setTimeout(resolve, 450));
@@ -105,6 +83,19 @@ function scheduleSucceededWebhook(payload: Record<string, unknown>): void {
   });
 }
 
+async function closedState(
+  locale: Locale,
+  gatewayRef: string,
+  paymentStatus: 'succeeded' | 'declined' | 'expired',
+): Promise<SimulatorActionState> {
+  const [t, tOrders] = await Promise.all([
+    getTranslations({ locale, namespace: 'orders.simulator' }),
+    getTranslations({ locale, namespace: 'orders' }),
+  ]);
+  revalidatePath(localizedPath(locale, `/pay/simulator/${encodeURIComponent(gatewayRef)}`));
+  return { status: 'closed', paymentStatus, message: t('closedBody', { status: tOrders(`paymentStatus.${paymentStatus}`) }) };
+}
+
 export async function simulateOutcomeAction(
   _prevState: SimulatorActionState,
   formData: FormData,
@@ -119,18 +110,10 @@ export async function simulateOutcomeAction(
   }
   const session = await loadSimulatorSession(viewer.id, gatewayRef);
   const t = await getTranslations({ locale, namespace: 'orders.simulator' });
-  const tOrders = await getTranslations({ locale, namespace: 'orders' });
   if (!session) {
     return { status: 'error', message: t('errorGeneric') };
   }
-  if (session.paymentStatus !== 'open') {
-    revalidatePath(localizedPath(locale, `/pay/simulator/${encodeURIComponent(gatewayRef)}`));
-    return {
-      status: 'closed',
-      paymentStatus: session.paymentStatus,
-      message: t('closedBody', { status: tOrders(`paymentStatus.${session.paymentStatus}`) }),
-    };
-  }
+  if (session.paymentStatus !== 'open') return closedState(locale, gatewayRef, session.paymentStatus);
   if (outcome === 'close') redirect(localizedPath(locale, `/checkout/${session.orderCode}`));
   if (outcome === 'declined') {
     const ok = await postSignedSimulatorWebhook({
@@ -142,7 +125,15 @@ export async function simulateOutcomeAction(
     redirect(`${localizedPath(locale, `/orders/${session.orderCode}`)}?from=declined`);
   }
   if (outcome === 'late') {
-    await expireOrderForLateSimulation(session.orderId, viewer.id);
+    if (!(await expirePendingOrderEarly(db(), session.orderId, viewer.id))) {
+      // Another tab may have paid or cancelled it. An order that just ran out by itself still gets its late payment.
+      const latest = await loadSimulatorSession(viewer.id, gatewayRef);
+      if (!latest) return { status: 'error', message: t('errorGeneric') };
+      if (latest.paymentStatus === 'open') redirect(localizedPath(locale, `/orders/${session.orderCode}`));
+      if (latest.orderStatus !== 'expired' || latest.paymentStatus !== 'expired') {
+        return closedState(locale, gatewayRef, latest.paymentStatus);
+      }
+    }
     const ok = await postSignedSimulatorWebhook(
       buildSucceededPayload(session.gatewayRef, session.amountMinor, session.currency),
     );

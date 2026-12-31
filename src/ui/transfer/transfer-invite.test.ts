@@ -6,11 +6,17 @@ import type { TransferInvitePageData } from '@/app/[locale]/tickets/transfer/[to
 import { generateMetadata } from '@/app/[locale]/tickets/transfer/[token]/page';
 import { loadMessages } from '@/i18n/messages';
 import type { Locale } from '@/i18n/routing';
-import { TransferInviteActions } from './transfer-invite-actions';
+import { selectInviteErrors, TransferInviteActions } from './transfer-invite-actions';
 import { TransferInviteView } from './transfer-invite-view';
 
 const actionStateMock = vi.hoisted(() => ({
   queue: [] as Array<readonly [unknown, unknown, boolean]>,
+}));
+const useStateMock = vi.hoisted(() => ({
+  queue: [] as Array<readonly [unknown, unknown]>,
+}));
+const formStatusMock = vi.hoisted(() => ({
+  pending: false,
 }));
 
 vi.mock('react', async (importOriginal) => {
@@ -23,11 +29,32 @@ vi.mock('react', async (importOriginal) => {
       }
       return [initial, action, false];
     },
+    useState: (initial: unknown) => {
+      if (useStateMock.queue.length > 0) {
+        return useStateMock.queue.shift()!;
+      }
+      return actual.useState(initial);
+    },
+  };
+});
+
+vi.mock('react-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-dom')>();
+  return {
+    ...actual,
+    useFormStatus: () => ({
+      pending: formStatusMock.pending,
+      data: null,
+      method: null,
+      action: null,
+    }),
   };
 });
 
 afterEach(() => {
   actionStateMock.queue = [];
+  useStateMock.queue = [];
+  formStatusMock.pending = false;
 });
 
 vi.mock('next-intl/server', () => ({
@@ -273,7 +300,7 @@ describe('TransferInviteActions error summaries (C-01)', () => {
     expect(summaryCount).toBe(2);
   });
 
-  it('renders both accept and decline errors on attemptId tie and uses aria-disabled while busy', async () => {
+  it('hides stale errors, mounts persistent status banner, and sets aria-busy only on active button while busy', async () => {
     const messages = await loadMessages('en');
     actionStateMock.queue = [
       [{ status: 'error', attemptId: 1, message: 'Accept failed', errorCode: 'NOT_FOUND', errors: [{ message: 'Accept failed' }], fieldErrors: {}, values: {} }, vi.fn(), true],
@@ -289,10 +316,65 @@ describe('TransferInviteActions error summaries (C-01)', () => {
         }),
       ),
     );
-    expect(html).toContain('Accept failed');
-    expect(html).toContain('Decline failed');
-    expect(html).toContain('aria-disabled="true"');
-    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('data-rr-form-status=""');
+    expect(html).not.toContain('Accept failed');
+    expect(html).not.toContain('Decline failed');
+    const buttons = html.match(/<button\b[^>]*type="submit"[^>]*>[\s\S]*?<\/button>/g) ?? [];
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]).toContain('aria-disabled="true"');
+    expect(buttons[0]).toContain('aria-busy="true"');
+    expect(buttons[1]).toContain('aria-disabled="true"');
+    expect(buttons[1]).not.toContain('aria-busy="true"');
     expect(html).not.toMatch(/<button[^>]*\sdisabled(?:=|\s|>)/);
+  });
+});
+
+describe('selectInviteErrors and lastAttemptSource filtering', () => {
+  it('shows only the lastAttemptSource errors', async () => {
+    const acceptErr = [{ message: 'Accept failed' }];
+    const declineErr = [{ message: 'Decline failed' }];
+    expect(selectInviteErrors(acceptErr, declineErr, 'accept')).toEqual({ accept: acceptErr, decline: [] });
+    expect(selectInviteErrors(acceptErr, declineErr, 'decline')).toEqual({ accept: [], decline: declineErr });
+
+    const messages = await loadMessages('en');
+    const acceptState = { status: 'error', attemptId: 1, message: 'Accept failed', errorCode: 'NOT_FOUND', errors: acceptErr, fieldErrors: {}, values: {} };
+    const declineState = { status: 'error', attemptId: 2, message: 'Decline failed', errorCode: 'NOT_FOUND', errors: declineErr, fieldErrors: {}, values: {} };
+
+    actionStateMock.queue = [[acceptState, vi.fn(), false], [declineState, vi.fn(), false]];
+    useStateMock.queue = [['accept', vi.fn()]];
+    const onlyAcceptHtml = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'Asia/Tokyo' },
+        createElement(TransferInviteActions, { token: SECRET_TOKEN, locale: 'en', canAccept: true, viewerIsDemo: false }),
+      ),
+    );
+    expect(onlyAcceptHtml).toContain('Accept failed');
+    expect(onlyAcceptHtml).not.toContain('Decline failed');
+
+    actionStateMock.queue = [[acceptState, vi.fn(), false], [declineState, vi.fn(), false]];
+    useStateMock.queue = [['decline', vi.fn()]];
+    const onlyDeclineHtml = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'Asia/Tokyo' },
+        createElement(TransferInviteActions, { token: SECRET_TOKEN, locale: 'en', canAccept: true, viewerIsDemo: false }),
+      ),
+    );
+    expect(onlyDeclineHtml).toContain('Decline failed');
+    expect(onlyDeclineHtml).not.toContain('Accept failed');
+  });
+});
+
+describe('TransferInviteView wrong-account pending submit button', () => {
+  it('renders SubmitButton with aria-disabled, aria-busy, and Signing out... while pending', async () => {
+    formStatusMock.pending = true;
+    const base = makeData();
+    const html = await renderInvite('en', makeData({
+      preview: { ...base.preview!, viewerMatch: 'wrong_email', toEmailMasked: 'r***@e***.com' },
+      viewerCurrentEmailMasked: 'o***@e***.com',
+    }));
+    const btnMatch = html.match(/<button\b[^>]*type="submit"[^>]*>[\s\S]*?<\/button>/);
+    expect(btnMatch).not.toBeNull();
+    expect(btnMatch![0]).toContain('Signing out...');
+    expect(btnMatch![0]).toContain('aria-disabled="true"');
+    expect(btnMatch![0]).toContain('aria-busy="true"');
+    expect(btnMatch![0]).not.toMatch(/\sdisabled(?:=|\s|>)/);
   });
 });

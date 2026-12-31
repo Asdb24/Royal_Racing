@@ -3,7 +3,7 @@
     "demoBanner": {
       "aria": "デモモードのお知らせ",
       "title": "デモモード",
-      "body": "ポートフォリオ用のデモ画面です。開催日の状態、入場受付の開閉、スタンド料金、販売設定、デモ注文の操作や、実際のお客様の注文がない開催日の中止を試せます。競馬場・歴史上の出来事・競走馬・騎手・CSV取込・権限は閲覧のみです。実際のお客様のメールアドレスは伏せられ、注文の返金・復旧・請求書PDFは保護されています。",
+      "body": "ポートフォリオ用のデモ画面です。セット券の作成を試せます。返金、抽選の実施、リセール出品の取り消し、開催日の状態・料金・入場受付の変更は、実際のお客様が関わっていないものだけ操作できます。予約ルール・発走時刻・抽選の新規作成・競馬場・歴史上の出来事・競走馬・騎手・CSV取込・権限は閲覧のみです。実際のお客様のメールアドレスは伏せられ、注文・返金・請求書PDFは保護されています。",
       "lastReset": "前回リセット：{time}",
       "neverReset": "毎日自動でリセットされます。"
     },
@@ -14,8 +14,9 @@
         "import": "デモモードではCSVの検証と取込を無効にしています。列ガイドの確認とテンプレートのダウンロードは利用できます。",
         "users": "デモモードではアカウント権限の変更を無効にしています。実際のお客様のメールアドレスは伏せて表示されます。",
         "order": "この注文は実際のお客様のものです。デモモードでは、実際のお客様の注文に対する返金、請求書PDFのダウンロード、復旧操作を無効にしています。",
-        "cancelRaceDay": "この開催日には実際のお客様の有効な注文があるため、デモモードでは中止できません。",
-        "resale": "デモモードでは実際のお客様のリセール出品は閲覧のみとなり、メールアドレスは伏せて表示されます。"
+        "cancelRaceDay": "この開催日には実際のお客様の注文、お知らせ登録、抽選、セット券、キャンセル待ちのいずれかがあるため、デモモードでは中止できません。",
+        "resale": "デモモードでは実際のお客様のリセール出品は閲覧のみとなり、メールアドレスは伏せて表示されます。",
+        "settings": "予約・返金設定は全体に反映されるため、デモモードでは変更できません。現在の設定値は下で確認できます。"
       }
     },
     "nav": {
@@ -282,6 +283,17 @@
       "boolNo": "いいえ",
       "gateOpen": "受付中",
       "gateClosed": "受付停止",
+      "lotteryStatus": {
+        "scheduled": "受付前",
+        "open": "受付中",
+        "claim_window": "当選者購入期間",
+        "completed": "終了",
+        "cancelled": "中止"
+      },
+      "dateStatusValues": {
+        "confirmed": "確定",
+        "tentative": "仮日程"
+      },
       "outboxStatus": {
         "queued": "待機中",
         "done": "完了",
@@ -351,6 +363,8 @@
         "venueId": "競馬場ID",
         "isDemo": "デモフラグ",
         "slug": "スラッグ",
+        "raceDayId": "開催日ID",
+        "claimWindowHours": "当選者購入期間（時間）",
         "raceDayIds": "対象開催日ID"
       }
     },
@@ -440,7 +454,6 @@
       "pricesIntroJpy": "円建ての整数で入力してください（例: 4000）。小数や負の値は自動で丸めずエラーにします。空欄のエリアは現在の料金のまま維持されます。",
       "priceLabel": "{stand}の料金（{currency}）",
       "inventorySummary": "販売済 {sold} / 仮押さえ {held} / 空席 {free}（定員 {capacity}）",
-      "waitlistSummary": "待機 {waiting}件 · 案内中 {offered}件",
       "savePrices": "スタンド料金を保存",
       "pricesUpdated": "{count} エリアの料金を保存しました。今後の仮押さえから反映されます。",
       "pricesNoChanges": "変更された料金はありません。",
@@ -467,7 +480,10 @@
       "confirmFinishBody": "開催終了にすると状態と料金が完全に固定されます。その後は再開や開催中止はできません。",
       "confirmFinishGateWarning": "入場ゲートは現在受付中です。確定すると直ちに受付を停止します。",
       "confirmFinishButton": "開催終了を確定する",
-      "cancelDemoBlockedNote": "実際のお客様の利用または実際の販売があるため、デモモードではこの開催日を中止できません。"
+      "gateDemoBlockedNote": "実際のお客様の利用または実際の販売があるため、デモモードではこの開催日の入場受付を切り替えられません。",
+      "pricesDemoBlockedNote": "実際のお客様の利用または実際の販売があるため、デモモードではこの開催日の料金を変更できません。",
+      "cancelDemoBlockedNote": "実際のお客様の利用または実際の販売があるため、デモモードではこの開催日を中止できません。",
+      "statusDemoBlockedNote": "実際のお客様の利用または実際の販売があるため、デモモードではこの開催日の状態を変更できません。"
     },
     "orders": {
       "metaTitle": "注文管理 | 管理 | Royal Racing",
@@ -1082,7 +1098,9 @@
       },
       "transitions": {
         "VENUE_HAS_FUTURE_OPEN_DAYS": "これから開催される日が {count} 件残っているため、「{status}」に変更できません。",
-        "VENUE_COUNTRY_HAS_PRICED_STANDS": "スタンド料金がすでに {count} 件登録されているため、国を {from} から {to} に変更できません。"
+        "VENUE_COUNTRY_HAS_PRICED_STANDS": "スタンド料金がすでに {count} 件登録されているため、国を {from} から {to} に変更できません。",
+        "VENUE_COUNTRY_HAS_EVENTS": "沿革イベントが {count} 件登録されているため、国を {from} から {to} に変更できません。",
+        "VENUE_COUNTRY_HAS_RACES": "レースが {count} 件登録されているため、国を {from} から {to} に変更できません。"
       }
     },
     "import": {
@@ -1129,6 +1147,12 @@
       "errorFixLabel": "修正方法",
       "adminConflictsHeading": "管理者が編集済みの行 {count}件",
       "adminConflictsIntro": "自動では上書きしません。意図的に上書きする場合は手順1の「管理者が編集済みの行も上書きを許可する」を選んで再プレビューしてください。",
+      "moreRaceDaysCount": "ほかに {count} 件の開催日があります。",
+      "keptRaceDaysHeading": "管理者が設定した日程を維持する開催日 {count}件",
+      "keptRaceDaysIntro": "日付の確定状況と第1レースの発走時刻は、このファイルでは変わりません。ファイルの内容を使う場合は、手順1の「管理者が編集済みの行も上書きを許可する」を選んで再プレビューしてください。",
+      "keptOverRaceDaysIntro": "終了、中止、または日付を過ぎた開催日です。上書きを許可しても、インポートでは変わりません。",
+      "lostRaceDaysHeading": "管理者が設定した日程が失われる開催日 {count}件",
+      "lostRaceDaysIntro": "このファイルによりすべてのレースが移動または廃止されるため、開催日は削除されます。ほかのデータから参照されている場合は中止になります。レースが別の日に移る場合は、インポート後に新しい開催日で日程を設定し直してください。",
       "blockedHeading": "廃止できない行 {count}件",
       "sampleRowsTitle": "有効な先頭 {count}行を表示",
       "step3Heading": "手順3: このプレビューを反映する",
@@ -1266,6 +1290,8 @@
         "EVENT_RENAME_DETECTED": "歴史上の出来事（{venueSlug}, {year}）が「{oldTitle}」から「{newTitle}」に改名された可能性があります。",
         "VENUE_HAS_FUTURE_OPEN_DAYS": "競馬場「{venueSlug}」にこれから開催される日が {count} 件残っているため、{status} に変更できません。",
         "VENUE_COUNTRY_HAS_PRICED_STANDS": "スタンド料金が {count} 件あるため、競馬場「{venueSlug}」の国を {from} から {to} に変更できません。",
+        "VENUE_COUNTRY_HAS_EVENTS": "沿革イベントが {count} 件あるため、競馬場「{venueSlug}」の国を {from} から {to} に変更できません。",
+        "VENUE_COUNTRY_HAS_RACES": "レースが {count} 件あるため、競馬場「{venueSlug}」の国を {from} から {to} に変更できません。",
         "RACE_DAY_HAS_ORDERS": "開催日 {daySlug} に発券済みチケット・注文・仮押さえがあるため、レース「{raceSlug}」の日程や競馬場は変更できません。",
         "RACE_DAY_OVER": "開催日 {daySlug} は終了しているか日付を過ぎているため、レース「{raceSlug}」の日程や競馬場は変更できません。",
         "MISSING_ROWS_ABORTED": "「{file}」に不足している既存データがあります。"
@@ -1273,7 +1299,7 @@
       "retireBlocks": {
         "RETIRE_MAX_EXCEEDED": "{file}: {retireCount}/{existingCount} 件の廃止は上限（{maxRetire} 件）を超えています。",
         "RETIRE_SAFETY_THRESHOLD": "{file}: {retireCount}/{existingCount} 件（{percent}%）の廃止は安全基準（10件超かつ5%超）を超えています。",
-        "RETIRE_RACE_DAY_OVER": "{file} [{key}] は、終了または日付を過ぎた開催日 {daySlug} のレースのため、廃止できません。",
+        "RETIRE_RACE_DAY_OVER": "{file} [{key}] は、終了、中止、または日付を過ぎた開催日 {daySlug} のレースのため、廃止できません。",
         "RETIRE_ADMIN_PROTECTED": "{file} [{key}] は管理者が追加または編集済みです。廃止する場合のみ手順1の「管理者が編集済みの行も上書きを許可する」を選んでください。",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] は開催日 {raceDaySlug} のメインレースであり、次から参照されています: {refs}。",
         "RETIRE_REFERENCED": "{file} [{key}]（{table}）は次から参照されています: {refs}。"
@@ -1443,6 +1469,7 @@
         "INVALID_STATUS": "現在の状態からはその変更はできません。",
         "INVALID_INPUT": "入力内容をご確認のうえ再度お試しください。",
         "SLUG_TAKEN": "そのページアドレスはすでに使用されています。",
+        "RESERVED_DEMO_SLUG": "「demo-」で始まるページアドレスはデモ用セット券に予約されています。別のアドレスを入力してください。",
         "TOO_MANY_REQUESTS": "リクエストが多すぎます。しばらくしてからお試しください。",
         "BALLOT_ACTIVE": "実施中の抽選がある開催日はセット券に追加できません。",
         "DAYS_NOT_READY": "すべての開催日に指定席料金を設定し、販売可能な状態にしてください。",
@@ -1476,7 +1503,6 @@
         "seller": "出品者",
         "buyer": "購入者",
         "prices": "価格",
-        "dates": "日時",
         "action": "操作"
       },
       "sellerOrderLabel": "出品元注文",
@@ -1487,7 +1513,7 @@
       "holdExpiresLabel": "仮予約期限",
       "soldAtLabel": "成立日時",
       "resolvedAtLabel": "終了日時",
-      "generalAdmission": "自由エリア",
+      "generalAdmission": "立ち見エリア",
       "cancelLink": "出品を取り消す",
       "demoRealProtected": "実際のお客様の出品です。デモモードでは取り消せません。",
       "cancelledBanner": "リセール出品 #{id} を取り消し、操作履歴に記録しました。",

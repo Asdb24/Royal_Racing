@@ -1,5 +1,5 @@
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/db/client';
 import { orders, outbox, raceDays, seatClaims, settings, ticketTransfers, tickets, users } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
@@ -64,6 +64,16 @@ async function createAndDeliver(senderId: string, ticketCode: string, toEmail: s
   return { transferId: created.value.transferId, expiresAt: created.value.expiresAt, token: extractLastToken() };
 }
 
+async function expectDemoInvitationClosedWhenDemoIsOff(token: string, orderId: number) {
+  await db.update(orders).set({ isDemo: true }).where(eq(orders.id, orderId));
+  vi.stubEnv('DEMO_MODE', 'false');
+  expect(await previewTransferByToken(db, token, null)).toBeNull();
+  vi.stubEnv('DEMO_MODE', 'true');
+  expect(await previewTransferByToken(db, token, null)).not.toBeNull();
+  vi.unstubAllEnvs();
+  await db.update(orders).set({ isDemo: false }).where(eq(orders.id, orderId));
+}
+
 async function assertPostAcceptPrivacyAndGate(
   orderId: number,
   orderCode: string,
@@ -123,6 +133,7 @@ describe('P7A transfer lifecycle, rotation, and gate checks', () => {
     expect(anonPreview?.viewerMatch).toBe('anonymous');
     expect(JSON.stringify(anonPreview)).not.toContain(ticket.code);
     expect(JSON.stringify(anonPreview)).not.toContain(rec!.email);
+    await expectDemoInvitationClosedWhenDemoIsOff(token, order.orderId);
     expect(await acceptTransfer(db, { actorId: fx.userIds[2]!, token })).toEqual({ ok: false, error: 'EMAIL_MISMATCH' });
 
     const accepted = await acceptTransfer(db, { actorId: rec!.id, token });

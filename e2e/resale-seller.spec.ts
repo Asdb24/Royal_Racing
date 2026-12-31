@@ -102,7 +102,7 @@ test('account shows active/sold resale listings and tickets show buyer-paying an
   }
 });
 
-test('admin can view, filter, cancel resale listing with audit log, and see order warning; demo admin is read-only', async ({ browser }) => {
+test('admin can view, filter, cancel resale listing with audit log, and see order warning; an old demo session is refused', async ({ browser }) => {
   test.setTimeout(120_000);
   const { pool, db } = await openPayDb();
   const sellerCtx = await browser.newContext();
@@ -120,13 +120,8 @@ test('admin can view, filter, cancel resale listing with audit log, and see orde
     const order = await buyPaidOrder(pool, db, seller.id, day, [day.seatIds[0]!]);
     const listingId = await seedSellerListing(db, seller.id, order.ticketCodes[0]!, day.priceMinor);
 
-    await demoPage.goto('/admin/resale');
-    await expect(demoPage.getByText('View-only in demo mode', { exact: true })).toBeVisible();
-    const demoRow = demoPage.locator(`[data-resale-listing-id="${listingId}"]`);
-    await expect(demoRow.getByText('Real customer listing. Cancelling is turned off in demo mode.')).toBeVisible();
-    await expect(demoRow.getByText(seller.email)).toHaveCount(0);
-    await expect(demoRow.getByText('[redacted]')).toBeVisible();
-    await expect(demoRow.getByRole('link', { name: /Cancel listing/ })).toHaveCount(0);
+    // This server runs with the demo turned off, so a demo account left over from before gets nowhere.
+    expect((await demoPage.goto('/admin/resale'))?.status()).toBe(404);
 
     await adminPage.goto(`/admin/orders/${order.orderCode}`);
     await expect(adminPage.getByText('Tickets on this order are listed for resale')).toBeVisible();

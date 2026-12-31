@@ -7,6 +7,9 @@ import { createTestDb } from '@/db/testing';
 import { getSharedAuth, getViewer } from '@/modules/identity';
 import * as demoModule from './index';
 import { signInDemoRole, type DemoRole } from './index';
+import { enableDemoModeForTest } from './demo-test-fixtures';
+
+enableDemoModeForTest();
 
 const AUTH_SECRET = 'demo-test-auth-secret-0123456789abcdef';
 const SITE_URL = 'http://localhost:3220';

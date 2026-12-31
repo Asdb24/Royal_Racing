@@ -51,6 +51,7 @@
       "detailsHeading": "Các con số phía sau đợt quay",
       "copyAction": "Sao chép",
       "copied": "Đã chép",
+      "copyFailed": "Chưa sao chép được tự động. Hãy chọn chuỗi phía trên để sao chép.",
       "downloadJson": "Tải tệp JSON kiểm chứng",
       "cliHeading": "Tự chạy kiểm tra bằng Node.js",
       "cliNote": "Tải tệp JSON ở trên, sau đó chạy lệnh sau trên máy của bạn:",

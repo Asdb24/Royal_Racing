@@ -74,7 +74,7 @@ describe('gate-helpers', () => {
     expect(shouldClearGateCode({ authError: null, outcome: { status: 'WRONG_DAY', ticket: SAMPLE_TICKET } })).toBe(true);
     expect(shouldClearGateCode({ authError: null, outcome: { status: 'INVALID', reason: 'TICKET_NOT_FOUND' } })).toBe(false);
     expect(shouldClearGateCode({ authError: null, outcome: null })).toBe(false);
-    const authErrors: CheckInAuthError[] = ['UNAUTHENTICATED', 'FORBIDDEN', 'GATE_NOT_OPEN', 'RACE_DAY_NOT_FOUND', 'INVALID_GATE'];
+    const authErrors: CheckInAuthError[] = ['UNAUTHENTICATED', 'FORBIDDEN', 'REAL_TICKET_FORBIDDEN', 'GATE_NOT_OPEN', 'RACE_DAY_NOT_FOUND', 'INVALID_GATE', 'RATE_LIMITED'];
     for (const err of authErrors) {
       expect(shouldClearGateCode({ authError: err, outcome: { status: 'ADMITTED', ticket: SAMPLE_TICKET, gate: 'Gate A', checkedInAt: new Date(), deduplicated: false } }), err).toBe(false);
     }

@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
 import { raceAlerts, raceDays, raceSeries, races, users, venues } from '@/db/schema';
@@ -95,5 +96,29 @@ describe('handleRaceAlertMail', () => {
     expect(mail.text).toContain('11:00');
     expect(mail.text).toContain('EDT');
     expect(mail.html).toContain('<a href="https://example.com/alerts/unsubscribe?token=');
+  });
+
+  it('suppresses on_sale alert mail for closed and draft race days while sending date_confirmed and active on_sale', async () => {
+    const db = await createTestDb();
+    const raceDayId = await seedAlertTarget(db);
+    const sendDeps = (sent: MailMessage[]) => ({
+      db, mailer: { async send(m: MailMessage) { sent.push(m); } },
+      siteUrl: 'https://example.com', authSecret: 'a'.repeat(32),
+    });
+
+    const activeSent: MailMessage[] = [];
+    await handleRaceAlertMail(sendDeps(activeSent), { userId: 'u-alert-1', event: 'on_sale', raceDayId, actorIsDemo: false });
+    expect(activeSent).toHaveLength(1);
+
+    for (const status of ['closed', 'draft'] as const) {
+      await db.update(raceDays).set({ status }).where(eq(raceDays.id, raceDayId));
+      const onSaleSent: MailMessage[] = [];
+      await handleRaceAlertMail(sendDeps(onSaleSent), { userId: 'u-alert-1', event: 'on_sale', raceDayId, actorIsDemo: false });
+      expect(onSaleSent).toHaveLength(0);
+
+      const confirmedSent: MailMessage[] = [];
+      await handleRaceAlertMail(sendDeps(confirmedSent), { userId: 'u-alert-1', event: 'date_confirmed', raceDayId, actorIsDemo: false });
+      expect(confirmedSent).toHaveLength(1);
+    }
   });
 });

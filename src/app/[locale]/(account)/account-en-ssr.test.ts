@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, type ComponentProps, type ComponentType, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
@@ -32,7 +32,7 @@ vi.mock('next-intl/server', () => ({
 }));
 
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, children, ...props }: { href: string; children?: React.ReactNode }) =>
+  Link: ({ href, children, ...props }: { href: string; children?: ReactNode }) =>
     createElement('a', { href, ...props }, children),
 }));
 
@@ -52,13 +52,13 @@ vi.mock('./_actions/profile-actions', () => ({
   deleteAccountAction: async () => ({ attemptId: 0, status: 'idle', errors: [], fieldErrors: {} }),
 }));
 
-async function renderEn(element: React.ReactElement): Promise<string> {
+const Provider = NextIntlClientProvider as unknown as ComponentType<
+  Omit<ComponentProps<typeof NextIntlClientProvider>, 'children'> & { children?: ReactNode }
+>;
+
+async function renderEn(element: ReactElement): Promise<string> {
   const messages = await loadMessages('en');
-  return renderToStaticMarkup(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      {element}
-    </NextIntlClientProvider>,
-  );
+  return renderToStaticMarkup(createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' }, element));
 }
 
 describe('English account SSR and metadata', () => {
@@ -80,24 +80,24 @@ describe('English account SSR and metadata', () => {
 
   it('renders English sign-in and sign-up forms with required autocomplete and password rules', async () => {
     const signInHtml = await renderEn(createElement(SignInForm, { nextPath: '/help#keyboard' }));
-    expect(signInHtml).toContain('autocomplete="email"');
-    expect(signInHtml).toContain('autocomplete="current-password"');
+    expect(signInHtml).toContain('autoComplete="email"');
+    expect(signInHtml).toContain('autoComplete="current-password"');
     expect(signInHtml).toContain('Sign in');
     expect(signInHtml).toContain('Forgot your password?');
     expect(signInHtml).toContain('Show Password');
 
     const signUpHtml = await renderEn(createElement(SignUpForm, { nextPath: '/race-days/x#stand-main' }));
-    expect(signUpHtml).toContain('autocomplete="name"');
-    expect(signUpHtml).toContain('autocomplete="email"');
-    expect(signUpHtml).toContain('autocomplete="new-password"');
+    expect(signUpHtml).toContain('autoComplete="name"');
+    expect(signUpHtml).toContain('autoComplete="email"');
+    expect(signUpHtml).toContain('autoComplete="new-password"');
     expect(signUpHtml).toContain('10 to 128 characters');
     expect(signUpHtml).toContain('Create account');
   });
 
   it('renders English password change and account deletion forms clearly', async () => {
     const changeHtml = await renderEn(createElement(ChangePasswordForm));
-    expect(changeHtml).toContain('autocomplete="current-password"');
-    expect(changeHtml).toContain('autocomplete="new-password"');
+    expect(changeHtml).toContain('autoComplete="current-password"');
+    expect(changeHtml).toContain('autoComplete="new-password"');
     expect(changeHtml).toContain('Sign out other devices');
 
     const deleteHtml = await renderEn(createElement(DeleteAccountForm));

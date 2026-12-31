@@ -1,50 +1,30 @@
-import type { PGlite } from '@electric-sql/pglite';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/db/client';
-import { addOns, orders, packages, payments, raceDays, raceDayStands, races, raceSeries, seats, stands, users, venues } from '@/db/schema';
+import { addOns, orders, packageRaceDays, packages, payments, raceDays, raceDayStands, races, raceSeries, seats, stands, users, venues } from '@/db/schema';
 import { createTestDbWithClient } from '@/db/testing';
+import { guardSingleFlight } from '@/db/testing-single-flight';
 import { readAddOnsState } from '@/importer/add-ons';
 import { createLottery } from '@/modules/ballot';
 import { holdPackageSeats, holdSeats } from '@/modules/booking';
 import { createSimulatorGateway, settlePayment } from '@/modules/payments';
 
-function guardSingleFlight(pglite: PGlite) {
-  let inFlight = 0;
-  let overlaps = 0;
-  const wrap = <T extends (...args: never[]) => Promise<unknown>>(fn: T): T =>
-    (async (...args: Parameters<T>) => {
-      if (inFlight > 0) {
-        overlaps += 1;
-        throw new Error('Calling client.query() when the client is already executing a query');
-      }
-      inFlight += 1;
-      try {
-        return await fn(...args);
-      } finally {
-        inFlight -= 1;
-      }
-    }) as T;
-
-  const origQuery = pglite.query.bind(pglite);
-  const origExec = pglite.exec.bind(pglite);
-  const origTx = pglite.transaction.bind(pglite);
-  pglite.query = wrap(origQuery) as PGlite['query'];
-  pglite.exec = wrap(origExec) as PGlite['exec'];
-  pglite.transaction = (async (cb: Parameters<PGlite['transaction']>[0]) =>
-    origTx((tx) => {
-      tx.query = wrap(tx.query.bind(tx)) as typeof tx.query;
-      tx.exec = wrap(tx.exec.bind(tx)) as typeof tx.exec;
-      return cb(tx);
-    })) as PGlite['transaction'];
-  return {
-    get overlaps() { return overlaps; },
-    restore: () => {
-      pglite.query = origQuery;
-      pglite.exec = origExec;
-      pglite.transaction = origTx;
-    },
-  };
+async function seedOnSalePackage(db: Db, venueId: number, d1Id: number, d2Id: number) {
+  const [pkg] = await db.insert(packages).values({
+    slug: 'tokyo-two-day-bundle',
+    venueId,
+    nameEn: 'Tokyo Two-Day Bundle',
+    nameJa: '東京2日セット',
+    nameVi: 'Gói 2 ngày Tokyo',
+    status: 'on_sale',
+    discountBps: 1000,
+    isDemo: false,
+  }).returning();
+  await db.insert(packageRaceDays).values([
+    { packageId: pkg!.id, raceDayId: d1Id, venueId, dayOrder: 1 },
+    { packageId: pkg!.id, raceDayId: d2Id, venueId, dayOrder: 2 },
+  ]);
+  return pkg!;
 }
 
 async function seedWorld(db: Db) {
@@ -62,9 +42,11 @@ async function seedWorld(db: Db) {
   ]).returning();
   const first1 = new Date(Date.now() + 20 * 86_400_000);
   const first2 = new Date(Date.now() + 21 * 86_400_000);
-  const [d1, d2] = await db.insert(raceDays).values([
+  const first3 = new Date(Date.now() + 22 * 86_400_000);
+  const [d1, d2, d3] = await db.insert(raceDays).values([
     { slug: 'tokyo-d1', venueId: venue!.id, onDate: '2027-05-29', firstRaceAt: first1, status: 'on_sale', dateStatus: 'confirmed' },
     { slug: 'tokyo-d2', venueId: venue!.id, onDate: '2027-05-30', firstRaceAt: first2, status: 'on_sale', dateStatus: 'confirmed' },
+    { slug: 'tokyo-d3', venueId: venue!.id, onDate: '2027-05-31', firstRaceAt: first3, status: 'on_sale', dateStatus: 'confirmed' },
   ]).returning();
   const [series] = await db.insert(raceSeries).values({
     slug: 'derby', nameEn: 'Derby', sourceUrl: 'https://japanracing.jp/derby',
@@ -77,6 +59,7 @@ async function seedWorld(db: Db) {
   await db.insert(raceDayStands).values([
     { raceDayId: d1!.id, standId: stand!.id, venueId: venue!.id, priceMinor: 10000, currency: 'JPY' },
     { raceDayId: d2!.id, standId: stand!.id, venueId: venue!.id, priceMinor: 10000, currency: 'JPY' },
+    { raceDayId: d3!.id, standId: stand!.id, venueId: venue!.id, priceMinor: 10000, currency: 'JPY' },
   ]);
   await db.insert(addOns).values({ kind: 'parking', nameEn: 'Parking', nameJa: '駐車', nameVi: 'Gửi xe' });
   await db.insert(users).values([
@@ -91,12 +74,12 @@ async function seedWorld(db: Db) {
   await db.execute(sql`INSERT INTO seat_claims (race_day_id, seat_id, user_id, order_id, state, expires_at) VALUES (${d2!.id}, ${s2!.id}, 'u-cust', ${ord!.id}, 'held', clock_timestamp() + interval '10 minutes')`);
   await db.insert(payments).values({ orderId: ord!.id, gateway: 'simulator', gatewayRef: 'sf-ref', amountMinor: 10000, currency: 'JPY', status: 'open' });
   createSimulatorGateway({ secret: 's'.repeat(32), siteUrl: 'http://localhost:3100' });
-  const existingPkgs = await db.select().from(packages);
-  return { seatId: s1!.id, d1: d1!, d2: d2!, pkg: existingPkgs[0] };
+  const pkg = await seedOnSalePackage(db, venue!.id, d1!.id, d2!.id);
+  return { seatId: s1!.id, d1: d1!, d2: d2!, d3: d3!, pkg };
 }
 
 describe('no overlapping queries on a single client or transaction', () => {
-  it('runs readAddOnsState, settlePayment/invoice lines, createLottery, holdSeats, and holdPackageSeats sequentially', async () => {
+  it('completes add-on import checks, payment settlement, ballot setup, seat holds, and bundle holds without overlapping queries', async () => {
     const { db, client } = await createTestDbWithClient();
     const w = await seedWorld(db);
     const admin = (await db.select().from(users).where(eq(users.id, 'u-admin')))[0]!;
@@ -113,15 +96,14 @@ describe('no overlapping queries on a single client or transaction', () => {
       const lotteryRes = await createLottery(
         db,
         { id: admin.id, name: admin.name, email: admin.email, emailVerified: true, role: 'admin', locale: 'en', isDemo: false },
-        { raceDayId: w.d1.id, registrationOpensAt: opens, registrationClosesAt: closes },
+        { raceDayId: w.d3.id, registrationOpensAt: opens, registrationClosesAt: closes },
         { masterSecret: 'm'.repeat(32) },
       );
       expect(lotteryRes.ok).toBe(true);
       const held = await holdSeats(db, { userId: 'u-cust', raceDayId: w.d2.id, seatIds: [w.seatId], locale: 'en' });
       expect(held.ok).toBe(true);
-      if (w.pkg) {
-        await holdPackageSeats(db, { userId: 'u-cust', packageId: w.pkg.id, seatIds: [w.seatId], locale: 'en' });
-      }
+      const pkgHeld = await holdPackageSeats(db, { userId: 'u-cust', packageId: w.pkg.id, seatIds: [w.seatId], locale: 'en' });
+      expect(pkgHeld.ok).toBe(true);
       expect(guard.overlaps).toBe(0);
     } finally {
       guard.restore();

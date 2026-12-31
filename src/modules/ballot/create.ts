@@ -23,10 +23,13 @@ class CreateLotteryRollback extends Error {
   }
 }
 
-async function hasExistingDayActivity(tdb: Db, raceDayId: number): Promise<boolean> {
-  const [row] = await queryRows<{ c: number }>(
-    tdb,
-    sql`
+async function hasExistingDayActivity(
+  tdb: Db,
+  raceDayId: number,
+  actorIsDemo: boolean,
+): Promise<boolean> {
+  const query = actorIsDemo
+    ? sql`
       SELECT (
         (SELECT count(*)::int FROM orders WHERE race_day_id = ${raceDayId})
         + (SELECT count(*)::int FROM order_items WHERE race_day_id = ${raceDayId})
@@ -34,8 +37,17 @@ async function hasExistingDayActivity(tdb: Db, raceDayId: number): Promise<boole
         + (SELECT count(*)::int FROM seat_claims WHERE race_day_id = ${raceDayId})
         + (SELECT count(*)::int FROM waitlist_entries WHERE race_day_id = ${raceDayId} AND status IN ('waiting', 'offered'))
       ) AS c
-    `,
-  );
+    `
+    : sql`
+      SELECT (
+        (SELECT count(*)::int FROM orders WHERE race_day_id = ${raceDayId} AND is_demo = false)
+        + (SELECT count(*)::int FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.race_day_id = ${raceDayId} AND o.is_demo = false)
+        + (SELECT count(*)::int FROM tickets t JOIN orders o ON o.id = t.order_id WHERE t.race_day_id = ${raceDayId} AND o.is_demo = false)
+        + (SELECT count(*)::int FROM seat_claims sc LEFT JOIN orders o ON o.id = sc.order_id LEFT JOIN users u ON u.id = sc.user_id WHERE sc.race_day_id = ${raceDayId} AND COALESCE(o.is_demo, u.is_demo, false) = false)
+        + (SELECT count(*)::int FROM waitlist_entries WHERE race_day_id = ${raceDayId} AND is_demo = false AND status IN ('waiting', 'offered'))
+      ) AS c
+    `;
+  const [row] = await queryRows<{ c: number }>(tdb, query);
   return Number(row?.c ?? 0) > 0;
 }
 
@@ -94,10 +106,10 @@ async function validateCreatePreconditions(
     sql`SELECT count(*)::int AS c FROM race_day_stands WHERE race_day_id = ${input.raceDayId}`,
   );
   if (Number(priceCount?.c ?? 0) === 0) throw new CreateLotteryRollback('NO_PRICES');
-  if (await hasExistingDayActivity(tdb, input.raceDayId)) {
+  const actorIsDemo = auth.value.isDemo === true;
+  if (await hasExistingDayActivity(tdb, input.raceDayId, actorIsDemo)) {
     throw new CreateLotteryRollback('HAS_EXISTING_ORDERS');
   }
-  const actorIsDemo = auth.value.isDemo === true;
   if (activePackages.some((p) => actorIsDemo || !p.is_demo) || customActivePackage) {
     throw new CreateLotteryRollback('IN_ACTIVE_PACKAGE');
   }

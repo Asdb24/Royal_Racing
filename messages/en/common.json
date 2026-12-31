@@ -222,7 +222,7 @@
       },
       "admin": {
         "label": "Admin",
-        "description": "Manage race days, prices, and booking rules. Racecourses, horses, jockeys, CSV imports, and account roles are view-only, and real customers' emails and orders are protected.",
+        "description": "Manage race days, prices, and bundles. Booking rules, racecourses, horses, jockeys, CSV imports, and account roles are view-only, and real customers' emails and orders are protected.",
         "cta": "Enter as admin"
       }
     },

@@ -54,6 +54,7 @@ class ScheduleRollbackError extends Error {
 async function persistScheduleAndAlerts(
   tdb: Db,
   actorId: string,
+  isRealAdmin: boolean,
   day: { id: number; version: number; first_race_at: Date | string; time_estimated: boolean; date_status: 'confirmed' | 'tentative' },
   input: UpdateRaceDayScheduleInput,
   soldTicketCount: number,
@@ -62,10 +63,12 @@ async function persistScheduleAndAlerts(
   const oldFirstRaceAt = new Date(day.first_race_at);
   const oldDateStatus = day.date_status;
   const nextVersion = Number(day.version) + 1;
+  const editedAtSet = isRealAdmin ? sql`, edited_by_admin_at = clock_timestamp()` : sql``;
   await tdb.execute(sql`
     UPDATE race_days
     SET first_race_at = ${input.firstRaceAt.toISOString()}::timestamptz,
         time_estimated = ${input.timeEstimated}, date_status = ${input.dateStatus}::date_status, version = ${nextVersion}
+        ${editedAtSet}
     WHERE id = ${input.raceDayId}
   `);
   const truncatedPendingOrders = input.firstRaceAt.getTime() < oldFirstRaceAt.getTime()
@@ -131,7 +134,7 @@ async function runUpdateScheduleTx(
   if (soldTicketCount > 0 && input.acknowledgeSoldTickets !== true) {
     throw new ScheduleRollbackError({ code: 'CONFIRM_SOLD_TICKETS_REQUIRED', soldTicketCount });
   }
-  return persistScheduleAndAlerts(tdb, auth.value.id, day, input, soldTicketCount, note);
+  return persistScheduleAndAlerts(tdb, auth.value.id, auth.value.isDemo !== true, day, input, soldTicketCount, note);
 }
 
 export async function updateRaceDaySchedule(

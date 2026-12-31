@@ -3,7 +3,7 @@
     "demoBanner": {
       "aria": "Demo mode notice",
       "title": "Demo mode",
-      "body": "You are trying the portfolio demo. You can change race-day status, gate check-in toggle, stand prices, booking rules, and demo orders, or cancel race days that have no active real customer orders. Racecourses, historical events, horses, jockeys, CSV imports, and account roles are view-only. Real customers' emails are hidden, and their orders, refunds, and invoice PDFs are protected.",
+      "body": "You are trying the portfolio demo. You can create bundles. Refunds, ballot draws, resale removals and changes to a race day's status, prices or check-in gate work only where no real customer is involved. Booking rules, race times, new ballots, racecourses, historical events, horses, jockeys, CSV imports and account roles are view-only. Real customers' emails are hidden, and their orders, refunds and invoice PDFs are protected.",
       "lastReset": "Last reset: {time}",
       "neverReset": "Nightly reset runs automatically once per day."
     },
@@ -14,8 +14,9 @@
         "import": "Validating and importing CSV files is turned off in demo mode. You can still inspect the column guide and download template files.",
         "users": "Changing account roles is turned off in demo mode. Real customers' email addresses are hidden.",
         "order": "This order belongs to a real customer. In demo mode, refunds, invoice PDF downloads, and recovery actions are turned off for real customer orders.",
-        "cancelRaceDay": "This race day has active orders from real customers, so cancelling it is turned off in demo mode.",
-        "resale": "Real customers' resale listings are view-only in demo mode, and their email addresses are masked."
+        "cancelRaceDay": "This race day has real customer orders, reminders, ballots, bundles or waiting list entries, so cancelling it is turned off in demo mode.",
+        "resale": "Real customers' resale listings are view-only in demo mode, and their email addresses are masked.",
+        "settings": "Changing booking and refund settings is turned off in demo mode because settings apply globally. You can view the current values below."
       }
     },
     "nav": {
@@ -282,6 +283,17 @@
       "boolNo": "No",
       "gateOpen": "Open",
       "gateClosed": "Closed",
+      "lotteryStatus": {
+        "scheduled": "Opens soon",
+        "open": "Registration open",
+        "claim_window": "Winners choosing seats",
+        "completed": "Draw completed",
+        "cancelled": "Cancelled"
+      },
+      "dateStatusValues": {
+        "confirmed": "Confirmed",
+        "tentative": "Tentative"
+      },
       "outboxStatus": {
         "queued": "Queued",
         "done": "Done",
@@ -351,6 +363,8 @@
         "venueId": "Venue ID",
         "isDemo": "Demo flag",
         "slug": "Page address",
+        "raceDayId": "Race day ID",
+        "claimWindowHours": "Ballot winner window (h)",
         "raceDayIds": "Race day IDs"
       }
     },
@@ -440,7 +454,6 @@
       "pricesIntroJpy": "Enter whole yen with no decimal point (for example 4000). Decimal values or negative numbers are rejected without rounding. Blank fields keep their current price.",
       "priceLabel": "Price for {stand} ({currency})",
       "inventorySummary": "{sold} sold · {held} held · {free} free of {capacity}",
-      "waitlistSummary": "{waiting} waiting · {offered} offered",
       "savePrices": "Save stand prices",
       "pricesUpdated": "{count, plural, one {Saved price for # updated stand. New holds will use this price.} other {Saved prices for # updated stands. New holds will use these prices.}}",
       "pricesNoChanges": "No price values changed.",
@@ -467,7 +480,10 @@
       "confirmFinishBody": "Marking this race day as finished locks its status and prices permanently. It cannot be reopened or cancelled afterwards.",
       "confirmFinishGateWarning": "The check-in gate is currently open and will close immediately when you confirm.",
       "confirmFinishButton": "Confirm finish race day",
-      "cancelDemoBlockedNote": "Cancelling this race day is turned off in demo mode because real customers or real sales already use it."
+      "gateDemoBlockedNote": "Opening and closing the gate is turned off in demo mode because real customers or real sales already use this race day.",
+      "pricesDemoBlockedNote": "Price changes are turned off in demo mode because real customers or real sales already use this race day.",
+      "cancelDemoBlockedNote": "Cancelling this race day is turned off in demo mode because real customers or real sales already use it.",
+      "statusDemoBlockedNote": "Status changes are turned off in demo mode because real customers or real sales already use this race day."
     },
     "orders": {
       "metaTitle": "Orders | Admin | Royal Racing",
@@ -1082,7 +1098,9 @@
       },
       "transitions": {
         "VENUE_HAS_FUTURE_OPEN_DAYS": "Cannot change status to {status} while {count} upcoming race days still have to be run.",
-        "VENUE_COUNTRY_HAS_PRICED_STANDS": "Cannot change country from {from} to {to} while {count} stand prices already exist."
+        "VENUE_COUNTRY_HAS_PRICED_STANDS": "Cannot change country from {from} to {to} while {count} stand prices already exist.",
+        "VENUE_COUNTRY_HAS_EVENTS": "Cannot change country from {from} to {to} while {count} venue events exist.",
+        "VENUE_COUNTRY_HAS_RACES": "Cannot change country from {from} to {to} while {count} races exist."
       }
     },
     "import": {
@@ -1129,6 +1147,12 @@
       "errorFixLabel": "How to fix",
       "adminConflictsHeading": "{count} rows were edited by an admin",
       "adminConflictsIntro": "These rows differ from your CSV and will not be overwritten automatically. To replace them on purpose, tick \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again.",
+      "moreRaceDaysCount": "...and {count, plural, one {# more race day} other {# more race days}}.",
+      "keptRaceDaysHeading": "{count, plural, one {# race day keeps} other {# race days keep}} the schedule an admin set",
+      "keptRaceDaysIntro": "This file does not change their date status or first race time. To use the file instead, tick \"Allow overwriting rows previously edited by an admin\" in Step 1 and preview again.",
+      "keptOverRaceDaysIntro": "These race days are finished, cancelled or already past, so no import changes them, even with overwriting allowed.",
+      "lostRaceDaysHeading": "{count, plural, one {# race day loses} other {# race days lose}} the schedule an admin set",
+      "lostRaceDaysIntro": "This file moves or removes every race on them, so they are deleted, or cancelled if something still refers to them. If the races move to a new date, set the schedule again there after the import.",
       "blockedHeading": "{count} rows cannot be retired",
       "sampleRowsTitle": "Preview first {count} valid rows",
       "step3Heading": "Step 3: Commit this exact preview",
@@ -1266,6 +1290,8 @@
         "EVENT_RENAME_DETECTED": "Possible rename of event ({venueSlug}, {year}) from \"{oldTitle}\" to \"{newTitle}\".",
         "VENUE_HAS_FUTURE_OPEN_DAYS": "Cannot change venue \"{venueSlug}\" to {status} while {count} upcoming race days still have to be run.",
         "VENUE_COUNTRY_HAS_PRICED_STANDS": "Cannot change country of \"{venueSlug}\" from {from} to {to} while {count} stand prices exist.",
+        "VENUE_COUNTRY_HAS_EVENTS": "Cannot change country of \"{venueSlug}\" from {from} to {to} while {count} venue events exist.",
+        "VENUE_COUNTRY_HAS_RACES": "Cannot change country of \"{venueSlug}\" from {from} to {to} while {count} races exist.",
         "RACE_DAY_HAS_ORDERS": "Cannot move race \"{raceSlug}\" because race day {daySlug} already has tickets, orders, or active holds.",
         "RACE_DAY_OVER": "Cannot move race \"{raceSlug}\" because race day {daySlug} is finished or already past. What was run stays on its day.",
         "MISSING_ROWS_ABORTED": "Existing rows are missing from \"{file}\"."
@@ -1273,7 +1299,7 @@
       "retireBlocks": {
         "RETIRE_MAX_EXCEEDED": "{file}: would retire {retireCount}/{existingCount} rows, exceeding limit {maxRetire}.",
         "RETIRE_SAFETY_THRESHOLD": "{file}: would retire {retireCount}/{existingCount} rows ({percent}%), exceeding the safety threshold (over 10 rows and 5%).",
-        "RETIRE_RACE_DAY_OVER": "{file} [{key}] was on race day {daySlug}, which is finished or already past, so it stays.",
+        "RETIRE_RACE_DAY_OVER": "{file} [{key}] was on race day {daySlug}, which is finished, cancelled or already past, so it stays.",
         "RETIRE_ADMIN_PROTECTED": "{file} [{key}] was added or edited by an admin. Tick \"Allow overwriting rows previously edited by an admin\" in Step 1 if you intend to retire it.",
         "RETIRE_MAIN_RACE_REFERENCED": "{file} [{key}] is the main race of {raceDaySlug} and is referenced by: {refs}.",
         "RETIRE_REFERENCED": "{file} [{key}] ({table}) is referenced by: {refs}."
@@ -1443,6 +1469,7 @@
         "INVALID_STATUS": "That status transition is not allowed right now.",
         "INVALID_INPUT": "Check the fields and try again.",
         "SLUG_TAKEN": "That page address is already in use.",
+        "RESERVED_DEMO_SLUG": "Page addresses starting with \"demo-\" are reserved for demo bundles. Choose a different address.",
         "TOO_MANY_REQUESTS": "Too many requests. Wait a moment and try again.",
         "BALLOT_ACTIVE": "One or more race days have an active ballot and cannot be added to a bundle.",
         "DAYS_NOT_READY": "Every race day in the bundle must be ready for sale with reserved stand prices.",
@@ -1476,7 +1503,6 @@
         "seller": "Seller",
         "buyer": "Buyer",
         "prices": "Prices",
-        "dates": "Dates",
         "action": "Action"
       },
       "sellerOrderLabel": "Seller order",

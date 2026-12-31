@@ -1,11 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import type { BallotProof, BallotProofVerification } from '@/modules/ballot';
 import { PendingButton } from '@/ui/submit-button';
 import { BallotFinishRail } from './ballot-finish-rail';
 import { verifyBallotProofInBrowser } from './verify-proof-client';
+
+const SUBSCRIBE_NOOP = () => () => {};
+const GET_CLIENT = () => true;
+const GET_SERVER = () => false;
 
 export interface BallotProofVerifierProps {
   proof: BallotProof;
@@ -14,6 +18,7 @@ export interface BallotProofVerifierProps {
 
 export function BallotProofVerifier({ proof, serverVerdict }: BallotProofVerifierProps) {
   const t = useTranslations('ballot.proof');
+  const hydrated = useSyncExternalStore(SUBSCRIBE_NOOP, GET_CLIENT, GET_SERVER);
   const [checking, setChecking] = useState(false);
   const [clientVerdict, setClientVerdict] = useState<BallotProofVerification | null>(null);
 
@@ -69,14 +74,16 @@ export function BallotProofVerifier({ proof, serverVerdict }: BallotProofVerifie
           <p className="rr-prose text-base text-muted">{t('noJsNote')}</p>
         </noscript>
         <div className="flex flex-wrap items-center gap-3">
-          <PendingButton
-            variant="primary"
-            pending={checking}
-            pendingLabel={t('verifying')}
-            onClick={() => void handleVerify()}
-          >
-            {t('verifyAction')}
-          </PendingButton>
+          {hydrated ? (
+            <PendingButton
+              variant="primary"
+              pending={checking}
+              pendingLabel={t('verifying')}
+              onClick={() => void handleVerify()}
+            >
+              {t('verifyAction')}
+            </PendingButton>
+          ) : null}
           <a
             href={`/api/ballots/${proof.lotteryId}/proof`}
             download={`ballot-${proof.lotteryId}-proof.json`}

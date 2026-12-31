@@ -36,7 +36,7 @@ export async function handleDemoResetStatusRequest(
 
 export async function handleDemoResetRequest(
   request: Request,
-  deps: { db: Db; secret: string; demoMode: boolean; dataDir?: string | null },
+  deps: { db: Db; secret: string; demoMode: boolean; dataDir?: string | null; onRestored?: () => void },
 ): Promise<NextResponse> {
   const requestId = getRequestId(request.headers);
   const baseHeaders = { 'Cache-Control': 'no-store', 'x-request-id': requestId };
@@ -68,6 +68,7 @@ export async function handleDemoResetRequest(
     return NextResponse.json({ error: result.error }, { status, headers: baseHeaders });
   }
 
+  deps.onRestored?.();
   logger.info('demo.reset_completed', {
     durationMs: Date.now() - started,
     deletedOrders: result.value.deletedOrders,

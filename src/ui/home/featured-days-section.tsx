@@ -143,6 +143,11 @@ export async function FeaturedDaysSection({
                       nameEn={day.raceNameEn}
                       nameJa={day.raceNameJa}
                     />
+                    {!day.isTentative && day.isRaceTentative ? (
+                      <span className="ml-2 inline-block align-middle">
+                        <TentativeTag kind="date" />
+                      </span>
+                    ) : null}
                   </h3>
                   <p className="mt-1.5 text-muted">
                     <span lang={day.venuePrimaryLang}>{day.displayVenueName}</span>

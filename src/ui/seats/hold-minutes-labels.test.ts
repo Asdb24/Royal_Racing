@@ -36,7 +36,7 @@ it('sends the order, language and return page when scripts are off', () => {
   const html = renderToStaticMarkup(
     createElement(HoldActionForm, {
       action: async () => {}, orderId: 42, locale: 'ja', returnTo: '/ja/season',
-      disabled: false, running: false, onRun: () => {}, label: 'Extend',
+      busy: false, running: false, onRun: () => {}, label: 'Extend',
     }),
   );
   expect(html).toContain('name="orderId" value="42"');

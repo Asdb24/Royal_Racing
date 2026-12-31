@@ -38,7 +38,7 @@ export function raceDayLockCutoffDate(
   return oldToday < newToday ? oldToday : newToday;
 }
 
-/** A finished or past race day keeps its times and status during an import. */
+/** A finished, cancelled, or past race day keeps its times and status during an import. */
 export function isRaceDayLocked({
   onDate,
   status,
@@ -46,6 +46,6 @@ export function isRaceDayLocked({
   newTimezone,
   nowIso,
 }: RaceDayLockInput): boolean {
-  if (status === 'finished') return true;
+  if (status === 'finished' || status === 'cancelled') return true;
   return nowIso !== undefined && onDate < raceDayLockCutoffDate(oldTimezone, newTimezone, nowIso);
 }

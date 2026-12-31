@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { isDemoMode } from '@/env';
 import { checkDemoTransferAction } from '@/modules/demo';
 import type { Viewer } from '@/modules/identity';
 import {
@@ -92,6 +93,7 @@ export async function previewTransferByToken(
   );
   const r = rows[0];
   if (!r) return null;
+  if (r.order_is_demo && !isDemoMode()) return null;
   if (viewer && checkDemoTransferAction(viewer, 'previewTransferByToken', { targetIsDemo: Boolean(r.order_is_demo) }) !== 'ALLOW') {
     return null;
   }

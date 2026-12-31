@@ -19,6 +19,7 @@ import {
   type ExistingRaceSeriesMeta,
   type RaceSeriesPlan,
 } from './race-series';
+import type { RaceDayEditReport } from './race-day-admin-edits';
 import { syncRaceDayDateStatuses } from './race-day-status-sync';
 import { writeSeasons, type ExistingSeasons, type SeasonPlan } from './seasons';
 import { recalculateVenueTimezones } from './timezone-recalc';
@@ -53,6 +54,8 @@ export interface PlannedImport {
   addOnPlan?: AddOnPlan | null;
   fileReports: FileImportReport[];
   hasMissing: boolean;
+  overwriteAdminEdits: boolean;
+  raceDayEdits: RaceDayEditReport;
 }
 
 async function writeCatalogEntities(
@@ -81,6 +84,29 @@ async function writeCatalogEntities(
   }
 }
 
+async function writeSeasonsAndSyncStatuses(
+  tx: Db,
+  data: LoadedImportData,
+  planned: PlannedImport,
+  writtenVenues: Awaited<ReturnType<typeof writeVenues>>,
+): Promise<void> {
+  await writeSeasons(
+    tx,
+    planned.seasonPlan!,
+    data.seasonFiles,
+    planned.existingSeasons!,
+    writtenVenues.venueBySlug,
+    writtenVenues.standsByVenueId,
+    writtenVenues.venuesWithNewStands,
+    planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
+    planned.existingVenues?.timezoneBySlug,
+    planned.overwriteAdminEdits,
+  );
+  const retiring = planned.seasonPlan!.retiringRaceKeys;
+  const retiringRaceIds = planned.existingSeasons!.races.filter((race) => retiring?.has(`${race.seriesSlug}|${race.season}`)).map((race) => race.id);
+  await syncRaceDayDateStatuses(tx, [...new Set(data.seasonFiles.map((file) => file.season))], retiringRaceIds);
+}
+
 export async function writeAllEntities(
   tx: Db,
   data: LoadedImportData,
@@ -107,18 +133,7 @@ export async function writeAllEntities(
     );
   }
   if (planned.seasonPlan && planned.existingSeasons && writtenVenues) {
-    await writeSeasons(
-      tx,
-      planned.seasonPlan,
-      data.seasonFiles,
-      planned.existingSeasons,
-      writtenVenues.venueBySlug,
-      writtenVenues.standsByVenueId,
-      writtenVenues.venuesWithNewStands,
-      planned.venuePlan?.changedTimezoneSlugs ?? new Set<string>(),
-      planned.existingVenues?.timezoneBySlug,
-    );
-    await syncRaceDayDateStatuses(tx, [...new Set(data.seasonFiles.map((file) => file.season))]);
+    await writeSeasonsAndSyncStatuses(tx, data, planned, writtenVenues);
   }
   if (!opts?.skipVenueStatusCheck && planned.venuePlan && planned.existingVenues) {
     await assertNoFutureOpenDays(tx, planned.venuePlan, planned.existingVenues, nowIso);

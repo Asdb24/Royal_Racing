@@ -1,6 +1,8 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Db } from '@/db/client';
 import { invoices, orders, users } from '@/db/schema';
+import { isDemoMode } from '@/env';
+import { isDemoAccountActive } from '@/lib/demo-active';
 import { INVOICE_NUMBER_PATTERN, type Invoice } from './snapshot';
 
 export interface InvoiceViewer {
@@ -30,12 +32,23 @@ export async function getInvoiceForViewer(
     .where(eq(invoices.number, input.number));
 
   if (!row) return null;
-  if (row.ownerId !== input.viewer.id) {
-    const [actorRow] = await db
-      .select({ role: users.role, emailVerified: users.emailVerified, isDemo: users.isDemo })
-      .from(users)
-      .where(eq(users.id, input.viewer.id));
-    if (!actorRow || actorRow.role !== 'admin' || !actorRow.emailVerified) {
+  const [actorRow] = await db
+    .select({
+      role: users.role,
+      emailVerified: users.emailVerified,
+      isDemo: users.isDemo,
+      demoExpiresAt: users.demoExpiresAt,
+      dbNow: sql<Date | string>`clock_timestamp()`,
+    })
+    .from(users)
+    .where(eq(users.id, input.viewer.id));
+  if (!actorRow || !isDemoAccountActive(actorRow, actorRow.dbNow)) {
+    return null;
+  }
+  if (row.ownerId === input.viewer.id) {
+    if (row.orderIsDemo && !isDemoMode()) return null;
+  } else {
+    if (actorRow.role !== 'admin' || !actorRow.emailVerified) {
       return null;
     }
     if (actorRow.isDemo && !row.orderIsDemo) {

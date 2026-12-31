@@ -51,6 +51,7 @@
       "detailsHeading": "Numbers behind the draw",
       "copyAction": "Copy",
       "copied": "Copied",
+      "copyFailed": "Could not copy automatically. Select the text above to copy it.",
       "downloadJson": "Download proof JSON",
       "cliHeading": "Check independently with Node.js",
       "cliNote": "Download the proof JSON file above, then run this command on your own computer:",

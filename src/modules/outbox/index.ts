@@ -14,8 +14,8 @@ export {
 export { enqueue } from './enqueue';
 export { cleanupImportPreviews } from './import-preview-cleanup';
 export { cleanupRateLimits } from './rate-limit-cleanup';
+export { expirePendingOrderEarly, expirePendingOrders } from './order-expiry';
 export {
-  expirePendingOrders,
   findCancelledRaceDaysNeedingRefund,
   runJobs,
   type RunJobsDeps,

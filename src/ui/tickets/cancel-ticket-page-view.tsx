@@ -6,6 +6,7 @@ import { formatRaceDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 import { standNameKey } from '@/lib/stand-names';
 import { buttonClasses } from '@/ui/button';
+import { SubmitButton } from '@/ui/submit-button';
 
 export interface CancelTicketPageViewProps {
   ticket: EnrichedTicketItem;
@@ -75,7 +76,7 @@ export function CancelTicketPageView({
   const canCancel = ticket.status === 'valid' && quote.allowed;
 
   return (
-    <section className="mx-auto max-w-[640px] space-y-6 rounded-[8px] border border-rule bg-surface p-6 text-base text-ink min-[640px]:p-8">
+    <section className="mx-auto max-w-[640px] space-y-6 rounded-[8px] border border-rule bg-surface p-4 text-base text-ink min-[480px]:p-6 min-[640px]:p-8">
       <header className="space-y-2 border-b border-rule pb-5">
         <h1 tabIndex={-1} className="text-[clamp(1.75rem,3vw,2.25rem)] font-semibold text-ink">
           {t('cancelPage.heading', { code: ticket.code })}
@@ -135,7 +136,10 @@ export function CancelTicketPageView({
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="ticketCode" value={ticket.code} />
             <input type="hidden" name="expectedAmountMinor" value={String(quote.amountMinor)} />
-            <button type="submit" className={`${buttonClasses('primary')} min-h-[44px]`}>
+            <SubmitButton
+              variant="primary"
+              pendingLabel={t('cancelDialog.cancelling')}
+            >
               {amountChanged
                 ? t('cancelDialog.confirmChangedButton', {
                     amount: formatMoney(quote.amountMinor, ticket.currency, locale),
@@ -143,7 +147,7 @@ export function CancelTicketPageView({
                 : t('cancelDialog.confirmButton', {
                     amount: formatMoney(quote.amountMinor, ticket.currency, locale),
                   })}
-            </button>
+            </SubmitButton>
             <Link href="/tickets" className={`${buttonClasses('quiet')} min-h-[44px]`}>
               {t('cancelPage.backToTickets')}
             </Link>

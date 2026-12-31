@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Locale } from '@/i18n/routing';
 import { formatShortDate } from '@/lib/dates';
 import type { CheckInAuthError, CheckInOutcome } from '@/modules/gate';
 import { ProperName } from '@/ui/proper-name';
-import { formatGateTime } from './gate-helpers';
+import { formatGateAuthError, formatGateTime } from './gate-helpers';
 import { GateResultIcon } from './gate-icons';
 import type { GateNetworkError } from './types';
 
@@ -38,12 +38,14 @@ function DetailRow({ label, value, valueLang }: { label: string; value: ReactNod
 function ResultDetails({
   outcome,
   authError,
+  retryAfterSeconds,
   networkError,
   gateName,
   venueTimezone,
 }: {
   outcome: CheckInOutcome | null;
   authError: CheckInAuthError | null;
+  retryAfterSeconds?: number | null;
   networkError: GateNetworkError | null;
   gateName: string;
   venueTimezone: string;
@@ -53,7 +55,13 @@ function ResultDetails({
   const formatTime = (val: Date | string) =>
     formatGateTime(val, locale, venueTimezone, (time) => t('result.fields.viewerTime', { time }));
   if (networkError) return <p className="text-[1.125rem] font-medium leading-snug">{t('result.networkError.warning')}</p>;
-  if (authError) return <p className="text-[1.125rem] font-medium leading-snug">{t(`result.authError.${authError}`)}</p>;
+  if (authError) {
+    return (
+      <p className="text-[1.125rem] font-medium leading-snug">
+        {formatGateAuthError((k, v) => t(k as Parameters<typeof t>[0], v), authError, retryAfterSeconds)}
+      </p>
+    );
+  }
   if (!outcome) return null;
   if (outcome.status === 'ADMITTED') {
     return (
@@ -136,9 +144,9 @@ function trapOverlayFocus(event: KeyboardEvent, container: HTMLElement | null): 
 }
 
 export function GateResultOverlay({
-  outcome, authError, networkError, gateName, venueTimezone, mode, resetHref, retrying, summaryText, onDismiss, onRetry,
+  outcome, authError, retryAfterSeconds, networkError, gateName, venueTimezone, mode, resetHref, retrying, summaryText, onDismiss, onRetry,
 }: {
-  outcome: CheckInOutcome | null; authError: CheckInAuthError | null; networkError: GateNetworkError | null;
+  outcome: CheckInOutcome | null; authError: CheckInAuthError | null; retryAfterSeconds?: number | null; networkError: GateNetworkError | null;
   gateName: string; venueTimezone: string; mode: 'overlay' | 'inline'; resetHref: string; retrying: boolean;
   summaryText?: string; onDismiss: () => void; onRetry: () => void;
 }) {
@@ -148,7 +156,8 @@ export function GateResultOverlay({
   const kind: ResultKind | null = networkError ? 'NETWORK_ERROR' : authError ? 'AUTH_ERROR' : outcome?.status ?? null;
   const isOpen = kind !== null;
 
-  useEffect(() => {
+  // Before the paint, so that a key pressed as soon as the result shows is never lost.
+  useLayoutEffect(() => {
     if (mode !== 'overlay' || !isOpen) return;
     const dialog = dialogRef.current;
     const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -167,12 +176,12 @@ export function GateResultOverlay({
     };
   }, [mode, isOpen]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode !== 'overlay' || !kind) return;
     headingRef.current?.focus();
   }, [kind, mode, networkError?.seq]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode !== 'overlay' || !kind) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -200,7 +209,7 @@ export function GateResultOverlay({
             {getHeadingText(t, kind)}
           </h2>
         </div>
-        <ResultDetails outcome={outcome} authError={authError} networkError={networkError} gateName={gateName} venueTimezone={venueTimezone} />
+        <ResultDetails outcome={outcome} authError={authError} retryAfterSeconds={retryAfterSeconds} networkError={networkError} gateName={gateName} venueTimezone={venueTimezone} />
       </div>
       <div className="mx-auto mt-6 flex w-full max-w-[520px] flex-col gap-3">
         {networkError ? (

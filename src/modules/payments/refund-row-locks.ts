@@ -45,14 +45,34 @@ export async function lockRefundUsers(
 ): Promise<{ status: 'OK'; actor: Viewer | null } | { status: 'UNAUTHENTICATED' | 'FORBIDDEN' }> {
   const allIds = [...new Set([...(actorId ? [actorId] : []), ...(orderUserId ? [orderUserId] : []), ...holderIds])].sort();
   if (allIds.length === 0) return { status: 'OK', actor: null };
-  const rows = await queryRows<{ id: string; name: string; email: string; email_verified: boolean; role: Role; locale: 'en' | 'ja' | 'vi'; is_demo: boolean }>(
+  const rows = await queryRows<{
+    id: string;
+    name: string;
+    email: string;
+    email_verified: boolean;
+    role: Role;
+    locale: 'en' | 'ja' | 'vi';
+    is_demo: boolean;
+    demo_expires_at: Date | string | null;
+    db_now: Date | string;
+  }>(
     tdb,
-    sql`SELECT id, name, email, email_verified, role, locale, is_demo FROM users WHERE id IN (${sql.join(allIds.map((id) => sql`${id}::text`), sql`, `)}) ORDER BY id ASC FOR UPDATE`,
+    sql`SELECT id, name, email, email_verified, role, locale, is_demo, demo_expires_at, clock_timestamp() AS db_now FROM users WHERE id IN (${sql.join(allIds.map((id) => sql`${id}::text`), sql`, `)}) ORDER BY id ASC FOR UPDATE`,
   );
   if (!actorId) return { status: 'OK', actor: null };
   const actorRow = rows.find((r) => r.id === actorId);
   const verified = verifyActorRow(
-    actorRow && { id: actorRow.id, name: actorRow.name, email: actorRow.email, emailVerified: Boolean(actorRow.email_verified), role: actorRow.role, locale: actorRow.locale, isDemo: Boolean(actorRow.is_demo) },
+    actorRow && {
+      id: actorRow.id,
+      name: actorRow.name,
+      email: actorRow.email,
+      emailVerified: Boolean(actorRow.email_verified),
+      role: actorRow.role,
+      locale: actorRow.locale,
+      isDemo: Boolean(actorRow.is_demo),
+      demoExpiresAt: actorRow.demo_expires_at,
+      dbNow: actorRow.db_now,
+    },
     ['admin'],
   );
   return verified.ok ? { status: 'OK', actor: verified.value } : { status: verified.error };

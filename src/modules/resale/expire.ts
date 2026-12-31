@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
+import { lockHeldClaimsInOrder } from '@/modules/booking/hold-tx';
 import { evaluateRaceDayOpen, getLimits, type LockedRaceDay } from '@/modules/booking';
 import { enqueue } from '@/modules/outbox';
 
@@ -33,7 +34,7 @@ async function lockListingForExpiry(tdb: Db, candidateId: number, preReadHeldByO
     : [];
   await tdb.execute(sql`SELECT id FROM seats WHERE id = ${Number(ref.seat_id)} FOR NO KEY UPDATE`);
   if (preReadHeldByOrderId !== null) {
-    await tdb.execute(sql`SELECT race_day_id, seat_id FROM seat_claims WHERE order_id = ${preReadHeldByOrderId} AND state = 'held' ORDER BY race_day_id, seat_id FOR UPDATE`);
+    await lockHeldClaimsInOrder(tdb, preReadHeldByOrderId);
   }
   const [ticket] = await queryRows<{ status: string }>(tdb, sql`SELECT status FROM tickets WHERE id = ${Number(ref.ticket_id)} FOR UPDATE`);
   const [listing] = await queryRows<{ status: string; seller_user_id: string | null; held_by_order_id: number | null; hold_expires_at: Date | string | null }>(

@@ -3,6 +3,11 @@ import { sql } from 'drizzle-orm';
 import { queryRows, type Db } from '@/db/client';
 import { sessions, users } from '@/db/schema';
 import { consumeQuota, type Locale, type Result } from '@/modules/identity';
+import {
+  UNRESOLVED_PROXY_KEY,
+  canonicalizeIp,
+  toRateLimitIpKey,
+} from '@/security/trusted-proxies';
 import type { DemoRole, DemoSignInError, DemoSignInInput, DemoSignInSuccess } from './types';
 
 const DEMO_SIGN_IN_LOCK_KEY = 7281910;
@@ -25,8 +30,20 @@ function isDemoRole(value: string): value is DemoRole {
   return DEMO_ROLES.has(value);
 }
 
-function normalizeClientIp(rawIp: string | null | undefined): string {
-  return (rawIp ?? '').trim().toLowerCase() || UNKNOWN_IP;
+function resolveDemoIp(
+  rawIp: string | null | undefined,
+  trustedProxiesConfigured = false,
+): { sessionIp: string; bucketKey: string } {
+  const canonical = canonicalizeIp(rawIp);
+  if (canonical) {
+    return { sessionIp: canonical, bucketKey: toRateLimitIpKey(canonical)! };
+  }
+  if (trustedProxiesConfigured) {
+    return { sessionIp: UNRESOLVED_PROXY_KEY, bucketKey: UNRESOLVED_PROXY_KEY };
+  }
+  const trimmed = (rawIp ?? '').trim().toLowerCase();
+  const fallback = trimmed || UNKNOWN_IP;
+  return { sessionIp: fallback, bucketKey: fallback };
 }
 
 function hashIpKey(normalizedIp: string): string {
@@ -73,26 +90,51 @@ class DemoSessionCapError extends Error {
   }
 }
 
-async function assertDemoSessionCaps(
+async function countActiveDemoSessionsForBucket(
   tdb: Db,
-  normalizedIp: string,
+  bucketKey: string,
   replacingId: string | null,
-  limits: { maxActiveSessions: number; maxActiveSessionsPerIp: number },
-): Promise<void> {
-  const [ipActiveRow] = await queryRows<{ c: number }>(
+): Promise<number> {
+  if (bucketKey === UNRESOLVED_PROXY_KEY || toRateLimitIpKey(bucketKey) === null) {
+    const [row] = await queryRows<{ c: number }>(
+      tdb,
+      sql`
+        SELECT count(*)::int AS c
+        FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE u.is_demo = true
+          AND s.expires_at > clock_timestamp()
+          AND s.ip_address = ${bucketKey}
+          AND (${replacingId}::text IS NULL OR s.user_id <> ${replacingId}::text)
+      `,
+    );
+    return Number(row?.c ?? 0);
+  }
+  const rows = await queryRows<{ ip_address: string }>(
     tdb,
     sql`
-      SELECT count(*)::int AS c
+      SELECT s.ip_address
       FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE u.is_demo = true
         AND s.expires_at > clock_timestamp()
-        AND s.ip_address = ${normalizedIp}
+        AND (s.ip_address = ${bucketKey} OR s.ip_address LIKE '%:%')
         AND (${replacingId}::text IS NULL OR s.user_id <> ${replacingId}::text)
     `,
   );
+  return rows.filter((row) => toRateLimitIpKey(row.ip_address) === bucketKey).length;
+}
+
+async function assertDemoSessionCaps(
+  tdb: Db,
+  bucketKey: string,
+  replacingId: string | null,
+  limits: { maxActiveSessions: number; maxActiveSessionsPerIp: number },
+): Promise<void> {
   // Without a trusted proxy header every visitor shares one name, so a cap on it would lock everyone out.
-  if (normalizedIp !== UNKNOWN_IP && Number(ipActiveRow?.c ?? 0) >= limits.maxActiveSessionsPerIp) {
-    throw new DemoSessionCapError('TOO_MANY_SESSIONS_FOR_IP');
+  if (bucketKey !== UNKNOWN_IP) {
+    const activeForBucket = await countActiveDemoSessionsForBucket(tdb, bucketKey, replacingId);
+    if (activeForBucket >= limits.maxActiveSessionsPerIp) {
+      throw new DemoSessionCapError('TOO_MANY_SESSIONS_FOR_IP');
+    }
   }
   const [activeRow] = await queryRows<{ c: number }>(
     tdb,
@@ -113,12 +155,12 @@ async function insertDemoSession(
   tdb: Db,
   input: DemoSignInInput,
   role: DemoRole,
-  normalizedIp: string,
+  ip: { sessionIp: string; bucketKey: string },
   limits: { maxActiveSessions: number; maxActiveSessionsPerIp: number; maxAgeSeconds: number },
 ) {
   await tdb.execute(sql`SELECT pg_advisory_xact_lock(${DEMO_SIGN_IN_LOCK_KEY})`);
   const replacingId = input.replacingDemoUserId?.trim() || null;
-  await assertDemoSessionCaps(tdb, normalizedIp, replacingId, limits);
+  await assertDemoSessionCaps(tdb, ip.bucketKey, replacingId, limits);
   if (replacingId) {
     await tdb.execute(sql`
       DELETE FROM sessions
@@ -139,7 +181,7 @@ async function insertDemoSession(
     userId,
     token: sessionToken,
     expiresAt,
-    ipAddress: normalizedIp,
+    ipAddress: ip.sessionIp,
     userAgent: input.userAgent?.slice(0, 500) ?? null,
     createdAt: now,
     updatedAt: now,
@@ -154,11 +196,11 @@ export async function signInDemoRole(
   if (!input.demoMode) return { ok: false, error: 'DEMO_MODE_DISABLED' };
   if (!isDemoRole(input.role)) return { ok: false, error: 'INVALID_ROLE' };
   const role = input.role;
-  const normalizedIp = normalizeClientIp(input.clientIp);
+  const resolvedIp = resolveDemoIp(input.clientIp, input.trustedProxiesConfigured === true);
   const maxPerIp =
     input.maxRequestsPerIp ??
-    (normalizedIp === UNKNOWN_IP ? DEFAULT_MAX_REQUESTS_FROM_UNKNOWN : DEFAULT_MAX_REQUESTS_PER_IP);
-  const hits = await consumeQuota(db, hashIpKey(normalizedIp), input.ipWindowMs ?? DEFAULT_IP_WINDOW_MS);
+    (resolvedIp.bucketKey === UNKNOWN_IP ? DEFAULT_MAX_REQUESTS_FROM_UNKNOWN : DEFAULT_MAX_REQUESTS_PER_IP);
+  const hits = await consumeQuota(db, hashIpKey(resolvedIp.bucketKey), input.ipWindowMs ?? DEFAULT_IP_WINDOW_MS);
   if (hits > maxPerIp) return { ok: false, error: 'RATE_LIMITED' };
 
   const limits = {
@@ -171,7 +213,7 @@ export async function signInDemoRole(
 
   try {
     const created = await db.transaction((tx) =>
-      insertDemoSession(tx as unknown as Db, input, role, normalizedIp, limits),
+      insertDemoSession(tx as unknown as Db, input, role, resolvedIp, limits),
     );
     const rawSignedCookieValue = signRawSessionCookieValue(created.sessionToken, input.authSecret);
     return {

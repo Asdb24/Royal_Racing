@@ -7,6 +7,8 @@ export interface StaffRow {
   email_verified: boolean;
   role: string;
   is_demo: boolean;
+  demo_expires_at?: Date | string | null;
+  db_now?: Date | string;
 }
 
 export interface LockedRaceDayRow {
@@ -21,6 +23,7 @@ export interface TicketRefRow {
   race_day_id: number;
   user_id: string | null;
   holder_id: string | null;
+  order_is_demo: boolean;
 }
 
 export interface LockedTicketRow {
@@ -55,7 +58,7 @@ export interface CheckInScanRow {
 export async function readStaffRow(db: Db, staffId: string): Promise<StaffRow | undefined> {
   const rows = await queryRows<StaffRow>(
     db,
-    sql`SELECT id, email_verified, role, is_demo FROM users WHERE id = ${staffId}`,
+    sql`SELECT id, email_verified, role, is_demo, demo_expires_at, clock_timestamp() AS db_now FROM users WHERE id = ${staffId}`,
   );
   return rows[0];
 }
@@ -64,7 +67,7 @@ export async function lookupTicketRef(db: Db, code: string): Promise<TicketRefRo
   const rows = await queryRows<TicketRefRow>(
     db,
     sql`
-      SELECT t.id AS ticket_id, t.order_id, t.race_day_id, o.user_id, t.holder_id
+      SELECT t.id AS ticket_id, t.order_id, t.race_day_id, o.user_id, t.holder_id, o.is_demo AS order_is_demo
       FROM tickets t
       JOIN orders o ON o.id = t.order_id
       WHERE t.code = ${code}
@@ -104,7 +107,7 @@ export async function lockUsers(tdb: Db, ids: string[]): Promise<Map<string, Sta
   const idList = sql.join(uniqueSorted.map((id) => sql`${id}::text`), sql`, `);
   const rows = await queryRows<StaffRow>(
     tdb,
-    sql`SELECT id, email_verified, role, is_demo FROM users WHERE id IN (${idList}) ORDER BY id FOR SHARE`,
+    sql`SELECT id, email_verified, role, is_demo, demo_expires_at, clock_timestamp() AS db_now FROM users WHERE id IN (${idList}) ORDER BY id FOR SHARE`,
   );
   return new Map(rows.map((row) => [row.id, row]));
 }

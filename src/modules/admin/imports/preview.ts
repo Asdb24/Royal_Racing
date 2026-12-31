@@ -154,6 +154,8 @@ async function buildDryRunPreview(
     unchanged: Math.max(0, parsed.rowCount - fileRep.added - fileRep.changed),
     missing: fileRep.missing,
     totalRows: parsed.rowCount,
+    keptRaceDays: (report.keptAdminEdits ?? []).map((edit) => edit.key),
+    lostRaceDays: (report.lostAdminEdits ?? []).map((edit) => edit.key),
   };
   const blocked = report.blocked ?? [];
   const adminConflicts = report.adminConflicts ?? [];

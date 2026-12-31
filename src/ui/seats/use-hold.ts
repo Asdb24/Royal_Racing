@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { anchorRenderedDeadline, computeRemainingSeconds } from './countdown-clock';
+import { pageTimeMs } from '@/ui/page-time';
+import { anchorRenderedDeadline, computeRemainingSeconds, secondsLeftAtRender } from './countdown-clock';
 import type { HoldBarOrder } from './hold-bar';
 import { latestHold, offerRenderedHold, subscribeHold, type HoldSnapshot } from './hold-store';
 
@@ -18,8 +19,10 @@ export function holdReading({ order, serverTime }: HoldSnapshot): string {
 }
 
 export function secondsLeftOnHold(order: HoldBarOrder, serverTime: string): number {
-  const anchor = anchorRenderedDeadline(order.expiresAt, serverTime, performance.now(), Date.now());
-  return computeRemainingSeconds(anchor, performance.now(), Date.now());
+  // This also runs while the server draws the page, where no time has passed and nothing may be kept.
+  if (typeof document === 'undefined') return secondsLeftAtRender(order.expiresAt, serverTime);
+  const nowMs = pageTimeMs();
+  return computeRemainingSeconds(anchorRenderedDeadline(order.expiresAt, serverTime, nowMs), nowMs);
 }
 
 /** The newest hold known to this browser: from this render, an action here, a check, or another tab. */
@@ -43,13 +46,21 @@ export function useLiveHold(
 ): HoldBarOrder | null {
   const { order, serverTime } = useNewestHold(initialOrder, initialServerTime);
   const [ended, setEnded] = useState<string | null>(null);
+  const left = order ? secondsLeftOnHold(order, serverTime) : 0;
 
   useEffect(() => {
-    if (!order) return;
-    const waitMs = secondsLeftOnHold(order, serverTime) * 1000 + 250;
-    const timer = window.setTimeout(() => setEnded(holdReading({ order, serverTime })), waitMs);
-    return () => window.clearTimeout(timer);
-  }, [order, serverTime]);
+    if (!order || left <= 0) return;
+    const end = () => setEnded(holdReading({ order, serverTime }));
+    const timer = window.setTimeout(end, left * 1000 + 250);
+    // Timers stand still while the computer sleeps.
+    const onVisible = () => { if (!document.hidden && secondsLeftOnHold(order, serverTime) <= 0) end(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [order, serverTime, left]);
 
-  return ended === holdReading({ order, serverTime }) ? null : order;
+  if (!order || left <= 0 || ended === holdReading({ order, serverTime })) return null;
+  return order;
 }

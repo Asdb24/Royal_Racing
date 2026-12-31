@@ -3,6 +3,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { buildPageMetadata } from '@/i18n/metadata';
 import { routing, type Locale } from '@/i18n/routing';
+import { logEvent } from '@/lib/logger';
 import {
   getCachedFeaturedRaceDays,
   getCachedHorses,
@@ -86,7 +87,7 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
   try {
     data = await loadHomeData(locale);
   } catch (error) {
-    console.error('[home] failed to load race data', error);
+    logEvent('error', 'home.load_failed', { error });
     return (
       <PageTransition>
         <HomeErrorState />

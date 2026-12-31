@@ -4,6 +4,10 @@ import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import { loadMessages } from '@/i18n/messages';
 import { SectionSeatsAddOns } from '@/ui/checkout/section-seats-addons';
+import { SectionReviewPay } from '@/ui/checkout/section-review-pay';
+import { HoldCountdown } from '@/ui/checkout/hold-countdown';
+import { BestSeatsPicker } from './best-seats-picker';
+import { SeatList } from './seat-list';
 import { getSeatLabels } from './labels';
 import { NoJsSeatForm } from './no-js-seat-form';
 import { SeatSummaryPanel } from './seat-summary-panel';
@@ -126,5 +130,90 @@ describe('UI review fixes (U-17, U-18)', () => {
     const statusRegions = [...ticketsHtml.matchAll(/<div\b[^>]*role="status"[^>]*>/g)].map((m) => m[0]);
     expect(statusRegions.some((tag) => /tabindex="-1"/i.test(tag) && tag.includes('aria-live="polite"'))).toBe(true);
     expect(statusRegions.some((tag) => !/tabindex="-1"/i.test(tag) && tag.includes('aria-live="polite"'))).toBe(true);
+  });
+});
+
+describe('UI review fixes (U-18 persistent live regions — checkout)', () => {
+  it('SectionReviewPay waits with a role="alert" while the hold runs, and announces nothing about one that ended before', async () => {
+    const messages = await loadMessages('en');
+    const base = {
+      gateways: ['simulator'] as const,
+      selectedGateway: 'simulator' as const,
+      onGatewayChange: () => {},
+      orderCode: 'RR23456789',
+      totalMinor: 3000,
+      currency: 'JPY' as const,
+      locale: 'en' as const,
+      isPending: false,
+      raceDaySlug: 'tokyo-2027-05-30',
+    };
+    const activeHtml = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' },
+        createElement(SectionReviewPay, { ...base, holdExpired: false }),
+      ),
+    );
+    expect((activeHtml.match(/role="alert"/g) ?? []).length).toBe(1);
+
+    const expiredHtml = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' },
+        createElement(SectionReviewPay, { ...base, holdExpired: true }),
+      ),
+    );
+    expect(expiredHtml).not.toContain('role="alert"');
+    expect(expiredHtml).toContain(messages.checkout.holdExpired);
+  });
+});
+
+describe('UI review fixes (U-18 persistent live regions — seats & countdown)', () => {
+  it('BestSeatsPicker, SeatList, and HoldCountdown keep live regions mounted', async () => {
+    const labels = getSeatLabels('en');
+    const messages = await loadMessages('en');
+
+    const bestSeatsHtml = renderToStaticMarkup(
+      createElement(BestSeatsPicker, {
+        stands: [STAND_BASE],
+        currency: 'JPY',
+        locale: 'en',
+        labels: labels.bestSeats,
+        submitting: false,
+        message: null,
+        onSubmit: () => {},
+      }),
+    );
+    expect(bestSeatsHtml).toContain('role="alert"');
+    expect(bestSeatsHtml).toContain('role="status"');
+
+    const seatListHtml = renderToStaticMarkup(
+      createElement(SeatList, {
+        seats: [],
+        selectedIds: new Set<number>(),
+        standName: 'Finish stand',
+        locale: 'en',
+        labels,
+        onToggleSeat: () => {},
+      }),
+    );
+    expect(seatListHtml).toContain('role="alert"');
+
+    const countdownHtml = renderToStaticMarkup(
+      createElement(Provider, { locale: 'en', messages, timeZone: 'UTC' },
+        createElement(HoldCountdown, {
+          orderId: 1,
+          orderCode: 'RR23456789',
+          locale: 'en',
+          expiresAtIso: '2027-01-01T00:00:00Z',
+          renderedAtIso: '2027-01-01T00:05:00Z',
+          extensionsUsed: 0,
+          maxExtensions: 2,
+          holdMinutes: 10,
+          timezone: 'Asia/Tokyo',
+          onExpiredChange: () => {},
+        }),
+      ),
+    );
+    expect(countdownHtml).toContain('role="status"');
+    expect(countdownHtml).toContain('role="alert"');
+    // SectionReviewPay owns the role="alert" expired announcement so it is not read twice.
+    expect(countdownHtml).not.toMatch(/role="status"[^>]*>.*sr-only.*expired/i);
   });
 });

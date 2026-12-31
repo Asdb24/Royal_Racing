@@ -26,6 +26,7 @@
       "cancelled": "This order was cancelled. If a late payment arrives, it is refunded automatically.",
       "cancelledLateRefund": "This order was cancelled, and a late payment arrived after cancellation. We automatically queued a 100% refund.",
       "partially_refunded": "Some tickets on this order have been cancelled and refunded. Remaining valid tickets are still ready to use.",
+      "noTicketsLeft": "No valid tickets remain on this order. Any refund you are due is listed below.",
       "refunded": "This order has been refunded in full. No valid tickets remain.",
       "late_refunded": "Payment arrived after your seats could no longer be secured (or did not match the order total). We automatically issued a 100% refund."
     },
@@ -51,7 +52,6 @@
     },
     "ticketQrAlt": "QR code for ticket {code}",
     "seatLabel": "Seat {seat}",
-    "generalAdmission": "General admission",
     "calendarLink": "Add to calendar (.ics)",
     "paymentsHeading": "Payment attempts",
     "paymentStatus": {
@@ -118,6 +118,7 @@
       "closedBody": "Session status: {status}. You cannot submit a new result for this closed session.",
       "returnToOrder": "View order",
       "returnToCheckout": "Back to checkout",
+      "processing": "Processing...",
       "errorGeneric": "Could not complete the demo payment step. Please try again."
     }
   }

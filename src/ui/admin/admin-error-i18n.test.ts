@@ -104,11 +104,15 @@ const FIELD_CODE_CHECK = {
 const TRANSITION_ISSUES: readonly VenueTransitionIssue[] = [
   { code: 'VENUE_HAS_FUTURE_OPEN_DAYS', venueSlug: 'tokyo', targetStatus: 'closed', count: 2 },
   { code: 'VENUE_COUNTRY_HAS_PRICED_STANDS', venueSlug: 'tokyo', fromCountry: 'JP', toCountry: 'US', count: 4 },
+  { code: 'VENUE_COUNTRY_HAS_EVENTS', venueSlug: 'tokyo', fromCountry: 'JP', toCountry: 'US', count: 2 },
+  { code: 'VENUE_COUNTRY_HAS_RACES', venueSlug: 'tokyo', fromCountry: 'JP', toCountry: 'US', count: 3 },
 ];
 
 const TRANSITION_CODE_CHECK = {
   VENUE_HAS_FUTURE_OPEN_DAYS: true,
   VENUE_COUNTRY_HAS_PRICED_STANDS: true,
+  VENUE_COUNTRY_HAS_EVENTS: true,
+  VENUE_COUNTRY_HAS_RACES: true,
 } satisfies Record<VenueTransitionIssue['code'], true>;
 
 const IMPORTER_ISSUES: readonly ImporterIssue[] = [
@@ -144,6 +148,8 @@ const IMPORTER_ISSUES: readonly ImporterIssue[] = [
   { code: 'EVENT_RENAME_DETECTED', file: 'venue-events.csv', line: 2, venueSlug: 'tokyo', year: 1933, oldTitle: 'Old', newTitle: 'New' },
   { code: 'VENUE_HAS_FUTURE_OPEN_DAYS', file: 'venues.csv', line: 2, venueSlug: 'tokyo', targetStatus: 'closed', count: 2 },
   { code: 'VENUE_COUNTRY_HAS_PRICED_STANDS', file: 'venues.csv', line: 2, venueSlug: 'tokyo', fromCountry: 'JP', toCountry: 'US', count: 4 },
+  { code: 'VENUE_COUNTRY_HAS_EVENTS', file: 'venues.csv', line: 2, venueSlug: 'tokyo', fromCountry: 'JP', toCountry: 'US', count: 2 },
+  { code: 'VENUE_COUNTRY_HAS_RACES', file: 'venues.csv', line: 2, venueSlug: 'tokyo', fromCountry: 'JP', toCountry: 'US', count: 3 },
   { code: 'RACE_DAY_HAS_ORDERS', file: 'seasons/2027/jra-graded.csv', line: 12, raceSlug: 'tokyo-yushun', daySlug: 'tokyo-2027-05-30' },
   { code: 'RACE_DAY_OVER', file: 'seasons/2027/jra-graded.csv', line: 12, raceSlug: 'tokyo-yushun', daySlug: 'tokyo-2027-05-30' },
   { code: 'MISSING_ROWS_ABORTED', file: 'venues.csv' },
@@ -161,6 +167,7 @@ const IMPORTER_CODE_CHECK = {
   DUPLICATE_FEATURED_RANK: true, FEATURED_RANK_TAKEN: true,
   ANCHOR_TARGET_RETIRED: true, ANCHOR_CYCLE: true, EVENT_RENAME_DETECTED: true,
   VENUE_HAS_FUTURE_OPEN_DAYS: true, VENUE_COUNTRY_HAS_PRICED_STANDS: true,
+  VENUE_COUNTRY_HAS_EVENTS: true, VENUE_COUNTRY_HAS_RACES: true,
   RACE_DAY_HAS_ORDERS: true, RACE_DAY_OVER: true, MISSING_ROWS_ABORTED: true,
 } satisfies Record<ImporterIssue['code'], true>;
 

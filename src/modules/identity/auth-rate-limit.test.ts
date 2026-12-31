@@ -5,6 +5,7 @@ import { queryRows, type Db } from '@/db/client';
 import { rateLimits, sessions, users } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { createAuth } from './auth';
+import { consumeQuota } from './rate-limit';
 
 const TEST_SECRET = 'rate-limit-test-secret-0123456789abcd';
 const SITE_URL = 'http://localhost:3000';
@@ -167,6 +168,33 @@ describe('identity rate limit with TRUSTED_PROXIES', () => {
       sql`SELECT ip_address FROM ${sessions} WHERE ip_address = '203.0.113.99'`,
     );
     expect(spoofed).toHaveLength(0);
+  });
+});
+
+describe('limits that last longer than a sign-in window', () => {
+  it('has no web address of its own that a visitor could call', async () => {
+    const h = await createHarness(['203.0.113.0/24']);
+    const response = await h.auth.handler(new Request(`${SITE_URL}/api/auth/rate-limit-retention`));
+    expect(response.status).toBe(404);
+    expect(await h.db.select({ key: rateLimits.key }).from(rateLimits)).toEqual([]);
+  });
+
+  it('are still counted after the sign-in limiter cleans up', async () => {
+    const h = await createHarness(['10.0.0.1']);
+    await h.createVerifiedUser('cleanup@example.com');
+    const signIn = () => h.post(
+      '/sign-in/email',
+      { email: 'cleanup@example.com', password: PASSWORD },
+      { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' },
+    );
+    const minutesAgo = (minutes: number) => Date.now() - minutes * 60_000;
+    expect((await signIn()).status).toBe(200);
+    expect(await consumeQuota(h.db, 'transfer-rl:test', 3_600_000)).toBe(1);
+    await h.db.update(rateLimits).set({ lastRequest: minutesAgo(50) }).where(eq(rateLimits.key, 'transfer-rl:test'));
+    await h.db.update(rateLimits).set({ lastRequest: minutesAgo(5) }).where(eq(rateLimits.key, '203.0.113.7|/sign-in/email'));
+    expect((await signIn()).status).toBe(200);
+    await h.flush();
+    expect(await consumeQuota(h.db, 'transfer-rl:test', 3_600_000)).toBe(2);
   });
 });
 

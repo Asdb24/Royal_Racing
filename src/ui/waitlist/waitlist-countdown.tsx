@@ -5,13 +5,14 @@ import type { Locale } from '@/i18n/routing';
 import {
   anchorRenderedDeadline,
   computeRemainingSeconds,
-  createClockAnchor,
   formatMmSs,
   isUrgentCountdown,
   nextCountdownMilestone,
+  secondsLeftAtRender,
   type CountdownMilestone,
 } from '@/ui/seats/countdown-clock';
 import { browserCountdownHost, startCountdownTicker } from '@/ui/countdown-ticker';
+import { pageTimeMs } from '@/ui/page-time';
 import { formatWaitlistDeadline } from './format-waitlist';
 import { formatLabel, getWaitlistLabels } from './labels';
 
@@ -59,30 +60,26 @@ export function WaitlistCountdown({
   const deadline = formatWaitlistDeadline(expiresAtIso, venueTimezone, locale);
   const lastMilestoneRef = useRef<CountdownMilestone | null>(null);
   const onExpiredRef = useRef(onExpiredChange);
-  const initialSeconds = computeRemainingSeconds(
-    createClockAnchor(expiresAtIso, serverTimeIso, 0, 0),
-    0,
-    0,
-  );
-  const [clock, setClock] = useState<WaitlistClockState>({ seconds: initialSeconds, announcement: '' });
+  const [clock, setClock] = useState<WaitlistClockState>(() => ({
+    seconds: secondsLeftAtRender(expiresAtIso, serverTimeIso),
+    announcement: '',
+  }));
 
   useEffect(() => {
     onExpiredRef.current = onExpiredChange;
   }, [onExpiredChange]);
 
   useEffect(() => {
-    const anchor = anchorRenderedDeadline(
-      expiresAtIso,
-      serverTimeIso,
-      performance.now(),
-      Date.now(),
-    );
-    const startSecs = computeRemainingSeconds(anchor, performance.now(), Date.now());
-    lastMilestoneRef.current = startSecs > 300 ? null : startSecs > 120 ? 'five_min' : startSecs > 0 ? 'two_min' : 'expired';
-    let lastExpired = startSecs <= 0;
+    const anchor = anchorRenderedDeadline(expiresAtIso, serverTimeIso, pageTimeMs());
+    const startSecs = computeRemainingSeconds(anchor, pageTimeMs());
+    // Time can run out between the server's drawing and this moment, and nobody has been told about that yet.
+    let lastExpired = secondsLeftAtRender(expiresAtIso, serverTimeIso) <= 0;
+    if (lastExpired) lastMilestoneRef.current = 'expired';
+    else if (startSecs > 300 || startSecs <= 0) lastMilestoneRef.current = null;
+    else lastMilestoneRef.current = startSecs > 120 ? 'five_min' : 'two_min';
 
     return startCountdownTicker(
-      () => computeRemainingSeconds(anchor, performance.now(), Date.now()),
+      () => computeRemainingSeconds(anchor, pageTimeMs()),
       (secs) => {
         const milestone = nextCountdownMilestone(secs, lastMilestoneRef.current);
         if (milestone) lastMilestoneRef.current = milestone;
@@ -116,7 +113,7 @@ export function WaitlistCountdown({
       <p
         aria-live="off"
         data-testid="waitlist-countdown-time"
-        className={`mt-1 text-[2rem] font-semibold leading-tight tabular-nums ${
+        className={`mt-1 font-semibold leading-tight tabular-nums ${isExpired ? 'text-[1.5rem]' : 'text-[2rem]'} ${
           isExpired || isUrgent ? 'text-finish' : 'text-ink'
         }`}
       >

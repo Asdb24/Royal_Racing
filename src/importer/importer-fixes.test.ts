@@ -68,7 +68,7 @@ describe('items 3 & 4: departed race day reconciliation', () => {
     await importAll(db, dir, { write: true });
     await db
       .update(raceDays)
-      .set({ firstRaceAt: new Date('2027-01-04T00:45:00.000Z'), timeEstimated: false })
+      .set({ firstRaceAt: new Date('2027-01-04T00:45:00.000Z'), timeEstimated: false, editedByAdminAt: new Date() })
       .where(eq(raceDays.slug, 'nakayama-2027-01-04'));
 
     writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [
@@ -212,7 +212,7 @@ describe('item 12: preserve admin-confirmed firstRaceAt on re-import', () => {
     await importAll(db, dir, { write: true });
     await db
       .update(raceDays)
-      .set({ firstRaceAt: new Date('2027-05-30T00:45:00.000Z'), timeEstimated: false })
+      .set({ firstRaceAt: new Date('2027-05-30T00:45:00.000Z'), timeEstimated: false, editedByAdminAt: new Date() })
       .where(eq(raceDays.slug, 'tokyo-2027-05-30'));
 
     writeFixtureFile(dir, 'seasons/2027/jra-graded.csv', [

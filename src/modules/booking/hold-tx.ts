@@ -112,6 +112,16 @@ export async function lockPendingOrder(
   };
 }
 
+/** Step 10 of the lock order: the seats an order is holding, in one fixed order. */
+export async function lockHeldClaimsInOrder(tx: Db, orderId: number): Promise<void> {
+  await tx.execute(sql`
+    SELECT race_day_id, seat_id FROM seat_claims
+    WHERE order_id = ${orderId} AND state = 'held'
+    ORDER BY race_day_id, seat_id
+    FOR UPDATE
+  `);
+}
+
 export async function lockSeatsInOrder(
   tx: Db,
   seatIds: readonly number[],

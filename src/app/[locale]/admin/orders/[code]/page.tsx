@@ -1,11 +1,9 @@
-import { and, eq, inArray } from 'drizzle-orm';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/db/client';
-import { resaleListings } from '@/db/schema';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { formatRaceDate } from '@/lib/dates';
@@ -13,6 +11,7 @@ import { formatMoney } from '@/lib/money';
 import { requireActor } from '@/modules/access';
 import { getAdminOrderDetail } from '@/modules/admin';
 import { getViewer } from '@/modules/identity';
+import { listActiveResaleByOrder } from '@/modules/resale';
 import { AdminProperName } from '@/ui/admin/admin-proper-name';
 import {
   OrderAddOnsSection,
@@ -56,21 +55,14 @@ export default async function AdminOrderDetailPage({
   }
 
   const order = result.value;
-  const activeResaleRows = await db()
-    .select({
-      ticketId: resaleListings.ticketId,
-      status: resaleListings.status,
-      askPriceMinor: resaleListings.askPriceMinor,
-    })
-    .from(resaleListings)
-    .where(and(eq(resaleListings.sellerOrderId, order.id), inArray(resaleListings.status, ['listed', 'held'])));
-  const activeResaleByTicketId = new Map(
-    activeResaleRows
-      .filter((row): row is { ticketId: number; status: 'listed' | 'held'; askPriceMinor: number } =>
-        row.status === 'listed' || row.status === 'held',
-      )
-      .map((row) => [row.ticketId, { status: row.status, askPriceMinor: row.askPriceMinor }]),
-  );
+  let activeResaleByTicketId = new Map<number, { status: 'listed' | 'held'; askPriceMinor: number }>();
+  if (!order.demoProtected) {
+    const activeResaleRes = await listActiveResaleByOrder(db(), viewer, order.id);
+    if (!activeResaleRes.ok) {
+      notFound();
+    }
+    activeResaleByTicketId = activeResaleRes.value;
+  }
   const [t, tStatus, tShared] = await Promise.all([
     getTranslations({ locale, namespace: 'admin.orderDetail' }),
     getTranslations({ locale, namespace: 'admin.orderStatus' }),

@@ -31,6 +31,44 @@ function useRunningRequest() {
   return { runningRef, giveUp };
 }
 
+export function resolveScanResponseState(
+  next: GateActionState,
+  rawCode: string,
+  scanId: string,
+): { scanIdOverride: string | null; unanswered: UnansweredScan | null; code: string } {
+  if (next.authError === 'RATE_LIMITED') {
+    return {
+      scanIdOverride: createClientScanId(),
+      unanswered: { code: rawCode, scanId },
+      code: rawCode,
+    };
+  }
+  return {
+    scanIdOverride: null,
+    unanswered: null,
+    code: shouldClearGateCode(next) ? '' : next.lastSubmittedCode,
+  };
+}
+
+function finishRequest(
+  runningRef: React.RefObject<AbortController | null>,
+  request: AbortController,
+  setPending: (value: boolean) => void,
+) {
+  if (runningRef.current === request) {
+    runningRef.current = null;
+    setPending(false);
+  }
+}
+
+async function runCheckInRequest(
+  input: { raceDayId: number; slug: string; gate: string; code: string; scanId: string; locale: string },
+  request: AbortController,
+): Promise<GateActionState> {
+  if (navigator.onLine === false) throw new Error('offline');
+  return sendCheckIn(input, request);
+}
+
 /** Sends scans one at a time. Closing the result while a retry runs gives that retry up. */
 export function useGateScan({ serverState, initialStats, gateName, locale, sound, vibrate }: GateScanOptions) {
   const [clientState, setClientState] = useState<GateActionState | null>(null);
@@ -44,7 +82,8 @@ export function useGateScan({ serverState, initialStats, gateName, locale, sound
 
   const state = clientState ?? serverState;
   const stats = state.stats ?? initialStats;
-  const currentScanId = scanIdOverride ?? state.nextScanId;
+  const freshScanId = scanIdOverride ?? state.nextScanId;
+  const currentScanId = pickScanId(code, freshScanId, unanswered);
 
   const submit = useCallback(async (rawCode: string, scanId: string) => {
     if (runningRef.current) return;
@@ -52,33 +91,30 @@ export function useGateScan({ serverState, initialStats, gateName, locale, sound
     runningRef.current = request;
     setPending(true);
     try {
-      if (navigator.onLine === false) throw new Error('offline');
-      const next = await sendCheckIn(
+      const next = await runCheckInRequest(
         { raceDayId: stats.id, slug: stats.slug, gate: gateName, code: rawCode, scanId, locale },
         request,
       );
       if (runningRef.current !== request) return;
+      const resolved = resolveScanResponseState(next, rawCode, scanId);
       setNetworkError(null);
       setClientState({ ...next, stats: next.stats ?? stats, seq: state.seq + 1 });
-      setScanIdOverride(null);
-      setUnanswered(null);
-      setCode(shouldClearGateCode(next) ? '' : next.lastSubmittedCode);
+      setScanIdOverride(resolved.scanIdOverride);
+      setUnanswered(resolved.unanswered);
+      setCode(resolved.code);
       triggerGateFeedback(next.outcome?.status === 'ADMITTED' ? 'admitted' : 'rejected', { sound, vibrate });
     } catch {
       if (runningRef.current !== request) return;
       setNetworkError((prev) => ({ code: rawCode, scanId, seq: (prev?.seq ?? 0) + 1 }));
       triggerGateFeedback('network', { sound, vibrate });
     } finally {
-      if (runningRef.current === request) {
-        runningRef.current = null;
-        setPending(false);
-      }
+      finishRequest(runningRef, request, setPending);
     }
   }, [gateName, locale, runningRef, sound, state.seq, stats, vibrate]);
 
   const submitCode = useCallback((raw: string) => {
-    void submit(raw, pickScanId(raw, currentScanId, unanswered));
-  }, [currentScanId, submit, unanswered]);
+    void submit(raw, pickScanId(raw, freshScanId, unanswered));
+  }, [freshScanId, submit, unanswered]);
 
   const retry = useCallback(() => {
     if (networkError) void submit(networkError.code, networkError.scanId);

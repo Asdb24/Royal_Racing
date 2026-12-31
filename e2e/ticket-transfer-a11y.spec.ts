@@ -1,6 +1,6 @@
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import type pg from 'pg';
 import type { Db } from '../src/db/client';
 import {
@@ -18,6 +18,26 @@ const SCREENSHOT_DIR = process.env.TRANSFER_SCREENSHOT_DIR || '';
 /** Pictures for a person to look at, only when a folder is given. */
 async function takePicture(page: Page, name: string): Promise<void> {
   if (SCREENSHOT_DIR) await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${name}.png`), fullPage: true });
+}
+
+async function analyzeContrastModes(page: Page, label: string, shot?: string): Promise<void> {
+  for (const mode of ['normal', 'high'] as const) {
+    await page.evaluate((m) => {
+      if (m === 'high') document.documentElement.dataset.contrast = 'high';
+      else delete document.documentElement.dataset.contrast;
+    }, mode);
+    const result = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze();
+    expect(result.violations, `axe ${label} ${mode}`).toEqual([]);
+    if (mode === 'normal' && shot) await takePicture(page, shot);
+  }
+}
+
+async function closeContextsAndPool(contexts: BrowserContext[], pool: pg.Pool): Promise<void> {
+  try {
+    await Promise.allSettled(contexts.map((ctx) => ctx.close()));
+  } finally {
+    await pool.end();
+  }
 }
 
 async function prepareTransferFixtures(
@@ -55,11 +75,14 @@ async function prepareTransferFixtures(
 test('transfer pages pass WCAG 2.2 AAA axe across 3 locales x 390/1440 x normal/high contrast', async ({ browser }) => {
   test.setTimeout(180_000);
   const { pool, db } = await openPayDb();
-  const senderCtx = await browser.newContext();
-  const recipientCtx = await browser.newContext();
-  const senderPage = await senderCtx.newPage();
-  const recipientPage = await recipientCtx.newPage();
+  const contexts: BrowserContext[] = [];
   try {
+    const senderCtx = await browser.newContext();
+    contexts.push(senderCtx);
+    const recipientCtx = await browser.newContext();
+    contexts.push(recipientCtx);
+    const senderPage = await senderCtx.newPage();
+    const recipientPage = await recipientCtx.newPage();
     const fx = await prepareTransferFixtures(senderPage, recipientPage, pool, db);
     const senderRoutes = [
       '/tickets',
@@ -72,49 +95,140 @@ test('transfer pages pass WCAG 2.2 AAA axe across 3 locales x 390/1440 x normal/
       for (const width of [390, 1440] as const) {
         await senderPage.setViewportSize({ width, height: 844 });
         await recipientPage.setViewportSize({ width, height: 844 });
-        for (const mode of ['normal', 'high'] as const) {
-          for (const route of senderRoutes) {
-            await senderPage.goto(`${prefix}${route}`);
-            await senderPage.evaluate((m) => {
-              if (m === 'high') document.documentElement.dataset.contrast = 'high';
-              else delete document.documentElement.dataset.contrast;
-            }, mode);
-            const result = await new AxeBuilder({ page: senderPage }).withTags([...AXE_TAGS]).analyze();
-            expect(result.violations, `axe ${prefix}${route} ${width} ${mode}`).toEqual([]);
-            if (mode === 'normal') await takePicture(senderPage, `${locale}-${width}-${senderRoutes.indexOf(route)}`);
-          }
-          await recipientPage.goto(`${prefix}/tickets/transfer/${fx.token}`);
-          await recipientPage.evaluate((m) => {
-            if (m === 'high') document.documentElement.dataset.contrast = 'high';
-            else delete document.documentElement.dataset.contrast;
-          }, mode);
-          const invResult = await new AxeBuilder({ page: recipientPage }).withTags([...AXE_TAGS]).analyze();
-          expect(invResult.violations, `axe invite ${prefix} ${width} ${mode}`).toEqual([]);
-          if (mode === 'normal') await takePicture(recipientPage, `${locale}-${width}-invite`);
+        for (const [index, route] of senderRoutes.entries()) {
+          await senderPage.goto(`${prefix}${route}`);
+          await analyzeContrastModes(senderPage, `${prefix}${route} ${width}`, `${locale}-${width}-${index}`);
         }
+        await recipientPage.goto(`${prefix}/tickets/transfer/${fx.token}`);
+        await analyzeContrastModes(recipientPage, `invite ${prefix} ${width}`, `${locale}-${width}-invite`);
       }
     }
   } finally {
-    await Promise.all([senderCtx.close(), recipientCtx.close(), pool.end()]);
+    await closeContextsAndPool(contexts, pool);
+  }
+});
+
+async function checkSecondaryInviteStates(
+  anonPage: Page,
+  wrongPage: Page,
+  senderPage: Page,
+  recipientPage: Page,
+  fx: Awaited<ReturnType<typeof prepareTransferFixtures>>,
+): Promise<void> {
+  await anonPage.goto(`/tickets/transfer/${fx.token}`);
+  await expect(anonPage.locator('main')).toContainText('Sign in to accept this ticket');
+  await analyzeContrastModes(anonPage, 'invite signed_out', 'invite-signed-out');
+
+  await wrongPage.goto(`/tickets/transfer/${fx.token}`);
+  await expect(wrongPage.locator('main')).toContainText('Wrong account signed in');
+  await analyzeContrastModes(wrongPage, 'invite wrong_account', 'invite-wrong-account');
+  await wrongPage.setViewportSize({ width: 390, height: 844 });
+  for (const locale of ['ja', 'vi'] as const) {
+    await wrongPage.goto(`/${locale}/tickets/transfer/${fx.token}`);
+    await expect(wrongPage.locator('main form button[type="submit"]').first()).toBeVisible();
+    await analyzeContrastModes(wrongPage, `invite wrong_account ${locale} 390`, `invite-wrong-account-${locale}-390`);
+  }
+
+  await wrongPage.goto(`/tickets/transfer/${fx.token}?switchError=1`);
+  await expect(wrongPage.locator('main [role="alert"]')).toContainText('Could not sign out automatically');
+  await analyzeContrastModes(wrongPage, 'invite wrong_account switchError', 'invite-wrong-switch-error');
+
+  await senderPage.goto(`/tickets/transfer/${fx.token}`);
+  await expect(senderPage.locator('main')).toContainText('You sent this ticket');
+  await analyzeContrastModes(senderPage, 'invite is_sender', 'invite-is-sender');
+
+  await anonPage.goto('/tickets/transfer/nonexistent-token-for-a11y-check');
+  await expect(anonPage.locator('main')).toContainText('Transfer link not found');
+  await analyzeContrastModes(anonPage, 'invite not_found', 'invite-not-found');
+
+  await senderPage.goto(`/tickets/${fx.ticketB.code}/transfer`);
+  await senderPage.getByLabel('Recipient email').fill(fx.recipient.email);
+  await senderPage.getByRole('button', { name: 'Send invite' }).click();
+  await expect(senderPage).toHaveURL(/\/tickets\?transfer=sent/);
+  const tokenB = await readInviteToken(fx.recipient.email, [fx.token]);
+
+  await recipientPage.goto(`/tickets/transfer/${tokenB}`);
+  await recipientPage.getByRole('button', { name: 'Decline' }).click();
+  await expect(recipientPage.locator('main')).toContainText('This invite was declined');
+  await analyzeContrastModes(recipientPage, 'invite declined', 'invite-declined');
+}
+
+async function checkReturnPageA11y(
+  recipientPage: Page,
+  ticketCode: string,
+): Promise<void> {
+  for (const locale of ['en', 'ja', 'vi'] as const) {
+    const prefix = locale === 'en' ? '' : `/${locale}`;
+    for (const width of [390, 1440] as const) {
+      await recipientPage.setViewportSize({ width, height: 844 });
+      await recipientPage.goto(`${prefix}/tickets/${ticketCode}/return`);
+      await expect(recipientPage.locator('main form button[type="submit"]')).toBeVisible();
+      await analyzeContrastModes(
+        recipientPage,
+        `return ${prefix}/tickets/${ticketCode}/return ${width}`,
+        `${locale}-${width}-return`,
+      );
+    }
+  }
+}
+
+test('secondary invite states and return page pass WCAG 2.2 AAA axe', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { pool, db } = await openPayDb();
+  const contexts: BrowserContext[] = [];
+  try {
+    const senderCtx = await browser.newContext();
+    contexts.push(senderCtx);
+    const recipientCtx = await browser.newContext();
+    contexts.push(recipientCtx);
+    const wrongCtx = await browser.newContext();
+    contexts.push(wrongCtx);
+    const anonCtx = await browser.newContext();
+    contexts.push(anonCtx);
+    const senderPage = await senderCtx.newPage();
+    const recipientPage = await recipientCtx.newPage();
+    const wrongPage = await wrongCtx.newPage();
+    const anonPage = await anonCtx.newPage();
+
+    const fx = await prepareTransferFixtures(senderPage, recipientPage, pool, db);
+    await createVerifiedUserViaAuth(wrongPage, pool, { prefix: 'ta-wrong' });
+    await checkSecondaryInviteStates(anonPage, wrongPage, senderPage, recipientPage, fx);
+
+    await recipientPage.goto(`/tickets/transfer/${fx.token}`);
+    await recipientPage.getByRole('button', { name: 'Accept ticket' }).click();
+    await expect(recipientPage).toHaveURL(/\/tickets\?transfer=accepted/);
+
+    await recipientPage.goto(`/tickets/transfer/${fx.token}`);
+    await expect(recipientPage.locator('main')).toContainText('already been accepted');
+    await analyzeContrastModes(recipientPage, 'invite accepted', 'invite-accepted');
+
+    // The code changes hands with the ticket: the sender's old one opens nothing any more.
+    const renewed = await pool.query<{ code: string }>('SELECT code FROM tickets WHERE id = $1', [fx.ticketA.id]);
+    await checkReturnPageA11y(recipientPage, renewed.rows[0]!.code);
+  } finally {
+    await closeContextsAndPool(contexts, pool);
   }
 });
 
 test('invite page never leaks token in title, referrer, or external requests, and reflows at 320px', async ({ browser }) => {
   test.setTimeout(90_000);
   const { pool, db } = await openPayDb();
-  const senderCtx = await browser.newContext();
-  const recipientCtx = await browser.newContext();
-  const senderPage = await senderCtx.newPage();
-  const recipientPage = await recipientCtx.newPage();
-  const externalUrls: string[] = [];
-  const siteOrigin = new URL(SITE_URL).origin;
-  recipientPage.on('request', (req) => {
-    const url = req.url();
-    if (!url.startsWith(siteOrigin) && !url.startsWith('data:')) {
-      externalUrls.push(url);
-    }
-  });
+  const contexts: BrowserContext[] = [];
   try {
+    const senderCtx = await browser.newContext();
+    contexts.push(senderCtx);
+    const recipientCtx = await browser.newContext();
+    contexts.push(recipientCtx);
+    const senderPage = await senderCtx.newPage();
+    const recipientPage = await recipientCtx.newPage();
+    const externalUrls: string[] = [];
+    const siteOrigin = new URL(SITE_URL).origin;
+    recipientPage.on('request', (req) => {
+      const url = req.url();
+      if (!url.startsWith(siteOrigin) && !url.startsWith('data:')) {
+        externalUrls.push(url);
+      }
+    });
     const fx = await prepareTransferFixtures(senderPage, recipientPage, pool, db);
     const res = await recipientPage.goto(`/tickets/transfer/${fx.token}`);
     expect(res?.headers()['referrer-policy']).toBe('same-origin');
@@ -154,6 +268,6 @@ test('invite page never leaks token in title, referrer, or external requests, an
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
   } finally {
-    await Promise.all([senderCtx.close(), recipientCtx.close(), pool.end()]);
+    await closeContextsAndPool(contexts, pool);
   }
 });

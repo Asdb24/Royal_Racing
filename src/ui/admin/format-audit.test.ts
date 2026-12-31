@@ -16,6 +16,8 @@ const FIELD_MAP: Record<string, string> = {
   main: 'Main stand',
   resuming: 'Resuming',
   note: 'Internal note',
+  closedPackageIds: 'Closed bundles',
+  raceDayIds: 'Race day IDs',
 };
 
 const T_MAP: Record<string, string> = {
@@ -95,6 +97,42 @@ describe('formatAuditObject', () => {
       'Status: Done',
     );
     expect(formatAuditObject({ role: 'admin' }, makeCtx({ entity: 'user' }))).toBe('Role: Admin');
+  });
+});
+
+describe('formatAuditObject id lists', () => {
+  it('formats closedPackageIds and raceDayIds across en, ja, and vi without raw brackets', () => {
+    const enClosed = formatAuditObject({ closedPackageIds: [1, 2] }, makeCtx({ locale: 'en' }));
+    expect(enClosed).toBe('Closed bundles: #1, #2');
+    expect(enClosed).not.toContain('[');
+    expect(enClosed).not.toContain(']');
+
+    const jaClosed = formatAuditObject({ closedPackageIds: [1, 2] }, makeCtx({ locale: 'ja' }));
+    expect(jaClosed).toBe('Closed bundles: #1、#2');
+    expect(jaClosed).not.toContain('[');
+    expect(jaClosed).not.toContain(']');
+
+    const viClosed = formatAuditObject({ closedPackageIds: [1, 2] }, makeCtx({ locale: 'vi' }));
+    expect(viClosed).toBe('Closed bundles: #1, #2');
+    expect(viClosed).not.toContain('[');
+    expect(viClosed).not.toContain(']');
+
+    for (const locale of ['en', 'ja', 'vi'] as const) {
+      const empty = formatAuditObject({ closedPackageIds: [] }, makeCtx({ locale }));
+      expect(empty).toBe('Closed bundles: -');
+      expect(empty).not.toContain('[');
+      expect(empty).not.toContain(']');
+    }
+
+    expect(formatAuditObject({ raceDayIds: [5, 8] }, makeCtx({ locale: 'en' }))).toBe(
+      'Race day IDs: #5, #8',
+    );
+    expect(formatAuditObject({ raceDayIds: [5, 8] }, makeCtx({ locale: 'ja' }))).toBe(
+      'Race day IDs: #5、#8',
+    );
+    expect(formatAuditObject({ raceDayIds: [5, 8] }, makeCtx({ locale: 'vi' }))).toBe(
+      'Race day IDs: #5, #8',
+    );
   });
 });
 

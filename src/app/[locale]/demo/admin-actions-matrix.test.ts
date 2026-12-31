@@ -9,7 +9,7 @@ import { createTestDb } from '@/db/testing';
 import {
   adminCancelRaceDay, adminRefundOrder, adminRetryDeadJob, adminRetryFailedRefund,
   changeRaceDayStatus, changeRole, getAdminOrderDetail, getAdminOverview, getAdminRecoveryData, listAdminOrders, listAdminUsers,
-  setRaceDayGateOpen, updateSettings, updateStandPrices,
+  setRaceDayGateOpen, updateRaceDaySchedule, updateSettings, updateStandPrices,
   commitCsvImport, createAdminHorse, createAdminJockey, createAdminVenue, createAdminVenueEvent, previewCsvImport,
   updateAdminHorse, updateAdminJockey, updateAdminVenue, updateAdminVenueEvent,
 } from '@/modules/admin';
@@ -127,7 +127,8 @@ it('covers every exported admin server action and denies unlisted actions by def
 it('masks real user emails, sets demoProtected on order detail, and blocks real invoice PDF export', async () => {
   const world = await seedMatrixWorld(currentDb);
   const userList = await listAdminUsers(currentDb, DEMO_ADMIN);
-  expect(userList.ok && userList.value.items.find((u) => u.id === 'real-cust')?.email).toBe(REDACTED_EMAIL);
+  expect(userList.ok && userList.value.items.map((u) => u.id).sort()).toEqual(['demo-admin', 'demo-cust', 'demo-cust-2']);
+  expect(userList.ok && userList.value.items.some((u) => u.id === 'real-cust' || u.id === 'real-admin')).toBe(false);
   expect(await listAdminUsers(currentDb, DEMO_ADMIN, { q: 'alice.real@secret.example' })).toMatchObject({ ok: true, value: { total: 0 } });
   expect(await listAdminOrders(currentDb, DEMO_ADMIN, { q: 'alice.real@secret.example' })).toMatchObject({ ok: true, value: { total: 0 } });
 
@@ -152,6 +153,7 @@ it('masks real user emails, sets demoProtected on order detail, and blocks real 
   // The overview must not count what the recovery page hides.
   const overview = await getAdminOverview(currentDb, DEMO_ADMIN);
   expect(overview.ok && [overview.value.failedRefundCount, overview.value.deadJobCount]).toEqual([1, 1]);
+  expect(overview.ok && overview.value.userCounts).toEqual({ customer: 2, gate: 0, admin: 1 });
 });
 
 it('enforces demo admin rules with exact DEMO_READ_ONLY refusals across en, ja, and vi (F16, REV-F18-ORDERS, V-NEW-7)', async () => {
@@ -160,6 +162,7 @@ it('enforces demo admin rules with exact DEMO_READ_ONLY refusals across en, ja, 
   const { refundOrderAction } = await import('@/app/[locale]/admin/_actions/refund-order-action');
   const { cancelRaceDayAction } = await import('@/app/[locale]/admin/_actions/cancel-race-day-action');
   const { retryFailedRefundAction, retryDeadJobAction } = await import('@/app/[locale]/admin/_actions/recovery-actions');
+  const { updateRaceDayScheduleAction } = await import('@/app/[locale]/admin/_actions/race-day-schedule-action');
   const init = INITIAL_ADMIN_ACTION_STATE;
   const blocked = { ok: false, error: 'DEMO_READ_ONLY' };
 
@@ -170,6 +173,14 @@ it('enforces demo admin rules with exact DEMO_READ_ONLY refusals across en, ja, 
   expect(await adminCancelRaceDay(currentDb, DEMO_ADMIN, { raceDayId: world.dayReal.id, confirmVenueName: 'Tokyo', note: 'x'.repeat(501) })).toEqual(blocked);
   expect(await adminRetryFailedRefund(currentDb, DEMO_ADMIN, world.realRef.id, GATEWAYS)).toEqual(blocked);
   expect(await adminRetryDeadJob(currentDb, DEMO_ADMIN, world.realJob.id, GATEWAYS)).toEqual(blocked);
+  expect(await updateRaceDaySchedule(currentDb, DEMO_ADMIN, {
+    raceDayId: world.dayReal.id,
+    expectedVersion: world.dayReal.version,
+    firstRaceAt: new Date('2027-06-06T06:00:00Z'),
+    timeEstimated: false,
+    dateStatus: 'confirmed',
+    note: 'demo edit',
+  })).toEqual(blocked);
 
   for (const locale of ['en', 'ja', 'vi'] as const) {
     const demoMsg = MESSAGES[locale].admin.shared.demoReadOnly;
@@ -181,6 +192,15 @@ it('enforces demo admin rules with exact DEMO_READ_ONLY refusals across en, ja, 
       await cancelRaceDayAction(init, makeForm({ locale, raceDayId: String(world.dayReal.id), slug: world.dayReal.slug, confirmVenueName: 'Tokyo', note: 'nope' })),
       await retryFailedRefundAction(init, makeForm({ locale, refundId: String(world.realRef.id) })),
       await retryDeadJobAction(init, makeForm({ locale, jobId: String(world.realJob.id) })),
+      await updateRaceDayScheduleAction(init, makeForm({
+        locale,
+        raceDayId: String(world.dayReal.id),
+        version: String(world.dayReal.version),
+        slug: world.dayReal.slug,
+        timezone: 'Asia/Tokyo',
+        firstRaceAt: '2027-06-06T15:00',
+        note: 'demo edit',
+      })),
     ];
     for (const res of checks) {
       expect(res.status, locale).toBe('error');
@@ -242,7 +262,7 @@ it('keeps all 10 catalog and CSV import actions read-only with exact refusals in
   }
 });
 
-it('allows demo admin status, prices, gate toggle on demo days, blocks real days, and allows settings', async () => {
+it('allows demo admin status, prices, gate toggle on demo days, blocks real days and settings', async () => {
   const world = await seedMatrixWorld(currentDb);
   const { changeRaceDayStatusAction } = await import('@/app/[locale]/admin/_actions/race-day-status-action');
   const { updateStandPricesAction } = await import('@/app/[locale]/admin/_actions/stand-prices-action');
@@ -266,6 +286,6 @@ it('allows demo admin status, prices, gate toggle on demo days, blocks real days
   expect((await updateStandPricesAction(init, makeForm({ locale: 'en', raceDayId: String(world.dayDemo.id), slug: world.dayDemo.slug, version: String(demoVer!.version + 1), standIds: String(world.stand.id), [`price_${world.stand.id}`]: '16000' }))).status).toBe('success');
   expect((await setRaceDayGateOpen(currentDb, DEMO_ADMIN, { raceDayId: world.dayDemo.id, gateOpen: true })).ok).toBe(true);
   expect((await toggleRaceDayGateAction(init, makeForm({ locale: 'en', raceDayId: String(world.dayDemo.id), slug: world.dayDemo.slug, gateOpen: 'false' }))).status).toBe('success');
-  expect((await updateSettings(currentDb, DEMO_ADMIN, { expectedVersion: 1, values: { holdMinutes: 12, holdExtensions: 2, ticketsPerDay: 6, salesCloseMinutes: 60, transferExpiryHours: 48, waitlistOfferMinutes: 30, ballotClaimHours: 48, maxAlertsPerUser: 50, refundFullHours: 168, refundPartialHours: 48, refundPartialBps: 5000 } })).ok).toBe(true);
-  expect((await saveSettingsAction(init, makeForm({ locale: 'en', version: '2', holdMinutes: '15', holdExtensions: '2', ticketsPerDay: '6', salesCloseMinutes: '60', waitlistOfferMinutes: '30', ballotClaimHours: '48', maxAlertsPerUser: '50', refundFullHours: '168', refundPartialHours: '48', refundPartialPercent: '50' }))).status).toBe('success');
+  expect(await updateSettings(currentDb, DEMO_ADMIN, { expectedVersion: 1, values: { holdMinutes: 12, holdExtensions: 2, ticketsPerDay: 6, salesCloseMinutes: 60, transferExpiryHours: 48, waitlistOfferMinutes: 30, ballotClaimHours: 48, maxAlertsPerUser: 50, refundFullHours: 168, refundPartialHours: 48, refundPartialBps: 5000 } })).toEqual({ ok: false, error: 'DEMO_READ_ONLY' });
+  expect(errorMsg(await saveSettingsAction(init, makeForm({ locale: 'en', version: '1', holdMinutes: '15', holdExtensions: '2', ticketsPerDay: '6', salesCloseMinutes: '60', waitlistOfferMinutes: '30', ballotClaimHours: '48', maxAlertsPerUser: '50', refundFullHours: '168', refundPartialHours: '48', refundPartialPercent: '50' })))).toBe(demoMsg);
 });

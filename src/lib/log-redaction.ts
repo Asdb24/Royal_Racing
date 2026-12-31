@@ -1,5 +1,11 @@
 import { isHiddenField, isSecretParam } from './log-secret-names';
-import { decodeFully, MAX_SCANNED_LEN, REDACTED, scrubString } from './log-scrub';
+import {
+  decodeFully,
+  MAX_SCANNED_LEN,
+  REDACTED,
+  scrubSensitiveUrlPath,
+  scrubString,
+} from './log-scrub';
 
 const MAX_DEPTH = 6;
 const MAX_URL_DEPTH = 3;
@@ -8,7 +14,7 @@ const ABSOLUTE_URL_RE = /^[a-z][a-z0-9+.-]*:\/\//i;
 function sanitizeParam(name: string, raw: string, depth: number): string {
   const value = decodeFully(raw);
   if (value === null || isSecretParam(name)) return REDACTED;
-  if (value.includes('?') || ABSOLUTE_URL_RE.test(value)) {
+  if (value.includes('?') || value.includes('#') || value.startsWith('/') || ABSOLUTE_URL_RE.test(value)) {
     return depth < MAX_URL_DEPTH ? sanitizeUrlForLog(value, depth + 1) : REDACTED;
   }
   return scrubString(value);
@@ -26,7 +32,18 @@ export function sanitizeUrlForLog(rawUrl: string, depth = 0): string {
     }
     const query = kept.toString();
     const origin = isAbsolute ? `${parsed.protocol}//${parsed.host}` : '';
-    return `${origin}${parsed.pathname}${query ? `?${query}` : ''}`;
+    const decodedPath = decodeFully(parsed.pathname);
+    const safePath =
+      decodedPath === null
+        ? `/${REDACTED}`
+        : scrubSensitiveUrlPath(
+            decodedPath !== parsed.pathname &&
+              /\/(?:tickets\/transfer|invoices\/verify|auth\/reset-password)\//i.test(decodedPath)
+              ? decodedPath
+              : parsed.pathname,
+            { wholePathRemainder: true },
+          );
+    return `${origin}${safePath}${query ? `?${query}` : ''}`;
   } catch {
     return scrubString(rawUrl);
   }
@@ -53,7 +70,8 @@ export function sanitizeValue(value: unknown, depth: number, seen: WeakSet<objec
   }
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    out[k] = isHiddenField(k) ? REDACTED : sanitizeValue(v, depth + 1, seen);
+    const safeKey = scrubString(k);
+    out[safeKey] = isHiddenField(k) ? REDACTED : sanitizeValue(v, depth + 1, seen);
   }
   return out;
 }

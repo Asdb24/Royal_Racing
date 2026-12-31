@@ -145,8 +145,9 @@ async function runHoldResaleTx(tdb: Db, pre: ListingPreRead, input: HoldResaleLi
 export async function holdResaleListing(db: Db, input: HoldResaleListingInput): Promise<ResaleResult<HoldResaleListingValue>> {
   if (!input.buyerId || !isPgId(input.listingId)) return { ok: false, error: 'NOT_FOUND' };
   for (let attempt = 1; attempt <= MAX_PENDING_CONTEXT_RETRIES; attempt++) {
-    const [pre, pendingCtx] = await Promise.all([preReadListing(db, input.listingId), preReadPendingOrderContext(db, input.buyerId)]);
+    const pre = await preReadListing(db, input.listingId);
     if (!pre) return { ok: false, error: 'NOT_FOUND' };
+    const pendingCtx = await preReadPendingOrderContext(db, input.buyerId);
     try {
       const value = await db.transaction((tx) => runHoldResaleTx(tx as unknown as Db, pre, input, pendingCtx));
       return { ok: true, value };

@@ -1,7 +1,21 @@
 import type { Locale } from '@/i18n/routing';
 import { dateInZone, formatShortDate, formatStart } from '@/lib/dates';
 import { formatReadableTimeZoneAbbr, formatViewerTimeWithZone } from '@/lib/timezone-display';
+import type { CheckInAuthError } from '@/modules/gate';
 import type { GateActionState } from './types';
+
+export function formatGateAuthError(
+  translate: (key: string, values?: Record<string, string | number>) => string,
+  authError: CheckInAuthError,
+  retryAfterSeconds?: number | null,
+): string {
+  if (authError === 'RATE_LIMITED' && typeof retryAfterSeconds === 'number' && Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+    const seconds = Math.max(1, Math.ceil(retryAfterSeconds));
+    if (seconds < 60) return translate('result.authError.RATE_LIMITED_SECONDS', { seconds });
+    return translate('result.authError.RATE_LIMITED_MINUTES', { minutes: Math.ceil(seconds / 60) });
+  }
+  return translate(`result.authError.${authError}`);
+}
 
 export function shouldClearGateCode(
   state: Pick<GateActionState, 'outcome' | 'authError'>,

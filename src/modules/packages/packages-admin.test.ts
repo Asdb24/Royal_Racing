@@ -6,7 +6,10 @@ import { createTestDb } from '@/db/testing';
 import { updateStandPrices } from '@/modules/admin';
 import { createLottery } from '@/modules/ballot';
 import { runDemoReset } from '@/modules/demo';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { changePackageStatus, createPackage, getAdminPackageDetail, getPackageDetail, listPackages, setPackageDays, updatePackage } from './index';
+
+enableDemoModeForTest();
 import { createOnSalePackage, dbNow, seedPackageWorld, TEST_PKG_BALLOT_SECRET, type PackageTestWorld } from './package-test-fixtures';
 
 let db: Db;

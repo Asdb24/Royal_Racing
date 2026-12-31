@@ -7,7 +7,8 @@ import { routing } from '@/i18n/routing';
 import { getSettings } from '@/modules/admin';
 import { ImpactNotice } from '@/ui/admin/impact-notice';
 import { SettingsForm } from '@/ui/admin/settings-form';
-import { buildAdminMetadata, requireAdminPage } from '../admin-page-data';
+import { DemoReadOnlyNotice } from '@/ui/demo';
+import { buildAdminMetadata, isDemoAdminViewer, requireAdminPage } from '../admin-page-data';
 
 export async function generateMetadata({
   params,
@@ -33,6 +34,7 @@ export default async function AdminSettingsPage({
   }
 
   const t = await getTranslations({ locale, namespace: 'admin.settings' });
+  const readOnly = isDemoAdminViewer(viewer);
 
   return (
     <div className="flex flex-col gap-8">
@@ -43,13 +45,17 @@ export default async function AdminSettingsPage({
         <p className="rr-prose text-base text-muted">{t('intro')}</p>
       </header>
 
-      <ImpactNotice
-        what={t('impactWhat')}
-        who={t('impactWho')}
-        orders={t('impactOrders')}
-      />
+      {readOnly ? (
+        <DemoReadOnlyNotice locale={locale} scope="settings" />
+      ) : (
+        <ImpactNotice
+          what={t('impactWhat')}
+          who={t('impactWho')}
+          orders={t('impactOrders')}
+        />
+      )}
 
-      <SettingsForm initial={result.value} />
+      <SettingsForm initial={result.value} readOnly={readOnly} />
     </div>
   );
 }

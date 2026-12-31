@@ -28,10 +28,12 @@ export function PackageDaysList({
         {detail.days.map((day) => {
           const start = formatStart(day.firstRaceAt, detail.venueTimezone, locale);
           const tzAbbr = formatReadableTimeZoneAbbr(day.firstRaceAt, detail.venueTimezone, locale);
+          const formattedDate = formatRaceDate(day.onDate, locale);
+          const dayLinkLabel = day.status === 'on_sale' ? t('bookThisDay') : t('viewThisDay');
           return (
             <li
               key={day.raceDayId}
-              className="grid grid-cols-1 gap-2 py-4 min-[768px]:grid-cols-[96px_minmax(0,1fr)_auto] min-[768px]:items-center min-[768px]:gap-6"
+              className="grid grid-cols-1 gap-2 py-4 min-[900px]:grid-cols-[minmax(0,0.5fr)_minmax(0,1.5fr)_minmax(0,1.1fr)] min-[900px]:items-center min-[900px]:gap-6"
             >
               <span className="text-base font-semibold text-muted tabular-nums">
                 {t('dayRowLabel', { order: day.dayOrder })}
@@ -39,9 +41,20 @@ export function PackageDaysList({
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <time dateTime={day.onDate} className="text-base font-semibold text-ink tabular-nums">
-                    {formatRaceDate(day.onDate, locale)}
+                    {formattedDate}
                   </time>
                   {day.dateStatus === 'tentative' ? <TentativeTag kind="date" /> : null}
+                  {day.status !== 'on_sale' ? (
+                    <span
+                      className={
+                        day.status === 'cancelled'
+                          ? 'inline-flex min-h-[28px] items-center rounded-[4px] border border-finish bg-surface px-2 py-0.5 text-[max(16px,0.9rem)] font-medium text-finish'
+                          : 'inline-flex min-h-[28px] items-center rounded-[4px] border border-field bg-mist px-2 py-0.5 text-[max(16px,0.9rem)] font-medium text-ink'
+                      }
+                    >
+                      {t(`dayStatus.${day.status}`)}
+                    </span>
+                  ) : null}
                 </div>
                 <p className="text-base text-ink">
                   <ProperName
@@ -63,7 +76,7 @@ export function PackageDaysList({
                   ) : null}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
                 <span className="text-base text-muted tabular-nums">
                   {start.local} {tzAbbr}
                   {start.viewer !== null
@@ -72,11 +85,10 @@ export function PackageDaysList({
                 </span>
                 <Link
                   href={`/race-days/${day.slug}`}
+                  aria-label={`${dayLinkLabel} ${formattedDate}`}
                   className="inline-flex min-h-[44px] items-center text-base font-medium text-ink underline underline-offset-4 hover:text-turf"
                 >
-                  {t('bookThisDay')}
-                  {' '}
-                  <span className="sr-only">{formatRaceDate(day.onDate, locale)}</span>
+                  {dayLinkLabel}
                 </Link>
               </div>
             </li>

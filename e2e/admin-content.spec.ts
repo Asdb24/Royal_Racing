@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
 import { ADMIN_DB_URL, grantAdminCli, randomAccount, signUpVerifyAndSignIn } from './admin-helpers';
+import { expectReadableAndTappable } from './support/admin-page-checks';
 
 test.describe.configure({ timeout: 180_000 });
 
@@ -127,6 +128,28 @@ async function verifyContentCrudAndPublicCache(page: Page, browser: import('@pla
   await expect(page.locator('main')).toContainText(`E2E Jockey ${tag}`);
 }
 
+/** Imports the season again after staff set the day by hand: the preview says so, and the import leaves the day alone. */
+async function verifyImportKeepsAdminSchedule(page: Page, tag: string, seasonCsv: string) {
+  const day = 'tokyo-2029-05-27';
+  await withDb((c) => c.query(`UPDATE race_days SET date_status = 'tentative', edited_by_admin_at = now() WHERE slug = $1`, [day]));
+  for (const prefix of ['/ja', '/vi', '']) {
+    await page.goto(`${prefix}/admin/import`);
+    await page.locator('#import-dataset').selectOption('jra-graded');
+    await page.locator('#import-season').fill('2029');
+    await page.locator('#import-file').setInputFiles({
+      name: `again-${tag}.csv`, mimeType: 'text/csv', buffer: Buffer.from(seasonCsv.replace(',2400,', ',2500,'), 'utf8'),
+    });
+    await page.locator('main form button[type="submit"]').first().click();
+    const kept = page.locator('section[aria-labelledby="import-kept-days-heading"]');
+    await expect(kept).toContainText(day);
+    await expectReadableAndTappable(page, `${prefix}/admin/import with a kept race day`);
+  }
+  await page.getByRole('button', { name: /Commit import/i }).click();
+  await expect(page.locator('main [role="status"]')).toContainText(/Import completed/i);
+  const { rows } = await withDb((c) => c.query<{ date_status: string }>(`SELECT date_status FROM race_days WHERE slug = $1`, [day]));
+  expect(rows).toEqual([{ date_status: 'tentative' }]);
+}
+
 test('admin content CRUD, cache refresh, stale conflict, CSV season import, and JS-disabled flow', async ({
   page,
   browser,
@@ -170,6 +193,7 @@ test('admin content CRUD, cache refresh, stale conflict, CSV season import, and 
 
     await page.goto('/season?season=2029');
     await expect(page.locator('main')).toContainText(`E2E Derby 2029`);
+    await verifyImportKeepsAdminSchedule(page, tag, goodCsv);
 
     // JavaScript-disabled verification for editing horse & recovery pagination.
     const noJsCtx = await browser.newContext({ javaScriptEnabled: false });
@@ -215,7 +239,7 @@ test('recovery page paginates in DB with plain-language copy and collapsible tec
     await detail.locator('summary').click();
     await expect(detail).toHaveAttribute('open', '');
     // Pagination link to page 2 works.
-    await page.getByRole('link', { name: /^Next$/i }).click();
+    await page.locator('section[aria-labelledby="dead-jobs-heading"]').getByRole('link', { name: /^Next$/i }).click();
     await expect(page).toHaveURL(/jobPage=2/);
 
     const noJs = await browser.newContext({ javaScriptEnabled: false });

@@ -44,7 +44,7 @@ export const resaleListings = pgTable(
     holdExpiresAt: timestamp({ withTimezone: true }),
     soldToOrderId: integer().references(() => orders.id, { onDelete: 'restrict' }),
     isDemo: boolean().notNull().default(false),
-    listedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    listedAt: timestamp({ withTimezone: true, precision: 3 }).notNull().defaultNow(),
     soldAt: timestamp({ withTimezone: true }),
     resolvedAt: timestamp({ withTimezone: true }),
   },
@@ -56,10 +56,16 @@ export const resaleListings = pgTable(
       .on(table.heldByOrderId)
       .where(sql`${table.heldByOrderId} IS NOT NULL AND ${table.status} = 'held'`),
     index('resale_listings_public_browse_idx')
-      .on(table.raceDayId, table.standId, table.askPriceMinor.asc(), table.id.asc())
+      .on(table.isDemo, table.currency.asc(), table.askPriceMinor.asc(), table.id.asc())
+      .where(sql`${table.status} = 'listed'`),
+    index('resale_listings_public_day_stand_idx')
+      .on(table.isDemo, table.raceDayId, table.standId, table.currency.asc(), table.askPriceMinor.asc(), table.id.asc())
       .where(sql`${table.status} = 'listed'`),
     index('resale_listings_public_recent_idx')
-      .on(table.listedAt.desc(), table.id.desc())
+      .on(table.isDemo, table.listedAt.desc().nullsFirst(), table.id.desc().nullsFirst())
+      .where(sql`${table.status} = 'listed'`),
+    index('resale_listings_public_recent_currency_idx')
+      .on(table.isDemo, table.currency, table.listedAt.desc().nullsFirst(), table.id.desc().nullsFirst())
       .where(sql`${table.status} = 'listed'`),
     index('resale_listings_seller_user_idx').on(
       table.sellerUserId,

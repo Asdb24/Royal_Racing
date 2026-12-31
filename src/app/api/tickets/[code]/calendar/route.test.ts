@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/db/client';
-import { payments, raceDays, seats, stands, tickets, users, venues } from '@/db/schema';
+import { orders, payments, raceDays, seats, stands, tickets, users, venues } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { holdSeats } from '@/modules/booking';
 import { settlePayment } from '@/modules/payments';
@@ -41,7 +41,21 @@ beforeEach(async () => {
   ticketCode = (await db.select().from(tickets))[0]!.code;
 });
 
+afterEach(() => vi.unstubAllEnvs());
+
 describe('GET /api/tickets/[code]/calendar', () => {
+  it('serves a demo ticket to its holder only while the demo is on', async () => {
+    await db.update(orders).set({ isDemo: true });
+    const owner = { id: 'owner', name: 'Owner', email: 'owner@example.com', emailVerified: true, role: 'customer' as const, locale: 'en' as const };
+    const ask = () => handleTicketCalendarRequest(
+      new Request(`http://localhost/api/tickets/${ticketCode}/calendar`), { code: ticketCode }, { db, viewer: owner },
+    );
+    vi.stubEnv('DEMO_MODE', 'true');
+    expect((await ask()).status).toBe(200);
+    vi.stubEnv('DEMO_MODE', 'false');
+    expect((await ask()).status).toBe(404);
+  });
+
   it('returns identical 404 for another user and nonexistent ticket', async () => {
     const otherViewer = { id: 'other', name: 'Other', email: 'other@example.com', emailVerified: true, role: 'customer' as const, locale: 'en' as const };
     const rOther = await handleTicketCalendarRequest(

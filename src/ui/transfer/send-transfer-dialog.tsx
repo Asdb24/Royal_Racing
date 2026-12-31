@@ -4,7 +4,7 @@ import { useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
-import { DialogTriggerLink } from '@/ui/dialog-trigger-link';
+import { DialogTriggerLink, openDialogAtHeading } from '@/ui/dialog-trigger-link';
 import { SendTransferForm } from './send-transfer-form';
 import styles from './transfer.module.css';
 
@@ -28,11 +28,17 @@ export function SendTransferDialog({
   const t = useTranslations('transfer');
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const triggerRef = useRef<HTMLAnchorElement | null>(null);
+  const pendingRef = useRef(false);
   const titleId = `send-transfer-title-${ticketCode}`;
   const descId = `send-transfer-desc-${ticketCode}`;
   const href = `/tickets/${encodeURIComponent(ticketCode)}/transfer`;
 
+  const handlePendingChange = useCallback((pending: boolean) => {
+    pendingRef.current = pending;
+  }, []);
+
   const closeDialog = useCallback(() => {
+    if (pendingRef.current) return;
     dialogRef.current?.close();
     triggerRef.current?.focus();
   }, []);
@@ -58,7 +64,7 @@ export function SendTransferDialog({
 
   return (
     <>
-      <DialogTriggerLink linkRef={triggerRef} href={href} onOpen={() => dialogRef.current?.showModal()}>
+      <DialogTriggerLink linkRef={triggerRef} href={href} onOpen={() => openDialogAtHeading(dialogRef.current)}>
         {t('action')}
       </DialogTriggerLink>
 
@@ -70,10 +76,13 @@ export function SendTransferDialog({
           event.preventDefault();
           closeDialog();
         }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && pendingRef.current) event.preventDefault();
+        }}
         className={`${styles.dialogPanel} m-auto w-[min(540px,calc(100vw-32px))] rounded-[8px] border-2 border-ink bg-surface p-0 text-ink`}
       >
-        <div className="space-y-4 p-6">
-          <h3 id={titleId} className="text-[1.4rem] font-semibold text-ink">
+        <div className="space-y-4 p-4 min-[480px]:p-6">
+          <h3 id={titleId} data-dialog-heading="" tabIndex={-1} className="text-[1.4rem] font-semibold text-ink">
             {t('dialogTitle')}
           </h3>
           <SendTransferForm
@@ -84,6 +93,7 @@ export function SendTransferDialog({
             descriptionId={descId}
             onCancel={closeDialog}
             onSuccess={handleSuccess}
+            onPendingChange={handlePendingChange}
           />
         </div>
       </dialog>

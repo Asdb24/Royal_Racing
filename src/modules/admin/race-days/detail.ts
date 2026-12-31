@@ -14,6 +14,7 @@ import type {
   StandCode,
   StandKind,
 } from '../types';
+import { orderIsLiveOnDay } from './live-orders';
 import { allowedTransitionsFor } from './status';
 
 interface StandQueryRow {
@@ -97,7 +98,7 @@ async function fetchOrderCountsForDay(
     sql`
       SELECT
         count(*) FILTER (
-          WHERE o.status IN ('paid', 'partially_refunded')
+          WHERE (o.status IN ('paid', 'partially_refunded') AND ${orderIsLiveOnDay(raceDayId)})
             OR (o.status = 'pending' AND o.expires_at > clock_timestamp())
         )::int AS active_c,
         count(*)::int AS total_c

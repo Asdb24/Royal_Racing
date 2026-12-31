@@ -19,6 +19,7 @@ export interface DemoSignInInput {
   authSecret: string;
   siteUrl: string;
   clientIp?: string | null;
+  trustedProxiesConfigured?: boolean;
   userAgent?: string | null;
   replacingDemoUserId?: string | null;
   maxRequestsPerIp?: number;

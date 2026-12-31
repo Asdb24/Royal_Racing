@@ -57,5 +57,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   const form = new FormData();
   for (const [key, value] of new URLSearchParams(body)) form.append(key, value);
   const result = await checkInTicketAction(BEFORE_FIRST_SCAN, form);
-  return NextResponse.json(result, { headers: NO_STORE });
+  const isRateLimited = result.authError === 'RATE_LIMITED';
+  const status = isRateLimited ? 429 : 200;
+  const headers = isRateLimited
+    ? { ...NO_STORE, 'Retry-After': String(Math.max(1, Math.ceil(result.retryAfterSeconds ?? 1))) }
+    : NO_STORE;
+  return NextResponse.json(result, { status, headers });
 }

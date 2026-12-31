@@ -7,6 +7,9 @@ import { buttonClasses } from '@/ui/button';
 import { AdminProperName } from './admin-proper-name';
 import { resolveProperName } from '@/ui/proper-name';
 
+const GRID_COLS =
+  'min-[1200px]:grid min-[1200px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.65fr)_minmax(0,0.95fr)_minmax(0,1.25fr)_minmax(0,1.05fr)] min-[1200px]:gap-4';
+
 export function RaceDaysList({ items }: { items: readonly AdminRaceDaySummary[] }) {
   const locale = useLocale() as Locale;
   const t = useTranslations('admin.raceDays');
@@ -24,7 +27,7 @@ export function RaceDaysList({ items }: { items: readonly AdminRaceDaySummary[] 
     <div className="border-t border-rule">
       <div
         aria-hidden="true"
-        className="hidden border-b border-rule py-3 text-sm font-semibold text-muted min-[900px]:grid min-[900px]:grid-cols-[9rem_minmax(0,1.6fr)_8.5rem_minmax(0,1.1fr)_7.5rem] min-[900px]:gap-4"
+        className={`hidden border-b border-rule py-3 text-sm font-semibold text-muted ${GRID_COLS}`}
       >
         <span>{t('table.date')}</span>
         <span>{t('table.venue')}</span>
@@ -36,23 +39,23 @@ export function RaceDaysList({ items }: { items: readonly AdminRaceDaySummary[] 
         {items.map((day) => (
           <li
             key={day.id}
-            className="grid grid-cols-1 gap-3 border-b border-rule py-5 min-[900px]:grid-cols-[9rem_minmax(0,1.6fr)_8.5rem_minmax(0,1.1fr)_7.5rem] min-[900px]:items-center min-[900px]:gap-4"
+            className={`grid grid-cols-1 gap-3 border-b border-rule py-5 min-[1200px]:items-center ${GRID_COLS}`}
           >
-            <div className="text-base font-medium text-ink tabular-nums">
-              <span className="font-medium text-ink min-[900px]:sr-only">
+            <div className="min-w-0 text-base font-medium text-ink tabular-nums">
+              <span className="font-medium text-ink min-[1200px]:sr-only">
                 {t('table.date')}:{' '}
               </span>
               {formatShortDate(day.onDate, locale)}
             </div>
 
             <div className="min-w-0">
-              <p className="text-base font-semibold text-ink">
-                <span className="font-medium text-ink min-[900px]:sr-only">
+              <p className="break-words text-base font-semibold text-ink">
+                <span className="font-medium text-ink min-[1200px]:sr-only">
                   {t('table.venue')}:{' '}
                 </span>
                 <AdminProperName nameEn={day.venueNameEn} nameJa={day.venueNameJa} locale={locale} />
               </p>
-              <p className="mt-0.5 text-sm text-muted">
+              <p className="mt-0.5 break-words text-sm text-muted">
                 {day.featuredRaceNameEn ? (
                   <>
                     <AdminProperName
@@ -69,17 +72,17 @@ export function RaceDaysList({ items }: { items: readonly AdminRaceDaySummary[] 
               </p>
             </div>
 
-            <div>
-              <span className="font-medium text-ink min-[900px]:sr-only">
+            <div className="min-w-0">
+              <span className="font-medium text-ink min-[1200px]:sr-only">
                 {t('table.status')}:{' '}
               </span>
-              <span className="inline-flex min-h-[32px] items-center rounded-[4px] border border-rule bg-mist px-2.5 text-sm font-medium text-ink">
+              <span className="inline-flex min-h-[32px] max-w-full items-center rounded-[4px] border border-rule bg-mist px-2.5 text-sm font-medium text-ink">
                 {tStatus(day.status)}
               </span>
             </div>
 
-            <p className="text-sm text-ink tabular-nums">
-              <span className="font-medium text-ink min-[900px]:sr-only">
+            <p className="min-w-0 break-words text-sm text-ink tabular-nums">
+              <span className="font-medium text-ink min-[1200px]:sr-only">
                 {t('table.inventory')}:{' '}
               </span>
               <span>{t('soldLabel')}: {day.soldCount}</span>
@@ -89,10 +92,10 @@ export function RaceDaysList({ items }: { items: readonly AdminRaceDaySummary[] 
               <span>{t('freeLabel')}: {day.freeCount}</span>
             </p>
 
-            <div>
+            <div className="min-w-0">
               <Link
                 href={`/admin/race-days/${day.slug}`}
-                className={buttonClasses('quiet')}
+                className={`${buttonClasses('quiet')} w-full min-[1200px]:w-auto min-[1200px]:px-3`}
                 aria-label={`${t('manageLink')}: ${resolveProperName({ nameEn: day.venueNameEn, nameJa: day.venueNameJa, locale }).primary} ${formatShortDate(day.onDate, locale)}`}
               >
                 {t('manageLink')}

@@ -5,7 +5,10 @@ import { orders, resaleListings, users } from '@/db/schema';
 import { createTestDb } from '@/db/testing';
 import { adminCancelRaceDay, adminRefundOrder } from '@/modules/admin';
 import { runDemoReset } from '@/modules/demo';
+import { enableDemoModeForTest } from '@/modules/demo/demo-test-fixtures';
 import { adminCancelResaleListing, createResaleListing, getPublicResaleListing, holdResaleListing, listPublicResaleListings } from './index';
+
+enableDemoModeForTest();
 import { buyReservedTicket, seedResaleWorld, startAndSettleOrder, type ResaleTestWorld } from './resale-test-fixtures';
 
 let db: Db;

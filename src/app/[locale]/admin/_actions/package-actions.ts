@@ -51,7 +51,7 @@ function packageErrorFieldId(error: PackageAdminError, section: 'create' | 'upda
   if (section === 'days' && (error === 'MIN_DAYS_REQUIRED' || error === 'VENUE_MISMATCH' || error === 'BALLOT_ACTIVE' || error === 'DAYS_NOT_READY')) {
     return 'pkg-days';
   }
-  if (error === 'SLUG_TAKEN') return 'pkg-slug';
+  if (error === 'SLUG_TAKEN' || error === 'RESERVED_DEMO_SLUG') return 'pkg-slug';
   if (error === 'PACKAGE_HAS_DAYS') return 'pkg-venue';
   if (error === 'ZERO_DISCOUNTED_PRICE') return 'pkg-discount';
   return undefined;

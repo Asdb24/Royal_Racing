@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { createTransferAction } from '@/app/[locale]/tickets/transfer-actions';
 import {
@@ -28,6 +28,7 @@ export interface SendTransferFormProps {
   descriptionId?: string;
   onCancel?: () => void;
   onSuccess?: (message: string) => void;
+  onPendingChange?: (pending: boolean) => void;
   initialState?: TransferFormState;
 }
 
@@ -41,6 +42,7 @@ export function SendTransferForm({
   descriptionId,
   onCancel,
   onSuccess,
+  onPendingChange,
   initialState = INITIAL_TRANSFER_FORM_STATE,
 }: SendTransferFormProps) {
   const t = useTranslations('transfer');
@@ -50,6 +52,11 @@ export function SendTransferForm({
   const summaryRef = useTransferFormFocus(state);
   const emailInputId = transferEmailInputId(ticketCode);
   const emailError = state.fieldErrors[emailInputId];
+
+  useLayoutEffect(() => {
+    onPendingChange?.(isPending);
+    return () => onPendingChange?.(false);
+  }, [isPending, onPendingChange]);
 
   useEffect(() => {
     if (state.status === 'success' && state.message && onSuccess) {
@@ -112,7 +119,14 @@ export function SendTransferForm({
           {t('submit')}
         </SubmitButton>
         {onCancel ? (
-          <Button type="button" variant="quiet" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="quiet"
+            aria-disabled={isPending || undefined}
+            onClick={() => {
+              if (!isPending) onCancel();
+            }}
+          >
             {t('sendCancelButton')}
           </Button>
         ) : cancelHref ? (

@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { isPgId } from '@/db/int4';
 import { queryRows, type Db } from '@/db/client';
 import { checkDemoTransferAction } from '@/modules/demo';
 import { enqueue } from '@/modules/outbox';
@@ -162,7 +163,7 @@ export async function recallTransfer(
   input: RecallTransferInput,
 ): Promise<TransferResult<{ status: 'recalled' }, RecallTransferError>> {
   if (!input.actorId) return { ok: false, error: 'UNAUTHENTICATED' };
-  if (!Number.isInteger(input.transferId) || input.transferId < 1) return { ok: false, error: 'NOT_FOUND' };
+  if (!isPgId(input.transferId)) return { ok: false, error: 'NOT_FOUND' };
   const ref = await preReadTransferRefById(db, input.transferId);
   if (!ref) return { ok: false, error: 'NOT_FOUND' };
   const outcome = await db.transaction((tx) => runRecallTransferTx(tx as unknown as Db, ref, input.actorId));

@@ -321,3 +321,33 @@ describe('display-prefs-store ordering between tabs (UI-1 / UI-5 / UI-6)', () =>
     unsub();
   });
 });
+
+describe('display-prefs-store storage seed (C-3)', () => {
+  beforeEach(setupDomMocks);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('seeds latestStampTs from localStorage so a fresh module writes after a stored future stamp', async () => {
+    const futureTs = Date.now() + 60_000;
+    storageMap.set('rr_display_prefs_sync', JSON.stringify(motionFrom(futureTs, 'previous-session')));
+
+    const storeNoSub = await import('./display-prefs-store');
+    storeNoSub.updateDisplayPrefs({ contrast: 'high' });
+    const writtenNoSub = JSON.parse(storageMap.get('rr_display_prefs_sync')!) as {
+      stamps: { contrast: { ts: number } };
+    };
+    expect(writtenNoSub.stamps.contrast.ts).toBeGreaterThan(futureTs);
+
+    setupDomMocks();
+    const futureTsSub = Date.now() + 120_000;
+    storageMap.set('rr_display_prefs_sync', JSON.stringify(motionFrom(futureTsSub, 'previous-session')));
+
+    const storeWithSub = await import('./display-prefs-store');
+    const unsub = storeWithSub.subscribeDisplayPrefs(() => {});
+    storeWithSub.updateDisplayPrefs({ size: 'large' });
+    const writtenWithSub = JSON.parse(storageMap.get('rr_display_prefs_sync')!) as {
+      stamps: { size: { ts: number } };
+    };
+    expect(writtenWithSub.stamps.size.ts).toBeGreaterThan(futureTsSub);
+    unsub();
+  });
+});

@@ -102,7 +102,7 @@ export interface RaceDayAvailabilityBallot {
   } | null;
 }
 
-export type ExtendHoldError = 'NOT_FOUND' | 'EXPIRED' | 'NO_EXTENSIONS_LEFT';
+export type ExtendHoldError = 'NOT_FOUND' | 'EXPIRED' | 'NO_EXTENSIONS_LEFT' | 'BALLOT_ACTIVE';
 
 export interface StandSeat {
   id: number;

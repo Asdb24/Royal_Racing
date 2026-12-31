@@ -55,10 +55,10 @@ async function checkResaleFulfillable(
   if (!settlingS || settlingS.refundedMinor + listing.askPriceMinor > settlingS.amountMinor) return 'UNAVAILABLE';
   if (!ticketOld || ticketOld.status !== 'valid' || ticketOld.holderId !== listing.sellerUserId) return 'UNAVAILABLE';
   if (ctx.hasActivePendingTransfer) return 'UNAVAILABLE';
-  if (orderB.status === 'pending' && orderB.expiresAt.getTime() > now.getTime() && listing.status === 'held' && listing.heldByOrderId === orderB.id) {
-    return 'ON_TIME';
-  }
-  if (listing.status === 'listed' && orderB.userId) {
+  const stillHeldForBuyer = listing.status === 'held' && listing.heldByOrderId === orderB.id;
+  if (orderB.status === 'pending' && orderB.expiresAt.getTime() > now.getTime() && stillHeldForBuyer) return 'ON_TIME';
+  // The hold may have run out before the sweep put the ticket back on the market: it is still free for this buyer.
+  if ((listing.status === 'listed' || stillHeldForBuyer) && orderB.userId) {
     return (await buyerWithinDailyLimitForLateResale(tdb, orderB.userId, orderB.id, listing.raceDayId, now, limits.ticketsPerDay)) ? 'LATE' : 'UNAVAILABLE';
   }
   return 'UNAVAILABLE';

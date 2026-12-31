@@ -88,7 +88,8 @@
           "STALE_QR": "Mã QR này đã cũ. Nhờ khách mở lại vé của họ.",
           "TICKET_CANCELLED": "Vé này đã bị huỷ và không còn hiệu lực.",
           "TICKET_TRANSFER_PENDING": "Vé này đang chờ người nhận chấp nhận chuyển vé. Nhờ người gửi thu hồi lời mời, hoặc người nhận xác nhận và xuất trình mã QR mới.",
-          "TICKET_ON_RESALE": "Vé đang trên Chợ vé. Cần rút tin trước khi vào cổng."
+          "TICKET_ON_RESALE": "Vé đang trên Chợ vé. Cần rút tin trước khi vào cổng.",
+          "DEMO_TICKET": "Đây là vé dùng thử, không có giá trị vào cổng."
         }
       },
       "networkError": {
@@ -100,9 +101,13 @@
         "title": "Tạm dừng soát vé",
         "UNAUTHENTICATED": "Vui lòng đăng nhập lại để tiếp tục soát vé.",
         "FORBIDDEN": "Tài khoản của bạn không còn quyền nhân viên soát vé.",
+        "REAL_TICKET_FORBIDDEN": "Nhân viên soát vé dùng thử chỉ quét được vé dùng thử.",
         "GATE_NOT_OPEN": "Cổng này đã đóng. Hãy chọn một ngày đua đang mở.",
         "RACE_DAY_NOT_FOUND": "Không tìm thấy ngày đua này.",
-        "INVALID_GATE": "Vui lòng nhập tên cổng hợp lệ."
+        "INVALID_GATE": "Vui lòng nhập tên cổng hợp lệ.",
+        "RATE_LIMITED": "Quét quá nhanh. Vui lòng chờ một lát rồi thử lại.",
+        "RATE_LIMITED_SECONDS": "Quét quá nhanh. Vui lòng chờ khoảng {seconds} giây rồi thử lại.",
+        "RATE_LIMITED_MINUTES": "Quét quá nhanh. Vui lòng chờ khoảng {minutes} phút rồi thử lại."
       },
       "fields": {
         "code": "Mã vé",
